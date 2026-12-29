@@ -1,0 +1,313 @@
+model:
+  id: codeofbell-x-pod-ii
+  brand: codeofbell
+  label: X-POD II
+  family: X-POD
+  category: hip-pack
+  sub_styles:
+    - waist-pack
+  carry_modes:
+    - waist
+    - shoulder
+    - hand
+  category_reason: CODEOFBELL names it a sling pack; its padded wings run straight off both ends to wrap the waist.
+  use:
+    - edc
+    - travel
+  build_class: structured
+  drawings:
+  - file: drawings/codeofbell-x-pod-ii/sketch/codeofbell-x-pod-ii-sketch-front.svg
+    kind: drawing
+    view: front
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/codeofbell-x-pod-ii/sketch/codeofbell-x-pod-ii-sketch-iso.svg
+    kind: drawing
+    view: three-quarter
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/codeofbell-x-pod-ii/sketch/codeofbell-x-pod-ii-sketch-back.svg
+    kind: drawing
+    view: back
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/codeofbell-x-pod-ii/sketch/codeofbell-x-pod-ii-sketch-side.svg
+    kind: drawing
+    view: side
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/codeofbell-x-pod-ii/sketch/codeofbell-x-pod-ii-sketch-open.svg
+    kind: drawing
+    view: open
+    label: Expanded front pocket
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  photos: []
+  reviews:
+    - source: pack-hacker-codeofbell-x-pod-ii
+      covers: Expands from a small sling to one that takes a water bottle and a coat. Many buckles to learn. Updated
+        26 Sep 2025.
+      used_for: []
+  pitch:
+    text: "An expandable bag you can wear across your body or round your hips."
+    basis: ours
+    decided: '2026-12-27'
+    source: codeofbell-x-pod-ii
+variants:
+  - id: codeofbell-x-pod-ii-x-pac
+    name: X-POD II - Sling Pack (S)
+    short_name: X-Pac front
+    page: codeofbell-x-pod-ii
+    link:
+      url: https://www.codeofbell.com/products/x-pod-sling-pack
+      kind: product-page
+      affiliate_url: null
+    fabric:
+      shell:
+        - cordura-recor-rn66-nylon
+        - x-pac-grade-not-stated
+      listed_as:
+        - nylon
+        - x-pac
+      shell_as_written: Waterproof X-PAC® laminated fabric front; CORDURA® re/cor™ recycled nylon main compartment
+      lining: custom recycled orange camo ripstop
+      other: YKK® water repellent zippers; FIDLOCK® magnetic buckle
+    volume_l: 2.3
+    expands_to_l: 7
+    weight_g: 480
+    dims_cm:
+      h: 13
+      w: 25
+      d: 5
+    as_written:
+      weight: 480 g / 17 oz
+      volume: 2.3 L (folded) / 7 L (expanded)
+      dims: 'Dimension (inches / mm): 10 x 5 x 2 / 250 x 130 x 50 (when folded); 10 x 5 x 6 / 250 x 130 x 160 (when
+        expanded)'
+    price:
+      amount: 149
+      currency: USD
+      seller: codeofbell
+    release: regular
+    colourways:
+      - name: Pitch Black
+    warranty: Limited lifetime warranty for the original owner; zips and buckles 2 years
+    notes:
+      dims_cm: Expanded, it measures 160 mm deep (6 in).
+    checks:
+      - date: '2026-12-27'
+        source: codeofbell-x-pod-ii
+        basis: page
+        method: Maker product page, US prices
+        fields:
+          - name
+          - volume_l
+          - expands_to_l
+          - weight_g
+          - dims_cm
+          - fabric.shell
+          - fabric.lining
+          - price
+          - colourways
+      - date: '2026-12-27'
+        source: codeofbell-faq
+        basis: page
+        method: Brand-wide warranty page
+        fields:
+          - warranty
+    units:
+      weight:
+        metric:
+          g: 480
+          from: maker
+        imperial:
+          lb: 1.06
+          shown: 17 oz
+          from: maker
+      dims:
+        metric:
+          cm:
+            - 13
+            - 25
+            - 5
+          from: maker
+        imperial:
+          in:
+            - 5
+            - 10
+            - 2
+          from: maker
+    card:
+      opens:
+        value: top
+        words: Zips across the top of the main and front compartments
+        basis: ours
+        decided: '2026-12-27'
+        looked_at:
+          - codeofbell-x-pod-ii
+      laptop_access: null
+      laptop_fits: null
+      zips:
+        - words: YKK water-repellent zips
+          basis: page
+          source: codeofbell-x-pod-ii
+          read: '2026-12-27'
+          quote: YKK® water repellent zippers
+      max_load: null
+      hip_belt: null
+      load_lifters: null
+      frame_sheet: null
+      bottle_pockets: null
+      hidden_pocket:
+        value: true
+        basis: page
+        source: codeofbell-x-pod-ii
+        read: '2026-12-27'
+        quote: Rear concealed zippered pocket x1 (on rear panel)
+      luggage_pass_through: null
+  - id: codeofbell-x-pod-ii-ecopak
+    name: X-POD II - Sling Pack (S)
+    short_name: ECOPAK front
+    page: codeofbell-x-pod-ii-hybrid
+    link:
+      url: https://www.codeofbell.com/products/x-pod-sling-pack?variant=46568146731326
+      kind: product-page
+      affiliate_url: null
+    fabric:
+      shell:
+        - cordura-recor-rn66-nylon
+        - ecopak-grade-not-stated
+      listed_as:
+        - nylon
+        - ecopak
+      shell_as_written: ECOPAK™ front; CORDURA® re/cor™ recycled nylon main compartment
+      lining: custom recycled orange camo ripstop
+      other: YKK® water repellent zippers; FIDLOCK® magnetic buckle
+    volume_l: 2.3
+    expands_to_l: 7
+    weight_g: 480
+    dims_cm:
+      h: 13
+      w: 25
+      d: 5
+    as_written:
+      weight: 480 g / 17 oz
+      volume: 2.3 L (folded) / 7 L (expanded)
+      dims: 'Dimension (inches / mm): 10 x 5 x 2 / 250 x 130 x 50 (when folded); 10 x 5 x 6 / 250 x 130 x 160 (when
+        expanded)'
+    price:
+      amount: 149
+      currency: USD
+      seller: codeofbell
+    release: regular
+    colourways:
+      - name: Arid
+      - name: Tropic
+      - name: Daybreak
+      - name: Fujin
+      - name: Raijin
+    warranty: Limited lifetime warranty for the original owner; zips and buckles 2 years
+    notes:
+      dims_cm: Expanded, it measures 160 mm deep (6 in).
+    checks:
+      - date: '2026-12-27'
+        source: codeofbell-x-pod-ii-hybrid
+        basis: page
+        method: Maker product page, US prices
+        fields:
+          - name
+          - volume_l
+          - expands_to_l
+          - weight_g
+          - dims_cm
+          - fabric.shell
+          - fabric.lining
+          - price
+          - colourways
+      - date: '2026-12-27'
+        source: codeofbell-faq
+        basis: page
+        method: Brand-wide warranty page
+        fields:
+          - warranty
+    units:
+      weight:
+        metric:
+          g: 480
+          from: maker
+        imperial:
+          lb: 1.06
+          shown: 17 oz
+          from: maker
+      dims:
+        metric:
+          cm:
+            - 13
+            - 25
+            - 5
+          from: maker
+        imperial:
+          in:
+            - 5
+            - 10
+            - 2
+          from: maker
+    card:
+      opens:
+        value: top
+        words: Zips across the top of the main and front compartments
+        basis: ours
+        decided: '2026-12-27'
+        looked_at:
+          - codeofbell-x-pod-ii-hybrid
+      laptop_access: null
+      laptop_fits: null
+      zips:
+        - words: YKK water-repellent zips
+          basis: page
+          source: codeofbell-x-pod-ii-hybrid
+          read: '2026-12-27'
+          quote: YKK® water repellent zippers
+      max_load: null
+      hip_belt: null
+      load_lifters: null
+      frame_sheet: null
+      bottle_pockets: null
+      hidden_pocket:
+        value: true
+        basis: page
+        source: codeofbell-x-pod-ii-hybrid
+        read: '2026-12-27'
+        quote: Rear concealed zippered pocket x1 (on rear panel)
+      luggage_pass_through: null
+features:
+  - id: codeofbell-x-pod-ii-feature
+    text: "Zipped pockets on the side pads give you quick access from either side."
+    scope: design
+    status: approved
+    sources:
+      - codeofbell-x-pod-ii
+      - codeofbell-x-pod-ii-hybrid
+    applies_to:
+      - codeofbell-x-pod-ii-x-pac
+      - codeofbell-x-pod-ii-ecopak
+claims:
+- id: codeofbell-x-pod-ii-note-size
+  kind: note
+  text: "At 2.3 L it is 50 mm deep; at 7 L, 160 mm."
+  support: "CODEOFBELL's product page"
+  scope: general
+  basis: unstated
+  about: dims_cm
+  sources:
+  - codeofbell-x-pod-ii
+  - codeofbell-x-pod-ii-hybrid
+  observed_on:
+  - codeofbell-x-pod-ii-x-pac
+  - codeofbell-x-pod-ii-ecopak
+  status: approved

@@ -1,0 +1,373 @@
+model:
+  id: bellroy-tokyo-totepack-compact-14l
+  brand: bellroy
+  label: Tokyo Totepack Compact 14L
+  family: Tokyo Totepack
+  category: tote
+  sub_styles: [totepack]
+  carry_modes: [hand, backpack_straps]
+  use: [edc]
+  build_class: structured
+  drawings:
+  - file: drawings/bellroy-tokyo-totepack-compact-14l/sketch/bellroy-tokyo-totepack-compact-14l-sketch-front.svg
+    kind: drawing
+    view: front
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/bellroy-tokyo-totepack-compact-14l/sketch/bellroy-tokyo-totepack-compact-14l-sketch-iso.svg
+    kind: drawing
+    view: three-quarter
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/bellroy-tokyo-totepack-compact-14l/sketch/bellroy-tokyo-totepack-compact-14l-sketch-back.svg
+    kind: drawing
+    view: back
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/bellroy-tokyo-totepack-compact-14l/sketch/bellroy-tokyo-totepack-compact-14l-sketch-open.svg
+    kind: drawing
+    view: open
+    label: Main compartment
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  photos: []
+  reviews:
+  - source: pack-hacker-bellroy-tokyo-totepack-compact
+    covers: "Pack Hacker finds it not at all roomy, and a good match for small frames."
+    used_for: []
+  - source: nomads-nation-bellroy-tokyo-totepack
+    covers: "Nomads Nation finds it comfortable for daily use, but the bottom hard to reach."
+    used_for: []
+  - source: snaps-by-fox-bellroy-tokyo-totepack-compact
+    covers: "Snaps by Fox fits a 14-inch MacBook Pro and a couple of lenses in it."
+    used_for: []
+  pitch:
+    text: "A tote you can wear as a backpack if you have a smaller frame."
+    basis: ours
+    decided: '2026-12-27'
+    source: pack-hacker-bellroy-tokyo-totepack-compact
+variants:
+- id: bellroy-tokyo-totepack-compact-14l-baida-nylon
+  name: Tokyo Totepack Compact 14L
+  short_name: Baida Nylon
+  page: bellroy-tokyo-totepack-compact-14l
+  link:
+    url: https://bellroy.com/products/tokyo-totepack-compact
+    kind: product-page
+    affiliate_url: null
+  fabric:
+    shell:
+    - baida-nylon
+    shell_as_written: Baida Nylon
+  volume_l: 14
+  weight_g: 700
+  dims_cm:
+    h: 42
+    w: 32
+    d: 10
+  as_written:
+    weight: 24.7oz
+    volume: 14L
+    dims: "External Dimensions 16.5 × 12.6 × 3.9in"
+  shoulder_strap:
+    cm: [50, 63]
+    in: [19.7, 24.8]
+  laptop:
+    max_in: 13
+  units:
+    weight:
+      metric: { g: 700, from: maker }
+      imperial: { lb: 1.54, shown: 24.7 oz, from: maker }
+    dims:
+      metric: { cm: [42, 32, 10], from: maker }
+      imperial: { in: [16.5, 12.6, 3.9], from: maker }
+  price:
+    amount: 189
+    currency: USD
+    seller: bellroy
+  warranty: Bellroy covers faults in materials and workmanship for 6 years.
+  colourways:
+  - name: Bronze
+    shell: baida-nylon
+  - name: Everglade
+    shell: baida-nylon
+  - name: Raven
+    shell: baida-nylon
+  checks:
+  - date: '2026-12-27'
+    source: bellroy-tokyo-totepack-compact-14l
+    basis: page
+    method: "Maker page for this size in the US view (oz, inches, USD), and the catalogue record behind that page for style BKPA (g, cm). Unlabelled dimensions read as H × W × D."
+    fields:
+    - name
+    - fabric.shell
+    - volume_l
+    - weight_g
+    - dims_cm
+    - price
+    - warranty
+    - colourways
+    - shoulder_strap
+    - laptop
+    note: "US prices: Full price $189, every colour; none marked down. Stock: Navy out of stock; the rest in stock. The catalogue record flags Raven retired, but the US page still took orders for it on 27 Dec 2026: keep it only if it can be ordered on build day. Bellroy's catalogue describes this fabric as uncoated. The maker does not state denier, lining fabric or country of make."
+  card:
+    opens: null
+    laptop_access: null
+    laptop_fits: null
+    zips: []
+    max_load: null
+    hip_belt: null
+    load_lifters: null
+    frame_sheet: null
+    bottle_pockets:
+      value:
+        count: 2
+        kind: internal
+      basis: page
+      source: bellroy-tokyo-totepack-compact-14l
+      read: '2026-12-27'
+      quote: "Two Pop Pockets for water bottle, umbrella, spare shoes"
+    hidden_pocket: null
+    luggage_pass_through: null
+- id: bellroy-tokyo-totepack-compact-14l-nova-nylon
+  name: Tokyo Totepack Compact 14L
+  short_name: Nova Nylon
+  page: bellroy-tokyo-totepack-compact-14l
+  link:
+    url: https://bellroy.com/products/tokyo-totepack-compact
+    kind: product-page
+    affiliate_url: null
+  fabric:
+    shell:
+    - nova-nylon
+    shell_as_written: Nova Nylon
+  volume_l: 14
+  weight_g: 700
+  dims_cm:
+    h: 42
+    w: 32
+    d: 10
+  as_written:
+    weight: 24.7oz
+    volume: 14L
+    dims: "External Dimensions 16.5 × 12.6 × 3.9in"
+  shoulder_strap:
+    cm: [50, 63]
+    in: [19.7, 24.8]
+  laptop:
+    max_in: 13
+  units:
+    weight:
+      metric: { g: 700, from: maker }
+      imperial: { lb: 1.54, shown: 24.7 oz, from: maker }
+    dims:
+      metric: { cm: [42, 32, 10], from: maker }
+      imperial: { in: [16.5, 12.6, 3.9], from: maker }
+  price:
+    amount: 189
+    currency: USD
+    seller: bellroy
+  warranty: Bellroy covers faults in materials and workmanship for 6 years.
+  colourways:
+  - name: Navy
+    shell: nova-nylon
+  checks:
+  - date: '2026-12-27'
+    source: bellroy-tokyo-totepack-compact-14l
+    basis: page
+    method: "Maker page for this size in the US view (oz, inches, USD), and the catalogue record behind that page for style BKPA (g, cm). Unlabelled dimensions read as H × W × D."
+    fields:
+    - name
+    - fabric.shell
+    - volume_l
+    - weight_g
+    - dims_cm
+    - price
+    - warranty
+    - colourways
+    - shoulder_strap
+    - laptop
+    note: "US prices: Full price $189, every colour; none marked down. Stock: Navy out of stock; the rest in stock. The catalogue record flags Raven retired, but the US page still took orders for it on 27 Dec 2026: keep it only if it can be ordered on build day. The maker does not state denier, coating, lining fabric or country of make."
+  card:
+    opens: null
+    laptop_access: null
+    laptop_fits: null
+    zips: []
+    max_load: null
+    hip_belt: null
+    load_lifters: null
+    frame_sheet: null
+    bottle_pockets:
+      value:
+        count: 2
+        kind: internal
+      basis: page
+      source: bellroy-tokyo-totepack-compact-14l
+      read: '2026-12-27'
+      quote: "Two Pop Pockets for water bottle, umbrella, spare shoes"
+    hidden_pocket: null
+    luggage_pass_through: null
+features:
+- id: bellroy-tokyo-totepack-compact-14l-feature
+  text: "Reach into the front pockets from the side while the top stays closed."
+  scope: design
+  status: approved
+  sources:
+  - bellroy-tokyo-totepack-compact-14l
+  - pack-hacker-bellroy-tokyo-totepack-compact
+  applies_to:
+  - bellroy-tokyo-totepack-compact-14l-baida-nylon
+  - bellroy-tokyo-totepack-compact-14l-nova-nylon
+claims:
+  - id: bttc14-pro-1
+    kind: pro
+    text: A strip of fabric keeps the zip from scraping the laptop.
+    voice: reviewers
+    support: one review
+    scope: design
+    basis: review
+    sources:
+      - pack-hacker-bellroy-tokyo-totepack-compact
+    observed_on:
+      - bellroy-tokyo-totepack-compact-14l-baida-nylon
+    status: approved
+    source_notes:
+      - source: pack-hacker-bellroy-tokyo-totepack-compact
+        version: null
+        about: The 14L review names Baida in the material and front pocket sections. Affiliate links.
+    evidence:
+      status: supported
+      note: 'Pack Hacker shows a protective strip under the main zip between the teeth and the computer. Reviewed
+        builds: Pack Hacker, Baida Nylon.'
+      checked: "2026-12-29"
+      method: Research agent found the sources; a separate checker re-opened each one and checked the line against it.
+    wording_note: The owner approved this wording on 29 Dec 2026.
+  - id: bttc14-pro-2
+    kind: pro
+    text: The backpack straps are thinly padded but still comfortable day to day.
+    voice: reviewers
+    support: two reviews
+    scope: design
+    basis: review
+    sources:
+      - pack-hacker-bellroy-tokyo-totepack-compact
+      - nomads-nation-bellroy-tokyo-totepack
+    observed_on:
+      - bellroy-tokyo-totepack-compact-14l-baida-nylon
+    status: approved
+    source_notes:
+      - source: pack-hacker-bellroy-tokyo-totepack-compact
+        version: null
+        about: The 14L review names Baida in the material and front pocket sections. Affiliate links.
+      - source: nomads-nation-bellroy-tokyo-totepack
+        version: null
+        about: Two weeks carrying the 14L. Fabric unspecified. The author founded Fyro. Used only to corroborate Baida
+          findings.
+    evidence:
+      status: supported
+      note: 'Pack Hacker and Nomads Nation liked the straps on the 14 L. Nomads Nation found a heavy load less comfortable.
+        Reviewed builds: Pack Hacker, Baida Nylon.'
+      checked: "2026-12-29"
+      method: Research agent found the sources; a separate checker re-opened each one and checked the line against it.
+    wording_note: The owner approved this wording on 29 Dec 2026.
+  - id: bttc14-pro-3
+    kind: pro
+    text: Both bottle pockets fold flat against the sides when empty.
+    voice: reviewers
+    support: one review
+    scope: design
+    basis: review
+    sources:
+      - pack-hacker-bellroy-tokyo-totepack-compact
+    observed_on:
+      - bellroy-tokyo-totepack-compact-14l-baida-nylon
+    status: approved
+    source_notes:
+      - source: pack-hacker-bellroy-tokyo-totepack-compact
+        version: null
+        about: The 14L review names Baida in the material and front pocket sections. Affiliate links.
+    evidence:
+      status: supported
+      note: 'Pack Hacker folded the inside pockets flat before packing. Cube sizes were unspecified. Reviewed builds:
+        Pack Hacker, Baida Nylon.'
+      checked: "2026-12-29"
+      method: Research agent found the sources; a separate checker re-opened each one and checked the line against it.
+    wording_note: The owner approved this wording on 29 Dec 2026.
+  - id: bttc14-con-1
+    kind: con
+    text: The short tote handles can be awkward to get over your shoulder.
+    voice: reviewers
+    support: one review
+    scope: design
+    basis: review
+    sources:
+      - pack-hacker-bellroy-tokyo-totepack-compact
+    observed_on:
+      - bellroy-tokyo-totepack-compact-14l-baida-nylon
+    status: approved
+    source_notes:
+      - source: pack-hacker-bellroy-tokyo-totepack-compact
+        version: null
+        about: The 14L review names Baida in the material and front pocket sections. Affiliate links.
+    evidence:
+      status: supported
+      note: 'Pack Hacker could carry the tote at the elbow but could not get the handles over a shoulder. This is
+        one fit test. Reviewed builds: Pack Hacker, Baida Nylon.'
+      checked: "2026-12-29"
+      method: Research agent found the sources; a separate checker re-opened each one and checked the line against it.
+    wording_note: The owner approved this wording on 29 Dec 2026.
+  - id: bttc14-con-2
+    kind: con
+    text: It’s hard to reach the bottom through the narrow opening.
+    voice: reviewers
+    support: two reviews
+    scope: design
+    basis: review
+    sources:
+      - pack-hacker-bellroy-tokyo-totepack-compact
+      - nomads-nation-bellroy-tokyo-totepack
+    observed_on:
+      - bellroy-tokyo-totepack-compact-14l-baida-nylon
+    status: approved
+    source_notes:
+      - source: pack-hacker-bellroy-tokyo-totepack-compact
+        version: null
+        about: The 14L review names Baida in the material and front pocket sections. Affiliate links.
+      - source: nomads-nation-bellroy-tokyo-totepack
+        version: null
+        about: Two weeks carrying the 14L. Fabric unspecified. The author founded Fyro. Used only to corroborate Baida
+          findings.
+    evidence:
+      status: supported
+      note: 'Pack Hacker and Nomads Nation both describe difficulty reaching items deep inside through the top zip.
+        Reviewed builds: Pack Hacker, Baida Nylon.'
+      checked: "2026-12-29"
+      method: Research agent found the sources; a separate checker re-opened each one and checked the line against it.
+    wording_note: The owner approved this wording on 29 Dec 2026.
+  - id: bttc14-con-3
+    kind: con
+    text: You may have to unclip your keys to reach the door lock.
+    voice: reviewers
+    support: one review
+    scope: design
+    basis: review
+    sources:
+      - pack-hacker-bellroy-tokyo-totepack-compact
+    observed_on:
+      - bellroy-tokyo-totepack-compact-14l-baida-nylon
+    status: approved
+    source_notes:
+      - source: pack-hacker-bellroy-tokyo-totepack-compact
+        version: null
+        about: The 14L review names Baida in the material and front pocket sections. Affiliate links.
+    evidence:
+      status: supported
+      note: 'Pack Hacker had to detach keys from the short leash to reach a door lock. Reviewed builds: Pack Hacker,
+        Baida Nylon.'
+      checked: "2026-12-29"
+      method: Research agent found the sources; a separate checker re-opened each one and checked the line against it.
+    wording_note: The owner approved this wording on 29 Dec 2026.

@@ -1,0 +1,317 @@
+model:
+  id: patagonia-black-hole-duffel-40l
+  brand: patagonia
+  label: Black Hole Duffel 40L
+  family: Black Hole Duffel
+  category: duffel
+  carry_modes:
+  - hand
+  - backpack_straps
+  use:
+  - travel
+  build_class: structured
+  drawings:
+  - file: drawings/patagonia-black-hole-duffel-40l/sketch/patagonia-black-hole-duffel-40l-sketch-front.svg
+    kind: drawing
+    view: front
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/patagonia-black-hole-duffel-40l/sketch/patagonia-black-hole-duffel-40l-sketch-iso.svg
+    kind: drawing
+    view: three-quarter
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/patagonia-black-hole-duffel-40l/sketch/patagonia-black-hole-duffel-40l-sketch-back.svg
+    kind: drawing
+    view: back
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/patagonia-black-hole-duffel-40l/sketch/patagonia-black-hole-duffel-40l-sketch-side.svg
+    kind: drawing
+    view: side
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/patagonia-black-hole-duffel-40l/sketch/patagonia-black-hole-duffel-40l-sketch-open.svg
+    kind: drawing
+    view: open
+    label: Main compartment
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  photos: []
+  reviews:
+  - source: gq-patagonia-black-hole-duffel
+    covers: Tested the 40L and 70L for a month; compares sizes by use, with no comment on the 40L feeling larger
+      or smaller than stated. Dated 2 Feb 2024.
+    used_for: []
+  - source: outdoorgearlab-patagonia-black-hole-duffel
+    covers: Tested the 55L and 100L, not this size. Suggests the 40 to 55L sizes for shorter trips.
+    used_for: []
+  pitch:
+    text: "A cabin duffel for a long weekend by train or plane."
+    basis: ours
+    decided: '2026-12-26'
+    source: patagonia-black-hole-duffel-40l
+variants:
+- id: patagonia-black-hole-duffel-40l-900d
+  name: Black Hole Duffel 40L
+  short_name: 900D polyester
+  page: patagonia-black-hole-duffel-40l-us
+  link:
+    url: https://www.patagonia.com/product/black-hole-duffel-bag-40-liters/49339.html
+    kind: product-page
+    affiliate_url: null
+  fabric:
+    shell:
+    - patagonia-900d-recycled-polyester-tpu
+    shell_as_written: 14.1-oz 900-denier 100% postconsumer recycled polyester ripstop with a postindustrial recycled
+      TPU-film laminate
+    lining: 3-oz 200-denier 100% recycled polyester plain weave with a PU coating
+  volume_l: 40
+  weight_g: 1045
+  dims_cm:
+    h: 22
+    w: 50
+    d: 32
+  as_written:
+    weight: 1045g (36.86 oz)
+    volume: 40L
+    dims: 50 x 32 x 22 (cm, AU size guide)
+  units:
+    weight:
+      metric:
+        g: 1045
+        from: maker
+      imperial:
+        lb: 2.3
+        shown: 36.86 oz
+        from: maker
+    dims:
+      metric:
+        cm:
+        - 22
+        - 50
+        - 32
+        from: maker
+      imperial:
+        in:
+        - 8.7
+        - 19.7
+        - 12.6
+        from: converted
+  price:
+    amount: 165
+    currency: USD
+    seller: patagonia
+  made_in: Vietnam
+  warranty: Patagonia guarantees everything it makes and offers a repair, replacement or refund.
+  colourways:
+  - name: 'Sastrugi: Summit Blue'
+    shell: patagonia-900d-recycled-polyester-tpu
+  - name: Smolder Blue w/Amanita Red
+    shell: patagonia-900d-recycled-polyester-tpu
+  - name: Black w/Black
+    shell: patagonia-900d-recycled-polyester-tpu
+  - name: Birch White
+    shell: patagonia-900d-recycled-polyester-tpu
+  - name: 'Hut Tripper: May Grey'
+    shell: patagonia-900d-recycled-polyester-tpu
+  - name: Berry Fig
+    shell: patagonia-900d-recycled-polyester-tpu
+  - name: Cinnamon Brown
+    shell: patagonia-900d-recycled-polyester-tpu
+  checks:
+  - date: '2026-12-25'
+    source: patagonia-black-hole-duffel-40l
+    basis: page
+    method: Patagonia Australia page for style 49339, tagged season S26, with the size guide on the same page for dimensions.
+    fields:
+    - name
+    - fabric.shell
+    - volume_l
+    - weight_g
+    - dims_cm
+    - made_in
+  - date: '2026-12-25'
+    source: patagonia-ironclad-guarantee
+    basis: page
+    method: Brand-wide guarantee page.
+    fields:
+    - warranty
+  - date: '2026-12-27'
+    source: patagonia-black-hole-duffel-40l-us
+    basis: page
+    method: Patagonia US product page, read in a browser.
+    fields:
+    - volume_l
+    - weight_g
+    - dims_cm
+    - price
+    - colourways
+  - date: '2026-12-27'
+    source: patagonia-black-hole-duffel-40l-us
+    basis: page
+    method: Stock on Patagonia's US product page.
+    fields:
+    - colourways
+    note: All seven colours were in stock on 27 Dec 2026.
+  card:
+    opens:
+      value: top
+      words: Zipped lid
+      basis: page
+      source: patagonia-black-hole-duffel-40l
+      read: '2026-12-26'
+      quote: 'interior mesh lid pocket keeps essentials organised'
+    laptop_access: null
+    laptop_fits: null
+    zips: []
+    max_load: null
+    hip_belt: null
+    load_lifters: null
+    frame_sheet: null
+    bottle_pockets: null
+    hidden_pocket: null
+    luggage_pass_through: null
+features:
+- id: patagonia-black-hole-duffel-40l-feature
+  text: "Take the backpack straps off for the flight and fit them again for the walk into town."
+  scope: design
+  status: approved
+  sources:
+  - patagonia-black-hole-duffel-40l
+  applies_to:
+  - patagonia-black-hole-duffel-40l-900d
+claims:
+- id: patagonia-black-hole-duffel-40l-note-weight
+  kind: note
+  text: "On 27 Dec 2026, Patagonia’s page did not say whether the 1,045 g includes the removable backpack straps."
+  support: "Patagonia's product page"
+  scope: general
+  basis: unstated
+  about: weight_g
+  sources:
+  - patagonia-black-hole-duffel-40l
+  observed_on:
+  - patagonia-black-hole-duffel-40l-900d
+  status: approved
+- id: pbhd40-pro-2
+  kind: pro
+  text: The big U-shaped opening makes it easy to pack.
+  voice: reviewers
+  support: three reviews
+  scope: design
+  basis: review
+  sources:
+    - matador-network-patagonia-black-hole-duffel-40l
+    - one-bag-travels-patagonia-black-hole-duffel-40l
+    - pack-hacker-patagonia-black-hole-duffel-40l
+  observed_on:
+    - patagonia-black-hole-duffel-40l-900d
+  status: approved
+  source_notes:
+    - source: matador-network-patagonia-black-hole-duffel-40l
+      version: earlier version
+      about: One tester’s own 40L, glossy in the photos. Affiliate links.
+    - source: one-bag-travels-patagonia-black-hole-duffel-40l
+      version: earlier version
+      about: 2022 review of the glossy 40L. Affiliate links.
+    - source: pack-hacker-patagonia-black-hole-duffel-40l
+      version: earlier version
+      about: Classic Navy sample tested for three weeks; the article was updated on 27 Feb 2026. Affiliate links.
+  evidence:
+    status: supported
+    note: 'Matador Network praises access through the wide U-shaped zip. One Bag Travels found the bag very easy to
+      pack, and also credits its thick fabric for standing up. Pack Hacker describes a horseshoe zip and plenty of
+      room for packing cubes. Reviewed builds: Matador Network, Earlier glossy 40L; One Bag Travels, Earlier glossy
+      40L; Pack Hacker, Earlier 40L.'
+    checked: "2026-12-29"
+    method: Research agent found the sources; a separate checker re-opened each one and checked the line against it.
+  wording_note: The owner approved this wording on 29 Dec 2026.
+- id: pbhd40-pro-3
+  kind: pro
+  text: You can take the straps off before you check the bag in.
+  voice: reviewers
+  support: two reviews
+  scope: design
+  basis: review
+  sources:
+    - pack-hacker-patagonia-black-hole-duffel-40l
+    - matador-network-patagonia-black-hole-duffel-40l
+  observed_on:
+    - patagonia-black-hole-duffel-40l-900d
+  status: approved
+  source_notes:
+    - source: pack-hacker-patagonia-black-hole-duffel-40l
+      version: earlier version
+      about: Classic Navy sample tested for three weeks; the article was updated on 27 Feb 2026. Affiliate links.
+    - source: matador-network-patagonia-black-hole-duffel-40l
+      version: earlier version
+      about: One tester’s own 40L, glossy in the photos. Affiliate links.
+  evidence:
+    status: supported
+    note: 'Pack Hacker suggests removing the backpack straps before checking the bag in, so they don’t catch. Matador
+      Network found them easy to add and remove. Reviewed builds: Pack Hacker, Earlier 40L; Matador Network, Earlier
+      glossy 40L.'
+    checked: "2026-12-29"
+    method: Research agent found the sources; a separate checker re-opened each one and checked the line against it.
+  wording_note: The owner approved this wording on 29 Dec 2026.
+- id: pbhd40-con-3
+  kind: con
+  text: Inside it’s one big space, with nothing to divide it or hold clothes down.
+  voice: reviewers
+  support: two reviews
+  scope: design
+  basis: review
+  sources:
+    - gq-patagonia-black-hole-duffel
+    - one-bag-travels-patagonia-black-hole-duffel-40l
+  observed_on:
+    - patagonia-black-hole-duffel-40l-900d
+  status: approved
+  source_notes:
+    - source: gq-patagonia-black-hole-duffel
+      version: null
+      about: GQ tested the matte 40L and 70L for a month. Only observations explicitly covering both bags are used. Affiliate links.
+    - source: one-bag-travels-patagonia-black-hole-duffel-40l
+      version: earlier version
+      about: 2022 review of the glossy 40L. Affiliate links.
+  evidence:
+    status: supported
+    note: 'GQ describes only a mesh lid pocket and a second small pocket. One Bag Travels describes one big compartment
+      and lists compression straps among the missing features. Reviewed builds: GQ, Matte 40L; One Bag Travels, Earlier
+      glossy 40L.'
+    checked: "2026-12-29"
+    method: Research agent found the sources; a separate checker re-opened each one and checked the line against it.
+  wording_note: The owner approved this wording on 29 Dec 2026.
+- id: pbhd40-con-4
+  kind: con
+  text: Once it’s out of its storage pocket, it’s hard to fold back in.
+  voice: reviewers
+  support: one review and one owner review
+  scope: material
+  basis: review
+  sources:
+    - pack-hacker-patagonia-black-hole-duffel-40l
+    - patagonia-black-hole-duffel-40l-us
+  observed_on:
+    - patagonia-black-hole-duffel-40l-900d
+  status: approved
+  source_notes:
+    - source: pack-hacker-patagonia-black-hole-duffel-40l
+      version: earlier version
+      about: Classic Navy sample tested for three weeks; the article was updated on 27 Feb 2026. Affiliate links.
+    - source: patagonia-black-hole-duffel-40l-us
+      version: null
+      about: One owner review of 20 Dec 2026 on Patagonia’s own page.
+  evidence:
+    status: supported
+    note: 'Pack Hacker found the stiff material makes it difficult to pack into its own pocket. An owner on Patagonia’s
+      page reports the same difficulty. Reviewed builds: Pack Hacker, Earlier 40L; Patagonia, Matte 40L.'
+    checked: "2026-12-29"
+    method: Research agent found the sources; a separate checker re-opened each one and checked the line against it.
+  wording_note: The owner approved this wording on 29 Dec 2026.

@@ -1,0 +1,458 @@
+model:
+  id: aer-travel-weekender
+  brand: aer
+  label: Travel Weekender
+  family: Travel Weekender
+  category: weekender
+  carry_modes:
+    - hand
+    - shoulder
+  use:
+    - travel
+  build_class: structured
+  drawings:
+  - file: drawings/aer-travel-weekender/sketch/aer-travel-weekender-sketch-front.svg
+    kind: drawing
+    view: front
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/aer-travel-weekender/sketch/aer-travel-weekender-sketch-iso.svg
+    kind: drawing
+    view: three-quarter
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/aer-travel-weekender/sketch/aer-travel-weekender-sketch-back.svg
+    kind: drawing
+    view: back
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/aer-travel-weekender/sketch/aer-travel-weekender-sketch-side.svg
+    kind: drawing
+    view: side
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/aer-travel-weekender/sketch/aer-travel-weekender-sketch-open.svg
+    kind: drawing
+    view: open
+    label: Main compartment
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  photos: []
+  reviews:
+    - source: pack-hacker-aer-travel-weekender
+      covers: Roomy; its size can overwhelm smaller frames. Updated 18 Oct 2022. Earns affiliate commission.
+      used_for: []
+    - source: nomads-nation-aer-travel-weekender
+      covers: Enough for 2 to 5 days; bulky when full. The author founded Fyro, a competing bag brand.
+      used_for: []
+    - source: the-gadgeteer-aer-travel-weekender
+      covers: Solidly built. 21 Sep 2023. Bag supplied by Aer.
+      used_for: []
+  pitch:
+    text: "A holdall for short work trips with a separate back pocket for a 16-inch laptop."
+    basis: ours
+    decided: '2026-12-27'
+    source: nomads-nation-aer-travel-weekender
+variants:
+  - id: aer-travel-weekender-cordura-1680d
+    name: Travel Weekender
+    short_name: CORDURA
+    page: aer-travel-weekender
+    link:
+      url: https://aersf.com/products/travel-weekender
+      kind: product-page
+      affiliate_url: null
+    fabric:
+      shell:
+        - cordura-1680d-ballistic-nylon
+      shell_as_written: 1680D Cordura® ballistic nylon exterior (bluesign® approved)
+      lining: Soft woven lining for a premium look and feel (bluesign® approved)
+      other: YKK® zippers, Duraflex® hardware
+    volume_l: 35
+    weight_g: 1230
+    dims_cm:
+      h: 30.5
+      w: 49.5
+      d: 23
+    as_written:
+      weight: 2.7 lbs (US), 1.23kg (2.7 lbs) (UK)
+      volume: 35 L
+      dims: 'Length: 19.5" (49.5 cm) Height: 12" (30.5 cm) Depth: 9" (23 cm)'
+    laptop:
+      max_in: 16
+    price:
+      amount: 189
+      currency: USD
+      seller: aer
+    colourways:
+      - name: Black
+      - name: Navy
+      - name: Olive
+    made_in: China
+    warranty: Lifetime warranty against defects in materials and workmanship
+    checks:
+      - date: '2026-12-27'
+        source: aer-travel-weekender
+        basis: page
+        method: Maker product page, US store
+        fields:
+          - name
+          - fabric.shell
+          - fabric.lining
+          - volume_l
+          - dims_cm
+          - colourways
+          - price
+          - laptop
+      - date: '2026-12-27'
+        source: aer-travel-weekender-uk
+        basis: page
+        method: Aer UK metric specification
+        fields:
+          - weight_g
+      - date: '2026-12-27'
+        source: rushfaster-aer-travel-weekender-duffel-bag
+        basis: page
+        method: Retailer product specification
+        fields:
+          - made_in
+      - date: '2026-12-27'
+        source: aer-warranty
+        basis: page
+        method: Brand-wide warranty page
+        fields:
+          - warranty
+    units:
+      weight:
+        metric:
+          g: 1230
+          from: maker
+        imperial:
+          lb: 2.7
+          from: maker
+      dims:
+        metric:
+          cm:
+            - 30.5
+            - 49.5
+            - 23
+          from: maker
+        imperial:
+          in:
+            - 12
+            - 19.5
+            - 9
+          from: maker
+    card:
+      opens:
+        value: top
+        words: Top zip
+        basis: ours
+        decided: '2026-12-27'
+        looked_at:
+          - aer-travel-weekender
+          - aer-travel-weekender-x-pac
+      laptop_access:
+        value: own_compartment
+        basis: ours
+        decided: '2026-12-27'
+        looked_at:
+          - aer-travel-weekender
+          - aer-travel-weekender-x-pac
+      laptop_fits: null
+      zips:
+        - words: YKK® zippers
+          basis: page
+          source: aer-travel-weekender
+          read: '2026-12-27'
+          quote: YKK® zippers
+      max_load: null
+      hip_belt: null
+      load_lifters: null
+      frame_sheet: null
+      bottle_pockets:
+        value:
+          count: 2
+          kind: external
+        basis: page
+        source: aer-travel-weekender
+        read: '2026-12-27'
+        quote: Exterior water bottle pockets
+      hidden_pocket: null
+      luggage_pass_through:
+        value: true
+        basis: page
+        source: aer-travel-weekender
+        read: '2026-12-27'
+        quote: Luggage handle pass-through
+  - id: aer-travel-weekender-x-pac-vx42
+    name: Travel Weekender X-Pac
+    short_name: X-Pac
+    page: aer-travel-weekender-x-pac
+    link:
+      url: https://aersf.com/products/travel-weekender-x-pac
+      kind: product-page
+      affiliate_url: null
+    fabric:
+      shell:
+        - x-pac-vx42
+      shell_as_written: VX-42 X-Pac™ exterior by Dimension-Polyant®
+      lining: High-visibility ripstop nylon interior (bluesign® approved)
+      other: YKK® waterproof zippers, Duraflex® hardware
+    volume_l: 35
+    weight_g: 1230
+    dims_cm:
+      h: 30.5
+      w: 49.5
+      d: 23
+    as_written:
+      weight: 2.7 lbs (US), 1.23kg (2.7 lbs) (UK)
+      volume: 35 L
+      dims: 'Length: 19.5" (49.5 cm) Height: 12" (30.5 cm) Depth: 9" (23 cm)'
+    laptop:
+      max_in: 16
+    price:
+      amount: 219
+      currency: USD
+      seller: aer
+    colourways:
+      - name: X-Pac
+    made_in: China
+    warranty: Lifetime warranty against defects in materials and workmanship
+    checks:
+      - date: '2026-12-27'
+        source: aer-travel-weekender-x-pac
+        basis: page
+        method: Maker product page, US store
+        fields:
+          - name
+          - fabric.shell
+          - fabric.lining
+          - volume_l
+          - dims_cm
+          - colourways
+          - price
+          - laptop
+      - date: '2026-12-27'
+        source: aer-travel-weekender-x-pac-uk
+        basis: page
+        method: Aer UK metric specification
+        fields:
+          - weight_g
+      - date: '2026-12-27'
+        source: rushfaster-aer-travel-weekender-duffel-bag-x-pac
+        basis: page
+        method: Retailer product specification
+        fields:
+          - made_in
+      - date: '2026-12-27'
+        source: aer-warranty
+        basis: page
+        method: Brand-wide warranty page
+        fields:
+          - warranty
+    units:
+      weight:
+        metric:
+          g: 1230
+          from: maker
+        imperial:
+          lb: 2.7
+          from: maker
+      dims:
+        metric:
+          cm:
+            - 30.5
+            - 49.5
+            - 23
+          from: maker
+        imperial:
+          in:
+            - 12
+            - 19.5
+            - 9
+          from: maker
+    card:
+      opens:
+        value: top
+        words: Top zip
+        basis: ours
+        decided: '2026-12-27'
+        looked_at:
+          - aer-travel-weekender
+          - aer-travel-weekender-x-pac
+      laptop_access:
+        value: own_compartment
+        basis: ours
+        decided: '2026-12-27'
+        looked_at:
+          - aer-travel-weekender
+          - aer-travel-weekender-x-pac
+      laptop_fits: null
+      zips:
+        - words: YKK® waterproof zippers
+          basis: page
+          source: aer-travel-weekender-x-pac
+          read: '2026-12-27'
+          quote: YKK® waterproof zippers
+      max_load: null
+      hip_belt: null
+      load_lifters: null
+      frame_sheet: null
+      bottle_pockets:
+        value:
+          count: 2
+          kind: external
+        basis: page
+        source: aer-travel-weekender-x-pac
+        read: '2026-12-27'
+        quote: Exterior water bottle pockets
+      hidden_pocket: null
+      luggage_pass_through:
+        value: true
+        basis: page
+        source: aer-travel-weekender-x-pac
+        read: '2026-12-27'
+        quote: Luggage handle pass-through
+features:
+  - id: aer-travel-weekender-feature
+    text: "The front folds down so you can reach your passport and charging cable without disturbing your clothes."
+    scope: design
+    status: approved
+    sources:
+      - aer-travel-weekender
+      - aer-travel-weekender-x-pac
+      - pack-hacker-aer-travel-weekender
+    applies_to:
+      - aer-travel-weekender-cordura-1680d
+      - aer-travel-weekender-x-pac-vx42
+claims:
+  - id: atw-pro-1
+    kind: pro
+    text: The bag stays open on its own while you pack.
+    voice: reviewers
+    support: one review
+    scope: design
+    basis: review
+    sources:
+      - the-gadgeteer-aer-travel-weekender
+    observed_on:
+      - aer-travel-weekender-cordura-1680d
+    status: approved
+    source_notes:
+      - source: the-gadgeteer-aer-travel-weekender
+        version: null
+        about: Aer supplied the ballistic nylon bag for testing.
+    evidence:
+      status: supported
+      note: 'The Gadgeteer loaded the large compartment without having to prop it open. Reviewed builds: The Gadgeteer,
+        CORDURA.'
+      checked: "2026-12-29"
+      method: Research agent found the sources; a separate checker re-opened each one and checked the line against it.
+    wording_note: The owner approved this wording on 29 Dec 2026.
+  - id: atw-pro-2
+    kind: pro
+    text: You can slide the pad along the strap to centre it on your shoulder.
+    voice: reviewers
+    support: two reviews
+    scope: design
+    basis: review
+    sources:
+      - the-gadgeteer-aer-travel-weekender
+      - pack-hacker-aer-travel-weekender
+    observed_on:
+      - aer-travel-weekender-cordura-1680d
+    status: approved
+    source_notes:
+      - source: the-gadgeteer-aer-travel-weekender
+        version: null
+        about: Aer supplied the ballistic nylon bag for testing.
+      - source: pack-hacker-aer-travel-weekender
+        version: null
+        about: The review identifies 1680D ballistic nylon. Affiliate links.
+    evidence:
+      status: supported
+      note: 'The Gadgeteer centred the floating pad. Pack Hacker describes it sliding in either direction. Reviewed
+        builds: The Gadgeteer, CORDURA; Pack Hacker, CORDURA.'
+      checked: "2026-12-29"
+      method: Research agent found the sources; a separate checker re-opened each one and checked the line against it.
+    wording_note: The owner approved this wording on 29 Dec 2026.
+  - id: atw-con-1
+    kind: con
+    text: A bottle can slip out when the bag hangs across your body.
+    voice: reviewers
+    support: one review
+    scope: design
+    basis: review
+    sources:
+      - pack-hacker-aer-travel-weekender
+    observed_on:
+      - aer-travel-weekender-cordura-1680d
+    status: approved
+    source_notes:
+      - source: pack-hacker-aer-travel-weekender
+        version: null
+        about: The review identifies 1680D ballistic nylon. Affiliate links.
+    evidence:
+      status: supported
+      note: 'Pack Hacker notes the unelasticated openings and the risk of bottles falling out in crossbody use. Reviewed
+        builds: Pack Hacker, CORDURA.'
+      checked: "2026-12-29"
+      method: Research agent found the sources; a separate checker re-opened each one and checked the line against it.
+    wording_note: The owner approved this wording on 29 Dec 2026.
+  - id: atw-con-2
+    kind: con
+    text: The vertical front zip needs a firm tug.
+    voice: reviewers
+    support: two reviews
+    scope: design
+    basis: review
+    sources:
+      - pack-hacker-aer-travel-weekender
+      - nomads-nation-aer-travel-weekender
+    observed_on:
+      - aer-travel-weekender-cordura-1680d
+    status: approved
+    source_notes:
+      - source: pack-hacker-aer-travel-weekender
+        version: null
+        about: The review identifies 1680D ballistic nylon. Affiliate links.
+      - source: nomads-nation-aer-travel-weekender
+        version: null
+        about: The reviewer identifies 1680D ballistic nylon and founded competing brand Fyro.
+    evidence:
+      status: supported
+      note: 'Pack Hacker found the track hard to work. Nomads Nation describes resistance from the zip’s coating and
+        uses the tabs for leverage. Aer’s X-Pac page lists waterproof zips (aersf.com/products/travel-weekender-x-pac,
+        read 29 Dec 2026). Reviewed builds: Pack Hacker, CORDURA; Nomads Nation, CORDURA.'
+      checked: "2026-12-29"
+      method: Research agent found the sources; a separate checker re-opened each one and checked the line against it.
+    wording_note: The owner approved this wording on 29 Dec 2026.
+  - id: atw-con-3
+    kind: con
+    text: A full front pocket crowds the organiser behind it.
+    voice: reviewers
+    support: one review
+    scope: design
+    basis: review
+    sources:
+      - pack-hacker-aer-travel-weekender
+    observed_on:
+      - aer-travel-weekender-cordura-1680d
+    status: approved
+    source_notes:
+      - source: pack-hacker-aer-travel-weekender
+        version: null
+        about: The review identifies 1680D ballistic nylon. Affiliate links.
+    evidence:
+      status: supported
+      note: 'Pack Hacker found less space in the second pocket with gloves, a hat and a jacket in front. Reviewed
+        builds: Pack Hacker, CORDURA.'
+      checked: "2026-12-29"
+      method: Research agent found the sources; a separate checker re-opened each one and checked the line against it.
+    wording_note: The owner approved this wording on 29 Dec 2026.

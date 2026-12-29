@@ -152,7 +152,7 @@ export function layoutScreenBags(
 }
 
 /** Straight-line distance across `x` and `y`. Run for every candidate place, where `Math.hypot` is slow. */
-const length = (x: number, y: number) => Math.sqrt(x * x + y * y);
+export const length = (x: number, y: number) => Math.sqrt(x * x + y * y);
 
 export function boxesHit(a: Box, b: Box, pad = 0): boolean {
   return a.x - pad < b.x + b.w && b.x - pad < a.x + a.w && a.y - pad < b.y + b.h && b.y - pad < a.y + a.h;

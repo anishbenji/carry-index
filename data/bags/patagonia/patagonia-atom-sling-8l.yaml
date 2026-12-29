@@ -1,0 +1,166 @@
+model:
+  id: patagonia-atom-sling-8l
+  brand: patagonia
+  label: Atom Sling 8L
+  family: Atom
+  category: sling
+  sub_styles:
+    - edc-sling
+  carry_modes:
+    - shoulder
+  use:
+    - edc
+    - outdoor
+  build_class: ultralight
+  drawings:
+  - file: drawings/patagonia-atom-sling-8l/sketch/patagonia-atom-sling-8l-sketch-front.svg
+    kind: drawing
+    view: front
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/patagonia-atom-sling-8l/sketch/patagonia-atom-sling-8l-sketch-iso.svg
+    kind: drawing
+    view: three-quarter
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/patagonia-atom-sling-8l/sketch/patagonia-atom-sling-8l-sketch-back.svg
+    kind: drawing
+    view: back
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/patagonia-atom-sling-8l/sketch/patagonia-atom-sling-8l-sketch-side.svg
+    kind: drawing
+    view: side
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  photos: []
+  reviews:
+    - source: pack-hacker-patagonia-atom-sling-8l
+      covers: The earlier 630D version. Finds a padded sleeve for a tablet and a small front pocket.
+      used_for: []
+  pitch:
+    text: "A close-fitting sling for cycling or catching the bus."
+    basis: ours
+    decided: '2026-12-27'
+    source: patagonia-atom-sling-8l
+variants:
+  - id: patagonia-atom-sling-8l-400d-recycled-polyester
+    name: Atom Sling 8L
+    short_name: 400D recycled polyester
+    page: patagonia-atom-sling-8l
+    link:
+      url: https://www.patagonia.com/product/atom-sling-bag-8-liters/48262.html
+      kind: product-page
+      affiliate_url: null
+    fabric:
+      shell:
+        - patagonia-400d-recycled-polyester-ripstop
+      shell_as_written: 7.3-oz 400-denier 100% postconsumer recycled polyester ripstop with a PU coating
+      lining: 200D recycled polyester
+    volume_l: 8
+    weight_g: 340
+    dims_cm:
+      h: 34.3
+      w: 22.9
+      d: 7.6
+    as_written:
+      weight: 12 oz (340 g)
+      volume: 8 L (488 cu in)
+      dims: 13.5" x 9" x 3"
+    units:
+      weight:
+        metric:
+          g: 340
+          from: maker
+        imperial:
+          lb: 0.75
+          shown: 12 oz
+          from: maker
+      dims:
+        metric:
+          cm:
+            - 34.3
+            - 22.9
+            - 7.6
+          from: converted
+        imperial:
+          in:
+            - 13.5
+            - 9
+            - 3
+          from: maker
+    price:
+      amount: 69
+      currency: USD
+      seller: patagonia
+    colourways:
+      - name: Blue Sage
+      - name: Black
+      - name: Smolder Blue
+      - name: Weathered Stone
+      - name: Gem Green
+      - name: May Grey
+      - name: Cover Green
+      - name: Berry Fig
+    warranty: Ironclad Guarantee
+    notes:
+      weight_g: 'Pack Hacker''s 10.1 oz and 17 x 10 x 3 in are of the earlier 630D nylon version, not this one.'
+    checks:
+      - date: '2026-12-11'
+        source: patagonia-atom-sling-8l
+        basis: page
+        method: Maker product page, US prices
+        fields:
+          - fabric.shell
+          - warranty
+          - fabric.lining
+      - date: '2026-12-27'
+        source: patagonia-atom-sling-8l
+        basis: page
+        method: Maker product page, US prices, read in a browser
+        fields:
+          - name
+          - volume_l
+          - weight_g
+          - dims_cm
+          - price
+          - colourways
+      - date: '2026-12-27'
+        source: patagonia-atom-sling-8l
+        basis: page
+        method: Stock on the maker's US product page
+        fields:
+          - colourways
+        note: All eight colours were in stock on 27 Dec 2026.
+    card:
+      opens:
+        value: front_panel
+        words: Zip round the front
+        basis: ours
+        decided: '2026-12-27'
+        looked_at:
+          - patagonia-atom-sling-8l
+      laptop_access: null
+      laptop_fits: null
+      zips: []
+      max_load: null
+      hip_belt: null
+      load_lifters: null
+      frame_sheet: null
+      bottle_pockets: null
+      hidden_pocket: null
+      luggage_pass_through: null
+features:
+  - id: patagonia-atom-sling-8l-feature
+    text: "Tuck-away straps let you carry a yoga mat or spare layer on the front."
+    scope: design
+    status: approved
+    sources:
+      - patagonia-atom-sling-8l
+    applies_to:
+      - patagonia-atom-sling-8l-400d-recycled-polyester
+claims: []

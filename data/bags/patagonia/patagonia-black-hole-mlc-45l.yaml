@@ -1,0 +1,186 @@
+model:
+  id: patagonia-black-hole-mlc-45l
+  brand: patagonia
+  label: Black Hole MLC 45L
+  family: Black Hole MLC
+  category: backpack
+  sub_styles:
+  - travel-pack
+  carry_modes:
+  - backpack_straps
+  - shoulder
+  - hand
+  use:
+  - travel
+  build_class: structured
+  drawings:
+  - file: drawings/patagonia-black-hole-mlc-45l/sketch/patagonia-black-hole-mlc-45l-sketch-front.svg
+    kind: drawing
+    view: front
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/patagonia-black-hole-mlc-45l/sketch/patagonia-black-hole-mlc-45l-sketch-iso.svg
+    kind: drawing
+    view: three-quarter
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/patagonia-black-hole-mlc-45l/sketch/patagonia-black-hole-mlc-45l-sketch-back.svg
+    kind: drawing
+    view: back
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/patagonia-black-hole-mlc-45l/sketch/patagonia-black-hole-mlc-45l-sketch-side.svg
+    kind: drawing
+    view: side
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/patagonia-black-hole-mlc-45l/sketch/patagonia-black-hole-mlc-45l-sketch-open.svg
+    kind: drawing
+    view: open
+    label: Main compartment
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  photos: []
+  reviews:
+  - source: pack-hacker-patagonia-black-hole-mlc
+    covers: 'Feels big: "a massive travel backpack with enough space for all your gear and then some". Says it may
+      be challenging for smaller people to carry. Generation of the tested bag not stated.'
+    used_for: []
+  pitch:
+    text: "A soft suitcase with backpack straps for longer trips."
+    basis: ours
+    decided: '2026-12-26'
+    source: patagonia-black-hole-mlc-45l
+variants:
+- id: patagonia-black-hole-mlc-45l-300d
+  name: Black Hole MLC 45L
+  short_name: 300D polyester
+  page: patagonia-black-hole-mlc-45l-us
+  link:
+    url: https://www.patagonia.com/product/black-hole-mlc-convertible-carry-on-backpack-45-liters/49307.html
+    kind: product-page
+    affiliate_url: null
+  fabric:
+    shell:
+    - patagonia-300d-recycled-polyester-tpu
+    shell_as_written: 8.7-oz 300-denier 100% postconsumer recycled polyester ripstop with a postindustrial recycled
+      TPU-film laminate
+    lining: 3-oz 200-denier 100% recycled polyester plain weave with a PU coating
+  volume_l: 45
+  weight_g: 1635
+  dims_cm:
+    h: 56
+    w: 37
+    d: 19
+  as_written:
+    weight: 1635g (57.67 oz)
+    volume: 45L
+    dims: 56 x 37 x 19 (cm, AU size guide)
+  laptop:
+    max_in: 15
+  units:
+    weight:
+      metric:
+        g: 1635
+        from: maker
+      imperial:
+        lb: 3.6
+        shown: 57.67 oz
+        from: maker
+    dims:
+      metric:
+        cm:
+        - 56
+        - 37
+        - 19
+        from: maker
+      imperial:
+        in:
+        - 22
+        - 14.6
+        - 7.5
+        from: converted
+  price:
+    amount: 249
+    currency: USD
+    seller: patagonia
+  made_in: Vietnam
+  warranty: Patagonia guarantees everything it makes and offers a repair, replacement or refund.
+  colourways:
+  - name: Berry Fig
+    shell: patagonia-300d-recycled-polyester-tpu
+  - name: Black w/Black
+    shell: patagonia-300d-recycled-polyester-tpu
+  - name: Weathered Stone
+    shell: patagonia-300d-recycled-polyester-tpu
+  checks:
+  - date: '2026-12-25'
+    source: patagonia-black-hole-mlc-45l
+    basis: page
+    method: Patagonia Australia page for style 49307, tagged season S26, with the size guide on the same page for
+      dimensions.
+    fields:
+    - name
+    - fabric.shell
+    - volume_l
+    - weight_g
+    - dims_cm
+    - made_in
+    - laptop
+  - date: '2026-12-27'
+    source: patagonia-black-hole-mlc-45l-us
+    basis: page
+    method: Patagonia US product page, read in a browser.
+    fields:
+    - volume_l
+    - weight_g
+    - price
+    - colourways
+  - date: '2026-12-25'
+    source: patagonia-ironclad-guarantee
+    basis: page
+    method: Brand-wide guarantee page.
+    fields:
+    - warranty
+  card:
+    opens: null
+    laptop_access:
+      value: own_compartment
+      basis: page
+      source: patagonia-black-hole-mlc-45l
+      read: '2026-12-25'
+      quote: laptop carrier zips open and lies flat for easy TSA compliance
+    laptop_fits: null
+    zips: []
+    max_load: null
+    hip_belt:
+      value: included
+      basis: page
+      source: patagonia-black-hole-mlc-45l
+      read: '2026-12-25'
+      quote: hip belt doubles as the shoulder strap
+    load_lifters: null
+    frame_sheet: null
+    bottle_pockets: null
+    hidden_pocket: null
+    luggage_pass_through:
+      value: true
+      basis: page
+      source: patagonia-black-hole-mlc-45l
+      read: '2026-12-25'
+      quote: can be slipped over the handle of rolling luggage
+features:
+- id: patagonia-black-hole-mlc-45l-feature
+  text: "Use the wide loop on the back as a grab handle or slip it over a suitcase handle."
+  scope: design
+  status: approved
+  sources:
+  - patagonia-black-hole-mlc-45l
+  applies_to:
+  - patagonia-black-hole-mlc-45l-300d
+claims: []

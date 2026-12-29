@@ -1,0 +1,248 @@
+model:
+  id: mission-workshop-spar-ultra-8l
+  brand: mission-workshop
+  label: Spar Ultra
+  family: Spar
+  category: sling
+  sub_styles:
+    - tech-sling
+  carry_modes:
+    - shoulder
+  use:
+    - edc
+  build_class: structured
+  drawings:
+  - file: drawings/mission-workshop-spar-ultra-8l/sketch/mission-workshop-spar-ultra-8l-sketch-front.svg
+    kind: drawing
+    view: front
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/mission-workshop-spar-ultra-8l/sketch/mission-workshop-spar-ultra-8l-sketch-iso.svg
+    kind: drawing
+    view: three-quarter
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/mission-workshop-spar-ultra-8l/sketch/mission-workshop-spar-ultra-8l-sketch-back.svg
+    kind: drawing
+    view: back
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/mission-workshop-spar-ultra-8l/sketch/mission-workshop-spar-ultra-8l-sketch-side.svg
+    kind: drawing
+    view: side
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  photos: []
+  reviews:
+    - source: the-perfect-pack-mission-workshop-spar
+      covers: Says the main compartment can grow by 2 to 3 L.
+      used_for: []
+    - source: pack-hacker-mission-workshop-spar
+      covers: A 15 in laptop fits, tightly.
+      used_for: []
+    - source: nine-to-five-toys-mission-workshop-spar
+      covers: Nothing measured.
+      used_for: []
+  pitch:
+    text: "A lightweight everyday sling that converts to a backpack with an optional harness."
+    basis: ours
+    decided: '2026-12-27'
+    source: mission-workshop-spar-ultra
+variants:
+  - id: mission-workshop-spar-ultra-8l-ultra-400x
+    name: Spar Ultra
+    short_name: ULTRA 400X
+    page: mission-workshop-spar-ultra
+    link:
+      url: https://missionworkshop.com/products/spar-ultra-sling
+      kind: product-page
+      affiliate_url: null
+    fabric:
+      shell:
+        - ultra-400x
+      shell_as_written: Challenge Ultra 400 X
+    volume_l: 8
+    weight_g: 640
+    dims_cm:
+      h: 39.4
+      w: 24.8
+      d: 8.3
+    as_written:
+      weight: 1.4 lbs. (.64 kg)
+      volume: 8L
+      dims: 15.5" x 9.75" x 3.25"
+    units:
+      weight:
+        metric:
+          g: 640
+          from: maker
+        imperial:
+          lb: 1.4
+          from: maker
+      dims:
+        metric:
+          cm:
+            - 39.4
+            - 24.8
+            - 8.3
+          from: converted
+        imperial:
+          in:
+            - 15.5
+            - 9.75
+            - 3.25
+          from: maker
+    price:
+      amount: 265
+      currency: USD
+      seller: mission-workshop
+    colourways:
+      - name: Black Ultra
+    warranty: Mission Workshop covers defects in materials and workmanship.
+    made_in: USA
+    notes:
+      price: 'The page shows $265 as its "sale price" and $225 as its "regular price". $265 is what the shop charges.'
+      weight_g: 'Mission Workshop gives the weight as "empty".'
+    checks:
+      - date: '2026-12-27'
+        source: mission-workshop-spar-ultra
+        basis: page
+        method: Maker product page, US prices
+        fields:
+          - name
+          - fabric.shell
+          - volume_l
+          - weight_g
+          - dims_cm
+          - price
+          - colourways
+          - warranty
+          - made_in
+    card:
+      opens:
+        value: top
+        words: Top flap, or side zip
+        basis: page
+        source: mission-workshop-spar-ultra
+        read: '2026-12-27'
+        quote: with entry through the top flap or side zip
+      laptop_access: null
+      laptop_fits: null
+      zips:
+        - words: YKK AquaGuard zips
+          basis: page
+          source: mission-workshop-spar-ultra
+          read: '2026-12-27'
+          quote: YKK Aquaguard zippers
+      max_load: null
+      hip_belt: null
+      load_lifters: null
+      frame_sheet: null
+      bottle_pockets: null
+      hidden_pocket: null
+      luggage_pass_through: null
+features:
+  - id: mission-workshop-spar-ultra-8l-feature
+    text: "A side zip lets you reach inside without taking the sling off."
+    scope: design
+    status: approved
+    sources:
+      - mission-workshop-spar-ultra
+    applies_to:
+      - mission-workshop-spar-ultra-8l-ultra-400x
+claims:
+  - id: mwsu8-pro-1
+    kind: pro
+    text: The magnetic buckle on the flap opens with one hand and clicks shut.
+    voice: reviewers
+    support: three earlier reviews of the shared buckle
+    scope: design
+    basis: review
+    sources:
+      - pack-hacker-mission-workshop-spar
+      - nine-to-five-toys-mission-workshop-spar
+      - the-perfect-pack-mission-workshop-spar
+    observed_on: []
+    status: approved
+    source_notes:
+      - source: pack-hacker-mission-workshop-spar
+        version: earlier version
+        about: 2019–20 review of the earlier sling. Same 8L Spar design and Fidlock top flap. One month of use.
+          Affiliate links.
+      - source: nine-to-five-toys-mission-workshop-spar
+        version: earlier version
+        about: 2019–20 review of the earlier sling. Same 8L Spar design and Fidlock top flap. Affiliate links.
+      - source: the-perfect-pack-mission-workshop-spar
+        version: earlier version
+        about: 2019–20 review of the earlier sling. Same 8L Spar design and Fidlock top flap. Months of use.
+    evidence:
+      status: supported
+      note: 'Pack Hacker operated the buckle one-handed, 9to5Toys heard the click and The Perfect Pack found it easy
+        to use. The current sling retains the one-handed magnetic buckle. Reviewed builds: Pack Hacker, Earlier 8
+        L, VX-07 Diamond Ripstop; 9to5Toys, Earlier 8 L, VX-07 Diamond Ripstop; The Perfect Pack, Earlier 8 L, HT500.'
+      checked: "2026-12-29"
+      method: Research agent found the sources; a separate checker re-opened each one and checked the line against it.
+    wording_note: The owner approved this wording on 29 Dec 2026.
+  - id: mwsu8-pro-2
+    kind: pro
+    text: The soft front pocket has room for glasses and a clip for keys.
+    voice: reviewers
+    support: three earlier reviews of the shared pocket
+    scope: design
+    basis: review
+    sources:
+      - pack-hacker-mission-workshop-spar
+      - the-perfect-pack-mission-workshop-spar
+      - nine-to-five-toys-mission-workshop-spar
+    observed_on: []
+    status: approved
+    source_notes:
+      - source: pack-hacker-mission-workshop-spar
+        version: earlier version
+        about: 2019–20 review of the earlier sling. Same 8L Spar front pocket. One month of use. Affiliate links.
+      - source: the-perfect-pack-mission-workshop-spar
+        version: earlier version
+        about: 2019–20 review of the earlier sling. Same 8L Spar front pocket. Months of use.
+      - source: nine-to-five-toys-mission-workshop-spar
+        version: earlier version
+        about: 2019–20 review of the earlier sling. Same 8L Spar front pocket. Affiliate links.
+    evidence:
+      status: supported
+      note: 'Pack Hacker, The Perfect Pack and 9to5Toys describe the lined pocket and clip on earlier slings. The
+        current version retains the lined phone pocket and hook. There is no scratch guarantee. Reviewed builds: Pack
+        Hacker, Earlier 8 L, VX-07 Diamond Ripstop; The Perfect Pack, Earlier 8 L, HT500; 9to5Toys, Earlier 8 L, VX-07
+        Diamond Ripstop.'
+      checked: "2026-12-29"
+      method: Research agent found the sources; a separate checker re-opened each one and checked the line against it.
+    wording_note: The owner approved this wording on 29 Dec 2026.
+  - id: mwsu8-con-1
+    kind: con
+    text: Small things are hard to keep apart in the main compartment.
+    voice: reviewers
+    support: two earlier reviews of the shared layout
+    scope: design
+    basis: review
+    sources:
+      - pack-hacker-mission-workshop-spar
+      - the-perfect-pack-mission-workshop-spar
+    observed_on: []
+    status: approved
+    source_notes:
+      - source: pack-hacker-mission-workshop-spar
+        version: earlier version
+        about: 2019–20 review of the earlier sling. Same interior layout. One month of use. Affiliate links.
+      - source: the-perfect-pack-mission-workshop-spar
+        version: earlier version
+        about: 2019–20 review of the earlier sling. Same interior layout. Months of use.
+    evidence:
+      status: supported
+      note: 'Pack Hacker used pouches. The Perfect Pack confirms the open main space with a tablet sleeve. The current
+        layout matches. A pouch is optional. Reviewed builds: Pack Hacker, Earlier 8 L, VX-07 Diamond Ripstop; The
+        Perfect Pack, Earlier 8 L, HT500.'
+      checked: "2026-12-29"
+      method: Research agent found the sources; a separate checker re-opened each one and checked the line against it.
+    wording_note: The owner approved this wording on 29 Dec 2026.

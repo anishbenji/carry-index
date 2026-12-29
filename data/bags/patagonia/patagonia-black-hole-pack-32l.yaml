@@ -1,0 +1,196 @@
+model:
+  id: patagonia-black-hole-pack-32l
+  brand: patagonia
+  label: Black Hole Pack 32L
+  family: Black Hole Pack
+  category: backpack
+  sub_styles:
+  - daypack
+  - travel-pack
+  carry_modes:
+  - backpack_straps
+  - hand
+  use:
+  - edc
+  - travel
+  build_class: ultralight
+  drawings:
+  - file: drawings/patagonia-black-hole-pack-32l/sketch/patagonia-black-hole-pack-32l-sketch-front.svg
+    kind: drawing
+    view: front
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/patagonia-black-hole-pack-32l/sketch/patagonia-black-hole-pack-32l-sketch-iso.svg
+    kind: drawing
+    view: three-quarter
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/patagonia-black-hole-pack-32l/sketch/patagonia-black-hole-pack-32l-sketch-back.svg
+    kind: drawing
+    view: back
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/patagonia-black-hole-pack-32l/sketch/patagonia-black-hole-pack-32l-sketch-side.svg
+    kind: drawing
+    view: side
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  photos: []
+  reviews:
+  - source: pack-hacker-patagonia-black-hole-pack-32l
+    covers: 'Feels big: "a very roomy backpack". Sits long, so it can touch the lower back on short people. Older
+      glossy bag.'
+    used_for: []
+  - source: cleverhiker-patagonia-black-hole-pack-32l
+    covers: '"The perfect size for weekend trips and the minimalist traveler". Page dated 8 Jun 2026.'
+    used_for: []
+  pitch:
+    text: "A work backpack with large pockets on the top and front for travel essentials."
+    basis: ours
+    decided: '2026-12-26'
+    source: patagonia-black-hole-pack-32l
+variants:
+- id: patagonia-black-hole-pack-32l-300d
+  name: Black Hole Pack 32L
+  short_name: 300D polyester
+  page: patagonia-black-hole-pack-32l-us
+  link:
+    url: https://www.patagonia.com/product/black-hole-pack-32-liters/49302.html
+    kind: product-page
+    affiliate_url: null
+  fabric:
+    shell:
+    - patagonia-300d-recycled-polyester-tpu
+    shell_as_written: 8.7-oz 300-denier 100% postconsumer recycled polyester ripstop with a postindustrial recycled
+      TPU-film laminate
+    lining: 3-oz 200-denier 100% recycled polyester plain weave with a PU coating
+  volume_l: 32
+  weight_g: 760
+  dims_cm:
+    h: 52
+    w: 28
+    d: 21
+  as_written:
+    weight: 760g (26.81 oz)
+    volume: 32L
+    dims: 52 x 28 x 21 (cm, AU size guide)
+  laptop:
+    max_in: 15
+  units:
+    weight:
+      metric:
+        g: 760
+        from: maker
+      imperial:
+        lb: 1.68
+        shown: 26.81 oz
+        from: maker
+    dims:
+      metric:
+        cm:
+        - 52
+        - 28
+        - 21
+        from: maker
+      imperial:
+        in:
+        - 20.5
+        - 11
+        - 8.3
+        from: converted
+  price:
+    amount: 179
+    currency: USD
+    seller: patagonia
+  made_in: Vietnam
+  warranty: Patagonia guarantees everything it makes and offers a repair, replacement or refund.
+  colourways:
+  - name: Smolder Blue w/Forge Grey
+    shell: patagonia-300d-recycled-polyester-tpu
+  - name: Black w/Black
+    shell: patagonia-300d-recycled-polyester-tpu
+  - name: Birch White
+    shell: patagonia-300d-recycled-polyester-tpu
+  - name: Berry Fig
+    shell: patagonia-300d-recycled-polyester-tpu
+  - name: Cinnamon Brown
+    shell: patagonia-300d-recycled-polyester-tpu
+  - name: 'Sastrugi: Summit Blue'
+    shell: patagonia-300d-recycled-polyester-tpu
+  checks:
+  - date: '2026-12-25'
+    source: patagonia-black-hole-pack-32l
+    basis: page
+    method: Patagonia Australia page for style 49302, tagged season S26, with the size guide on the same page for dimensions.
+    fields:
+    - name
+    - fabric.shell
+    - volume_l
+    - weight_g
+    - dims_cm
+    - made_in
+    - laptop
+  - date: '2026-12-25'
+    source: patagonia-ironclad-guarantee
+    basis: page
+    method: Brand-wide guarantee page.
+    fields:
+    - warranty
+  - date: '2026-12-27'
+    source: patagonia-black-hole-pack-32l-us
+    basis: page
+    method: Patagonia US product page, read in a browser.
+    fields:
+    - volume_l
+    - weight_g
+    - dims_cm
+    - price
+    - colourways
+  - date: '2026-12-27'
+    source: patagonia-black-hole-pack-32l-us
+    basis: page
+    method: Stock on Patagonia's US product page.
+    fields:
+    - colourways
+    note: All six colours were in stock on 27 Dec 2026.
+  card:
+    opens: null
+    laptop_access:
+      value: side_zip
+      basis: page
+      source: patagonia-black-hole-pack-32l
+      read: '2026-12-25'
+      quote: easy to access through a side zipper
+    laptop_fits: null
+    zips: []
+    max_load: null
+    hip_belt: null
+    load_lifters: null
+    frame_sheet: null
+    bottle_pockets:
+      value: { count: 2, kind: stretch }
+      basis: page
+      source: patagonia-black-hole-pack-32l
+      read: '2026-12-25'
+      quote: two stretch-woven side pockets hold water bottles or guidebooks
+    hidden_pocket: null
+    luggage_pass_through:
+      value: true
+      basis: page
+      source: patagonia-black-hole-pack-32l
+      read: '2026-12-25'
+      quote: Back-panel handle acts as a pass-through
+features:
+- id: patagonia-black-hole-pack-32l-feature
+  text: "Take your laptop out through the side zip."
+  scope: design
+  status: approved
+  sources:
+  - patagonia-black-hole-pack-32l
+  applies_to:
+  - patagonia-black-hole-pack-32l-300d
+claims: []

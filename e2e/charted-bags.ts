@@ -12,8 +12,9 @@ export function listedBags(path: string): PublicModel[] {
     "/totes": ["tote"],
     "/duffels": ["duffel", "weekender"],
   }[path] ?? ["backpack"];
+  const only = path.split("/")[2];
   const listed = ({ fabric, alsoFabrics = [] }: PublicModel["builds"][number]) =>
-    path !== "/backpacks/uhmwpe" || [fabric, ...alsoFabrics].includes("uhmwpe");
+    !only || [fabric, ...alsoFabrics].some((f) => f === only);
   return exportedModels()
     .filter((m) => types.includes(m.category))
     .map((m) => ({ ...m, builds: m.builds.filter(listed) }))

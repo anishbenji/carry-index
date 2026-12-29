@@ -149,14 +149,14 @@ describe("support lines", () => {
   });
 
   it("links a bag page's fabric by its family where the grade has no note of its own, and leaves the rest unlinked", () => {
-    const linked = (style: string, family: string) =>
+    const linked = (style: string, family: string, maker?: string) =>
       bagFabricPath(style, {
         shellFabrics: [
           { style: "ULTRA 200X", family: "ULTRA X" },
-          { style, family },
+          { style, family, ...(maker && { maker }) },
         ],
       });
-    for (const [style, family, path] of [
+    for (const [style, family, path, maker] of [
       ["ULTRA 400X", "ULTRA X", "/fabrics/ultra"],
       ["ALUULA Graflyte", "ALUULA", "/fabrics/graflyte"],
       ["X-Pac VX21", "X-Pac", "/fabrics/x-pac"],
@@ -164,25 +164,25 @@ describe("support lines", () => {
       ["1000D CORDURA nylon", "nylon", "/fabrics/nylon"],
       ["Example House Weave", "nylon", "/fabrics/nylon"],
       ["1680D CORDURA ballistic nylon", "nylon", "/fabrics/nylon"],
-      ["Baida Nylon", "nylon", "/fabrics/nylon-makers#bellroy"],
-      ["CarbonLite 330D Kodra", "nylon", "/fabrics/nylon-makers#fyro"],
-      ["Urban Ripstop 420D nylon", "nylon", "/fabrics/nylon-makers#moment"],
-      ["NEO Shield 210D", "nylon", "/fabrics/nylon-makers#niid"],
-      ["Baby Ballistic 640D", "nylon", "/fabrics/nylon-makers#pioneer-carry"],
-      ["MANDARIN 840", "nylon", "/fabrics/nylon-makers#pioneer-carry"],
-      ["Everlast Nylon", "nylon", "/fabrics/nylon-makers#scarters"],
-      ["Versa Shell 400D nylon", "nylon", "/fabrics/nylon-makers#peak-design"],
-      ["210D high-tenacity nylon 6,6", "nylon", "/fabrics/nylon-makers#evergoods"],
-      ["Coated Baida Ripstop", "nylon", "/fabrics/nylon-makers#bellroy"],
-      ["Axoflux 400D ripstop nylon", "nylon", "/fabrics/nylon-makers#alpaka"],
-      ["Axoflux 600D", "polyester", "/fabrics/polyester"],
+      ["Baida Nylon", "nylon", "/fabrics/nylon-makers#bellroy", "Bellroy"],
+      ["CarbonLite 330D Kodra", "nylon", "/fabrics/nylon-makers#fyro", "Fyro"],
+      ["Urban Ripstop 420D nylon", "nylon", "/fabrics/nylon-makers#moment", "Moment"],
+      ["NEO Shield 210D", "nylon", "/fabrics/nylon-makers#niid", "NIID"],
+      ["Baby Ballistic 640D", "nylon", "/fabrics/nylon-makers#pioneer-carry", "Pioneer Carry"],
+      ["MANDARIN 840", "nylon", "/fabrics/nylon-makers#pioneer-carry", "Pioneer Carry"],
+      ["Everlast Nylon", "nylon", "/fabrics/nylon-makers#scarters", "Scarters"],
+      ["Versa Shell 400D nylon", "nylon", "/fabrics/nylon-makers#peak-design", "Peak Design"],
+      ["210D high-tenacity nylon 6,6", "nylon", "/fabrics/nylon-makers#evergoods", "EVERGOODS"],
+      ["Coated Baida Ripstop", "nylon", "/fabrics/nylon-makers#bellroy", "Bellroy"],
+      ["Axoflux 400D ripstop nylon", "nylon", "/fabrics/nylon-makers#alpaka", "ALPAKA"],
+      ["Axoflux 600D", "polyester", "/fabrics/polyester", "ALPAKA"],
       ["Example Waxed Duck", "canvas", "/fabrics/canvas"],
       ["Axodyne", "Axodyne", "/fabrics/uhmwpe#house"],
       ["Ultradyne 100D", "Ultradyne", "/fabrics/uhmwpe#house"],
       ["840D recycled polyester", "polyester", "/fabrics/polyester"],
       ["Example Microfibre", "microfibre", undefined],
     ] as const) {
-      expect(linked(style, family), style).toBe(path);
+      expect(linked(style, family, maker), style).toBe(path);
     }
     const nylon = { style: "Example Ripstop", family: "nylon" };
     const shell = { shellFabrics: [] };

@@ -12,6 +12,718 @@ when that release's production deploy step finished. A release that changes noth
 Changes merged since the last release are described in [docs/changes/](docs/changes/), one file per change, until
 the release that deploys them lists them here.
 
+## [2026.12.29.6] - 2026-12-29
+
+Deployed 08:27 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/52435227870/attempts/2)). A redeploy of the same commit as 2026.12.29.5; no change to the site.
+
+## [2026.12.29.5] - 2026-12-29
+
+Deployed 08:27 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/52435227870/attempts/1)).
+
+### Fixed
+
+- On a weight chart, the popup of a bag picked from the list no longer stays up to 7 px too high after the bag's dot first appears at the bottom edge of the window.
+
+## [2026.12.29.4] - 2026-12-29
+
+Deployed 07:07 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/52423579898/attempts/2)).
+
+A bag's link to Peak Design's shop can now name two more sizes: 18 and 25 litres.
+
+### Changed
+
+- The list of all bags is now in numbered pages of up to 200 bags, so it opens with less to download. The type links lead
+  to the right page, and the filters and sorts still cover every bag.
+
+### Fixed
+
+- On the list of all bags, and on the pouches, canvas and ECOPAK lists, Back and Forward now bring back the filters and
+  sort the address names.
+
+## [2026.12.29.3] - 2026-12-29
+
+Deployed 05:52 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/52414290052/attempts/2)). A redeploy of the same commit as 2026.12.29.2; no change to the site.
+
+## [2026.12.29.2] - 2026-12-29
+
+Deployed 05:52 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/52414290052/attempts/1)).
+
+The checks that run before a preview or a release now accept further numbered pages of the bag list, so a change that adds them can be previewed.
+
+### Added
+
+- On the weight charts, a bag's details now appear in a popup beside its dot: its drawing, and each version's fabric,
+  weight, grams per litre at every size and price. On a phone they open in a panel at the foot of the screen.
+- A click or tap keeps the popup open, with buttons to see the bag or add it to the comparison. Close it with Escape,
+  its ×, a swipe down on a phone, or a click elsewhere.
+- A bag that comes in several weights and changes size now has the whole area between them shaded while you look at it.
+
+### Fixed
+
+- Pointing at a dot on the weight charts shows that dot's bag, also where another bag's bar crosses it.
+- Clicking a weight chart no longer draws a blue frame round it.
+
+## [2026.12.29.1] - 2026-12-29
+
+Deployed 05:17 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/52409576423/attempts/1)).
+
+### Changed
+
+- SalamAir lists a 56 × 45 × 25 cm size limit for its paid 10 kg trolley bag.
+- Drukair lists a 100 cm total for carry-on bags.
+- Frontier Airlines lists a 35 lb weight limit for the free personal item.
+- Kenya Airways lists a 40 × 30 × 15 cm personal accessory in Economy. The combined Economy cabin allowance is 12 kg on flights to or from the EU, US or UK and 10 kg on other routes.
+- Philippine Airlines identifies its listed personal-item dimensions as the size for a laptop with case.
+
+## [2026.12.28.22] - 2026-12-28
+
+Deployed 23:34 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/52351907106/attempts/1)).
+
+### Added
+
+- Bellroy Lite Sling 7L and Lite Sling Mini 4L in Dura Lite Nylon and Dura Lite Ripstop, with their specs, sources and line drawings.
+- EVERGOODS Transit Duffel 25L and 35L, Matador 45L Global Travel Pack, Tortuga Daily Carry Pro and Daypack Pro, and Able Carry Core Sling, with their specs, sources and line drawings.
+- Matador 35L Global Travel Pack, with its specs, sources and line drawings.
+
+### Changed
+
+- "Nylon by maker" adds Bellroy's Dura Lite Ripstop.
+- The ECOPAK note lists the Tortuga Daily Carry Pro and Daypack Pro. The Daypack Pro is the first bag listed in ECOPAK EPX70RS.
+
+### Fixed
+
+- The HEIMPLANET Transit Line Travel Pack 28L drawings are see-through. In dark mode the bag appeared as a solid black shape, and in light mode its white fill hid the grid.
+
+## [2026.12.28.21] - 2026-12-28
+
+Deployed 22:56 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/52344581569/attempts/2)).
+
+No change to the site. The browser-test jobs have new shares, meant to keep them even now that the drawing test runs in more parts, and the tests of the live speed check finish sooner. The speed check's log now also gives, for each page load, two times of the largest paint it scores and how many objects the browser laid out before it was drawn. Limits and results are unchanged.
+
+Bag pages with many source links or photos download slightly less: the largest is 334 bytes smaller, with the same content and the same look.
+
+## [2026.12.28.20] - 2026-12-28
+
+Deployed 18:18 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/52295989252/attempts/1)).
+
+The browser test that checks every bag's drawings now runs in more, shorter parts. The phone tests
+of the comparison table and of large text now choose the font they measure, the site's own or a wide system one, and stop
+Chromium on Linux rounding each letter to a whole pixel.
+
+The print test now knows a bag whose version has its own drawings, and checks which drawings are
+printed as well as how many. The test of bags that change size on the weight graph now also reads the square marks of
+ultralight bags.
+
+### Added
+
+- Aer Simple Tote in ULTRA 400X, with its specs, sources and line drawings.
+- Pioneer Carry Safari Sling in MANDARIN 840, with its specs, sources and line drawings.
+- Pioneer Carry Commuter Zip Wallet in 3XD and 10XD, with its specs, sources and line drawings.
+- Pioneer Carry Global Pouch in 10XD, with its specs, sources and line drawings. Its limited RAIDE edition in white TX50 is a version of it, with its own weight, line drawings and photos.
+- Each new Pioneer Carry page says that its volume is our own estimate.
+- HEIMPLANET Transit Line Travel Pack 28L in Dyecoshell nylon, with its specs, sources and line drawings.
+
+### Changed
+
+- "Nylon by maker" adds Pioneer Carry's 3XD and 10XD.
+- The UHMWPE article adds Pioneer Carry's 10XD, and the TX50 of the RAIDE edition.
+- The polyester article adds the TX50 of the RAIDE edition.
+- 28 light backpacks and duffels are now listed as Ultralight: the Able Carry Thirteen Daybag 13L; Almond Oak Travel Backpack V1 25L; Bellroy Classic Backpack 20L, Venture Grab Pack 27L, Lite Travel Pack 30L and Lite Travel Pack 38L; Cotopaxi Allpa 18L and Allpa 26L Daypacks; EVERGOODS MOUNTAIN Panel Loader 22L; Fjällräven Räven 20 and Skule 28; GORUCK Bullet Ruck Classic 15L; Osprey Daylite 13L, Daylite Plus 20L, Daylite Expandable Travel Pack 26+6, Daylite Carry-On Travel Pack 35, Daylite Carry-On Travel Pack 44 and Transporter Roll Top Pack 30L; Patagonia Black Hole Pack 25L and Black Hole Pack 32L; Piorama Adjustable Bag A10; TOM BIHN Synapse 25, Smart Alec 2.0 and Techonaut 45; and Topo Designs Commuter Backpack, Daypack Classic, Rover Pack Classic and Rover Pack Mini.
+- 8 light slings, pouches and briefcases are now listed as Ultralight: the Able Carry Core Sling Mini; ALPAKA Flight Sling 2L; Bellroy Venture Ready Sling 2.5L, Venture Ready Sling 4L and Lite Tech Kit; Osprey Daylite Sling; Patagonia Atom Sling 8L; and TOM BIHN Pilot.
+- The Db Weigh Lighter Backpack 25L no longer lists load lifters.
+
+## [2026.12.28.19] - 2026-12-28
+
+Deployed 15:31 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/52267763819/attempts/2)).
+
+The speed check now also logs each page load's layouts before the largest paint, when its font's response ended, and its longest tasks. The blocking-time check after a deploy logs a short summary of every load, not only the slow ones, and the machine's processor. Limits and results are unchanged.
+
+### Added
+
+- TOM BIHN Side Hustle, Side Effect, Pilot, Synapse 25, Synik 22 and Smart Alec 2.0 in 630D ballistic nylon and Spectron, each with its specs, sources and line drawings.
+- TOM BIHN Synik 26 in 630D ballistic nylon, Spectron and X-Pac, with its specs, sources and line drawings.
+- TOM BIHN Techonaut 45 in 630D and 1050D ballistic nylon and Spectron, and Aeronaut 30 in 630D and 1050D ballistic nylon, each with its specs, sources and line drawings.
+- Fjällräven Räven 20 and Räven 28 in G-1000 HeavyDuty, Skule 28 in recycled polyester and Färden Carry-On Pack 42 in recycled nylon, each with its specs, sources and line drawings.
+- DSPTCH Ruckpack in ballistic nylon, Dot Grid and Dyneema Composite Fabric, and Gym/Work Pack in ballistic nylon, each with its specs, sources and line drawings.
+- DSPTCH Mono Sling in Dyneema Composite Fabric, ULTRA 800 and X-Pac X50, with its specs, sources and line drawings.
+- DSPTCH Rollpack RND Edition in Dyneema Composite Fabric, ECOPAK EPX200, ECOPAK EPX400, ULTRA 400 and X-Pac X50, with its specs, sources and line drawings.
+- DSPTCH Slingpack Small in ballistic nylon, Dyneema Composite Fabric, ECOPAK EPX400 and X-Pac X50, with its specs, sources and line drawings.
+
+### Changed
+
+- "Nylon by maker" has sections for Fjällräven and TOM BIHN, and names DSPTCH's Dot Grid.
+- "Polyester" describes Fjällräven's G-1000 HeavyDuty and 600D recycled polyester.
+- "Side by side" gives the weight of TOM BIHN's 630D ballistic nylon.
+- "DCF" and "X-Pac" name the new bags' fabrics.
+
+## [2026.12.28.18] - 2026-12-28
+
+Deployed 13:53 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/52253479605/attempts/2)).
+
+### Changed
+
+- Sky Airline raised the carry-on weight limit from 10 kg to 12 kg. The personal item size limit changed from 45 × 35 × 25 cm to 45 × 35 × 20 cm.
+
+## [2026.12.28.17] - 2026-12-28
+
+Deployed 13:32 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/52251249562/attempts/1)).
+
+### Changed
+
+- On the lists of bags, the fabric card "ULTRA X / ULTRA TX" is now called "ULTRA". It covers the 200-, 400- and
+  800-denier fabrics, and links to the part of the ULTRA page that explains the first ULTRA fabrics and the X styles.
+
+## [2026.12.28.16] - 2026-12-28
+
+Deployed 13:00 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/52246745016/attempts/1)).
+
+### Added
+
+- Mystery Ranch 2 Day Assault and Mission Rover 45 in 500D CORDURA nylon, and Rip Ruck 15 and 32 in 330D Robic nylon, each with its specs, sources and line drawings.
+- Topo Designs Commuter Backpack, Daypack Classic, Global Pro Backpack, Klettersack, Rover Pack Classic, Rover Pack Mini and Rover Pack Tech in recycled nylon, each with its specs, sources and line drawings.
+- Boundary Supply ARRIS Hauler 35L and Rift Sling 4.5L in 400D coated nylon, each with its specs, sources and line drawings.
+- Black Ember KOMPAK in EMBERTEX and CORDURA re/cor nylon and TKX in CORDURA re/cor nylon, each with its specs, sources and line drawings.
+- Rework Gear Outbound Travel Pack 30L in 840D nylon, and Toshi Sling 2.5L and 5L in 840D nylon and X-Pac, each with its specs, sources and line drawings.
+- Moment Everything Backpack 17L and Everything Travel Pack 28L in Urban Ripstop nylon, each with its specs, sources and line drawings.
+- Fyro Citta Backpack 18L in CarbonLite 330D Kodra nylon, with its specs, sources and line drawings.
+- BAGSMART Blast 38L Mesh in Taslon nylon and Blast Pro 40L in ripstop nylon, each with its specs, sources and line drawings.
+- Mission Workshop Spar Ultra in ULTRA 400X, and Rhake LS in X-Pac VX21 and ULTRA 400X, each with its specs, sources and line drawings.
+- Tortuga Expandable Backpack and Travel Backpack Lite 40L in 630D CORDURA re/cor nylon, each with its specs, sources and line drawings.
+- Able Carry Core Sling Mini in recycled ripstop nylon, ULTRA 200X and X-Pac VX21, with its specs, sources and line drawings.
+- Arc'teryx Verro 20 Backpack in 630D CORDURA nylon, with its specs, sources and line drawings.
+- Ctactical CT5 Neo sling in eleven fabrics, with its specs, sources and line drawings.
+- EVERGOODS CIVIC Access Sling 1L in 840D nylon, ULTRA 200X and X-Pac X42, and ELEMENT Weathershed 22L in laminated 420D nylon, each with its specs, sources and line drawings.
+- Orbitkey Urban Sling Mini 2L in recycled Kodra nylon, with its specs, sources and line drawings.
+- Osprey Transporter Roll Top Pack 30L in recycled 630D nylon, with its specs, sources and line drawings.
+- Patagonia Atom Sling 8L in recycled 400D polyester, with its specs, sources and line drawings.
+
+### Changed
+
+- "Nylon by maker" has a section for Topo Designs, and names Black Ember's CORDURA re/cor nylon.
+- "Nylon by maker" has sections for Arc'teryx, BAGSMART, Orbitkey and Tortuga, and names the laminated nylon EVERGOODS uses on the ELEMENT Weathershed.
+- The polyester page names the 400-denier ripstop on Patagonia's Atom Sling.
+
+## [2026.12.28.15] - 2026-12-28
+
+Deployed 12:45 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/52244689150/attempts/1)).
+
+### Changed
+
+- Updated the cabin baggage check dates for 23 airlines.
+- Hainan Airlines, Philippine Airlines and Kenya Airways now show the inches or pounds each airline publishes. These figures replace our conversions.
+
+## [2026.12.28.14] - 2026-12-28
+
+Deployed 12:16 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/52240764377/attempts/1)).
+
+The check of which drawings need their body's edges measured now also covers a version of a bag that has drawings of its own.
+
+### Changed
+
+- When you share a link to the slings, pouches, totes or duffels page, its picture shows that kind of bag, not a backpack.
+
+## [2026.12.28.13] - 2026-12-28
+
+Deployed 11:51 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/52237336159/attempts/1)).
+
+The eight browser-test jobs share the same tests out more evenly, so the checks on `main` finish
+sooner and leave room for more bags.
+
+A link to a HEIMPLANET product page can now carry `country=US`, which some of the maker's pages need to open for readers outside the US. No page has such a link yet.
+
+### Changed
+
+- A bag with no hip belt now says "No" in its checklist instead of showing a cross, as the other features already do.
+
+## [2026.12.28.12] - 2026-12-28
+
+Deployed 10:41 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/52227625538/attempts/2)). A redeploy of the same commit as 2026.12.28.11; no change to the site.
+
+## [2026.12.28.11] - 2026-12-28
+
+Deployed 10:41 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/52227625538/attempts/1)).
+
+### Changed
+
+- The totes page is now headed “Totes and totepacks”.
+
+## [2026.12.28.10] - 2026-12-28
+
+Deployed 09:58 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/52222788534/attempts/2)). A redeploy of the same commit as 2026.12.28.9; no change to the site.
+
+## [2026.12.28.9] - 2026-12-28
+
+Deployed 09:58 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/52222788534/attempts/1)).
+
+This adds releases 2026.12.27.2 to 2026.12.28.8 to the changelog.
+
+The size limit for the page of nylon bags by maker is 18,000 bytes, up from 14,000, so the list has room for more bags. No other limit changes.
+
+### Fixed
+
+- On a phone, opening a filtered list at its weight chart no longer moves the chart down when the chart's title appears, as long as the title fits on two lines. It takes them beside "Clear filters", or above it when the text is large.
+
+## [2026.12.28.8] - 2026-12-28
+
+Deployed 08:45 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/52212974031/attempts/2)).
+
+The Lighthouse check starts Chrome without its pre-started spare page process, to stop loads that crash with no measurement.
+
+### Fixed
+
+- Pressing Reset filters on a list no longer moves the filters you are looking at.
+
+## [2026.12.28.7] - 2026-12-28
+
+Deployed 05:24 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/52189538507/attempts/1)).
+
+### Added
+
+- ALPAKA Bravo Backpack 23L, Bravo Brief 14″ and 16″, Bravo Tote V2 12L and 14L and Bravo Totepack in Axoflux, and Bravo Sling Max V2 in X-Pac VX21, each with its specs, sources and line drawings.
+- ALPAKA Metro Backpack 12L and Metro Backpack Pro V2 in Axoflux 400D, each with its specs, sources and line drawings.
+- ALPAKA Metro Crossbody, for the left or right shoulder, in Axoflux 210D, Ultradyne 100D and X-Pac X50, with its specs, sources and line drawings.
+- ALPAKA Metro Sling V2 in Axoflux 300D, X-Pac X42 and Ultradyne 100D, and Metro Sling Max in X-Pac X42 and Ultradyne 100D, each with its specs, sources and line drawings.
+- ALPAKA Flow Satchels 2L and 4L in Axoflux 210D and X-Pac, Flow Satchel 10L in Axoflux 210D and Flow Totepack in Axoflux 400D washed nylon, each with its specs, sources and line drawings.
+- Aer Tech Sling 3, Cable Kit 3 and Gym Tote 2 in 1680D CORDURA ballistic nylon and X-Pac VX42, each with its specs, sources and line drawings.
+- Aer Pro Brief in 840D CORDURA re/cor nylon and Tech Brief in 1680D CORDURA ballistic nylon, each with its specs, sources and line drawings.
+- Aer Simple Pouch in ULTRA 400X, with its specs, sources and line drawings.
+- tomtoc Explorer-T21 10L in CORDURA ballistic nylon, Navigator-T24 7L and UrbanEX-T30 10L in recycled polyester, and TechPack-T73 28L in X-Pac and 1680D nylon, each with its specs, sources and line drawings.
+- tomtoc Wander-T26 5.5L in 1680D CORDURA ballistic nylon and X-Pac, with its specs, sources and line drawings.
+- WaterField Shinjuku Laptop Backpack, Shinjuku Sling and Tech Folio Backpack in waxed canvas and 1680D ballistic nylon, each with its specs, sources and line drawings.
+- WaterField Traverse Sling in waxed canvas and ECOPAK, with its specs, sources and line drawings.
+- HEIMPLANET Carry Essentials Commuter Pack 18L and Transit Line Daypack 24L in Dyecoshell nylon, each with its specs, sources and line drawings.
+- Gossamer Gear Aero Jet and Piku Sling in recycled ROBIC nylon, each with its specs, sources and line drawings.
+
+### Changed
+
+- "Nylon by maker" lists ALPAKA's Axoflux 400D washed nylon.
+- "Polyester" describes ALPAKA's Axoflux 300D as recycled and PFAS-free.
+- "Nylon by maker" has sections for Gossamer Gear and HEIMPLANET.
+- "Canvas and waxed canvas" names WaterField's waxed canvas bags.
+- The tomtoc Explorer-T21 S's drawings are 33% smaller, on the same scale as the new Explorer-T21 10L.
+
+## [2026.12.28.6] - 2026-12-28
+
+Deployed 03:36 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/52177259249/attempts/1)).
+
+### Added
+
+- Bellroy Classic Backpack 20L, Classic Daypack 21L and Classic Rolltop 26L in Canva Weave, each with its specs, sources and line drawings.
+- Bellroy Classic Sling 3L, 5L and 7L and Classic Tote 16L in Canva Weave, each with its specs, sources and line drawings.
+- Bellroy Tokyo Totepack 20L, Tokyo Totepack Compact 14L and Tokyo Tote 15L in Baida Nylon and Nova Nylon, each with its specs, sources and line drawings.
+- Bellroy Tokyo Work Bag 20L, a briefcase, and Tokyo Side Bag 1L in Baida Nylon and Nova Nylon, each with its specs, sources and line drawings.
+- Black Ember Forge SB, Forge 30, Forge 40, Citadel R3 20 and R3 25, Citadel H2 and Grip Slings 06, 09 and 12 in EMBERTEX nylon, each with its specs, sources and line drawings.
+- CODEOFBELL X-POD II and X-PAK EVO in X-Pac and with an ECOPAK front, X-PAK SPORT in X-Pac and ANNEX CASE II in ECOPAK, each with its specs, sources and line drawings.
+- EVERGOODS CIVIC Access Sling 2L in 840D nylon and X-Pac X42, and MOUNTAIN Hip Pack 3.5L in 420D nylon, each with its specs, sources and line drawings.
+- DSPTCH Cinch Tote 25L in ECOPAK EPX200, ECOPAK EPX400, X-Pac X10, X-Pac X11 and Dyneema Composite Fabric, with its specs, sources and line drawings.
+- DSPTCH Corpsware Market Tote 20L in cotton duck and cotton twill, with its specs, sources and line drawings.
+- Able Carry Daily Backpack 20L in 1000D CORDURA nylon, with its specs, sources and line drawings.
+- Boundary Supply ERRANT MKII X-Pac 20L, with its specs, sources and line drawings.
+
+### Changed
+
+- "Nylon by maker" adds Bellroy's Nova Nylon and the Tokyo bags in Baida Nylon.
+- "Polyester" adds the Classic bags to Bellroy's Canva Weave.
+- "Nylon by maker" has a section for Black Ember.
+- "Canvas" describes DSPTCH's cotton duck and cotton twill.
+- "X-Pac" and "DCF" name the versions of the DSPTCH Cinch Tote that use each fabric.
+
+## [2026.12.28.5] - 2026-12-28
+
+Deployed 03:12 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/52174488724/attempts/1)).
+
+No change to the site. On a weight chart whose axis ends inside a bag's volume bar, the bar now ends at the chart's edge and the mark beyond it isn't drawn. Both were drawn past the edge, where the chart hides them. The chart's script also holds its letter widths as text, which makes it smaller.
+
+## [2026.12.28.4] - 2026-12-28
+
+Deployed 01:45 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/52163799094/attempts/1)).
+
+No change to the site. A list with numbered pages now checks each bag on its other pages just before showing it, instead of checking all of them as the page loads, so adding bags slows the page less.
+
+## [2026.12.28.3] - 2026-12-28
+
+Deployed 00:44 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/52156841255/attempts/2)). A redeploy of the same commit as 2026.12.28.2; no change to the site.
+
+## [2026.12.28.2] - 2026-12-28
+
+Deployed 00:44 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/52156841255/attempts/1)).
+
+### Added
+
+- Osprey Daylite 13L and Daylite Plus 20L daypacks, each with its specs, sources and line drawings.
+- Osprey Daylite Expandable Travel Pack 26+6 and Daylite Carry-On Travel Packs 35 and 44, each with its specs, sources and line drawings.
+- Osprey Daylite Duffels 30, 45 and 60 in 300D recycled polyester ripstop, each with its specs, sources and line drawings.
+- Osprey Daylite Sling, with its specs, sources and line drawings.
+- The limited Driftshade versions of the Daylite Plus 20L and the Daylite Sling, in 600D heathered recycled polyester.
+- Osprey Farpoint 40, 55 and 70 and Fairview 40 and 70 travel packs, each with its specs, sources and line drawings.
+- Osprey Sojourn Porter 30L, 46L and 65L travel packs, each with its specs, sources and line drawings.
+- Osprey Transporter Expandable Travel Pack 26+6 and Transporter Travel Packs 36 and 44, each with its specs, sources and line drawings.
+- Piorama Adjustable Bag A10, a duffel that expands from 31 to 62 litres, with its specs, sources and line drawings.
+- Aer Day Pack 3, Tech Pack 3, Slim Pack 2, Flight Pack 3 and Fit Pack 3 in 1680D CORDURA ballistic nylon and X-Pac VX42, each with its specs, sources and line drawings.
+- Aer Duffel Pack 3 in 1680D CORDURA ballistic nylon, X-Pac VX42 and ULTRA 400X, with its specs, sources and line drawings.
+- Aer Pro Pack 24L in recycled CORDURA re/cor nylon, with its specs, sources and line drawings.
+- Aer Travel Weekender in 1680D CORDURA ballistic nylon and X-Pac VX42, with its specs, sources and line drawings.
+- Aer Go Duffel 2 and Go Tote 2 in 210D CORDURA crinkle nylon, each with its specs, sources and line drawings.
+
+### Changed
+
+- "Polyester" covers Osprey's three Daylite fabrics.
+- "Nylon by maker" adds the new bags, with a new section for Osprey.
+
+## [2026.12.28.1] - 2026-12-28
+
+Deployed 00:31 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/52155087688/attempts/1)).
+
+### Fixed
+
+- On the weight charts, tapping a bag and then one that overlaps it now chooses that second bag. It could skip to a
+  third. Tapping a pile of bags again now reaches each of them, even if the finger or the page has moved a little.
+
+## [2026.12.27.21] - 2026-12-27
+
+Deployed 23:19 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/52146105328/attempts/1)).
+
+### Added
+
+- On the weight charts, a bag that expands has a level bar from its usual volume to its larger one, with a small mark at
+  each. Choosing the bag gives both volumes, such as "35 L, expands to 45 L".
+
+## [2026.12.27.20] - 2026-12-27
+
+Deployed 23:02 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/52144159397/attempts/1)).
+
+No change to the site. The airline rules a bag page loads for "Check by airline" no longer carry every bag's size and weight, so that file stays the same size as bags are added. The bags' figures are in five small files, and a page loads the one with its own bag. The deploy gate checks that every bag is in the right file.
+
+The unit and browser tests that check a bag's drawing or its height line against its size now use the height the bag is drawn at, so a roll-top drawn rolled down is checked at its rolled height. One test holds the list of such bags and their heights to what the owner approved. The ALPAKA Flight Pouch and the Aer Street Sling lose their exceptions in the browser test that a bag's back view stands under its front, on lists and on their own pages: both now pass at the standard limit.
+
+## [2026.12.27.19] - 2026-12-27
+
+Deployed 22:34 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/52140657732/attempts/1)).
+
+### Changed
+
+- A bag's page shows sooner: the squares behind its drawings take less work to paint. They keep their size and place.
+
+## [2026.12.27.18] - 2026-12-27
+
+Deployed 22:07 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/52137344257/attempts/1)).
+
+The checks now try the download of their build tool (Bun) up to three times, and verify it, so one
+refused request from GitHub no longer fails a whole check.
+
+### Added
+
+- tomtoc Aviator-T33 Chest Bags 1.5L, 2.5L and 3.5L in 70D×140D nylon and 400D recycled polyester, with their specs, sources and line drawings.
+- tomtoc Aviator-T35 X-Pac Chest Bags 1.5L, 2.5L and 3.5L in X-Pac VX21, with their specs, sources and line drawings.
+- tomtoc Aviator-T37 Travel Crossbody Bag 1.3L in 400D recycled polyester, X-Pac VX21 and the Trail Wanderer Edition, with its specs, sources and line drawings.
+- tomtoc UrbanEX-T77 Laptop Backpack 22L in 400D polyester and 840D CORDURA ballistic nylon, with its specs, sources and line drawings.
+- tomtoc UrbanEX-T77 Laptop Backpack 26L in 400D polyester, X-Pac and 840D CORDURA ballistic nylon, with its specs, sources and line drawings.
+- Minaal Crossbody 2.0 Bag in Picton v2 600D, with its specs, sources and line drawings.
+- CODEOFBELL ANNEX LINER II in X-Pac and re/cor RN66 nylon, with its specs, sources and line drawings.
+- Cotopaxi Allpa 50L Adventure Travel Pack in recycled 840D nylon, with its specs, sources and line drawings.
+- Db Weigh Lighter Helmet Bag 32L in ALUULA Graflyte, with its specs, sources and line drawings.
+- Matador 30L Packable Duffel in 100D recycled nylon, with its specs, sources and line drawings.
+- Matador FreeFly Packable Duffle in 50D nylon mini ripstop, marked discontinued, with its specs, sources and line drawings.
+- Matador x Carryology EDX Ultra Messenger in ULTRA 200TX, marked limited edition and discontinued, with its specs, sources and line drawings.
+- Piorama Delta in 900D nylon, with its specs, sources and line drawings at 16 L and at 42 L.
+- Patagonia Black Hole Micro MLC 22L, Mini MLC 30L and MLC 45L in 300D recycled polyester, each with its specs, sources and line drawings.
+- Patagonia Black Hole Packs 25L and 32L in 300D recycled polyester, each with its specs, sources and line drawings.
+- Patagonia Black Hole Duffels 40L, 55L, 70L and 100L in 900D recycled polyester, each with its specs, sources and line drawings.
+
+### Changed
+
+- "Nylon by maker" has a new section for tomtoc.
+- The tomtoc Explorer-T21 Sling Bag S now shows tomtoc's warranty as 1 year, or 2 years if the bag is registered.
+- "Polyester" adds tomtoc's 400D polyesters and Minaal's Picton v2.
+- "Nylon by maker" has new sections for CODEOFBELL and Piorama, and adds the Allpa 50L, the 30L Packable Duffel and the FreeFly.
+- "Polyester" covers the two Black Hole fabrics.
+
+## [2026.12.27.17] - 2026-12-27
+
+Deployed 21:03 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/52129071930/attempts/1)).
+
+A bag that expands is drawn at the scale of the size its page opens on, not the size it expands to.
+
+The page tests now know a bag that is drawn a second time at its expanded size.
+
+In pounds, the backpacks weight chart now has one more place to try for the label of a density line, for phones about 340 to 355 px wide where heavy bags sit close to the 7 L/lb line.
+
+Three browser tests that open every bag's page now run in more parts, because each takes longer with every bag added. Every bag is still checked.
+
+The weight charts of slings, pouches, totes and duffels can now draw a 7 g/L (65 L/lb) line, for bags lighter than 10 g/L. No chart needs it yet.
+
+The lists of bags now have a fabric card ready for ULTRA 800, which appears once a list holds a bag
+made of it.
+
+### Fixed
+
+- On an iPhone or iPad, a tap on a bag that is already chosen or being compared on a weight chart now works. Tapping the same spot again steps through the bags that overlap there.
+
+## [2026.12.27.16] - 2026-12-27
+
+Deployed 20:26 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/52124977007/attempts/1)).
+
+### Added
+
+- Bellroy Transit Sling 5L in Recycled Dura Weave, with its specs, sources and line drawings.
+- Bellroy Transit Workpack 20L in Recycled Dura Weave and Baida Nylon, with its specs, sources and line drawings.
+- Bellroy Transit Workpack 26L in Recycled Dura Weave and Baida Nylon, with its specs, sources and line drawings.
+- Bellroy Transit Workpack Pro 22L in Recycled Dura Weave, with its specs, sources and line drawings.
+- Bellroy Transit Workpack Pro 28L in Recycled Dura Weave, with its specs, sources and line drawings.
+- Bellroy Transit Travel Pack Pro in Recycled Dura Weave, with its specs, sources and line drawings.
+- Bellroy Classic Messenger 6L in Canva Weave, with its specs, sources and line drawings.
+- Bellroy Classic Messenger 13L in Canva Weave, with its specs, sources and line drawings.
+- Bellroy Classic Messenger Gaming Edition 8L in Canva Weave, with its specs, sources and line drawings.
+- Thule Subterra 2 Backpack 21L in 800D nylon / polyester, with its specs, sources and line drawings.
+- Thule Subterra 2 Backpack 27L in 800D nylon / polyester, with its specs, sources and line drawings.
+- Thule Subterra 2 Travel Backpack 26L in 800D nylon / polyester, with its specs, sources and line drawings.
+- Thule Subterra 2 Convertible Carry-On 40L in 800D nylon / polyester, with its specs, sources and line drawings.
+- ALPAKA Traverse Backpack 30L in Axoflux 400D, X-Pac X42 and X-Pac X50, with its specs, sources and line drawings.
+- ALPAKA Traverse Backpack 38L in Axoflux 400D, with its specs, sources and line drawings.
+
+### Changed
+
+- "Nylon by maker" adds the bags that come in a nylon, with a new section for Thule.
+- "Polyester" adds Bellroy's Recycled Dura Weave and Canva Weave, and Thule's 800D nylon and polyester mix.
+- The Bellroy Venture Messenger 16L's drawings are 19% larger, the ALPAKA Flight Satchel's 6% and the Pioneer Carry A4U Sling 2.0's 7%. Their width was read across the flap, the side pockets and the top band. It is now read across the body.
+
+### Removed
+
+- The Tortuga Superlite Daily's pre-order line.
+
+## [2026.12.27.15] - 2026-12-27
+
+Deployed 20:12 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/52122558389/attempts/2)).
+
+The checks on the totes and duffels lists now read every page of a list, so they still hold once a
+list runs past 20 bags and gets a second page. The check on the fabric grades in the UHMWPE backpack list does the same.
+
+A bag whose straps stand differently in its front and three-quarter drawings can now have its
+three-quarter drawing sized by the bag alone, without the straps.
+
+The browser test that compares every served drawing with its original now runs in twelve parts instead of six, because one part reached its two-minute limit. Every drawing is still compared.
+
+A bag page's link to its maker's part of "Nylon by maker" now comes from the fabric's own record, not
+from a list kept by hand, so a new bag needs no entry in that list. Every link on today's pages stays the same.
+
+The daily check of airline baggage rules now runs on the same browser version as the site's own
+tests.
+
+A pair of views stands one above the other where a width or depth line, not only the drawings,
+would pass the edge of the panel.
+
+### Changed
+
+- A bag opens on a regular version still on sale, before a limited edition or a discontinued one. The EVERGOODS Civic
+  Travel Bag 26L now opens on its standard version instead of the limited Ultra edition.
+
+## [2026.12.27.14] - 2026-12-27
+
+Deployed 15:34 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/52090691603/attempts/2)).
+
+Three checks now read every kind of bag and drawing the catalogue holds: a bag drawn from the
+front and three-quarter alone, a version with both a second name and a status, and line drawings made with strokes. The
+checks of the built pages also let go of each page after reading it, so they need far less memory.
+
+### Changed
+
+- Bag drawings now come in 4 scales, set by the bag's longest side: up to 30 cm, under 40 cm, up to 60 cm and up to
+  80 cm. Any two bags in the same group are drawn to the same scale, on every page, so their sizes compare directly.
+- The grid behind a drawing is now true to scale. Its caption says how large a square is: 5 or 10 cm, or 2 or 4 inches.
+- On a phone, a bag's page shows all its drawings in one row that scrolls sideways, as the lists do. A soft shade marks
+  an edge with more to see.
+- The drawings of 19 bags have thicker lines, so they are easier to see on the lists. Their shapes are the same.
+
+## [2026.12.27.13] - 2026-12-27
+
+Deployed 12:02 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/52068387549/attempts/1)).
+
+### Changed
+
+- Under every bag drawing, the width line now sits the same short distance below the lowest strap, foot or edge. The
+  distance used to differ from bag to bag.
+- Where a bag's front and back views stand one above the other, their height lines, width lines and labels line up, as
+  far as the panel has room.
+- On a phone, and on a few bag pages, the three-quarter view is a little larger.
+
+## [2026.12.27.12] - 2026-12-27
+
+Deployed 11:49 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/52067005108/attempts/1)).
+
+### Changed
+
+- Fourteen lines on thirteen bag pages have new wording that their linked pages support, and the credits change on nine.
+  - New descriptions: Aer City Pack 2, City Pack Pro 2 in 20L and 24L, Travel Pack 4 in 28L and 35L, and Day Sling 4; DSPTCH Daypack; Fyro Citta Sling 1L and Tenax 22L; GORUCK Bullet Ruck Double Compartment 18L; Rework Gear Toshi Pack 20L V2.
+  - New feature lines: GORUCK Bullet Ruck Double Compartment 18L and GR2 34L, and Matador 24L Adventure Pack.
+
+### Fixed
+
+- Seven lines on six bag pages now credit the page that says them. The wording is the same.
+  - Able Carry Daily Plus 21L: the description credits Pack Hacker instead of Able Carry.
+  - Aer Travel Sling 2: the line about the laptop strap credits two Pack Hacker pages. It credited two Aer pages and one from Pack Hacker.
+  - Cotopaxi Allpa 28L Travel Pack: the description links to Cotopaxi's page for Japan instead of its US page, and the line about the laptop zip no longer credits the US page.
+  - Peak Design Travel Weekender 25L: the line about the main zip credits Pack Hacker only. It also credited Peak Design.
+  - Pioneer Carry Panda Pack XL: the description credits Brooks Review instead of Pioneer Carry.
+  - Pioneer Carry Threshold Pack: the description links to another of Pioneer Carry's own pages.
+
+## [2026.12.27.11] - 2026-12-27
+
+Deployed 10:34 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/52059198822/attempts/2)). A redeploy of the same commit as 2026.12.27.10; no change to the site.
+
+## [2026.12.27.10] - 2026-12-27
+
+Deployed 10:34 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/52059198822/attempts/1)).
+
+A bag's record can now say its weight comes from a review or a shop, not the maker, and the page
+then says so where it converts that weight. Links to Bellroy's 3L, 5L and 7L sizes and a maker's pounds with three
+decimals are accepted too. The data check
+also stops when a version links to one product page and takes its facts from another.
+
+### Changed
+
+- On the weight graphs, the button that keeps a bag for comparison reads "Add to compare".
+- The note above the airline list says what Close means, how to measure the bag and what a shared weight limit covers.
+
+### Fixed
+
+- Points taken from a reviewer alone no longer appear under "Maker says". They are headed "Features", on the cards and on each bag's own page. Six bags change: the Orbitkey Daily Tote 16L, Pioneer Carry Panda Pack XL, Thule Aion Sling Bag 2L and Aion Travel Backpack 28L, and Troubadour Apex Backpack 4.0 22L and Apex Travel Backpack 33L.
+- On a bag page, links to retailers are now headed "Retailers' pages", as a retailer's page can be cited for its own description and not only for its owner reviews.
+- Where two pages of one maker describe a bag's opening in the same words, the bag page names the maker once and links
+  both pages.
+
+## [2026.12.27.9] - 2026-12-27
+
+Deployed 10:13 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/52057323631/attempts/1)).
+
+### Added
+
+- A [Bags by maker](https://carryjournal.com/sources/makers) page lists every maker with links to its bags.
+
+### Changed
+
+- Fabric names follow one style: 420D high-tenacity nylon, 840D ballistic nylon 6, 210D high-tenacity nylon 6,6, CORDURA
+  re/cor ripstop nylon and 70D ROBIC.
+- The fabric notes and the Matador EDX page write ROBIC in capitals, as the bags' fabric names do.
+- The ECOPAK and ULTRA notes write denier with a capital D, such as 70D and 600D.
+- Nylon by maker lists each bag under the exact nylon its own page names, and says which bags are discontinued or limited
+  editions. The notes on the makers' nylons stay, with their sources.
+- Carryology and Pack Hacker have their own headings there, for the bags they made with Bellroy and Matador.
+- The Versa Shell note there covers Peak Design's Everyday bags as well as its Travel bags, with Peak Design's press release
+  as the source.
+- The [Sources](https://carryjournal.com/sources) page links to it in place of the list. Its notes, sources and thanks
+  are as before.
+
+### Fixed
+
+- The nylon note and Nylon by maker name ULA's standard fabric as ULA does, 400 ROBIC, and give the 420D ULA states for
+  its ROBIC.
+
+## [2026.12.27.8] - 2026-12-27
+
+Deployed 09:05 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/52050514868/attempts/1)).
+
+### Changed
+
+- The short text about canvas, on the canvas backpacks page and on the Canvas card in the fabric lists, now covers canvas with and without a wax finish.
+
+## [2026.12.27.7] - 2026-12-27
+
+Deployed 08:47 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/52048532165/attempts/1)).
+
+### Added
+
+- Bellroy Tech Kit in Baida Nylon and Dura Polyester, with its specs, sources and line drawings.
+- Bellroy Tech Kit Compact in Baida Nylon and Dura Polyester, with its specs, sources and line drawings.
+- Bellroy Lite Tech Kit in Dura Lite Nylon, with its specs, sources and line drawings.
+- The volumes of these three bags are our own estimates, and each page says so.
+
+### Changed
+
+- "Nylon by maker" adds the three bags.
+- The polyester page lists the Tech Kit and Tech Kit Compact under Bellroy.
+
+## [2026.12.27.6] - 2026-12-27
+
+Deployed 08:28 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/52046491958/attempts/1)).
+
+A deploy run now checks that its commit is still the newest on `main` before it compares the build with the live site, as well as right before it publishes. A run that a newer one has overtaken skips the comparison as well as the deploy.
+
+### Added
+
+- Peak Design Everyday Backpack 20L in Versa Shell 400D and X-Pac VX21, with its specs, sources and line drawings.
+- Peak Design Everyday Backpack 30L in Versa Shell 400D and X-Pac VX21, with its specs, sources and line drawings.
+- Peak Design Everyday Backpack Zip 15L in Versa Shell 400D, with its specs, sources and line drawings.
+- Peak Design Everyday Backpack Zip 20L in Versa Shell 400D, with its specs, sources and line drawings.
+- Peak Design Everyday Messenger 13L in Versa Shell 400D, with its specs, sources and line drawings.
+- Peak Design Everyday Sling 3L in Versa Shell 400D and X-Pac VX21, with its specs, sources and line drawings.
+- Peak Design Everyday Sling 6L in Versa Shell 400D and X-Pac VX21, with its specs, sources and line drawings.
+- Peak Design Everyday Sling 10L in Versa Shell 400D, with its specs, sources and line drawings.
+- Peak Design Everyday Tote 15L in Versa Shell 400D, with its specs, sources and line drawings.
+- Peak Design Everyday Totepack 20L in Versa Shell 400D, with its specs, sources and line drawings.
+- Peak Design City Sling 2L in Mono Shell 660D, with its specs, sources and line drawings.
+- Able Carry Max Backpack 30L in X-Pac X42 and X-Pac VX21, with its specs, sources and line drawings.
+- Able Carry Max Backpack 32L in X-Pac VX21 and re/cor 210D ripstop nylon, with its specs, sources and line drawings.
+
+### Changed
+
+- "Nylon by maker" adds these thirteen bags.
+
+## [2026.12.27.5] - 2026-12-27
+
+Deployed 07:57 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/52043220795/attempts/1)).
+
+### Added
+
+- X-Pac by maker (`/fabrics/x-pac-makers`) and ULTRA by maker (`/fabrics/ultra-makers`): each maker's exact fabrics and the
+  bags on them, set out like Nylon by maker. The X-Pac and ULTRA notes link to each maker.
+- The canvas, ECOPAK, polyester and UHMWPE notes list their bags the same way: by maker, then by exact fabric.
+
+### Changed
+
+- The Graflyte note's list of bags has the same layout.
+- Limited editions and discontinued bags say so in these lists.
+- The makers on the sources page run A to Z whatever their capitals, so ALPAKA follows Able Carry. Each maker's bags are
+  in the same order as on the bags page.
+- The canvas note's text leaves the three waxed CIVIC Access Pouches to the new list, and the polyester note's text no
+  longer names the Db Hugger Backpack 30L.
+
+## [2026.12.27.4] - 2026-12-27
+
+Deployed 07:37 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/52041342809/attempts/1)).
+
+### Added
+
+- Every list now has the same filters and sorts. Slings, pouches, totes, duffels and all bags gain filters by maker and by kind of bag (structured, ultralight or packable), sorts by price, fabric and weight for volume, and a Reset filters button, which clears a chosen type too.
+
+### Changed
+
+- Sort now comes first in the filter panel on every list, above the filters. Reset filters stays last.
+- The backpack filter named "Kind of pack" is now "Kind of bag", so that one name fits every list.
+- A filtered list of slings, pouches, totes or duffels says that it is sorted lightest first, as backpacks do.
+
+## [2026.12.27.3] - 2026-12-27
+
+Deployed 06:28 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/52033995063/attempts/2)). A redeploy of the same commit as 2026.12.27.2; no change to the site.
+
+## [2026.12.27.2] - 2026-12-27
+
+Deployed 06:28 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/52033995063/attempts/1)).
+
+The checks on the bags' drawings now accept a set that belongs to one version of a bag, as well as a bag's own set. They still fail for a bag without its own set, a set no bag or version uses, and an unknown bag or version.
+
+In the browser tests of the `/pouches` chart, the expected lines, colours and names now follow the pouches listed there.
+
+A build of the site now reads each long list of bags once, not once for each of its numbered pages, and the tests of the built pages no longer redraw every drawing.
+
+This adds releases 2026.12.26.15 to 2026.12.27.1 to the changelog.
+
+The check of links between pages now opens every page that a link points into, and confirms the place it points to is still there once the page's scripts have run.
+The check of the pages in the sitemap also refuses an image or script address with a query, other than a drawing's version, before a change is merged.
+
+### Fixed
+
+- On the nylon backpacks list, what is on screen moves less as the bags near it are drawn.
+
 ## [2026.12.27.1] - 2026-12-27
 
 Deployed 01:00 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/51996233931/attempts/1)).
@@ -4224,7 +4936,55 @@ Deployed 15:46 IST. The first deployment, with no pages yet.
   data and only allowed files go out. A release is a build whose production deploy succeeded.
 - Security headers on every response.
 
-[Unreleased]: https://github.com/anishbenji/carry-index/compare/bf4e40c...main
+[Unreleased]: https://github.com/anishbenji/carry-index/compare/6028331...main
+[2026.12.29.6]: https://github.com/anishbenji/carry-index/actions/runs/52435227870/attempts/2
+[2026.12.29.5]: https://github.com/anishbenji/carry-index/compare/78cb565...6028331
+[2026.12.29.4]: https://github.com/anishbenji/carry-index/compare/d6dfff3...78cb565
+[2026.12.29.3]: https://github.com/anishbenji/carry-index/actions/runs/52414290052/attempts/2
+[2026.12.29.2]: https://github.com/anishbenji/carry-index/compare/5d51657...d6dfff3
+[2026.12.29.1]: https://github.com/anishbenji/carry-index/compare/9a7cd5b...5d51657
+[2026.12.28.22]: https://github.com/anishbenji/carry-index/compare/c2f2f44...9a7cd5b
+[2026.12.28.21]: https://github.com/anishbenji/carry-index/compare/feb1eca...c2f2f44
+[2026.12.28.20]: https://github.com/anishbenji/carry-index/compare/ba678f5...feb1eca
+[2026.12.28.19]: https://github.com/anishbenji/carry-index/compare/cd65793...ba678f5
+[2026.12.28.18]: https://github.com/anishbenji/carry-index/compare/fc32639...cd65793
+[2026.12.28.17]: https://github.com/anishbenji/carry-index/compare/45dfc85...fc32639
+[2026.12.28.16]: https://github.com/anishbenji/carry-index/compare/5a58b9f...45dfc85
+[2026.12.28.15]: https://github.com/anishbenji/carry-index/compare/5aa0154...5a58b9f
+[2026.12.28.14]: https://github.com/anishbenji/carry-index/compare/84f5e32...5aa0154
+[2026.12.28.13]: https://github.com/anishbenji/carry-index/compare/b48a779...84f5e32
+[2026.12.28.12]: https://github.com/anishbenji/carry-index/actions/runs/52227625538/attempts/2
+[2026.12.28.11]: https://github.com/anishbenji/carry-index/compare/50c57fb...b48a779
+[2026.12.28.10]: https://github.com/anishbenji/carry-index/actions/runs/52222788534/attempts/2
+[2026.12.28.9]: https://github.com/anishbenji/carry-index/compare/a50fcfb...50c57fb
+[2026.12.28.8]: https://github.com/anishbenji/carry-index/compare/cd5de0c...a50fcfb
+[2026.12.28.7]: https://github.com/anishbenji/carry-index/compare/19f8773...cd5de0c
+[2026.12.28.6]: https://github.com/anishbenji/carry-index/compare/686bde9...19f8773
+[2026.12.28.5]: https://github.com/anishbenji/carry-index/compare/147ca7e...686bde9
+[2026.12.28.4]: https://github.com/anishbenji/carry-index/compare/c6b76ae...147ca7e
+[2026.12.28.3]: https://github.com/anishbenji/carry-index/actions/runs/52156841255/attempts/2
+[2026.12.28.2]: https://github.com/anishbenji/carry-index/compare/eb2da12...c6b76ae
+[2026.12.28.1]: https://github.com/anishbenji/carry-index/compare/1642869...eb2da12
+[2026.12.27.21]: https://github.com/anishbenji/carry-index/compare/f037502...1642869
+[2026.12.27.20]: https://github.com/anishbenji/carry-index/compare/dbb5223...f037502
+[2026.12.27.19]: https://github.com/anishbenji/carry-index/compare/f66325e...dbb5223
+[2026.12.27.18]: https://github.com/anishbenji/carry-index/compare/ea26193...f66325e
+[2026.12.27.17]: https://github.com/anishbenji/carry-index/compare/62cf146...ea26193
+[2026.12.27.16]: https://github.com/anishbenji/carry-index/compare/76af570...62cf146
+[2026.12.27.15]: https://github.com/anishbenji/carry-index/compare/cbc9533...76af570
+[2026.12.27.14]: https://github.com/anishbenji/carry-index/compare/8805fea...cbc9533
+[2026.12.27.13]: https://github.com/anishbenji/carry-index/compare/9e0633e...8805fea
+[2026.12.27.12]: https://github.com/anishbenji/carry-index/compare/407c140...9e0633e
+[2026.12.27.11]: https://github.com/anishbenji/carry-index/actions/runs/52059198822/attempts/2
+[2026.12.27.10]: https://github.com/anishbenji/carry-index/compare/6cb52ba...407c140
+[2026.12.27.9]: https://github.com/anishbenji/carry-index/compare/687fc21...6cb52ba
+[2026.12.27.8]: https://github.com/anishbenji/carry-index/compare/bb7b3c2...687fc21
+[2026.12.27.7]: https://github.com/anishbenji/carry-index/compare/64fe78c...bb7b3c2
+[2026.12.27.6]: https://github.com/anishbenji/carry-index/compare/eb21091...64fe78c
+[2026.12.27.5]: https://github.com/anishbenji/carry-index/compare/54c3032...eb21091
+[2026.12.27.4]: https://github.com/anishbenji/carry-index/compare/d01ba2f...54c3032
+[2026.12.27.3]: https://github.com/anishbenji/carry-index/actions/runs/52033995063/attempts/2
+[2026.12.27.2]: https://github.com/anishbenji/carry-index/compare/bf4e40c...d01ba2f
 [2026.12.27.1]: https://github.com/anishbenji/carry-index/compare/c64be39...bf4e40c
 [2026.12.26.18]: https://github.com/anishbenji/carry-index/compare/f4178f2...c64be39
 [2026.12.26.17]: https://github.com/anishbenji/carry-index/compare/204111e...f4178f2

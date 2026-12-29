@@ -720,6 +720,34 @@ function mainThreadLines(label: string, run: RunMetrics, siteDir?: string): stri
   ];
 }
 
+const SUMMARY_TASKS_PRINTED = 3;
+
+/**
+ * One short line per load, fast or slow, so that a load over the blocking-time budget can be compared with those of
+ * the runs that passed. For the log only.
+ */
+export function loadSummaryLines(page: LighthousePage, runs: readonly RunMetrics[], siteDir?: string): string[] {
+  return runs.map((run, i) => {
+    const { benchmarkIndex, groups, longTasks } = run.mainThread ?? {};
+    const missing = "not available";
+    const shown = [...(longTasks ?? [])]
+      .sort((a, b) => b.ms - a.ms)
+      .slice(0, SUMMARY_TASKS_PRINTED)
+      .sort((a, b) => a.start - b.start)
+      .map(({ start, ms, url }) => {
+        const owner = url === "Unattributable" ? "unattributable" : safeUrl(url, siteDir);
+        return `${asMs(ms)} at ${asMs(start)} (${owner})`;
+      });
+    return [
+      `lighthouse: load summary ${page.name} (${page.path}) run ${i + 1}: total blocking time ${asMs(run.tbt)}`,
+      `benchmark index ${benchmarkIndex ?? missing}`,
+      `first contentful paint ${asMs(run.fcp)}`,
+      `work ${groups?.length ? groups.map(({ name, ms }) => `${name} ${asMs(ms)}`).join(", ") : missing}`,
+      `long tasks ${longTasks?.length ?? missing}${shown.length > 0 ? `, longest ${shown.join(", ")}` : ""}`,
+    ].join("; ");
+  });
+}
+
 /**
  * One line per ordered report, including an explicit marker for each unavailable field; then, when a load's blocking
  * time is `SLOW_LOAD_TBT_MS` or more, what kept each such load's main thread busy, and the first faster load's to compare.
@@ -2430,6 +2458,19 @@ export function lhciEnv(env: Readonly<Record<string, string | undefined>>, chrom
 const EGRESS_BLOCKED_PROXY = "http://egress-blocked.invalid";
 /** A host name or IPv4 address as `URL` writes one: letters, digits and inner hyphens, in dot-separated labels. */
 const PLAIN_HOST = /^(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)*[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/;
+/** chrome-launcher's own list, then ours: Chromium obeys only the last `--disable-features` it is given. */
+const DISABLED_FEATURES = [
+  "Translate",
+  "OptimizationHints",
+  "MediaRouter",
+  "DialMediaRouteProvider",
+  "CalculateNativeWinOcclusion",
+  "InterestFeedContentSuggestions",
+  "CertificateTransparencyComponentUpdater",
+  "AutofillServerCommunication",
+  "PrivacySandboxSettings4",
+  "SpareRendererForSitePerProcess",
+];
 
 /**
  * Lighthouse CI's extra Chromium flags, as one `--settings.chromeFlags` string: Lighthouse CI appends its own flag to
@@ -2449,6 +2490,11 @@ const PLAIN_HOST = /^(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)*[a-z0-9](?:[a-z0
  * - `--disable-blink-features=SharedWorker` removes `SharedWorker` from every frame in every renderer, so the page
  *   cannot start a shared worker: Lighthouse instruments none, so its downloads would pass the byte caps
  *   (`WITHOUT_WORKERS` in `lighthouse-config.ts` removes the service worker APIs).
+ *
+ * `--disable-features` adds `SpareRendererForSitePerProcess`: the site's `Cross-Origin-Opener-Policy` moves each load
+ * to a new renderer, and when that is one Chromium started in advance, the trace can miss the start of the page, so
+ * Lighthouse measures nothing (`NO_NAVSTART`).
+ *
  * `base` must be an http(s) origin whose host is a plain name or IPv4 address, or this throws: the host is written
  * into the rules, where a comma, a quote or a `*` would change what they allow.
  *
@@ -2498,6 +2544,7 @@ export function chromeFlags(
     "--force-webrtc-ip-handling-policy=disable_non_proxied_udp",
     "--disable-quic",
     "--disable-blink-features=SharedWorker",
+    `--disable-features=${DISABLED_FEATURES.join(",")}`,
   ];
   return [`--settings.chromeFlags=${flags.join(" ")}`];
 }

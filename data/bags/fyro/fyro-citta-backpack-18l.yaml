@@ -1,0 +1,181 @@
+model:
+  id: fyro-citta-backpack-18l
+  brand: fyro
+  label: Citta Backpack 18L
+  family: Citta
+  category: backpack
+  sub_styles:
+    - daypack
+  carry_modes:
+    - backpack_straps
+    - hand
+  use:
+    - edc
+    - travel
+  build_class: structured
+  drawings:
+  - file: drawings/fyro-citta-backpack-18l/sketch/fyro-citta-backpack-18l-sketch-front.svg
+    kind: drawing
+    view: front
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/fyro-citta-backpack-18l/sketch/fyro-citta-backpack-18l-sketch-iso.svg
+    kind: drawing
+    view: three-quarter
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/fyro-citta-backpack-18l/sketch/fyro-citta-backpack-18l-sketch-back.svg
+    kind: drawing
+    view: back
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/fyro-citta-backpack-18l/sketch/fyro-citta-backpack-18l-sketch-side.svg
+    kind: drawing
+    view: side
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/fyro-citta-backpack-18l/sketch/fyro-citta-backpack-18l-sketch-open.svg
+    kind: drawing
+    view: open
+    label: Main compartment
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  photos: []
+  reviews: []
+  pitch:
+    text: "A commuter backpack with layers of padding around your laptop."
+    basis: ours
+    decided: '2026-12-27'
+    source: fyro-citta-backpack
+variants:
+  - id: fyro-citta-backpack-18l-carbonlite-330d-kodra
+    name: Fyro Citta Backpack 18L
+    short_name: CarbonLite 330D Kodra
+    page: fyro-citta-backpack
+    link:
+      url: https://fyro.co/products/fyro-citta-backpack
+      kind: product-page
+      affiliate_url: null
+    fabric:
+      shell:
+        - carbonlite-330d-kodra
+      shell_as_written: CarbonLite™ Fabric (330D Kodra Poly-Carbonate Nylon)
+      lining: 100D Honeycomb Ripstop
+    volume_l: 18
+    weight_g: 1040
+    dims_cm:
+      h: 40
+      w: 28
+      d: 17
+    as_written:
+      weight: 2.3 lbs / 1.04 kg
+      volume: 18 Liter
+      dims: 16" H x 11" W x 7" D // 40 H x 28 W x 17 D cm
+    laptop:
+      max_in: 14
+    price:
+      amount: 239
+      currency: USD
+      seller: fyro
+    release: regular
+    colourways:
+      - name: Iron
+      - name: Sage
+    warranty: Fyro gives the original owner lifetime cover for manufacturing defects with proof of purchase.
+    checks:
+      - date: '2026-12-10'
+        source: fyro-citta-backpack
+        basis: page
+        method: Maker product page, US prices
+        fields:
+          - name
+          - volume_l
+          - weight_g
+          - dims_cm
+          - fabric.shell
+          - price
+          - colourways
+          - fabric.lining
+          - laptop
+      - date: '2026-12-16'
+        source: fyro-warranty
+        basis: page
+        method: Maker warranty terms
+        fields:
+          - warranty
+    units:
+      weight:
+        metric:
+          g: 1040
+          from: maker
+        imperial:
+          lb: 2.3
+          from: maker
+      dims:
+        metric:
+          cm:
+            - 40
+            - 28
+            - 17
+          from: maker
+        imperial:
+          in:
+            - 16
+            - 11
+            - 7
+          from: maker
+    card:
+      opens:
+        value: clamshell
+        words: Clamshell
+        basis: ours
+        decided: '2026-12-27'
+        looked_at:
+          - fyro-citta-backpack
+      laptop_access:
+        value: own_compartment
+        basis: page
+        source: fyro-citta-backpack
+        read: '2026-12-10'
+        quote: The TechBay™ compartment suspends your laptop with multiple layers of padding
+      laptop_fits: null
+      zips:
+        - words: YKK zips
+          basis: page
+          source: fyro-citta-backpack
+          read: '2026-12-10'
+          quote: YKK Zippers
+      max_load: null
+      hip_belt: null
+      load_lifters: null
+      frame_sheet: null
+      bottle_pockets:
+        value:
+          count: 1
+          kind: stretch
+        basis: page
+        source: pack-hacker-fyro-citta-backpack-18l
+        read: '2026-12-27'
+        quote: A 21-ounce bottle fits comfortably, while a 26-ounce bottle can squeeze in.
+      hidden_pocket: null
+      luggage_pass_through:
+        value: true
+        basis: ours
+        decided: '2026-12-27'
+        looked_at:
+          - fyro-citta-backpack
+features:
+  - id: fyro-citta-backpack-18l-feature
+    text: "The pack stands upright even when empty, so you can load it without propping it up."
+    scope: design
+    status: approved
+    sources:
+      - fyro-citta-backpack
+    applies_to:
+      - fyro-citta-backpack-18l-carbonlite-330d-kodra
+claims: []

@@ -30,8 +30,8 @@
   "devDependencies": {
     "@axe-core/playwright": "4.14.1",
     "@biomejs/biome": "2.6.10",
-    "@cloudflare/workers-types": "5.20261211.1",
-    "@lhci/cli": "0.17.0",
+    "@cloudflare/workers-types": "5.20261217.1",
+    "@lhci/cli": "0.18.0",
     "@playwright/test": "1.66.1",
     "@size-limit/file": "14.3.0",
     "@types/bun": "1.4.2",
@@ -105,6 +105,18 @@
       "limit": "11 kB"
     },
     {
+      "name": "apps/web weight chart popup, styles included, gzip (deferred, ADR-0017)",
+      "path": "apps/web/dist/client/assets/popup-*.js",
+      "gzip": true,
+      "limit": "5 kB"
+    },
+    {
+      "name": "apps/web weight chart popup, styles included, Brotli (deferred, ADR-0017)",
+      "path": "apps/web/dist/client/assets/popup-*.js",
+      "brotli": true,
+      "limit": "5 kB"
+    },
+    {
       "name": "apps/web listing sort/filter island, gzip (lazy island, under 7 KB so listing total stays under 15 KB, ADR-0017)",
       "path": "apps/web/dist/client/assets/listing-*.js",
       "gzip": true,
@@ -127,6 +139,18 @@
       "path": "apps/web/dist/client/assets/bags-*.js",
       "brotli": true,
       "limit": "7 kB"
+    },
+    {
+      "name": "apps/web numbered directory island, gzip (lazy island of /bags in numbered pages, with home-controls under the directory's 15 KB, ADR-0017)",
+      "path": "apps/web/dist/client/assets/numbered-bags-*.js",
+      "gzip": true,
+      "limit": "8.5 kB"
+    },
+    {
+      "name": "apps/web numbered directory island, Brotli (lazy island of /bags in numbered pages, with home-controls under the directory's 15 KB, ADR-0017)",
+      "path": "apps/web/dist/client/assets/numbered-bags-*.js",
+      "brotli": true,
+      "limit": "8.5 kB"
     },
     {
       "name": "apps/web listing JS assets combined, gzip (plus <1 KB inline boot snippet under 15 KB listing budget, ADR-0017)",

@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto";
 import { fitSchema } from "@cj/schema";
 import { z } from "zod";
+import { checkedDetails } from "../../schema/src/chart-details.ts";
 import { checkedChart } from "../../schema/src/weight-chart.ts";
 import { checkCard } from "./card-tree.ts";
 import { BACKPACK_FALLBACK_FILE, FABRIC_FILE } from "./fabric-pages.ts";
@@ -195,26 +196,31 @@ const piece = z.tuple([
   pair,
 ]);
 const checked = [z.array(z.int().positive()).length(3), z.int().positive(), z.iso.date()] as const;
+// A number repeats an earlier version that is written out in full; a missing version is always null.
+const bagSizes = z.record(
+  modelKey,
+  z
+    .array(z.union([z.int().nonnegative(), z.tuple(checked), z.tuple([...checked, z.iso.date()]), z.null()]))
+    .refine((versions) => versions.every((v, i) => typeof v !== "number" || (v < i && Array.isArray(versions[v])))),
+);
 const rules = z.strictObject({
   css: text,
   help: text,
   rows: z.array(z.tuple([text, z.url({ protocol: /^https?$/ }), z.iso.date().nullable(), z.array(text), piece, piece])),
-  // A number repeats an earlier version that is written out in full; a missing version is always null.
-  bags: z.record(
-    modelKey,
-    z
-      .array(z.union([z.int().nonnegative(), z.tuple(checked), z.tuple([...checked, z.iso.date()]), z.null()]))
-      .refine((versions) => versions.every((v, i) => typeof v !== "number" || (v < i && Array.isArray(versions[v])))),
-  ),
+  // Optional, with the summary's `sizes`, because main's copy of this gate judges a build made before or after the split.
+  bags: bagSizes.optional(),
 });
+const asset = (kind: string) =>
+  z.strictObject({
+    url: text.regex(new RegExp(`^/assets/${kind}-[a-f0-9]{64}\\.json$`)),
+    integrity: text.regex(/^sha256-[A-Za-z0-9+/]{43}=$/),
+  });
 const summary = z.strictObject({
   css: text,
   words: z.array(text).length(15),
   models: z.record(modelKey, z.array(z.array(z.array(z.int().nonnegative()).length(4)).length(4).nullable())),
-  rules: z.strictObject({
-    url: text.regex(/^\/assets\/rules-[a-f0-9]{64}\.json$/),
-    integrity: text.regex(/^sha256-[A-Za-z0-9+/]{43}=$/),
-  }),
+  rules: asset("rules"),
+  sizes: z.array(asset("sizes")).min(1).max(16).optional(),
 });
 
 const isLater =
@@ -257,6 +263,12 @@ export const ALLOW_LIST: readonly AllowListRow[] = [
     canonical: canonicalJson,
   },
   {
+    kind: "airline bag sizes",
+    path: /^assets\/sizes-[0-9a-f]{64}\.json$/,
+    accepts: isLater(bagSizes),
+    canonical: canonicalJson,
+  },
+  {
     kind: "fit data",
     path: /^data\/fit\/[a-z0-9-]+\.json$/,
     accepts: isJson,
@@ -280,6 +292,12 @@ export const ALLOW_LIST: readonly AllowListRow[] = [
     kind: "weight chart",
     path: /^assets\/weight-chart-[a-f0-9]{8}\.json$/,
     accepts: isLater(checkedChart),
+    canonical: canonicalJson,
+  },
+  {
+    kind: "weight chart details",
+    path: /^assets\/chart-details-[a-f0-9]{8}\.json$/,
+    accepts: isLater(checkedDetails),
     canonical: canonicalJson,
   },
   { kind: "weight chart picture", path: /^assets\/weight-still-[a-f0-9]{8}\.svg$/, accepts: isDrawing },

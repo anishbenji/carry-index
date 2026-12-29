@@ -1,0 +1,118 @@
+model:
+  id: piorama-adjustable-bag-a10
+  brand: piorama
+  label: "Adjustable Bag A10"
+  category: duffel
+  sub_styles: [convertible-duffel]
+  carry_modes: [hand, shoulder, backpack_straps]
+  use: [travel]
+  build_class: ultralight
+  drawings:
+  - file: drawings/piorama-adjustable-bag-a10/sketch/piorama-adjustable-bag-a10-sketch-front.svg
+    kind: drawing
+    view: front
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/piorama-adjustable-bag-a10/sketch/piorama-adjustable-bag-a10-sketch-iso.svg
+    kind: drawing
+    view: three-quarter
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  photos: []
+  reviews: []
+  pitch:
+    text: "A 31-litre duffel that expands to 62 litres for longer trips."
+    basis: ours
+    decided: '2026-12-26'
+    source: piorama-adjustable-bag-a10
+variants:
+- id: piorama-adjustable-bag-a10
+  name: "Adjustable Bag A10"
+  page: piorama-adjustable-bag-a10
+  link:
+    url: https://www.piorama.co/products/adjustable-bag-a10-black
+    kind: product-page
+    affiliate_url: null
+  fabric:
+    shell: [piorama-vinta-400d-nylon]
+    shell_as_written: "400D Vinta™ nylon"
+    lining: "210D polyester"
+  volume_l: 31
+  expands_to_l: 62
+  weight_g: 790
+  dims_cm: { h: 31.1, w: 40.6, d: 31.1 }
+  as_written:
+    weight: "790gr (as duffel) | 27.5oz (as duffel)"
+    volume: "31L, 46L, 62L"
+    dims: "Small / 12.25\" x 12.25\" x 16\""
+  units:
+    weight:
+      metric: { g: 790, from: maker }
+      imperial: { lb: 1.72, shown: 27.5 oz, from: maker }
+    dims:
+      metric: { cm: [31.1, 40.6, 31.1], from: converted }
+      imperial: { in: [12.25, 16, 12.25], from: maker }
+  price: { amount: 175, currency: USD, seller: piorama }
+  warranty: "Lifetime warranty against manufacturing defects."
+  colourways:
+  - name: Black
+    shell: piorama-vinta-400d-nylon
+  checks:
+  - date: '2026-12-25'
+    source: piorama-adjustable-bag-a10
+    basis: page
+    method: Maker product page.
+    fields: [name, volume_l, expands_to_l, dims_cm, fabric.shell, fabric.lining, colourways, weight_g, price]
+  - date: '2026-12-25'
+    source: piorama-warranty
+    basis: page
+    method: Maker warranty and returns page.
+    fields: [warranty]
+  card:
+    opens: null
+    laptop_access: null
+    laptop_fits: null
+    zips: []
+    max_load: null
+    hip_belt: null
+    load_lifters: null
+    frame_sheet: null
+    bottle_pockets: null
+    hidden_pocket: null
+    luggage_pass_through: null
+features:
+- id: piorama-adjustable-bag-a10-feature
+  text: "Pull the drawstrings to shorten the bag as the load shrinks."
+  scope: design
+  status: approved
+  sources:
+  - piorama-adjustable-bag-a10-review-1
+  applies_to:
+  - piorama-adjustable-bag-a10
+claims:
+- id: piorama-adjustable-bag-a10-note-weight
+  kind: note
+  text: "Piorama lists 790 g as a duffel, 680 g for the body alone and 1,000 g as a backpack."
+  support: "Piorama's product page"
+  scope: general
+  basis: unstated
+  about: weight_g
+  sources:
+  - piorama-adjustable-bag-a10
+  observed_on:
+  - piorama-adjustable-bag-a10
+  status: approved
+- id: piorama-adjustable-bag-a10-note-size
+  kind: note
+  text: "At 62 L, Piorama lists it at 310 × 813 × 310 mm."
+  support: "Piorama's product page"
+  scope: general
+  basis: unstated
+  about: dims_cm
+  sources:
+  - piorama-adjustable-bag-a10
+  observed_on:
+  - piorama-adjustable-bag-a10
+  status: approved

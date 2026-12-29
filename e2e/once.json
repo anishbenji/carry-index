@@ -8,7 +8,42 @@
   },
   {
     "file": "bag-four-views.spec.ts",
-    "title": "every desktop bag page shows all its declared drawings apart, and the panel ends at its bar",
+    "title": "every desktop bag page shows all its declared drawings apart, and the panel ends at its bar (part 1 of 6)",
+    "tag": "once",
+    "reason": "Sets 900 and 1280 px desktop widths explicitly; dark changes colour only.",
+    "proof": "Expected: hide one desktop view or add padding below .fig-cap -> fails desktop-light."
+  },
+  {
+    "file": "bag-four-views.spec.ts",
+    "title": "every desktop bag page shows all its declared drawings apart, and the panel ends at its bar (part 2 of 6)",
+    "tag": "once",
+    "reason": "Sets 900 and 1280 px desktop widths explicitly; dark changes colour only.",
+    "proof": "Expected: hide one desktop view or add padding below .fig-cap -> fails desktop-light."
+  },
+  {
+    "file": "bag-four-views.spec.ts",
+    "title": "every desktop bag page shows all its declared drawings apart, and the panel ends at its bar (part 3 of 6)",
+    "tag": "once",
+    "reason": "Sets 900 and 1280 px desktop widths explicitly; dark changes colour only.",
+    "proof": "Expected: hide one desktop view or add padding below .fig-cap -> fails desktop-light."
+  },
+  {
+    "file": "bag-four-views.spec.ts",
+    "title": "every desktop bag page shows all its declared drawings apart, and the panel ends at its bar (part 4 of 6)",
+    "tag": "once",
+    "reason": "Sets 900 and 1280 px desktop widths explicitly; dark changes colour only.",
+    "proof": "Expected: hide one desktop view or add padding below .fig-cap -> fails desktop-light."
+  },
+  {
+    "file": "bag-four-views.spec.ts",
+    "title": "every desktop bag page shows all its declared drawings apart, and the panel ends at its bar (part 5 of 6)",
+    "tag": "once",
+    "reason": "Sets 900 and 1280 px desktop widths explicitly; dark changes colour only.",
+    "proof": "Expected: hide one desktop view or add padding below .fig-cap -> fails desktop-light."
+  },
+  {
+    "file": "bag-four-views.spec.ts",
+    "title": "every desktop bag page shows all its declared drawings apart, and the panel ends at its bar (part 6 of 6)",
     "tag": "once",
     "reason": "Sets 900 and 1280 px desktop widths explicitly; dark changes colour only.",
     "proof": "Expected: hide one desktop view or add padding below .fig-cap -> fails desktop-light."
@@ -322,6 +357,328 @@
     "proof": "Expected: let drawing column overflow at 9px root font-size -> fails desktop-light."
   },
   {
+    "file": "chart-popup.spec.ts",
+    "title": "a dot under another bag's bar shows the dot's own bag",
+    "tag": "once",
+    "reason": "Needs a mouse, which phones lack; dark changes no behaviour.",
+    "proof": "Run 28 Dec 2026: on the site before the popup it failed desktop-light."
+  },
+  {
+    "file": "chart-popup.spec.ts",
+    "title": "a click or a tap on the open bag's shading keeps its popup",
+    "tag": "light",
+    "reason": "Dark changes no behaviour.",
+    "proof": "Run 28 Dec 2026: with the click judged after the shading was redrawn it failed desktop-light and phone-light."
+  },
+  {
+    "file": "chart-popup.spec.ts",
+    "title": "a click on the chart draws no frame round it, and the keyboard's focus stays visible",
+    "tag": "once",
+    "reason": "Needs a mouse, which phones lack; dark changes no behaviour.",
+    "proof": "Run 28 Dec 2026: on the site before the popup it failed desktop-light."
+  },
+  {
+    "file": "chart-popup.spec.ts",
+    "title": "nothing of the popup loads before the chart is used, and it loads once",
+    "tag": "once",
+    "reason": "Needs a mouse, which phones lack; dark changes no behaviour.",
+    "proof": "Run 28 Dec 2026: with the popup's files asked for as the chart loads it failed desktop-light."
+  },
+  {
+    "file": "chart-popup.spec.ts",
+    "title": "the mouse can move from a dot into its popup, and leaving both closes it",
+    "tag": "once",
+    "reason": "Needs a mouse, which phones lack; dark changes no behaviour.",
+    "proof": "Run 28 Dec 2026: with no wait before another bag shows it failed desktop-light."
+  },
+  {
+    "file": "chart-popup.spec.ts",
+    "title": "a click keeps the popup until Escape, its × or a click elsewhere",
+    "tag": "once",
+    "reason": "Needs a mouse, which phones lack; dark changes no behaviour.",
+    "proof": "Run 28 Dec 2026: with Escape left out it failed desktop-light."
+  },
+  {
+    "file": "chart-popup.spec.ts",
+    "title": "the picker opens the popup and keeps the keyboard, and Escape inside gives it back",
+    "tag": "once",
+    "reason": "Keyboard only; the same script runs at every width and in dark.",
+    "proof": "Run 28 Dec 2026: with the focus not given back it failed desktop-light."
+  },
+  {
+    "file": "chart-popup.spec.ts",
+    "title": "a bag picked from the list below the window has its popup beside it once the page scrolls there",
+    "tag": "once",
+    "reason": "On a phone the popup is fixed to the foot of the window; dark changes no behaviour.",
+    "proof": "Run 28 Dec 2026: with the popup left where it opened it failed desktop-light."
+  },
+  {
+    "file": "chart-popup.spec.ts",
+    "title": "a bag picked from the list has its popup beside it when its dot first shows at the window's edge",
+    "tag": "once",
+    "reason": "On a phone the popup is fixed to the foot of the window; dark changes no behaviour.",
+    "proof": "Run 29 Dec 2026: with the popup settled as soon as the dot was whole it failed desktop-light."
+  },
+  {
+    "file": "chart-popup.spec.ts",
+    "title": "moving the mouse from one version's dot to another marks the other's row, and the popup stays put",
+    "tag": "once",
+    "reason": "Needs a mouse, which phones lack; dark changes no behaviour.",
+    "proof": "Run 28 Dec 2026: with the row set only when another bag shows it failed desktop-light."
+  },
+  {
+    "file": "chart-popup.spec.ts",
+    "title": "a bag zoomed until only the middle of its bar shows has its popup by that bar",
+    "tag": "light",
+    "reason": "Dark changes no behaviour.",
+    "proof": "Run 28 Dec 2026: with the popup placed by dots alone it failed desktop-light and phone-light."
+  },
+  {
+    "file": "chart-popup.spec.ts",
+    "title": "Escape closes the line while the popup loads, and the popup then stays closed",
+    "tag": "light",
+    "reason": "Dark changes no behaviour.",
+    "proof": "Run 28 Dec 2026: with Escape heard only by the popup it failed desktop-light and phone-light."
+  },
+  {
+    "file": "chart-popup.spec.ts",
+    "title": "Escape closes the line when the popup did not load",
+    "tag": "light",
+    "reason": "Dark changes no behaviour.",
+    "proof": "Run 28 Dec 2026: with Escape heard only by the popup it failed desktop-light and phone-light."
+  },
+  {
+    "file": "chart-popup.spec.ts",
+    "title": "a tap elsewhere closes the line while the popup loads, and the popup then stays closed",
+    "tag": "light",
+    "reason": "Dark changes no behaviour.",
+    "proof": "Run 28 Dec 2026: with the tap heard only by the popup it failed desktop-light and phone-light."
+  },
+  {
+    "file": "chart-popup.spec.ts",
+    "title": "a tap elsewhere closes the line when the popup did not load",
+    "tag": "light",
+    "reason": "Dark changes no behaviour.",
+    "proof": "Run 28 Dec 2026: with the tap heard only by the popup it failed desktop-light and phone-light."
+  },
+  {
+    "file": "chart-popup.spec.ts",
+    "title": "a bag with more versions than fit says how many, and each can be reached",
+    "tag": "light",
+    "reason": "Dark changes no behaviour.",
+    "proof": "Run 28 Dec 2026: without the count it failed desktop-light and phone-light."
+  },
+  {
+    "file": "chart-popup.spec.ts",
+    "title": "the popup gives every bag on /backpacks/nylon the facts the catalogue has, and its card's drawing",
+    "tag": "once",
+    "reason": "Reads text and addresses, the same at every width and in dark.",
+    "proof": "Run 28 Dec 2026: with the prices left out of the details it failed desktop-light."
+  },
+  {
+    "file": "chart-popup.spec.ts",
+    "title": "the popup gives every bag on /backpacks/x-pac the facts the catalogue has, and its card's drawing",
+    "tag": "once",
+    "reason": "Reads text and addresses, the same at every width and in dark.",
+    "proof": "Run 28 Dec 2026: with the prices left out of the details it failed desktop-light."
+  },
+  {
+    "file": "chart-popup.spec.ts",
+    "title": "a bag picked from the list low in the window has its popup whole, clear of the list and the buttons",
+    "tag": "once",
+    "reason": "On a phone the popup is fixed to the foot of the window; dark changes no behaviour.",
+    "proof": "Run 28 Dec 2026: with the popup kept under the buttons it failed desktop-light."
+  },
+  {
+    "file": "chart-popup.spec.ts",
+    "title": "the popup compares its bag, and says so when five are compared already",
+    "tag": "light",
+    "reason": "Dark changes no behaviour.",
+    "proof": "Run 28 Dec 2026: without the message it failed desktop-light and phone-light."
+  },
+  {
+    "file": "chart-popup.spec.ts",
+    "title": "the popup gives every bag on /backpacks the facts the catalogue has, and its card's drawing",
+    "tag": "once",
+    "reason": "Reads text and addresses, the same at every width and in dark.",
+    "proof": "Run 28 Dec 2026: with the prices left out of the details it failed desktop-light."
+  },
+  {
+    "file": "chart-popup.spec.ts",
+    "title": "the popup gives every bag on /backpacks/uhmwpe the facts the catalogue has, and its card's drawing",
+    "tag": "once",
+    "reason": "Reads text and addresses, the same at every width and in dark.",
+    "proof": "Run 28 Dec 2026: with the prices left out of the details it failed desktop-light."
+  },
+  {
+    "file": "chart-popup.spec.ts",
+    "title": "the popup gives every bag on /slings the facts the catalogue has, and its card's drawing",
+    "tag": "once",
+    "reason": "Reads text and addresses, the same at every width and in dark.",
+    "proof": "Run 28 Dec 2026: with the prices left out of the details it failed desktop-light."
+  },
+  {
+    "file": "chart-popup.spec.ts",
+    "title": "the popup gives every bag on /pouches the facts the catalogue has, and its card's drawing",
+    "tag": "once",
+    "reason": "Reads text and addresses, the same at every width and in dark.",
+    "proof": "Run 28 Dec 2026: with the prices left out of the details it failed desktop-light."
+  },
+  {
+    "file": "chart-popup.spec.ts",
+    "title": "the popup gives every bag on /totes the facts the catalogue has, and its card's drawing",
+    "tag": "once",
+    "reason": "Reads text and addresses, the same at every width and in dark.",
+    "proof": "Run 28 Dec 2026: with the prices left out of the details it failed desktop-light."
+  },
+  {
+    "file": "chart-popup.spec.ts",
+    "title": "the popup gives every bag on /duffels the facts the catalogue has, and its card's drawing",
+    "tag": "once",
+    "reason": "Reads text and addresses, the same at every width and in dark.",
+    "proof": "Run 28 Dec 2026: with the prices left out of the details it failed desktop-light."
+  },
+  {
+    "file": "chart-popup.spec.ts",
+    "title": "the weights and densities follow the units, and a version picked by its dot is marked",
+    "tag": "once",
+    "reason": "Reads text, the same at every width and in dark.",
+    "proof": "Run 28 Dec 2026: with g/L shown as L/lb it failed desktop-light."
+  },
+  {
+    "file": "chart-popup.spec.ts",
+    "title": "the area between a bag's weights and volumes is shaded while the bag is picked or compared",
+    "tag": "once",
+    "reason": "Reads the drawing's own coordinates; phones and dark run the same code.",
+    "proof": "Run 28 Dec 2026: without the area it failed desktop-light."
+  },
+  {
+    "file": "chart-popup.spec.ts",
+    "title": "the popup stays in the window at 1280 px and covers none of its own bag's marks",
+    "tag": "once",
+    "reason": "Sets its own desktop width; dark changes no geometry.",
+    "proof": "Run 28 Dec 2026: with the popup placed over the marks it failed desktop-light."
+  },
+  {
+    "file": "chart-popup.spec.ts",
+    "title": "the popup stays in the window at 1024 px and covers none of its own bag's marks",
+    "tag": "once",
+    "reason": "Sets its own desktop width; dark changes no geometry.",
+    "proof": "Run 28 Dec 2026: with the popup placed over the marks it failed desktop-light."
+  },
+  {
+    "file": "chart-popup.spec.ts",
+    "title": "without the popup file the line gives the bag's facts, and the next use asks again",
+    "tag": "light",
+    "reason": "Dark changes no behaviour.",
+    "proof": "Run 28 Dec 2026: with no second request it failed desktop-light and phone-light."
+  },
+  {
+    "file": "chart-popup.spec.ts",
+    "title": "without the chart-details file the line gives the bag's facts, and the next use asks again",
+    "tag": "light",
+    "reason": "Dark changes no behaviour.",
+    "proof": "Run 28 Dec 2026: with no second request it failed desktop-light and phone-light."
+  },
+  {
+    "file": "chart-popup.spec.ts",
+    "title": "the line shows a bag until a slow popup is ready, which then opens on that bag",
+    "tag": "light",
+    "reason": "Dark changes no behaviour.",
+    "proof": "Run 28 Dec 2026: with the line left hidden it failed desktop-light and phone-light."
+  },
+  {
+    "file": "chart-popup.spec.ts",
+    "title": "on a phone a tap opens the panel clear of the bag, and a swipe down, × or a tap elsewhere closes it",
+    "tag": "phone-light",
+    "reason": "Touch and the phone's panel only; dark changes no behaviour.",
+    "proof": "Run 28 Dec 2026: with the swipe left out it failed phone-light."
+  },
+  {
+    "file": "chart-popup.spec.ts",
+    "title": "with the panel open one finger still scrolls the page and two still pinch it",
+    "tag": "phone-light",
+    "reason": "Touch and the phone's panel only; dark changes no behaviour.",
+    "proof": "Run 28 Dec 2026: with the panel's head taking every touch it failed phone-light."
+  },
+  {
+    "file": "chart-popup.spec.ts",
+    "title": "the popup fits a 320 px window with 16 px text on every list",
+    "tag": "once",
+    "reason": "Sets its own width and text size; dark changes no geometry.",
+    "proof": "Run 28 Dec 2026: with a panel 340 px wide it failed desktop-light."
+  },
+  {
+    "file": "chart-popup.spec.ts",
+    "title": "the popup fits a 320 px window with 32 px text on every list",
+    "tag": "once",
+    "reason": "Sets its own width and text size; dark changes no geometry.",
+    "proof": "Run 28 Dec 2026: with its text kept on one line it failed desktop-light."
+  },
+  {
+    "file": "chart-popup.spec.ts",
+    "title": "the popup fits a 390 px window with 32 px text on every list",
+    "tag": "once",
+    "reason": "Sets its own width and text size; dark changes no geometry.",
+    "proof": "Run 28 Dec 2026: with its text kept on one line it failed desktop-light."
+  },
+  {
+    "file": "chart-popup.spec.ts",
+    "title": "the popup fits a 1280 px window with 32 px text on every list",
+    "tag": "once",
+    "reason": "Sets its own width and text size; dark changes no geometry.",
+    "proof": "Run 28 Dec 2026: with no limit on its height it failed desktop-light."
+  },
+  {
+    "file": "chart-popup.spec.ts",
+    "title": "with reduced motion the panel and the page move at once",
+    "tag": "phone-light",
+    "reason": "The phone's panel only; dark changes no motion.",
+    "proof": "Run 28 Dec 2026: with the page always gliding it failed phone-light."
+  },
+  {
+    "file": "chart-popup.spec.ts",
+    "title": "the first popup leaves the page alone when it arrives under a finger on Add to compare",
+    "tag": "phone-light",
+    "reason": "The phone's panel only; dark changes no scrolling.",
+    "proof": "Run 29 Dec 2026: with the popup always clearing its bag it failed phone-light."
+  },
+  {
+    "file": "chart-popup.spec.ts",
+    "title": "the first popup leaves the page alone when it arrives under the mouse on Add to compare",
+    "tag": "phone-light",
+    "reason": "The phone's panel only; dark changes no scrolling.",
+    "proof": "Run 29 Dec 2026: with the popup always clearing its bag it failed phone-light."
+  },
+  {
+    "file": "chart-popup.spec.ts",
+    "title": "the first popup leaves the page alone when it arrives under a finger scrolling",
+    "tag": "phone-light",
+    "reason": "The phone's panel only; dark changes no scrolling.",
+    "proof": "Run 29 Dec 2026: with the popup always clearing its bag it failed phone-light."
+  },
+  {
+    "file": "chart-popup.spec.ts",
+    "title": "the first popup leaves the page alone when it arrives under the wheel",
+    "tag": "phone-light",
+    "reason": "The phone's panel only; dark changes no scrolling.",
+    "proof": "Run 29 Dec 2026: with the popup always clearing its bag it failed phone-light."
+  },
+  {
+    "file": "chart-popup.spec.ts",
+    "title": "the first popup leaves the page alone when it arrives after Page Up",
+    "tag": "phone-light",
+    "reason": "The phone's panel only; dark changes no scrolling.",
+    "proof": "Run 29 Dec 2026: with only touches and the wheel counted it failed phone-light."
+  },
+  {
+    "file": "chart-popup.spec.ts",
+    "title": "the first popup clears its bag when only the page has moved since the pick",
+    "tag": "phone-light",
+    "reason": "The phone's panel only; dark changes no scrolling.",
+    "proof": "Run 29 Dec 2026: with the scroll position alone compared it failed phone-light."
+  },
+  {
     "file": "chart.spec.ts",
     "title": "the chart's lines and marks take their colours and its text reads at 4.5:1, in the system scheme",
     "tag": "desktop",
@@ -509,6 +866,27 @@
     "tag": "phone-light",
     "reason": "Sets a 320x900 window itself; dark changes colour only.",
     "proof": "Run 24 Dec 2026: without the hold on numbered lists Chromium reported a layout shift; failed phone-light."
+  },
+  {
+    "file": "cold-section-links.spec.ts",
+    "title": "the chart of /slings?type=crossbody stays in place at 320 px in a wide font when its title is filled",
+    "tag": "phone-light",
+    "reason": "Sets 320x900 phone width only; the colour scheme changes no layout.",
+    "proof": "Run 28 Dec 2026: with the title's rule in plot.css left out it failed phone-light, the chart 20 px lower."
+  },
+  {
+    "file": "cold-section-links.spec.ts",
+    "title": "the chart of /backpacks/x-pac?build=structured&volume=20-30 stays in place at 360 px in a wide font when its title is filled",
+    "tag": "phone-light",
+    "reason": "Sets 360x900 phone width only; the colour scheme changes no layout.",
+    "proof": "Run 28 Dec 2026: with the title's rule in plot.css left out it failed phone-light, the chart 20 px lower."
+  },
+  {
+    "file": "cold-section-links.spec.ts",
+    "title": "the chart's title keeps its words whole at 320 px with the text size at 200%, and the chart stays in place",
+    "tag": "phone-light",
+    "reason": "Sets 320x900 phone width only; the colour scheme changes no layout.",
+    "proof": "Run 28 Dec 2026: with the title kept to the width beside the button it failed phone-light, its words cut into letters."
   },
   {
     "file": "cold-section-links.spec.ts",
@@ -931,11 +1309,25 @@
     "proof": "Run 27 Dec 2026: with shades of the panel's own colour it failed desktop-light."
   },
   {
+    "file": "drawing-sets.spec.ts",
+    "title": "a bag that expands past its class is drawn at its opening size's scale, and each view can be seen whole",
+    "tag": "once",
+    "reason": "Sets 320, 390 and 1280 px widths itself; dark changes no geometry.",
+    "proof": "Run 27 Dec 2026: with the class taken from the expanded size it failed desktop-light."
+  },
+  {
     "file": "drawings-scale.spec.ts",
     "title": "both listings show every exported view at its class's scale",
     "tag": "once",
     "reason": "Sets 1280x900 desktop width explicitly; dark changes no geometry.",
     "proof": "Run 27 Dec 2026: with the side view zoomed on its own it failed desktop-light."
+  },
+  {
+    "file": "drawings-scale.spec.ts",
+    "title": "every line and label on a list can be seen whole inside its card's drawing panel",
+    "tag": "once",
+    "reason": "Sets 1280 and 390 px widths itself; dark changes no geometry.",
+    "proof": "Run 27 Dec 2026: with every two views side by side, however wide, it failed desktop-light, and at 390 px with a phone's views at twice their size. No bag yet breaks it by its line alone."
   },
   {
     "file": "drawings-scale.spec.ts",
@@ -1072,42 +1464,84 @@
   },
   {
     "file": "drawings-units.spec.ts",
-    "title": "the served drawings draw what the build's grid draws, closer than a 0.003 px move, and the committed drawings within the grid's rounding (part 1 of 6)",
+    "title": "the served drawings draw what the build's grid draws, closer than a 0.003 px move, and the committed drawings within the grid's rounding (part 1 of 12)",
     "tag": "once",
     "reason": "Paints each served file alone, at a fixed scale, on a blank page. The build's drawing check, run on the served file, refuses anything that could depend on the theme or screen.",
     "proof": "Run 13 Dec 2026, be943741: a dark-mode rule in a `<style>`, and a `style = \"color-scheme…\"` on each path, each added where the build writes the files, failed 3 of 3 in desktop light; with no break it passed 3 of 3."
   },
   {
     "file": "drawings-units.spec.ts",
-    "title": "the served drawings draw what the build's grid draws, closer than a 0.003 px move, and the committed drawings within the grid's rounding (part 2 of 6)",
+    "title": "the served drawings draw what the build's grid draws, closer than a 0.003 px move, and the committed drawings within the grid's rounding (part 2 of 12)",
     "tag": "once",
     "reason": "Paints each served file alone, at a fixed scale, on a blank page. The build's drawing check, run on the served file, refuses anything that could depend on the theme or screen.",
     "proof": "Run 13 Dec 2026, be943741: a dark-mode rule in a `<style>`, and a `style = \"color-scheme…\"` on each path, each added where the build writes the files, failed 3 of 3 in desktop light; with no break it passed 3 of 3."
   },
   {
     "file": "drawings-units.spec.ts",
-    "title": "the served drawings draw what the build's grid draws, closer than a 0.003 px move, and the committed drawings within the grid's rounding (part 3 of 6)",
+    "title": "the served drawings draw what the build's grid draws, closer than a 0.003 px move, and the committed drawings within the grid's rounding (part 3 of 12)",
     "tag": "once",
     "reason": "Paints each served file alone, at a fixed scale, on a blank page. The build's drawing check, run on the served file, refuses anything that could depend on the theme or screen.",
     "proof": "Run 13 Dec 2026, be943741: a dark-mode rule in a `<style>`, and a `style = \"color-scheme…\"` on each path, each added where the build writes the files, failed 3 of 3 in desktop light; with no break it passed 3 of 3."
   },
   {
     "file": "drawings-units.spec.ts",
-    "title": "the served drawings draw what the build's grid draws, closer than a 0.003 px move, and the committed drawings within the grid's rounding (part 4 of 6)",
+    "title": "the served drawings draw what the build's grid draws, closer than a 0.003 px move, and the committed drawings within the grid's rounding (part 4 of 12)",
     "tag": "once",
     "reason": "Paints each served file alone, at a fixed scale, on a blank page. The build's drawing check, run on the served file, refuses anything that could depend on the theme or screen.",
     "proof": "Run 13 Dec 2026, be943741: a dark-mode rule in a `<style>`, and a `style = \"color-scheme…\"` on each path, each added where the build writes the files, failed 3 of 3 in desktop light; with no break it passed 3 of 3."
   },
   {
     "file": "drawings-units.spec.ts",
-    "title": "the served drawings draw what the build's grid draws, closer than a 0.003 px move, and the committed drawings within the grid's rounding (part 5 of 6)",
+    "title": "the served drawings draw what the build's grid draws, closer than a 0.003 px move, and the committed drawings within the grid's rounding (part 5 of 12)",
     "tag": "once",
     "reason": "Paints each served file alone, at a fixed scale, on a blank page. The build's drawing check, run on the served file, refuses anything that could depend on the theme or screen.",
     "proof": "Run 13 Dec 2026, be943741: a dark-mode rule in a `<style>`, and a `style = \"color-scheme…\"` on each path, each added where the build writes the files, failed 3 of 3 in desktop light; with no break it passed 3 of 3."
   },
   {
     "file": "drawings-units.spec.ts",
-    "title": "the served drawings draw what the build's grid draws, closer than a 0.003 px move, and the committed drawings within the grid's rounding (part 6 of 6)",
+    "title": "the served drawings draw what the build's grid draws, closer than a 0.003 px move, and the committed drawings within the grid's rounding (part 6 of 12)",
+    "tag": "once",
+    "reason": "Paints each served file alone, at a fixed scale, on a blank page. The build's drawing check, run on the served file, refuses anything that could depend on the theme or screen.",
+    "proof": "Run 13 Dec 2026, be943741: a dark-mode rule in a `<style>`, and a `style = \"color-scheme…\"` on each path, each added where the build writes the files, failed 3 of 3 in desktop light; with no break it passed 3 of 3."
+  },
+  {
+    "file": "drawings-units.spec.ts",
+    "title": "the served drawings draw what the build's grid draws, closer than a 0.003 px move, and the committed drawings within the grid's rounding (part 7 of 12)",
+    "tag": "once",
+    "reason": "Paints each served file alone, at a fixed scale, on a blank page. The build's drawing check, run on the served file, refuses anything that could depend on the theme or screen.",
+    "proof": "Run 13 Dec 2026, be943741: a dark-mode rule in a `<style>`, and a `style = \"color-scheme…\"` on each path, each added where the build writes the files, failed 3 of 3 in desktop light; with no break it passed 3 of 3."
+  },
+  {
+    "file": "drawings-units.spec.ts",
+    "title": "the served drawings draw what the build's grid draws, closer than a 0.003 px move, and the committed drawings within the grid's rounding (part 8 of 12)",
+    "tag": "once",
+    "reason": "Paints each served file alone, at a fixed scale, on a blank page. The build's drawing check, run on the served file, refuses anything that could depend on the theme or screen.",
+    "proof": "Run 13 Dec 2026, be943741: a dark-mode rule in a `<style>`, and a `style = \"color-scheme…\"` on each path, each added where the build writes the files, failed 3 of 3 in desktop light; with no break it passed 3 of 3."
+  },
+  {
+    "file": "drawings-units.spec.ts",
+    "title": "the served drawings draw what the build's grid draws, closer than a 0.003 px move, and the committed drawings within the grid's rounding (part 9 of 12)",
+    "tag": "once",
+    "reason": "Paints each served file alone, at a fixed scale, on a blank page. The build's drawing check, run on the served file, refuses anything that could depend on the theme or screen.",
+    "proof": "Run 13 Dec 2026, be943741: a dark-mode rule in a `<style>`, and a `style = \"color-scheme…\"` on each path, each added where the build writes the files, failed 3 of 3 in desktop light; with no break it passed 3 of 3."
+  },
+  {
+    "file": "drawings-units.spec.ts",
+    "title": "the served drawings draw what the build's grid draws, closer than a 0.003 px move, and the committed drawings within the grid's rounding (part 10 of 12)",
+    "tag": "once",
+    "reason": "Paints each served file alone, at a fixed scale, on a blank page. The build's drawing check, run on the served file, refuses anything that could depend on the theme or screen.",
+    "proof": "Run 13 Dec 2026, be943741: a dark-mode rule in a `<style>`, and a `style = \"color-scheme…\"` on each path, each added where the build writes the files, failed 3 of 3 in desktop light; with no break it passed 3 of 3."
+  },
+  {
+    "file": "drawings-units.spec.ts",
+    "title": "the served drawings draw what the build's grid draws, closer than a 0.003 px move, and the committed drawings within the grid's rounding (part 11 of 12)",
+    "tag": "once",
+    "reason": "Paints each served file alone, at a fixed scale, on a blank page. The build's drawing check, run on the served file, refuses anything that could depend on the theme or screen.",
+    "proof": "Run 13 Dec 2026, be943741: a dark-mode rule in a `<style>`, and a `style = \"color-scheme…\"` on each path, each added where the build writes the files, failed 3 of 3 in desktop light; with no break it passed 3 of 3."
+  },
+  {
+    "file": "drawings-units.spec.ts",
+    "title": "the served drawings draw what the build's grid draws, closer than a 0.003 px move, and the committed drawings within the grid's rounding (part 12 of 12)",
     "tag": "once",
     "reason": "Paints each served file alone, at a fixed scale, on a blank page. The build's drawing check, run on the served file, refuses anything that could depend on the theme or screen.",
     "proof": "Run 13 Dec 2026, be943741: a dark-mode rule in a `<style>`, and a `style = \"color-scheme…\"` on each path, each added where the build writes the files, failed 3 of 3 in desktop light; with no break it passed 3 of 3."
@@ -1356,6 +1790,62 @@
     "tag": "desktop",
     "reason": "Non-layout colour check: forced-colors toggles and pills across light/dark; their colours have no width query.",
     "proof": "Run 26 Dec 2026 on a list of 21 bags: failed with a planted fault (pressed-button rings removed and filters at least 340 px wide)."
+  },
+  {
+    "file": "numbered-bags.spec.ts",
+    "title": "the page links look and sit as they do on /backpacks",
+    "tag": "light",
+    "reason": "Compares computed styles between two pages in the same theme; dark changes both pages' colours by the same tokens.",
+    "proof": "Run 29 Dec 2026: on main's build, whose /bags is one page, it failed desktop-light and phone-light."
+  },
+  {
+    "file": "numbered-bags.spec.ts",
+    "title": "filters from a numbered page cover every bag, keep focus, and Back returns to them",
+    "tag": "light",
+    "reason": "No own width; checks the rows, address, focus and count on desktop and phone; dark changes colour only.",
+    "proof": "Run 29 Dec 2026: on main's build, whose /bags is one page, it failed desktop-light and phone-light."
+  },
+  {
+    "file": "numbered-bags.spec.ts",
+    "title": "a type's address on /bags lands on the type, whatever page has it",
+    "tag": "light",
+    "reason": "No own width; checks addresses and scroll place on desktop and phone; dark changes colour only.",
+    "proof": "Run 29 Dec 2026: on main's build, whose /bags is one page, it failed desktop-light and phone-light."
+  },
+  {
+    "file": "numbered-bags.spec.ts",
+    "title": "the other bags failing to load leaves the page as it was, and Try again filters them all",
+    "tag": "light",
+    "reason": "No own width; checks the rows, address and message on desktop and phone; dark changes colour only.",
+    "proof": "Run 29 Dec 2026: on main's build, whose /bags is one page, it failed desktop-light and phone-light."
+  },
+  {
+    "file": "numbered-bags.spec.ts",
+    "title": "without scripts › the pages together list every bag once, and a type's address offers a link to its page",
+    "tag": "light",
+    "reason": "No own width; checks rows and links without scripts on desktop and phone; dark changes colour only.",
+    "proof": "Run 29 Dec 2026: on main's build, whose /bags is one page, it failed desktop-light and phone-light."
+  },
+  {
+    "file": "numbered-bags.spec.ts",
+    "title": "Back and Forward show what the address says after a type link and a reset",
+    "tag": "light",
+    "reason": "Checks addresses, counts and rows, which no theme changes.",
+    "proof": "Run 29 Dec 2026 on the build of 0242f4168: failed desktop-light and phone-light, 372 bags at a filtered address."
+  },
+  {
+    "file": "numbered-bags.spec.ts",
+    "title": "a shared link whose other bags do not load says so and offers to try again",
+    "tag": "light",
+    "reason": "Checks a message, a link and rows, which no theme changes.",
+    "proof": "Run 29 Dec 2026 on the build of 0242f4168: failed desktop-light and phone-light, no message."
+  },
+  {
+    "file": "numbered-bags.spec.ts",
+    "title": "a page published after the one that is open is refused, and Try again gets both afresh",
+    "tag": "light",
+    "reason": "Checks a message, a link and rows, which no theme changes.",
+    "proof": "Run 29 Dec 2026 on the build of 0242f4168: failed desktop-light and phone-light, one bag listed twice."
   },
   {
     "file": "published-lists.spec.ts",
@@ -2528,63 +3018,168 @@
   },
   {
     "file": "photos.spec.ts",
-    "title": "every live bag's drawings, lines and labels can be seen whole at 320, 360, 380px, third 1",
+    "title": "every live bag's drawings, lines and labels can be seen whole at 320, 360, 380px (part 1 of 8)",
     "tag": "once",
     "reason": "Explicit desktop/multi-width or DOM/HTTP/no-JS check; dark adds no signal.",
     "proof": "Expected: reduce a view's room below 4.5 px at [320, 360, 380] -> fails desktop-light."
   },
   {
     "file": "photos.spec.ts",
-    "title": "every live bag's drawings, lines and labels can be seen whole at 320, 360, 380px, third 2",
+    "title": "every live bag's drawings, lines and labels can be seen whole at 320, 360, 380px (part 2 of 8)",
     "tag": "once",
     "reason": "Explicit desktop/multi-width or DOM/HTTP/no-JS check; dark adds no signal.",
     "proof": "Expected: reduce a view's room below 4.5 px at [320, 360, 380] -> fails desktop-light."
   },
   {
     "file": "photos.spec.ts",
-    "title": "every live bag's drawings, lines and labels can be seen whole at 320, 360, 380px, third 3",
+    "title": "every live bag's drawings, lines and labels can be seen whole at 320, 360, 380px (part 3 of 8)",
     "tag": "once",
     "reason": "Explicit desktop/multi-width or DOM/HTTP/no-JS check; dark adds no signal.",
     "proof": "Expected: reduce a view's room below 4.5 px at [320, 360, 380] -> fails desktop-light."
   },
   {
     "file": "photos.spec.ts",
-    "title": "every live bag's drawings, lines and labels can be seen whole at 390, 430px, third 1",
+    "title": "every live bag's drawings, lines and labels can be seen whole at 320, 360, 380px (part 4 of 8)",
+    "tag": "once",
+    "reason": "Explicit desktop/multi-width or DOM/HTTP/no-JS check; dark adds no signal.",
+    "proof": "Expected: reduce a view's room below 4.5 px at [320, 360, 380] -> fails desktop-light."
+  },
+  {
+    "file": "photos.spec.ts",
+    "title": "every live bag's drawings, lines and labels can be seen whole at 320, 360, 380px (part 5 of 8)",
+    "tag": "once",
+    "reason": "Explicit desktop/multi-width or DOM/HTTP/no-JS check; dark adds no signal.",
+    "proof": "Expected: reduce a view's room below 4.5 px at [320, 360, 380] -> fails desktop-light."
+  },
+  {
+    "file": "photos.spec.ts",
+    "title": "every live bag's drawings, lines and labels can be seen whole at 320, 360, 380px (part 6 of 8)",
+    "tag": "once",
+    "reason": "Explicit desktop/multi-width or DOM/HTTP/no-JS check; dark adds no signal.",
+    "proof": "Expected: reduce a view's room below 4.5 px at [320, 360, 380] -> fails desktop-light."
+  },
+  {
+    "file": "photos.spec.ts",
+    "title": "every live bag's drawings, lines and labels can be seen whole at 320, 360, 380px (part 7 of 8)",
+    "tag": "once",
+    "reason": "Explicit desktop/multi-width or DOM/HTTP/no-JS check; dark adds no signal.",
+    "proof": "Expected: reduce a view's room below 4.5 px at [320, 360, 380] -> fails desktop-light."
+  },
+  {
+    "file": "photos.spec.ts",
+    "title": "every live bag's drawings, lines and labels can be seen whole at 320, 360, 380px (part 8 of 8)",
+    "tag": "once",
+    "reason": "Explicit desktop/multi-width or DOM/HTTP/no-JS check; dark adds no signal.",
+    "proof": "Expected: reduce a view's room below 4.5 px at [320, 360, 380] -> fails desktop-light."
+  },
+  {
+    "file": "photos.spec.ts",
+    "title": "every live bag's drawings, lines and labels can be seen whole at 390, 430px (part 1 of 8)",
     "tag": "once",
     "reason": "Explicit desktop/multi-width or DOM/HTTP/no-JS check; dark adds no signal.",
     "proof": "Expected: reduce a view's room below 4.5 px at [390, 430] -> fails desktop-light."
   },
   {
     "file": "photos.spec.ts",
-    "title": "every live bag's drawings, lines and labels can be seen whole at 390, 430px, third 2",
+    "title": "every live bag's drawings, lines and labels can be seen whole at 390, 430px (part 2 of 8)",
     "tag": "once",
     "reason": "Explicit desktop/multi-width or DOM/HTTP/no-JS check; dark adds no signal.",
     "proof": "Expected: reduce a view's room below 4.5 px at [390, 430] -> fails desktop-light."
   },
   {
     "file": "photos.spec.ts",
-    "title": "every live bag's drawings, lines and labels can be seen whole at 390, 430px, third 3",
+    "title": "every live bag's drawings, lines and labels can be seen whole at 390, 430px (part 3 of 8)",
     "tag": "once",
     "reason": "Explicit desktop/multi-width or DOM/HTTP/no-JS check; dark adds no signal.",
     "proof": "Expected: reduce a view's room below 4.5 px at [390, 430] -> fails desktop-light."
   },
   {
     "file": "photos.spec.ts",
-    "title": "every live bag's drawings, lines and labels can be seen whole at 1280, 900, 1920px, third 1",
+    "title": "every live bag's drawings, lines and labels can be seen whole at 390, 430px (part 4 of 8)",
+    "tag": "once",
+    "reason": "Explicit desktop/multi-width or DOM/HTTP/no-JS check; dark adds no signal.",
+    "proof": "Expected: reduce a view's room below 4.5 px at [390, 430] -> fails desktop-light."
+  },
+  {
+    "file": "photos.spec.ts",
+    "title": "every live bag's drawings, lines and labels can be seen whole at 390, 430px (part 5 of 8)",
+    "tag": "once",
+    "reason": "Explicit desktop/multi-width or DOM/HTTP/no-JS check; dark adds no signal.",
+    "proof": "Expected: reduce a view's room below 4.5 px at [390, 430] -> fails desktop-light."
+  },
+  {
+    "file": "photos.spec.ts",
+    "title": "every live bag's drawings, lines and labels can be seen whole at 390, 430px (part 6 of 8)",
+    "tag": "once",
+    "reason": "Explicit desktop/multi-width or DOM/HTTP/no-JS check; dark adds no signal.",
+    "proof": "Expected: reduce a view's room below 4.5 px at [390, 430] -> fails desktop-light."
+  },
+  {
+    "file": "photos.spec.ts",
+    "title": "every live bag's drawings, lines and labels can be seen whole at 390, 430px (part 7 of 8)",
+    "tag": "once",
+    "reason": "Explicit desktop/multi-width or DOM/HTTP/no-JS check; dark adds no signal.",
+    "proof": "Expected: reduce a view's room below 4.5 px at [390, 430] -> fails desktop-light."
+  },
+  {
+    "file": "photos.spec.ts",
+    "title": "every live bag's drawings, lines and labels can be seen whole at 390, 430px (part 8 of 8)",
+    "tag": "once",
+    "reason": "Explicit desktop/multi-width or DOM/HTTP/no-JS check; dark adds no signal.",
+    "proof": "Expected: reduce a view's room below 4.5 px at [390, 430] -> fails desktop-light."
+  },
+  {
+    "file": "photos.spec.ts",
+    "title": "every live bag's drawings, lines and labels can be seen whole at 1280, 900, 1920px (part 1 of 8)",
     "tag": "once",
     "reason": "Explicit desktop/multi-width or DOM/HTTP/no-JS check; dark adds no signal.",
     "proof": "Expected: reduce a view's room below 4.5 px at [1280, 900, 1920] -> fails desktop-light."
   },
   {
     "file": "photos.spec.ts",
-    "title": "every live bag's drawings, lines and labels can be seen whole at 1280, 900, 1920px, third 2",
+    "title": "every live bag's drawings, lines and labels can be seen whole at 1280, 900, 1920px (part 2 of 8)",
     "tag": "once",
     "reason": "Explicit desktop/multi-width or DOM/HTTP/no-JS check; dark adds no signal.",
     "proof": "Expected: reduce a view's room below 4.5 px at [1280, 900, 1920] -> fails desktop-light."
   },
   {
     "file": "photos.spec.ts",
-    "title": "every live bag's drawings, lines and labels can be seen whole at 1280, 900, 1920px, third 3",
+    "title": "every live bag's drawings, lines and labels can be seen whole at 1280, 900, 1920px (part 3 of 8)",
+    "tag": "once",
+    "reason": "Explicit desktop/multi-width or DOM/HTTP/no-JS check; dark adds no signal.",
+    "proof": "Expected: reduce a view's room below 4.5 px at [1280, 900, 1920] -> fails desktop-light."
+  },
+  {
+    "file": "photos.spec.ts",
+    "title": "every live bag's drawings, lines and labels can be seen whole at 1280, 900, 1920px (part 4 of 8)",
+    "tag": "once",
+    "reason": "Explicit desktop/multi-width or DOM/HTTP/no-JS check; dark adds no signal.",
+    "proof": "Expected: reduce a view's room below 4.5 px at [1280, 900, 1920] -> fails desktop-light."
+  },
+  {
+    "file": "photos.spec.ts",
+    "title": "every live bag's drawings, lines and labels can be seen whole at 1280, 900, 1920px (part 5 of 8)",
+    "tag": "once",
+    "reason": "Explicit desktop/multi-width or DOM/HTTP/no-JS check; dark adds no signal.",
+    "proof": "Expected: reduce a view's room below 4.5 px at [1280, 900, 1920] -> fails desktop-light."
+  },
+  {
+    "file": "photos.spec.ts",
+    "title": "every live bag's drawings, lines and labels can be seen whole at 1280, 900, 1920px (part 6 of 8)",
+    "tag": "once",
+    "reason": "Explicit desktop/multi-width or DOM/HTTP/no-JS check; dark adds no signal.",
+    "proof": "Expected: reduce a view's room below 4.5 px at [1280, 900, 1920] -> fails desktop-light."
+  },
+  {
+    "file": "photos.spec.ts",
+    "title": "every live bag's drawings, lines and labels can be seen whole at 1280, 900, 1920px (part 7 of 8)",
+    "tag": "once",
+    "reason": "Explicit desktop/multi-width or DOM/HTTP/no-JS check; dark adds no signal.",
+    "proof": "Expected: reduce a view's room below 4.5 px at [1280, 900, 1920] -> fails desktop-light."
+  },
+  {
+    "file": "photos.spec.ts",
+    "title": "every live bag's drawings, lines and labels can be seen whole at 1280, 900, 1920px (part 8 of 8)",
     "tag": "once",
     "reason": "Explicit desktop/multi-width or DOM/HTTP/no-JS check; dark adds no signal.",
     "proof": "Expected: reduce a view's room below 4.5 px at [1280, 900, 1920] -> fails desktop-light."
@@ -2612,28 +3207,56 @@
   },
   {
     "file": "photos.spec.ts",
-    "title": "every live bag captions drawings by view without repeating its name (part 1 of 4)",
+    "title": "every live bag captions drawings by view without repeating its name (part 1 of 8)",
     "tag": "once",
     "reason": "Non-layout HTML text check: checks drawing caption text on every live bag page; no viewport/theme rule.",
     "proof": "Expected: repeat bag name in drawing caption -> fails desktop-light."
   },
   {
     "file": "photos.spec.ts",
-    "title": "every live bag captions drawings by view without repeating its name (part 2 of 4)",
+    "title": "every live bag captions drawings by view without repeating its name (part 2 of 8)",
     "tag": "once",
     "reason": "Non-layout HTML text check: checks drawing caption text on every live bag page; no viewport/theme rule.",
     "proof": "Expected: repeat bag name in drawing caption -> fails desktop-light."
   },
   {
     "file": "photos.spec.ts",
-    "title": "every live bag captions drawings by view without repeating its name (part 3 of 4)",
+    "title": "every live bag captions drawings by view without repeating its name (part 3 of 8)",
     "tag": "once",
     "reason": "Non-layout HTML text check: checks drawing caption text on every live bag page; no viewport/theme rule.",
     "proof": "Expected: repeat bag name in drawing caption -> fails desktop-light."
   },
   {
     "file": "photos.spec.ts",
-    "title": "every live bag captions drawings by view without repeating its name (part 4 of 4)",
+    "title": "every live bag captions drawings by view without repeating its name (part 4 of 8)",
+    "tag": "once",
+    "reason": "Non-layout HTML text check: checks drawing caption text on every live bag page; no viewport/theme rule.",
+    "proof": "Expected: repeat bag name in drawing caption -> fails desktop-light."
+  },
+  {
+    "file": "photos.spec.ts",
+    "title": "every live bag captions drawings by view without repeating its name (part 5 of 8)",
+    "tag": "once",
+    "reason": "Non-layout HTML text check: checks drawing caption text on every live bag page; no viewport/theme rule.",
+    "proof": "Expected: repeat bag name in drawing caption -> fails desktop-light."
+  },
+  {
+    "file": "photos.spec.ts",
+    "title": "every live bag captions drawings by view without repeating its name (part 6 of 8)",
+    "tag": "once",
+    "reason": "Non-layout HTML text check: checks drawing caption text on every live bag page; no viewport/theme rule.",
+    "proof": "Expected: repeat bag name in drawing caption -> fails desktop-light."
+  },
+  {
+    "file": "photos.spec.ts",
+    "title": "every live bag captions drawings by view without repeating its name (part 7 of 8)",
+    "tag": "once",
+    "reason": "Non-layout HTML text check: checks drawing caption text on every live bag page; no viewport/theme rule.",
+    "proof": "Expected: repeat bag name in drawing caption -> fails desktop-light."
+  },
+  {
+    "file": "photos.spec.ts",
+    "title": "every live bag captions drawings by view without repeating its name (part 8 of 8)",
     "tag": "once",
     "reason": "Non-layout HTML text check: checks drawing caption text on every live bag page; no viewport/theme rule.",
     "proof": "Expected: repeat bag name in drawing caption -> fails desktop-light."
@@ -2742,6 +3365,20 @@
     "tag": "once",
     "reason": "Non-layout HTTP/console check: asserts 404 status & console error for unlisted photo; no viewport/theme rule.",
     "proof": "Expected: serve 200 instead of 404 for unlisted photo -> fails desktop-light."
+  },
+  {
+    "file": "reset-still.spec.ts",
+    "title": "Reset filters leaves the line a reader sees where it was on every list, with scroll anchoring auto",
+    "tag": "light",
+    "reason": "No own width, as the phone's panel is another height; dark changes colour only.",
+    "proof": "Run 28 Dec 2026: without the line held in Reset's click it failed desktop-light by up to 123 px and phone-light by up to 141 px."
+  },
+  {
+    "file": "reset-still.spec.ts",
+    "title": "Reset filters leaves the line a reader sees where it was on every list, with scroll anchoring none",
+    "tag": "light",
+    "reason": "No own width, as the phone's panel is another height; dark changes colour only.",
+    "proof": "Run 28 Dec 2026: without the line held in Reset's click it failed desktop-light by up to 123 px and phone-light by up to 141 px."
   },
   {
     "file": "scripts.spec.ts",
@@ -3907,10 +4544,10 @@
   },
   {
     "file": "weight-zoom.spec.ts",
-    "title": "the hint under Find a bag shows in full on a 320 px phone",
+    "title": "the details of a bag with one version show in full on a 320 px phone",
     "tag": "once",
     "reason": "The test sets its own width; dark changes colour only.",
-    "proof": "Observed 23 Dec 2026: take the third line held for the hint at up to 22em out of the built pages -> fails desktop-light, with 20 px of the hint cut off on /backpacks in the device's font; put back, it passes."
+    "proof": "Run 28 Dec 2026: with the panel's rows cut to 20 px it failed desktop-light."
   },
   {
     "file": "weight-zoom.spec.ts",
@@ -4051,6 +4688,20 @@
     "tag": "once",
     "reason": "Compares two responses; draws nothing.",
     "proof": "Run 26 Dec 2026: with one word changed on the published page it failed desktop-light."
+  },
+  {
+    "file": "weight-chart.spec.ts",
+    "title": "a tap on a chosen or a compared bag leaves its mark in place until the click",
+    "tag": "once",
+    "reason": "Opens its own touch page at 390 px; dark changes colour only.",
+    "proof": "Run 27 Dec 2026: with the chart highlighting again whenever a finger leaves it, desktop-light failed, the mark moved between the touch and the click."
+  },
+  {
+    "file": "weight-chart.spec.ts",
+    "title": "tapping a pile of bags reaches each of them, the one aimed at first",
+    "tag": "once",
+    "reason": "Opens its own touch page at 320 px; dark changes colour only.",
+    "proof": "Run 27 Dec 2026: with the chart script of f66325e87, which counted each tap from its own place on the screen, desktop-light failed, six taps on the pile chose one bag of three."
   },
   {
     "file": "volume-sort.spec.ts",

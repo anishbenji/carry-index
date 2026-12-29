@@ -125,8 +125,8 @@ export function fabricOf(id: string, material: { fibre?: string | undefined; fam
 }
 
 /** Parses and validates one file; a YAML syntax error or a schema failure throws, naming the file. */
-function parseYaml<T extends z.ZodType>(schema: T, path: string, text: string): z.infer<T> {
-  const result = schema.safeParse(readYaml(path, text));
+function parseYaml<T extends z.ZodType>(schema: T, path: string, text: string, read = readYaml): z.infer<T> {
+  const result = schema.safeParse(read(path, text));
   if (!result.success) throw new InputError(`${path}: ${zodProblems(result.error, schema)}`);
   return result.data;
 }
@@ -193,23 +193,24 @@ export function photosFrom(input: CatalogueInput): Photo[] {
 /**
  * The public catalogue export: every model with all its builds (the bag pages), and the section listing: the same
  * models with only the builds the section rule admits, a model with none left out (G2). A build is listed when its
- * model's category is the rule's and every one of its shell materials has `in_uhmwpe_section.decision: in`.
+ * model's category is the rule's and every one of its shell materials has `in_uhmwpe_section.decision: in`. `read`
+ * lets a caller that parses the same files share the documents (`readYamlOnce`).
  */
-export function exportFrom(input: CatalogueInput & { section: string }): CatalogueExport {
-  const { rule } = parseYaml(sectionFile, SECTION_PATH, input.section);
-  const parsed = parseModels(input, rule).sort(byMaker);
+export function exportFrom(input: CatalogueInput & { section: string }, read = readYaml): CatalogueExport {
+  const { rule } = parseYaml(sectionFile, SECTION_PATH, input.section, read);
+  const parsed = parseModels(input, rule, read).sort(byMaker);
   return {
     models: parsed.map((p) => p.model),
     listing: parsed.filter((p) => p.listed.length > 0).map((p) => ({ ...p.model, builds: p.listed })),
   };
 }
 
-function parseModels(input: CatalogueInput, rule?: { category: string }): Parsed[] {
-  const brands = parseYaml(namesFile, "data/brands.yaml", input.brands);
-  const materials = parseYaml(materialsFile, "data/materials.yaml", input.materials);
+function parseModels(input: CatalogueInput, rule?: { category: string }, read = readYaml): Parsed[] {
+  const brands = parseYaml(namesFile, "data/brands.yaml", input.brands, read);
+  const materials = parseYaml(materialsFile, "data/materials.yaml", input.materials, read);
   const seen = new Set<string>();
   return input.models.map(({ path, text }): Parsed => {
-    const file = parseYaml(modelFile, path, text);
+    const file = parseYaml(modelFile, path, text, read);
     checkClassification(path, file.model);
     uniqueBuildIds(path, file.variants);
     // Every row, comparison rows included: `tools/validate.py` refuses the same ones.

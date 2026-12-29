@@ -31,6 +31,7 @@ const GATE_COMPARE = `node packages/deploy/src/bin.ts compare "\${{ runner.temp 
 const CI_WAIT_MINUTES = 16;
 const WAIT_FOR_CI = "node packages/deploy/src/wait-for-ci.ts";
 const CHECK_OVERTAKEN = "node packages/deploy/src/overtaken.ts";
+const FETCH_BUN = "bash .github/fetch-bun.sh";
 
 interface Step {
   id?: string;
@@ -451,18 +452,18 @@ describe("T10 the token is only in the gate step's env", () => {
       `${gate}.CLOUDFLARE_ACCOUNT_ID`,
       `${trig}.CLOUDFLARE_API_TOKEN`,
       `${trig}.CLOUDFLARE_ACCOUNT_ID`,
-      "jobs.deploy.steps[6].env.GH_TOKEN",
-      "jobs.triggers.steps[5].env.GH_TOKEN",
+      "jobs.deploy.steps[7].env.GH_TOKEN",
+      "jobs.triggers.steps[6].env.GH_TOKEN",
       "jobs.overtaken.steps[2].env.GH_TOKEN",
     ]);
     const previewAllowed = new Set([
-      "jobs.summary.steps[5].env.GH_TOKEN",
-      "jobs.preview.steps[4].with.github-token",
-      "jobs.preview.steps[5].env.GH_TOKEN",
-      "jobs.preview.steps[6].env.CLOUDFLARE_API_TOKEN",
-      "jobs.preview.steps[6].env.CLOUDFLARE_ACCOUNT_ID",
-      "jobs.preview.steps[6].env.PREVIEW_SUBDOMAIN",
+      "jobs.summary.steps[6].env.GH_TOKEN",
+      "jobs.preview.steps[5].with.github-token",
+      "jobs.preview.steps[6].env.GH_TOKEN",
+      "jobs.preview.steps[7].env.CLOUDFLARE_API_TOKEN",
+      "jobs.preview.steps[7].env.CLOUDFLARE_ACCOUNT_ID",
       "jobs.preview.steps[7].env.PREVIEW_SUBDOMAIN",
+      "jobs.preview.steps[8].env.PREVIEW_SUBDOMAIN",
     ]);
     const ciAllowed = new Set([`jobs.script-contract.steps[0].env.GH_TOKEN`]);
     for (const f of FILES) {
@@ -1383,7 +1384,7 @@ describe("T10 the gate's private diagnostics never leave the runner (security-so
             step.run?.trim() ?? "",
           );
         const isDownload = step.uses?.startsWith("actions/download-artifact@") === true;
-        if (name === "preview.yml" && jobName === "preview" && (step === body.steps?.[6] || step === body.steps?.[7])) {
+        if (name === "preview.yml" && jobName === "preview" && (step === body.steps?.[7] || step === body.steps?.[8])) {
           expect(paths(step, TEMP)).toEqual(["run"]);
         } else if (isGate || isDownload) continue;
         else expect(paths(step, TEMP), where).toEqual([]);
@@ -1685,7 +1686,7 @@ describe("T10 the dependency audit runs on its own (independent review r2, C2-3)
     const auditNeeded = /^needed=(true|false)$/m.exec(readFileSync(output, "utf8"))?.[1];
     expect(auditNeeded).toBe(String(expected));
     const stepsScope = { ...scope, context: { "steps.audit-inputs.outputs.needed": auditNeeded ?? "" } };
-    expect(steps.slice(2)).toHaveLength(3);
+    expect(steps.slice(2)).toHaveLength(4);
     for (const step of steps.slice(2)) {
       expect(evaluate(step.if ?? "", stepsScope), step.name ?? step.uses).toBe(expected);
     }
@@ -1759,8 +1760,9 @@ PATH=\${PATH#*:} exec git "$@"
     expect(Object.keys(scheduled.jobs)).toEqual(["dependency-audit"]);
     const audit = job("dependency-audit.yml", "dependency-audit");
     expect(audit.if).toBeUndefined();
-    expect(audit.steps?.map((step) => step.if)).toEqual([undefined, undefined, undefined, undefined]);
+    expect(audit.steps?.map((step) => step.if)).toEqual([undefined, undefined, undefined, undefined, undefined]);
     expect(audit.steps?.map((step) => step.run).filter(Boolean)).toEqual([
+      FETCH_BUN,
       "bun install --frozen-lockfile --ignore-scripts",
       "bun audit",
     ]);
@@ -1778,6 +1780,36 @@ PATH=\${PATH#*:} exec git "$@"
     expect(setups.length).toBeGreaterThan(0);
     for (const { file: name, job: jobName, step } of setups) {
       expect(step.with?.["bun-version"], `${name} ${jobName}`).toBe(BUN);
+    }
+  });
+
+  test("the pinned Bun is downloaded right before every setup-bun step, whenever that step runs", () => {
+    for (const { name, workflow } of FILES) {
+      for (const [jobName, body] of Object.entries(workflow.jobs)) {
+        for (const [i, step] of (body.steps ?? []).entries()) {
+          if (!step.uses?.startsWith("oven-sh/setup-bun@")) continue;
+          const fetch = body.steps?.[i - 1];
+          expect([fetch?.run, fetch?.if], `${name} ${jobName}`).toEqual([FETCH_BUN, step.if]);
+        }
+      }
+    }
+    expect(readFileSync(join(REPO_ROOT, ".github/fetch-bun.sh"), "utf8")).toContain(`\nversion=${BUN}\n`);
+  });
+
+  test("a download that does not match the pinned checksum is never installed", () => {
+    const dir = tempDir("cj-t10-fetch-bun-");
+    try {
+      const curl = '#!/bin/bash\nwhile [ "$1" != -o ]; do shift; done\necho "another file" > "$2"\n';
+      writeFileSync(join(dir.root, "curl"), curl, { mode: 0o755 });
+      const result = spawnSync("bash", [join(REPO_ROOT, ".github/fetch-bun.sh")], {
+        env: { PATH: `${dir.root}:${process.env.PATH ?? ""}`, HOME: dir.root, TMPDIR: dir.root },
+        encoding: "utf8",
+      });
+      expect(result.status).not.toBe(0);
+      expect(result.stdout).toContain("bun.zip: FAILED");
+      expect(existsSync(join(dir.root, ".bun"))).toBe(false);
+    } finally {
+      dir.cleanup();
     }
   });
 });
@@ -2650,6 +2682,7 @@ describe("T10 the Lighthouse gate runs on the sealed build and on the live site,
       "actions/checkout",
       "site-changes",
       "actions/setup-node",
+      FETCH_BUN,
       "oven-sh/setup-bun",
       "bun install --frozen-lockfile --ignore-scripts",
       "bun run build",
@@ -2683,6 +2716,7 @@ describe("T10 the Lighthouse gate runs on the sealed build and on the live site,
     expect(steps.map((step) => step.uses?.replace(/@[0-9a-f]{40}$/, "") ?? step.run?.trim())).toEqual([
       "actions/checkout",
       "actions/setup-node",
+      FETCH_BUN,
       "oven-sh/setup-bun",
       "bun install --frozen-lockfile --ignore-scripts",
       "actions/download-artifact",
@@ -3171,6 +3205,7 @@ const UNIT_TESTS_STEPS: StepShape[] = [
   { uses: "actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1" },
   stepShape(job("ci.yml", "browser-tests").steps?.[1] as Step),
   { uses: "actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce" },
+  { name: "Download Bun (pinned, checksum verified, three tries)", run: FETCH_BUN },
   { uses: "oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6" },
   { name: "Install (frozen lockfile, no package scripts)", run: "bun install --frozen-lockfile --ignore-scripts" },
   { name: "Install gitleaks (pinned release, checksum verified)", if: GITLEAKS_LEG, run: LEG_GITLEAKS_RUN },
@@ -3462,7 +3497,7 @@ describe("T10 CI runs each workspace's unit tests on a runner of its own, under 
     expect([short.needs, short.if, short.env, short.strategy]).toEqual([undefined, undefined, undefined, undefined]);
     const steps = short.steps ?? [];
     expect(steps.map((s) => s.uses ?? s.run)).toEqual([
-      ...UNIT_TESTS_STEPS.flatMap((s) => (s.uses === undefined ? [] : [s.uses])),
+      ...UNIT_TESTS_STEPS.flatMap((s) => (s.uses === undefined ? (s.run === FETCH_BUN ? [FETCH_BUN] : []) : [s.uses])),
       "bun install --frozen-lockfile --ignore-scripts",
       ...SHORT_SUITES,
     ]);
@@ -3712,6 +3747,7 @@ describe("T10 ci.yml's browser tests and Lighthouse build and check the site the
   const SETUP = [
     "actions/checkout",
     "actions/setup-node",
+    FETCH_BUN,
     "oven-sh/setup-bun",
     "bun install --frozen-lockfile --ignore-scripts",
   ];
@@ -3769,6 +3805,7 @@ describe("T10 ci.yml's browser tests and Lighthouse build and check the site the
       "actions/checkout",
       "site-changes",
       "actions/setup-node",
+      FETCH_BUN,
       "oven-sh/setup-bun",
       "bun install --frozen-lockfile --ignore-scripts",
       ...BUILD_AND_CHECK,
@@ -3800,6 +3837,7 @@ describe("T10 ci.yml's browser tests and Lighthouse build and check the site the
       "actions/checkout",
       "site-changes",
       "actions/setup-node",
+      FETCH_BUN,
       "oven-sh/setup-bun",
       "bun install --frozen-lockfile --ignore-scripts",
       ...BUILD_AND_CHECK,
@@ -3827,6 +3865,7 @@ describe("T10 ci.yml's browser tests and Lighthouse build and check the site the
       "actions/checkout",
       "site-changes",
       "actions/setup-node",
+      FETCH_BUN,
       "oven-sh/setup-bun",
       "bun install --frozen-lockfile --ignore-scripts",
       ...BUILD_AND_CHECK,
@@ -3994,7 +4033,7 @@ describe("T10 ci.yml's browser tests and Lighthouse build and check the site the
     const tests = endToEndStep();
     expect(tests?.env).toStrictEqual({
       SHARD: expr("matrix.shard"),
-      PWTEST_SHARD_WEIGHTS: "112:67:125:194:136:194:180:184",
+      PWTEST_SHARD_WEIGHTS: "41:193:105:278:385:409:396:505",
     });
     expect(tests?.run ?? "").not.toMatch(/\$\{\{/);
   });
@@ -4018,8 +4057,8 @@ test("preview runs main's gate on only the successful owner PR's CI artifact", (
   const preview = job("preview.yml", "preview");
   const summary = job("preview.yml", "summary");
   expect(summary.environment).toBeUndefined();
-  expect(summary.steps?.[5]?.id).toBe("details");
-  expect(summary.steps?.[5]?.env?.GH_TOKEN).toBe(expr("github.token"));
+  expect(summary.steps?.[6]?.id).toBe("details");
+  expect(summary.steps?.[6]?.env?.GH_TOKEN).toBe(expr("github.token"));
   expect(summary.steps?.[0]?.with).toStrictEqual({ ref: expr("github.sha"), "persist-credentials": false });
   expect(preview.needs).toBe("summary");
   expect(preview.if).toBeUndefined();
@@ -4038,6 +4077,7 @@ test("preview runs main's gate on only the successful owner PR's CI artifact", (
   expect(steps.map((s) => s.uses?.split("@")[0] ?? s.id ?? "run")).toEqual([
     "actions/checkout",
     "actions/setup-node",
+    "run",
     "oven-sh/setup-bun",
     "run",
     "actions/download-artifact",
@@ -4046,8 +4086,8 @@ test("preview runs main's gate on only the successful owner PR's CI artifact", (
     "smoke",
   ]);
   expect(steps[0]?.with).toStrictEqual({ ref: expr("github.sha"), "persist-credentials": false });
-  expect(steps[3]?.run).toBe("bun install --frozen-lockfile --ignore-scripts");
-  expect(steps[4]?.with).toStrictEqual({
+  expect(steps[4]?.run).toBe("bun install --frozen-lockfile --ignore-scripts");
+  expect(steps[5]?.with).toStrictEqual({
     "artifact-ids": expr("needs.summary.outputs.artifact"),
     "merge-multiple": true,
     path: `${expr("runner.temp")}/preview`,
@@ -4055,23 +4095,23 @@ test("preview runs main's gate on only the successful owner PR's CI artifact", (
     "github-token": expr("github.token"),
     "run-id": expr("github.event.workflow_run.id"),
   });
-  expect(steps[5]?.env).toStrictEqual({
+  expect(steps[6]?.env).toStrictEqual({
     GH_TOKEN: expr("github.token"),
     PR: expr("github.event.workflow_run.pull_requests[0].number"),
     HEAD_SHA: expr("github.event.workflow_run.head_sha"),
   });
-  expect(steps[5]?.if).toBeUndefined();
-  expect(steps[5]).not.toHaveProperty("continue-on-error");
-  expect(steps[6]?.run).toBe(`node packages/deploy/src/bin.ts preview "${expr("runner.temp")}/preview/client"`);
-  expect(steps[6]?.env).toStrictEqual({
+  expect(steps[6]?.if).toBeUndefined();
+  expect(steps[6]).not.toHaveProperty("continue-on-error");
+  expect(steps[7]?.run).toBe(`node packages/deploy/src/bin.ts preview "${expr("runner.temp")}/preview/client"`);
+  expect(steps[7]?.env).toStrictEqual({
     CLOUDFLARE_API_TOKEN: expr("secrets.PREVIEW_API_TOKEN"),
     CLOUDFLARE_ACCOUNT_ID: expr("vars.PREVIEW_ACCOUNT_ID"),
     PREVIEW_SUBDOMAIN: expr("vars.PREVIEW_SUBDOMAIN"),
   });
-  expect(steps[7]?.run?.trim()).toBe(
+  expect(steps[8]?.run?.trim()).toBe(
     `node packages/deploy/src/preview-smoke.ts "${expr("runner.temp")}/preview/client"\necho "origin=https://carry-journal-preview.$PREVIEW_SUBDOMAIN.workers.dev" >> "$GITHUB_OUTPUT"`,
   );
-  expect(steps[7]?.env).toStrictEqual({
+  expect(steps[8]?.env).toStrictEqual({
     PREVIEW_SUBDOMAIN: expr("vars.PREVIEW_SUBDOMAIN"),
     MAIN_REDIRECTS: expr("fromJSON(needs.summary.outputs.redirects)"),
   });

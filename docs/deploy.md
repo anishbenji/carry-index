@@ -139,6 +139,9 @@ The workflow has five jobs.
    there, list every bundled `assets/` file, page, drawing (`drawings/`) and fabric figure (`fabrics/figures/`) with
    the same SHA-256 as the sealed copy, so a raw SVG copied into the site outside the build's cleaner is refused,
    and name no private module.
+   The airline files are sealed as a set (`airline-files` otherwise): the one summary names exactly the rules and size
+   files that are there, by their digests, and each bag it lists is in the size file the page reads for it and no other,
+   with the same versions measured.
    The allow-list accepts sharing images at `assets/og-<hash>.png`, with 12 lowercase hexadecimal digits.
    Each must be an opaque 1200 × 630 RGB PNG with only IHDR, IDAT and IEND chunks. The build names these
    files from the PNG bytes. The gate checks their format and the build graph without pinning individual images.
@@ -372,9 +375,11 @@ read it. Only approve public material. This workflow starts after it lands on `m
    Both Workers use the same dry run, upload, verification, promotion and rollback checks.
 5. The credential-free smoke step compares every page in `builtPages` byte for byte and checks all seven security
    headers, exact `X-Robots-Tag: noindex`, every redirect with a query, `/bags#backpacks` and a past-end 404 on
-   `/backpacks` and each built combined listing.
-   Every short-address rule from main must still be present. The summary says when main has none.
-   A PR that deliberately changes a short-address redirect fails the preview smoke check until main carries the change.
+   `/bags`, `/backpacks` and each built combined listing.
+   Every short-address rule from main must still be present, with two exceptions: a type may move to another page of
+   `/bags`, and a type that gets a page of its own or joins a shared list may leave `/bags`. The summary says when main
+   has none. A PR that deliberately changes a short-address redirect in any other way fails the preview smoke check until
+   main carries the change.
    A separate runner collects one Lighthouse run on `/backpacks`, prints scores in the summary and keeps
    the JSON report as `preview-lighthouse` for three days. Collection errors and missing reports fail the job.
    Review the preview result before merging.
@@ -689,7 +694,7 @@ Dependabot does not update these pins; change them by hand, in their own pull re
 
 | Pin | Where | Held by |
 |---|---|---|
-| Bun (`bun-version: 1.4.2`) | every `oven-sh/setup-bun` step in `ci.yml` and `deploy-public.yml` | T10, "every setup-bun step pins the same Bun" (`BUN`) |
+| Bun (`bun-version: 1.4.2`) | every `oven-sh/setup-bun` step, and `.github/fetch-bun.sh` with the zip's SHA-256 from that release's `SHASUMS256.txt` | T10, "every setup-bun step pins the same Bun" and "the pinned Bun is downloaded right before every setup-bun step, whenever that step runs" (`BUN`) |
 | uv (`version: 0.13.6`) | `ci.yml`, `data` job, `astral-sh/setup-uv` | |
 | `pyyaml==6.0.4`, `jsonschema==4.26.0` | `tools/validate-requirements.txt` | T10, "the validator requirements lock pins every package and supplies SHA-256 hashes" and "validation and unittest discovery use a shared hash-checked virtual environment" |
 | `GITLEAKS_VERSION` and `GITLEAKS_SHA256` | `ci.yml`, `secret-scan` job; change both together, the hash from the release's checksums file | the job's `sha256sum --check --strict` |

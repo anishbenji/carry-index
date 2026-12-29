@@ -12,6 +12,7 @@ import {
   drawnBuilds,
   drawnHeight,
   drawnSize,
+  lineOver,
   PAGE_PAIR_WIDTH,
   pageScale,
   rowWidth,
@@ -95,7 +96,8 @@ import {
  * An outbound link: `https:` only, `rel="noopener"`, marked as external by CSS (the shared sheet marks every outbound
  * link; `.ext` adds the listing's link colour), with a name that stands alone. `cite` marks its text as a quoted
  * citation title (`data-cite`), which the copy-check leaves alone. `labelledBy` names it by the text of other
- * elements on the page (`aria-labelledby`) in place of `name`.
+ * elements on the page (`aria-labelledby`) in place of `name`. `href` is written last: a page repeats these links by the
+ * hundred, and with the parts that seldom change side by side the largest bag page is about 270 bytes smaller.
  */
 export function ExtLink(props: {
   href: string;
@@ -108,13 +110,13 @@ export function ExtLink(props: {
 }) {
   return (
     <a
-      class={props.numbered ? "ext pg" : "ext"}
-      href={externalHref(props.href)}
-      rel="noopener"
       id={props.id}
+      class={props.numbered ? "ext pg" : "ext"}
       aria-label={props.labelledBy === undefined ? props.name : undefined}
       aria-labelledby={props.labelledBy}
       data-cite={props.cite === true ? "" : undefined}
+      rel="noopener"
+      href={externalHref(props.href)}
     >
       {props.children}
     </a>
@@ -699,14 +701,15 @@ function DrawingPanel(props: {
   const { bodyPx, pxPerMm } = size;
   const most = page ? PAGE_PAIR_WIDTH : DRAWING_PAIR_WIDTH;
   const order = drawingViews(set).map(([key]) => key);
-  const rows = viewRows(set, size, most);
+  const rows = viewRows(set, size, most, props.builds);
   const stacked = rows.every((row) => row.length === 1);
   const hangs = rows.map((row) => Math.max(...row.map(([, drawing]) => viewHang(drawing, bodyPx))));
   const lowest = Math.max(...hangs);
   const headed = rows.flatMap((row) => {
     const [key, drawing] = row[0] ?? [];
     if (!drawing || drawing.tilt || (key !== "front" && key !== "back")) return [];
-    return [{ row, left: viewMiddle(drawing, bodyPx), width: rowWidth(row, size) }];
+    const over = lineOver(row, size, props.builds);
+    return [{ row, left: viewMiddle(drawing, bodyPx), width: rowWidth(row, size), over }];
   });
   const stack = headed.length ? stackRows(headed, most, stacked) : [];
   const places = rows.map((row) => stack[headed.findIndex((head) => head.row === row)]);
@@ -942,10 +945,7 @@ function Checklist(props: { rows: readonly ChecklistRow[]; subject: string; bag:
           <div>
             <dt>{row.label}</dt>
             <dd>
-              <Show when={row.absent} fallback={row.text}>
-                <span aria-hidden="true">✕</span>
-                <span class="sr-only">{row.text}</span>
-              </Show>
+              {row.text}
               <Show when={row.source} fallback={<span class="sub"> our assessment</span>}>
                 {(source) => (
                   <Per source={source()} what={row.label.toLowerCase()} build={props.subject} credit={props.bag} />
@@ -1790,14 +1790,14 @@ function CardContents(props: CardProps & { list?: boolean }) {
                               sizes={photoSizes()}
                             />
                             <img
-                              src={photo.paths.webp}
+                              alt={alt}
                               srcset={`${photo.paths.webp} 640w, ${photo.paths.webp_large} ${photo.widths[1]}w`}
+                              src={photo.paths.webp}
                               sizes={photoSizes()}
                               width="640"
                               height="640"
                               loading="lazy"
                               decoding="async"
-                              alt={alt}
                             />
                           </picture>
                           {photo.tile_label ? (

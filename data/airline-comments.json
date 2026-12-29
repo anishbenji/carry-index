@@ -911,8 +911,8 @@
   },
   {
     "airline": "Drukair",
-    "checked": "2026-11-15",
-    "evidence": "50bc35f3bba34a597910f41af11c3e07a6bca18633a9b83fd4637a6f453dab7e",
+    "checked": "2026-12-28",
+    "evidence": "af36242758325361a8c8aa49e4e0dcaedfd64f02c79e1a25d166d8db910635e1",
     "co": {
       "size": "printed units disagree",
       "weight": "Economy · Business 7 kg"
@@ -1158,8 +1158,8 @@
   },
   {
     "airline": "Frontier Airlines",
-    "checked": "2026-11-13",
-    "evidence": "816be61923d50af2c58924f45e8fe92f1d228d126bf66989db15d9573cf0cbf5",
+    "checked": "2026-12-28",
+    "evidence": "5296a2e3eefd854c6258a5c288d3a9a8e45441f7a2faee4a552d7430010bb8b2",
     "co": {
       "size": "paid bag",
       "weight": ""
@@ -1211,7 +1211,7 @@
   {
     "airline": "Hainan Airlines",
     "checked": "2026-11-13",
-    "evidence": "18515a95c949372ac47d25a61e56d1efa37ad4a9cda44b0a0dda2fe11dc2761f",
+    "evidence": "71fa4d75b651b6fb5e27786bd1928884c2f2b82722c0e9fbf832df2e5fdef0c2",
     "co": {
       "size": "domestic only",
       "weight": ""
@@ -1471,15 +1471,15 @@
   },
   {
     "airline": "Kenya Airways",
-    "checked": "2026-11-13",
-    "evidence": "2691b37ea75bb904561679e44244ca2c843b0156101707d3d932bd3f7e80adfa",
+    "checked": "2026-12-28",
+    "evidence": "3372688403661d2beccf093f1e54fe46d7c0ece9ae6ae14360b3e3adefb8c468",
     "co": {
       "size": "check class, route and accessory allowance",
-      "weight": ""
+      "weight": "12 kg (26 lb) to or from the EU, US or UK"
     },
     "pi": {
       "size": "check class, route and accessory allowance",
-      "weight": ""
+      "weight": "12 kg (26 lb) to or from the EU, US or UK"
     }
   },
   {
@@ -1524,7 +1524,7 @@
   {
     "airline": "Kuwait Airways",
     "checked": "2026-11-13",
-    "evidence": "57e55a5420f858a3d1862061ccf2ccb437762bd85d431171e28be68ac0fb3979",
+    "evidence": "3b13214140c2d205d0b7685ea8dc192610086469d2e73b7ad106fcaee76c80f7",
     "co": {
       "size": "Royal, First and Business allow 11 kg",
       "weight": ""
@@ -1784,14 +1784,14 @@
   },
   {
     "airline": "Philippine Airlines",
-    "checked": "2026-11-13",
-    "evidence": "b334baedb2b64f575593ad0a710f1f8c7e20889ec6e4e19153f39df5d9662d9f",
+    "checked": "2026-12-28",
+    "evidence": "d7ce47ed0db6c599689814d0b09d02703adec7ad1ee2a6f7f06010a2b279504a",
     "co": {
       "size": "",
       "weight": ""
     },
     "pi": {
-      "size": "",
+      "size": "size for a laptop with case",
       "weight": ""
     }
   },
@@ -1940,8 +1940,8 @@
   },
   {
     "airline": "SalamAir",
-    "checked": "2026-11-17",
-    "evidence": "a416ec424bacd47805a79870ec9084dbe43506df4df69ca8262c694fb7e35d24",
+    "checked": "2026-12-28",
+    "evidence": "56effd80911e5531c17f2958e8b7754e855821d74e14dc13786e8b63c3fc732d",
     "co": {
       "size": "paid trolley bag",
       "weight": ""
@@ -2031,8 +2031,8 @@
   },
   {
     "airline": "Sky Airline",
-    "checked": "2026-11-10",
-    "evidence": "245a5d65be7f73fc81c21b6a03aa90e17985750c1ec394e7d30ccdfd657981a8",
+    "checked": "2026-12-28",
+    "evidence": "fccf353b6b79d93b15f92c804c96fa26e47df98b40cac44d583190fcf3bba89d",
     "co": {
       "size": "check fare",
       "weight": ""
@@ -2448,7 +2448,7 @@
   {
     "airline": "Virgin Australia",
     "checked": "2026-11-13",
-    "evidence": "7863c7bb3de78cc8078193f5b578b2fc101bcf98581bc3c053803787679b0456",
+    "evidence": "87d99f390ed353d0719ae0d91b30509bdc6f96df8641be4ccfe2019bd152001d",
     "co": {
       "size": "Economy",
       "weight": "Economy · Business 14 kg for two small bags"

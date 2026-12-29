@@ -1,7 +1,7 @@
 import { BODY_BOXES, BODY_CENTRES, DRAWINGS } from "../apps/web/src/drawings.ts";
 import { modelSummary } from "../apps/web/src/view.ts";
 import type { PublicBuild, PublicModel } from "../packages/schema/src/public.ts";
-import { bagOfSet, drawingFrames, setPanel } from "./drawing-catalogue.ts";
+import { bagOfSet, drawingFrames, setPanel, sizeDrawn } from "./drawing-catalogue.ts";
 import type { TiltedBody } from "./tilted-fixture.ts";
 
 /** The bodies of the live bags drawn at an angle, by their set in `DRAWINGS`: their lines run along the bag, so `tiltedLines` reads them. */
@@ -15,12 +15,16 @@ for (const [key, code] of Object.entries(DRAWINGS))
   }
 
 // A converted label can round to a whole centimetre. The line still uses the exact millimetres.
-const sizeOf = (build: PublicBuild) => ({ mm: build.dimensionsMm, converted: build.converted.dimensions });
+const sizeOf = (key: string, { dimensionsMm: mm, converted }: PublicBuild) => ({
+  mm: mm && sizeDrawn(key, mm),
+  converted: converted.dimensions,
+});
 export const sizesOf = (models: readonly PublicModel[]) =>
-  Object.fromEntries(models.map((model) => [model.slug, sizeOf(modelSummary(model).versions[0])]));
+  Object.fromEntries(models.map((model) => [model.slug, sizeOf(model.slug, modelSummary(model).versions[0])]));
 
 /** The size a set is drawn at on its bag's page: that of the version `showSet` chooses. */
-export const sizeOfSet = (key: string) => sizeOf(setPanel(key)?.builds[0] ?? modelSummary(bagOfSet(key)).versions[0]);
+export const sizeOfSet = (key: string) =>
+  sizeOf(key, setPanel(key)?.builds[0] ?? modelSummary(bagOfSet(key)).versions[0]);
 
 /**
  * Measures the lines of a bag drawn at an angle. Everything is read off the painted page and compared

@@ -698,9 +698,14 @@ describe("the public URL rule (35 r9, P1)", () => {
       "www.ula-equipment.com": { p: "[0-9]{1,12}" },
       "nomadsnation.com": { p: "[0-9]{1,12}" },
       "reworkgear.com": { variant: "[0-9]{1,16}" },
+      "alpakagear.com": { variant: "[0-9]{1,16}" },
       "www.codeofbell.com": { variant: "[0-9]{1,16}" },
-      "www.peakdesign.com": { Size: "(?:3|6|10|15|20|22|30|35|45|50|65|80)L", Color: "Black|Coyote\\+X-Pac%E2%84%A2" },
+      "www.peakdesign.com": {
+        Size: "(?:2|3|4|6|7|10|15|18|20|22|25|30|35|45|50|65|80)L",
+        Color: "Black|Coyote\\+X-Pac%E2%84%A2",
+      },
       "bellroy.com": { size: "2\\.5l|3l|4l|5l|6l|7l|13l|20l|22l|26l|28l|30l|38l|40l|55l|14in|16in|standard|compact" },
+      "en.heimplanet.com": { country: "US" },
     });
   });
 
@@ -711,6 +716,12 @@ describe("the public URL rule (35 r9, P1)", () => {
     it.each([
       `${shop}/city-backpack?Size=15L&Color=Black`,
       `${shop}/city-backpack?Size=22L&Color=Black`,
+      `${shop}/outdoor-backpack?Size=18L&Color=Black`,
+      `${shop}/outdoor-sling?Size=2L&Color=Black`,
+      `${shop}/outdoor-sling?Size=4L&Color=Black`,
+      `${shop}/outdoor-sling?Size=7L&Color=Black`,
+      `${shop}/outdoor-backpack?Size=25L&Color=Black`,
+      `${shop}/outdoor-backpack?Size=45L&Color=Black`,
       `${shop}/travel-backpack?Size=20L&Color=Black`,
       `${shop}/travel-backpack?Size=30L&Color=Black`,
       `${shop}/travel-backpack?Size=30L&Color=${coyote}`,
@@ -749,15 +760,16 @@ describe("the public URL rule (35 r9, P1)", () => {
       ["an empty colour", `${page}?Size=45L&Color=`],
       ["an unlisted size", `${page}?Size=40L&Color=Black`],
       ["a size between the 3L and the 6L", `${shop}/everyday-sling?Size=5L&Color=Black`],
+      ["a size between the 7L and the 10L", `${shop}/outdoor-sling?Size=8L&Color=Black`],
       ["the 3L with a digit before it", `${shop}/everyday-sling?Size=13L&Color=Black`],
       ["the 6L alone", `${shop}/everyday-sling?Size=6L`],
       ["the 10L with a digit after it", `${shop}/everyday-sling?Size=100L&Color=Black`],
       ["a size without its unit", `${page}?Size=45&Color=Black`],
       ["the 15L with its unit in lower case", `${shop}/city-backpack?Size=15l&Color=Black`],
-      ["a size between the 15L and the 22L", `${shop}/city-backpack?Size=18L&Color=Black`],
+      ["a size between the 15L and the 22L", `${shop}/city-backpack?Size=17L&Color=Black`],
       ["the 22L with a digit after it", `${shop}/city-backpack?Size=220L&Color=Black`],
       ["the 22L alone, which opens the 15L", `${shop}/city-backpack?Size=22L`],
-      ["the only size of a page that sells one", `${shop}/travel-weekender?Size=25L&Color=Black`],
+      ["a size between the 22L and the 25L", `${shop}/outdoor-backpack?Size=24L&Color=Black`],
       ["the names in another case", `${page}?size=45L&color=Black`],
       ["the shop's bare host", "https://peakdesign.com/global/products/travel-backpack?Size=45L&Color=Black"],
       ["the maker's support host", "https://support.peakdesign.com/products/travel-backpack?Size=45L&Color=Black"],
@@ -857,6 +869,44 @@ describe("the public URL rule (35 r9, P1)", () => {
     });
   });
 
+  describe("HEIMPLANET's country links", () => {
+    const shop = "https://en.heimplanet.com/products";
+    const pack = `${shop}/taschen-transit-line-travel-pack-28-black`;
+
+    it.each([
+      `${pack}?country=US`,
+      pack,
+      `${shop}/carry-essentials-commuter-pack-schwarz`,
+      "https://en.heimplanet.com/pages/materials",
+    ])("allows %s", (url) => {
+      expect(publicUrl(url)).toBe(url);
+      expect(parse(withBuild({ productUrl: url })).success).toBe(true);
+    });
+
+    it.each([
+      ["another country", `${pack}?country=DE`],
+      ["the country in another case", `${pack}?country=us`],
+      ["the name in another case", `${pack}?Country=US`],
+      ["no country", `${pack}?country=`],
+      ["more after the country", `${pack}?country=USA`],
+      ["a second parameter after it", `${pack}?country=US&variant=1`],
+      ["a second parameter before it", `${pack}?variant=1&country=US`],
+      ["the country twice", `${pack}?country=US&country=US`],
+      ["another parameter", `${pack}?variant=1`],
+      ["the home page", "https://en.heimplanet.com/?country=US"],
+      ["a page that is not a product", "https://en.heimplanet.com/pages/materials?country=US"],
+      ["the product list", `${shop}/?country=US`],
+      ["a path below a product", `${pack}/reviews?country=US`],
+      ["a path that climbs out of the products", `${shop}/../account?country=US`],
+      ["the shop's other host", "https://www.heimplanet.com/products/pack?country=US"],
+      ["another maker's host", "https://maker.example.com/products/pack?country=US"],
+      ["a host that starts like the shop's", "https://en.heimplanet.com.example.com/products/pack?country=US"],
+    ])("refuses %s", (_name, url) => {
+      expect(() => publicUrl(url)).toThrow(/^a published URL may keep only its host's listed query parameter$/);
+      expect(parse(withBuild({ productUrl: url })).success).toBe(false);
+    });
+  });
+
   describe("publicUrl", () => {
     it("returns a URL that already follows the rule unchanged, byte for byte", () => {
       for (const url of [
@@ -866,6 +916,7 @@ describe("the public URL rule (35 r9, P1)", () => {
         "https://nomadsnation.com/?p=104640",
         "https://reworkgear.com/products/toshi-pack-20l-v2?variant=55773160177956",
         "https://www.codeofbell.com/products/x-pod-sling-pack?variant=46568146731326",
+        "https://alpakagear.com/products/elements-backpack-pro?variant=46568146731326",
       ]) {
         expect(publicUrl(url)).toBe(url);
       }
@@ -888,6 +939,9 @@ describe("the public URL rule (35 r9, P1)", () => {
         "https://reworkgear.com/products/pack?variant=55773160177956x",
         "https://reworkgear.com/products/pack?variant=",
         "https://reworkgear.com/products/pack?preview_key=1",
+        "https://www.alpakagear.com/products/elements-backpack-pro?variant=46568146731326",
+        "https://alpakagear.com/products/elements-backpack-pro?variant=46568146731326&srsltid=tracking",
+        "https://alpakagear.com/products/elements-backpack-pro?variant=black",
         "https://codeofbell.com/products/x-pod-sling-pack?variant=46568146731326",
         "https://www.codeofbell.com/products/x-pod-sling-pack?variant=46568146731326&srsltid=tracking",
         "https://www.codeofbell.com/products/x-pod-sling-pack?variant=arid",

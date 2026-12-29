@@ -19,8 +19,12 @@ import {
   sharedScale,
   volumeLabel,
 } from "./listing-rules.ts";
+import { otherPages, PAGED } from "./other-pages-off.ts";
 import { add } from "./verified-asset.ts";
 import { bagValue, directoryValue, selectedValue, selection } from "./version-selection.ts";
+
+/** Whether some of the list's bags come after the page. */
+const PARTIAL = LARGE || PAGED;
 
 // The filters' order, below Sort. Volume leads: it is in the page from the start and never hides, while the other groups arrive with
 // the later cards and shrink as choices narrow them, which would move it if they came first.
@@ -78,7 +82,8 @@ const stateOf = (chosen: Chosen, sort: string): State | undefined =>
 
 /**
  * Wires the directory. A large list's page leaves some cards out (`later-cards.ts`); all that deals with them is under
- * `LARGE`, so the script of a short list is built without it.
+ * `LARGE`, so the script of a short list is built without it. `PAGED` does the same for the numbered pages of `/bags`,
+ * which leave out other pages' rows (`other-pages.ts`).
  */
 export function initDirectory(doc: Document): void {
   const bar = doc.querySelector<HTMLElement>("[data-facets]");
@@ -99,8 +104,8 @@ export function initDirectory(doc: Document): void {
     (JSON.parse(panel.dataset.makers ?? "[]") as string[]).map((name) => [makerId(name), name]),
   );
   const readLink = () => {
-    // Numbered pages read the address again on Back, when the Type it opened with has left the fragment.
-    const state = parse(view.location.search, types, COMBINED ? view.location.hash : fragment, makers);
+    // The address is read again on Back, when the Type it opened with has left the fragment.
+    const state = parse(view.location.search, types, LARGE && !COMBINED ? "" : view.location.hash, makers);
     if (state?.o === "fabric-asc" && !panel.hasAttribute("data-fabrics")) state.o = "";
     return chosenIn(state ? format(state) : "");
   };
@@ -147,8 +152,9 @@ export function initDirectory(doc: Document): void {
     return { el, versions, jump, table, panes };
   };
   const rows = [...list.querySelectorAll<HTMLElement>("[data-model]")].map(rowOf);
+  const others = PAGED ? otherPages(doc, list, Number.parseInt(count.textContent ?? "", 10)) : undefined;
   // False while `rows` lacks the later bags: nothing can be counted until then.
-  let counted = !LARGE || !later;
+  let counted = PAGED ? false : !LARGE || !later;
   const countIn = (list: readonly (typeof rows)[number]["versions"][], st: State | undefined): [number, number] => {
     let bags = 0;
     let versions = 0;
@@ -190,10 +196,14 @@ export function initDirectory(doc: Document): void {
   }
   const anchor = doc.getElementById(id);
   // The bag an address ending in `#bag-…` names, whose own page is linked while the list leaves it out.
-  const target = anchor?.closest<HTMLElement>(LARGE ? ".card" : "[data-model]");
-  const targetLink = target?.querySelector("a");
-  const instead = targetLink && beside(targetLink.textContent ?? "", targetLink.href);
-  const showAll = beside("Show all", view.location.pathname);
+  const named = (from: Element | null) => {
+    const target = from?.closest<HTMLElement>(LARGE ? ".card" : "[data-model]");
+    const link = target?.querySelector("a");
+    return { target, instead: link && beside(link.textContent ?? "", link.href) };
+  };
+  let { target, instead } = named(anchor);
+  const path = view.location.pathname;
+  const showAll = beside("Show all", path);
 
   let waiting: ReturnType<typeof waitingView> | undefined;
   /** Shows the list as chosen. */
@@ -259,8 +269,10 @@ export function initDirectory(doc: Document): void {
           active.focus({ preventScroll: true });
       }
     }
+    // Without a filter or a sort, a numbered page has its own rows alone.
+    others?.show(!!st);
     rows.forEach((row, i) => {
-      const hidden = p.hide[i] === true;
+      const hidden = p.hide[i] === true || (PAGED && !st && !others?.own.has(row.el));
       row.el.hidden = hidden;
       if (!LARGE && row.jump) row.jump.hidden = hidden;
       if (row.table) row.table.hidden = hidden;
@@ -301,8 +313,8 @@ export function initDirectory(doc: Document): void {
     if (!LARGE) {
       for (const group of list.querySelectorAll<HTMLElement>("[data-group]")) {
         group.hidden = !group.querySelector("[data-model]:not([hidden])");
-        const jump = doc.querySelector(`.jump a[href="#${group.id}"]`)?.closest("li");
-        if (jump) jump.hidden = group.hidden;
+        const jump = doc.querySelector(`.jump a[href${PAGED ? "$" : ""}="#${group.id}"]`)?.closest("li");
+        if (jump) jump.hidden = group.hidden && (!PAGED || !!st);
       }
     }
     const part = filter ? `${p.shown} of ` : "";
@@ -322,7 +334,7 @@ export function initDirectory(doc: Document): void {
         history.replaceState(
           history.state,
           "",
-          `${location.pathname}${st ? format(st) : ""}${fragment && location.hash === fragment ? "" : location.hash}`,
+          `${others ? (st ? others.base : path) : location.pathname}${st ? format(st) : ""}${fragment && location.hash === fragment ? "" : location.hash}`,
         );
       } catch {
         // Safari refuses a burst of address changes; the list is right and the next change writes the address.
@@ -386,15 +398,20 @@ export function initDirectory(doc: Document): void {
     if (bottom > 0 && top < view.innerHeight && used?.getClientRects().length)
       view.scrollBy({ top: used.getBoundingClientRect().top - top, behavior: "instant" });
   };
-  const draw = (): void =>
+  const draw = (used?: Element): void =>
     hold(() => {
       commit();
       paint?.();
-    });
-  const change = (keepTarget = false): void => {
+    }, used);
+  const change = (keepTarget = false, used?: Element): void => {
     if (LARGE) later?.pages.reset(keepTarget);
-    if (LARGE && waiting?.waits()) hold(() => paint?.());
-    else draw();
+    if (PAGED && !counted) {
+      hold(() => paint?.(), used);
+      want();
+      return;
+    }
+    if (LARGE && waiting?.waits()) hold(() => paint?.(), used);
+    else draw(used);
   };
 
   if (plot)
@@ -480,7 +497,7 @@ export function initDirectory(doc: Document): void {
             ...chosen,
             [key]: had ? chosen[key].filter((other) => other !== value) : inOrder(key, [...chosen[key], value]),
           };
-          if (!typed && (!LARGE || counted) && chosen.volume.length)
+          if (!typed && (!PARTIAL || counted) && chosen.volume.length)
             chosen = {
               ...chosen,
               volume: chosen.volume.filter(
@@ -499,7 +516,7 @@ export function initDirectory(doc: Document): void {
       box.append(...pills.map(({ pill }) => pill));
       return { key, box, pills };
     };
-    const groups = (LARGE && !counted ? (["volume"] as const) : KEYS).map(groupOf);
+    const groups = (PARTIAL && !counted ? (["volume"] as const) : KEYS).map(groupOf);
 
     const field = doc.createElement("div");
     field.className = "control-field";
@@ -519,15 +536,19 @@ export function initDirectory(doc: Document): void {
     reset.type = "button";
     reset.textContent = "Reset filters";
     reset.addEventListener("click", () => {
+      // The button goes, so what stays still is the panel's first line on screen, below the filters that come back.
+      const line = [...panel.querySelectorAll("legend, label, button")].find(
+        (el) => el !== reset && el.getClientRects().length && el.getBoundingClientRect().top >= 0,
+      );
       chosen = empty;
       clearFields();
-      change(true);
+      change(true, line);
       openButton.focus({ preventScroll: true });
     });
     reset.style.justifySelf = "start";
     panel.prepend(field);
     panel.append(...groups.map(({ box }) => box), reset);
-    if (LARGE && !counted)
+    if (PARTIAL && !counted)
       addGroups = () => {
         stored = rows.flatMap((row) => row.versions.flatMap((version) => version.tokens));
         const added = KEYS.filter((key) => key !== "volume").map(groupOf);
@@ -538,7 +559,7 @@ export function initDirectory(doc: Document): void {
     return () => {
       reset.hidden = !error.textContent && !chosen.type && !KEYS.some((key) => chosen[key].length);
       for (const { key, box, pills } of groups) {
-        if (LARGE && !counted) {
+        if (PARTIAL && !counted) {
           for (const { value, pill } of pills) {
             pill.setAttribute("aria-pressed", String(chosen[key].includes(value) && !(key === "volume" && typed)));
           }
@@ -572,8 +593,62 @@ export function initDirectory(doc: Document): void {
     };
   };
 
+  let wanted = false;
+  let again: HTMLAnchorElement | undefined;
+  let loading: Promise<void> | undefined;
+  /** Gets the other pages' rows, once. What the reader has chosen by then is drawn from all of them. */
+  const load = (): Promise<void> => {
+    loading ??= loadRows();
+    return loading;
+  };
+  const loadRows = async (): Promise<void> => {
+    if (!others) return;
+    try {
+      await others.load();
+    } catch {
+      loading = undefined;
+      // A shared address asks for the others too, before its choice is in the list's hands.
+      const link = readLink();
+      const st = stateOf(chosen, sort) ?? stateOf(link.chosen, link.sort);
+      if (!st && !wanted && panel.hidden) return;
+      again ??= beside("Try again", "");
+      again.href = st ? others.base + format(st) : path;
+      again.hidden = false;
+      count.textContent = `${Number.parseInt(total, 10) - others.own.size} bags didn’t load.`;
+      wanted = false;
+      sort = "";
+      chosen = empty;
+      clearFields();
+      paint?.();
+      return;
+    }
+    counted = true;
+    if (again) again.hidden = true;
+    rows.splice(0, rows.length, ...[...list.querySelectorAll<HTMLElement>("[data-model]")].map(rowOf));
+    if (!target) ({ target, instead } = named(doc.getElementById(id)));
+    hold(() => {
+      addGroups?.();
+      // After a failed load the list was whole at an address with filters. Before one, the button offers them.
+      const link = readLink();
+      if (!wanted && applyButton.classList.contains("off") && stateOf(link.chosen, link.sort)) {
+        restore(link);
+        wanted = true;
+      }
+      if (wanted) commit();
+      else count.textContent = total;
+      paint?.();
+    });
+  };
+  const want = (): void => {
+    wanted = true;
+    if (again) again.hidden = true;
+    count.textContent = doc.activeElement?.id === "cj-sort" ? "Sorting…" : "Filtering…";
+    void load();
+  };
+
   const setOpen = (open: boolean): void => {
     if (open) {
+      if (PAGED) void load();
       paint ??= build();
       paint();
     }
@@ -609,22 +684,42 @@ export function initDirectory(doc: Document): void {
   };
   applyButton.addEventListener("click", () => {
     const top = view.scrollY;
-    const reading = target && onScreen(target);
+    const reading = target && onScreen(target) ? target : undefined;
     restore();
     swap(false);
     setOpen(true);
-    const waits = LARGE && waiting?.waits();
+    const waits = PAGED ? !counted : LARGE && waiting?.waits();
+    if (PAGED && waits) want();
     if (!waits) commit();
     openButton.focus({ preventScroll: true });
     if (waits) return;
     view.scrollTo({ top, behavior: "instant" });
-    if (reading && !target.hidden && !onScreen(target))
-      target.scrollIntoView({ block: "nearest", behavior: "instant" });
+    if (reading && !reading.hidden && !onScreen(reading))
+      reading.scrollIntoView({ block: "nearest", behavior: "instant" });
   });
+
+  // Back and Forward change the address under a list that is already drawn. A type link leaves the choice as it is.
+  if (!LARGE)
+    view.addEventListener("popstate", () => {
+      const link = readLink();
+      const next = stateOf(link.chosen, link.sort);
+      const now = stateOf(chosen, sort);
+      const same = (now ? format(now) : "") === (next ? format(next) : "");
+      if (!applyButton.classList.contains("off") || (same && again?.hidden !== false)) return;
+      restore(link);
+      if (PAGED && !counted && next) want();
+      else {
+        wanted = false;
+        if (again) again.hidden = true;
+        commit();
+      }
+      paint?.();
+    });
 
   clearFields();
   bar.hidden = false;
-  bar.dataset.ready = "";
+  const shared = !!stateOf(linked.chosen, linked.sort);
+  if (!PAGED || !shared) bar.dataset.ready = "";
   if (COMBINED && typeField) typeField.value = linked.chosen.type;
   if (!LARGE && linked.chosen.type) {
     // The browser can reach a fragment before the controls load. Keep its position across the first filter.
@@ -632,7 +727,29 @@ export function initDirectory(doc: Document): void {
       restore();
       commit();
     }, anchor);
-  } else if (stateOf(linked.chosen, linked.sort)) swap(true);
+  } else if (shared) swap(true);
+  if (others) {
+    // On the way to the panel: the pointer over its button, a finger on it, or the keyboard.
+    for (const type of ["pointerover", "focusin"]) bar.addEventListener(type, load);
+    if (shared)
+      void load().then(() => {
+        const [visit] = view.performance.getEntriesByType("navigation") as PerformanceNavigationTiming[];
+        if (!counted) swap(false);
+        // The browser looks again for what the address names, which can be among the rows that came. A list that already
+        // shows, or a reader who comes back to their place, stays where it is.
+        else if (id && visit?.type === "navigate" && view.getComputedStyle(list).visibility === "hidden")
+          view.location.replace(view.location.href);
+        bar.dataset.ready = "";
+      });
+    else if (anchor?.matches(".jump li")) {
+      const to = anchor.querySelector("a");
+      if (to) view.location.replace(to.href);
+    } else if (!anchor && id.startsWith("bag-"))
+      void others.find(id).then(
+        (page) => page && view.location.replace(page + view.location.hash),
+        () => {},
+      );
+  }
 
   if (LARGE && later) {
     waiting = waitingView(

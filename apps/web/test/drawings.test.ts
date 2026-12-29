@@ -43,6 +43,7 @@ import {
   checkBodyCentre,
   DRAWING_FAMILIES,
   DRAWINGS,
+  DRAWN_HEIGHTS,
   drawingClass,
   drawingFile,
   EXTRA_VIEWS,
@@ -1017,7 +1018,11 @@ describe("loadDrawings", () => {
   it("draws the sizes of one product in one class, each no more than 5 % over its class's limit", () => {
     const drawn = catalogue.models.filter((model) => slugs.includes(model.slug));
     const longest = (model: (typeof drawn)[number]) =>
-      Math.max(...model.builds.flatMap(({ dimensionsMm: size }) => (size ? [size.height, size.width] : [])));
+      Math.max(
+        ...model.builds.flatMap(({ dimensionsMm: size }) =>
+          size ? [DRAWN_HEIGHTS[model.slug] ?? size.height, size.width] : [],
+        ),
+      );
     const classOf = (model: (typeof drawn)[number]) =>
       drawingClass(
         model.slug,
@@ -1050,18 +1055,27 @@ describe("loadDrawings", () => {
   });
 
   it("has the body's edges for the bags wider than tall and no other", () => {
-    const wide = catalogue.models.filter(({ builds }) =>
-      builds.some(({ dimensionsMm: size }) => size && size.width > size.height),
+    // Each version counts for the set it is drawn by: its own, or else the bag's.
+    const sets = catalogue.models.flatMap(({ slug, builds, drawings }) =>
+      builds
+        .filter(({ dimensionsMm: size }) => size && size.width > size.height)
+        .flatMap((build) => DRAWINGS[setKey(slug, drawings.find(({ version }) => version === build.slug) ?? {})] ?? []),
     );
-    const sets = wide.flatMap(({ slug }) => DRAWINGS[slug] ?? []);
-    expect(Object.keys(BODY_EDGES).sort(byName)).toEqual(sets.sort(byName));
+    expect(Object.keys(BODY_EDGES).sort(byName)).toEqual([...new Set(sets)].sort(byName));
   });
 
   it("draws every bag wider than tall within 12 % of its published proportions, but the ones named", () => {
     // Its height line shows the difference. Compare a new one with its photo before you add it here.
     const known = {
       "aer-travel-sling-2": ["aer-travel-sling-2-cordura-1680d", "aer-travel-sling-2-x-pac-vx42"],
-      "bellroy-venture-messenger-16l": ["bellroy-venture-messenger-16l-baida-nylon"],
+      "bellroy-classic-sling-7l": ["bellroy-classic-sling-7l-canva-weave"],
+      // Drawn as the front of the maker's photos has them, wider for their height than published.
+      "bellroy-lite-sling-7l": ["bellroy-lite-sling-7l-dura-lite-nylon", "bellroy-lite-sling-7l-dura-lite-ripstop"],
+      "bellroy-lite-sling-mini-4l": [
+        "bellroy-lite-sling-mini-4l-dura-lite-nylon",
+        "bellroy-lite-sling-mini-4l-dura-lite-ripstop",
+      ],
+      "bellroy-transit-sling-5l": ["bellroy-transit-sling-5l-recycled-dura-weave"],
       "bellroy-venture-ready-duffel-40l": ["bellroy-venture-ready-duffel-40l-baida-nylon"],
       "carryology-essentials-sling": ["carryology-essentials-sling-baida-nylon"],
       "dsptch-unit-shoulder-bag": [
@@ -1073,11 +1087,27 @@ describe("loadDrawings", () => {
       ],
       // Drawn as its photo has it, taller than the 60 mm published for these two; the X-Pac's 64 mm is near enough.
       "evergoods-civic-access-pouch-0-5l": ["civic-access-pouch-0-5l", "civic-access-pouch-0-5l-waxed-canvas"],
+      "evergoods-civic-access-sling-2l": [
+        "evergoods-civic-access-sling-2l-ballistic-840d",
+        "evergoods-civic-access-sling-2l-x-pac-x42",
+      ],
+      "evergoods-transit-duffel-25l": ["transit-duffel-25l-nylon", "transit-duffel-25l-x-pac"],
+      "evergoods-transit-duffel-35l": ["transit-duffel-35l-nylon", "transit-duffel-35l-x-pac"],
       "niid-neo-n1l": ["niid-neo-n1l-neo-shield"],
+      // Taller for its width in the maker's photo than its published size.
+      "patagonia-black-hole-duffel-40l": ["patagonia-black-hole-duffel-40l-900d"],
       "peak-design-travel-duffel-50l": ["travel-duffel-50l-versa-shell-600d", "travel-duffel-50l-x-pac-vx21"],
       "peak-design-travel-duffel-65l": ["travel-duffel-65l-versa-shell-600d"],
       "peak-design-travel-duffel-80l": ["travel-duffel-80l-versa-shell-600d"],
+      // Drawn as the front of the maker's photo has them, wider for their height than published.
+      "pioneer-carry-commuter-zip-wallet": [
+        "pioneer-carry-commuter-zip-wallet-10xd",
+        "pioneer-carry-commuter-zip-wallet-3xd",
+      ],
+      "pioneer-carry-safari-sling": ["pioneer-carry-safari-sling-mandarin-840"],
+      "piorama-adjustable-bag-a10": ["piorama-adjustable-bag-a10"],
       "thule-aion-sling-2l": ["thule-aion-sling-2l-waxed-p600-canvas"],
+      "tomtoc-wander-t26-5-5l": ["tomtoc-wander-t26-5-5l-cordura-ballistic", "tomtoc-wander-t26-5-5l-x-pac"],
     };
     // Each version against the set it is drawn by: its own, or else the bag's; and the expanded set against that size.
     const off = catalogue.models.flatMap(({ slug, builds, drawings }) =>
@@ -1090,7 +1120,9 @@ describe("loadDrawings", () => {
           const code = DRAWINGS[key] ?? "";
           const [edges, box] = [BODY_EDGES[code], BODY_BOXES[code]?.front];
           if (!edges || !box || !size) return [];
-          const ratio = (((edges[1] - edges[0]) / (box[1] - box[0])) * size.height) / size.width;
+          // The height line is as long as the height the bag is drawn at, published or not.
+          const tall = DRAWN_HEIGHTS[slug] ?? size.height;
+          const ratio = (((edges[1] - edges[0]) / (box[1] - box[0])) * tall) / size.width;
           return Math.max(ratio, 1 / ratio) > 1.12 ? [[key, build.slug]] : [];
         });
       }),
@@ -1114,6 +1146,11 @@ describe("drawing classes", () => {
     const published = [{ height: 640, width: 280 }];
     expect(drawingClass("made-up", published)).toBe(800);
     expect(drawingClass("heimplanet-carry-essentials-commuter-pack-18l", published)).toBe(600);
+  });
+
+  // The other tests read the table, so a changed height would pass them. The owner approved each row and its height.
+  it("draws only the bags the owner approved at another height, each at the height approved", () => {
+    expect(DRAWN_HEIGHTS).toEqual({ "heimplanet-carry-essentials-commuter-pack-18l": 475 });
   });
 
   it("stops on a bag wider than tall whose body's edges are missing or not even about its middle", () => {
@@ -1150,6 +1187,13 @@ describe("drawingKeys: the sets a catalogue's bags need", () => {
     expect(drawingKeys([{ ...pack, drawings: [] }])).toEqual(["example-pack"]);
   });
 
+  it("needs a set for the expanded size only when a drawing is marked as expanded", () => {
+    const own = { ...pack, drawings: [{}, { expanded: false }] };
+    const expanding = { ...pack, drawings: [{}, { expanded: true }, { expanded: true }] };
+    expect(drawingKeys([own])).toEqual(["example-pack"]);
+    expect(drawingKeys([expanding])).toEqual(["example-pack", "example-pack#expanded"]);
+  });
+
   it("refuses a drawing of a version the bag does not have, another bag's included", () => {
     for (const version of ["example-pouch-gold", "example-pack"])
       expect(() => drawingKeys([{ ...pouch, drawings: [{}, { version }] }, pack])).toThrow(
@@ -1162,6 +1206,7 @@ describe("drawingKeys: the sets a catalogue's bags need", () => {
     ["an unknown bag's version", [...needed, "example-tote#example-pouch-white"]],
     ["an unknown version", [...needed, "example-pouch#example-pouch-gold"]],
     ["a real version no drawing names", [...needed, "example-pouch#example-pouch-black"]],
+    ["an expanded size no drawing is marked with", [...needed, "example-pack#expanded"]],
     ["a bag's own set missing", needed.filter((key) => key !== "example-pouch")],
     ["a version's set missing", needed.filter((key) => !key.includes("#"))],
   ])("does not match a table with %s", (_, keys) => {
@@ -2128,6 +2173,43 @@ describe("loadDrawings: the body tables must match the drawings", () => {
     expect(load({ nope: 0.7 })).toThrow(/ISO_SHARES.*nope.*DRAWINGS/);
     for (const bad of [0, -1, Number.NaN, Number.POSITIVE_INFINITY])
       expect(load({ mmtm: bad })).toThrow(/ISO_SHARES row for mmtm/);
+  });
+
+  it("gives a ¾ its body's length, and stops on a row that cannot match it to the front's body", () => {
+    const models = only("mmtm");
+    const slug = models[0]?.slug ?? "";
+    const load =
+      (bodies: Record<string, number>, change: object = {}, shares: Record<string, number> = {}) =>
+      () =>
+        loadDrawings(
+          REPO,
+          models.map((model) => ({ ...model, ...change })),
+          BODY_BOXES,
+          BODY_CENTRES,
+          (text) => text,
+          undefined,
+          undefined,
+          shares,
+          bodies,
+        ).sets[slug]?.iso;
+    const { width = 0, height = 0 } = load({})() ?? {};
+    const length = Math.round(height / 2);
+    expect(load({ mmtm: length })()?.body).toBe(length);
+    expect(load({})()).not.toHaveProperty("body");
+    expect(load({ nope: length })).toThrow(/ISO_BODY_LENGTHS.*nope.*DRAWINGS/);
+    for (const bad of [0, -1, Number.NaN, Number.POSITIVE_INFINITY])
+      expect(load({ mmtm: bad })).toThrow(/ISO_BODY_LENGTHS row for mmtm/);
+    expect(load({ mmtm: Math.ceil(Math.hypot(width, height)) + 1 })).toThrow(/is longer than the drawing/);
+    expect(load({ mmtm: length }, {}, { mmtm: 0.7 })).toThrow(/ISO_BODY_LENGTHS and ISO_SHARES/);
+    for (const view of ["front", "iso"] as const) {
+      const drawings = models[0]?.drawings.filter((d) => d.view !== CATALOGUE_VIEW[view]);
+      expect(load({ mmtm: length }, { drawings }), view).toThrow(`${drawingFile("mmtm", view)}: a bag in ISO_BODY_`);
+    }
+    // The Momentum has no BODY_EDGES row: its height sizes it, so only a version wider than tall or with no size stops.
+    const sized = (dimensionsMm: { height: number; width: number } | null) => ({ builds: [{ dimensionsMm }] });
+    expect(load({ mmtm: length }, sized({ height: 500, width: 300 }))()?.body).toBe(length);
+    for (const size of [{ height: 300, width: 500 }, null])
+      expect(load({ mmtm: length }, sized(size))).toThrow(/needs its body.* in BODY_EDGES/);
   });
 
   it("stops on a front, side or back that has no body box to size it by", () => {

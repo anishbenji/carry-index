@@ -1,0 +1,250 @@
+model:
+  id: waterfield-shinjuku-sling
+  brand: waterfield
+  label: Shinjuku Sling
+  family: Shinjuku
+  category: crossbody
+  category_reason: WaterField names it a sling; its strap clips to the top corners of a flat top-zip body, ruled
+    crossbody in docs/bag-types.md.
+  sub_styles:
+    - mini-crossbody
+  carry_modes:
+    - shoulder
+  use:
+    - edc
+  build_class: structured
+  drawings:
+  - file: drawings/waterfield-shinjuku-sling/sketch/waterfield-shinjuku-sling-sketch-front.svg
+    kind: drawing
+    view: front
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/waterfield-shinjuku-sling/sketch/waterfield-shinjuku-sling-sketch-iso.svg
+    kind: drawing
+    view: three-quarter
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/waterfield-shinjuku-sling/sketch/waterfield-shinjuku-sling-sketch-back.svg
+    kind: drawing
+    view: back
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/waterfield-shinjuku-sling/sketch/waterfield-shinjuku-sling-sketch-open.svg
+    kind: drawing
+    view: open
+    label: Main compartment
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  photos: []
+  reviews: []
+  pitch:
+    text: "A small sling with room for a Kindle or a small water bottle."
+    basis: ours
+    decided: '2026-12-27'
+    source: waterfield-shinjuku-sling
+variants:
+  - id: waterfield-shinjuku-sling-waxed-canvas
+    name: Shinjuku Sling - Waxed canvas
+    short_name: Waxed canvas
+    page: waterfield-shinjuku-sling
+    link:
+      url: https://www.sfbags.com/products/shinjuku-sling
+      kind: product-page
+      affiliate_url: null
+    fabric:
+      shell:
+        - waterfield-waxed-canvas
+      shell_as_written: 15 oz. waxed canvas
+    volume_l: 1.6
+    weight_g: 320
+    dims_cm:
+      h: 12.7
+      w: 20.3
+      d: 6.4
+    as_written:
+      weight: 11.2 oz.; .32 kg (canvas)
+      volume: 1.6 liters
+      dims: 8" (l) x 2.5” (w) x 5” (h); 20.3 (l) x 6.35 (w) x 12.7 (h) cm
+    price:
+      amount: 129
+      currency: USD
+      seller: waterfield
+    release: regular
+    colourways:
+      - name: Waxed Canvas Navy + Chocolate Leather
+      - name: Waxed Canvas Brown + Chocolate Leather
+    checks:
+      - date: '2026-12-11'
+        source: waterfield-shinjuku-sling
+        basis: page
+        method: Maker product page, US prices
+        fields:
+          - name
+          - volume_l
+          - weight_g
+          - dims_cm
+          - fabric.shell
+          - price
+          - colourways
+      - date: '2026-12-27'
+        source: waterfield-shinjuku-sling
+        basis: page
+        method: Stock on the maker's US product page
+        fields:
+          - colourways
+        note: Both colours were in stock on 27 Dec 2026.
+    units:
+      weight:
+        metric:
+          g: 320
+          from: maker
+        imperial:
+          lb: 0.7
+          shown: 11.2 oz
+          from: maker
+      dims:
+        metric:
+          cm:
+            - 12.7
+            - 20.3
+            - 6.4
+          from: maker
+        imperial:
+          in:
+            - 5
+            - 8
+            - 2.5
+          from: maker
+    card:
+      opens:
+        value: top
+        words: Zipped top
+        basis: ours
+        decided: '2026-12-27'
+        looked_at:
+          - waterfield-shinjuku-sling
+      laptop_access: null
+      laptop_fits: null
+      zips:
+        - words: YKK waterproof zips protect contents from the elements
+          basis: page
+          source: waterfield-shinjuku-sling
+          read: '2026-12-11'
+          quote: YKK waterproof zippers protect contents from the elements
+      max_load: null
+      hip_belt: null
+      load_lifters: null
+      frame_sheet: null
+      bottle_pockets: null
+      hidden_pocket: null
+      luggage_pass_through: null
+  - id: waterfield-shinjuku-sling-ballistic-nylon
+    name: Shinjuku Sling - 1680D ballistic nylon
+    short_name: 1680D ballistic nylon
+    page: waterfield-shinjuku-sling
+    link:
+      url: https://www.sfbags.com/products/shinjuku-sling
+      kind: product-page
+      affiliate_url: null
+    fabric:
+      shell:
+        - nylon-1680d
+      shell_as_written: 1680 denier Ballistic Nylon base
+    volume_l: 1.6
+    weight_g: 250
+    dims_cm:
+      h: 12.7
+      w: 20.3
+      d: 6.4
+    as_written:
+      weight: 8.8 oz.; .25 kg (Ballistic Nylon)
+      volume: 1.6 liters
+      dims: 8" (l) x 2.5” (w) x 5” (h); 20.3 (l) x 6.35 (w) x 12.7 (h) cm
+    price:
+      amount: 129
+      currency: USD
+      seller: waterfield
+    release: regular
+    colourways:
+      - name: Ballistic Nylon + Chocolate Leather
+      - name: Ballistic Nylon + Black Leather
+    checks:
+      - date: '2026-12-11'
+        source: waterfield-shinjuku-sling
+        basis: page
+        method: Maker product page, US prices
+        fields:
+          - name
+          - volume_l
+          - weight_g
+          - dims_cm
+          - fabric.shell
+          - price
+          - colourways
+      - date: '2026-12-27'
+        source: waterfield-shinjuku-sling
+        basis: page
+        method: Stock on the maker's US product page
+        fields:
+          - colourways
+        note: Both colours were in stock on 27 Dec 2026.
+    units:
+      weight:
+        metric:
+          g: 250
+          from: maker
+        imperial:
+          lb: 0.55
+          shown: 8.8 oz
+          from: maker
+      dims:
+        metric:
+          cm:
+            - 12.7
+            - 20.3
+            - 6.4
+          from: maker
+        imperial:
+          in:
+            - 5
+            - 8
+            - 2.5
+          from: maker
+    card:
+      opens:
+        value: top
+        words: Zipped top
+        basis: ours
+        decided: '2026-12-27'
+        looked_at:
+          - waterfield-shinjuku-sling
+      laptop_access: null
+      laptop_fits: null
+      zips:
+        - words: YKK waterproof zips protect contents from the elements
+          basis: page
+          source: waterfield-shinjuku-sling
+          read: '2026-12-11'
+          quote: YKK waterproof zippers protect contents from the elements
+      max_load: null
+      hip_belt: null
+      load_lifters: null
+      frame_sheet: null
+      bottle_pockets: null
+      hidden_pocket: null
+      luggage_pass_through: null
+features:
+  - id: waterfield-shinjuku-sling-feature
+    text: "Use the metal buckle to fasten the bag to your chair while you eat."
+    scope: design
+    status: approved
+    sources:
+      - waterfield-shinjuku-sling
+    applies_to:
+      - waterfield-shinjuku-sling-waxed-canvas
+      - waterfield-shinjuku-sling-ballistic-nylon
+claims: []

@@ -16,7 +16,7 @@ import {
   uniqueBuildIds,
   volumeShape,
 } from "./catalogue.ts";
-import { entryOf, InputError, idSchema, keyByLength, readYaml, zodProblems } from "./input-errors.ts";
+import { entryOf, InputError, idSchema, keyByLength, readYaml, readYamlOnce, zodProblems } from "./input-errors.ts";
 import { brandIdSchema, galleryOf } from "./photos.ts";
 
 /*
@@ -42,7 +42,10 @@ const brandsFile = z.record(
     image_permission: z.object({ status: z.string().optional() }).optional(),
   }),
 );
-const materialsFile = z.record(idSchema, z.object({ name: z.string().min(1), family: z.string().min(1).optional() }));
+const materialsFile = z.record(
+  idSchema,
+  z.object({ name: z.string().min(1), family: z.string().min(1).optional(), maker: z.string().optional() }),
+);
 const sourcesFile = z.record(
   idSchema,
   z.object({
@@ -350,8 +353,8 @@ function published(raw: string | undefined, where: string): string | undefined {
 /** Zod's issues as `field.path: code`, joined: the place and kind, never the message or value (35 r9). */
 const issues = zodProblems;
 
-function parseFile<T extends z.ZodType>(schema: T, path: string, text: string): z.infer<T> {
-  const result = schema.safeParse(readYaml(path, text));
+function parseFile<T extends z.ZodType>(schema: T, path: string, text: string, read = readYaml): z.infer<T> {
+  const result = schema.safeParse(read(path, text));
   if (!result.success) throw new InputError(`${path}: ${issues(result.error, schema)}`);
   return result.data;
 }
@@ -995,6 +998,7 @@ function buildOf(
   file: { path: string; data: ModelFile },
   bag: Bag,
   materials: z.infer<typeof materialsFile>,
+  makers: readonly string[],
 ): PublicBuild {
   const variant = file.data.variants.find((v) => v.id === bag.slug);
   if (!variant) throw new InputError(`${file.path}: build ${bag.slug} is missing`);
@@ -1004,6 +1008,12 @@ function buildOf(
     if (!material?.family)
       throw new InputError(`${where}: material ${keyByLength(id)} has no family in ${MATERIALS_PATH}`);
     return { style: material.name, family: material.family };
+  };
+  // The record's words ("Example Maker; mill not stated") stay in data/: only a name the bag already shows goes out.
+  const shell = (id: string) => {
+    const stated = entryOf(materials, id)?.maker?.replace(/(?: brand)?(?:;.*)?$/, "");
+    const maker = makers.find((name) => name === stated);
+    return { ...listed(id), ...(maker && { maker }) };
   };
   for (const check of variant.checks ?? []) {
     const source = entryOf(ctx.sources, check.source);
@@ -1146,7 +1156,7 @@ function buildOf(
       file.path,
       `variants[${variant.id}].fabric.shell_as_written`,
     ),
-    shellFabrics: (variant.fabric?.shell ?? []).map(listed),
+    shellFabrics: (variant.fabric?.shell ?? []).map(shell),
     ...(variant.fabric?.secondary && { secondaryFabrics: variant.fabric.secondary.map(listed) }),
     ...(variant.fabric?.base_material && { baseFabric: listed(variant.fabric.base_material) }),
     opening: opens ? ctx.text(variant.opening ?? undefined, file.path, `variants[${variant.id}].opening`) : null,
@@ -1438,17 +1448,18 @@ function collabOf(
  * left out. Fails on the first problem, naming the file and field.
  */
 export function publicExportFrom(input: PublicInput, onWithheld: (w: Withheld) => void = () => {}): PublicCatalogue {
-  const base = exportFrom(input);
+  const read = readYamlOnce();
+  const base = exportFrom(input, read);
   const caps = exportCaps.safeParse(base);
   if (!caps.success) throw new InputError(`catalogue export: ${issues(caps.error, exportCaps)}`);
   const listed = base.listing.flatMap((m) => m.builds);
   if (listed.length > MAX_LISTED_BUILDS) {
     throw new InputError("catalogue export: listing: more than 1000 builds listed");
   }
-  const brands = parseFile(brandsFile, BRANDS_PATH, input.brands);
-  const materials = parseFile(materialsFile, MATERIALS_PATH, input.materials);
+  const brands = parseFile(brandsFile, BRANDS_PATH, input.brands, read);
+  const materials = parseFile(materialsFile, MATERIALS_PATH, input.materials, read);
   const sources = parseFile(sourcesFile, SOURCES_PATH, input.sources);
-  const section = parseFile(sectionFile, SECTION_PATH, input.section);
+  const section = parseFile(sectionFile, SECTION_PATH, input.section, read);
   const rates = parseFile(exchangeRatesSchema, "data/exchange-rates.yaml", input.rates ?? "{}");
   const ctx = new Context(sources, rates, onWithheld);
 
@@ -1460,7 +1471,7 @@ export function publicExportFrom(input: PublicInput, onWithheld: (w: Withheld) =
 
   const files = new Map<string, { path: string; data: ModelFile }>();
   for (const { path, text } of input.models) {
-    const data = parseFile(modelFile, path, text);
+    const data = parseFile(modelFile, path, text, read);
     uniqueBuildIds(path, data.variants);
     files.set(data.model.id, { path, data });
     for (const page of data.variants.flatMap(variantPages)) ctx.versionPages.add(page);
@@ -1474,8 +1485,10 @@ export function publicExportFrom(input: PublicInput, onWithheld: (w: Withheld) =
   const models = base.models.map((m) => {
     const file = files.get(m.slug);
     if (!file) throw new InputError(`catalogue export: model ${m.slug} has no file`);
-    const builds = m.builds.map((bag) => buildOf(ctx, file, bag, materials));
-    return modelOf(ctx, brands, file, { ...m, ...collabOf(file, brands) }, builds, input.drawings);
+    const model = { ...m, ...collabOf(file, brands) };
+    const makers = [m.brand, ...(model.collab ? [model.collab] : [])];
+    const builds = m.builds.map((bag) => buildOf(ctx, file, bag, materials, makers));
+    return modelOf(ctx, brands, file, model, builds, input.drawings);
   });
   const bySlug = new Map(models.map((m) => [m.slug, m]));
   const listedSlugs = new Set(listed.map((b) => b.slug));

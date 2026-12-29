@@ -1,0 +1,179 @@
+model:
+  id: osprey-transporter-roll-top-pack-30l
+  brand: osprey
+  label: Transporter Roll Top Pack 30L
+  family: Transporter
+  category: backpack
+  sub_styles:
+    - daypack
+  carry_modes:
+    - backpack_straps
+  use:
+    - edc
+    - travel
+  build_class: ultralight
+  drawings:
+  - file: drawings/osprey-transporter-roll-top-pack-30l/sketch/osprey-transporter-roll-top-pack-30l-sketch-front.svg
+    kind: drawing
+    view: front
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/osprey-transporter-roll-top-pack-30l/sketch/osprey-transporter-roll-top-pack-30l-sketch-iso.svg
+    kind: drawing
+    view: three-quarter
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/osprey-transporter-roll-top-pack-30l/sketch/osprey-transporter-roll-top-pack-30l-sketch-back.svg
+    kind: drawing
+    view: back
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/osprey-transporter-roll-top-pack-30l/sketch/osprey-transporter-roll-top-pack-30l-sketch-open.svg
+    kind: drawing
+    view: open
+    label: Roll top
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  photos: []
+  reviews: []
+  pitch:
+    text: "A roll-top commuter backpack with separate storage for a laptop and papers."
+    basis: ours
+    decided: '2026-12-27'
+    source: osprey-transporter-roll-top-pack-30l
+variants:
+  - id: osprey-transporter-roll-top-pack-30l-nanotough-630d
+    name: Transporter Roll Top Pack
+    short_name: NanoTough 630D
+    page: osprey-transporter-roll-top-pack-30l
+    link:
+      url: https://www.osprey.com/transportertm-roll-top-pack
+      kind: product-page
+      affiliate_url: null
+    fabric:
+      shell:
+        - osprey-nanotough-630d-nylon
+      shell_as_written: '630D NanoTough™: bluepass Certified, 100% recycled high-tenacity nylon w/ ripstop, coated with carbonate'
+      lining: 210D recycled nylon
+      base: 840D NanoTough recycled high-tenacity nylon, carbonate coated
+    volume_l: 30
+    weight_g: 936
+    dims_cm:
+      h: 49
+      w: 34
+      d: 26
+    as_written:
+      weight: 2.06 LBS. / 0.936 KG
+      volume: 1831 IN³ / 30 L
+      dims: 19.3H X 13.4W X 10.2D IN. / 49H X 34W X 26D CM
+    units:
+      weight:
+        metric:
+          g: 936
+          from: maker
+        imperial:
+          lb: 2.06
+          from: maker
+      dims:
+        metric:
+          cm:
+            - 49
+            - 34
+            - 26
+          from: maker
+        imperial:
+          in:
+            - 19.3
+            - 13.4
+            - 10.2
+          from: maker
+    laptop:
+      max_in: 16
+    price:
+      amount: 170
+      currency: USD
+      seller: osprey
+    colourways:
+      - name: Euphoria Purple/Purple Ink
+      - name: Mystery White-Moody Burgundy
+      - name: Raven Black/Black
+      - name: Pine Leaf/Earl Grey
+    warranty: Osprey repairs or replaces a damaged bag at no cost.
+    checks:
+      - date: '2026-12-10'
+        source: osprey-transporter-roll-top-pack-30l
+        basis: page
+        method: Maker product page, US prices
+        fields:
+          - fabric.shell
+          - volume_l
+          - fabric.lining
+      - date: '2026-12-27'
+        source: osprey-transporter-roll-top-pack-30l
+        basis: page
+        method: Maker product page, US prices, read in a browser
+        fields:
+          - name
+          - weight_g
+          - dims_cm
+          - laptop
+          - price
+          - colourways
+        note: Regular price. The bag was on sale at $126.95.
+      - date: '2026-12-27'
+        source: osprey-transporter-roll-top-pack-30l
+        basis: page
+        method: Stock on the maker's US product page
+        fields:
+          - colourways
+        note: Raven Black/Black and Pine Leaf/Earl Grey were out of stock on 27 Dec 2026. The other colours were in stock.
+      - date: '2026-12-27'
+        source: osprey-all-mighty-guarantee
+        basis: page
+        method: Osprey's US guarantee page, read in a browser
+        fields:
+          - warranty
+    card:
+      opens:
+        value: roll_top
+        words: Roll top with a buckle
+        basis: page
+        source: osprey-transporter-roll-top-pack-30l
+        read: '2026-12-10'
+        quote: Roll top main compartment opening with webbing and plastic buckle closure
+      laptop_access:
+        value: own_compartment
+        basis: page
+        source: osprey-transporter-roll-top-pack-30l
+        read: '2026-12-10'
+        quote: External zip compartment fits most laptops up to 16"
+      laptop_fits: null
+      zips: []
+      max_load: null
+      hip_belt: null
+      load_lifters: null
+      frame_sheet: null
+      bottle_pockets:
+        value:
+          count: 2
+          kind: external
+        basis: page
+        source: osprey-transporter-roll-top-pack-30l
+        read: '2026-12-10'
+        quote: Dual side zippered water bottle pockets
+      hidden_pocket: null
+      luggage_pass_through: null
+features:
+  - id: osprey-transporter-roll-top-pack-30l-feature
+    text: "You can unzip either side pocket to reach a bottle without unrolling the top."
+    scope: design
+    status: approved
+    sources:
+      - osprey-transporter-roll-top-pack-30l
+    applies_to:
+      - osprey-transporter-roll-top-pack-30l-nanotough-630d
+claims: []

@@ -430,7 +430,7 @@ const PAUSES: readonly (readonly [
     ".view-front",
     '.view-front img[fetchpriority="high"]',
   ],
-  ["@phone-light", BAG, "the start of the pitch's source", '28L">From ', ".pitch-by a", ".pitch"],
+  ["@phone-light", BAG, "the start of the pitch's source", '">From ', ".pitch-by a", ".pitch"],
   [
     "@once",
     "/backpacks/uhmwpe",
@@ -709,7 +709,7 @@ for (const width of [700, 1280]) {
       const shifts = await observeShifts(page);
       release.resolve();
       await page.waitForLoadState("load");
-      await expect(cards).toHaveCount(3);
+      await expect(cards).toHaveCount(4);
       await frames();
       expect(await shifts.jsonValue()).toEqual([]);
     } finally {

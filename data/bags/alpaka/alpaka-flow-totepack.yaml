@@ -1,0 +1,195 @@
+model:
+  id: alpaka-flow-totepack
+  brand: alpaka
+  label: Flow Totepack
+  family: Flow
+  category: tote
+  category_reason: Paired top handles and a wide top opening define it, and the backpack straps stow (docs/bag-types.md,
+    rule 10).
+  sub_styles:
+    - totepack
+  carry_modes:
+    - hand
+    - backpack_straps
+  use:
+    - edc
+  build_class: structured
+  drawings:
+  - file: drawings/alpaka-flow-totepack/sketch/alpaka-flow-totepack-sketch-front.svg
+    kind: drawing
+    view: front
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/alpaka-flow-totepack/sketch/alpaka-flow-totepack-sketch-iso.svg
+    kind: drawing
+    view: three-quarter
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/alpaka-flow-totepack/sketch/alpaka-flow-totepack-sketch-back.svg
+    kind: drawing
+    view: back
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  photos: []
+  reviews:
+    - source: pack-hacker-alpaka-flow-totepack
+      covers: Not much usable space is left once every pocket is full. The straps feel short over the shoulder. Updated
+        5 Mar 2026. Earns affiliate commission.
+      used_for: []
+    - source: nomads-nation-alpaka-flow-totepack
+      covers: Measured about 11 to 12 L of usable space against the stated 14 L. A tote first, a backpack second. The author
+        founded Fyro, a competing bag brand.
+      used_for: []
+  pitch:
+    text: "A tote that converts to a backpack for the walk home."
+    basis: ours
+    decided: '2026-12-27'
+    source: alpaka-flow-totepack
+variants:
+  - id: alpaka-flow-totepack-axoflux-400d-washed
+    name: Flow Totepack
+    short_name: Axoflux 400D washed
+    page: alpaka-flow-totepack
+    link:
+      url: https://alpakagear.com/products/flow-totepack
+      kind: product-page
+      affiliate_url: null
+    fabric:
+      shell:
+        - alpaka-axoflux-400d-washed-nylon
+      shell_as_written: Axoflux 400D washed nylon
+      lining: Axoflux X-Grid 150D ripstop polyester in Gray
+      lining_material: alpaka-axoflux-x-grid-150d-polyester
+    volume_l: 14
+    weight_g: 1050
+    dims_cm:
+      h: 43
+      w: 41
+      d: 10.5
+    as_written:
+      weight: 1.05kg (2.32lbs)
+      volume: 14L
+      dims: 'Height: 43cm (16.9”) Width: 41cm (16.1”) Depth: 10.5cm (4.1”)'
+      laptop: 16” laptop sleeve (MacBook Pro)
+    laptop:
+      max_in: 16
+      type: MacBook Pro
+    price:
+      amount: 169
+      currency: USD
+      seller: alpaka
+    colourways:
+      - name: Green
+      - name: Moonlight Blue
+    made_in: China
+    warranty: Lifetime warranty against manufacturing defects; repair first, else store credit or a replacement of the same
+      value
+    checks:
+      - date: '2026-12-27'
+        source: alpaka-flow-totepack
+        basis: page
+        method: Maker product page, US store in USD
+        fields:
+          - name
+          - fabric.shell
+          - volume_l
+          - weight_g
+          - dims_cm
+          - colourways
+          - fabric.lining
+          - price
+          - laptop
+        note: 'Out of stock on 27 Dec 2026 and left out: Black.'
+      - date: '2026-12-27'
+        source: alpaka-our-quality
+        basis: page
+        method: Brand-wide production page and owner ruling of 30 Nov 2026
+        fields:
+          - made_in
+      - date: '2026-12-27'
+        source: alpaka-warranty
+        basis: page
+        method: Brand-wide warranty page
+        fields:
+          - warranty
+    units:
+      weight:
+        metric:
+          g: 1050
+          from: maker
+        imperial:
+          lb: 2.32
+          from: maker
+      dims:
+        metric:
+          cm:
+            - 43
+            - 41
+            - 10.5
+          from: maker
+        imperial:
+          in:
+            - 16.9
+            - 16.1
+            - 4.1
+          from: maker
+    card:
+      opens:
+        value: top
+        words: Top zip
+        basis: ours
+        decided: '2026-12-27'
+        looked_at:
+          - alpaka-flow-totepack
+      laptop_access:
+        value: inside_main
+        basis: ours
+        decided: '2026-12-27'
+        looked_at:
+          - alpaka-flow-totepack
+      laptop_fits:
+        value:
+          inches: 16
+          device: MacBook Pro
+        basis: page
+        source: alpaka-flow-totepack
+        read: '2026-12-27'
+        quote: 16” laptop sleeve (MacBook Pro)
+      zips:
+        - words: YKK AquaGuard and standard zips
+          basis: page
+          source: alpaka-flow-totepack
+          read: '2026-12-27'
+          quote: YKK AquaGuard and standard zippers to stand up to spills and splashes
+      max_load: null
+      hip_belt: null
+      load_lifters: null
+      frame_sheet: null
+      bottle_pockets:
+        value:
+          count: 2
+          kind: external_and_internal
+        basis: page
+        source: alpaka-flow-totepack
+        read: '2026-12-27'
+        quote: 1 expandable external water bottle pocket with zipper / 1 internal water bottle pocket
+      hidden_pocket: null
+      luggage_pass_through:
+        value: true
+        basis: page
+        source: alpaka-flow-totepack
+        read: '2026-12-27'
+        quote: Luggage pass-through
+features:
+  - id: alpaka-flow-totepack-feature
+    text: "A magnet closes the top pocket so you can put your phone away without doing up a zip."
+    scope: design
+    status: approved
+    sources:
+      - alpaka-flow-totepack
+    applies_to:
+      - alpaka-flow-totepack-axoflux-400d-washed
+claims: []

@@ -1,0 +1,545 @@
+model:
+  id: dsptch-slingpack-small
+  brand: dsptch
+  label: Slingpack Small
+  family: Slingpack Small
+  category: sling
+  sub_styles:
+    - tech-sling
+  carry_modes:
+    - shoulder
+    - hand
+  use:
+    - edc
+  build_class: structured
+  drawings:
+  - file: drawings/dsptch-slingpack-small/sketch/dsptch-slingpack-small-sketch-front.svg
+    kind: drawing
+    view: front
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/dsptch-slingpack-small/sketch/dsptch-slingpack-small-sketch-iso.svg
+    kind: drawing
+    view: three-quarter
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/dsptch-slingpack-small/sketch/dsptch-slingpack-small-sketch-back.svg
+    kind: drawing
+    view: back
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/dsptch-slingpack-small/sketch/dsptch-slingpack-small-sketch-side.svg
+    kind: drawing
+    view: side
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  photos: []
+  reviews: []
+  pitch:
+    text: "A light sling you can pack in your luggage for days out at your destination."
+    basis: ours
+    decided: '2026-12-27'
+    source: dsptch-slingpack-small-ballistic-nylon
+variants:
+  - id: dsptch-slingpack-small-ballistic
+    name: Slingpack - Small - Ballistic Nylon
+    short_name: Ballistic nylon
+    page: dsptch-slingpack-small-ballistic-nylon
+    link:
+      url: https://www.dsptch.com/products/slingpack-small-ballistic-nylon
+      kind: product-page
+      affiliate_url: null
+    fabric:
+      shell:
+        - nylon-1680d
+      shell_as_written: 1680D Ballistic Nylon with DWR coating
+      lining: 410D Nylon Packcloth with DWR coating
+    volume_l: 10
+    weight_g: 765
+    dims_cm:
+      h: 26.7
+      w: 33.0
+      d: 10.2
+    as_written:
+      weight: 1 lb 11 oz
+      volume: 10L
+      dims: 13" x 10.5" x 4"
+    laptop:
+      max_in: 14
+    price:
+      amount: 238
+      currency: USD
+      seller: dsptch
+    release: regular
+    colourways:
+      - name: Black
+    made_in: USA
+    warranty: Lifetime Guarantee
+    checks:
+      - date: '2026-12-27'
+        source: dsptch-slingpack-small-ballistic-nylon
+        basis: page
+        method: Maker product page, US prices
+        fields:
+          - name
+          - volume_l
+          - weight_g
+          - dims_cm
+          - fabric.shell
+          - fabric.lining
+          - price
+          - colourways
+          - made_in
+          - warranty
+          - laptop
+    units:
+      weight:
+        metric:
+          g: 765
+          from: converted
+        imperial:
+          lb: 1.69
+          shown: 1 lb 11 oz
+          from: maker
+      dims:
+        metric:
+          cm:
+            - 26.7
+            - 33.0
+            - 10.2
+          from: converted
+        imperial:
+          in:
+            - 10.5
+            - 13
+            - 4
+          from: maker
+    card:
+      opens:
+        value: top
+        words: Zip across the top of the main compartment
+        basis: ours
+        decided: '2026-12-27'
+        looked_at:
+          - dsptch-slingpack-small-ballistic-nylon
+      laptop_access:
+        value: inside_main
+        basis: page
+        source: dsptch-slingpack-small-ballistic-nylon
+        read: '2026-12-10'
+        quote: a padded slim laptop/tablet sleeve
+      laptop_fits: null
+      zips: []
+      max_load: null
+      hip_belt: null
+      load_lifters: null
+      frame_sheet: null
+      bottle_pockets:
+        value:
+          count: 2
+          kind: internal
+        basis: page
+        source: dsptch-slingpack-small-ballistic-nylon
+        read: '2026-12-10'
+        quote: internal bottle sleeves
+      hidden_pocket:
+        value: true
+        basis: page
+        source: dsptch-slingpack-small-ballistic-nylon
+        read: '2026-12-27'
+        quote: hidden security pocket that hides valuables while in crowded areas
+      luggage_pass_through:
+        value: true
+        basis: page
+        source: dsptch-slingpack-small-ballistic-nylon
+        read: '2026-12-27'
+        quote: luggage strap
+  - id: dsptch-slingpack-small-dyneema
+    name: Slingpack - Small - Dyneema - Black
+    short_name: Dyneema
+    page: dsptch-slingpack-small-dyneema
+    link:
+      url: https://www.dsptch.com/products/slingpack-small-dyneema
+      kind: product-page
+      affiliate_url: null
+    fabric:
+      shell:
+        - dyneema-composite-fabric-5-0oz
+      shell_as_written: 5.0 oz Dyneema Composite Fabric
+      lining: 410D Nylon Packcloth with DWR coating
+    volume_l: 10
+    weight_g: 765
+    dims_cm:
+      h: 26.7
+      w: 33.0
+      d: 10.2
+    as_written:
+      weight: 1 lb 11 oz
+      volume: 10L
+      dims: 13" x 10.5" x 4"
+    laptop:
+      max_in: 14
+    price:
+      amount: 298
+      currency: USD
+      seller: dsptch
+    release: regular
+    colourways:
+      - name: Black
+    made_in: USA
+    warranty: Lifetime Guarantee
+    checks:
+      - date: '2026-12-10'
+        source: dsptch-slingpack-small-dyneema
+        basis: page
+        method: Maker product page, US prices
+        note: The page lists this version as sold out on 10 Dec 2026.
+        fields:
+          - name
+          - volume_l
+          - weight_g
+          - dims_cm
+          - fabric.shell
+          - fabric.lining
+          - price
+          - colourways
+          - made_in
+          - warranty
+          - laptop
+      - date: '2026-12-27'
+        source: dsptch-slingpack-small-dyneema
+        basis: page
+        method: Stock on the maker's US product page
+        fields:
+          - colourways
+        note: The page lists this version as sold out on 27 Dec 2026.
+    units:
+      weight:
+        metric:
+          g: 765
+          from: converted
+        imperial:
+          lb: 1.69
+          shown: 1 lb 11 oz
+          from: maker
+      dims:
+        metric:
+          cm:
+            - 26.7
+            - 33.0
+            - 10.2
+          from: converted
+        imperial:
+          in:
+            - 10.5
+            - 13
+            - 4
+          from: maker
+    card:
+      opens:
+        value: top
+        words: Zip across the top of the main compartment
+        basis: ours
+        decided: '2026-12-27'
+        looked_at:
+          - dsptch-slingpack-small-dyneema
+      laptop_access:
+        value: inside_main
+        basis: page
+        source: dsptch-slingpack-small-dyneema
+        read: '2026-12-10'
+        quote: a padded slim laptop/tablet sleeve
+      laptop_fits: null
+      zips:
+        - words: YKK AquaGuard zips
+          basis: page
+          source: dsptch-slingpack-small-dyneema
+          read: '2026-12-10'
+          quote: YKK Aquagaurd Zippers finished with zipper garages
+      max_load: null
+      hip_belt: null
+      load_lifters: null
+      frame_sheet: null
+      bottle_pockets:
+        value:
+          count: 2
+          kind: internal
+        basis: page
+        source: dsptch-slingpack-small-dyneema
+        read: '2026-12-10'
+        quote: internal bottle sleeves
+      hidden_pocket:
+        value: true
+        basis: page
+        source: dsptch-slingpack-small-dyneema
+        read: '2026-12-10'
+        quote: hidden security pocket that hides valuables while in crowded areas
+      luggage_pass_through:
+        value: true
+        basis: page
+        source: dsptch-slingpack-small-dyneema
+        read: '2026-12-10'
+        quote: luggage strap
+  - id: dsptch-slingpack-small-epx400
+    name: Slingpack - Small - EPX400
+    short_name: ECOPAK EPX400
+    page: dsptch-slingpack-small-epx400
+    link:
+      url: https://www.dsptch.com/products/slingpack-small-epx400
+      kind: product-page
+      affiliate_url: null
+    fabric:
+      shell:
+        - ecopak-epx400
+      shell_as_written: Challenge Outdoor ECOPAK™ EPX 400 - Black
+      lining: 410D Nylon Packcloth with DWR coating
+    volume_l: 10
+    weight_g: 765
+    dims_cm:
+      h: 26.7
+      w: 33.0
+      d: 10.2
+    as_written:
+      weight: 1 lb 11 oz
+      volume: 10L
+      dims: 13" x 10.5" x 4"
+    laptop:
+      max_in: 14
+    price:
+      amount: 288
+      currency: USD
+      seller: dsptch
+    release: regular
+    colourways:
+      - name: Black
+    made_in: USA
+    warranty: Lifetime Guarantee
+    checks:
+      - date: '2026-12-10'
+        source: dsptch-slingpack-small-epx400
+        basis: page
+        method: Maker product page, US prices
+        fields:
+          - name
+          - volume_l
+          - weight_g
+          - dims_cm
+          - fabric.shell
+          - fabric.lining
+          - price
+          - colourways
+          - made_in
+          - warranty
+          - laptop
+      - date: '2026-12-27'
+        source: dsptch-slingpack-small-epx400
+        basis: page
+        method: Stock on the maker's US product page
+        fields:
+          - colourways
+        note: The page lists this version as in stock on 27 Dec 2026.
+    units:
+      weight:
+        metric:
+          g: 765
+          from: converted
+        imperial:
+          lb: 1.69
+          shown: 1 lb 11 oz
+          from: maker
+      dims:
+        metric:
+          cm:
+            - 26.7
+            - 33.0
+            - 10.2
+          from: converted
+        imperial:
+          in:
+            - 10.5
+            - 13
+            - 4
+          from: maker
+    card:
+      opens:
+        value: top
+        words: Zip across the top of the main compartment
+        basis: ours
+        decided: '2026-12-27'
+        looked_at:
+          - dsptch-slingpack-small-epx400
+      laptop_access:
+        value: inside_main
+        basis: page
+        source: dsptch-slingpack-small-epx400
+        read: '2026-12-10'
+        quote: a padded slim laptop/tablet sleeve
+      laptop_fits: null
+      zips:
+        - words: YKK AquaGuard zips
+          basis: page
+          source: dsptch-slingpack-small-epx400
+          read: '2026-12-10'
+          quote: YKK Aquagaurd Zippers finished with zipper garages
+      max_load: null
+      hip_belt: null
+      load_lifters: null
+      frame_sheet: null
+      bottle_pockets:
+        value:
+          count: 2
+          kind: internal
+        basis: page
+        source: dsptch-slingpack-small-epx400
+        read: '2026-12-10'
+        quote: internal bottle sleeves
+      hidden_pocket:
+        value: true
+        basis: page
+        source: dsptch-slingpack-small-epx400
+        read: '2026-12-10'
+        quote: hidden security pocket that hides valuables while in crowded areas
+      luggage_pass_through:
+        value: true
+        basis: page
+        source: dsptch-slingpack-small-epx400
+        read: '2026-12-10'
+        quote: luggage strap
+  - id: dsptch-slingpack-small-x-pac-x50
+    name: Slingpack - Small - RND Edition - X-PAC X50 - Light Army
+    short_name: X-Pac X50
+    page: dsptch-slingpack-small-rnd-edition-x-pac-x50-light-army
+    link:
+      url: https://www.dsptch.com/products/slingpack-small-rnd-edition-x-pac-x50-light-army
+      kind: product-page
+      affiliate_url: null
+    fabric:
+      shell:
+        - x-pac-x50-tactical
+      shell_as_written: X-PAC X50 Tactical
+      lining: 410D Nylon Packcloth with DWR coating
+    volume_l: 10
+    weight_g: 737
+    dims_cm:
+      h: 26.7
+      w: 33.0
+      d: 10.2
+    as_written:
+      weight: 1 lb 10 oz
+      volume: 10L
+      dims: 13" x 10.5" x 4"
+    laptop:
+      max_in: 14
+    price:
+      amount: 298
+      currency: USD
+      seller: dsptch
+    release: regular
+    colourways:
+      - name: Light Army
+    made_in: USA
+    warranty: Lifetime Guarantee
+    checks:
+      - date: '2026-12-27'
+        source: dsptch-slingpack-small-rnd-edition-x-pac-x50-light-army
+        basis: page
+        method: Maker product page, US prices
+        fields:
+          - name
+          - volume_l
+          - weight_g
+          - dims_cm
+          - fabric.shell
+          - fabric.lining
+          - price
+          - colourways
+          - made_in
+          - warranty
+          - laptop
+    units:
+      weight:
+        metric:
+          g: 737
+          from: converted
+        imperial:
+          lb: 1.63
+          shown: 1 lb 10 oz
+          from: maker
+      dims:
+        metric:
+          cm:
+            - 26.7
+            - 33.0
+            - 10.2
+          from: converted
+        imperial:
+          in:
+            - 10.5
+            - 13
+            - 4
+          from: maker
+    card:
+      opens:
+        value: top
+        words: Zip across the top of the main compartment
+        basis: ours
+        decided: '2026-12-27'
+        looked_at:
+          - dsptch-slingpack-small-rnd-edition-x-pac-x50-light-army
+      laptop_access:
+        value: inside_main
+        basis: page
+        source: dsptch-slingpack-small-rnd-edition-x-pac-x50-light-army
+        read: '2026-12-10'
+        quote: a padded slim laptop/tablet sleeve
+      laptop_fits: null
+      zips:
+        - words: YKK AquaGuard zips
+          basis: page
+          source: dsptch-slingpack-small-rnd-edition-x-pac-x50-light-army
+          read: '2026-12-10'
+          quote: YKK Aquagaurd Zippers finished with zipper garages
+      max_load: null
+      hip_belt: null
+      load_lifters: null
+      frame_sheet: null
+      bottle_pockets:
+        value:
+          count: 2
+          kind: internal
+        basis: page
+        source: dsptch-slingpack-small-rnd-edition-x-pac-x50-light-army
+        read: '2026-12-10'
+        quote: internal bottle sleeves
+      hidden_pocket:
+        value: true
+        basis: page
+        source: dsptch-slingpack-small-rnd-edition-x-pac-x50-light-army
+        read: '2026-12-27'
+        quote: hidden security pocket that hides valuables while in crowded areas
+      luggage_pass_through:
+        value: true
+        basis: page
+        source: dsptch-slingpack-small-rnd-edition-x-pac-x50-light-army
+        read: '2026-12-27'
+        quote: luggage strap
+features:
+  - id: dsptch-slingpack-small-feature
+    text: "Sleeves inside the sling keep bottles separate from the rest of your kit."
+    scope: design
+    status: approved
+    sources:
+      - dsptch-slingpack-small-ballistic-nylon
+      - dsptch-slingpack-small-dyneema
+      - dsptch-slingpack-small-epx400
+      - dsptch-slingpack-small-rnd-edition-x-pac-x50-light-army
+    applies_to:
+      - dsptch-slingpack-small-ballistic
+      - dsptch-slingpack-small-dyneema
+      - dsptch-slingpack-small-epx400
+      - dsptch-slingpack-small-x-pac-x50
+claims: []

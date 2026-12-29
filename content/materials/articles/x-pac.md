@@ -40,9 +40,9 @@ A few styles break the pattern. The "Soft" versions of VX21 and VX07 list no fil
 
 X-Pac dates its 4-layer collection to the mid-2000s [^10]. On 23 Oct 2026, the X-Pac range included X3, X4, RX, LiteSkin, hyperTEC and X-Pac Tactical [^17].
 
-- **X3.** Three layers. X21, X42, X50, X51, X33, the cotton-duck X11 and others [^3]. One version of DSPTCH's [Daypack](/bags/dsptch-daypack) uses Cotton X-Pac X10, which has a 10 oz cotton-duck face and a polyester film backing *(maker claim)* [^57].
+- **X3.** Three layers. X21, X42, X50, X51, X33, the cotton-duck X11 and others [^3]. One version of DSPTCH's [Daypack](/bags/dsptch-daypack) uses Cotton X-Pac X10, which has a 10 oz cotton-duck face and a polyester film backing *(maker claim)* [^57]. The [Cinch Tote 25L](/bags/dsptch-cinch-tote-25l) comes in X10 and in X11 *(maker claim)* [^58][^59].
 - **X4.** Four layers with a taffeta backer: VX21, VX42, VX07 Ripstop, RVX25, UVX40 [^4]. VX21 Ocean Edition has a recycled nylon face made from discarded fishing nets, and its X-PLY and 50D taffeta backer are recycled polyester *(maker claim)* [^55][^56].
-- **RX.** Faces of 100% post-consumer polyester from US bottles, announced in Nov 2021 as RX15, RX30 and RX36 [^18]. DP's own X-Pac page dates the launch to 2022 [^19].
+- **RX.** Faces of 100% post-consumer polyester from US bottles, announced in Nov 2021 as RX15, RX30 and RX36 [^18]. DP's own X-Pac page dates the launch to 2022 [^19]. TOM BIHN's RX-30 has a C0 DWR *(maker claim)* [^60].
 - **LS (LiteSkin).** A non-woven polyester face over a 0.5 mil film, with a woven nylon backer. The number names the backer: LS21 has a 210D nylon back. The pages date from 2021 [^20][^21].
 - **hyperTEC.** [Ultra-PE (UHMWPE) faces](#ultra-pe), launched in Mar 2026.
 - **X-Pac Tactical.** A separate site, launched in Sep 2024 with 5 fabrics, many of them Berry-compliant [^2]. It now includes MANTA, a 500D CORDURA fabric with an Ultra-PE core [^22][^23][^24].

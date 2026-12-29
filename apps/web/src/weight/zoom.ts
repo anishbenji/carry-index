@@ -2,6 +2,7 @@ import type { WeightChart } from "@cj/schema";
 import type { View } from "./draw.ts";
 import { clamp, fold } from "./draw.ts";
 import type { BagRecord } from "./place.ts";
+import { length } from "./place.ts";
 
 const MAX = 16;
 const STEP = 1.5;
@@ -9,7 +10,7 @@ const TOUCHES = ["touchmove", "touchend", "touchcancel"] as const;
 
 /** A place on the screen, as an event gives it. */
 type Spot = Pick<MouseEvent, "clientX" | "clientY">;
-export const apart = (a: Spot, b: Spot) => Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY);
+export const apart = (a: Spot, b: Spot) => length(a.clientX - b.clientX, a.clientY - b.clientY);
 
 /** A place in the drawing, as shares of the plot from its left and top. */
 type Point = readonly [x: number, y: number];
@@ -32,7 +33,7 @@ export function zoomable(
   svg: SVGSVGElement,
   bar: HTMLElement,
   scale: WeightChart["scale"],
-  details: HTMLElement,
+  details: () => HTMLElement,
   draw: (moving: true) => Promise<void>,
 ) {
   const { x0, dx, low, dy } = scale;
@@ -92,7 +93,8 @@ export function zoomable(
       buttons = bar.getBoundingClientRect(),
       at = (share: number) => chart.y + 25 + (share - view.y) * view.ky * (chart.height - 60),
       top = Math.max(buttons.bottom, pan.getBoundingClientRect().bottom) - buttons.y + 28,
-      foot = (getComputedStyle(details).position === "fixed" ? details.getBoundingClientRect().y : innerHeight) - 28,
+      over = details(),
+      foot = innerHeight - (getComputedStyle(over).position === "fixed" ? over.offsetHeight : 0) - 28,
       by = Math.min(Math.max(0, at(1 - y + h / 2) - foot), at(1 - y - h / 2) - top);
     // Further up than the buttons' own place, they would move with the chart.
     scrollBy(0, Math.max(by, Math.min(0, chart.y - buttons.height)));

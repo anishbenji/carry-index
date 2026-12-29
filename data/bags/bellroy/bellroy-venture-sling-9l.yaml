@@ -137,4 +137,73 @@ features:
   - bellroy-venture-sling-9l
   applies_to:
   - bellroy-venture-sling-9l-baida-nylon
-claims: []
+claims:
+  - id: bvs9-pro-1
+    kind: pro
+    text: Sunglasses have a soft-lined zip pocket of their own.
+    voice: reviewers
+    support: one review
+    scope: design
+    basis: review
+    sources:
+      - pack-hacker-bellroy-venture-sling-9l
+    observed_on: []
+    status: approved
+    source_notes:
+      - source: pack-hacker-bellroy-venture-sling-9l
+        version: null
+        about: Standard 9L in Ranger Green, earlier colour. Two weeks of use. The shell trade name is unconfirmed.
+          Affiliate links.
+    evidence:
+      status: supported
+      note: Pack Hacker’s interior section places the lined pocket at the rear of the main compartment. Its height
+        relative to other gear is unverified.
+      checked: "2026-12-29"
+      method: Research agent found the sources; a separate checker re-opened each one and checked the line against it.
+    wording_note: The owner approved this wording on 29 Dec 2026.
+  - id: bvs9-con-1
+    kind: con
+    text: The main zip can leave a small gap at the side even when it’s shut.
+    voice: reviewers
+    support: one review
+    scope: design
+    basis: review
+    sources:
+      - pack-hacker-bellroy-venture-sling-9l
+    observed_on: []
+    status: approved
+    source_notes:
+      - source: pack-hacker-bellroy-venture-sling-9l
+        version: null
+        about: Standard 9L in Ranger Green, earlier colour. Two weeks of use. The shell trade name is unconfirmed.
+          Affiliate links.
+    evidence:
+      status: supported
+      note: Pack Hacker reports that the main zip can leave a small gap at the side when closed on the launch sling.
+        The current version retains the same end-opening design.
+      checked: "2026-12-29"
+      method: Research agent found the sources; a separate checker re-opened each one and checked the line against it.
+    wording_note: The owner approved this wording on 29 Dec 2026.
+  - id: bvs9-con-2
+    kind: con
+    text: Tall things in the slip pockets can get in the way of the sunglasses pocket.
+    voice: reviewers
+    support: one review
+    scope: design
+    basis: review
+    sources:
+      - pack-hacker-bellroy-venture-sling-9l
+    observed_on: []
+    status: approved
+    source_notes:
+      - source: pack-hacker-bellroy-venture-sling-9l
+        version: null
+        about: Standard 9L in Ranger Green, earlier colour. Two weeks of use. The shell trade name is unconfirmed.
+          Affiliate links.
+    evidence:
+      status: supported
+      note: Pack Hacker places pen slots and a wider open pocket immediately in front of the glasses pocket and
+        describes tall items obstructing it.
+      checked: "2026-12-29"
+      method: Research agent found the sources; a separate checker re-opened each one and checked the line against it.
+    wording_note: The owner approved this wording on 29 Dec 2026.

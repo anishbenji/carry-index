@@ -1,0 +1,190 @@
+model:
+  id: mystery-ranch-mission-rover-45
+  brand: mystery-ranch
+  label: Mission Rover 45
+  family: Mission Rover
+  category: backpack
+  sub_styles:
+    - travel-pack
+  carry_modes:
+    - backpack_straps
+    - hand
+    - shoulder
+  use:
+    - travel
+  build_class: structured
+  drawings:
+  - file: drawings/mystery-ranch-mission-rover-45/sketch/mystery-ranch-mission-rover-45-sketch-front.svg
+    kind: drawing
+    view: front
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/mystery-ranch-mission-rover-45/sketch/mystery-ranch-mission-rover-45-sketch-iso.svg
+    kind: drawing
+    view: three-quarter
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/mystery-ranch-mission-rover-45/sketch/mystery-ranch-mission-rover-45-sketch-back.svg
+    kind: drawing
+    view: back
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/mystery-ranch-mission-rover-45/sketch/mystery-ranch-mission-rover-45-sketch-side.svg
+    kind: drawing
+    view: side
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/mystery-ranch-mission-rover-45/sketch/mystery-ranch-mission-rover-45-sketch-open.svg
+    kind: drawing
+    view: open
+    label: Packing compartments
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  photos: []
+  reviews: []
+  pitch:
+    text: "A travel backpack that opens like a suitcase for packing."
+    basis: ours
+    decided: '2026-12-27'
+    source: mystery-ranch-mission-rover-45
+variants:
+  - id: mystery-ranch-mission-rover-45-500d-cordura
+    name: Mission Rover 45
+    short_name: 500D CORDURA
+    page: mystery-ranch-mission-rover-45
+    link:
+      url: https://www.mysteryranch.com/mission-rover-45-pack
+      kind: product-page
+      affiliate_url: null
+    fabric:
+      shell:
+        - cordura-500d-nylon
+      shell_as_written: 500D CORDURA® fabric
+    volume_l: 42
+    weight_g: 1800
+    dims_cm:
+      h: 53
+      w: 33
+      d: 30
+    as_written:
+      weight: 3.9 lb / 1.8 kg
+      volume: 2565 cu-ins / 42L
+      dims: 21"x13"x12" / 53x33x30cm
+    units:
+      weight:
+        metric:
+          g: 1800
+          from: maker
+        imperial:
+          lb: 3.9
+          from: maker
+      dims:
+        metric:
+          cm:
+            - 53
+            - 33
+            - 30
+          from: maker
+        imperial:
+          in:
+            - 21
+            - 13
+            - 12
+          from: maker
+    laptop:
+      max_in: 15
+    price:
+      amount: 249
+      currency: USD
+      seller: mystery-ranch
+    colourways:
+      - name: Black
+      - name: Ponderosa
+      - name: Shadow
+    warranty: Repair or replacement for faults in materials and workmanship, for the practical lifetime of the product.
+    checks:
+      - date: '2026-12-27'
+        source: mystery-ranch-mission-rover-45
+        basis: page
+        method: Maker product page, US prices
+        fields:
+          - name
+          - volume_l
+          - weight_g
+          - dims_cm
+          - fabric.shell
+          - price
+          - colourways
+          - laptop
+      - date: '2026-12-27'
+        source: mystery-ranch-faq
+        basis: page
+        method: Maker FAQ page
+        fields:
+          - warranty
+    card:
+      opens:
+        value: clamshell
+        words: Clamshell lid with a zip all round
+        basis: page
+        source: mystery-ranch-mission-rover-45
+        read: '2026-12-27'
+        quote: Clamshell-style zippered lid opening for easy packing and organization
+      laptop_access:
+        value: own_compartment
+        basis: ours
+        decided: '2026-12-27'
+        looked_at:
+          - mystery-ranch-mission-rover-45
+      laptop_fits: null
+      zips:
+        - words: YKK zips with a water-repellent finish
+          basis: page
+          source: mystery-ranch-mission-rover-45
+          read: '2026-12-27'
+          quote: YKK® DWR treated chain zippers on exterior
+        - words: Lockable
+          basis: page
+          source: mystery-ranch-mission-rover-45
+          read: '2026-12-27'
+          quote: Lockable zippers for added security
+      max_load: null
+      hip_belt:
+        value: included
+        words: Padded, folds away
+        basis: page
+        source: mystery-ranch-mission-rover-45
+        read: '2026-12-27'
+        quote: Padded waist belt can be folded away when not in use
+      load_lifters: null
+      frame_sheet: null
+      bottle_pockets:
+        value:
+          count: 0
+          kind: none
+        basis: ours
+        decided: '2026-12-27'
+        looked_at:
+          - mystery-ranch-mission-rover-45
+      hidden_pocket: null
+      luggage_pass_through:
+        value: true
+        basis: page
+        source: mystery-ranch-mission-rover-45
+        read: '2026-12-27'
+        quote: Rolling luggage handle pass-through for hands-free transport
+features:
+  - id: mystery-ranch-mission-rover-45-feature
+    text: "A zipped compartment at the bottom keeps shoes or dirty laundry apart from clean clothes."
+    scope: design
+    status: approved
+    sources:
+      - mystery-ranch-mission-rover-45
+    applies_to:
+      - mystery-ranch-mission-rover-45-500d-cordura
+claims: []

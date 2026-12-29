@@ -39,6 +39,8 @@ jobs:
         with:
           node-version-file: .node-version
           package-manager-cache: false
+      - name: Download Bun (pinned, checksum verified, three tries)
+        run: bash .github/fetch-bun.sh
       - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
         with:
           bun-version: 1.4.2
@@ -66,6 +68,8 @@ jobs:
         with:
           node-version-file: .node-version
           package-manager-cache: false
+      - name: Download Bun (pinned, checksum verified, three tries)
+        run: bash .github/fetch-bun.sh
       - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
         with:
           bun-version: 1.4.2
@@ -200,6 +204,9 @@ jobs:
         with:
           node-version-file: .node-version
           package-manager-cache: false
+      - name: Download Bun (pinned, checksum verified, three tries)
+        if: steps.site-changes.outputs.needed != 'false'
+        run: bash .github/fetch-bun.sh
       - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
         if: steps.site-changes.outputs.needed != 'false'
         with:
@@ -220,14 +227,15 @@ jobs:
       - name: Install Playwright Chromium
         if: steps.site-changes.outputs.needed != 'false'
         run: bun x playwright install chromium
-      # An even split by test count leaves the first shard the slow tests that walk every bag. These weights, one per
-      # shard, are each shard's share of the tests for about equal time on equal machines (19 runs, 22 December 2026, with
-      # each machine's speed taken out). They only move the cut points: every test still runs in exactly one shard.
+      # An even split by test count leaves the first shards the slow tests that walk every bag. These weights, one per
+      # shard, are each shard's share of the tests for about equal time on equal machines (20 runs, 28 December 2026, with
+      # each machine's speed taken out). They are set for about 400 sets of drawings, 40 more than on that day, as those
+      # slow tests grow with each one. They only move the cut points: every test still runs in exactly one shard.
       - name: End-to-end tests (one shard)
         if: steps.site-changes.outputs.needed != 'false'
         env:
           SHARD: ${{ matrix.shard }}
-          PWTEST_SHARD_WEIGHTS: "112:67:125:194:136:194:180:184"
+          PWTEST_SHARD_WEIGHTS: "41:193:105:278:385:409:396:505"
         run: bun run test:e2e --shard="$SHARD"
       # Playwright writes the page's text outline here when a test fails; it is lost with the machine otherwise.
       - name: Keep the failed tests' error files for 7 days
@@ -260,6 +268,9 @@ jobs:
         with:
           node-version-file: .node-version
           package-manager-cache: false
+      - name: Download Bun (pinned, checksum verified, three tries)
+        if: steps.site-changes.outputs.needed != 'false'
+        run: bash .github/fetch-bun.sh
       - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
         if: steps.site-changes.outputs.needed != 'false'
         with:
@@ -312,6 +323,9 @@ jobs:
         with:
           node-version-file: .node-version
           package-manager-cache: false
+      - name: Download Bun (pinned, checksum verified, three tries)
+        if: steps.site-changes.outputs.needed != 'false'
+        run: bash .github/fetch-bun.sh
       - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
         if: steps.site-changes.outputs.needed != 'false'
         with:
@@ -362,6 +376,8 @@ jobs:
         with:
           node-version-file: .node-version
           package-manager-cache: false
+      - name: Download Bun (pinned, checksum verified, three tries)
+        run: bash .github/fetch-bun.sh
       - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
         with:
           bun-version: 1.4.2
@@ -410,6 +426,8 @@ jobs:
         with:
           node-version-file: .node-version
           package-manager-cache: false
+      - name: Download Bun (pinned, checksum verified, three tries)
+        run: bash .github/fetch-bun.sh
       - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
         with:
           bun-version: 1.4.2
@@ -548,6 +566,9 @@ jobs:
             echo "dependency audit: base commit unavailable, running audit"
           fi
           echo "needed=$needed" >> "$GITHUB_OUTPUT"
+      - name: Download Bun (pinned, checksum verified, three tries)
+        if: steps.audit-inputs.outputs.needed != 'false'
+        run: bash .github/fetch-bun.sh
       - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
         if: steps.audit-inputs.outputs.needed != 'false'
         with:

@@ -1,0 +1,158 @@
+model:
+  id: orbitkey-urban-sling-mini-2l
+  brand: orbitkey
+  label: Urban Sling Mini 2L
+  family: Urban Sling
+  category: sling
+  sub_styles:
+    - edc-sling
+  carry_modes:
+    - shoulder
+  use:
+    - edc
+  build_class: structured
+  drawings:
+  - file: drawings/orbitkey-urban-sling-mini-2l/sketch/orbitkey-urban-sling-mini-2l-sketch-front.svg
+    kind: drawing
+    view: front
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/orbitkey-urban-sling-mini-2l/sketch/orbitkey-urban-sling-mini-2l-sketch-iso.svg
+    kind: drawing
+    view: three-quarter
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/orbitkey-urban-sling-mini-2l/sketch/orbitkey-urban-sling-mini-2l-sketch-back.svg
+    kind: drawing
+    view: back
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/orbitkey-urban-sling-mini-2l/sketch/orbitkey-urban-sling-mini-2l-sketch-side.svg
+    kind: drawing
+    view: side
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  photos: []
+  reviews:
+    - source: pack-hacker-orbitkey-urban-sling-mini-2l
+      covers: A large phone may not fit the back pocket.
+      used_for: []
+  pitch:
+    text: "A slim travel sling with a zipped pocket against your body."
+    basis: ours
+    decided: '2026-12-27'
+    source: orbitkey-urban-sling-mini-2l
+variants:
+  - id: orbitkey-urban-sling-mini-2l-kodra-nylon
+    name: Urban Sling Mini 2L
+    short_name: Recycled Kodra nylon
+    page: orbitkey-urban-sling-mini-2l
+    link:
+      url: https://www.orbitkey.com/products/urban-sling-mini-2l
+      kind: product-page
+      affiliate_url: null
+    fabric:
+      shell:
+        - orbitkey-recycled-kodra-nylon
+      shell_as_written: Recycled Kodra Nylon front exterior
+      lining: Recycled polyester
+      other: Recycled ripstop polyester rear
+    volume_l: 2
+    weight_g: 190
+    dims_cm:
+      h: 14.5
+      w: 25
+      d: 6
+    as_written:
+      weight: 190g / 0.42 lbs
+      volume: Urban Sling Mini (2L)
+      dims: 145mm x 250mm x 30-60mm / 5.71 x 9.84 x 1.18-2.36 inches
+    units:
+      weight:
+        metric:
+          g: 190
+          from: maker
+        imperial:
+          lb: 0.42
+          from: maker
+      dims:
+        metric:
+          cm:
+            - 14.5
+            - 25
+            - 6
+          from: maker
+        imperial:
+          in:
+            - 5.71
+            - 9.84
+            - 2.36
+          from: maker
+    price:
+      amount: 59
+      currency: USD
+      seller: orbitkey
+    colourways:
+      - name: Stone
+      - name: Black
+      - name: Terracotta
+    warranty: Two-year limited warranty against manufacturing defects in materials and workmanship
+    notes:
+      dims_cm: Orbitkey gives the main compartment, which is 30 to 60 mm (1.18 to 2.36 in) deep.
+    checks:
+      - date: '2026-12-27'
+        source: orbitkey-urban-sling-mini-2l
+        basis: page
+        method: Maker product page, US prices
+        fields:
+          - name
+          - fabric.shell
+          - volume_l
+          - weight_g
+          - dims_cm
+          - price
+          - colourways
+          - warranty
+          - fabric.lining
+    card:
+      opens:
+        value: top
+        words: Curved zip over the top
+        basis: page
+        source: orbitkey-urban-sling-mini-2l
+        read: '2026-12-27'
+        quote: A cleverly designed curved zipper allows for wide opening
+      laptop_access: null
+      laptop_fits: null
+      zips:
+        - words: YKK zips
+          basis: page
+          source: orbitkey-urban-sling-mini-2l
+          read: '2026-12-27'
+          quote: Durable YKK Zippers ensuring unmatched longevity
+      max_load: null
+      hip_belt: null
+      load_lifters: null
+      frame_sheet: null
+      bottle_pockets: null
+      hidden_pocket:
+        value: true
+        basis: page
+        source: orbitkey-urban-sling-mini-2l
+        read: '2026-12-27'
+        quote: A hidden, secure rear zip pocket for your valuables
+      luggage_pass_through: null
+features:
+  - id: orbitkey-urban-sling-mini-2l-feature
+    text: "A cable opening lets you run a lead through the mesh pockets."
+    scope: design
+    status: approved
+    sources:
+      - orbitkey-urban-sling-mini-2l
+    applies_to:
+      - orbitkey-urban-sling-mini-2l-kodra-nylon
+claims: []

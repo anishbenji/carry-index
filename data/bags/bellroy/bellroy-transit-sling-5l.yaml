@@ -1,0 +1,131 @@
+model:
+  id: bellroy-transit-sling-5l
+  brand: bellroy
+  label: Transit Sling 5L
+  family: Transit Sling
+  category: sling
+  sub_styles: [edc-sling]
+  carry_modes: [shoulder]
+  use: [edc, travel]
+  build_class: structured
+  drawings:
+  - file: drawings/bellroy-transit-sling-5l/sketch/bellroy-transit-sling-5l-sketch-front.svg
+    kind: drawing
+    view: front
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/bellroy-transit-sling-5l/sketch/bellroy-transit-sling-5l-sketch-iso.svg
+    kind: drawing
+    view: three-quarter
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/bellroy-transit-sling-5l/sketch/bellroy-transit-sling-5l-sketch-back.svg
+    kind: drawing
+    view: back
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/bellroy-transit-sling-5l/sketch/bellroy-transit-sling-5l-sketch-open.svg
+    kind: drawing
+    view: open
+    label: Main and front pockets
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  photos: []
+  reviews:
+  - source: pack-hacker-bellroy-transit-sling-5l
+    covers: "Comfortable across the body, but slips when worn on one shoulder. The main zip has to open fully for good access."
+    used_for: []
+  - source: nomads-nation-bellroy-transit-sling-5l
+    covers: "Holds much less than its stated five litres."
+    used_for: []
+  pitch:
+    text: "A travel sling with room for over-ear headphones in their case."
+    basis: ours
+    decided: '2026-12-26'
+    source: bellroy-transit-sling-5l
+variants:
+- id: bellroy-transit-sling-5l-recycled-dura-weave
+  name: Transit Sling 5L
+  page: bellroy-transit-sling-5l
+  link:
+    url: https://bellroy.com/products/transit-sling
+    kind: product-page
+    affiliate_url: null
+  fabric:
+    shell:
+    - recycled-dura-weave
+    shell_as_written: Recycled Dura Weave
+  volume_l: 5
+  weight_g: 315
+  dims_cm:
+    h: 19
+    w: 26
+    d: 5
+  as_written:
+    weight: 11.1oz
+    volume: 5L
+    dims: "External Dimensions 7.5 × 10.2 × 2in"
+  units:
+    weight:
+      metric: { g: 315, from: maker }
+      imperial: { lb: 0.69, shown: 11.1 oz, from: maker }
+    dims:
+      metric: { cm: [19, 26, 5], from: maker }
+      imperial: { in: [7.5, 10.2, 2], from: maker }
+  price:
+    amount: 119
+    currency: USD
+    seller: bellroy
+  warranty: Bellroy covers faults in materials and workmanship for 6 years.
+  colourways:
+  - name: Black
+    shell: recycled-dura-weave
+  - name: Nightsky
+    shell: recycled-dura-weave
+  - name: Olive
+    shell: recycled-dura-weave
+  checks:
+  - date: '2026-12-25'
+    source: bellroy-transit-sling-5l
+    basis: page
+    method: Maker page for this size in the US view (oz, inches, USD), and the catalogue record behind that page for style BTXA (g, cm). Unlabelled dimensions read as H × W × D.
+    fields:
+    - name
+    - fabric.shell
+    - volume_l
+    - weight_g
+    - dims_cm
+    - price
+    - warranty
+    - colourways
+  card:
+    opens: null
+    laptop_access: null
+    laptop_fits: null
+    zips:
+    - words: "Coated main and front zips"
+      basis: page
+      source: bellroy-transit-sling-5l
+      read: '2026-12-25'
+      quote: "Coated main and front zippers with leather pulls"
+    max_load: null
+    hip_belt: null
+    load_lifters: null
+    frame_sheet: null
+    bottle_pockets: null
+    hidden_pocket: null
+    luggage_pass_through: null
+features:
+- id: bellroy-transit-sling-5l-feature
+  text: "Tuck the main zip pull through a loop to make the bag harder to open."
+  scope: design
+  status: approved
+  sources:
+  - bellroy-transit-sling-5l
+  applies_to:
+  - bellroy-transit-sling-5l-recycled-dura-weave
+claims: []

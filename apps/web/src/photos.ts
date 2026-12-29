@@ -13,11 +13,16 @@ function tileTrim({ left, right }: Trim): { width: number; position: number } {
   return { width: 100 - Math.floor(removed / 10), position };
 }
 
+/** `.ga1{--ga:1}`, `.ga2{--ga:2}` and so on up to `max`, one digit after another, as they compress best. */
+const digitRules = (name: string, max: number): string =>
+  Array.from({ length: max }, (_, i) => `.${name}${i + 1}{--${name}:${i + 1}}`).join("");
+
 const PHOTO_DIGIT_CSS =
-  Array.from({ length: 9 }, (_, i) => `.ga${i + 1}{--ga:${i + 1}}.gb${i + 1}{--gb:${i + 1}}`).join("") +
   ".media li{--pw:calc(1 - (var(--ga,0)*10 + var(--gb,0))/100);--px:calc((var(--xa,0)*10 + var(--xb,0))*1%)}" +
-  Array.from({ length: 10 }, (_, i) => `.xa${i + 1}{--xa:${i + 1}}`).join("") +
-  Array.from({ length: 9 }, (_, i) => `.xb${i + 1}{--xb:${i + 1}}`).join("");
+  digitRules("ga", 9) +
+  digitRules("gb", 9) +
+  digitRules("xa", 10) +
+  digitRules("xb", 9);
 
 /**
  * Digit classes for a photo tile's crop (`100 - width` in `ga`/`gb`) and horizontal position (`xa`/`xb`, where `xa10`

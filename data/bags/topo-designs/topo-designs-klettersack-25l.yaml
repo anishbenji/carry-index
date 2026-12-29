@@ -1,0 +1,294 @@
+model:
+  id: topo-designs-klettersack-25l
+  brand: topo-designs
+  label: Klettersack
+  family: Klettersack
+  category: backpack
+  sub_styles:
+    - rucksack
+    - daypack
+  carry_modes:
+    - backpack_straps
+    - hand
+  use:
+    - edc
+  build_class: structured
+  drawings:
+  - file: drawings/topo-designs-klettersack-25l/sketch/topo-designs-klettersack-25l-sketch-front.svg
+    kind: drawing
+    view: front
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/topo-designs-klettersack-25l/sketch/topo-designs-klettersack-25l-sketch-iso.svg
+    kind: drawing
+    view: three-quarter
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/topo-designs-klettersack-25l/sketch/topo-designs-klettersack-25l-sketch-back.svg
+    kind: drawing
+    view: back
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  photos: []
+  reviews:
+    - source: pack-hacker-topo-designs-klettersack-25l
+      covers: 'Holds more than it looks: a week of clothes in packing cubes fitted. Best for lighter loads, and wide bottles
+        are tight in the side pockets.'
+      used_for: []
+  pitch:
+    text: "A rucksack for campus and the trail with an outside laptop sleeve."
+    basis: ours
+    decided: '2026-12-27'
+    source: topo-designs-klettersack-25l
+variants:
+  - id: topo-designs-klettersack-25l-nylon
+    name: Klettersack
+    short_name: 1000D recycled nylon
+    page: topo-designs-klettersack-25l
+    link:
+      url: https://topodesigns.com/products/klettersack-black
+      kind: product-page
+      affiliate_url: null
+    fabric:
+      shell:
+        - nylon-1000d-recycled
+      shell_as_written: 1000D recycled nylon
+      lining: 210D recycled nylon
+      other: Full grain leather lash tabs
+    volume_l: 25
+    weight_g: 950
+    dims_cm:
+      h: 51
+      w: 30.5
+      d: 12.5
+    as_written:
+      weight: 33.6 oz (US page); 0.95 kg (European page)
+      volume: 1525 cu. in. / 25 L
+      dims: 12"w x 20"h x 5"d (US page); 30.5 w × 51 h × 12.5 d cm (12 × 20 × 5 in) (European page)
+    units:
+      weight:
+        metric:
+          g: 950
+          from: maker
+        imperial:
+          lb: 2.1
+          shown: 33.6 oz
+          from: maker
+      dims:
+        metric:
+          cm:
+            - 51
+            - 30.5
+            - 12.5
+          from: maker
+        imperial:
+          in:
+            - 20
+            - 12
+            - 5
+          from: maker
+    laptop:
+      max_in: 16
+    price:
+      amount: 159
+      currency: USD
+      seller: topo-designs
+    colourways:
+      - name: Black
+      - name: Salsa
+      - name: Midnight
+      - name: Alpine Meadow
+      - name: Sunset
+    warranty: Lifetime warranty against defects in materials and workmanship.
+    made_in: Vietnam
+    checks:
+      - date: '2026-12-27'
+        source: topo-designs-klettersack-25l
+        basis: page
+        method: Maker product page, US prices
+        fields:
+          - name
+          - volume_l
+          - weight_g
+          - dims_cm
+          - fabric.shell
+          - price
+          - colourways
+          - laptop
+          - made_in
+          - warranty
+          - fabric.lining
+      - date: '2026-12-27'
+        source: topo-designs-klettersack-25l-eu
+        basis: page
+        method: Maker's European product page, for the metric figures
+        fields:
+          - weight_g
+          - dims_cm
+    card:
+      opens:
+        value: top
+        words: Drawstring under a buckled flap
+        basis: page
+        source: topo-designs-klettersack-25l
+        read: '2026-12-27'
+        quote: Drawstring cinch closure to main compartment
+      laptop_access:
+        value: inside_main
+        basis: page
+        source: topo-designs-klettersack-25l
+        read: '2026-12-27'
+        quote: Internal laptop sleeve, fits most 16" laptops
+      laptop_fits:
+        value:
+          inches: 15
+          device: laptop in the outside sleeve
+        basis: page
+        source: topo-designs-klettersack-25l
+        read: '2026-12-27'
+        quote: External padded laptop sleeve, fits most 15" laptops
+      zips:
+        - words: YKK zips
+          basis: page
+          source: topo-designs-klettersack-25l
+          read: '2026-12-27'
+          quote: Heavy-duty YKK zippers
+      max_load: null
+      hip_belt: null
+      load_lifters: null
+      frame_sheet: null
+      bottle_pockets:
+        value:
+          count: 2
+          kind: external
+        basis: page
+        source: topo-designs-klettersack-25l
+        read: '2026-12-27'
+        quote: Side water bottle pockets
+      hidden_pocket: null
+      luggage_pass_through: null
+  - id: topo-designs-klettersack-25l-duck-camo
+    name: Klettersack Duck Camo
+    short_name: Duck Camo
+    page: topo-designs-klettersack-25l-duck-camo
+    link:
+      url: https://topodesigns.com/products/klettersack-duck-camo
+      kind: product-page
+      affiliate_url: null
+    fabric:
+      shell:
+        - nylon-1000d-recycled
+      shell_as_written: 1000D recycled nylon
+      lining: 210D recycled nylon
+      other: Full grain leather lash tabs
+    volume_l: 25
+    weight_g: 953
+    dims_cm:
+      h: 50.8
+      w: 30.5
+      d: 12.7
+    as_written:
+      weight: 33.6 oz
+      volume: 1525 cu. in. / 25 L
+      dims: 12"w x 20"h x 5"d
+    units:
+      weight:
+        metric:
+          g: 953
+          from: converted
+        imperial:
+          lb: 2.1
+          shown: 33.6 oz
+          from: maker
+      dims:
+        metric:
+          cm:
+            - 50.8
+            - 30.5
+            - 12.7
+          from: converted
+        imperial:
+          in:
+            - 20
+            - 12
+            - 5
+          from: maker
+    laptop:
+      max_in: 15
+    price:
+      amount: 169
+      currency: USD
+      seller: topo-designs
+    release: limited
+    colourways:
+      - name: Duck Camo
+    warranty: Lifetime warranty against defects in materials and workmanship.
+    made_in: Vietnam
+    checks:
+      - date: '2026-12-27'
+        source: topo-designs-klettersack-25l-duck-camo
+        basis: page
+        method: Maker product page, US prices
+        fields:
+          - name
+          - volume_l
+          - weight_g
+          - dims_cm
+          - fabric.shell
+          - price
+          - colourways
+          - release
+          - laptop
+          - made_in
+          - warranty
+          - fabric.lining
+    card:
+      opens:
+        value: top
+        words: Drawstring under a buckled flap
+        basis: page
+        source: topo-designs-klettersack-25l-duck-camo
+        read: '2026-12-27'
+        quote: Drawstring cinch closure to main compartment
+      laptop_access:
+        value: own_compartment
+        basis: page
+        source: topo-designs-klettersack-25l-duck-camo
+        read: '2026-12-27'
+        quote: External laptop sleeve, fits most 15" laptops
+      laptop_fits: null
+      zips:
+        - words: YKK zips
+          basis: page
+          source: topo-designs-klettersack-25l-duck-camo
+          read: '2026-12-27'
+          quote: Heavy-duty YKK zippers
+      max_load: null
+      hip_belt: null
+      load_lifters: null
+      frame_sheet: null
+      bottle_pockets:
+        value:
+          count: 2
+          kind: external
+        basis: page
+        source: topo-designs-klettersack-25l-duck-camo
+        read: '2026-12-27'
+        quote: Side water bottle pockets
+      hidden_pocket: null
+      luggage_pass_through: null
+features:
+  - id: topo-designs-klettersack-25l-feature
+    text: "Seatbelt webbing reinforces the padded shoulder straps."
+    scope: design
+    status: approved
+    sources:
+      - topo-designs-klettersack-25l
+      - topo-designs-klettersack-25l-duck-camo
+    applies_to:
+      - topo-designs-klettersack-25l-nylon
+      - topo-designs-klettersack-25l-duck-camo
+claims: []

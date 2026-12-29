@@ -1,0 +1,476 @@
+model:
+  id: aer-tech-pack-3
+  brand: aer
+  label: Tech Pack 3
+  family: Tech Pack 3
+  category: backpack
+  sub_styles:
+    - daypack
+  carry_modes:
+    - backpack_straps
+    - hand
+  use:
+    - edc
+  build_class: structured
+  drawings:
+  - file: drawings/aer-tech-pack-3/sketch/aer-tech-pack-3-sketch-front.svg
+    kind: drawing
+    view: front
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/aer-tech-pack-3/sketch/aer-tech-pack-3-sketch-iso.svg
+    kind: drawing
+    view: three-quarter
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/aer-tech-pack-3/sketch/aer-tech-pack-3-sketch-back.svg
+    kind: drawing
+    view: back
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/aer-tech-pack-3/sketch/aer-tech-pack-3-sketch-side.svg
+    kind: drawing
+    view: side
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/aer-tech-pack-3/sketch/aer-tech-pack-3-sketch-open.svg
+    kind: drawing
+    view: open
+    label: Front organiser
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  photos: []
+  reviews:
+    - source: pack-hacker-aer-tech-pack-3
+      covers: X-Pac version tested. Calls the main compartment big; the J-shaped main zip makes loading awkward
+        and the bottle pocket is tight. Updated 13 Mar 2024. Earns affiliate commission.
+      used_for: []
+    - source: nomads-nation-aer-tech-pack-3
+      covers: Feels roomier than 16L because of its layout. Page dated 15 Dec 2026. The author founded Fyro, a competing
+        bag brand.
+      used_for: []
+    - source: the-gadgeteer-aer-tech-pack-3
+      covers: Not suited to general travel. The top of the main opening is tight. 16 May 2024. Bag supplied free
+        by Aer.
+      used_for: []
+  pitch:
+    text: "A work backpack with a separate compartment against your back for a 16-inch laptop."
+    basis: ours
+    decided: '2026-12-27'
+    source: nomads-nation-aer-tech-pack-3
+variants:
+  - id: aer-tech-pack-3-cordura-1680d
+    name: Tech Pack 3
+    short_name: CORDURA
+    page: aer-tech-pack-3
+    link:
+      url: https://aersf.com/products/tech-pack-3
+      kind: product-page
+      affiliate_url: null
+    fabric:
+      shell:
+        - cordura-1680d-ballistic-nylon
+      shell_as_written: 1680D Cordura® ballistic nylon exterior (bluesign® approved)
+      secondary:
+        - nylon-840d
+      lining: Soft woven recycled nylon lining for a premium look and feel (bluesign® approved)
+      other: YKK® zippers, Duraflex® hardware
+    volume_l: 16
+    weight_g: 1450
+    dims_cm:
+      h: 46
+      w: 31
+      d: 18
+    as_written:
+      weight: 3.2 lbs (US), 1.45 kg (UK)
+      volume: 16 L
+      dims: 'Length: 18" (46 cm) Width: 12.25" (31 cm) Depth: 7" (18 cm)'
+    laptop:
+      max_in: 16
+    price:
+      amount: 219
+      currency: USD
+      seller: aer
+    colourways:
+      - name: Black
+    made_in: China
+    warranty: Lifetime warranty against defects in materials and workmanship
+    checks:
+      - date: '2026-12-27'
+        source: aer-tech-pack-3
+        basis: page
+        method: Maker product page, US store
+        fields:
+          - name
+          - fabric.shell
+          - fabric.lining
+          - volume_l
+          - dims_cm
+          - colourways
+          - fabric.secondary
+          - price
+          - laptop
+      - date: '2026-12-27'
+        source: aer-tech-pack-3-uk
+        basis: page
+        method: Aer UK metric specification
+        fields:
+          - weight_g
+      - date: '2026-12-27'
+        source: rushfaster-aer-tech-pack-3
+        basis: page
+        method: Retailer product specification
+        fields:
+          - made_in
+      - date: '2026-12-27'
+        source: aer-warranty
+        basis: page
+        method: Brand-wide warranty page
+        fields:
+          - warranty
+    units:
+      weight:
+        metric:
+          g: 1450
+          from: maker
+        imperial:
+          lb: 3.2
+          from: maker
+      dims:
+        metric:
+          cm:
+            - 46
+            - 31
+            - 18
+          from: maker
+        imperial:
+          in:
+            - 18
+            - 12.25
+            - 7
+          from: maker
+    card:
+      opens:
+        value: clamshell_partial
+        words: Partial clamshell zip
+        basis: ours
+        decided: '2026-12-27'
+        looked_at:
+          - aer-tech-pack-3
+          - aer-tech-pack-3-x-pac
+      laptop_access:
+        value: own_compartment
+        basis: page
+        source: aer-tech-pack-3
+        read: '2026-12-27'
+        quote: Water-resistant laptop compartment zipper
+      laptop_fits: null
+      zips:
+        - words: YKK® zippers
+          basis: page
+          source: aer-tech-pack-3
+          read: '2026-12-27'
+          quote: YKK® zippers
+      max_load: null
+      hip_belt: null
+      load_lifters: null
+      frame_sheet: null
+      bottle_pockets:
+        value:
+          count: 1
+          kind: external
+        basis: page
+        source: aer-tech-pack-3
+        read: '2026-12-27'
+        quote: Exterior water bottle pocket
+      hidden_pocket:
+        value: true
+        words: tracker
+        basis: page
+        source: aer-tech-pack-3
+        read: '2026-12-27'
+        quote: Hidden smart tracker pocket
+      luggage_pass_through:
+        value: true
+        basis: page
+        source: aer-tech-pack-3
+        read: '2026-12-27'
+        quote: Luggage handle pass-through
+  - id: aer-tech-pack-3-x-pac-vx42
+    name: Tech Pack 3 X-Pac
+    short_name: X-Pac
+    page: aer-tech-pack-3-x-pac
+    link:
+      url: https://aersf.com/products/tech-pack-3-x-pac
+      kind: product-page
+      affiliate_url: null
+    fabric:
+      shell:
+        - x-pac-vx42
+      shell_as_written: VX-42 X-Pac™ sailcloth exterior by Dimension-Polyant®
+      lining: High-visibility, safety orange interior liner (bluesign® approved)
+      other: YKK® zippers, Duraflex® hardware
+    volume_l: 16
+    weight_g: 1360
+    dims_cm:
+      h: 46
+      w: 31
+      d: 18
+    as_written:
+      weight: 3.0 lbs (US), 1.36 kg (UK)
+      volume: 16 L
+      dims: 'Length: 18" (46 cm) Width: 12.25" (31 cm) Depth: 7" (18 cm)'
+    laptop:
+      max_in: 16
+    price:
+      amount: 249
+      currency: USD
+      seller: aer
+    colourways:
+      - name: X-Pac
+    made_in: China
+    warranty: Lifetime warranty against defects in materials and workmanship
+    checks:
+      - date: '2026-12-27'
+        source: aer-tech-pack-3-x-pac
+        basis: page
+        method: Maker product page, US store
+        fields:
+          - name
+          - fabric.shell
+          - fabric.lining
+          - volume_l
+          - dims_cm
+          - colourways
+          - price
+          - laptop
+      - date: '2026-12-27'
+        source: aer-tech-pack-3-x-pac-uk
+        basis: page
+        method: Aer UK metric specification
+        fields:
+          - weight_g
+      - date: '2026-12-27'
+        source: rushfaster-aer-tech-pack-3-x-pac
+        basis: page
+        method: Retailer product specification
+        fields:
+          - made_in
+      - date: '2026-12-27'
+        source: aer-warranty
+        basis: page
+        method: Brand-wide warranty page
+        fields:
+          - warranty
+    units:
+      weight:
+        metric:
+          g: 1360
+          from: maker
+        imperial:
+          lb: 3.0
+          from: maker
+      dims:
+        metric:
+          cm:
+            - 46
+            - 31
+            - 18
+          from: maker
+        imperial:
+          in:
+            - 18
+            - 12.25
+            - 7
+          from: maker
+    card:
+      opens:
+        value: clamshell_partial
+        words: Partial clamshell zip
+        basis: ours
+        decided: '2026-12-27'
+        looked_at:
+          - aer-tech-pack-3
+          - aer-tech-pack-3-x-pac
+      laptop_access:
+        value: own_compartment
+        basis: page
+        source: aer-tech-pack-3-x-pac
+        read: '2026-12-27'
+        quote: Water-resistant laptop compartment zipper
+      laptop_fits: null
+      zips:
+        - words: YKK® zippers
+          basis: page
+          source: aer-tech-pack-3-x-pac
+          read: '2026-12-27'
+          quote: YKK® zippers
+      max_load: null
+      hip_belt: null
+      load_lifters: null
+      frame_sheet: null
+      bottle_pockets:
+        value:
+          count: 1
+          kind: external
+        basis: page
+        source: aer-tech-pack-3-x-pac
+        read: '2026-12-27'
+        quote: Exterior water bottle pocket
+      hidden_pocket:
+        value: true
+        words: tracker
+        basis: page
+        source: aer-tech-pack-3-x-pac
+        read: '2026-12-27'
+        quote: Hidden smart tracker pocket
+      luggage_pass_through:
+        value: true
+        basis: page
+        source: aer-tech-pack-3-x-pac
+        read: '2026-12-27'
+        quote: Luggage handle pass-through
+features:
+  - id: aer-tech-pack-3-feature
+    text: "The pack stands on its own so you can use both hands to put your laptop away."
+    scope: design
+    status: approved
+    sources:
+      - aer-tech-pack-3
+      - aer-tech-pack-3-x-pac
+    applies_to:
+      - aer-tech-pack-3-cordura-1680d
+      - aer-tech-pack-3-x-pac-vx42
+claims:
+  - id: atp3-pro-1
+    kind: pro
+    text: There’s room for chargers and cables in the front organiser without a separate pouch.
+    voice: reviewers
+    support: two reviews
+    scope: design
+    basis: review
+    sources:
+      - pack-hacker-aer-tech-pack-3
+      - the-gadgeteer-aer-tech-pack-3
+    observed_on:
+      - aer-tech-pack-3-x-pac-vx42
+      - aer-tech-pack-3-cordura-1680d
+    status: approved
+    source_notes:
+      - source: pack-hacker-aer-tech-pack-3
+        version: null
+        about: Affiliate links.
+      - source: the-gadgeteer-aer-tech-pack-3
+        version: null
+        about: Free sample.
+    evidence:
+      status: supported
+      note: 'The Gadgeteer shows power bricks and accessories in the front panel. Pack Hacker sometimes left a pouch
+        behind, though bulky items fill the space. Reviewed builds: Pack Hacker, X-Pac; The Gadgeteer, CORDURA.'
+      checked: "2026-12-29"
+      method: Research agent found the sources; a separate checker re-opened each one and checked the line against it.
+    wording_note: The owner approved this wording on 29 Dec 2026.
+  - id: atp3-pro-2
+    kind: pro
+    text: The sleeve keeps the laptop off the bottom when you set the bag down.
+    voice: reviewers
+    support: three reviews
+    scope: design
+    basis: review
+    sources:
+      - pack-hacker-aer-tech-pack-3
+      - nomads-nation-aer-tech-pack-3
+      - the-gadgeteer-aer-tech-pack-3
+    observed_on:
+      - aer-tech-pack-3-x-pac-vx42
+      - aer-tech-pack-3-cordura-1680d
+    status: approved
+    source_notes:
+      - source: pack-hacker-aer-tech-pack-3
+        version: null
+        about: Affiliate links.
+      - source: nomads-nation-aer-tech-pack-3
+        version: null
+        about: The outlet runs its own bag brand.
+      - source: the-gadgeteer-aer-tech-pack-3
+        version: null
+        about: Free sample.
+    evidence:
+      status: supported
+      note: 'Pack Hacker describes the raised compartment, Nomads Nation a partial false bottom and The Gadgeteer
+        a suspended sleeve. None establishes impact protection. Reviewed builds: Pack Hacker, X-Pac; Nomads Nation,
+        CORDURA; The Gadgeteer, CORDURA.'
+      checked: "2026-12-29"
+      method: Research agent found the sources; a separate checker re-opened each one and checked the line against it.
+    wording_note: The owner approved this wording on 29 Dec 2026.
+  - id: atp3-con-1
+    kind: con
+    text: The main zip stops short on one side, so the bag opens at an angle.
+    voice: reviewers
+    support: three reviews
+    scope: design
+    basis: review
+    sources:
+      - pack-hacker-aer-tech-pack-3
+      - nomads-nation-aer-tech-pack-3
+      - the-gadgeteer-aer-tech-pack-3
+    observed_on:
+      - aer-tech-pack-3-x-pac-vx42
+      - aer-tech-pack-3-cordura-1680d
+    status: approved
+    source_notes:
+      - source: pack-hacker-aer-tech-pack-3
+        version: null
+        about: Affiliate links.
+      - source: nomads-nation-aer-tech-pack-3
+        version: null
+        about: The outlet runs its own bag brand.
+      - source: the-gadgeteer-aer-tech-pack-3
+        version: null
+        about: Free sample.
+    evidence:
+      status: supported
+      note: 'The Gadgeteer shows the shorter run on the bottle side. Pack Hacker and Nomads Nation describe the uneven
+        opening and differ on how awkward it is to pack. Reviewed builds: Pack Hacker, X-Pac; Nomads Nation, CORDURA;
+        The Gadgeteer, CORDURA.'
+      checked: "2026-12-29"
+      method: Research agent found the sources; a separate checker re-opened each one and checked the line against it.
+    wording_note: The owner approved this wording on 29 Dec 2026.
+  - id: atp3-con-2
+    kind: con
+    text: Wide bottles are a squeeze in the side pocket.
+    voice: reviewers
+    support: three reviews
+    scope: design
+    basis: review
+    sources:
+      - pack-hacker-aer-tech-pack-3
+      - nomads-nation-aer-tech-pack-3
+      - the-gadgeteer-aer-tech-pack-3
+    observed_on:
+      - aer-tech-pack-3-x-pac-vx42
+      - aer-tech-pack-3-cordura-1680d
+    status: approved
+    source_notes:
+      - source: pack-hacker-aer-tech-pack-3
+        version: null
+        about: Affiliate links.
+      - source: nomads-nation-aer-tech-pack-3
+        version: null
+        about: The outlet runs its own bag brand.
+      - source: the-gadgeteer-aer-tech-pack-3
+        version: null
+        about: Free sample.
+    evidence:
+      status: supported
+      note: 'Pack Hacker could not fit a wide Nalgene. Nomads Nation just fitted a litre Yeti. The Gadgeteer favoured
+        a narrower bottle. Width matters more here than a stated volume. Reviewed builds: Pack Hacker, X-Pac; Nomads
+        Nation, CORDURA; The Gadgeteer, CORDURA.'
+      checked: "2026-12-29"
+      method: Research agent found the sources; a separate checker re-opened each one and checked the line against it.
+    wording_note: The owner approved this wording on 29 Dec 2026.

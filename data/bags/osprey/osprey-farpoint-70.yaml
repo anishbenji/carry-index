@@ -1,0 +1,145 @@
+model:
+  id: osprey-farpoint-70
+  brand: osprey
+  label: Farpoint 70
+  family: Farpoint
+  category: backpack
+  sub_styles: [travel-pack]
+  carry_modes: [backpack_straps, hand]
+  use: [travel]
+  build_class: structured
+  drawings:
+  - file: drawings/osprey-farpoint-70/sketch/osprey-farpoint-70-sketch-front.svg
+    kind: drawing
+    view: front
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/osprey-farpoint-70/sketch/osprey-farpoint-70-sketch-iso.svg
+    kind: drawing
+    view: three-quarter
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/osprey-farpoint-70/sketch/osprey-farpoint-70-sketch-open.svg
+    kind: drawing
+    view: open
+    label: Main compartment
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  photos: []
+  reviews:
+  - source: creative-bloq-osprey-fairview-70
+    covers: "A Fairview 70 review of an older build, so only a hint at size. No review of the current Farpoint 70 was read."
+    used_for: []
+  pitch:
+    text: "A men’s backpack for long trips with a smaller bag for days out."
+    basis: ours
+    decided: '2026-12-26'
+    source: osprey-farpoint-70
+variants:
+- id: osprey-farpoint-70-nylon-210d-recycled-high-tenacity
+  name: Farpoint 70
+  short_name: 210D nylon
+  page: osprey-farpoint-70
+  link:
+    url: https://www.osprey.com/farpointtm-70-travel-pack
+    kind: product-page
+    affiliate_url: null
+  fabric:
+    shell:
+    - nylon-210d-recycled-high-tenacity
+    shell_as_written: "100% recycled 210D high-tenacity nylon, DWR treatment made without PFAS"
+  volume_l: 70
+  weight_g: 2020
+  dims_cm:
+    h: 66
+    w: 39
+    d: 47
+  as_written:
+    weight: "4.45 LBS."
+    volume: "70 L"
+    dims: "26H X 15.4W X 18.5D IN."
+  units:
+    weight:
+      metric: { g: 2020, from: maker }
+      imperial: { lb: 4.45, from: maker }
+    dims:
+      metric: { cm: [66, 39, 47], from: maker }
+      imperial: { in: [26, 15.4, 18.5], from: maker }
+  price:
+    amount: 275
+    currency: USD
+    seller: osprey
+  warranty: Osprey repairs or replaces a damaged bag at no cost.
+  colourways:
+  - name: Black
+  - name: Cascade Blue-Torrent Blue
+  - name: Antique Blue
+  checks:
+  - date: '2026-12-26'
+    source: osprey-farpoint-70
+    basis: page
+    method: "Osprey US product page, archived copy of 15 Apr 2026, opened 2026-12-26."
+    fields: [fabric.shell]
+  - date: '2026-12-27'
+    source: osprey-all-mighty-guarantee
+    basis: page
+    method: "Osprey's US guarantee page, read in a browser."
+    fields: [warranty]
+  - date: '2026-12-27'
+    source: osprey-farpoint-70
+    basis: page
+    method: "Osprey US product page, read in a browser."
+    fields: [name, volume_l, weight_g, dims_cm, price, colourways]
+  - date: '2026-12-27'
+    source: osprey-farpoint-70
+    basis: page
+    method: "Stock on Osprey's US product page."
+    fields: [colourways]
+    note: "All three colours were out of stock on 27 Dec 2026."
+  card:
+    opens:
+      value: front_panel
+      words: Front-loading
+      basis: page
+      source: osprey-farpoint-70
+      read: '2026-12-26'
+      quote: 'Large front panel access to main compartment'
+    laptop_access: null
+    laptop_fits: null
+    zips:
+    - words: Lockable main zip
+      basis: page
+      source: osprey-farpoint-70
+      read: '2026-12-26'
+      quote: 'Lockable sliders on main compartment zipper'
+    max_load: null
+    hip_belt:
+      value: included
+      words: stowable
+      basis: page
+      source: osprey-farpoint-70
+      read: '2026-12-26'
+      quote: 'Zip-away backpanel, harness and hipbelt'
+    load_lifters: null
+    frame_sheet:
+      value: true
+      basis: page
+      source: osprey-farpoint-70
+      read: '2026-12-26'
+      quote: 'Atilon framesheet distributes load across the entire backpanel to the peripheral frame'
+    bottle_pockets: null
+    hidden_pocket: null
+    luggage_pass_through: null
+features:
+- id: osprey-farpoint-70-feature
+  text: "Zip the harness away to keep the straps from snagging when you check the pack."
+  scope: design
+  status: approved
+  sources:
+  - rei-osprey-farpoint-70
+  applies_to:
+  - osprey-farpoint-70-nylon-210d-recycled-high-tenacity
+claims: []

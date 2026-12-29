@@ -191,6 +191,7 @@ async function main(): Promise<void> {
       { buildShadowArtifact, detectProcessorModel, runOneRunLighthouse },
       { serializeSiteSnapshot, siteSnapshot },
       { detectRunnerCloud, formatCalibrationSummary, resolveSelectedPages, resultLines, runSpeedCheck },
+      { diagnosticLines, paintLines, printDiagnostics },
     ] = await Promise.all([
       import("./root.ts"),
       import("../lighthouse.ts"),
@@ -198,6 +199,7 @@ async function main(): Promise<void> {
       import("../shadow.ts"),
       import("../site-fingerprint.ts"),
       import("../speed-check.ts"),
+      import("../speed-diagnostics.ts"),
     ]);
 
     state.cloud = detectRunnerCloud();
@@ -323,6 +325,8 @@ async function main(): Promise<void> {
       }
       if (!warnOnly) process.exitCode = 1;
     }
+    printDiagnostics(() => diagnosticLines(result.loads));
+    printDiagnostics(() => paintLines(result.loads));
   } catch (error) {
     const msg = error instanceof Error ? error.message : String(error);
     if (warnOnly) {

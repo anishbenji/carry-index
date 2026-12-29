@@ -1,0 +1,167 @@
+model:
+  id: codeofbell-annex-case-ii
+  brand: codeofbell
+  label: ANNEX CASE II
+  family: ANNEX CASE
+  category: pouch
+  sub_styles:
+    - travel-pouch
+  carry_modes:
+    - hand
+    - shoulder
+  category_reason: CODEOFBELL names it a sling; card slots, a pen holder and a removable strap make it an organiser
+    pouch.
+  use:
+    - edc
+    - travel
+  build_class: structured
+  drawings:
+  - file: drawings/codeofbell-annex-case-ii/sketch/codeofbell-annex-case-ii-sketch-front.svg
+    kind: drawing
+    view: front
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/codeofbell-annex-case-ii/sketch/codeofbell-annex-case-ii-sketch-iso.svg
+    kind: drawing
+    view: three-quarter
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/codeofbell-annex-case-ii/sketch/codeofbell-annex-case-ii-sketch-back.svg
+    kind: drawing
+    view: back
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/codeofbell-annex-case-ii/sketch/codeofbell-annex-case-ii-sketch-side.svg
+    kind: drawing
+    view: side
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/codeofbell-annex-case-ii/sketch/codeofbell-annex-case-ii-sketch-open.svg
+    kind: drawing
+    view: open
+    label: Main compartment
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  photos: []
+  reviews:
+    - source: pack-hacker-codeofbell-annex-case-ii
+      covers: Plenty of organisation. Capacity is limited and the strap is awkward to adjust. Updated 4 Jun 2024.
+      used_for: []
+  pitch:
+    text: "A travel sling that doubles as a wallet and holds your passport."
+    basis: ours
+    decided: '2026-12-27'
+    source: codeofbell-annex-case-ii
+variants:
+  - id: codeofbell-annex-case-ii-ecopak
+    name: ANNEX CASE II - 3-Way Traveller Sling
+    short_name: ECOPAK
+    page: codeofbell-annex-case-ii
+    link:
+      url: https://www.codeofbell.com/products/annex-case-ii-3-way-traveller-wallet-sling
+      kind: product-page
+      affiliate_url: null
+    fabric:
+      shell:
+        - ecopak-grade-not-stated
+      shell_as_written: order-made ECOPAK™ EPX 100% recycled waterproof fabric
+      lining: custom recycled orange camo ripstop
+      other: YKK® water repellent zippers; FIDLOCK® magnetic slider buckle
+    volume_l: 0.9
+    weight_g: 310
+    dims_cm:
+      h: 12
+      w: 21
+      d: 3.5
+    as_written:
+      weight: 11 oz / 310 g
+      volume: 'Volume (litre): 0.9'
+      dims: 'Dimension (inches / mm): 8.3 x 4.7 x 1.4 / 210 x 120 x 35'
+    price:
+      amount: 99
+      currency: USD
+      seller: codeofbell
+    release: regular
+    colourways:
+      - name: Pitch Black
+    warranty: Limited lifetime warranty for the original owner; zips and buckles 2 years
+    checks:
+      - date: '2026-12-27'
+        source: codeofbell-annex-case-ii
+        basis: page
+        method: Maker product page, US prices
+        fields:
+          - name
+          - volume_l
+          - weight_g
+          - dims_cm
+          - fabric.shell
+          - fabric.lining
+          - price
+          - colourways
+      - date: '2026-12-27'
+        source: codeofbell-faq
+        basis: page
+        method: Brand-wide warranty page
+        fields:
+          - warranty
+    units:
+      weight:
+        metric:
+          g: 310
+          from: maker
+        imperial:
+          lb: 0.69
+          shown: 11 oz
+          from: maker
+      dims:
+        metric:
+          cm:
+            - 12
+            - 21
+            - 3.5
+          from: maker
+        imperial:
+          in:
+            - 4.7
+            - 8.3
+            - 1.4
+          from: maker
+    card:
+      opens:
+        value: top
+        words: Zip across the top into a gusseted organiser
+        basis: ours
+        decided: '2026-12-27'
+        looked_at:
+          - codeofbell-annex-case-ii
+      laptop_access: null
+      laptop_fits: null
+      zips:
+        - words: YKK water-repellent zips
+          basis: page
+          source: codeofbell-annex-case-ii
+          read: '2026-12-27'
+          quote: YKK® water repellent zippers
+      max_load: null
+      hip_belt: null
+      load_lifters: null
+      frame_sheet: null
+      bottle_pockets: null
+      hidden_pocket: null
+      luggage_pass_through: null
+features:
+  - id: codeofbell-annex-case-ii-feature
+    text: "Move the strap between attachment points to wear the bag upright or sideways."
+    scope: design
+    status: approved
+    sources:
+      - codeofbell-annex-case-ii
+    applies_to:
+      - codeofbell-annex-case-ii-ecopak
+claims: []

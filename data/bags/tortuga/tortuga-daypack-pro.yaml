@@ -1,0 +1,247 @@
+model:
+  id: tortuga-daypack-pro
+  brand: tortuga
+  label: Daypack Pro
+  family: Daypack Pro
+  category: backpack
+  build_class: ultralight
+  sub_styles: [daypack]
+  carry_modes: [backpack_straps, hand]
+  use: [travel, edc]
+  drawings:
+  - file: drawings/tortuga-daypack-pro/sketch/tortuga-daypack-pro-sketch-front.svg
+    kind: drawing
+    view: front
+    shows_variant: tortuga-daypack-pro
+    credit: Carry Journal
+    permission: own
+  - file: drawings/tortuga-daypack-pro/sketch/tortuga-daypack-pro-sketch-side.svg
+    kind: drawing
+    view: side
+    shows_variant: tortuga-daypack-pro
+    credit: Carry Journal
+    permission: own
+  - file: drawings/tortuga-daypack-pro/sketch/tortuga-daypack-pro-sketch-back.svg
+    kind: drawing
+    view: back
+    shows_variant: tortuga-daypack-pro
+    credit: Carry Journal
+    permission: own
+  - file: drawings/tortuga-daypack-pro/sketch/tortuga-daypack-pro-sketch-iso.svg
+    kind: drawing
+    view: three-quarter
+    shows_variant: tortuga-daypack-pro
+    credit: Carry Journal
+    permission: own
+  photos: []
+  reviews:
+  - source: pack-hacker-tortuga-daypack-pro
+    covers: "Pack Hacker calls it large and roomy for how small it packs. The soft top caves in when the bag is not full."
+    used_for: [made_in]
+  - source: a-brother-abroad-tortuga-daypack-pro
+    covers: "A Brother Abroad, sent an early sample, finds it neither too big nor too small."
+    used_for: []
+  pitch:
+    text: "A laptop backpack that lies flat in your suitcase."
+    basis: ours
+    decided: '2026-12-28'
+    source: tortuga-daypack-pro
+variants:
+- id: tortuga-daypack-pro
+  name: Daypack Pro
+  page: tortuga-daypack-pro
+  link:
+    url: https://www.tortugabackpacks.com/products/daypack-pro
+    kind: product-page
+    affiliate_url: null
+  fabric:
+    shell:
+    - ecopak-epx70rs
+    shell_as_written: 'ECOPAK™ EPX70RS'
+  volume_l: 21
+  weight_g: 450
+  dims_cm:
+    h: 44
+    w: 29.5
+    d: 16.5
+  as_written:
+    weight: '1 lb (0.45 kg)'
+    volume: '21 liters'
+    dims: '17.3 x 11.6 x 6.5 inches (44 x 29.5 x 16.5 cm)'
+  laptop:
+    max_in: 16
+  units:
+    weight:
+      metric: { g: 450, from: maker }
+      imperial: { lb: 1, from: maker }
+    dims:
+      metric: { cm: [44, 29.5, 16.5], from: maker }
+      imperial: { in: [17.3, 11.6, 6.5], from: maker }
+  price:
+    amount: 125
+    currency: USD
+    seller: tortuga
+  warranty: "Worldwide Warranty, covering the original owner for the bag's practical lifetime against defects in materials and construction"
+  made_in: Vietnam
+  colourways:
+  - name: Black
+    shell: ecopak-epx70rs
+  checks:
+  - date: '2026-12-10'
+    source: tortuga-daypack-pro
+    basis: page
+    method: Maker product page. The size line is H × W × D.
+    fields: [name, fabric.shell, volume_l, weight_g, dims_cm, laptop, price, colourways]
+    note: The page sells one colour and does not name it. The photos show black.
+  - date: '2026-12-25'
+    source: tortuga-warranty
+    basis: page
+    method: Maker's warranty page, as read for the Travel Backpack Pro 40L entry
+    fields: [warranty]
+  - date: '2026-12-28'
+    source: pack-hacker-tortuga-daypack-pro
+    basis: page
+    method: Review specification table
+    fields: [made_in]
+  card:
+    opens: null
+    laptop_access:
+      value: inside_main
+      basis: page
+      source: tortuga-daypack-pro
+      read: '2026-12-10'
+      quote: 'Fits up to 16" laptop in stretch mesh laptop sleeve'
+    laptop_fits: null
+    zips:
+    - words: 'Water-resistant, lockable zips'
+      basis: page
+      source: tortuga-daypack-pro
+      read: '2026-12-10'
+      quote: 'Lockable, water-resistant zippers'
+    max_load: null
+    hip_belt: null
+    load_lifters: null
+    frame_sheet: null
+    bottle_pockets:
+      value:
+        count: 2
+        kind: stretch
+      basis: page
+      source: tortuga-daypack-pro
+      read: '2026-12-10'
+      quote: 'Two stretch mesh water bottle pockets'
+    hidden_pocket: null
+    luggage_pass_through: null
+features:
+- id: tortuga-daypack-pro-feature
+  text: "The padded sleeve keeps your laptop above the floor when you set the bag down."
+  scope: design
+  status: approved
+  sources:
+  - pack-hacker-tortuga-daypack-pro
+  applies_to:
+  - tortuga-daypack-pro
+claims:
+  - id: tdp-pro-1
+    kind: pro
+    text: The straps and back panel let air through on hot walks.
+    voice: reviewers
+    support: one review of airflow in heat and one of the perforated harness
+    scope: design
+    basis: review
+    sources:
+      - pack-hacker-tortuga-daypack-pro
+      - a-brother-abroad-tortuga-daypack-pro
+    observed_on:
+      - tortuga-daypack-pro
+    status: approved
+    source_notes:
+      - source: pack-hacker-tortuga-daypack-pro
+        version: null
+        about: Two weeks of use. Affiliate links.
+      - source: a-brother-abroad-tortuga-daypack-pro
+        version: early prototype
+        about: Early SHELL70RS prototype, supplied by Tortuga. Same harness layout. Months of use, no affiliate links.
+    evidence:
+      status: supported
+      note: 'Pack Hacker describes the perforated foam and loaded comfort. A Brother Abroad reports airflow on hot
+        walks with the early sample. Both used the older SHELL70RS label and matching harness layout. Reviewed builds:
+        Pack Hacker, SHELL70RS (renamed ECOPAK EPX70RS); A Brother Abroad, early prototype (SHELL70RS).'
+      checked: "2026-12-29"
+      method: Research agent found the sources; a separate checker re-opened each one and checked the line against it.
+    wording_note: The owner approved this wording on 29 Dec 2026.
+  - id: tdp-pro-2
+    kind: pro
+    text: There’s room in the main compartment for a grocery run.
+    voice: reviewers
+    support: one review of grocery use and one separate packing test
+    scope: design
+    basis: review
+    sources:
+      - pack-hacker-tortuga-daypack-pro
+      - a-brother-abroad-tortuga-daypack-pro
+    observed_on:
+      - tortuga-daypack-pro
+    status: approved
+    source_notes:
+      - source: pack-hacker-tortuga-daypack-pro
+        version: null
+        about: Two weeks of use. Affiliate links.
+      - source: a-brother-abroad-tortuga-daypack-pro
+        version: early prototype
+        about: Early SHELL70RS prototype, supplied by Tortuga. Same harness layout. Months of use, no affiliate links.
+    evidence:
+      status: supported
+      note: 'Pack Hacker fitted a cube and large washbag side by side. A Brother Abroad carried groceries and daily
+        gear in the prototype of the same 21 L design. Reviewed builds: Pack Hacker, SHELL70RS (renamed ECOPAK EPX70RS);
+        A Brother Abroad, early prototype (SHELL70RS).'
+      checked: "2026-12-29"
+      method: Research agent found the sources; a separate checker re-opened each one and checked the line against it.
+    wording_note: The owner approved this wording on 29 Dec 2026.
+  - id: tdp-con-1
+    kind: con
+    text: When the fabric sags, it can take both hands to unzip the top pocket.
+    voice: reviewers
+    support: one review
+    scope: material
+    basis: review
+    sources:
+      - pack-hacker-tortuga-daypack-pro
+    observed_on:
+      - tortuga-daypack-pro
+    status: approved
+    source_notes:
+      - source: pack-hacker-tortuga-daypack-pro
+        version: null
+        about: Two weeks of use. Affiliate links.
+    evidence:
+      status: supported
+      note: 'Pack Hacker found the soft top collapsed on a partial load, bending this pocket’s zip. The fabric was
+        labelled SHELL70RS, now ECOPAK EPX70RS. Other zips were not implicated. Reviewed builds: Pack Hacker, SHELL70RS
+        (renamed ECOPAK EPX70RS).'
+      checked: "2026-12-29"
+      method: Research agent found the sources; a separate checker re-opened each one and checked the line against it.
+    wording_note: The owner approved this wording on 29 Dec 2026.
+  - id: tdp-con-2
+    kind: con
+    text: If the bag tips over when it’s half full, a slim bottle can slip out.
+    voice: reviewers
+    support: one review
+    scope: design
+    basis: review
+    sources:
+      - pack-hacker-tortuga-daypack-pro
+    observed_on:
+      - tortuga-daypack-pro
+    status: approved
+    source_notes:
+      - source: pack-hacker-tortuga-daypack-pro
+        version: null
+        about: Two weeks of use. Affiliate links.
+    evidence:
+      status: supported
+      note: 'Pack Hacker links retention to the load, bottle width and weight, particularly with a heavy filled bottle
+        in a partly loaded pack. Reviewed builds: Pack Hacker, SHELL70RS (renamed ECOPAK EPX70RS).'
+      checked: "2026-12-29"
+      method: Research agent found the sources; a separate checker re-opened each one and checked the line against it.
+    wording_note: The owner approved this wording on 29 Dec 2026.

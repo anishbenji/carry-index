@@ -438,17 +438,22 @@ describe("evaluateRouteBudgets: the 90% cutoff (review r2)", () => {
     );
   });
 
-  it("holds the committed listings to 39,999 B, bag pages to 16,000 B and every other non-listing route to 14,000 B", () => {
+  it("holds the committed listings to 39,999 B, the pages of /bags to 36,000 B, bag pages to 16,000 B, the nylon makers page to 18,000 B and every other non-listing route to 14,000 B", () => {
     const parsed = parseRouteBudgets(REAL);
     if (!parsed.ok) throw new Error("the committed budgets do not parse");
-    for (const name of ["listing", "backpacks", "backpack-comparison", "directory", "collection"] as const) {
+    for (const name of ["listing", "backpacks", "backpack-comparison", "collection"] as const) {
       const row = parsed.budgets.routeTypes[name];
       if (row === undefined) throw new Error(`no ${name} route type`);
       expect(largestPassingSize(row), name).toBe(39_999);
     }
-    const bag = parsed.budgets.routeTypes.bag;
+    const { directory, bag } = parsed.budgets.routeTypes;
+    if (directory === undefined) throw new Error("no directory route type");
+    expect(largestPassingSize(directory)).toBe(36_000);
     if (bag === undefined) throw new Error("no bag route type");
     expect(largestPassingSize(bag)).toBe(16_000);
+    const nylonMakers = parsed.budgets.routeTypes["nylon-makers"];
+    if (nylonMakers === undefined) throw new Error("no nylon-makers route type");
+    expect(largestPassingSize(nylonMakers)).toBe(18_000);
     for (const name of ["home", "item", "learn", "journal", "site"] as const) {
       const row = parsed.budgets.routeTypes[name];
       if (row === undefined) throw new Error(`no ${name} route type`);
@@ -456,29 +461,44 @@ describe("evaluateRouteBudgets: the 90% cutoff (review r2)", () => {
     }
   });
 
+  const words = (count: number) => {
+    let seed = 19;
+    const chunks: string[] = [];
+    for (let i = 0; i < count; i++) {
+      seed = (seed * 48271) % 2147483647;
+      chunks.push(seed.toString(36));
+    }
+    return chunks.join(" ");
+  };
+  const htmlOver = (limit: number, wrap = (body: string) => page(`<p>${body}</p>`)) => {
+    // The compressed size grows almost in step with the word count, so scaling lands within 1% in a few tries; a
+    // bisection compressed some forty pages and ran close to the test's time limit on a busy machine.
+    let count = Math.ceil(limit / 4);
+    for (let tries = 0; tries < 10; tries++) {
+      const html = wrap(words(count));
+      const c = compressed(html);
+      const size = Math.max(c.gzip, c.brotli);
+      if (size > limit && size <= limit * 1.01) return { html, size };
+      count = Math.ceil((count * limit * 1.005) / size);
+    }
+    throw new Error(`no page just over ${limit} B found`);
+  };
+
+  it("passes the nylon makers page at 16,000 B and fails it just over 18,000 B, and its neighbours just over 14,000 B, under the committed budgets", () => {
+    const neighbours = ["fabrics.html", "fabrics/nylon.html", "fabrics/ultra.html", "fabrics/x-pac-makers.html"];
+    const over14k = htmlOver(14_000).html;
+    const makers = "fabrics/nylon-makers.html";
+    expect(evaluateRouteBudgets(site({ [makers]: htmlOver(16_000).html, ...CAPPED })).ok).toBe(true);
+    const over = evaluateRouteBudgets(
+      site({ [makers]: htmlOver(18_000).html, ...Object.fromEntries(neighbours.map((f) => [f, over14k])), ...CAPPED }),
+    );
+    expect(over.ok).toBe(false);
+    const failing = (file: string) => over.lines.find((line) => line.includes(`${file} (`) && line.includes("HTML"));
+    expect(failing(makers)).toMatch(/\(nylon-makers\): HTML .*limit 18000 B: FAIL/);
+    for (const file of neighbours) expect(failing(file), file).toMatch(/\(learn\): HTML .*limit 14000 B: FAIL/);
+  });
+
   it("fails a listing just over 39,999 B, a bag page just over 16,000 B and a non-bag page just over 14,000 B under the committed budgets", () => {
-    const words = (count: number) => {
-      let seed = 19;
-      const chunks: string[] = [];
-      for (let i = 0; i < count; i++) {
-        seed = (seed * 48271) % 2147483647;
-        chunks.push(seed.toString(36));
-      }
-      return chunks.join(" ");
-    };
-    const htmlOver = (limit: number, wrap = (body: string) => page(`<p>${body}</p>`)) => {
-      // The compressed size grows almost in step with the word count, so scaling lands within 1% in a few tries; a
-      // bisection compressed some forty pages and ran close to the test's time limit on a busy machine.
-      let count = Math.ceil(limit / 4);
-      for (let tries = 0; tries < 10; tries++) {
-        const html = wrap(words(count));
-        const c = compressed(html);
-        const size = Math.max(c.gzip, c.brotli);
-        if (size > limit && size <= limit * 1.01) return { html, size };
-        count = Math.ceil((count * limit * 1.005) / size);
-      }
-      throw new Error(`no page just over ${limit} B found`);
-    };
     const between14kAnd16k = htmlOver(14_000);
     expect(between14kAnd16k.size).toBeGreaterThan(14_000);
     expect(between14kAnd16k.size).toBeLessThanOrEqual(16_000);
@@ -522,6 +542,8 @@ describe("matchRouteTypes", () => {
       "index.html",
       "other-bags.html",
       "bags.html",
+      "bags/page/2.html",
+      "bags/page/10.html",
       "backpacks/page/2.html",
       "backpacks/page/3.html",
       "backpacks/uhmwpe/page/10.html",
@@ -546,6 +568,10 @@ describe("matchRouteTypes", () => {
       "bags/ula-cicada-22l.html",
       "fabrics.html",
       "fabrics/ultra.html",
+      "fabrics/nylon.html",
+      "fabrics/nylon-makers.html",
+      "fabrics/x-pac-makers.html",
+      "fabrics/new-fabric.html",
       "glossary.html",
       "gear.html",
       "journal.html",
@@ -561,6 +587,8 @@ describe("matchRouteTypes", () => {
       "index.html": "home",
       "other-bags.html": "listing",
       "bags.html": "directory",
+      "bags/page/2.html": "directory",
+      "bags/page/10.html": "directory",
       "backpacks/page/2.html": "backpacks",
       "backpacks/page/3.html": "backpacks",
       "backpacks/uhmwpe/page/10.html": "backpacks",
@@ -585,6 +613,10 @@ describe("matchRouteTypes", () => {
       "bags/ula-cicada-22l.html": "bag",
       "fabrics.html": "learn",
       "fabrics/ultra.html": "learn",
+      "fabrics/nylon.html": "learn",
+      "fabrics/nylon-makers.html": "nylon-makers",
+      "fabrics/x-pac-makers.html": "learn",
+      "fabrics/new-fabric.html": "learn",
       "glossary.html": "learn",
       "gear.html": "learn",
       "journal.html": "journal",
@@ -594,6 +626,9 @@ describe("matchRouteTypes", () => {
       "sources/makers.html": "site",
       "404.html": "site",
     });
+    expect(matchRouteTypes(["fabrics/nylon-makers-2.html"], budgets).problems).toEqual([
+      "route size: fabrics/nylon-makers-2.html: a built page that matches no route type",
+    ]);
   });
 
   it("refuses a page two route types claim", () => {
@@ -726,7 +761,7 @@ describe("the committed route budgets", () => {
     expect(parsed.ok ? [] : parsed.problems).toEqual([]);
   });
 
-  it("stay within ADR-0017 and its route-type, bag-page-limit and list-page-limit amendments", () => {
+  it("stay within ADR-0017 and its route-type, bag-page-limit, list-page-limit and nylon-makers-limit amendments", () => {
     if (!parsed.ok) throw new Error("the committed budgets do not parse");
     expect(adr0017Problems(parsed.budgets)).toEqual([]);
   });
@@ -794,18 +829,40 @@ it.each(["js", "json"])("caps chart %s on its own", (ext) => {
   ).toEqual([expect.stringContaining(`${ext} exceeds`)]);
 });
 
+/** A chart's details file as the build names it, and the attributes the chart's frame gives it. */
+function detailsFile(text = "[]") {
+  const digest = createHash("sha256").update(text).digest();
+  const file = `assets/chart-details-${digest.toString("hex").slice(0, 8)}.json`;
+  const seal = ` data-seal="sha256-${digest.toString("base64")}"`;
+  return { file, text, attributes: ` data-details="/${file}"${seal}` };
+}
+
 describe("one chart data file a page", () => {
+  const facts = detailsFile();
   const own = "assets/weight-chart-aaaaaaaa.json",
     other = "assets/weight-chart-bbbbbbbb.json";
   const chart = (data = own, rest = "") =>
-    `<div id="vplot" data-src="/assets/weight-chart-12345678.js" data-json="/${data}" data-integrity="x"${rest}></div>`;
+    `<div id="vplot" data-src="/assets/weight-chart-12345678.js" data-json="/${data}" data-integrity="x"${facts.attributes}${rest}></div>`;
   const evaluate = (files: Record<string, string>) => evaluateChartData(join(site(files), SITE));
-  const sound = { "backpacks.html": chart(), "slings.html": chart(other), [own]: "[]", [other]: "[1]" };
+  const sound = {
+    "backpacks.html": chart(),
+    "slings.html": chart(other),
+    [own]: "[]",
+    [other]: "[1]",
+    [facts.file]: facts.text,
+  };
   const belongs = (file: string) => `chart data: /${file} belongs to no chart: FAIL`;
 
   it("passes pages that each name their own, and two pages with the same one", () => {
     expect(evaluate(sound).ok).toBe(true);
-    expect(evaluate({ "backpacks/nylon.html": chart(), "backpacks/x-pac.html": chart(), [own]: "[]" }).ok).toBe(true);
+    expect(
+      evaluate({
+        "backpacks/nylon.html": chart(),
+        "backpacks/x-pac.html": chart(),
+        [own]: "[]",
+        [facts.file]: facts.text,
+      }).ok,
+    ).toBe(true);
     expect(evaluate({ "about.html": "<p>No chart</p>" })).toEqual({ ok: true, lines: [] });
   });
 
@@ -813,6 +870,7 @@ describe("one chart data file a page", () => {
     const sizes = ["[]", "[1]"].map((text) => Math.max(...Object.values(compressed(text))));
     expect(evaluate(sound).lines).toEqual([
       `chart data: 2 file(s), largest ${Math.max(...sizes)} B, limit 14000 B a page, together ${sizes.reduce((sum, size) => sum + size, 0)} B`,
+      `chart details: 1 file(s), largest ${sizes[0]} B, limit 10000 B a page, together ${sizes[0]} B`,
     ]);
   });
 
@@ -858,7 +916,13 @@ describe("one chart data file a page", () => {
     const gate = (html: string, files: Record<string, string>) =>
       evaluateRouteBudgets(
         site(
-          { "backpacks.html": html, "assets/weight-chart-12345678.js": "", [own]: large, ...files },
+          {
+            "backpacks.html": html,
+            "assets/weight-chart-12345678.js": "",
+            [own]: large,
+            [facts.file]: facts.text,
+            ...files,
+          },
           budgetsWith({ html: "40 kB", javascript: { limit: "15 kB", counts: "before-widget-opens" } }),
         ),
       );
@@ -869,6 +933,123 @@ describe("one chart data file a page", () => {
     expect(gate(chart(own, ` data-more="/${other}"`), { [other]: large }).lines).toContainEqual(
       expect.stringContaining("naming 2 data file(s)"),
     );
+  });
+});
+
+describe("the chart's popup and its details file", () => {
+  const script = "assets/weight-chart-12345678.js",
+    data = "assets/weight-chart-aaaaaaaa.json",
+    popup = "assets/popup-12345678.js",
+    { file: details, attributes } = detailsFile();
+  const chart = (rest = attributes) =>
+    `<div id="vplot" data-src="/${script}" data-json="/${data}" data-integrity="x"${rest}></div>`;
+  const onDemand = 'import("./popup-12345678.js")';
+  const sound = { [script]: onDemand, [data]: "[]", [popup]: "go()", [details]: "[]" };
+  const measure = (html: string, files: Record<string, string> = {}, route = "backpacks.html") =>
+    pageScripts(join(site({ ...sound, ...files }), SITE), route, html, "before-widget-opens");
+  const large = Array.from({ length: 1200 }, (_, i) => Math.sin(i)).join();
+
+  it("are not counted when the chart loads them on demand", () => {
+    expect(measure(chart())).toEqual({ size: { gzip: 0, brotli: 0 }, files: [], problems: [] });
+  });
+
+  it.each([
+    ["a script tag", `${chart()}<script src="/${popup}"></script>`, {}],
+    ["a module preload", `<link rel="modulepreload" href="/${popup}">${chart()}`, {}],
+    ["a script preload", `<link rel="preload" as="script" href="/${popup}">${chart()}`, {}],
+    ["an import in the page", `${chart()}<script>import("/${popup}")</script>`, {}],
+    ["another attribute", `${chart()}<p data-x="/${popup}"></p>`, {}],
+    ["a static import in the chart's script", chart(), { [script]: 'import "./popup-12345678.js"' }],
+    ["both kinds of import", chart(), { [script]: `import { a } from "./popup-12345678.js";${onDemand}` }],
+    ["both kinds, by two addresses", chart(), { [script]: `import "/${popup}";${onDemand}` }],
+  ])("the popup is counted in %s", (_, html, files) => {
+    const { files: counted, size } = measure(html, files);
+    expect(counted).toEqual([popup]);
+    expect(size.brotli).toBeGreaterThan(0);
+  });
+
+  it("counts every other script the chart or the popup loads", () => {
+    const second = "assets/popup-87654321.js",
+      other = "assets/helper-12345678.js";
+    expect(measure(chart(), { [script]: `${onDemand};import("./helper-12345678.js")`, [other]: "" }).files).toEqual([
+      other,
+    ]);
+    expect(measure(chart(), { [script]: `${onDemand};import("./popup-87654321.js")`, [second]: "" }).files).toEqual([
+      second,
+    ]);
+    expect(measure(chart(), { [popup]: 'import("./helper-12345678.js")', [other]: "" }).files).toEqual([other]);
+    expect(measure(chart(), { [popup]: 'import "./helper-12345678.js"', [other]: "" }).files).toEqual([other]);
+    expect(
+      measure(`<script src="/${other}"></script>`, { [other]: onDemand.replace("import(", "import ").replace(")", "") })
+        .files,
+    ).toEqual([other, popup]);
+  });
+
+  it.each([
+    ["another element", `${chart("")}<p data-details="/${details}"></p>`],
+    ["another attribute", chart(` data-more="/${details}"`)],
+    ["a second place", `${chart()}<p data-x="/${details}"></p>`],
+    ["a preload", `<link rel="preload" as="fetch" href="/${details}">${chart()}`],
+    ["an import", `${chart()}<script>import("/${details}")</script>`],
+  ])("the details file is counted in %s, and refused", (_, html) => {
+    expect(measure(html).files).toEqual([details]);
+    const { ok, lines } = evaluateChartData(join(site({ ...sound, "backpacks.html": html }), SITE));
+    expect(ok).toBe(false);
+    expect(lines[0]).toMatch(/^chart details: backpacks\.html: names \d details file\(s\)/);
+  });
+
+  it("are counted on a page that may have no chart", () => {
+    expect(measure(chart(), {}, "bags.html").files).toEqual([details, script, data]);
+  });
+
+  it.each([
+    [popup, 5000],
+    [details, 10_000],
+  ])("%s is held to a limit of its own", (file, limit) => {
+    const text =
+      limit === 5000 ? `go([${large}])` : `[${large},${large.replaceAll("0.", "1.").split("").reverse().join("")}]`;
+    expect(measure(chart(), { [file]: text }).problems).toEqual([`${file} exceeds ${limit} B`]);
+  });
+
+  it("fails when either is missing", () => {
+    const { [popup]: _popup, [details]: _details, ...rest } = sound;
+    const { problems } = pageScripts(join(site(rest), SITE), "backpacks.html", chart(), "before-widget-opens");
+    expect(problems).toEqual([`missing weight chart asset ${details}`, `missing weight chart asset ${popup}`]);
+  });
+
+  it.each([
+    ["with no details address or file", "", {}, "names 0 details file(s)"],
+    ["with no details address", "", { [details]: "[]" }, "names 0 details file(s)"],
+    ["with no details file", attributes, {}, `/${details} is missing`],
+    ["with no digest", ` data-details="/${details}"`, { [details]: "[]" }, "data-seal"],
+    ["with an empty digest", ` data-details="/${details}" data-seal=""`, { [details]: "[]" }, "data-seal"],
+    ["with a digest of other bytes", attributes, { [details]: "[1]" }, "data-seal"],
+  ])("fails the size check on a chart %s", (_, rest, files, reason) => {
+    const { [details]: _details, ...others } = sound;
+    const { ok, lines } = evaluateRouteBudgets(
+      site(
+        { ...others, "backpacks.html": chart(rest), ...files },
+        budgetsWith({ html: "40 kB", javascript: { limit: "15 kB", counts: "before-widget-opens" } }),
+      ),
+    );
+    expect(ok).toBe(false);
+    expect(lines).toContainEqual(expect.stringMatching(/^chart details: backpacks\.html: .*: FAIL$/));
+    expect(lines.find((line) => line.startsWith("chart details: backpacks.html"))).toContain(reason);
+  });
+
+  it("refuses a details file no chart names, and reports the largest", () => {
+    const evaluate = (files: Record<string, string>) =>
+      evaluateChartData(join(site({ ...sound, "backpacks.html": chart(), ...files }), SITE));
+    const size = Math.max(...Object.values(compressed("[]")));
+    expect(evaluate({})).toEqual({
+      ok: true,
+      lines: [
+        `chart data: 1 file(s), largest ${size} B, limit 14000 B a page, together ${size} B`,
+        `chart details: 1 file(s), largest ${size} B, limit 10000 B a page, together ${size} B`,
+      ],
+    });
+    const stray = "assets/chart-details-cccccccc.json";
+    expect(evaluate({ [stray]: "[]" }).lines).toContain(`chart details: /${stray} belongs to no chart: FAIL`);
   });
 });
 

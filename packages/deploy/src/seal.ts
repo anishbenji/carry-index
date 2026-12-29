@@ -2,6 +2,7 @@ import { createHash } from "node:crypto";
 import { mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, relative, resolve, sep } from "node:path";
+import { airlineProblems } from "./airline-files.ts";
 import { allowListRow } from "./allow-list.ts";
 import type { Problem } from "./problems.ts";
 import type { ReadRefusal, WalkEntry } from "./walk.ts";
@@ -100,7 +101,8 @@ export type SealResult = { ok: true; bundle: SealedBundle } | { ok: false; probl
  * checked before anything is read, and each read is bounded by its walked size and the bytes left in the budget, so a
  * file that changed size since the walk fails with `file-changed` without being read to its end (security-sol r2,
  * S2-9). Files are then read,
- * checked, copied and hashed one at a time, so memory holds at most one file; a failed seal removes its folder.
+ * checked, copied and hashed one at a time, so memory holds at most one file; the airline files are then checked as a
+ * set, in the copy that ships. A failed seal removes its folder.
  */
 export async function seal(siteDir: string, worker: AssetsOnlyWorker, options: SealOptions = {}): Promise<SealResult> {
   const config = emitConfig(worker);
@@ -174,6 +176,8 @@ export async function seal(siteDir: string, worker: AssetsOnlyWorker, options: S
         }
       }
     }
+    if (problems.length === 0)
+      problems.push(...airlineProblems(manifest, (path) => readFileSync(join(siteCopy, path), "utf8")));
     if (problems.length > 0) {
       rmSync(dir, { recursive: true, force: true });
       const unique = new Map(problems.map((p) => [`${p.path}\u0000${p.rule}`, p]));

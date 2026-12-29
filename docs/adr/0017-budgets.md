@@ -50,6 +50,9 @@ listing route types (`listing`, `backpacks`, `backpack-comparison`, `directory`,
 (35,999 B) and hold each page to at most 39,999 compressed bytes (40,000 B fails, still under ADR-0017's 40 KB
 ceiling), keeping 20 full cards in HTML, 14,000 bytes above the fold and 15,000 bytes of JavaScript.
 
+Changed 2026-12-28 ([nylon-makers-limit amendment](amendments/0017-nylon-makers-limit.md)): `/fabrics/nylon-makers`, and
+no other page, may be up to 18,000 compressed bytes. Every other fabric page keeps 14,000 bytes.
+
 ## Why
 
 Accepted the recommendation.

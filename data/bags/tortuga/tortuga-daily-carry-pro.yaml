@@ -1,0 +1,278 @@
+model:
+  id: tortuga-daily-carry-pro
+  brand: tortuga
+  label: Daily Carry Pro
+  family: Daily Carry Pro
+  category: backpack
+  build_class: structured
+  sub_styles: [daypack]
+  carry_modes: [backpack_straps, hand]
+  use: [travel, edc]
+  drawings:
+  - file: drawings/tortuga-daily-carry-pro/sketch/tortuga-daily-carry-pro-sketch-front.svg
+    kind: drawing
+    view: front
+    shows_variant: tortuga-daily-carry-pro
+    credit: Carry Journal
+    permission: own
+  - file: drawings/tortuga-daily-carry-pro/sketch/tortuga-daily-carry-pro-sketch-side.svg
+    kind: drawing
+    view: side
+    shows_variant: tortuga-daily-carry-pro
+    credit: Carry Journal
+    permission: own
+  - file: drawings/tortuga-daily-carry-pro/sketch/tortuga-daily-carry-pro-sketch-back.svg
+    kind: drawing
+    view: back
+    shows_variant: tortuga-daily-carry-pro
+    credit: Carry Journal
+    permission: own
+  - file: drawings/tortuga-daily-carry-pro/sketch/tortuga-daily-carry-pro-sketch-iso.svg
+    kind: drawing
+    view: three-quarter
+    shows_variant: tortuga-daily-carry-pro
+    credit: Carry Journal
+    permission: own
+  photos: []
+  reviews:
+  - source: pack-hacker-tortuga-daily-carry-pro
+    covers: "Pack Hacker finds it huge for 25 litres and says it feels more substantial than its stated volume."
+    used_for: [made_in]
+  - source: nomads-nation-tortuga-daily-carry-pro
+    covers: "Nomads Nation says the capacity feels exactly right for 25 litres."
+    used_for: []
+  - source: alex-kwa-tortuga-daily-carry-pro
+    covers: "Alex Kwa fits five 1.5-litre bottles in the main compartment with room to spare."
+    used_for: []
+  pitch:
+    text: "A backpack for travelling with a 16-inch laptop and a tablet."
+    basis: ours
+    decided: '2026-12-28'
+    source: tortuga-daily-carry-pro
+variants:
+- id: tortuga-daily-carry-pro
+  name: Daily Carry Pro
+  page: tortuga-daily-carry-pro
+  link:
+    url: https://www.tortugabackpacks.com/products/daily-carry-pro
+    kind: product-page
+    affiliate_url: null
+  fabric:
+    shell:
+    - ecopak-epx200
+    shell_as_written: 'ECOPAK™ EPX200'
+  volume_l: 25
+  weight_g: 1200
+  dims_cm:
+    h: 45
+    w: 30
+    d: 19
+  as_written:
+    weight: '2.6 lb (1.2 kg)'
+    volume: '25 liters'
+    dims: '18 x 12 x 7.5 in (45 x 30 x 19 cm)'
+  laptop:
+    max_in: 16
+  units:
+    weight:
+      metric: { g: 1200, from: maker }
+      imperial: { lb: 2.6, from: maker }
+    dims:
+      metric: { cm: [45, 30, 19], from: maker }
+      imperial: { in: [18, 12, 7.5], from: maker }
+  price:
+    amount: 250
+    currency: USD
+    seller: tortuga
+  warranty: "Worldwide Warranty, covering the original owner for the bag's practical lifetime against defects in materials and construction"
+  made_in: Vietnam
+  colourways:
+  - name: Black
+    shell: ecopak-epx200
+  checks:
+  - date: '2026-12-10'
+    source: tortuga-daily-carry-pro
+    basis: page
+    method: Maker product page. The size line is H × W × D.
+    fields: [name, fabric.shell, volume_l, weight_g, dims_cm, laptop, price, colourways]
+    note: The page sells one colour and does not name it. The photos show black.
+  - date: '2026-12-25'
+    source: tortuga-warranty
+    basis: page
+    method: Maker's warranty page, as read for the Travel Backpack Pro 40L entry
+    fields: [warranty]
+  - date: '2026-12-28'
+    source: pack-hacker-tortuga-daily-carry-pro
+    basis: page
+    method: Review specification table
+    fields: [made_in]
+  card:
+    opens:
+      value: front_panel
+      words: 'Panel-loading main compartment'
+      basis: page
+      source: tortuga-daily-carry-pro
+      read: '2026-12-10'
+      quote: 'Panel-loading design for maximum access and easy packing'
+    laptop_access:
+      value: own_compartment
+      basis: page
+      source: tortuga-daily-carry-pro
+      read: '2026-12-10'
+      quote: 'Suspended electronics compartment opens from the top for in-flight access'
+    laptop_fits: null
+    zips:
+    - words: 'YKK® zips, water-resistant and lockable'
+      basis: page
+      source: tortuga-daily-carry-pro
+      read: '2026-12-10'
+      quote: 'Coated, water-resistant YKK® zippers with lockable sliders'
+    max_load: null
+    hip_belt: null
+    load_lifters: null
+    frame_sheet: null
+    bottle_pockets:
+      value:
+        count: 2
+        kind: stretch
+      basis: page
+      source: tortuga-daily-carry-pro
+      read: '2026-12-10'
+      quote: 'Two stretch mesh water bottle pockets'
+    hidden_pocket: null
+    luggage_pass_through:
+      value: true
+      basis: page
+      source: tortuga-daily-carry-pro
+      read: '2026-12-10'
+      quote: 'Luggage handle pass-through sleeve for hands-free carry with a suitcase'
+features:
+- id: tortuga-daily-carry-pro-feature
+  text: "You can reach your laptop or tablet from the top while the bag is under the seat."
+  scope: design
+  status: approved
+  sources:
+  - tortuga-daily-carry-pro
+  applies_to:
+  - tortuga-daily-carry-pro
+claims:
+  - id: tdcp-pro-1
+    kind: pro
+    text: There’s room for a long weekend’s clothes.
+    voice: reviewers
+    support: four reviews
+    scope: design
+    basis: review
+    sources:
+      - alex-kwa-tortuga-daily-carry-pro
+      - pack-hacker-tortuga-daily-carry-pro
+      - matterful-tortuga-daily-carry-pro
+      - the-mountainborn-video-tortuga-daily-carry-pro
+    observed_on:
+      - tortuga-daily-carry-pro
+    status: approved
+    source_notes:
+      - source: alex-kwa-tortuga-daily-carry-pro
+        version: null
+        about: Regular use.
+      - source: pack-hacker-tortuga-daily-carry-pro
+        version: null
+        about: Affiliate links.
+      - source: matterful-tortuga-daily-carry-pro
+        version: null
+        about: Affiliate links.
+      - source: the-mountainborn-video-tortuga-daily-carry-pro
+        version: null
+        about: Read from the video’s captions. Supplied by Tortuga, about a month of use.
+    evidence:
+      status: supported
+      note: 'Alex Kwa allows three nights. Pack Hacker packed two cubes, shirts, trousers and toiletries with room
+        left. Matterful describes weekend use. The Mountainborn reports a three-night trip at 29:21–29:29. Reviewed
+        builds: Alex Kwa, current version; Pack Hacker, current version; Matterful, current version; The Mountainborn,
+        current version.'
+      checked: "2026-12-29"
+      method: Research agent found the sources; a separate checker re-opened each one and checked the line against it.
+    wording_note: The owner approved this wording on 29 Dec 2026.
+  - id: tdcp-pro-3
+    kind: pro
+    text: A 1-litre bottle fits in a side pocket.
+    voice: reviewers
+    support: three reviews
+    scope: design
+    basis: review
+    sources:
+      - alex-kwa-tortuga-daily-carry-pro
+      - nomads-nation-tortuga-daily-carry-pro
+      - zelpio-tortuga-daily-carry-pro
+    observed_on:
+      - tortuga-daily-carry-pro
+    status: approved
+    source_notes:
+      - source: alex-kwa-tortuga-daily-carry-pro
+        version: null
+        about: Regular use.
+      - source: nomads-nation-tortuga-daily-carry-pro
+        version: null
+        about: The outlet runs its own bag brand.
+      - source: zelpio-tortuga-daily-carry-pro
+        version: null
+        about: Affiliate links.
+    evidence:
+      status: supported
+      note: 'Alex Kwa carried a litre bottle. Nomads Nation reports the same fit and Zelpio used a litre flask. No
+        simultaneous test of both pockets. Reviewed builds: Alex Kwa, current version; Nomads Nation, current version;
+        Zelpio, current version.'
+      checked: "2026-12-29"
+      method: Research agent found the sources; a separate checker re-opened each one and checked the line against it.
+    wording_note: The owner approved this wording on 29 Dec 2026.
+  - id: tdcp-con-1
+    kind: con
+    text: Zipping the top pocket shut with one hand can be tricky.
+    voice: reviewers
+    support: one review
+    scope: design
+    basis: review
+    sources:
+      - pack-hacker-tortuga-daily-carry-pro
+    observed_on:
+      - tortuga-daily-carry-pro
+    status: approved
+    source_notes:
+      - source: pack-hacker-tortuga-daily-carry-pro
+        version: null
+        about: Affiliate links.
+    evidence:
+      status: supported
+      note: 'Pack Hacker struggled to close this pocket with one hand while finding the pulls generally smooth. The
+        wider claim about coated zips does not follow. Reviewed builds: Pack Hacker, current version.'
+      checked: "2026-12-29"
+      method: Research agent found the sources; a separate checker re-opened each one and checked the line against it.
+    wording_note: The owner approved this wording on 29 Dec 2026.
+  - id: tdcp-con-2
+    kind: con
+    text: The grab handles have very little padding.
+    voice: reviewers
+    support: two reviews
+    scope: design
+    basis: review
+    sources:
+      - alex-kwa-tortuga-daily-carry-pro
+      - the-mountainborn-video-tortuga-daily-carry-pro
+    observed_on:
+      - tortuga-daily-carry-pro
+    status: approved
+    source_notes:
+      - source: alex-kwa-tortuga-daily-carry-pro
+        version: null
+        about: Regular use.
+      - source: the-mountainborn-video-tortuga-daily-carry-pro
+        version: null
+        about: Read from the video’s captions. Supplied by Tortuga, about a month of use.
+    evidence:
+      status: supported
+      note: 'Alex Kwa wanted more padding. The Mountainborn describes the thin side handle and comparable top loop
+        at 25:42–26:03 and found them adequate. Reviewed builds: Alex Kwa, current version; The Mountainborn, current
+        version.'
+      checked: "2026-12-29"
+      method: Research agent found the sources; a separate checker re-opened each one and checked the line against it.
+    wording_note: The owner approved this wording on 29 Dec 2026.

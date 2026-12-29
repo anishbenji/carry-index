@@ -1,0 +1,139 @@
+model:
+  id: black-ember-tkx
+  brand: black-ember
+  label: TKX
+  family: TKX
+  category: pouch
+  sub_styles:
+    - tech-pouch
+  carry_modes:
+    - hand
+    - shoulder
+  use:
+    - edc
+    - travel
+  build_class: structured
+  drawings:
+  - file: drawings/black-ember-tkx/sketch/black-ember-tkx-sketch-front.svg
+    kind: drawing
+    view: front
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/black-ember-tkx/sketch/black-ember-tkx-sketch-iso.svg
+    kind: drawing
+    view: three-quarter
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  photos: []
+  reviews: []
+  pitch:
+    text: "A tech pouch you can wear as a sling on its own."
+    basis: ours
+    decided: '2026-12-27'
+    source: black-ember-tkx
+variants:
+  - id: black-ember-tkx-cordura-velocity
+    name: TKX CORDURA® RN66 VELOCITY
+    short_name: CORDURA nylon
+    page: black-ember-tkx
+    link:
+      url: https://blackember.com/products/tkx-jet-black
+      kind: product-page
+      affiliate_url: null
+    fabric:
+      shell:
+        - black-ember-cordura-rn66-velocity
+      shell_as_written: 420 VELOCITY CORDURA® re/cor™ RN66
+      lining: 210 DENIER MATTE-SILVER RIPSTOP LINING
+      other: 'HYPALON : NYLON + TPU EDGE STABLE; YKK® AQUAGUARD zips'
+    volume_l: 1.5
+    weight_g: 250
+    dims_cm:
+      h: 22
+      w: 12
+      d: 6
+    notes:
+      dims_cm: Measured standing up, with the handle at the top.
+      weight_g: Black Ember prints both .25 kg and 8 oz, which is 227 g.
+    as_written:
+      weight: 8 OZ, .25 KG
+      volume: 'Liters: 1.5'
+      dims: 9 x 5 x 2; 22 x 12 x 6
+    price:
+      amount: 85
+      currency: USD
+      seller: black-ember
+    release: regular
+    colourways:
+      - name: Jet Black
+    warranty: Lifetime guarantee against defects in materials and construction, for the original owner.
+    checks:
+      - date: '2026-12-27'
+        source: black-ember-tkx
+        basis: page
+        method: Maker product page, US prices
+        fields:
+          - name
+          - volume_l
+          - weight_g
+          - dims_cm
+          - fabric.shell
+          - price
+          - colourways
+          - fabric.lining
+      - date: '2026-12-10'
+        source: black-ember-warranty
+        basis: page
+        method: Maker warranty terms
+        fields:
+          - warranty
+    units:
+      weight:
+        metric:
+          g: 250
+          from: maker
+        imperial:
+          lb: 0.55
+          from: converted
+      dims:
+        metric:
+          cm:
+            - 22
+            - 12
+            - 6
+          from: maker
+        imperial:
+          in:
+            - 9
+            - 5
+            - 2
+          from: maker
+    card:
+      opens: null
+      laptop_access: null
+      laptop_fits: null
+      zips:
+        - words: YKK AquaGuard
+          basis: page
+          source: black-ember-tkx
+          read: '2026-12-27'
+          quote: YKK® AQUAGUARD ZIPPERS
+      max_load: null
+      hip_belt: null
+      load_lifters: null
+      frame_sheet: null
+      bottle_pockets: null
+      hidden_pocket: null
+      luggage_pass_through: null
+features:
+  - id: black-ember-tkx-feature
+    text: "The dividers fan out like an accordion so you can see what’s in each section."
+    scope: design
+    status: approved
+    sources:
+      - black-ember-tkx
+    applies_to:
+      - black-ember-tkx-cordura-velocity
+claims: []

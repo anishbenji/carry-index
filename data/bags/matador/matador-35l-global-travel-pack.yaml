@@ -1,0 +1,322 @@
+model:
+  id: matador-35l-global-travel-pack
+  brand: matador
+  label: 35L Global Travel Pack
+  family: Global Travel Pack
+  category: backpack
+  sub_styles: [travel-pack]
+  carry_modes: [backpack_straps, hand]
+  use: [travel]
+  build_class: structured
+  drawings:
+  - file: drawings/matador-35l-global-travel-pack/sketch/matador-35l-global-travel-pack-sketch-front.svg
+    kind: drawing
+    view: front
+    shows_variant: matador-35l-global-travel-pack-nylon-420d-recycled
+    credit: Carry Journal
+    permission: own
+  - file: drawings/matador-35l-global-travel-pack/sketch/matador-35l-global-travel-pack-sketch-side.svg
+    kind: drawing
+    view: side
+    shows_variant: matador-35l-global-travel-pack-nylon-420d-recycled
+    credit: Carry Journal
+    permission: own
+  - file: drawings/matador-35l-global-travel-pack/sketch/matador-35l-global-travel-pack-sketch-back.svg
+    kind: drawing
+    view: back
+    shows_variant: matador-35l-global-travel-pack-nylon-420d-recycled
+    credit: Carry Journal
+    permission: own
+  - file: drawings/matador-35l-global-travel-pack/sketch/matador-35l-global-travel-pack-sketch-iso.svg
+    kind: drawing
+    view: three-quarter
+    shows_variant: matador-35l-global-travel-pack-nylon-420d-recycled
+    credit: Carry Journal
+    permission: own
+  - file: drawings/matador-35l-global-travel-pack/sketch/matador-35l-global-travel-pack-sketch-open.svg
+    kind: drawing
+    view: open
+    label: Main compartment
+    shows_variant: matador-35l-global-travel-pack-nylon-420d-recycled
+    credit: Carry Journal
+    permission: own
+  photos: []
+  reviews:
+  - source: pack-hacker-matador-35l-global-travel-pack
+    covers: "Pack Hacker says it feels like a true 35 litres and wears smaller than that. Tested on a pre-production sample."
+    used_for: []
+  - source: treeline-matador-35l-global-travel-pack
+    covers: "Used on flights, road trips and a 10-day campervan trip."
+    used_for: []
+  - source: nomads-nation-matador-35l-global-travel-pack
+    covers: "Nomads Nation found it unusually tall at first. Tested on a pre-launch sample."
+    used_for: []
+  - source: t3-matador-35l-global-travel-pack
+    covers: "Used for several months of travel."
+    used_for: []
+  pitch:
+    text: "A backpack that opens flat for packing and from the top in transit."
+    basis: ours
+    decided: '2026-12-28'
+    source: matador-35l-global-travel-pack
+variants:
+- id: matador-35l-global-travel-pack-nylon-420d-recycled
+  name: 35L Global Travel Pack
+  page: matador-35l-global-travel-pack
+  link:
+    url: https://www.matadorequipment.com/products/35l-global-travel-pack
+    kind: product-page
+    affiliate_url: null
+  fabric:
+    shell:
+    - nylon-420d-recycled
+    shell_as_written: 420D recycled nylon
+  volume_l: 35
+  weight_g: 1673
+  dims_cm:
+    h: 53
+    w: 36
+    d: 25
+  as_written:
+    weight: 3lb 11oz (1673g)
+    volume: 35 liters
+    dims: 21 x 14 x 10in (53 x 36 x 25cm)
+  units:
+    weight:
+      metric: { g: 1673, from: maker }
+      imperial: { lb: 3.69, shown: 3 lb 11 oz, from: maker }
+    dims:
+      metric: { cm: [53, 36, 25], from: maker }
+      imperial: { in: [21, 14, 10], from: maker }
+  opening: Top and clamshell access
+  price:
+    amount: 279
+    currency: USD
+    seller: matador
+  warranty: Matador offers a 2-year warranty.
+  colourways:
+  - name: Black
+    shell: nylon-420d-recycled
+  - name: Juniper
+    shell: nylon-420d-recycled
+  - name: Garnet
+    shell: nylon-420d-recycled
+  notes:
+    weight_g: Matador does not say whether the weight includes the removable hip belt.
+    laptop: Matador says the sleeve "fits all laptop sizes" and gives no size in inches. Pack Hacker's table gives 17 inches.
+  checks:
+  - date: '2026-12-28'
+    source: matador-35l-global-travel-pack
+    basis: page
+    method: Maker product page, US prices. Unlabelled dimensions read as H × W × D.
+    fields:
+    - name
+    - fabric.shell
+    - volume_l
+    - weight_g
+    - dims_cm
+    - price
+    - colourways
+    - opening
+    - warranty
+  - date: '2026-12-28'
+    source: matador-35l-global-travel-pack-juniper
+    basis: page
+    method: Maker product page for this colour, US prices
+    fields:
+    - fabric.shell
+    - weight_g
+    - price
+    - colourways
+  - date: '2026-12-28'
+    source: matador-35l-global-travel-pack-garnet
+    basis: page
+    method: Maker product page for this colour, US prices
+    fields:
+    - fabric.shell
+    - weight_g
+    - price
+    - colourways
+  card:
+    opens:
+      value: clamshell
+      words: Top and clamshell access
+      basis: page
+      source: matador-35l-global-travel-pack
+      read: '2026-12-28'
+      quote: top-loading + full clamshell access
+    laptop_access:
+      value: own_compartment
+      basis: page
+      source: matador-35l-global-travel-pack
+      read: '2026-12-28'
+      quote: Large, padded, external access laptop sleeve with false bottom
+    laptop_fits: null
+    zips:
+    - words: '#10 and #8 DuraGlide™ sealing zippers (exterior)'
+      basis: page
+      source: matador-35l-global-travel-pack
+      read: '2026-12-28'
+      quote: '#10 and #8 DuraGlide™ sealing zippers (exterior)'
+    - words: '#5 YKK® zippers (interior)'
+      basis: page
+      source: matador-35l-global-travel-pack
+      read: '2026-12-28'
+      quote: '#5 YKK® zippers (interior)'
+    max_load: null
+    hip_belt:
+      value: included
+      words: removable
+      basis: page
+      source: matador-35l-global-travel-pack
+      read: '2026-12-28'
+      quote: Cushioned, breathable back panel, shoulder straps, and hip belt (removable)
+    load_lifters:
+      value: true
+      basis: page
+      source: matador-35l-global-travel-pack
+      read: '2026-12-28'
+      quote: Adjustable load lifters
+    frame_sheet: null
+    bottle_pockets:
+      value:
+        count: 2
+        kind: external
+      basis: page
+      source: matador-35l-global-travel-pack
+      read: '2026-12-28'
+      quote: Dual external water bottle pockets
+    hidden_pocket:
+      value: true
+      words: RFID-blocking
+      basis: page
+      source: matador-35l-global-travel-pack
+      read: '2026-12-28'
+      quote: RFID-blocking hidden Smuggler’s Pocket™
+    luggage_pass_through:
+      value: true
+      basis: page
+      source: matador-35l-global-travel-pack
+      read: '2026-12-28'
+      quote: Rolling luggage handle pass-through
+features:
+- id: matador-35l-global-travel-pack-feature
+  text: "You can tuck a jacket under the removable elastic cord on the front."
+  scope: design
+  status: approved
+  sources:
+  - matador-35l-global-travel-pack
+  applies_to:
+  - matador-35l-global-travel-pack-nylon-420d-recycled
+claims:
+  - id: mg35-pro-1
+    kind: pro
+    text: The little straps above your shoulders pull a heavy pack in close to your back.
+    voice: reviewers
+    support: two reviews
+    scope: design
+    basis: review
+    sources:
+      - nomads-nation-matador-35l-global-travel-pack
+      - pack-hacker-matador-35l-global-travel-pack
+    observed_on:
+      - matador-35l-global-travel-pack-nylon-420d-recycled
+    status: approved
+    source_notes:
+      - source: nomads-nation-matador-35l-global-travel-pack
+        version: pre-launch sample
+        about: A trip to Tokyo. The outlet runs its own bag brand.
+      - source: pack-hacker-matador-35l-global-travel-pack
+        version: pre-launch sample
+        about: Affiliate links.
+    evidence:
+      status: supported
+      note: 'Nomads Nation tried the lifters with about 30 lb of records. Pack Hacker found a full load stayed close
+        and balanced. Both used early 35 L packs. The current record retains adjustable lifters. This does not establish
+        all-day comfort. Reviewed builds: Pack Hacker, pre-production sample.'
+      checked: "2026-12-29"
+      method: Research agent found the sources; a separate checker re-opened each one and checked the line against it.
+    wording_note: The owner approved this wording on 29 Dec 2026.
+  - id: mg35-pro-2
+    kind: pro
+    text: The shoulder straps tuck away when you carry the pack by the side handle.
+    voice: reviewers
+    support: three reviews of strap stowage, one for side carry
+    scope: design
+    basis: review
+    sources:
+      - nomads-nation-matador-35l-global-travel-pack
+      - t3-matador-35l-global-travel-pack
+      - matterful-matador-global-travel-pack
+    observed_on:
+      - matador-35l-global-travel-pack-nylon-420d-recycled
+    status: approved
+    source_notes:
+      - source: nomads-nation-matador-35l-global-travel-pack
+        version: pre-launch sample
+        about: A trip to Tokyo. The outlet runs its own bag brand.
+      - source: t3-matador-35l-global-travel-pack
+        version: null
+        about: Sent by Matador.
+      - source: matterful-matador-global-travel-pack
+        version: null
+        about: Both sizes share the front cord, organiser and strap stowage. No size-specific inference. Affiliate
+          links.
+    evidence:
+      status: supported
+      note: 'Nomads Nation stowed both straps for side carry. T3 stowed them on a suitcase. Matterful confirms the
+        shared attachment on both sizes. Reviewed builds: T3, 35L; Matterful, 35L and 45L together.'
+      checked: "2026-12-29"
+      method: Research agent found the sources; a separate checker re-opened each one and checked the line against it.
+    wording_note: The owner approved this wording on 29 Dec 2026.
+  - id: mg35-con-1
+    kind: con
+    text: It still feels bulky with just a day’s gear inside.
+    voice: reviewers
+    support: two reviews
+    scope: design
+    basis: review
+    sources:
+      - t3-matador-35l-global-travel-pack
+      - treeline-matador-35l-global-travel-pack
+    observed_on:
+      - matador-35l-global-travel-pack-nylon-420d-recycled
+    status: approved
+    source_notes:
+      - source: t3-matador-35l-global-travel-pack
+        version: null
+        about: Sent by Matador.
+      - source: treeline-matador-35l-global-travel-pack
+        version: null
+        about: Flights and road trips.
+    evidence:
+      status: supported
+      note: 'T3 found little compression with a partial load. Treeline found the 35 L large on hikes and around town.
+        Neither sets a half-full threshold. Reviewed builds: T3, 35L; Treeline Review, 35L.'
+      checked: "2026-12-29"
+      method: Research agent found the sources; a separate checker re-opened each one and checked the line against it.
+    wording_note: The owner approved this wording on 29 Dec 2026.
+  - id: mg35-con-2
+    kind: con
+    text: A jacket under the front cord can get in the way of the organiser.
+    voice: reviewers
+    support: one review
+    scope: design
+    basis: review
+    sources:
+      - matterful-matador-global-travel-pack
+    observed_on: []
+    status: approved
+    source_notes:
+      - source: matterful-matador-global-travel-pack
+        version: null
+        about: Both sizes share the front cord, organiser and strap stowage. No size-specific inference. Affiliate
+          links.
+    evidence:
+      status: supported
+      note: 'Matterful reports the obstruction on the layout shared by both sizes. The 35 L reviews confirm the layout
+        but do not isolate this effect. The tested size for this observation is unspecified. Reviewed builds: Matterful,
+        35L and 45L together.'
+      checked: "2026-12-29"
+      method: Research agent found the sources; a separate checker re-opened each one and checked the line against it.
+    wording_note: The owner approved this wording on 29 Dec 2026.

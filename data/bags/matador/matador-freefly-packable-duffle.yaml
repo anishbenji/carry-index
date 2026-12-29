@@ -1,0 +1,109 @@
+model:
+  id: matador-freefly-packable-duffle
+  brand: matador
+  label: "FreeFly Packable Duffle"
+  category: duffel
+  sub_styles: [packable-duffel]
+  carry_modes: [hand, shoulder, backpack_straps]
+  use: [travel, outdoor]
+  build_class: packable
+  drawings:
+  - file: drawings/matador-freefly-packable-duffle/sketch/matador-freefly-packable-duffle-sketch-front.svg
+    kind: drawing
+    view: front
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/matador-freefly-packable-duffle/sketch/matador-freefly-packable-duffle-sketch-iso.svg
+    kind: drawing
+    view: three-quarter
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/matador-freefly-packable-duffle/sketch/matador-freefly-packable-duffle-sketch-back.svg
+    kind: drawing
+    view: back
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/matador-freefly-packable-duffle/sketch/matador-freefly-packable-duffle-sketch-side.svg
+    kind: drawing
+    view: side
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  photos: []
+  reviews: []
+  pitch:
+    text: "A 30-litre duffel that packs into its own front pocket."
+    basis: ours
+    decided: '2026-12-26'
+    source: matador-freefly-packable-duffle
+variants:
+- id: matador-freefly-packable-duffle
+  name: "FreeFly Packable Duffle"
+  page: matador-freefly-packable-duffle
+  fabric:
+    shell: [matador-50d-nylon-mini-ripstop]
+    secondary: [robic-70d-ultra-ripstop]
+    shell_as_written: "50D nylon mini ripstop, UTS coating, PFAS free; 70D Robic® nylon with UHMWPE ripstop, PFAS free"
+    other: "70D Robic: UHMWPE-reinforced wear panels, visible on the base."
+  volume_l: 30
+  weight_g: 240
+  dims_cm: { h: 27.9, w: 55.9, d: 20.3 }
+  units:
+    weight:
+      metric: { g: 240, from: maker }
+      imperial: { lb: 0.53, shown: "8.5 oz", from: maker }
+    dims:
+      metric: { cm: [27.9, 55.9, 20.3], from: maker }
+      imperial: { in: [11, 22, 8], from: maker }
+  discontinued: true
+  colourways:
+  - name: "Black"
+  checks:
+  - date: '2026-12-26'
+    source: matador-freefly-catalogue-ss24
+    basis: page
+    method: "Maker catalogue, spring and summer 2024, page 13"
+    fields: [name, volume_l, weight_g, dims_cm, fabric.shell, fabric.secondary]
+    note: "Packed size 3.75 × 3.7 × 5.5 in (9.5 × 9.5 × 14 cm). The compression straps convert it to backpack carry. UHMWPE-reinforced wear panels, visible on the base; page 10 says the white threads make the visible grid."
+  - date: '2026-12-26'
+    source: matador-freefly-packable-duffle
+    basis: page
+    method: "Archived maker product page of 21 May 2026"
+    fields: [name, volume_l, weight_g, dims_cm, fabric.shell, fabric.secondary, colourways]
+    note: "It rounds the metric size to 56 × 28 × 20 cm; the inches are the same."
+  - date: '2026-12-26'
+    source: evo-matador-freefly-packable-duffle
+    basis: page
+    method: "Retailer page, same specs as the catalogue"
+    fields: [volume_l, weight_g, dims_cm]
+  - date: '2026-12-26'
+    source: matador-freefly-packable-duffle-review-1
+    basis: page
+    method: "CleverHiker's hands-on review, for where each fabric sits"
+    fields: [fabric.shell, fabric.secondary]
+    note: "UHMWPE-reinforced fabric on the bottom, a lightweight ripstop nylon on the body."
+  card:
+    opens: null
+    laptop_access: null
+    laptop_fits: null
+    zips: []
+    max_load: null
+    hip_belt: null
+    load_lifters: null
+    frame_sheet: null
+    bottle_pockets: null
+    hidden_pocket: null
+    luggage_pass_through: null
+features:
+- id: matador-freefly-packable-duffle-feature
+  text: "Rearrange the compression straps to wear the duffel on your back."
+  scope: design
+  status: approved
+  sources:
+  - matador-freefly-catalogue-ss24
+  applies_to:
+  - matador-freefly-packable-duffle
+claims: []

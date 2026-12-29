@@ -1,0 +1,154 @@
+model:
+  id: bellroy-classic-rolltop-26l
+  brand: bellroy
+  label: Classic Rolltop 26L
+  family: Classic Rolltop
+  category: backpack
+  sub_styles: [daypack]
+  carry_modes: [backpack_straps, hand]
+  use: [edc]
+  build_class: structured
+  drawings:
+  - file: drawings/bellroy-classic-rolltop-26l/sketch/bellroy-classic-rolltop-26l-sketch-front.svg
+    kind: drawing
+    view: front
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/bellroy-classic-rolltop-26l/sketch/bellroy-classic-rolltop-26l-sketch-iso.svg
+    kind: drawing
+    view: three-quarter
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/bellroy-classic-rolltop-26l/sketch/bellroy-classic-rolltop-26l-sketch-back.svg
+    kind: drawing
+    view: back
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  photos: []
+  reviews:
+  - source: nomads-nation-bellroy-classic-rolltop
+    covers: "Nomads Nation says it feels like an 18 to 22 litre pack, depending on how far the top is unrolled."
+    used_for: []
+  pitch:
+    text: "A rolltop backpack for days when the amount you carry changes."
+    basis: ours
+    decided: '2026-12-27'
+    source: bellroy-classic-rolltop-26l
+variants:
+- id: bellroy-classic-rolltop-26l-canva-weave
+  name: Classic Rolltop 26L
+  page: bellroy-classic-rolltop-26l
+  link:
+    url: https://bellroy.com/products/classic-rolltop
+    kind: product-page
+    affiliate_url: null
+  fabric:
+    shell:
+    - canva-weave
+    shell_as_written: Canva Weave
+  volume_l: 26
+  weight_g: 910
+  dims_cm:
+    h: 50
+    w: 38
+    d: 13
+  as_written:
+    weight: 32.1oz
+    volume: 23–26L
+    dims: "External Dimensions 19.7 × 15 × 5.1in"
+  laptop:
+    max_in: 16
+  units:
+    weight:
+      metric: { g: 910, from: maker }
+      imperial: { lb: 2.01, shown: 32.1 oz, from: maker }
+    dims:
+      metric: { cm: [50, 38, 13], from: maker }
+      imperial: { in: [19.7, 15, 5.1], from: maker }
+  price:
+    amount: 179
+    currency: USD
+    seller: bellroy
+  warranty: Bellroy covers faults in materials and workmanship for 6 years.
+  colourways:
+  - name: Black
+    shell: canva-weave
+  - name: Camel
+    shell: canva-weave
+  - name: Indigo
+    shell: canva-weave
+  - name: Olive
+    shell: canva-weave
+  - name: Steel
+    shell: canva-weave
+  checks:
+  - date: '2026-12-27'
+    source: bellroy-classic-rolltop-26l
+    basis: page
+    method: "Maker page for this size in the US view (oz, inches, USD), and the catalogue record behind that page for style BCRA (g, cm). Unlabelled dimensions read as H × W × D."
+    fields:
+    - name
+    - fabric.shell
+    - volume_l
+    - weight_g
+    - dims_cm
+    - price
+    - warranty
+    - colourways
+    - laptop
+    note: "US prices: Full price $179, every colour; Indigo is marked down to $109, with $179 struck through. Stock: Black and Olive in stock; Camel, Indigo and Steel out of stock. The maker does not state denier, coating, lining fabric or country of make."
+  card:
+    opens:
+      value: roll_top
+      words: "Roll top"
+      basis: page
+      source: bellroy-classic-rolltop-26l
+      read: '2026-12-27'
+      quote: "Roll-top opening with a custom adjustable metal hook closure"
+    laptop_access: null
+    laptop_fits: null
+    zips: []
+    max_load: null
+    hip_belt: null
+    load_lifters: null
+    frame_sheet: null
+    bottle_pockets:
+      value:
+        count: 1
+        kind: external
+      basis: page
+      source: bellroy-classic-rolltop-26l
+      read: '2026-12-27'
+      quote: "Side water-bottle slip pocket with drainage"
+    hidden_pocket: null
+    luggage_pass_through:
+      value: true
+      basis: page
+      source: bellroy-classic-rolltop-26l
+      read: '2026-12-27'
+      quote: "Horizontal luggage pass-through"
+features:
+- id: bellroy-classic-rolltop-26l-feature
+  text: "A side zip lets you reach inside without unrolling the top."
+  scope: design
+  status: approved
+  sources:
+  - bellroy-classic-rolltop-26l
+  applies_to:
+  - bellroy-classic-rolltop-26l-canva-weave
+claims:
+- id: bellroy-classic-rolltop-26l-note-size
+  kind: note
+  text: "Bellroy gives one outside size for the 23 to 26 litre range."
+  support: "Bellroy's product page"
+  scope: general
+  basis: unstated
+  about: dims_cm
+  sources:
+  - bellroy-classic-rolltop-26l
+  observed_on:
+  - bellroy-classic-rolltop-26l-canva-weave
+  status: approved

@@ -1,0 +1,134 @@
+model:
+  id: bellroy-classic-sling-3l
+  brand: bellroy
+  label: Classic Sling 3L
+  family: Classic Sling
+  category: sling
+  sub_styles: [edc-sling]
+  carry_modes: [shoulder]
+  use: [edc]
+  build_class: structured
+  drawings:
+  - file: drawings/bellroy-classic-sling-3l/sketch/bellroy-classic-sling-3l-sketch-front.svg
+    kind: drawing
+    view: front
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/bellroy-classic-sling-3l/sketch/bellroy-classic-sling-3l-sketch-iso.svg
+    kind: drawing
+    view: three-quarter
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/bellroy-classic-sling-3l/sketch/bellroy-classic-sling-3l-sketch-open.svg
+    kind: drawing
+    view: open
+    label: Main compartment
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  photos: []
+  reviews:
+  - source: pack-hacker-bellroy-classic-sling-3l
+    covers: "Pack Hacker finds the back pocket too small for most of the things they carry."
+    used_for: []
+  - source: nomads-nation-bellroy-classic-sling
+    covers: "Nomads Nation says it feels closer to a 2 litre bag."
+    used_for: []
+  pitch:
+    text: "A compact sling for days when you want to empty your pockets."
+    basis: ours
+    decided: '2026-12-27'
+    source: nomads-nation-bellroy-classic-sling
+variants:
+- id: bellroy-classic-sling-3l-canva-weave
+  name: Classic Sling 3L
+  page: bellroy-classic-sling-3l
+  link:
+    url: https://bellroy.com/products/classic-sling?size=3l
+    kind: product-page
+    affiliate_url: null
+  fabric:
+    shell:
+    - canva-weave
+    shell_as_written: Canva Weave
+  volume_l: 3
+  weight_g: 250
+  dims_cm:
+    h: 15
+    w: 25
+    d: 8
+  as_written:
+    weight: 8.8oz
+    volume: 3L
+    dims: "External Dimensions 5.9 × 9.8 × 3.1in"
+  shoulder_strap:
+    cm: [68, 132]
+    in: [26.8, 52]
+  units:
+    weight:
+      metric: { g: 250, from: maker }
+      imperial: { lb: 0.55, shown: 8.8 oz, from: maker }
+    dims:
+      metric: { cm: [15, 25, 8], from: maker }
+      imperial: { in: [5.9, 9.8, 3.1], from: maker }
+  price:
+    amount: 85
+    currency: USD
+    seller: bellroy
+  warranty: Bellroy covers faults in materials and workmanship for 6 years.
+  colourways:
+  - name: Black
+    shell: canva-weave
+  - name: Camel
+    shell: canva-weave
+  - name: Indigo
+    shell: canva-weave
+  - name: Olive
+    shell: canva-weave
+  - name: Steel
+    shell: canva-weave
+  checks:
+  - date: '2026-12-27'
+    source: bellroy-classic-sling-3l
+    basis: page
+    method: "Maker page for this size in the US view (oz, inches, USD), and the catalogue record behind that page for style BCSA (g, cm). Unlabelled dimensions read as H × W × D."
+    fields:
+    - name
+    - fabric.shell
+    - volume_l
+    - weight_g
+    - dims_cm
+    - price
+    - warranty
+    - colourways
+    - shoulder_strap
+    note: "US prices: Full price $85, every current colour; Indigo is marked down to $49, with $85 struck through; Tahini (retired, sold out) shows $59. Stock: Tahini out of stock and flagged retired; the rest in stock. The maker does not state denier, coating, lining fabric or country of make."
+  card:
+    opens: null
+    laptop_access: null
+    laptop_fits: null
+    zips:
+    - words: "Two-way metal OOK zip"
+      basis: page
+      source: bellroy-classic-sling-3l
+      read: '2026-12-27'
+      quote: "Metal dual-directional OOK zip for access at either end"
+    max_load: null
+    hip_belt: null
+    load_lifters: null
+    frame_sheet: null
+    bottle_pockets: null
+    hidden_pocket: null
+    luggage_pass_through: null
+features:
+- id: bellroy-classic-sling-3l-feature
+  text: "The sides fold in automatically so the empty sling takes up less space."
+  scope: design
+  status: approved
+  sources:
+  - bellroy-classic-sling-3l
+  applies_to:
+  - bellroy-classic-sling-3l-canva-weave
+claims: []

@@ -39,13 +39,28 @@ In its 2024 article, nylon maker Ascend put nylon 6,6 at about 40,000 rubs again
 - **1680D polyester.** In Carryology on 23 Apr 2019, an EVERGOODS co-founder said 1680D polyester resembles nylon, costs less and wears faster *(maker claim)* [^8]. The article gives no controlled test for that comparison.
 - **CORDURA HP.** Sold as 1000D but actually a 915 × 1220 denier polyester, at 10.3 oz/yd² (about 349 g/m²) with a PU back [^13][^14]. Not all CORDURA is nylon.
 - **CORDURA re/cor™ RPET.** 300D filament from post-consumer bottles and packaging [^15].
-- **ALPAKA Axoflux 300D.** Recycled polyester, used in ALPAKA's small goods [^16].
+- **ALPAKA Axoflux 300D.** Recycled, PFAS-free polyester *(maker claim)* [^16][^81].
 - **Thule waxed P600.** The shell of the [Aion 28L](/bags/thule-aion-travel-backpack-28l) is a 600D recycled polyester canvas with a wax finish *(reviewer)* [^37]. See [canvas](/fabrics/canvas#thule) for the other Aion bags.
 - **tomtoc 840D recycled polyester.** The shell of one version of the [Explorer-T21 Sling Bag S](/bags/tomtoc-explorer-t21-s) *(maker claim)* [^38].
+- **tomtoc 400D recycled polyester.** The shell of the Green Aviator-T33 Chest Bags [1.5L](/bags/tomtoc-aviator-t33-1-5l), [2.5L](/bags/tomtoc-aviator-t33-2-5l) and [3.5L](/bags/tomtoc-aviator-t33-3-5l), the Dark Blue 1.5L and 3.5L, and the standard and Trail Wanderer versions of the [Aviator-T37](/bags/tomtoc-aviator-t37-1-3l) *(maker claim)* [^51][^52][^53][^54][^55].
+- **tomtoc 400D polyester.** The shell of the standard UrbanEX-T77 Laptop Backpacks [22L](/bags/tomtoc-urbanex-t77-22l) and [26L](/bags/tomtoc-urbanex-t77-26l), over an 840D polyester base *(maker claim)* [^56][^57].
 - **NIID NEO Shield 210D.** NIID lists the fabric of the [NEO N1L](/bags/niid-neo-n1l) and [NEO N2](/bags/niid-neo-n2) as "Polyester / Nylon" *(maker claim)* [^39].
 - **Recycled polyester with no denier given.** Orbitkey's Daily Tote [16L](/bags/orbitkey-daily-tote-16l) and [21L](/bags/orbitkey-daily-tote-21l) *(maker claim)* [^40].
 - **Cotopaxi's 450D polyester.** Recycled and TPU-coated. It's the front panel of the standard [Allpa 18L Daypack](/bags/cotopaxi-allpa-18l-daypack) and the main body of the standard [Allpa 26L Daypack](/bags/cotopaxi-allpa-26l-daypack) *(maker claim)* [^41][^42].
 - **Troubadour FortiWeave.** A recycled fabric used on the [Apex Backpack 4.0 22L](/bags/troubadour-apex-backpack-4-0-22l), [Apex Slim Backpack 16L](/bags/troubadour-apex-slim-backpack-16l) and [Apex Travel Backpack 33L](/bags/troubadour-apex-travel-backpack-33l) *(maker claim)* [^43][^44][^45]. For the 22L, Troubadour says it's spun from recycled plastic bottles and has a fluorocarbon-free waterproof finish *(maker claim)* [^43]. On 24 Dec 2026, that page gave neither the polymer nor the denier.
+- **Bellroy Recycled Dura Weave.** A light, tear-resistant recycled polyester *(maker claim)* [^46].
+- **Bellroy Canva Weave.** A recycled polyester with a matte, canvas-like finish *(maker claim)* [^46].
+- **400-denier recycled polyester ripstop.** Patagonia lists a 7.3 oz fabric with a PU coating, made from 100% postconsumer recycled polyester *(maker claim)* [^82].
+- **G-1000 HeavyDuty.** Fjällräven's cloth of 65% recycled polyester and 35% organic cotton *(maker claim)* [^83].
+- **600D recycled polyester.** A 600-denier fabric that Fjällräven lists as 100% recycled *(maker claim)* [^84].
+- **Thule 800D nylon / polyester.** A mix of the two fibres *(maker claim)* [^47][^48][^49][^50]. See [Nylon by maker](/fabrics/nylon-makers#thule) for the bags.
+- **Minaal Picton v2 600D.** The shell of the [Crossbody 2.0](/bags/minaal-crossbody-2-0). Minaal says it's made from recycled plastic bottles *(maker claim)* [^58]. Pack Hacker calls it recycled polyester *(reviewer)* [^59]. An independent review calls it a 600D fabric made from recycled yarn *(reviewer)* [^60].
+- **Patagonia Black Hole 300D.** A recycled polyester ripstop with a recycled TPU film. It's the body of the [Micro MLC 22L](/bags/patagonia-black-hole-micro-mlc-22l), [Mini MLC 30L](/bags/patagonia-black-hole-mini-mlc-30l), [MLC 45L](/bags/patagonia-black-hole-mlc-45l) and Black Hole Packs [25L](/bags/patagonia-black-hole-pack-25l) and [32L](/bags/patagonia-black-hole-pack-32l) *(maker claim)* [^61][^62][^63][^64][^65].
+- **Patagonia Black Hole 900D.** A recycled polyester ripstop with a recycled TPU film, on the Black Hole Duffels [40L](/bags/patagonia-black-hole-duffel-40l), [55L](/bags/patagonia-black-hole-duffel-55l), [70L](/bags/patagonia-black-hole-duffel-70l) and [100L](/bags/patagonia-black-hole-duffel-100l) *(maker claim)* [^66][^67][^68][^69].
+- **Osprey Daylite 300D.** A 300D recycled polyester *(maker claim)* [^71].
+- **Osprey Daylite 300D ripstop.** A 300D recycled polyester with a ripstop grid *(maker claim)* [^70][^72][^73][^74][^75][^76][^77][^78].
+- **Osprey Driftshade 600D.** A heathered 600D recycled polyester *(maker claim)* [^79][^80].
+- **TX50.** The limited RAIDE edition of Pioneer Carry's [Global Pouch](/bags/pioneer-carry-global-pouch) uses TX50, a 50-denier high-tenacity polyester with a UHMWPE cross-ply *(retailer)* [^85].
 - **Polyester laminates.** X-Pac's RX line and ECOPAK put recycled polyester faces on laminates. See [X-Pac](/fabrics/x-pac#families) and [ECOPAK](/fabrics/ecopak).
 
 ## Recycled polyester {#recycled}

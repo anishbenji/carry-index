@@ -1,0 +1,289 @@
+model:
+  id: rework-toshi-sling-5l-v2
+  brand: rework-gear
+  label: Toshi Sling 5L V2
+  family: Toshi
+  category: sling
+  sub_styles:
+    - tech-sling
+  carry_modes:
+    - shoulder
+    - hand
+  use:
+    - edc
+  build_class: structured
+  drawings:
+  - file: drawings/rework-toshi-sling-5l-v2/sketch/rework-toshi-sling-5l-v2-sketch-front.svg
+    kind: drawing
+    view: front
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/rework-toshi-sling-5l-v2/sketch/rework-toshi-sling-5l-v2-sketch-iso.svg
+    kind: drawing
+    view: three-quarter
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/rework-toshi-sling-5l-v2/sketch/rework-toshi-sling-5l-v2-sketch-back.svg
+    kind: drawing
+    view: back
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/rework-toshi-sling-5l-v2/sketch/rework-toshi-sling-5l-v2-sketch-side.svg
+    kind: drawing
+    view: side
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/rework-toshi-sling-5l-v2/sketch/rework-toshi-sling-5l-v2-sketch-open.svg
+    kind: drawing
+    view: open
+    label: Main and front pockets
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  photos: []
+  reviews: []
+  pitch:
+    text: "A sling with a padded sleeve for a Nintendo Switch."
+    basis: ours
+    decided: '2026-12-27'
+    source: rework-gear-toshi-sling-5l-v2
+variants:
+  - id: rework-toshi-sling-5l-v2-nylon-840d
+    name: Toshi Sling 5L V2 840D Nylon
+    short_name: 840D nylon
+    page: rework-gear-toshi-sling-5l-v2
+    link:
+      url: https://reworkgear.com/products/toshi-sling-5l-v2
+      kind: product-page
+      affiliate_url: null
+    fabric:
+      shell:
+        - nylon-840d
+      shell_as_written: 840D Nylon
+      lining: Gray 210D PFAS-free PU-coated ripstop nylon
+    volume_l: 5
+    weight_g: 410
+    dims_cm:
+      h: 18
+      w: 28
+      d: 10
+    notes:
+      weight_g: The weight includes the compression straps.
+    as_written:
+      weight: '840D Nylon: 410g / 0.9lbs'
+      volume: 5L
+      dims: 18 x 28 x 10cm / 7 x 11 x 4″
+    price:
+      amount: 89
+      currency: USD
+      seller: rework-gear
+    release: regular
+    colourways:
+      - name: Black
+    warranty: Rework Gear offers a limited lifetime warranty for defects and functional failures. It excludes long-term
+      delamination.
+    made_in: Vietnam
+    checks:
+      - date: '2026-12-08'
+        source: rework-gear-toshi-sling-5l-v2
+        basis: page
+        method: Maker product page, US prices
+        fields:
+          - name
+          - volume_l
+          - weight_g
+          - dims_cm
+          - fabric.shell
+          - price
+          - colourways
+          - fabric.lining
+      - date: '2026-12-16'
+        source: rework-gear-warranty
+        basis: page
+        method: Maker warranty terms
+        fields:
+          - warranty
+      - date: '2026-12-27'
+        source: rework-gear-faqs
+        basis: page
+        method: Maker FAQ on production
+        fields:
+          - made_in
+    units:
+      weight:
+        metric:
+          g: 410
+          from: maker
+        imperial:
+          lb: 0.9
+          from: maker
+      dims:
+        metric:
+          cm:
+            - 18
+            - 28
+            - 10
+          from: maker
+        imperial:
+          in:
+            - 7
+            - 11
+            - 4
+          from: maker
+    card:
+      opens:
+        value: top
+        words: Curved zip over the top
+        basis: ours
+        decided: '2026-12-27'
+        looked_at:
+          - rework-gear-toshi-sling-5l-v2
+      laptop_access: null
+      laptop_fits: null
+      zips:
+        - words: YKK RC
+          basis: page
+          source: rework-gear-toshi-sling-5l-v2
+          read: '2026-12-08'
+          quote: Exterior YKK RC Zippers with DWR
+      max_load: null
+      hip_belt: null
+      load_lifters: null
+      frame_sheet: null
+      bottle_pockets: null
+      hidden_pocket:
+        value: true
+        words: for a smart tracker
+        basis: page
+        source: rework-gear-toshi-sling-5l-v2
+        read: '2026-12-08'
+        quote: Hidden smart tracker pocket
+      luggage_pass_through: null
+  - id: rework-toshi-sling-5l-v2-x-pac-x21
+    name: Toshi Sling 5L V2 X-Pac X21/X42
+    short_name: X-Pac
+    page: rework-gear-toshi-sling-5l-v2
+    link:
+      url: https://reworkgear.com/products/toshi-sling-5l-v2
+      kind: product-page
+      affiliate_url: null
+    fabric:
+      shell:
+        - x-pac-x21
+      base: X-Pac X42
+      base_material: x-pac-x42
+      shell_as_written: X-Pac X21/X42 (bottom panel only)
+      lining: Curry 210D PFAS-free PU-coated ripstop nylon
+    volume_l: 5
+    weight_g: 390
+    dims_cm:
+      h: 18
+      w: 28
+      d: 10
+    notes:
+      weight_g: The weight includes the compression straps.
+    as_written:
+      weight: 'X-Pac: 390g / 0.85lbs'
+      volume: 5L
+      dims: 18 x 28 x 10cm / 7 x 11 x 4″
+    price:
+      amount: 104
+      currency: USD
+      seller: rework-gear
+    release: regular
+    colourways:
+      - name: Black
+    warranty: Rework Gear offers a limited lifetime warranty for defects and functional failures. It excludes long-term
+      delamination.
+    made_in: Vietnam
+    checks:
+      - date: '2026-12-08'
+        source: rework-gear-toshi-sling-5l-v2
+        basis: page
+        method: Maker product page, US prices
+        fields:
+          - name
+          - volume_l
+          - weight_g
+          - dims_cm
+          - fabric.shell
+          - price
+          - colourways
+          - fabric.lining
+      - date: '2026-12-16'
+        source: rework-gear-warranty
+        basis: page
+        method: Maker warranty terms
+        fields:
+          - warranty
+      - date: '2026-12-27'
+        source: rework-gear-faqs
+        basis: page
+        method: Maker FAQ on production
+        fields:
+          - made_in
+    units:
+      weight:
+        metric:
+          g: 390
+          from: maker
+        imperial:
+          lb: 0.85
+          from: maker
+      dims:
+        metric:
+          cm:
+            - 18
+            - 28
+            - 10
+          from: maker
+        imperial:
+          in:
+            - 7
+            - 11
+            - 4
+          from: maker
+    card:
+      opens:
+        value: top
+        words: Curved zip over the top
+        basis: ours
+        decided: '2026-12-27'
+        looked_at:
+          - rework-gear-toshi-sling-5l-v2
+      laptop_access: null
+      laptop_fits: null
+      zips:
+        - words: YKK RC
+          basis: page
+          source: rework-gear-toshi-sling-5l-v2
+          read: '2026-12-08'
+          quote: Exterior YKK RC Zippers with DWR
+      max_load: null
+      hip_belt: null
+      load_lifters: null
+      frame_sheet: null
+      bottle_pockets: null
+      hidden_pocket:
+        value: true
+        words: for a smart tracker
+        basis: page
+        source: rework-gear-toshi-sling-5l-v2
+        read: '2026-12-08'
+        quote: Hidden smart tracker pocket
+      luggage_pass_through: null
+features:
+  - id: rework-toshi-sling-5l-v2-feature
+    text: "You can move the key leash to keep your keys where you reach for them."
+    scope: design
+    status: approved
+    sources:
+      - rework-gear-toshi-sling-5l-v2
+    applies_to:
+      - rework-toshi-sling-5l-v2-nylon-840d
+      - rework-toshi-sling-5l-v2-x-pac-x21
+claims: []

@@ -3,6 +3,7 @@ import { fabricPath } from "./content-routes.ts";
 import { formatFabric, NNBSP } from "./format.ts";
 import type { FabricPage } from "./routes.ts";
 import { BAGS_PATH, UHMWPE_PATH } from "./routes.ts";
+import { makerId } from "./scripts/listing-rules.ts";
 import { modelSummary, valuesOf } from "./view.ts";
 
 /** A reference-list entry: a cited page with its kind (`data/sources.yaml`). */
@@ -154,32 +155,9 @@ export const FAMILY_NOTES: ReadonlyMap<string, string> = new Map([
   ["Ultradyne", `${fabricPath("uhmwpe")}#house`],
 ]);
 
-/**
- * The start of the name of each nylon a maker calls its own, and the maker's section on "Nylon by maker". Other nylons,
- * CORDURA and Robic among them, link to the nylon note, which covers them.
- */
-export const MAKER_NYLONS: ReadonlyMap<string, string> = new Map([
-  ["Axoflux", "alpaka"],
-  ["Baida Nylon", "bellroy"],
-  ["Element Coated Nylon", "bellroy"],
-  ["Coated Baida Ripstop", "bellroy"],
-  ["Dura Lite Nylon", "bellroy"],
-  ["840D ballistic nylon 6", "evergoods"],
-  ["420D high-tenacity nylon", "evergoods"],
-  ["210D high-tenacity nylon 6,6", "evergoods"],
-  ["CarbonLite", "fyro"],
-  ["Urban Ripstop", "moment"],
-  ["NEO Shield", "niid"],
-  ["Versa Shell", "peak-design"],
-  ["Mono Shell", "peak-design"],
-  ["Baby Ballistic", "pioneer-carry"],
-  ["MANDARIN", "pioneer-carry"],
-  ["Everlast Nylon", "scarters"],
-]);
-
-function familyNote({ style, family }: PublicBuild["shellFabrics"][number]): string | undefined {
-  const [, maker] = (family === "nylon" && [...MAKER_NYLONS].find(([name]) => style.startsWith(name))) || [];
-  return maker ? `${fabricPath("nylon-makers")}#${maker}` : FAMILY_NOTES.get(family);
+/** A maker's own nylon links to the maker's section on "Nylon by maker", which lists the bag; any other to its note. */
+function familyNote({ family, maker }: PublicBuild["shellFabrics"][number]): string | undefined {
+  return maker && family === "nylon" ? `${fabricPath("nylon-makers")}#${makerId(maker)}` : FAMILY_NOTES.get(family);
 }
 
 /**
@@ -454,11 +432,11 @@ export const FAMILIES: readonly {
   families?: readonly string[];
 }[] = [
   {
-    name: "ULTRA X / ULTRA TX",
-    ...noteLink("ultra", "#x-tx"),
-    text: "200- or 400-denier face. The TX grades add a 70-denier recycled-polyester ripstop backer. On 23 Oct 2026, Challenge said the backer improves durability and helps hold stitches. It listed the same tear and abrasion figures for ULTRA 200X and ULTRA 200TX, and for ULTRA 400X and ULTRA 400TX.",
+    name: "ULTRA",
+    ...noteLink("ultra", "#generations"),
+    text: "200-, 400- or 800-denier face. The TX grades add a 70-denier recycled-polyester ripstop backer. On 23 Oct 2026, Challenge said the backer improves durability and helps hold stitches. It listed the same tear and abrasion figures for ULTRA 200X and ULTRA 200TX, and for ULTRA 400X and ULTRA 400TX.",
     fabric: "uhmwpe",
-    styles: ["ULTRA 200X", "ULTRA 200TX", "ULTRA 400X", "ULTRA 400TX"],
+    styles: ["ULTRA 200X", "ULTRA 200TX", "ULTRA 400", "ULTRA 400X", "ULTRA 400TX", "ULTRA 800"],
   },
   {
     name: "ALUULA Graflyte",

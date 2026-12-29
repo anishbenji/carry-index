@@ -1,0 +1,180 @@
+model:
+  id: topo-designs-daypack-classic-21-6l
+  brand: topo-designs
+  label: Daypack Classic
+  family: Daypack
+  category: backpack
+  sub_styles:
+    - daypack
+  carry_modes:
+    - backpack_straps
+    - hand
+  use:
+    - edc
+  build_class: ultralight
+  drawings:
+  - file: drawings/topo-designs-daypack-classic-21-6l/sketch/topo-designs-daypack-classic-21-6l-sketch-front.svg
+    kind: drawing
+    view: front
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/topo-designs-daypack-classic-21-6l/sketch/topo-designs-daypack-classic-21-6l-sketch-iso.svg
+    kind: drawing
+    view: three-quarter
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/topo-designs-daypack-classic-21-6l/sketch/topo-designs-daypack-classic-21-6l-sketch-back.svg
+    kind: drawing
+    view: back
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/topo-designs-daypack-classic-21-6l/sketch/topo-designs-daypack-classic-21-6l-sketch-side.svg
+    kind: drawing
+    view: side
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  photos: []
+  reviews: []
+  pitch:
+    text: "A travel daypack with a U-shaped opening."
+    basis: ours
+    decided: '2026-12-27'
+    source: topo-designs-daypack-classic-21-6l
+variants:
+  - id: topo-designs-daypack-classic-21-6l-nylon
+    name: Daypack Classic
+    short_name: 1000D recycled nylon
+    page: topo-designs-daypack-classic-21-6l
+    link:
+      url: https://topodesigns.com/products/daypack-classic-asphalt-black
+      kind: product-page
+      affiliate_url: null
+    fabric:
+      shell:
+        - nylon-1000d-recycled
+      shell_as_written: 1000D recycled nylon
+      lining: 210D recycled nylon
+    volume_l: 21.6
+    weight_g: 680
+    dims_cm:
+      h: 48.5
+      w: 28
+      d: 12.5
+    as_written:
+      weight: 24 oz (US page); 0.68 kg (European page)
+      volume: 1285 cu. in. / 21.6 L
+      dims: 11"w x 19"h x 5"d (US page); 28 w × 48.5 h × 12.5 d cm (11 × 19 × 5 in) (European page)
+    units:
+      weight:
+        metric:
+          g: 680
+          from: maker
+        imperial:
+          lb: 1.5
+          shown: 24 oz
+          from: maker
+      dims:
+        metric:
+          cm:
+            - 48.5
+            - 28
+            - 12.5
+          from: maker
+        imperial:
+          in:
+            - 19
+            - 11
+            - 5
+          from: maker
+    laptop:
+      max_in: 16
+    price:
+      amount: 109
+      currency: USD
+      seller: topo-designs
+    colourways:
+      - name: Asphalt / Black
+      - name: Navy
+      - name: Bone White / Black
+    warranty: Lifetime warranty against defects in materials and workmanship.
+    made_in: Vietnam
+    checks:
+      - date: '2026-12-27'
+        source: topo-designs-daypack-classic-21-6l
+        basis: page
+        method: Maker product page, US prices
+        fields:
+          - name
+          - volume_l
+          - weight_g
+          - dims_cm
+          - fabric.shell
+          - price
+          - colourways
+          - laptop
+          - made_in
+          - warranty
+          - fabric.lining
+      - date: '2026-12-27'
+        source: topo-designs-daypack-classic-21-6l-eu
+        basis: page
+        method: Maker's European product page, for the metric figures
+        fields:
+          - weight_g
+          - dims_cm
+    card:
+      opens:
+        value: clamshell_partial
+        words: U-shaped zip
+        basis: ours
+        decided: '2026-12-27'
+        looked_at:
+          - topo-designs-daypack-classic-21-6l
+      laptop_access:
+        value: inside_main
+        basis: page
+        source: topo-designs-daypack-classic-21-6l
+        read: '2026-12-27'
+        quote: Internal sleeve, fits most 16" laptops
+      laptop_fits:
+        value:
+          inches: 15
+          device: laptop in the outside sleeve
+        basis: page
+        source: topo-designs-daypack-classic-21-6l
+        read: '2026-12-27'
+        quote: External laptop sleeve, fits most 15" laptops
+      zips:
+        - words: 'YKK #10'
+          basis: page
+          source: topo-designs-daypack-classic-21-6l
+          read: '2026-12-27'
+          quote: 'Heavy-duty #10 YKK zippers'
+      max_load: null
+      hip_belt: null
+      load_lifters: null
+      frame_sheet: null
+      bottle_pockets:
+        value:
+          count: 2
+          kind: external
+        basis: page
+        source: topo-designs-daypack-classic-21-6l
+        read: '2026-12-27'
+        quote: Side water bottle pockets
+      hidden_pocket: null
+      luggage_pass_through: null
+features:
+  - id: topo-designs-daypack-classic-21-6l-feature
+    text: "You can carry your laptop inside the pack or in a sleeve you reach from outside."
+    scope: design
+    status: approved
+    sources:
+      - topo-designs-daypack-classic-21-6l
+    applies_to:
+      - topo-designs-daypack-classic-21-6l-nylon
+claims: []

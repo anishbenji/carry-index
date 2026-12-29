@@ -1,0 +1,201 @@
+model:
+  id: patagonia-black-hole-pack-25l
+  brand: patagonia
+  label: Black Hole Pack 25L
+  family: Black Hole Pack
+  category: backpack
+  sub_styles:
+  - daypack
+  carry_modes:
+  - backpack_straps
+  - hand
+  use:
+  - edc
+  - travel
+  build_class: ultralight
+  drawings:
+  - file: drawings/patagonia-black-hole-pack-25l/sketch/patagonia-black-hole-pack-25l-sketch-front.svg
+    kind: drawing
+    view: front
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/patagonia-black-hole-pack-25l/sketch/patagonia-black-hole-pack-25l-sketch-iso.svg
+    kind: drawing
+    view: three-quarter
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/patagonia-black-hole-pack-25l/sketch/patagonia-black-hole-pack-25l-sketch-back.svg
+    kind: drawing
+    view: back
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/patagonia-black-hole-pack-25l/sketch/patagonia-black-hole-pack-25l-sketch-side.svg
+    kind: drawing
+    view: side
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/patagonia-black-hole-pack-25l/sketch/patagonia-black-hole-pack-25l-sketch-open.svg
+    kind: drawing
+    view: open
+    label: Main compartment
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  photos: []
+  reviews:
+  - source: pack-hacker-patagonia-black-hole-pack-25l
+    covers: '"More of an in-between size." A full main compartment eats into the front pocket. Tests the older glossy-era
+      bag; use for size feel only.'
+    used_for: []
+  - source: veganderlust-patagonia-black-hole-25l
+    covers: '"A spacious main compartment"; says elsewhere that one aspect of the design makes it feel less spacious
+      to pack. Style number not stated.'
+    used_for: []
+  pitch:
+    text: "A daypack for work kit and a laptop."
+    basis: ours
+    decided: '2026-12-26'
+    source: patagonia-black-hole-pack-25l
+variants:
+- id: patagonia-black-hole-pack-25l-300d
+  name: Black Hole Pack 25L
+  short_name: 300D polyester
+  page: patagonia-black-hole-pack-25l-us
+  link:
+    url: https://www.patagonia.com/product/black-hole-pack-25-liters/49298.html
+    kind: product-page
+    affiliate_url: null
+  fabric:
+    shell:
+    - patagonia-300d-recycled-polyester-tpu
+    shell_as_written: 8.7-oz 300-denier 100% postconsumer recycled polyester ripstop with a postindustrial recycled
+      TPU-film laminate
+    lining: 3-oz 200-denier 100% recycled polyester plain weave with a PU coating
+  volume_l: 25
+  weight_g: 640
+  dims_cm:
+    h: 48
+    w: 28
+    d: 15
+  as_written:
+    weight: 640g (22.58 oz)
+    volume: 25L
+    dims: 48 x 28 x 15 (cm, AU size guide)
+  laptop:
+    max_in: 15
+  units:
+    weight:
+      metric:
+        g: 640
+        from: maker
+      imperial:
+        lb: 1.41
+        shown: 22.58 oz
+        from: maker
+    dims:
+      metric:
+        cm:
+        - 48
+        - 28
+        - 15
+        from: maker
+      imperial:
+        in:
+        - 18.9
+        - 11
+        - 5.9
+        from: converted
+  price:
+    amount: 155
+    currency: USD
+    seller: patagonia
+  made_in: Vietnam
+  warranty: Patagonia guarantees everything it makes and offers a repair, replacement or refund.
+  colourways:
+  - name: Cinnamon Brown
+    shell: patagonia-300d-recycled-polyester-tpu
+  - name: Black w/Black
+    shell: patagonia-300d-recycled-polyester-tpu
+  - name: Smolder Blue w/Forge Grey
+    shell: patagonia-300d-recycled-polyester-tpu
+  - name: Birch White
+    shell: patagonia-300d-recycled-polyester-tpu
+  - name: 'Sastrugi: Summit Blue'
+    shell: patagonia-300d-recycled-polyester-tpu
+  checks:
+  - date: '2026-12-25'
+    source: patagonia-black-hole-pack-25l
+    basis: page
+    method: Patagonia Australia page for style 49298, tagged season S26, with the size guide on the same page for dimensions.
+    fields:
+    - name
+    - fabric.shell
+    - volume_l
+    - weight_g
+    - dims_cm
+    - made_in
+    - laptop
+  - date: '2026-12-25'
+    source: patagonia-ironclad-guarantee
+    basis: page
+    method: Brand-wide guarantee page.
+    fields:
+    - warranty
+  - date: '2026-12-27'
+    source: patagonia-black-hole-pack-25l-us
+    basis: page
+    method: Patagonia US product page, read in a browser.
+    fields:
+    - volume_l
+    - weight_g
+    - dims_cm
+    - price
+    - colourways
+  - date: '2026-12-27'
+    source: patagonia-black-hole-pack-25l-us
+    basis: page
+    method: Stock on Patagonia's US product page.
+    fields:
+    - colourways
+    note: All five colours were in stock on 27 Dec 2026.
+  card:
+    opens: null
+    laptop_access:
+      value: inside_main
+      basis: page
+      source: patagonia-black-hole-pack-25l
+      read: '2026-12-25'
+      quote: main compartment, with a padded sleeve that holds most 15" laptops
+    laptop_fits: null
+    zips: []
+    max_load: null
+    hip_belt: null
+    load_lifters: null
+    frame_sheet: null
+    bottle_pockets:
+      value: { count: 2, kind: stretch }
+      basis: page
+      source: patagonia-black-hole-pack-25l
+      read: '2026-12-25'
+      quote: two stretch-woven side pockets hold water bottles or guidebooks
+    hidden_pocket: null
+    luggage_pass_through:
+      value: true
+      basis: page
+      source: patagonia-black-hole-pack-25l
+      read: '2026-12-25'
+      quote: Back-panel handle acts as a pass-through
+features:
+- id: patagonia-black-hole-pack-25l-feature
+  text: "The handle on the back slides over a suitcase handle so you can wheel both bags together."
+  scope: design
+  status: approved
+  sources:
+  - patagonia-black-hole-pack-25l
+  applies_to:
+  - patagonia-black-hole-pack-25l-300d
+claims: []

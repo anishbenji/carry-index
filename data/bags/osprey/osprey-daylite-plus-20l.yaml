@@ -1,0 +1,270 @@
+model:
+  id: osprey-daylite-plus-20l
+  brand: osprey
+  label: "Daylite Plus 20L"
+  family: "Daylite Plus"
+  category: backpack
+  sub_styles: [daypack]
+  carry_modes: [backpack_straps, hand]
+  use: [edc, travel]
+  build_class: ultralight
+  drawings:
+  - file: drawings/osprey-daylite-plus-20l/sketch/osprey-daylite-plus-20l-sketch-front.svg
+    kind: drawing
+    view: front
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/osprey-daylite-plus-20l/sketch/osprey-daylite-plus-20l-sketch-iso.svg
+    kind: drawing
+    view: three-quarter
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/osprey-daylite-plus-20l/sketch/osprey-daylite-plus-20l-sketch-back.svg
+    kind: drawing
+    view: back
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  photos: []
+  reviews: []
+
+  pitch:
+    text: "A daypack with an open front pocket for a spare layer."
+    basis: ours
+    decided: '2026-12-26'
+    source: osprey-daylite-plus-20l
+variants:
+- id: osprey-daylite-plus-20l-polyester-300d-recycled-ripstop
+  name: Daylite Plus 20L
+  short_name: 300D ripstop
+  page: osprey-daylite-plus-20l
+  link:
+    url: https://www.osprey.com/daylite-plus-dayltpluss21-795
+    kind: product-page
+    affiliate_url: null
+  fabric:
+    shell:
+    - polyester-300d-recycled-ripstop
+    shell_as_written: "100% recycled 300D polyester w/ ripstop"
+  volume_l: 20
+  weight_g: 585
+  dims_cm:
+    h: 48
+    w: 28
+    d: 24
+  as_written:
+    weight: "1.29 LBS. | 0.585 KG"
+    volume: "1220 IN3 / 20 L"
+    dims: "9.45H X 11.02W X 18.9D IN. | 24H X 28W X 48D CM"
+  laptop:
+    max_in: 14
+  units:
+    weight:
+      metric: { g: 585, from: maker }
+      imperial: { lb: 1.29, from: maker }
+    dims:
+      metric: { cm: [48, 28, 24], from: maker }
+      imperial: { in: [18.9, 11.02, 9.45], from: maker }
+  price:
+    amount: 80
+    currency: USD
+    seller: osprey
+  warranty: Osprey repairs or replaces a damaged bag at no cost.
+  colourways:
+  - name: "Green Belt/Green Canopy"
+    shell: polyester-300d-recycled-ripstop
+  - name: "Tan Concrete"
+    shell: polyester-300d-recycled-ripstop
+  - name: "Earl Grey"
+    shell: polyester-300d-recycled-ripstop
+  - name: "Black"
+    shell: polyester-300d-recycled-ripstop
+  - name: "Night Shift Blue"
+    shell: polyester-300d-recycled-ripstop
+  - name: "Torrent Blue"
+    shell: polyester-300d-recycled-ripstop
+  - name: "Tunnel Vision Grey"
+    shell: polyester-300d-recycled-ripstop
+  - name: "Sunlit Lichen Print Gravel Tan"
+    shell: polyester-300d-recycled-ripstop
+  - name: "Iris Pink"
+    shell: polyester-300d-recycled-ripstop
+  - name: "Pistachio Green"
+    shell: polyester-300d-recycled-ripstop
+  - name: "Blue Spikemoss/Alkaline"
+    shell: polyester-300d-recycled-ripstop
+  - name: "Seaweed Green"
+    shell: polyester-300d-recycled-ripstop
+  - name: "Fuzzy Window Print-Torrent Blue"
+    shell: polyester-300d-recycled-ripstop
+  notes:
+    dims_cm: Osprey's US page prints the size as 24H x 28W x 48D cm. The height and depth are swapped there; the pack is 48 cm tall and 24 cm deep.
+  checks:
+  - date: '2026-12-27'
+    source: osprey-all-mighty-guarantee
+    basis: page
+    method: "Osprey's US guarantee page, read in a browser."
+    fields: [warranty]
+  - date: '2026-12-27'
+    source: osprey-daylite-plus-20l
+    basis: page
+    method: "Osprey US product page, read in a browser."
+    fields: [name, fabric.shell, volume_l, weight_g, dims_cm, price, laptop, colourways]
+  - date: '2026-12-27'
+    source: osprey-daylite-plus-20l
+    basis: page
+    method: "Stock on Osprey's US product page."
+    fields: [colourways]
+    note: "Earl Grey, Black, Torrent Blue, Tunnel Vision Grey and Fuzzy Window Print-Torrent Blue were out of stock on 27 Dec 2026. The other colours were in stock."
+  card:
+    opens:
+      value: front_panel
+      words: Panel-loading main compartment
+      basis: page
+      source: osprey-daylite-plus-20l
+      read: '2026-12-10'
+      quote: 'Large panel-loading main compartment'
+    laptop_access:
+      value: inside_main
+      basis: page
+      source: osprey-daylite-plus-20l
+      read: '2026-12-10'
+      quote: 'Multifunctional padded interior sleeve for hydration reservoir, tablet or most laptops up to 14"'
+    laptop_fits: null
+    zips: []
+    max_load: null
+    hip_belt:
+      value: included
+      words: removable
+      basis: page
+      source: osprey-daylite-plus-20l
+      read: '2026-12-10'
+      quote: 'Removable webbing hipbelt'
+    load_lifters: null
+    frame_sheet: null
+    bottle_pockets:
+      value:
+        count: 2
+        kind: stretch
+      words: mesh
+      basis: page
+      source: osprey-daylite-plus-20l
+      read: '2026-12-10'
+      quote: 'Dual water bottle side mesh pockets'
+    hidden_pocket: null
+    luggage_pass_through:
+      value: true
+      basis: page
+      source: osprey-daylite-plus-20l
+      read: '2026-12-10'
+      quote: 'Harness grab handle doubles as a luggage pass-thru'
+- id: osprey-daylite-plus-20l-driftshade
+  name: Daylite Plus Driftshade
+  short_name: Driftshade
+  page: osprey-daylite-plus-20l-driftshade
+  release: limited
+  link:
+    url: https://www.osprey.com/daylitetm-plus-driftshade-backpack
+    kind: product-page
+    affiliate_url: null
+  fabric:
+    shell:
+    - polyester-600d-recycled-heathered
+    shell_as_written: "100% recycled 600D heathered polyester"
+  volume_l: 20
+  weight_g: 610
+  dims_cm:
+    h: 48
+    w: 28
+    d: 24
+  as_written:
+    weight: "1.33 LBS. | 0.61 KG"
+    volume: "1220 IN3 / 20 L"
+    dims: "18.9H X 11W X 9.4D IN. | 48H X 28W X 24D CM"
+  units:
+    weight:
+      metric: { g: 610, from: maker }
+      imperial: { lb: 1.33, from: maker }
+    dims:
+      metric: { cm: [48, 28, 24], from: maker }
+      imperial: { in: [18.9, 11, 9.4], from: maker }
+  price:
+    amount: 85
+    currency: USD
+    seller: osprey
+  warranty: Osprey repairs or replaces a damaged bag at no cost.
+  colourways:
+  - name: Wolf Grey
+  - name: Timber Beige
+  - name: Truffle Brown
+  checks:
+  - date: '2026-12-27'
+    source: osprey-all-mighty-guarantee
+    basis: page
+    method: "Osprey's US guarantee page, read in a browser."
+    fields: [warranty]
+  - date: '2026-12-27'
+    source: osprey-daylite-plus-20l-driftshade
+    basis: page
+    method: "Osprey US product page, read in a browser."
+    fields: [name, fabric.shell, volume_l, weight_g, dims_cm, price, release, colourways]
+  - date: '2026-12-27'
+    source: osprey-daylite-plus-20l-driftshade
+    basis: page
+    method: "Stock on Osprey's US product page."
+    fields: [colourways]
+    note: "All three colours were in stock on 27 Dec 2026."
+  card:
+    opens:
+      value: front_panel
+      words: Panel-loading main compartment
+      basis: page
+      source: osprey-daylite-plus-20l-driftshade
+      read: '2026-12-10'
+      quote: 'Large dual-zip panel access to the spacious main compartment'
+    laptop_access:
+      value: inside_main
+      basis: page
+      source: osprey-daylite-plus-20l-driftshade
+      read: '2026-12-10'
+      quote: 'interior sleeve for a hydration reservoir or laptop'
+    laptop_fits: null
+    zips: []
+    max_load: null
+    hip_belt:
+      value: included
+      words: removable
+      basis: page
+      source: osprey-daylite-plus-20l-driftshade
+      read: '2026-12-10'
+      quote: 'Removable webbing hipbelt adds stability'
+    load_lifters: null
+    frame_sheet: null
+    bottle_pockets:
+      value:
+        count: 2
+        kind: stretch
+      words: stretch mesh
+      basis: page
+      source: osprey-daylite-plus-20l-driftshade
+      read: '2026-12-10'
+      quote: 'Stretch mesh side pockets hold a 32oz Hydro Flask®'
+    hidden_pocket: null
+    luggage_pass_through:
+      value: true
+      basis: page
+      source: osprey-daylite-plus-20l-driftshade
+      read: '2026-12-10'
+      quote: 'a top grab handle/luggage pass-through'
+features:
+- id: osprey-daylite-plus-20l-feature
+  text: "Slide the grab handle over a suitcase handle to wheel the pack."
+  scope: design
+  status: approved
+  sources:
+  - osprey-daylite-plus-20l
+  applies_to:
+  - osprey-daylite-plus-20l-polyester-300d-recycled-ripstop
+claims: []

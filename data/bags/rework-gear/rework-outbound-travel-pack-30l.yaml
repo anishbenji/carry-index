@@ -1,0 +1,185 @@
+model:
+  id: rework-outbound-travel-pack-30l
+  brand: rework-gear
+  label: Outbound Travel Pack 30L
+  family: Outbound
+  category: backpack
+  sub_styles:
+    - travel-pack
+  carry_modes:
+    - backpack_straps
+    - hand
+  use:
+    - travel
+  build_class: structured
+  drawings:
+  - file: drawings/rework-outbound-travel-pack-30l/sketch/rework-outbound-travel-pack-30l-sketch-front.svg
+    kind: drawing
+    view: front
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/rework-outbound-travel-pack-30l/sketch/rework-outbound-travel-pack-30l-sketch-iso.svg
+    kind: drawing
+    view: three-quarter
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/rework-outbound-travel-pack-30l/sketch/rework-outbound-travel-pack-30l-sketch-back.svg
+    kind: drawing
+    view: back
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/rework-outbound-travel-pack-30l/sketch/rework-outbound-travel-pack-30l-sketch-side.svg
+    kind: drawing
+    view: side
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  photos: []
+  reviews: []
+  pitch:
+    text: "A backpack for travellers who pack everything in their hand luggage."
+    basis: ours
+    decided: '2026-12-27'
+    source: rework-gear-outbound-travel-pack-30l
+variants:
+  - id: rework-outbound-travel-pack-30l-nylon-840d
+    name: Outbound Travel Pack 30L
+    short_name: 840D nylon
+    page: rework-gear-outbound-travel-pack-30l
+    link:
+      url: https://reworkgear.com/products/outbound-travel-pack-30l
+      kind: product-page
+      affiliate_url: null
+    fabric:
+      shell:
+        - nylon-840d
+      shell_as_written: 840D 100% Nylon
+      lining: 150D PFAS-free PU-coated ripstop nylon
+    volume_l: 30
+    weight_g: 1140
+    dims_cm:
+      h: 50.5
+      w: 31
+      d: 20
+    as_written:
+      weight: 1.14kg / 2.5 lb
+      volume: 30L
+      dims: 50.5 x 31 x 20cm / 20 x 12.2 x 8′′
+    laptop:
+      max_in: 17
+    price:
+      amount: 209
+      currency: USD
+      seller: rework-gear
+    release: regular
+    colourways:
+      - name: Black
+    warranty: Rework Gear offers a limited lifetime warranty for defects and functional failures. It excludes long-term
+      delamination.
+    made_in: Vietnam
+    checks:
+      - date: '2026-12-08'
+        source: rework-gear-outbound-travel-pack-30l
+        basis: page
+        method: Maker product page, US prices
+        fields:
+          - name
+          - volume_l
+          - weight_g
+          - dims_cm
+          - fabric.shell
+          - price
+          - colourways
+          - fabric.lining
+          - laptop
+      - date: '2026-12-16'
+        source: rework-gear-warranty
+        basis: page
+        method: Maker warranty terms
+        fields:
+          - warranty
+      - date: '2026-12-27'
+        source: rework-gear-faqs
+        basis: page
+        method: Maker FAQ on production
+        fields:
+          - made_in
+    units:
+      weight:
+        metric:
+          g: 1140
+          from: maker
+        imperial:
+          lb: 2.5
+          from: maker
+      dims:
+        metric:
+          cm:
+            - 50.5
+            - 31
+            - 20
+          from: maker
+        imperial:
+          in:
+            - 20
+            - 12.2
+            - 8
+          from: maker
+    card:
+      opens:
+        value: clamshell
+        words: Clamshell
+        basis: page
+        source: rework-gear-outbound-travel-pack-30l
+        read: '2026-12-08'
+        quote: Full clam-shell opening
+      laptop_access:
+        value: own_compartment
+        basis: page
+        source: rework-gear-outbound-travel-pack-30l
+        read: '2026-12-08'
+        quote: Dedicated tech compartment (2 slots for up to 17" devices)
+      laptop_fits: null
+      zips:
+        - words: 'YKK RC #10 and #8'
+          basis: page
+          source: rework-gear-outbound-travel-pack-30l
+          read: '2026-12-08'
+          quote: '#10 & #8 YKK RC Zippers'
+      max_load: null
+      hip_belt: null
+      load_lifters:
+        value: true
+        basis: page
+        source: rework-gear-outbound-travel-pack-30l
+        read: '2026-12-08'
+        quote: Adjustable load-lifters work in tandem with the wireframe
+      frame_sheet: null
+      bottle_pockets:
+        value:
+          count: 2
+          kind: external
+        basis: ours
+        decided: '2026-12-27'
+        looked_at:
+          - rework-gear-outbound-travel-pack-30l
+      hidden_pocket: null
+      luggage_pass_through:
+        value: true
+        basis: page
+        source: rework-gear-outbound-travel-pack-30l
+        read: '2026-12-08'
+        quote: Vertical luggage pass-through
+features:
+  - id: rework-outbound-travel-pack-30l-feature
+    text: "Adjustable straps work with a steel wire frame to pull the load closer to your back."
+    scope: design
+    status: approved
+    sources:
+      - rework-gear-outbound-travel-pack-30l
+    applies_to:
+      - rework-outbound-travel-pack-30l-nylon-840d
+claims: []

@@ -3,6 +3,8 @@ import type { Browser } from "@playwright/test";
 import { chromium } from "@playwright/test";
 import type { LighthousePage } from "./lighthouse.ts";
 import { journalPost, LIGHTHOUSE_PAGES, pagesToMeasure } from "./lighthouse.ts";
+import type { LoadDiagnostics } from "./speed-diagnostics.ts";
+import { loadDiagnostics } from "./speed-diagnostics.ts";
 
 /**
  * Frozen calibration and budget constants (AWS `ubuntu-24.04` reference `tdur` medians).
@@ -74,6 +76,7 @@ export interface RawTraceReading {
   /** What the page's start was worked out from when the trace had no start mark for it; null when it had one. */
   startRecoveredFrom: StartAnchor | null;
   figures: LoadFigures;
+  diagnostics?: LoadDiagnostics | null;
 }
 
 /**
@@ -111,6 +114,8 @@ export interface PageTimes {
   /** 0 when the page has not painted. */
   fcpMs: number;
   responseStartMs: number;
+  /** The page's own largest-paint entries, for the log only. */
+  largestPaints?: unknown;
 }
 
 export interface PageSpeedResult {
@@ -376,16 +381,16 @@ export function analyzeTrace(
   const firstCommitEndTs = firstCommit ? firstCommit.ts + (firstCommit.dur ?? 0) : navTs;
 
   let fcpTs: number | undefined;
-  let lcpTs: number | undefined;
+  let lcp: TraceEvent | undefined;
   for (const e of mainEvents) {
     if (e.name === "firstContentfulPaint" && fcpTs === undefined) fcpTs = e.ts;
-    if (e.name === "largestContentfulPaint::Candidate") lcpTs = e.ts;
+    if (e.name === "largestContentfulPaint::Candidate") lcp = e;
   }
-  if (requireLcp && lcpTs === undefined) {
+  if (requireLcp && lcp === undefined) {
     throw new MissingLcpError(navUrl);
   }
   const effectiveFcpTs = fcpTs ?? firstCommitEndTs;
-  const effectiveLcpTs = lcpTs ?? effectiveFcpTs;
+  const effectiveLcpTs = lcp?.ts ?? effectiveFcpTs;
 
   const topTasks = topLevelSpans(
     complete
@@ -545,6 +550,18 @@ export function analyzeTrace(
       jsFromControlsMs: fromControls.jsMs,
       controlsOwnJsMs: workBeforePaint(controlsEvalTs, controlsSpans).jsMs,
     },
+    diagnostics: loadDiagnostics({
+      events,
+      complete,
+      topTasks,
+      firstByteTs: ttfbTs,
+      paintTs: effectiveLcpTs,
+      frame: pageTimes?.mainFrameId,
+      scored: lcp,
+      startTs: navTs,
+      // A start worked out from the first paint can be 4 ms early: too coarse to say which layouts came before.
+      paints: recovered?.from === "first paint" ? null : pageTimes?.largestPaints,
+    }),
   };
 }
 
@@ -758,6 +775,19 @@ async function measureOne(browser: Browser, url: string, isCal: boolean) {
         loadEventStartMs: loadEventStart,
         responseStartMs: responseStart,
         fcpMs: performance.getEntriesByName("first-contentful-paint")[0]?.startTime ?? 0,
+        largestPaints: (() => {
+          try {
+            const observer = new PerformanceObserver(() => {});
+            observer.observe({ type: "largest-contentful-paint", buffered: true });
+            const paints = observer.takeRecords();
+            observer.disconnect();
+            return paints.map(({ size, navigationId, paintTime, presentationTime }) => ({
+              size, navigationId, paintTime, presentationTime,
+            }));
+          } catch {
+            return null;
+          }
+        })(),
       }))(performance.getEntriesByType("navigation")[0])`,
     );
     const pageTimes = { mainFrameId: frameTree.frame.id, ...navTimes };

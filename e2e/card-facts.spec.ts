@@ -114,8 +114,8 @@ for (const javaScriptEnabled of [true, false]) {
       await expectStatements(page.locator(".spec-sheet > .card"), full, true);
     });
 
-    test("Civic 26L hip belt has a visible cross and a spoken answer", async ({ page }) => {
-      for (const path of ["/bags/evergoods-civic-travel-bag-26l", "/backpacks/uhmwpe"]) {
+    test("Civic 26L hip belt says No once, in words everyone gets", async ({ page }) => {
+      for (const path of ["/bags/evergoods-civic-travel-bag-26l", "/backpacks/uhmwpe/page/2"]) {
         await page.goto(path);
         const card = page.locator(
           path.startsWith("/bags/") ? ".spec-sheet > .card" : "#bag-evergoods-civic-travel-bag-26l",
@@ -125,9 +125,8 @@ for (const javaScriptEnabled of [true, false]) {
         for (const panel of await panels.all()) {
           const belt = panel.locator(".card-checklist div").filter({ hasText: "Hip belt" }).locator("dd");
           await expect(belt).toHaveCount(1);
-          await expect(belt.locator('[aria-hidden="true"]')).toHaveText("✕");
-          await expect(belt.locator(".sr-only")).toHaveText("No");
-          await expect(belt).toContainText("our assessment");
+          await expect(belt).toHaveText("No our assessment");
+          await expect(belt.locator('[aria-hidden="true"], .sr-only')).toHaveCount(0);
         }
       }
     });
