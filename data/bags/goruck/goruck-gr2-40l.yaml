@@ -153,4 +153,169 @@ features:
   status: approved
   sources: [goruck-gr2, ruck-authority-goruck-gr2, pack-hacker-goruck-gr2]
   applies_to: [gr2-40l]
-claims: []
+claims:
+  - id: gr240-pro-4
+    kind: pro
+    text: After two years of travel, the bag showed little wear.
+    voice: reviewers
+    support: one review
+    scope: material
+    basis: review
+    sources:
+      - pack-hacker-goruck-gr2
+    observed_on:
+      - gr2-40l
+    status: approved
+    source_notes:
+      - source: pack-hacker-goruck-gr2
+        version: null
+        about: US 40 L in 1000D CORDURA. The long-term test concerns this size. Later commentary about lighter back
+          panels is excluded.
+    evidence:
+      status: supported
+      note: Pack Hacker, two-year timeline, found fading and minor wear, including frayed webbing threads, but no need
+        for repairs. Alex Kwa, Getting Around, independently praises the sturdiness of the same body fabric and stitching.
+        Only Pack Hacker gives the two-year result.
+      checked: '2026-12-29'
+      method: Research agent found the sources; a separate checker re-opened each one and checked the line against it.
+    wording_note: The owner approved this wording on 29 Dec 2026.
+  - id: gr240-pro-1
+    kind: pro
+    text: With headphones and chargers up front, you can leave the main compartment shut.
+    voice: reviewers
+    support: one review of the items and a second of separate access
+    scope: design
+    basis: review
+    sources:
+      - the-perfect-pack-goruck-gr2-40l
+      - pack-hacker-goruck-gr2
+    observed_on:
+      - gr2-40l
+    status: approved
+    source_notes:
+      - source: the-perfect-pack-goruck-gr2-40l
+        version: null
+        about: US 40 L with a 1000D back. The comparison also covers the GR3. Only GR2 packing and access are used.
+      - source: pack-hacker-goruck-gr2
+        version: null
+        about: US 40 L in 1000D CORDURA. The long-term test concerns this size. Later commentary about lighter back
+          panels is excluded.
+    evidence:
+      status: supported
+      note: 'The Perfect Pack, In Use: The Airport, describes keeping headphones and chargers in the outer compartment.
+        Pack Hacker, Main Clamshell Compartment and Secondary Compartment, confirms that it opens separately from the
+        clothing section. GORUCK’s GR2 page lists the two compartments and their pockets.'
+      checked: '2026-12-29'
+      method: Research agent found the sources; a separate checker re-opened each one and checked the line against it.
+    wording_note: The owner approved this wording on 29 Dec 2026.
+  - id: gr240-pro-2
+    kind: pro
+    text: It zipped shut with gym shoes laid over a few days’ work clothes.
+    voice: reviewers
+    support: one review
+    scope: design
+    basis: review
+    sources:
+      - the-perfect-pack-goruck-gr2-40l
+    observed_on:
+      - gr2-40l
+    status: approved
+    source_notes:
+      - source: the-perfect-pack-goruck-gr2-40l
+        version: null
+        about: US 40 L with a 1000D back. The comparison also covers the GR3. Only GR2 packing and access are used.
+    evidence:
+      status: supported
+      note: The Perfect Pack, The Packing List, fitted a work kit for two to four nights including a laptop, with gym
+        shoes on top of packed clothes and other items. Pack Hacker, Main Clamshell Compartment, suggests shoes and
+        clothing in that section. Only The Perfect Pack reports the combined load. The Perfect Pack received the review
+        sample. Its particular load illustrates the layout only.
+      checked: '2026-12-29'
+      method: Research agent found the sources; a separate checker re-opened each one and checked the line against it.
+    wording_note: The owner approved this wording on 29 Dec 2026.
+  - id: gr240-con-4
+    kind: con
+    text: It’s heavy before you’ve packed a thing.
+    voice: reviewers
+    support: two reviews of weight and one of cabin limits
+    scope: material
+    basis: review
+    sources:
+      - pack-hacker-goruck-gr2
+      - alex-kwa-goruck-gr2-40l
+    observed_on:
+      - gr2-40l
+    status: approved
+    source_notes:
+      - source: pack-hacker-goruck-gr2
+        version: null
+        about: US 40 L in 1000D CORDURA. The long-term test concerns this size. Later commentary about lighter back
+          panels is excluded.
+      - source: alex-kwa-goruck-gr2-40l
+        version: null
+        about: Black 40 L in 1000D CORDURA, reviewed in 2018, with a higher reported empty weight. Only the concern over
+          heavy cabin luggage is used.
+    evidence:
+      status: supported
+      note: Pack Hacker’s sole listed con is the substantial empty weight on the 40 L matching the record. Alex Kwa,
+        opening travel account, was concerned about meeting a budget airline’s weight limit on a bag listed
+        there at 2.4 kg. No airline rule or precise load is inferred.
+      checked: '2026-12-29'
+      method: Research agent found the sources; a separate checker re-opened each one and checked the line against it.
+    wording_note: The owner approved this wording on 29 Dec 2026.
+  - id: gr240-con-1
+    kind: con
+    text: Even on a tall frame, it can feel too big for a day out.
+    voice: reviewers
+    support: two reviews
+    scope: design
+    basis: review
+    sources:
+      - alex-kwa-goruck-gr2-40l
+      - the-brooks-review-goruck-gr2-40l
+    observed_on:
+      - gr2-40l
+    status: approved
+    source_notes:
+      - source: alex-kwa-goruck-gr2-40l
+        version: null
+        about: Black 40 L in 1000D CORDURA. Only observations from carrying the 40 L are used.
+      - source: the-brooks-review-goruck-gr2-40l
+        version: null
+        about: Owner of both sizes. Only the explicit 40 L fit assessment is used.
+    evidence:
+      status: supported
+      note: Alex Kwa, Getting Around, found the 40 L awkward as a daypack at around six feet tall. The Brooks Review,
+        Carry, found this specific size too large even on a taller frame.
+      checked: '2026-12-29'
+      method: Research agent found the sources; a separate checker re-opened each one and checked the line against it.
+    wording_note: The owner approved this wording on 29 Dec 2026.
+  - id: gr240-con-2
+    kind: con
+    text: The black fabric can fade with use.
+    voice: reviewers
+    support: two reviews
+    scope: material
+    basis: review
+    sources:
+      - pack-hacker-goruck-gr2
+      - alex-kwa-goruck-gr2-40l
+    observed_on:
+      - gr2-40l
+    status: approved
+    source_notes:
+      - source: pack-hacker-goruck-gr2
+        version: null
+        about: US 40 L in 1000D CORDURA. The long-term test concerns this size. Later commentary about lighter back
+          panels is excluded.
+      - source: alex-kwa-goruck-gr2-40l
+        version: null
+        about: Black 40 L in 1000D CORDURA. Only observations from carrying the 40 L are used.
+    evidence:
+      status: supported
+      note: Pack Hacker, Usage Timeline, saw slight fading after a year and mentions it again later. Alex Kwa, Getting
+        Around, noticed the black cloth fading outdoors. The 40 L listing is black 1000D CORDURA. No timetable or loss
+        of strength is inferred.
+      checked: '2026-12-29'
+      method: Research agent found the sources; a separate checker re-opened each one and checked the line against it.
+    wording_note: The owner approved this wording on 29 Dec 2026.

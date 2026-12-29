@@ -278,4 +278,123 @@ features:
   applies_to:
   - travel-backpack-45l-versa-shell-400d
   - travel-backpack-45l-x-pac-vx21
-claims: []
+claims:
+  - id: pdt45-pro-1
+    kind: pro
+    text: You can reach in through either side with the bag still on one shoulder.
+    voice: reviewers
+    support: two reviews
+    scope: design
+    basis: review
+    sources:
+      - the-broke-backpacker-peak-design-travel-backpack-45l
+      - fstoppers-peak-design-travel-backpack-45l
+    observed_on:
+      - travel-backpack-45l-versa-shell-400d
+      - travel-backpack-45l-x-pac-vx21
+    status: approved
+    source_notes:
+      - source: the-broke-backpacker-peak-design-travel-backpack-45l
+        version: null
+        about: Black 400D nylon pack. Peak Design’s Travel Backpack 45L pages for Black and Coyote list the same dimensions,
+          openings and stowable harness.
+      - source: fstoppers-peak-design-travel-backpack-45l
+        version: null
+        about: Coyote X-Pac 45 L. Fstoppers compares sizes. Only observations explicitly covering the 45 L bag are used.
+    evidence:
+      status: supported
+      note: The Broke Backpacker, Organizational Features and Accessibility and Straps and Waist Belts, describes swinging
+        the nylon bag forward on one shoulder. Fstoppers, Coyote Version, describes reaching a camera or lens packed
+        beside a side door. Items need to be near the opening. Both maker records include side access.
+      checked: '2026-12-29'
+      method: Research agent found the sources; a separate checker re-opened each one and checked the line against it.
+    wording_note: The owner approved this wording on 29 Dec 2026.
+  - id: pdt45-pro-3
+    kind: pro
+    text: There’s a divider you can use to keep shoes separate from clothes.
+    voice: reviewers
+    support: two reviews of the divider and one of footwear
+    scope: design
+    basis: review
+    sources:
+      - fstoppers-peak-design-travel-backpack-45l
+      - the-broke-backpacker-peak-design-travel-backpack-45l
+    observed_on:
+      - travel-backpack-45l-x-pac-vx21
+    status: approved
+    source_notes:
+      - source: fstoppers-peak-design-travel-backpack-45l
+        version: null
+        about: Coyote X-Pac 45 L. Fstoppers compares sizes. Only observations explicitly covering the 45 L bag are used.
+      - source: the-broke-backpacker-peak-design-travel-backpack-45l
+        version: null
+        about: Black 400D nylon pack. Peak Design’s Travel Backpack 45L pages for Black and Coyote list the same dimensions,
+          openings and stowable harness.
+    evidence:
+      status: supported
+      note: Fstoppers, Coyote Version, describes separating footwear when the rest of the load leaves room. The Broke
+        Backpacker, Pockets and Organization Continued, describes how the panel divides the front and main compartments
+        on the nylon bag. Only Fstoppers mentions footwear.
+      checked: '2026-12-29'
+      method: Research agent found the sources; a separate checker re-opened each one and checked the line against it.
+    wording_note: The owner approved this wording on 29 Dec 2026.
+  - id: pdt45-pro-2
+    kind: pro
+    text: It’s quick to tuck the shoulder straps behind the back panel.
+    voice: reviewers
+    support: two reviews
+    scope: design
+    basis: review
+    sources:
+      - the-broke-backpacker-peak-design-travel-backpack-45l
+      - fstoppers-peak-design-travel-backpack-45l
+    observed_on:
+      - travel-backpack-45l-versa-shell-400d
+    status: approved
+    source_notes:
+      - source: the-broke-backpacker-peak-design-travel-backpack-45l
+        version: null
+        about: Black 400D nylon pack. Peak Design’s Travel Backpack 45L pages for Black and Coyote list the same dimensions,
+          openings and stowable harness.
+      - source: fstoppers-peak-design-travel-backpack-45l
+        version: null
+        about: Coyote X-Pac 45 L. Fstoppers compares sizes. Only observations explicitly covering the 45 L bag are used.
+    evidence:
+      status: supported
+      note: The Broke Backpacker, Straps and Waist Belts, describes quickly stowing the nylon bag’s harness. Fstoppers,
+        Coyote Version, found the shoulder straps slid easily into their pocket. Both retail listings confirm the arrangement.
+        Only the nylon reviewer gives a time.
+      checked: '2026-12-29'
+      method: Research agent found the sources; a separate checker re-opened each one and checked the line against it.
+    wording_note: The owner approved this wording on 29 Dec 2026.
+  - id: pdt45-con-1
+    kind: con
+    text: Even compressed, it can feel bulky for a day out.
+    voice: reviewers
+    support: one retail review and one pre-production test
+    scope: design
+    basis: review
+    sources:
+      - the-broke-backpacker-peak-design-travel-backpack-45l
+      - pack-hacker-peak-design-travel-backpack-45l
+    observed_on:
+      - travel-backpack-45l-versa-shell-400d
+    status: approved
+    source_notes:
+      - source: the-broke-backpacker-peak-design-travel-backpack-45l
+        version: null
+        about: Black retail nylon version in the compressed setting. The maker records give the same compressed size
+          for both fabrics.
+      - source: pack-hacker-peak-design-travel-backpack-45l
+        version: pre-production sample
+        about: Pre-production nylon sample. The retail review confirms the same compact mode. Peak Design’s two Travel
+          Backpack 45L listings give the same compressed dimensions. Snap placement was provisional.
+    evidence:
+      status: supported
+      note: The Broke Backpacker, Peak Design Bag Size and Material and Aesthetic, found the compressed nylon pack bulky
+        for day use but would still use it if needed. Pack Hacker, External Features, felt the same bulk on a pre-production
+        sample with provisional snap positions. The two maker records give identical compressed dimensions. Fstoppers
+        confirms the Coyote setting only, without judging bulk.
+      checked: '2026-12-29'
+      method: Research agent found the sources; a separate checker re-opened each one and checked the line against it.
+    wording_note: The owner approved this wording on 29 Dec 2026.

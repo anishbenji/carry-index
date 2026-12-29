@@ -398,4 +398,171 @@ features:
   - civic-panel-loader-24l-x-pac
   - civic-panel-loader-24l-waxed-canvas
   status: approved
-claims: []
+claims:
+  - id: cpl24v3-pro-2
+    kind: pro
+    text: The straps and back panel stayed comfortable with the bag packed full.
+    voice: reviewers
+    support: two reviews
+    scope: design
+    basis: review
+    sources:
+      - pack-hacker-civic-panel-loader-24l
+      - outdoorgearlab-evergoods-civic-panel-loader-24l
+    observed_on:
+      - civic-panel-loader-24l
+    status: approved
+    source_notes:
+      - source: pack-hacker-civic-panel-loader-24l
+        version: null
+        about: The review identifies the 840D nylon V3 and its revised harness. Some image captions still say V2.
+      - source: outdoorgearlab-evergoods-civic-panel-loader-24l
+        version: null
+        about: The tested 24 L has the 840D nylon shell. The hose result is specific to nylon. The loaded carry report
+          concerns the shared harness.
+    evidence:
+      status: supported
+      note: Pack Hacker, Pros and Fit Notes, found the harness comfortable packed full. OutdoorGearLab, Likes, found
+        the load balanced and reasonably comfortable for most, with some larger wearers finding the fit tight. The nylon
+        test concerns the harness shared by all three versions. OutdoorGearLab found the harness could be tight across
+        broader shoulders.
+      checked: '2026-12-29'
+      method: Research agent found the sources; a separate checker re-opened each one and checked the line against it.
+    wording_note: The owner approved this wording on 29 Dec 2026.
+  - id: cpl24v3-pro-1
+    kind: pro
+    text: Paperwork fits beside the laptop in its padded compartment.
+    voice: reviewers
+    support: two reviews
+    scope: design
+    basis: review
+    sources:
+      - pack-hacker-civic-panel-loader-24l
+      - another-pack-evergoods-civic-panel-loader-24l
+    observed_on:
+      - civic-panel-loader-24l
+    status: approved
+    source_notes:
+      - source: pack-hacker-civic-panel-loader-24l
+        version: null
+        about: The review identifies the 840D nylon V3 and its revised harness. Some image captions still say V2.
+      - source: another-pack-evergoods-civic-panel-loader-24l
+        version: null
+        about: The reviewer owned both the standard 840D V3 and a Griffin edition. Only the section on the regular 24
+          L is used.
+    evidence:
+      status: supported
+      note: Pack Hacker, Inside The Pack, describes the fastening strap and space for paperwork beside a laptop. Another
+        Pack, The Regular Civic Panel Loader 24, confirms the divider leaves space for papers. Only the regular 840D
+        nylon was tested for this fit.
+      checked: '2026-12-29'
+      method: Research agent found the sources; a separate checker re-opened each one and checked the line against it.
+    wording_note: The owner approved this wording on 29 Dec 2026.
+  - id: cpl24v3-pro-3
+    kind: pro
+    text: The inside stayed dry even with a hose pointed at the zips.
+    voice: reviewers
+    support: one review
+    scope: material
+    basis: review
+    sources:
+      - outdoorgearlab-evergoods-civic-panel-loader-24l
+    observed_on:
+      - civic-panel-loader-24l
+    applies_to:
+      - civic-panel-loader-24l
+    status: approved
+    source_notes:
+      - source: outdoorgearlab-evergoods-civic-panel-loader-24l
+        version: null
+        about: The tested 24 L has the 840D nylon shell. The hose result is specific to nylon. The loaded carry report
+          concerns the shared harness.
+    evidence:
+      status: supported
+      note: OutdoorGearLab, Likes, lined the bag with paper towels and sprayed the shell and zips. No water got in.
+        Pack Hacker, External Components, describes water resistance but does not report the hose test. No waterproof
+        rating is implied.
+      checked: '2026-12-29'
+      method: Research agent found the sources; a separate checker re-opened each one and checked the line against it.
+    wording_note: The owner approved this wording on 29 Dec 2026.
+  - id: cpl24v3-con-4
+    kind: con
+    text: There’s no outside pocket for a water bottle.
+    voice: reviewers
+    support: two reviews
+    scope: design
+    basis: review
+    sources:
+      - pack-hacker-civic-panel-loader-24l
+      - outdoorgearlab-evergoods-civic-panel-loader-24l
+    observed_on:
+      - civic-panel-loader-24l
+    status: approved
+    source_notes:
+      - source: pack-hacker-civic-panel-loader-24l
+        version: null
+        about: The review identifies the 840D nylon V3 and its revised harness. Some image captions still say V2.
+      - source: outdoorgearlab-evergoods-civic-panel-loader-24l
+        version: null
+        about: The tested 24 L has the 840D nylon shell. The hose result is specific to nylon. The loaded carry report
+          concerns the shared harness.
+    evidence:
+      status: supported
+      note: Pack Hacker, Cons, and OutdoorGearLab, Dislikes, both missed an outside bottle pocket. All three CIVIC Panel
+        Loader 24L variant records explicitly show none. Only the regular nylon model was tested.
+      checked: '2026-12-29'
+      method: Research agent found the sources; a separate checker re-opened each one and checked the line against it.
+    wording_note: The owner approved this wording on 29 Dec 2026.
+  - id: cpl24v3-con-1
+    kind: con
+    text: The laptop compartment leaves less depth for bulky items in the main section.
+    voice: reviewers
+    support: two reviews of reduced packing space
+    scope: design
+    basis: review
+    sources:
+      - another-pack-evergoods-civic-panel-loader-24l
+      - the-brooks-review-evergoods-civic-panel-loader-24l
+    observed_on:
+      - civic-panel-loader-24l
+    status: approved
+    source_notes:
+      - source: another-pack-evergoods-civic-panel-loader-24l
+        version: null
+        about: The reviewer owned both the standard 840D V3 and a Griffin edition. Only the section on the regular 24
+          L is used.
+      - source: the-brooks-review-evergoods-civic-panel-loader-24l
+        version: earlier version
+        about: Earlier 24 L. Only the division of space between the laptop area, front pocket and main compartment is
+          relevant. The current 24 L pages retain those separate spaces.
+    evidence:
+      status: supported
+      note: Another Pack, The Regular Civic Panel Loader 24, found the main cavity shallow beside the laptop compartment.
+        The Brooks Review, Utility, found a similar trade-off on the earlier version, partly due to the front pocket.
+        Pack Hacker found plenty of room overall. All three current versions share this compartment layout.
+      checked: '2026-12-29'
+      method: Research agent found the sources; a separate checker re-opened each one and checked the line against it.
+    wording_note: The owner approved this wording on 29 Dec 2026.
+  - id: cpl24v3-con-5
+    kind: con
+    text: The harness can feel tight on a broader frame.
+    voice: reviewers
+    support: one review
+    scope: design
+    basis: review
+    sources:
+      - outdoorgearlab-evergoods-civic-panel-loader-24l
+    observed_on:
+      - civic-panel-loader-24l
+    status: approved
+    source_notes:
+      - source: outdoorgearlab-evergoods-civic-panel-loader-24l
+        version: null
+        about: Purchased V3 in 840D nylon. Fit concerns refer to the wearer’s overall build.
+    evidence:
+      status: supported
+      note: OutdoorGearLab, Dislikes, reports a tight fit for some larger wearers of the nylon V3. Most found the loaded
+        bag comfortable.
+      checked: '2026-12-29'
+      method: Research agent found the sources; a separate checker re-opened each one and checked the line against it.
+    wording_note: The owner approved this wording on 29 Dec 2026.

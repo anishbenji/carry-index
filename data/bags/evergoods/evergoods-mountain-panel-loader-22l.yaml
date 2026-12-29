@@ -297,4 +297,87 @@ features:
   - mountain-panel-loader-22l
   - mountain-panel-loader-22l-x-pac
   status: approved
-claims: []
+claims:
+  - id: mpl22-pro-3
+    kind: pro
+    text: Keys and a wallet are easy to reach in the upper front pocket.
+    voice: reviewers
+    support: two reviews
+    scope: design
+    basis: review
+    sources:
+      - another-pack-evergoods-mountain-panel-loader-22l
+      - carryology-evergoods-mountain-panel-loader-22l
+    observed_on: []
+    status: approved
+    source_notes:
+      - source: another-pack-evergoods-mountain-panel-loader-22l
+        version: earlier version
+        about: Earlier 420D pack. The two current versions retain the upper front pocket, main opening and internal
+          sleeve.
+      - source: carryology-evergoods-mountain-panel-loader-22l
+        version: earlier version
+        about: Earlier 420D pack. The two current versions retain the upper front pocket, main opening and internal
+          sleeve.
+    evidence:
+      status: supported
+      note: Another Pack, pocket layout, and Carryology, Bozeman Tough, used the upper outside pocket for keys and a
+        wallet. The current three-quarter drawing and the MOUNTAIN Panel Loader pages for nylon and X-Pac show the upper
+        front opening above the larger pocket. Carryology is a collaboration partner. The 420D version is no longer
+        listed. Both current builds retain the same upper pocket.
+      checked: '2026-12-29'
+      method: Research agent found the sources; a separate checker re-opened each one and checked the line against it.
+    wording_note: The owner approved this wording on 29 Dec 2026.
+  - id: mpl22-pro-1
+    kind: pro
+    text: You can reach inside by unzipping just the top.
+    voice: reviewers
+    support: one review
+    scope: design
+    basis: review
+    sources:
+      - another-pack-evergoods-mountain-panel-loader-22l
+    observed_on: []
+    status: approved
+    source_notes:
+      - source: another-pack-evergoods-mountain-panel-loader-22l
+        version: earlier version
+        about: Earlier 420D pack. The two current versions retain the upper front pocket, main opening and internal
+          sleeve.
+    evidence:
+      status: supported
+      note: Another Pack, main compartment discussion, describes stopping the curved zip at the top or opening the full
+        panel. Both current MOUNTAIN Panel Loader 22L pages specify full panel loading. The nylon maker gallery shows
+        the curved opening in views 01 and 02.
+      checked: '2026-12-29'
+      method: Research agent found the sources; a separate checker re-opened each one and checked the line against it.
+    wording_note: The owner approved this wording on 29 Dec 2026.
+  - id: mpl22-con-1
+    kind: con
+    text: Getting a laptop out means opening the main compartment.
+    voice: reviewers
+    support: one review of access and a second of sleeve placement
+    scope: design
+    basis: review
+    sources:
+      - another-pack-evergoods-mountain-panel-loader-22l
+      - pack-hacker-mountain-panel-loader-22l
+    observed_on: []
+    status: approved
+    source_notes:
+      - source: another-pack-evergoods-mountain-panel-loader-22l
+        version: earlier version
+        about: Earlier 420D pack. The two current versions retain the upper front pocket, main opening and internal
+          sleeve.
+      - source: pack-hacker-mountain-panel-loader-22l
+        version: earlier version
+        about: Earlier 420D pack. The two current versions retain the upper front pocket, main opening and internal
+          sleeve.
+    evidence:
+      status: supported
+      note: Another Pack, laptop sleeve discussion, specifies that it has no outside access. Pack Hacker, Inside The
+        Pack, locates the sleeve on the back wall inside the main compartment. Both listed MOUNTAIN Panel Loader 22L
+        versions have the internal sleeve on the maker checks in the live record.
+      checked: '2026-12-29'
+      method: Research agent found the sources; a separate checker re-opened each one and checked the line against it.
+    wording_note: The owner approved this wording on 29 Dec 2026.
