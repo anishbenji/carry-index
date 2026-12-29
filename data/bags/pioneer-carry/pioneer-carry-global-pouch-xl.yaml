@@ -1,0 +1,121 @@
+model:
+  id: pioneer-carry-global-pouch-xl
+  brand: pioneer-carry
+  label: Global Pouch XL
+  family: Global Pouch
+  category: pouch
+  carry_modes: []
+  use: [travel, edc]
+  build_class: ultralight
+  drawings:
+    - file: drawings/pioneer-carry-global-pouch-xl/sketch/pioneer-carry-global-pouch-xl-sketch-front.svg
+      kind: drawing
+      view: front
+      shows_variant: pioneer-carry-global-pouch-xl-baby-ballistic
+      credit: Carry Journal
+      permission: own
+    - file: drawings/pioneer-carry-global-pouch-xl/sketch/pioneer-carry-global-pouch-xl-sketch-iso.svg
+      kind: drawing
+      view: three-quarter
+      shows_variant: pioneer-carry-global-pouch-xl-baby-ballistic
+      credit: Carry Journal
+      permission: own
+    - file: drawings/pioneer-carry-global-pouch-xl/sketch/pioneer-carry-global-pouch-xl-sketch-side.svg
+      kind: drawing
+      view: side
+      shows_variant: pioneer-carry-global-pouch-xl-baby-ballistic
+      credit: Carry Journal
+      permission: own
+    - file: drawings/pioneer-carry-global-pouch-xl/sketch/pioneer-carry-global-pouch-xl-sketch-back.svg
+      kind: drawing
+      view: back
+      shows_variant: pioneer-carry-global-pouch-xl-baby-ballistic
+      credit: Carry Journal
+      permission: own
+    - file: drawings/pioneer-carry-global-pouch-xl/sketch/pioneer-carry-global-pouch-xl-sketch-open.svg
+      kind: drawing
+      view: open
+      label: Main compartment
+      shows_variant: pioneer-carry-global-pouch-xl-baby-ballistic
+      credit: Carry Journal
+      permission: own
+  photos: []
+  reviews:
+    - source: pack-hacker-pioneer-global-pouch-xl
+      covers: 2 weeks of use on the Black Baby Ballistic version (lists 5.29 oz / 150 g, no weighing method stated). Spacious for bulky tech or toiletries, but unpadded and non-stretch pockets leave small items loose.
+      used_for: []
+  pitch:
+    text: A wide organiser for a computer mouse or a bulky laptop charger.
+    basis: ours
+    decided: '2026-12-29'
+    source: pack-hacker-pioneer-global-pouch-xl
+variants:
+  - id: pioneer-carry-global-pouch-xl-baby-ballistic
+    name: Global Pouch XL
+    short_name: Baby Ballistic
+    page: pioneer-carry-global-pouch-xl
+    link:
+      url: https://pioneercarry.com/products/global-pouch-xl
+      kind: product-page
+      affiliate_url: null
+    fabric:
+      shell: [baby-ballistic-nylon]
+      shell_as_written: Baby Ballistic™
+    volume_l: {estimate: 2.1}
+    weight_g: 150
+    dims_cm: {h: 16, w: 25, d: 7}
+    as_written:
+      weight: 5.29 oz (150 g)
+      dims: 25 x 16 x 7 cm (fully packed)
+    units:
+      weight:
+        metric: {g: 150, from: other-source}
+        imperial: {lb: 0.33, shown: 5.29 oz, from: other-source}
+      dims:
+        metric: {cm: [16, 25, 7], from: maker}
+        imperial: {in: [6.3, 9.8, 2.8], from: converted}
+    opening: Wide-mouth top zip
+    price: {amount: 89, currency: USD, seller: pioneer-carry}
+    warranty: Pioneer Carry covers the original owner’s pouch against manufacturing defects in materials and workmanship for up to 3 years.
+    colourways:
+      - {name: Black, shell: baby-ballistic-nylon}
+    notes:
+      volume_l: Our estimate (2.1 L) from the 25 × 16 × 7 cm outer box using the 0.74 site median share (same method as Global Pouch); not a maker or review figure.
+      weight_g: Maker prints no weight; 150 g (5.29 oz) is listed by Pack Hacker for Black Baby Ballistic only (no weighing method stated).
+      availability: Out of stock on 29 Dec 2026; maker page states 'Returning in 2027' (restock notice, not discontinued).
+    checks:
+      - date: '2026-12-29'
+        source: pioneer-carry-global-pouch-xl
+        basis: page
+        method: Maker product page and Shopify JSON feed (US). The page gives no volume; 2.1 L is our estimate from the maker’s dimensions.
+        fields: [name, volume_l, dims_cm, fabric.shell, price, colourways, warranty, opening]
+      - date: '2026-12-29'
+        source: pack-hacker-pioneer-global-pouch-xl
+        basis: page
+        method: Pack Hacker review specification table (listed figure; maker prints no weight)
+        fields: [weight_g]
+    card:
+      opens: null
+      laptop_access: null
+      laptop_fits: null
+      zips:
+        - words: Locking YKK AquaGuard zip
+          basis: page
+          source: pioneer-carry-global-pouch-xl
+          read: '2026-12-29'
+          quote: Locking YKK AquaGuard zipper
+      max_load: null
+      hip_belt: null
+      load_lifters: null
+      frame_sheet: null
+      bottle_pockets: null
+      hidden_pocket: null
+      luggage_pass_through: null
+features:
+  - id: pioneer-carry-global-pouch-xl-feature
+    text: The zipped divider is fixed to the base, so small things can’t slip underneath.
+    scope: design
+    status: approved
+    sources: [pack-hacker-pioneer-global-pouch-xl]
+    applies_to: [pioneer-carry-global-pouch-xl-baby-ballistic]
+claims: []

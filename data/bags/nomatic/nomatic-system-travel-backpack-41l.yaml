@@ -1,0 +1,157 @@
+model:
+  id: nomatic-system-travel-backpack-41l
+  brand: nomatic
+  label: System Travel Backpack 41L
+  family: System Travel Backpack
+  category: backpack
+  sub_styles: [travel-pack]
+  carry_modes: [backpack_straps, hand]
+  use: [travel]
+  build_class: structured
+  drawings:
+    - file: drawings/nomatic-system-travel-backpack-41l/sketch/nomatic-system-travel-backpack-41l-sketch-front.svg
+      kind: drawing
+      view: front
+      shows_variant: nomatic-system-travel-backpack-41l-cordura-500d
+      credit: Carry Journal
+      permission: own
+    - file: drawings/nomatic-system-travel-backpack-41l/sketch/nomatic-system-travel-backpack-41l-sketch-iso.svg
+      kind: drawing
+      view: three-quarter
+      shows_variant: nomatic-system-travel-backpack-41l-cordura-500d
+      credit: Carry Journal
+      permission: own
+    - file: drawings/nomatic-system-travel-backpack-41l/sketch/nomatic-system-travel-backpack-41l-sketch-side.svg
+      kind: drawing
+      view: side
+      shows_variant: nomatic-system-travel-backpack-41l-cordura-500d
+      credit: Carry Journal
+      permission: own
+    - file: drawings/nomatic-system-travel-backpack-41l/sketch/nomatic-system-travel-backpack-41l-sketch-back.svg
+      kind: drawing
+      view: back
+      shows_variant: nomatic-system-travel-backpack-41l-cordura-500d
+      credit: Carry Journal
+      permission: own
+    - file: drawings/nomatic-system-travel-backpack-41l/sketch/nomatic-system-travel-backpack-41l-sketch-open.svg
+      kind: drawing
+      view: open
+      label: Main compartment
+      shows_variant: nomatic-system-travel-backpack-41l-cordura-500d
+      credit: Carry Journal
+      permission: own
+  photos: []
+  reviews: []
+  pitch:
+    text: An expandable travel backpack with an outside pocket for shoes or laundry.
+    basis: ours
+    decided: '2026-12-29'
+    source: nomatic-system-travel-backpack-41l
+variants:
+  - id: nomatic-system-travel-backpack-41l-cordura-500d
+    name: System Travel Backpack 41L
+    page: nomatic-system-travel-backpack-41l
+    link:
+      url: https://www.nomatic.com/products/system-travel-backpack-41l
+      kind: product-page
+      affiliate_url: null
+    fabric:
+      shell: [cordura-500d-nylon]
+      shell_as_written: Water-resistant 500D CORDURA®
+    volume_l: 41
+    weight_g: 1882
+    dims_cm: {h: 55.9, w: 34.3, d: 22.9}
+    as_written:
+      weight: 4.15 lbs
+      volume: 41L
+      dims: 22" × 13.5" × 9-11.5"
+    units:
+      weight:
+        metric: {g: 1882, from: converted}
+        imperial: {lb: 4.15, from: maker}
+      dims:
+        metric: {cm: [55.9, 34.3, 22.9], from: converted}
+        imperial: {in: [22, 13.5, 9], from: maker}
+    opening: Clamshell
+    laptop: {max_in: 16}
+    price: {amount: 299.99, currency: USD, seller: nomatic}
+    warranty: Five years against manufacturing defects, for the original purchaser
+    colourways:
+      - {name: Black, shell: cordura-500d-nylon}
+      - {name: Cactus, shell: cordura-500d-nylon}
+    notes:
+      dims_cm: Closed size. The maker prints a depth of 11.5 in (29.2 cm) when expanded.
+      volume_l: Closed. The maker gives no litres for the expanded bag, only "about 25% more capacity".
+    checks:
+      - date: '2026-12-29'
+        source: nomatic-system-travel-backpack-41l
+        basis: page
+        method: Maker product page and Shopify JSON feed (US, 41L Pack Only)
+        fields: [name, fabric.shell, volume_l, weight_g, dims_cm, laptop, price, colourways, opening]
+      - date: '2026-12-29'
+        source: nomatic-warranty
+        basis: page
+        method: Live maker warranty page
+        fields: [warranty]
+    card:
+      opens:
+        value: clamshell
+        words: 50/50 clamshell
+        basis: page
+        source: nomatic-system-travel-backpack-41l
+        read: '2026-12-29'
+        quote: Its 50/50 clamshell opens flat
+      laptop_access:
+        value: own_compartment
+        basis: page
+        source: nomatic-system-travel-backpack-41l
+        read: '2026-12-29'
+        quote: A dedicated compartment keeps your laptop protected and separate.
+      laptop_fits:
+        value: {inches: 16, device: laptop}
+        basis: page
+        source: nomatic-system-travel-backpack-41l
+        read: '2026-12-29'
+        quote: Fits Up to a 16" Laptop
+      zips:
+        - words: YKK zippers
+          basis: page
+          source: nomatic-system-travel-backpack-41l
+          read: '2026-12-29'
+          quote: YKK zippers with a coated tech compartment zipper
+      max_load: null
+      hip_belt:
+        value: included
+        words: Stowable
+        basis: page
+        source: nomatic-system-travel-backpack-41l
+        read: '2026-12-29'
+        quote: Stowable waist straps
+      load_lifters: null
+      frame_sheet: null
+      bottle_pockets:
+        value: {count: 2, kind: external}
+        basis: page
+        source: nomatic-system-travel-backpack-41l
+        read: '2026-12-29'
+        quote: two expandable bottle pockets
+      hidden_pocket:
+        value: true
+        basis: page
+        source: nomatic-system-travel-backpack-41l
+        read: '2026-12-29'
+        quote: a hidden passport pocket
+      luggage_pass_through:
+        value: true
+        basis: page
+        source: nomatic-system-travel-backpack-41l
+        read: '2026-12-29'
+        quote: Slides over a rolling suitcase handle
+features:
+  - id: nomatic-system-travel-backpack-41l-feature
+    text: The padded waist straps tuck away when the bag rides on a suitcase.
+    scope: design
+    status: approved
+    sources: [nomatic-system-travel-backpack-41l]
+    applies_to: [nomatic-system-travel-backpack-41l-cordura-500d]
+claims: []

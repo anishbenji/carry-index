@@ -1,0 +1,256 @@
+model:
+  id: nomatic-travel-pouch-0-4l
+  brand: nomatic
+  label: Travel Pouch
+  family: Access
+  category: pouch
+  sub_styles: [travel-pouch]
+  carry_modes: [shoulder, hand]
+  use: [travel]
+  build_class: structured
+  drawings:
+    - file: drawings/nomatic-travel-pouch-0-4l/sketch/nomatic-travel-pouch-0-4l-sketch-front.svg
+      kind: drawing
+      view: front
+      shows_variant: nomatic-travel-pouch-0-4l-1680d
+      credit: Carry Journal
+      permission: own
+    - file: drawings/nomatic-travel-pouch-0-4l/sketch/nomatic-travel-pouch-0-4l-sketch-iso.svg
+      kind: drawing
+      view: three-quarter
+      shows_variant: nomatic-travel-pouch-0-4l-1680d
+      credit: Carry Journal
+      permission: own
+    - file: drawings/nomatic-travel-pouch-0-4l/sketch/nomatic-travel-pouch-0-4l-sketch-back.svg
+      kind: drawing
+      view: back
+      shows_variant: nomatic-travel-pouch-0-4l-1680d
+      credit: Carry Journal
+      permission: own
+    - file: drawings/nomatic-travel-pouch-0-4l/sketch/nomatic-travel-pouch-0-4l-sketch-open.svg
+      kind: drawing
+      view: open
+      label: Main compartment
+      shows_variant: nomatic-travel-pouch-0-4l-1680d
+      credit: Carry Journal
+      permission: own
+  photos: []
+  reviews:
+    - source: pack-hacker-nomatic-access-pouch
+      covers: 2 weeks of use (Black, 0.4L). Very slim; compartments compete for space, thin strap shifts toward neck, rear RFID pocket fits a passport cleanly.
+      used_for: []
+    - source: nomads-nation-nomatic-access-pouch
+      covers: Hands-on written and video review (Black, 0.4L; written review has a '4 liter' typo). Fits Kindle, passport-size notebook, phone and slim battery; open front slip pocket loses space when main is full.
+      used_for: []
+    - source: brutallyhonest-nomatic-access-pouch
+      covers: Hands-on EDC use (Black, 0.4L; Nomatic-supplied sample). Smooth one-handed coated zip and tough ballistic shell; works well as a transferable pouch insert inside larger bags.
+      used_for: []
+    - source: nomads-nation-nomatic-access-pouch-video
+      covers: Black 0.4 L Access Pouch. This video and the written review cover the same test. The supplied 0.4 L rating supersedes the article’s decimal error.
+      used_for: []
+  pitch:
+    text: A slim crossbody bag for keeping travel documents to hand.
+    basis: ours
+    decided: '2026-12-29'
+    source: nomatic-travel-pouch-0-4l
+variants:
+  - id: nomatic-travel-pouch-0-4l-1680d
+    name: Travel Pouch
+    page: nomatic-travel-pouch-0-4l
+    link:
+      url: https://www.nomatic.com/products/access-pouch
+      kind: product-page
+      affiliate_url: null
+    fabric:
+      shell: [nylon-1680d]
+      shell_as_written: N1680D Ballistic
+    volume_l: 0.4
+    weight_g: 113
+    dims_cm: {h: 18.4, w: 12.7, d: 1.9}
+    as_written:
+      weight: 0.25 lbs
+      volume: 0.4L
+      dims: 5" x 7.25" x 0.75"
+    units:
+      weight:
+        metric: {g: 113, from: converted}
+        imperial: {lb: 0.25, from: maker}
+      dims:
+        metric: {cm: [18.4, 12.7, 1.9], from: converted}
+        imperial: {in: [7.25, 5, 0.75], from: maker}
+    opening: Gusseted horseshoe zip
+    price: {amount: 49.99, currency: USD, seller: nomatic}
+    warranty: One year against manufacturing defects for the original purchaser, under Nomatic’s accessories tier
+    colourways:
+      - {name: Black, shell: nylon-1680d}
+    notes:
+      name: Formerly named Access Pouch (URL handle remains /products/access-pouch).
+      warranty: Supported reading is 1 year under Nomatic's accessories tier (product-page review prompt classifies it as an accessory), but the product page still displays a legacy 'Lifetime Warranty & Repair' badge and the SKU-specific term is unconfirmed.
+    checks:
+      - date: '2026-12-29'
+        source: nomatic-travel-pouch-0-4l
+        basis: page
+        method: Maker product page and Shopify JSON feed (US)
+        fields: [name, fabric.shell, volume_l, weight_g, dims_cm, price, colourways]
+      - date: '2026-12-29'
+        source: nomatic-warranty
+        basis: page
+        method: Live maker warranty page
+        fields: [warranty]
+      - date: '2026-12-29'
+        source: pack-hacker-nomatic-access-pouch
+        basis: page
+        method: Written review, which describes how the bag opens.
+        fields: [opening]
+    card:
+      opens: null
+      laptop_access: null
+      laptop_fits: null
+      zips:
+        - words: Tamper-resistant zippers
+          basis: page
+          source: nomatic-travel-pouch-0-4l
+          read: '2026-12-29'
+          quote: tamper resistant zippers for added security
+      max_load: null
+      hip_belt: null
+      load_lifters: null
+      frame_sheet: null
+      bottle_pockets: null
+      hidden_pocket:
+        value: true
+        basis: page
+        source: nomatic-travel-pouch-0-4l
+        read: '2026-12-29'
+        quote: On the back of the pouch, there is a RFID safe pocket for items like your passport
+      luggage_pass_through: null
+features:
+  - id: nomatic-travel-pouch-0-4l-feature
+    text: Your phone slips into the open pocket on the front.
+    scope: design
+    status: approved
+    sources: [nomatic-travel-pouch-0-4l]
+    applies_to: [nomatic-travel-pouch-0-4l-1680d]
+claims:
+  - id: ntp04-pro-3
+    kind: pro
+    text: Unclip the strap and the whole pouch can go straight into a bigger bag.
+    voice: reviewers
+    support: three reviews
+    scope: design
+    basis: review
+    sources:
+      - pack-hacker-nomatic-access-pouch
+      - nomads-nation-nomatic-access-pouch-video
+      - brutallyhonest-nomatic-access-pouch
+    observed_on: [nomatic-travel-pouch-0-4l-1680d]
+    status: approved
+    source_notes:
+      - source: pack-hacker-nomatic-access-pouch
+        version: null
+        about: Black 0.4 L Travel Pouch, reviewed as the Access Pouch. Same pocket layout and detachable strap.
+      - source: nomads-nation-nomatic-access-pouch-video
+        version: null
+        about: Black 0.4 L Access Pouch. This video and the written review cover the same test. The supplied 0.4 L rating supersedes the article’s decimal error.
+      - source: brutallyhonest-nomatic-access-pouch
+        version: null
+        about: Black 0.4 L Access Pouch supplied by Nomatic. Hands-on use as a wallet and bag insert.
+    evidence:
+      status: supported
+      note: Pack Hacker used it as both a pouch and a sling. Nomads Nation removes the strap at 05:06–05:16. BrutallyHonest at 14:26 describes moving the packed pouch between bags.
+      checked: '2026-12-29'
+      method: Paraphrased from hands-on sources; version and layout checked against the maker’s page.
+  - id: ntp04-pro-1
+    kind: pro
+    text: The back pocket is a snug fit for a passport.
+    voice: reviewers
+    support: one passport fit and one notebook fit
+    scope: design
+    basis: review
+    sources: [pack-hacker-nomatic-access-pouch, nomads-nation-nomatic-access-pouch-video]
+    observed_on: [nomatic-travel-pouch-0-4l-1680d]
+    status: approved
+    source_notes:
+      - source: pack-hacker-nomatic-access-pouch
+        version: null
+        about: Black 0.4 L Travel Pouch, reviewed as the Access Pouch. Same pocket layout and detachable strap.
+      - source: nomads-nation-nomatic-access-pouch-video
+        version: null
+        about: Black 0.4 L Access Pouch. This video and the written review cover the same test. The supplied 0.4 L rating supersedes the article’s decimal error.
+    evidence:
+      status: supported
+      note: Pack Hacker fitted a passport in the rear pocket. Nomads Nation at 04:30–04:37 fitted a passport-sized notebook snugly. Only the first test used an actual passport.
+      checked: '2026-12-29'
+      method: Paraphrased from hands-on sources; version and layout checked against the maker’s page.
+  - id: ntp04-pro-2
+    kind: pro
+    text: The fabric sides fold out to keep things from spilling when you open the pouch.
+    voice: reviewers
+    support: one review of the opening and one demonstration
+    scope: design
+    basis: review
+    sources: [pack-hacker-nomatic-access-pouch, brutallyhonest-nomatic-access-pouch]
+    observed_on: [nomatic-travel-pouch-0-4l-1680d]
+    status: approved
+    source_notes:
+      - source: pack-hacker-nomatic-access-pouch
+        version: null
+        about: Black 0.4 L Travel Pouch, reviewed as the Access Pouch. Same pocket layout and detachable strap.
+      - source: brutallyhonest-nomatic-access-pouch
+        version: null
+        about: Black 0.4 L Access Pouch supplied by Nomatic. Hands-on use as a wallet and bag insert.
+    evidence:
+      status: supported
+      note: Pack Hacker describes the side gussets controlling the wide opening. BrutallyHonest at 05:50 shows how they hold the contents in while the pouch hangs open.
+      checked: '2026-12-29'
+      method: Paraphrased from hands-on sources; version and layout checked against the maker’s page.
+  - id: ntp04-con-1
+    kind: con
+    text: A bulky item in the middle leaves little room in the front pocket.
+    voice: reviewers
+    support: three reviews
+    scope: design
+    basis: review
+    sources:
+      - pack-hacker-nomatic-access-pouch
+      - nomads-nation-nomatic-access-pouch-video
+      - brutallyhonest-nomatic-access-pouch
+    observed_on: [nomatic-travel-pouch-0-4l-1680d]
+    status: approved
+    source_notes:
+      - source: pack-hacker-nomatic-access-pouch
+        version: null
+        about: Black 0.4 L Travel Pouch, reviewed as the Access Pouch. Same pocket layout and detachable strap.
+      - source: nomads-nation-nomatic-access-pouch-video
+        version: null
+        about: Black 0.4 L Access Pouch. This video and the written review cover the same test. The supplied 0.4 L rating supersedes the article’s decimal error.
+      - source: brutallyhonest-nomatic-access-pouch
+        version: null
+        about: Black 0.4 L Access Pouch supplied by Nomatic. Hands-on use as a wallet and bag insert.
+    evidence:
+      status: supported
+      note: Pack Hacker found the main compartment borrowed space from the front and rear pockets. Nomads Nation at 08:14–08:29 singles out the front. BrutallyHonest at 16:27 found bulky contents awkward to retrieve.
+      checked: '2026-12-29'
+      method: Paraphrased from hands-on sources; version and layout checked against the maker’s page.
+  - id: ntp04-con-2
+    kind: con
+    text: Small items at the bottom can be tricky to reach.
+    voice: reviewers
+    support: one review of the bottom and one of access when full
+    scope: design
+    basis: review
+    sources: [pack-hacker-nomatic-access-pouch, brutallyhonest-nomatic-access-pouch]
+    observed_on: [nomatic-travel-pouch-0-4l-1680d]
+    status: approved
+    source_notes:
+      - source: pack-hacker-nomatic-access-pouch
+        version: null
+        about: Black 0.4 L Travel Pouch, reviewed as the Access Pouch. Same pocket layout and detachable strap.
+      - source: brutallyhonest-nomatic-access-pouch
+        version: null
+        about: Black 0.4 L Access Pouch supplied by Nomatic. Hands-on use as a wallet and bag insert.
+    evidence:
+      status: supported
+      note: Pack Hacker specifically found the bottom hard to reach. BrutallyHonest at 16:27 describes the broader difficulty of getting items out once the pouch is full.
+      checked: '2026-12-29'
+      method: Paraphrased from hands-on sources; version and layout checked against the maker’s page.

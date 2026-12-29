@@ -11,7 +11,7 @@ model:
     - hand
   use:
     - travel
-  build_class: structured
+  build_class: ultralight
   drawings:
   - file: drawings/bagsmart-blast-38l/sketch/bagsmart-blast-38l-sketch-front.svg
     kind: drawing
