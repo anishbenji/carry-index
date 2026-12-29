@@ -1,0 +1,162 @@
+model:
+  id: peak-design-outdoor-backpack-18l
+  brand: peak-design
+  label: Outdoor Backpack 18L
+  family: Outdoor Backpack
+  category: backpack
+  sub_styles: [daypack]
+  carry_modes: [backpack_straps, hand]
+  use: [outdoor]
+  build_class: structured
+  drawings:
+  - file: drawings/peak-design-outdoor-backpack-18l/sketch/peak-design-outdoor-backpack-18l-sketch-front.svg
+    kind: drawing
+    view: front
+    shows_variant: peak-design-outdoor-backpack-18l-terra-shell-210d
+    credit: Carry Journal
+    permission: own
+  - file: drawings/peak-design-outdoor-backpack-18l/sketch/peak-design-outdoor-backpack-18l-sketch-iso.svg
+    kind: drawing
+    view: three-quarter
+    shows_variant: peak-design-outdoor-backpack-18l-terra-shell-210d
+    credit: Carry Journal
+    permission: own
+  - file: drawings/peak-design-outdoor-backpack-18l/sketch/peak-design-outdoor-backpack-18l-sketch-back.svg
+    kind: drawing
+    view: back
+    shows_variant: peak-design-outdoor-backpack-18l-terra-shell-210d
+    credit: Carry Journal
+    permission: own
+  - file: drawings/peak-design-outdoor-backpack-18l/sketch/peak-design-outdoor-backpack-18l-sketch-open.svg
+    kind: drawing
+    view: open
+    label: Main compartment
+    shows_variant: peak-design-outdoor-backpack-18l-terra-shell-210d
+    credit: Carry Journal
+    permission: own
+  photos: []
+  reviews:
+  - source: pack-hacker-peak-design-outdoor-backpack-18l
+    covers: "Pack Hacker finds the size ideal as a daypack. The base collapses when the bag is open, and a hydration hose is hard to route."
+    used_for: []
+  - source: sheclicks-peak-design-outdoor-backpack-18l
+    covers: "SheClicks calls it compact and comfortable."
+    used_for: []
+  pitch:
+    text: "A compact daypack for photo walks."
+    basis: ours
+    decided: '2026-12-29'
+    source: sheclicks-peak-design-outdoor-backpack-18l
+variants:
+- id: peak-design-outdoor-backpack-18l-terra-shell-210d
+  name: Outdoor Backpack 18L
+  page: peak-design-outdoor-backpack-18l
+  link:
+    url: https://www.peakdesign.com/products/outdoor-backpack?Size=18L&Color=Black
+    kind: product-page
+    affiliate_url: null
+  fabric:
+    shell:
+    - peak-design-terra-shell-210d
+    shell_as_written: Terra Shell™ 210D ripstop
+  volume_l: 18
+  weight_g: 1000
+  dims_cm:
+    h: 47.6
+    w: 27.5
+    d: 15.5
+  as_written:
+    weight: "1kg (2.1 lbs)"
+    volume: "18L"
+    dims: "47.6cm x 27.5cm x 15.5cm (18.74\" x 10.83\" x 6.10\")"
+  laptop:
+    max_in: 13
+  units:
+    weight:
+      metric: { g: 1000, from: maker }
+      imperial: { lb: 2.20, from: converted }
+    dims:
+      metric: { cm: [47.6, 27.5, 15.5], from: maker }
+      imperial: { in: [18.74, 10.83, 6.1], from: maker }
+  price:
+    amount: 199.95
+    currency: USD
+    seller: peak-design
+  colourways:
+  - name: Black
+    shell: peak-design-terra-shell-210d
+  - name: Eclipse
+    shell: peak-design-terra-shell-210d
+  - name: Kelp
+    shell: peak-design-terra-shell-210d
+  warranty: Peak Design's lifetime guarantee covers manufacturing defects and failures that stop a product working.
+  checks:
+  - date: '2026-12-28'
+    source: peak-design-outdoor-backpack-18l
+    basis: page
+    method: Maker page for the 18L. External dimensions read as H × W × D. Price from the US store.
+    fields: [name, fabric.shell, volume_l, weight_g, dims_cm, price, laptop, colourways]
+  - date: '2026-12-29'
+    source: bh-peak-design-outdoor-backpack-18l-kelp
+    basis: page
+    method: Retailer listing for the 18L in Kelp, MFR BABPZ-18-KP-1, in stock.
+    fields: [colourways]
+  - date: '2026-12-23'
+    source: peak-design-warranty
+    basis: page
+    method: Maker warranty page
+    fields: [warranty]
+  card:
+    opens:
+      value: clamshell
+      words: "Full rear panel"
+      basis: page
+      source: peak-design-outdoor-backpack-18l
+      read: '2026-12-28'
+      quote: "A full rear access panel makes packing easy"
+    laptop_access:
+      value: inside_main
+      basis: page
+      source: peak-design-outdoor-backpack-18l
+      read: '2026-12-28'
+      quote: "internal sleeve fits up to 13\" MacBook Pro"
+    laptop_fits:
+      value: { inches: 13, device: MacBook Pro }
+      basis: page
+      source: peak-design-outdoor-backpack-18l
+      read: '2026-12-28'
+      quote: "internal sleeve fits up to 13\" MacBook Pro"
+    zips:
+    - words: "#8 and #5 weatherproof UltraZips"
+      basis: page
+      source: peak-design-outdoor-backpack-18l
+      read: '2026-12-28'
+      quote: "Super-durable #8 and #5 weatherproof UltraZips™"
+    max_load: null
+    hip_belt:
+      value: attachment_points
+      words: "sold separately"
+      basis: page
+      source: peak-design-outdoor-backpack-18l
+      read: '2026-12-28'
+      quote: "an optional padded hip belt adds stability"
+    load_lifters: null
+    frame_sheet: null
+    bottle_pockets:
+      value: { count: 2, kind: stretch }
+      basis: page
+      source: peak-design-outdoor-backpack-18l
+      read: '2026-12-28'
+      quote: "two external stretch pockets securely hold items like water bottles"
+    hidden_pocket: null
+    luggage_pass_through: null
+features:
+- id: peak-design-outdoor-backpack-18l-feature
+  text: "The shoulder straps have hidden attachment points for a Capture camera clip."
+  scope: design
+  status: approved
+  sources:
+  - peak-design-outdoor-backpack-18l
+  applies_to:
+  - peak-design-outdoor-backpack-18l-terra-shell-210d
+claims: []

@@ -431,7 +431,7 @@ for (const [path, width] of LISTS.flatMap((path) => [390, 1280].map((width) => [
       if (path === "/backpacks")
         // Counts the bags without a name, so a new bag that has one changes nothing here. Picking or tapping one shows it.
         await expect(svg.locator("[data-point]:not(:has(text))")).toHaveCount(
-          width === 390 ? { "g/L": 165, "L/lb": 164 }[unit] : 128,
+          width === 390 ? { "g/L": 172, "L/lb": 171 }[unit] : 137,
         );
       else {
         const unnamed = await svg
@@ -560,7 +560,10 @@ for (const [path, width] of LISTS.flatMap((path) => [390, 1280].map((width) => [
         // The owner accepted the Access Pouch on a phone (27 Dec 2026: "Yes for 1-9") and left later bags to the content
         // director.
         const pouches = width === 390 ? ["ALPAKA Flight Pouch", "Bellroy Tech Kit Compact"] : [];
-        const totes = width === 390 && unit === "L/lb" ? ["Bellroy Tokyo Totepack Compact 14L"] : [];
+        const totes =
+          width === 390
+            ? { "g/L": ["ALPAKA Flight Tote (M)"], "L/lb": ["Bellroy Tokyo Totepack Compact 14L"] }[unit]
+            : [];
         // The Matador two overlap on a phone.
         const duffels =
           width === 390

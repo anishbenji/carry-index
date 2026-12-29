@@ -1,0 +1,164 @@
+model:
+  id: peak-design-outdoor-backpack-45l
+  brand: peak-design
+  label: Outdoor Backpack 45L
+  family: Outdoor Backpack
+  category: backpack
+  carry_modes: [backpack_straps, hand]
+  use: [outdoor]
+  build_class: structured
+  drawings:
+  - file: drawings/peak-design-outdoor-backpack-45l/sketch/peak-design-outdoor-backpack-45l-sketch-front.svg
+    kind: drawing
+    view: front
+    shows_variant: peak-design-outdoor-backpack-45l-terra-shell-210d
+    credit: Carry Journal
+    permission: own
+  - file: drawings/peak-design-outdoor-backpack-45l/sketch/peak-design-outdoor-backpack-45l-sketch-iso.svg
+    kind: drawing
+    view: three-quarter
+    shows_variant: peak-design-outdoor-backpack-45l-terra-shell-210d
+    credit: Carry Journal
+    permission: own
+  - file: drawings/peak-design-outdoor-backpack-45l/sketch/peak-design-outdoor-backpack-45l-sketch-back.svg
+    kind: drawing
+    view: back
+    shows_variant: peak-design-outdoor-backpack-45l-terra-shell-210d
+    credit: Carry Journal
+    permission: own
+  - file: drawings/peak-design-outdoor-backpack-45l/sketch/peak-design-outdoor-backpack-45l-sketch-open.svg
+    kind: drawing
+    view: open
+    label: Main compartment
+    shows_variant: peak-design-outdoor-backpack-45l-terra-shell-210d
+    credit: Carry Journal
+    permission: own
+  photos: []
+  reviews:
+  - source: pack-hacker-peak-design-outdoor-backpack-45l
+    covers: "Pack Hacker says the metal frame around the edge can be removed."
+    used_for: []
+  - source: half-half-travel-peak-design-outdoor-backpack
+    covers: "Half Half Travel kept being surprised by how much fits."
+    used_for: []
+  pitch:
+    text: "A hiking backpack that takes a large camera insert or several smaller ones."
+    basis: ours
+    decided: '2026-12-29'
+    source: peak-design-outdoor-backpack-45l
+variants:
+- id: peak-design-outdoor-backpack-45l-terra-shell-210d
+  name: Outdoor Backpack 45L
+  page: peak-design-outdoor-backpack-45l
+  link:
+    url: https://www.peakdesign.com/products/outdoor-backpack?Size=45L&Color=Black
+    kind: product-page
+    affiliate_url: null
+  fabric:
+    shell:
+    - peak-design-terra-shell-210d
+    shell_as_written: Terra Shell™ 210D ripstop
+  volume_l: 34.5
+  expands_to_l: 45
+  weight_g: 1800
+  dims_cm:
+    h: 56
+    w: 31
+    d: 17
+  as_written:
+    weight: "Without hip belt: 1.55kgs (3.42 lbs); With hip belt: 1.8kgs (3.97 lbs)"
+    volume: "Roll-top down: 34.5L; Roll-top extended: 45L"
+    dims: "Roll-top down: 56cm x 31cm x 17cm (22.05\" x 12.20\" x 6.69\"); Roll-top extended: 78cm x 31cm x 17cm (30.71\" x 12.20\" x 6.69\")"
+  laptop:
+    max_in: 16
+  units:
+    weight:
+      metric: { g: 1800, from: maker }
+      imperial: { lb: 3.97, from: maker }
+    dims:
+      metric: { cm: [56, 31, 17], from: maker }
+      imperial: { in: [22.05, 12.2, 6.69], from: maker }
+  price:
+    amount: 329.95
+    currency: USD
+    seller: peak-design
+  notes:
+    volume_l: The pack expands to 45 L.
+    dims_cm: Height increases to 780 mm with the roll-top extended.
+  colourways:
+  - name: Black
+    shell: peak-design-terra-shell-210d
+  - name: Eclipse
+    shell: peak-design-terra-shell-210d
+  - name: Cloud
+    shell: peak-design-terra-shell-210d
+  warranty: Peak Design's lifetime guarantee covers manufacturing defects and failures that stop a product working.
+  checks:
+  - date: '2026-12-28'
+    source: peak-design-outdoor-backpack-45l
+    basis: page
+    method: Maker page for the 45L. External dimensions, roll-top down, read as H × W × D. Price from the US store.
+    fields: [name, fabric.shell, volume_l, expands_to_l, weight_g, dims_cm, price, laptop, colourways]
+  - date: '2026-12-23'
+    source: peak-design-warranty
+    basis: page
+    method: Maker warranty page
+    fields: [warranty]
+  card:
+    opens:
+      value: clamshell_flat
+      words: "Rear panel opens flat, plus a roll-top"
+      basis: page
+      source: peak-design-outdoor-backpack-45l
+      read: '2026-12-28'
+      quote: "a massive rear panel unzips to lay the bag completely flat"
+    laptop_access:
+      value: inside_main
+      basis: page
+      source: peak-design-outdoor-backpack-45l
+      read: '2026-12-28'
+      quote: "internal sleeve fits up to 16\" MacBook Pro"
+    laptop_fits:
+      value: { inches: 16, device: MacBook Pro }
+      basis: page
+      source: peak-design-outdoor-backpack-45l
+      read: '2026-12-28'
+      quote: "internal sleeve fits up to 16\" MacBook Pro"
+    zips:
+    - words: "#8 and #5 weatherproof UltraZips"
+      basis: page
+      source: peak-design-outdoor-backpack-45l
+      read: '2026-12-28'
+      quote: "Super-durable #8 and #5 weatherproof UltraZips™"
+    max_load: null
+    hip_belt:
+      value: included
+      words: removable
+      basis: page
+      source: peak-design-outdoor-backpack-45l
+      read: '2026-12-28'
+      quote: "A removable, stowable padded hip belt"
+    load_lifters:
+      value: true
+      basis: page
+      source: peak-design-outdoor-backpack-45l
+      read: '2026-12-28'
+      quote: "quick-adjusting sternum straps and load lifters"
+    frame_sheet: null
+    bottle_pockets:
+      value: { count: 2, kind: stretch }
+      basis: ours
+      decided: '2026-12-29'
+      looked_at: [peak-design-outdoor-backpack-45l]
+    hidden_pocket: null
+    luggage_pass_through: null
+features:
+- id: peak-design-outdoor-backpack-45l-feature
+  text: "You can tuck the padded hip belt away or take it off altogether."
+  scope: design
+  status: approved
+  sources:
+  - peak-design-outdoor-backpack-45l
+  applies_to:
+  - peak-design-outdoor-backpack-45l-terra-shell-210d
+claims: []
