@@ -1353,8 +1353,8 @@
   },
   {
     "airline": "Japan Airlines",
-    "checked": "2026-11-02",
-    "evidence": "85e1780af1320b19dbe31dd1a6fe5292a0270e9be23f49541bd526e94f361368",
+    "checked": "2026-12-29",
+    "evidence": "61201e13f97a348bdafa4419a62938d5349ee3e443d265489a40c350372cf312",
     "co": {
       "size": "international",
       "weight": ""
@@ -2227,7 +2227,7 @@
   {
     "airline": "Thai Airways",
     "checked": "2026-11-02",
-    "evidence": "0e970ac3a37610c3d1c9475e9afea7cab1b9d0dbfc31be95827ad497b506b672",
+    "evidence": "13246d22e51c346dbd32b1944c4fb9cdd22dfe181bcb39c95a02c0caa01ba116",
     "co": {
       "size": "check total rule",
       "weight": ""

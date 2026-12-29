@@ -2022,5 +2022,67 @@
    "read": "2026-12-28",
    "from": "page"
   }
+ },
+ {
+  "name": "Japan Airlines",
+  "region": [
+   "Asia"
+  ],
+  "carryOn": {
+   "dims_cm": [
+    55,
+    40,
+    25
+   ],
+   "linear_cm": 115,
+   "weight_kg": null
+  },
+  "personal": {
+   "dims_cm": null,
+   "linear_cm": null,
+   "weight_kg": null,
+   "underSeatOnly": true,
+   "allowed": true
+  },
+  "combined_kg": 10,
+  "fareNote": "",
+  "source": "https://www.jal.co.jp/jp/en/inter/baggage/inflight/",
+  "quote": "The total weight of both items must not exceed 10kg (22lbs)",
+  "checked": "2026-12-29",
+  "status": "verified",
+  "by": "manual (apply.mjs)"
+ },
+ {
+  "name": "Thai Airways",
+  "region": "Asia",
+  "carryOn": {
+   "dims_cm": [
+    56,
+    45,
+    25
+   ],
+   "linear_cm": 115,
+   "weight_kg": 7
+  },
+  "personal": {
+   "dims_cm": [
+    37.5,
+    25,
+    12.5
+   ],
+   "linear_cm": 75,
+   "weight_kg": 1.5,
+   "underSeatOnly": false,
+   "allowed": true
+  },
+  "combined_kg": null,
+  "fareNote": "Page also states a looser rule: one bag not over 7 kg or 45 linear inches (~115 cm).",
+  "source": "https://www.thaiairways.com/en-th/content/baggage/carry-on-baggage/",
+  "quote": "Total weight of the carry-on baggage must not exceed seven kg (15 lb).",
+  "checked": "2026-11-02",
+  "status": "verified",
+  "seedDiff": "matches (official adds 115 cm linear and 75 cm linear for handbag)",
+  "render": "static",
+  "anchor": "width 45 cm (18 inches), thickness 25 cm (10 inches)"
  }
 ]

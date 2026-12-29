@@ -7731,9 +7731,9 @@
    ]
   },
   "src": "https://www.jal.co.jp/jp/en/inter/baggage/inflight/",
-  "v": "2026-11-02",
+  "v": "2026-12-29",
   "seed": "June 17, 2026",
-  "quote": "The total weight of both items must not exceed 10kg (22lbs)."
+  "quote": "The total weight of both items must not exceed 10kg (22lbs)"
  },
  {
   "n": "Jazeera Airways",
@@ -12686,7 +12686,7 @@
    "pi": [],
    "gen": []
   },
-  "src": "https://www.thaiairways.com/en/travel_information/baggage.page",
+  "src": "https://www.thaiairways.com/en-th/content/baggage/carry-on-baggage/",
   "v": "2026-11-02",
   "seed": "August 28, 2025",
   "quote": "Total weight of the carry-on baggage must not exceed seven kg (15 lb)."
