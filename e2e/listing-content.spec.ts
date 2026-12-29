@@ -246,7 +246,7 @@ test("every approved listing view loads in order on scroll and bag drawings load
     await page.goto(path);
     const cards = page.locator("#packs .card");
     expect(await cards.count()).toBeGreaterThan(0);
-    for (const card of await cards.all()) {
+    for (const [at, card] of (await cards.all()).entries()) {
       const slug = await card.getAttribute("data-model");
       if (!slug) throw new Error("Card without model");
       const expected = drawingViews(sets[slug]).map(([, drawing]) => drawing.src);
@@ -274,8 +274,16 @@ test("every approved listing view loads in order on scroll and bag drawings load
         views.map(({ src }) => src),
         `${path}: ${slug} exact views`,
       ).toEqual(expected);
+      // The listing script loads all of the first card's at once, marked by their priority, and makes them lazy again
+      // when the last is decoded or after 5 s, so one that has just loaded can still be eager.
+      if (at === 0) {
+        for (const drawing of await card.locator(".draw img").all()) {
+          await expect(drawing).toHaveJSProperty("fetchPriority", "high");
+          await expect(drawing).toHaveAttribute("loading", "lazy", { timeout: 10_000 });
+        }
+      }
       for (const [index, { src, loading, loaded }] of views.entries()) {
-        if (index >= 2) expect(loading, `${path}: ${src} is lazy`).toBe("lazy");
+        if (at > 0 && index >= 2) expect(loading, `${path}: ${src} is lazy`).toBe("lazy");
         expect(loaded, `${path}: ${src} loads when scrolled to`).toBe(true);
         await expect.poll(() => fetched.has(src ?? ""), `${path}: ${src} is requested`).toBe(true);
       }
