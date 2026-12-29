@@ -7,6 +7,11 @@ Some of these bags also come in other fabrics. The [polyester article](/fabrics/
 ## ALPAKA {#alpaka}
 
 - **Axoflux 300D polyester:** recycled and PFAS-free *(maker claim)* [^1][^2].
+- **Axoflux 600D recycled polyester:** the recycled polyester shell of the Black and Army Green versions *(maker claim)* [^46].
+
+## BAGSMART {#bagsmart}
+
+- **300D Oxford polyester:** the shell of the backpack in the set *(maker claim)* [^47].
 
 ## Bellroy {#bellroy}
 
@@ -29,6 +34,10 @@ Some of these bags also come in other fabrics. The [polyester article](/fabrics/
 ## NIID {#niid}
 
 - **NEO Shield 210D:** a fabric that NIID lists as "Polyester / Nylon" *(maker claim)* [^11].
+
+## Nomatic {#nomatic}
+
+- **90% polyester / 10% nylon:** the shell fabric *(maker claim)* [^48].
 
 ## Orbitkey {#orbitkey}
 
@@ -54,7 +63,9 @@ Some of these bags also come in other fabrics. The [polyester article](/fabrics/
 
 - **840D recycled polyester:** the shell of one version *(maker claim)* [^35].
 - **400D recycled polyester:** the shell of the Green Aviator-T33 in all three sizes, the Dark Blue 1.5L and 3.5L, and the standard and Trail Wanderer versions of the Aviator-T37 *(maker claim)* [^36][^37][^38][^39][^40].
-- **400D polyester:** the shell of the standard versions, over an 840D polyester base *(maker claim)* [^41][^42].
+- **400D polyester:** the shell of the standard UrbanEX-T77 in both sizes, over an 840D polyester base *(maker claim)* [^41][^42]. The Moss Green Light-T12 1L has a 400D ripstop polyester shell *(maker claim)* [^50]. The standard and Trail Wanderer versions of the Navigator-T66 Liteway use a 400D ripstop polyester over a 1680D polyester base *(maker claim)* [^52][^53][^54][^55].
+- **600D recycled polyester:** the shell of the standard Light-T12, except for the Moss Green 1L *(maker claim)* [^50][^51].
+- **1680D recycled polyester:** the shell fabric *(maker claim)* [^49].
 
 ## Troubadour {#troubadour}
 

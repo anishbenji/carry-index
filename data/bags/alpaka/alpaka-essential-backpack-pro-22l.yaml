@@ -1,0 +1,281 @@
+model:
+  id: alpaka-essential-backpack-pro-22l
+  brand: alpaka
+  label: Essential Backpack Pro
+  family: Essential
+  category: backpack
+  sub_styles: [daypack]
+  carry_modes: [backpack_straps, hand]
+  use: [edc]
+  build_class: structured
+  drawings:
+    - file: drawings/alpaka-essential-backpack-pro-22l/sketch/alpaka-essential-backpack-pro-22l-sketch-front.svg
+      kind: drawing
+      view: front
+      shows_variant: alpaka-essential-backpack-pro-22l
+      credit: Carry Journal
+      permission: own
+    - file: drawings/alpaka-essential-backpack-pro-22l/sketch/alpaka-essential-backpack-pro-22l-sketch-iso.svg
+      kind: drawing
+      view: three-quarter
+      shows_variant: alpaka-essential-backpack-pro-22l
+      credit: Carry Journal
+      permission: own
+    - file: drawings/alpaka-essential-backpack-pro-22l/sketch/alpaka-essential-backpack-pro-22l-sketch-side.svg
+      kind: drawing
+      view: side
+      shows_variant: alpaka-essential-backpack-pro-22l
+      credit: Carry Journal
+      permission: own
+    - file: drawings/alpaka-essential-backpack-pro-22l/sketch/alpaka-essential-backpack-pro-22l-sketch-back.svg
+      kind: drawing
+      view: back
+      shows_variant: alpaka-essential-backpack-pro-22l
+      credit: Carry Journal
+      permission: own
+    - file: drawings/alpaka-essential-backpack-pro-22l/sketch/alpaka-essential-backpack-pro-22l-sketch-open.svg
+      kind: drawing
+      view: open
+      label: Main compartment
+      shows_variant: alpaka-essential-backpack-pro-22l
+      credit: Carry Journal
+      permission: own
+  photos: []
+  reviews:
+    - source: pack-hacker-alpaka-essential-backpack-pro-22l
+      covers: Two weeks of use. Does not look large but has room; the sternum strap end came loose.
+      used_for: []
+    - source: cgmagazine-alpaka-essential-backpack-pro-22l
+      covers: 22 L Black Axoflux 210D. Two weeks of commuting. Review uses the Essentials Pack name. Affiliate links.
+      used_for: []
+    - source: nomads-nation-alpaka-essential-backpack-pro-22l
+      covers: 22 L Black Axoflux 210D. General free-gear disclosure. Affiliate links.
+      used_for: []
+  pitch:
+    text: A work backpack with a separate laptop compartment and room for a change of clothes.
+    basis: ours
+    decided: '2026-12-29'
+    source: pack-hacker-alpaka-essential-backpack-pro-22l
+variants:
+  - id: alpaka-essential-backpack-pro-22l
+    name: Essential Backpack Pro
+    page: alpaka-essential-backpack-pro-22l
+    link:
+      url: https://alpakagear.com/products/essential-backpack-pro-22l
+      kind: product-page
+      affiliate_url: null
+    fabric:
+      shell: [alpaka-axoflux-210d-nylon]
+      shell_as_written: Axoflux 210D ripstop nylon in Black or Green
+      lining: Axoflux X-Grid 150D ripstop polyester in Gray
+    volume_l: 22
+    weight_g: 900
+    dims_cm: {h: 45, w: 27.5, d: 18}
+    as_written:
+      weight: 900g (2lbs)
+      volume: 22L
+      dims: 'Height: 45cm (17.7”) Width: 27.5cm (10.8”) Depth: 18cm (7.1”)'
+    units:
+      weight:
+        metric: {g: 900, from: maker}
+        imperial: {lb: 2, from: maker}
+      dims:
+        metric: {cm: [45, 27.5, 18], from: maker}
+        imperial: {in: [17.7, 10.8, 7.1], from: maker}
+    laptop: {max_in: 16}
+    price: {amount: 149, currency: USD, seller: alpaka}
+    warranty: Lifetime warranty against manufacturing defects
+    colourways:
+      - {name: Black, shell: alpaka-axoflux-210d-nylon}
+      - {name: Green, shell: alpaka-axoflux-210d-nylon}
+    checks:
+      - date: '2026-12-29'
+        source: alpaka-essential-backpack-pro-22l
+        basis: page
+        method: Maker product page, US prices, each colour selected
+        fields: [name, fabric.shell, fabric.lining, volume_l, weight_g, dims_cm, laptop, price, colourways]
+      - date: '2026-12-29'
+        source: alpaka-faqs
+        basis: page
+        method: Maker FAQ page, Warranty
+        fields: [warranty]
+    card:
+      opens: null
+      laptop_access: null
+      laptop_fits:
+        value: {inches: 16, device: laptop}
+        basis: page
+        source: alpaka-essential-backpack-pro-22l
+        read: '2026-12-29'
+        quote: 16” laptop compartment (MacBook)
+      zips:
+        - words: YKK zips
+          basis: page
+          source: alpaka-essential-backpack-pro-22l
+          read: '2026-12-29'
+          quote: Weather-resistant fabrics with YKK zippers
+      max_load: null
+      hip_belt: null
+      load_lifters: null
+      frame_sheet: null
+      bottle_pockets:
+        value: {count: 2, kind: external}
+        basis: page
+        source: alpaka-essential-backpack-pro-22l
+        read: '2026-12-29'
+        quote: 2 external water bottle pockets
+      hidden_pocket:
+        value: true
+        basis: page
+        source: alpaka-essential-backpack-pro-22l
+        read: '2026-12-29'
+        quote: Hidden side zipper pocket
+      luggage_pass_through:
+        value: true
+        basis: page
+        source: alpaka-essential-backpack-pro-22l
+        read: '2026-12-29'
+        quote: Padded back panel with luggage pass-through
+features:
+  - id: alpaka-essential-backpack-pro-22l-feature
+    text: An AirTag slips into a hidden sleeve in the main compartment.
+    scope: design
+    status: approved
+    sources: [alpaka-essential-backpack-pro-22l]
+    applies_to: [alpaka-essential-backpack-pro-22l]
+claims:
+  - id: aebp22-pro-1
+    kind: pro
+    text: The soft shoulder straps flex easily and feel comfortable on a commute.
+    voice: reviewers
+    support: two reviews of comfort and one of flexibility
+    scope: design
+    basis: review
+    sources: [pack-hacker-alpaka-essential-backpack-pro-22l, cgmagazine-alpaka-essential-backpack-pro-22l]
+    observed_on: [alpaka-essential-backpack-pro-22l]
+    status: approved
+    source_notes:
+      - source: pack-hacker-alpaka-essential-backpack-pro-22l
+        version: null
+        about: 22 L Black Axoflux 210D. Two weeks of use. Affiliate links.
+      - source: cgmagazine-alpaka-essential-backpack-pro-22l
+        version: null
+        about: 22 L Black Axoflux 210D. Two weeks of commuting. Review uses the Essentials Pack name. Affiliate links.
+    evidence:
+      status: supported
+      note: Pack Hacker, External Components, describes soft, flexible straps and comfortable daily use. CGMagazine found the padding comfortable after two weeks of commuting and would prefer wider straps for broad shoulders. Its 22 L size, external bottle pockets and magnetic chest strap identify the Pro. No heavy-load test is implied.
+      checked: '2026-12-29'
+      method: Paraphrased from hands-on sources; version and layout checked against the maker’s page.
+  - id: aebp22-pro-2
+    kind: pro
+    text: A phone and wallet fit in the top pocket with room for a sunglasses case.
+    voice: reviewers
+    support: one packing test and one review of the pocket
+    scope: design
+    basis: review
+    sources: [pack-hacker-alpaka-essential-backpack-pro-22l, nomads-nation-alpaka-essential-backpack-pro-22l]
+    observed_on: [alpaka-essential-backpack-pro-22l]
+    status: approved
+    source_notes:
+      - source: pack-hacker-alpaka-essential-backpack-pro-22l
+        version: null
+        about: 22 L Black Axoflux 210D. Two weeks of use. Affiliate links.
+      - source: nomads-nation-alpaka-essential-backpack-pro-22l
+        version: null
+        about: 22 L Black Axoflux 210D. General free-gear disclosure. Affiliate links.
+    evidence:
+      status: supported
+      note: Pack Hacker fitted all three together with earbuds and lip balm. Nomads Nation showed the pocket’s built-in dividers and usable space (08:49–09:49).
+      checked: '2026-12-29'
+      method: Paraphrased from hands-on sources; version and layout checked against the maker’s page.
+  - id: aebp22-pro-3
+    kind: pro
+    text: It rides upright on a suitcase handle, keeping the pockets easy to reach.
+    voice: reviewers
+    support: one demonstration of the position and one of the fit
+    scope: design
+    basis: review
+    sources: [nomads-nation-alpaka-essential-backpack-pro-22l, pack-hacker-alpaka-essential-backpack-pro-22l]
+    observed_on: [alpaka-essential-backpack-pro-22l]
+    status: approved
+    source_notes:
+      - source: nomads-nation-alpaka-essential-backpack-pro-22l
+        version: null
+        about: 22 L Black Axoflux 210D. General free-gear disclosure. Affiliate links.
+      - source: pack-hacker-alpaka-essential-backpack-pro-22l
+        version: null
+        about: 22 L Black Axoflux 210D. Two weeks of use. Affiliate links.
+    evidence:
+      status: supported
+      note: Nomads Nation showed the bag riding upright on a wheeled case (17:17–17:47). Pack Hacker found it slid easily over a suitcase handle.
+      checked: '2026-12-29'
+      method: Paraphrased from hands-on sources; version and layout checked against the maker’s page.
+  - id: aebp22-con-1
+    kind: con
+    text: The laptop sleeve leaves little clearance above the base.
+    voice: reviewers
+    support: two reviews of clearance and one of cushioning
+    scope: design
+    basis: review
+    sources:
+      - pack-hacker-alpaka-essential-backpack-pro-22l
+      - nomads-nation-alpaka-essential-backpack-pro-22l
+      - cgmagazine-alpaka-essential-backpack-pro-22l
+    observed_on: [alpaka-essential-backpack-pro-22l]
+    status: approved
+    source_notes:
+      - source: pack-hacker-alpaka-essential-backpack-pro-22l
+        version: null
+        about: 22 L Black Axoflux 210D. Two weeks of use. Affiliate links.
+      - source: nomads-nation-alpaka-essential-backpack-pro-22l
+        version: null
+        about: 22 L Black Axoflux 210D. General free-gear disclosure. Affiliate links.
+      - source: cgmagazine-alpaka-essential-backpack-pro-22l
+        version: null
+        about: 22 L Black Axoflux 210D. Two weeks of commuting. Review uses the Essentials Pack name. Affiliate links.
+    evidence:
+      status: supported
+      note: Pack Hacker found that the laptop could reach the base. Nomads Nation described modest clearance (08:04) and heard a knock when setting the bag down on wood (15:05–15:46). CGMagazine found the cushioning adequate. No damage or movement in use is inferred.
+      checked: '2026-12-29'
+      method: Paraphrased from hands-on sources; version and layout checked against the maker’s page.
+  - id: aebp22-con-2
+    kind: con
+    text: Wide bottles catch where the side pockets narrow at the bottom.
+    voice: reviewers
+    support: two reviews
+    scope: design
+    basis: review
+    sources: [pack-hacker-alpaka-essential-backpack-pro-22l, nomads-nation-alpaka-essential-backpack-pro-22l]
+    observed_on: [alpaka-essential-backpack-pro-22l]
+    status: approved
+    source_notes:
+      - source: pack-hacker-alpaka-essential-backpack-pro-22l
+        version: null
+        about: 22 L Black Axoflux 210D. Two weeks of use. Affiliate links.
+      - source: nomads-nation-alpaka-essential-backpack-pro-22l
+        version: null
+        about: 22 L Black Axoflux 210D. General free-gear disclosure. Affiliate links.
+    evidence:
+      status: supported
+      note: Pack Hacker found wide bottles hard to slide down the tapered pockets. Nomads Nation showed the narrow base and how high a large bottle sat (09:49–11:31, 14:39–14:52).
+      checked: '2026-12-29'
+      method: Paraphrased from hands-on sources; version and layout checked against the maker’s page.
+  - id: aebp22-con-3
+    kind: con
+    text: Bulky things in the front pocket can stop the lid folding back.
+    voice: reviewers
+    support: one review
+    scope: design
+    basis: review
+    sources: [pack-hacker-alpaka-essential-backpack-pro-22l]
+    observed_on: [alpaka-essential-backpack-pro-22l]
+    status: approved
+    source_notes:
+      - source: pack-hacker-alpaka-essential-backpack-pro-22l
+        version: null
+        about: 22 L Black Axoflux 210D. Two weeks of use. Affiliate links.
+    evidence:
+      status: supported
+      note: Pack Hacker found that bulky items in the front pocket pressed into the main compartment and stopped the lid folding back neatly.
+      checked: '2026-12-29'
+      method: Paraphrased from hands-on sources; version and layout checked against the maker’s page.

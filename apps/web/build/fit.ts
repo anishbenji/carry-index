@@ -2,7 +2,6 @@ import { createHash } from "node:crypto";
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { isDeepStrictEqual } from "node:util";
-import { sizesFile } from "../../../packages/deploy/src/airline-sizes.ts";
 import type { Packed, PackedBag, unpack } from "../src/scripts/fit.ts";
 import { sizes } from "../src/scripts/fit.ts";
 import { help, words } from "./fit-labels.ts";
@@ -33,18 +32,6 @@ export function packBag(versions: ReturnType<typeof unpack>["bag"]): PackedBag {
   });
 }
 
-/** The fewest files that keep the rules and a reader's file of sizes within budget together at 600 bags; each one more
- * adds to the summary, which readers who never open the airline list download too. */
-export const SIZES_FILES = 5;
-
-/** The bags' sizes in the files that hold them. */
-export function sizesFiles(bags: Record<string, PackedBag>) {
-  const parts = Array.from({ length: SIZES_FILES }, (): Record<string, PackedBag> => ({}));
-  for (const [slug, versions] of Object.entries(bags))
-    (parts[sizesFile(slug, SIZES_FILES)] as (typeof parts)[number])[slug] = versions;
-  return parts;
-}
-
 export function fitAssets(path: string, css: { summary: string; rules: string }) {
   const files = new Map<string, string>();
   function exported(kind: string) {
@@ -64,13 +51,23 @@ export function fitAssets(path: string, css: { summary: string; rules: string })
     return { url: `/${file}`, integrity: `sha256-${hash.toString("base64")}` };
   }
   const { rows, bags }: Rules & { bags: Record<string, ReturnType<typeof unpack>["bag"]> } = exported("rules");
-  const parts = sizesFiles(Object.fromEntries(Object.entries(bags).map(([slug, v]) => [slug, packBag(v)])));
+  const counts: Record<string, (number[][] | null)[]> = exported("summary");
+  // Both files are the same however many bags there are: a page or card carries its own bag's numbers. The deploy gate
+  // still asks each file for its list of bags, so both send an empty one.
   const summary = asset("summary", {
     css: css.summary,
     words,
-    rules: asset("rules", { help, css: css.rules, ...pack({ rows }) }),
-    sizes: parts.map((part) => asset("sizes", part)),
-    models: exported("summary"),
+    rules: asset("rules", { help, css: css.rules, ...pack({ rows }), bags: {} }),
+    models: {},
   });
-  return { files, summary };
+  const own = Object.fromEntries(
+    [...new Set([...Object.keys(counts), ...Object.keys(bags)])].map((slug) => {
+      const [versions, sizes] = [counts[slug], bags[slug]];
+      const measured = (list?: readonly unknown[]) => list?.map((version) => version !== null);
+      if (!versions || !sizes || !isDeepStrictEqual(measured(versions), measured(sizes)))
+        throw new Error(`${slug}: airline counts and sizes do not cover the same versions`);
+      return [slug, { page: JSON.stringify([versions, packBag(sizes)]), card: JSON.stringify(versions) }];
+    }),
+  );
+  return { files, summary, own };
 }

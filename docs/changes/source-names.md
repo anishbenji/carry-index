@@ -1,0 +1,1 @@
+No change to the site. A review site whose own name repeats a word, such as "Half Half Travel", now passes the check for doubled words without being typed into it. A doubled word in our own sentences still stops the build, also right beside such a name.

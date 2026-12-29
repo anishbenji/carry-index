@@ -149,4 +149,126 @@ features:
   - osprey-farpoint-40
   applies_to:
   - osprey-farpoint-40-nylon-210d-recycled-high-tenacity
-claims: []
+claims:
+  - id: ofp40-pro-1
+    kind: pro
+    text: It felt comfortable to carry with a week’s clothes and gear inside.
+    voice: reviewers
+    support: one review
+    scope: design
+    basis: review
+    sources:
+      - cleverhiker-osprey-farpoint-40
+    observed_on:
+      - osprey-farpoint-40-nylon-210d-recycled-high-tenacity
+    status: approved
+    source_notes:
+      - source: cleverhiker-osprey-farpoint-40
+        version: null
+        about: Current Farpoint 40 with top laptop access and stretch pockets.
+    evidence:
+      status: supported
+      note: CleverHiker, Comfort & Fit, carried a week’s clothes and gear comfortably. The top laptop zip in Features
+        and the fabrics in Durability & Protection identify the current pack. This applies to that load. Pack Hacker’s
+        shorter-torso caveat concerned the previous version.
+      checked: '2026-12-29'
+      method: Research agent found the sources; a separate checker re-opened each one and checked the line against it.
+    wording_note: The owner approved this wording on 29 Dec 2026.
+  - id: ofp40-pro-2
+    kind: pro
+    text: Bulky items go in easily through the wide front opening.
+    voice: reviewers
+    support: one review
+    scope: design
+    basis: review
+    sources:
+      - cleverhiker-osprey-farpoint-40
+    observed_on:
+      - osprey-farpoint-40-nylon-210d-recycled-high-tenacity
+    status: approved
+    source_notes:
+      - source: cleverhiker-osprey-farpoint-40
+        version: null
+        about: Current Farpoint 40 with top laptop access and stretch pockets.
+    evidence:
+      status: supported
+      note: CleverHiker, Should You Buy and Organization & Storage, found it easy to put bulky items through the wide
+        opening. Osprey’s Farpoint 40 Features confirm the large front opening.
+      checked: '2026-12-29'
+      method: Research agent found the sources; a separate checker re-opened each one and checked the line against it.
+    wording_note: The owner approved this wording on 29 Dec 2026.
+  - id: ofp40-con-4
+    kind: con
+    text: Small things can get jumbled together in the open main compartment.
+    voice: reviewers
+    support: one review of loose items and one of the layout
+    scope: design
+    basis: review
+    sources:
+      - cleverhiker-osprey-farpoint-40
+      - pack-hacker-osprey-farpoint-40
+    observed_on:
+      - osprey-farpoint-40-nylon-210d-recycled-high-tenacity
+    status: approved
+    source_notes:
+      - source: cleverhiker-osprey-farpoint-40
+        version: null
+        about: Current Farpoint 40 with top laptop access and stretch pockets.
+      - source: pack-hacker-osprey-farpoint-40
+        version: earlier version
+        about: Earlier 450D version with the same sparse main compartment. No claim about the changed front or laptop
+          pockets.
+    evidence:
+      status: supported
+      note: CleverHiker, Organization & Storage, recommends small bags to keep loose items from getting mixed up in
+        the current 210D/420D pack. Pack Hacker, Inside The Pack, confirms the open layout on the earlier 450D pack.
+      checked: '2026-12-29'
+      method: Research agent found the sources; a separate checker re-opened each one and checked the line against it.
+    wording_note: The owner approved this wording on 29 Dec 2026.
+  - id: ofp40-con-2
+    kind: con
+    text: The laptop sleeve has very little padding on the outside.
+    voice: reviewers
+    support: one review
+    scope: design
+    basis: review
+    sources:
+      - cleverhiker-osprey-farpoint-40
+    observed_on:
+      - osprey-farpoint-40-nylon-210d-recycled-high-tenacity
+    status: approved
+    source_notes:
+      - source: cleverhiker-osprey-farpoint-40
+        version: null
+        about: Current Farpoint 40 with top laptop access and stretch pockets.
+    evidence:
+      status: supported
+      note: CleverHiker, Durability & Protection, found little padding on the outer face. The other side is protected
+        by the frame. The overall protection described in the photo caption does not contradict this specific observation.
+      checked: '2026-12-29'
+      method: Research agent found the sources; a separate checker re-opened each one and checked the line against it.
+    wording_note: The owner approved this wording on 29 Dec 2026.
+  - id: ofp40-con-1
+    kind: con
+    text: The front straps can get in the way of the main zip.
+    voice: reviewers
+    support: one review
+    scope: design
+    basis: review
+    sources:
+      - pack-hacker-osprey-farpoint-40
+    observed_on: []
+    status: approved
+    source_notes:
+      - source: pack-hacker-osprey-farpoint-40
+        version: earlier version
+        about: Earlier 450D version. The current Farpoint 40 page retains the large front opening and double straps
+          with fabric sidewalls.
+    evidence:
+      status: supported
+      note: Pack Hacker, External Components and Inside The Pack, found the buckled straps drew fabric over the zip
+        and made the main compartment awkward to reach. Osprey’s Farpoint 40 Features retain the front opening and two
+        WingJacket straps with fabric sidewalls. No fixed opening sequence is claimed.
+      checked: '2026-12-29'
+      method: Research agent found the sources; a separate checker re-opened each one and checked the line against it.
+    wording_note: The owner approved this wording on 29 Dec 2026.

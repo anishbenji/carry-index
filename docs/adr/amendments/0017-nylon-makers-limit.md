@@ -1,6 +1,7 @@
 # Amendment to ADR-0017: 18,000-byte HTML limit for `/fabrics/nylon-makers`
 
-- **Status:** Proposed (28 Dec 2026); accepted when the owner merges it
+- **Status:** Proposed (28 Dec 2026); accepted when the owner merges it; its limit and route type are
+  replaced by the [two-page-limits amendment](0017-two-page-limits.md) (29 Dec 2026)
 - **Amends:** [ADR-0017](../0017-budgets.md) (N2) and its
   [route-type budgets amendment](0017-route-type-budgets.md) (4 Dec 2026). Raises only the HTML size limit of
   `/fabrics/nylon-makers`. Every other fabric page, and every other Learn page, keeps its 14,000-byte limit.

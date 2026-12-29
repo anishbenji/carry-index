@@ -162,3 +162,140 @@ claims:
   observed_on:
   - osprey-farpoint-55-nylon-210d-recycled-high-tenacity
   status: approved
+- id: ofp55-pro-1
+  kind: pro
+  text: The hip belt takes some of the strain off your shoulders on long walks.
+  voice: reviewers
+  support: two reviews
+  scope: design
+  basis: review
+  sources:
+    - outdoorsmagic-osprey-farpoint-55
+    - pack-hacker-osprey-farpoint-55
+  observed_on:
+    - osprey-farpoint-55-nylon-210d-recycled-high-tenacity
+  status: approved
+  source_notes:
+    - source: outdoorsmagic-osprey-farpoint-55
+      version: null
+      about: Current nylon version. The review lists a 420D base and 1.87 kg. Its daypack capacity conflicts with
+        Osprey’s and is unused.
+    - source: pack-hacker-osprey-farpoint-55
+      version: earlier version
+      about: Earlier polyester version. Osprey’s Farpoint 55 Travel Pack page still shows the load-bearing frame,
+        hip belt, detachable daypack and mesh pocket in the front flap.
+  evidence:
+    status: supported
+    note: Outdoors Magic, Comfort & Fit and What We’d Change, found the belt transferred weight on long carries despite
+      its modest padding. Pack Hacker, Fit Notes, describes the same transfer on the earlier, thicker belt. Osprey’s
+      Farpoint 55 Carry Info confirms the frame transfers weight to the hip belt.
+    checked: '2026-12-29'
+    method: Research agent found the sources; a separate checker re-opened each one and checked the line against it.
+  wording_note: The owner approved this wording on 29 Dec 2026.
+- id: ofp55-pro-3
+  kind: pro
+  text: The main bag opens like a suitcase, making it easy to see what’s inside.
+  voice: reviewers
+  support: one review
+  scope: design
+  basis: review
+  sources:
+    - outdoorsmagic-osprey-farpoint-55
+  observed_on:
+    - osprey-farpoint-55-nylon-210d-recycled-high-tenacity
+  status: approved
+  source_notes:
+    - source: outdoorsmagic-osprey-farpoint-55
+      version: null
+      about: Current nylon version. The review lists a 420D base and 1.87 kg. Its daypack capacity conflicts with
+        Osprey’s and is unused.
+  evidence:
+    status: supported
+    note: Outdoors Magic, Travel Performance, describes seeing and reaching packed gear through the suitcase opening.
+      Osprey’s Farpoint 55 Features confirm front-panel access. No claim about seeing beneath other layers.
+    checked: '2026-12-29'
+    method: Research agent found the sources; a separate checker re-opened each one and checked the line against it.
+  wording_note: The owner approved this wording on 29 Dec 2026.
+- id: ofp55-pro-2
+  kind: pro
+  text: The daypack has its own padded laptop sleeve.
+  voice: reviewers
+  support: one review and the maker’s features list
+  scope: design
+  basis: review
+  sources:
+    - pack-hacker-osprey-farpoint-55
+    - osprey-farpoint-fairview-travel-daypack
+  observed_on: []
+  status: approved
+  source_notes:
+    - source: pack-hacker-osprey-farpoint-55
+      version: earlier version
+      about: Earlier polyester version. Osprey’s Farpoint 55 Travel Pack page still shows the load-bearing frame,
+        hip belt, detachable daypack and mesh pocket in the front flap.
+    - source: osprey-farpoint-fairview-travel-daypack
+      version: null
+      about: Features list for the 15 L daypack included with the Farpoint 55. It lists a padded sleeve for a laptop or
+        hydration reservoir. Not a hands-on test.
+  evidence:
+    status: supported
+    note: Pack Hacker, Inside The Pack, found the detachable daypack’s laptop sleeve handy on café trips. Osprey’s
+      Farpoint 55 Features identify the included Farpoint/Fairview Travel Daypack. The daypack’s own Features confirm
+      the padding.
+    checked: '2026-12-29'
+    method: Research agent found the sources; a separate checker re-opened each one and checked the line against it.
+  wording_note: The owner approved this wording on 29 Dec 2026.
+- id: ofp55-con-2
+  kind: con
+  text: The main bag has few pockets for keeping small things separate.
+  voice: reviewers
+  support: two reviews
+  scope: design
+  basis: review
+  sources:
+    - outdoorsmagic-osprey-farpoint-55
+    - pack-hacker-osprey-farpoint-55
+  observed_on:
+    - osprey-farpoint-55-nylon-210d-recycled-high-tenacity
+  status: approved
+  source_notes:
+    - source: outdoorsmagic-osprey-farpoint-55
+      version: null
+      about: Current nylon version. The review lists a 420D base and 1.87 kg. Its daypack capacity conflicts with
+        Osprey’s and is unused.
+    - source: pack-hacker-osprey-farpoint-55
+      version: earlier version
+      about: Earlier polyester version. Osprey’s Farpoint 55 Travel Pack page still shows the load-bearing frame,
+        hip belt, detachable daypack and mesh pocket in the front flap.
+  evidence:
+    status: supported
+    note: Outdoors Magic, What We’d Change, wanted another pocket for small items. Pack Hacker, Inside The Pack, found
+      few divisions but liked the open space. Osprey’s Farpoint 55 Features confirm the large compartment and mesh
+      lid pocket. No reliance on the earlier side-wall pocket.
+    checked: '2026-12-29'
+    method: Research agent found the sources; a separate checker re-opened each one and checked the line against it.
+  wording_note: The owner approved this wording on 29 Dec 2026.
+- id: ofp55-con-1
+  kind: con
+  text: With a full load, the pack can stick out quite a way behind you.
+  voice: reviewers
+  support: one review
+  scope: design
+  basis: review
+  sources:
+    - outdoorsmagic-osprey-farpoint-55
+  observed_on:
+    - osprey-farpoint-55-nylon-210d-recycled-high-tenacity
+  status: approved
+  source_notes:
+    - source: outdoorsmagic-osprey-farpoint-55
+      version: null
+      about: Current nylon version. The review lists a 420D base and 1.87 kg. Its daypack capacity conflicts with
+        Osprey’s and is unused.
+  evidence:
+    status: supported
+    note: Outdoors Magic, Comfort & Fit, noticed how far the loaded pack projected during a 14 kg field test. It was
+      stable on uneven ground. The review does not establish the same effect with the daypack removed.
+    checked: '2026-12-29'
+    method: Research agent found the sources; a separate checker re-opened each one and checked the line against it.
+  wording_note: The owner approved this wording on 29 Dec 2026.

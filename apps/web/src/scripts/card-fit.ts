@@ -29,11 +29,12 @@ export function cardFit(doc: Document) {
     const card = el.closest<HTMLElement>("[data-model]") as HTMLElement;
     try {
       ready ??= load();
-      const { words, models } = await ready;
+      const { words } = await ready;
+      const versions = JSON.parse(el.dataset.own as string);
       const update = () => {
         const index =
           card.querySelector<HTMLInputElement>("[data-fit]:checked")?.dataset.fit ?? (el.dataset.fit as string);
-        const counts = models[card.dataset.model as string][index];
+        const counts = versions[index];
         el.hidden = !counts;
         if (counts) fitRows(el, counts, words, "h4", segments);
       };

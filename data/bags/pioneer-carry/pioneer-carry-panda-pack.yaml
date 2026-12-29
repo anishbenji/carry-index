@@ -192,4 +192,102 @@ features:
       - pioneer-carry-panda-pack-mandarin-840
     status: approved
     checked: Pioneer describes the large teeth and smooth action under Premium Zips (17 Dec 2026).
-claims: []
+claims:
+  - id: pcpp25-pro-1
+    kind: pro
+    text: The front pockets have their own space, even when the bag’s full.
+    voice: reviewers
+    support: one review
+    scope: design
+    basis: review
+    sources:
+      - panda-all-the-wallets
+    observed_on:
+      - pioneer-carry-panda-pack-mandarin-840
+    status: approved
+    source_notes:
+      - source: panda-all-the-wallets
+        version: null
+        about: Supplied 25 L second version with denser padding and a raised laptop sleeve.
+    evidence:
+      status: supported
+      note: All The Wallets, Compartments and 48 Hours in London, describes the front pockets having space of their
+        own on the supplied 25 L second version.
+      checked: '2026-12-29'
+      method: Research agent found the sources; a separate checker re-opened each one and checked the line against it.
+    wording_note: The owner approved this wording on 29 Dec 2026.
+  - id: pcpp25-pro-2
+    kind: pro
+    text: The nylon is thick but soft.
+    voice: reviewers
+    support: one review of softness and one of the fabric’s feel
+    scope: material
+    basis: review
+    sources:
+      - one-bag-travels-pioneer-carry-panda-pack
+      - panda-all-the-wallets
+    observed_on:
+      - pioneer-carry-panda-pack-mandarin-840
+    status: approved
+    source_notes:
+      - source: one-bag-travels-pioneer-carry-panda-pack
+        version: earlier version
+        about: Earlier 25 L Panda with the same Mandarin 840 shell, front pockets and zip hardware. The laptop floor
+          and shoulder foam differ. Supply unspecified.
+      - source: panda-all-the-wallets
+        version: null
+        about: Supplied 25 L second version with denser padding and a raised laptop sleeve.
+    evidence:
+      status: supported
+      note: One Bag Travels, Materials, describes the thick, soft Mandarin 840 nylon on the earlier 25 L. All The Wallets,
+        The Fabric That Sold Me, likes the feel of the same nylon on the supplied second version. Only the earlier review
+        specifies softness.
+      checked: '2026-12-29'
+      method: Research agent found the sources; a separate checker re-opened each one and checked the line against it.
+    wording_note: The owner approved this wording on 29 Dec 2026.
+  - id: pcpp25-pro-3
+    kind: pro
+    text: Pack light and a laptop fits alongside a weekend’s clothes.
+    voice: reviewers
+    support: one review
+    scope: design
+    basis: review
+    sources:
+      - panda-all-the-wallets
+    observed_on:
+      - pioneer-carry-panda-pack-mandarin-840
+    status: approved
+    source_notes:
+      - source: panda-all-the-wallets
+        version: null
+        about: Supplied 25 L second version with denser padding and a raised laptop sleeve.
+    evidence:
+      status: supported
+      note: All The Wallets, 48 Hours in London, packed a laptop and a light weekend load in the supplied 25 L second
+        version.
+      checked: '2026-12-29'
+      method: Research agent found the sources; a separate checker re-opened each one and checked the line against it.
+    wording_note: The owner approved this wording on 29 Dec 2026.
+  - id: pcpp25-con-1
+    kind: con
+    text: The exposed front zips are easy for someone else to reach.
+    voice: reviewers
+    support: one review
+    scope: design
+    basis: review
+    sources:
+      - panda-all-the-wallets
+    observed_on:
+      - pioneer-carry-panda-pack-mandarin-840
+    status: approved
+    source_notes:
+      - source: panda-all-the-wallets
+        version: null
+        about: Supplied 25 L second version with denser padding and a raised laptop sleeve.
+    evidence:
+      status: supported
+      note: All The Wallets, Compartments, flags the exposed zips on the supplied 25 L second version and notes that
+        the pulls can make a noise. This is an observation about access. No theft is reported.
+      checked: '2026-12-29'
+      method: Research agent found the sources; a separate checker re-opened each one and checked the line against it.
+    wording_note: The owner approved this wording on 29 Dec 2026.

@@ -2,7 +2,7 @@
 
 Page: `/fabrics/polyester-makers` · written 29 Dec 2026.
 
-## Sources (45, numbered as on the page)
+## Sources (55, numbered as on the page)
 
 1. [ALPAKA — Ark Bifold Cash Wallet](https://alpakagear.com/products/ark-bifold-cash-wallet)
 2. [ALPAKA — Materials](https://alpakagear.com/pages/materials)
@@ -49,3 +49,13 @@ Page: `/fabrics/polyester-makers` · written 29 Dec 2026.
 43. [Troubadour — Apex Backpack 4.0](https://www.troubadourgoods.com/products/apex-backpack)
 44. [Troubadour — Apex Slim Backpack](https://www.troubadourgoods.com/products/apex-slim-backpack)
 45. [Troubadour — Apex Travel Backpack](https://www.troubadourgoods.com/products/apex-travel-backpack)
+46. [ALPAKA — Elements Backpack Pro](https://alpakagear.com/en-de/products/elements-backpack-pro)
+47. [BAGSMART — Faro 29L Travel Backpack Set](https://www.bagsmart.com/products/faro-29l-carry-on-travel-backpack-set)
+48. [Nomatic — Travel Duffel Bag 40L](https://www.nomatic.com/products/nomatic-travel-bag)
+49. [tomtoc — Navigator-T67 38L](https://www.tomtoc.com/products/navigator-t67-travel-laptop-backpack)
+50. [tomtoc — Light-T12 Electronic Accessory Pouch 1L](https://www.tomtoc.com/products/light-t12-electronic-accessory-pouch-s)
+51. [tomtoc — Light-T12 Electronic Accessory Pouch 1.8L](https://www.tomtoc.com/products/light-t12-electronic-accessory-pouch-m)
+52. [tomtoc — Navigator-T66 Liteway 28L](https://www.tomtoc.com/products/navigator-t66-liteway-28l-travel-backpack)
+53. [tomtoc — Navigator-T66 Liteway 28L, Trail Wanderer](https://www.tomtoc.com/products/navigator-t66-liteway-travel-laptop-backpack-28l-trail-wanderer-edition)
+54. [tomtoc — Navigator-T66 Liteway 40L](https://www.tomtoc.com/products/navigator-t66-liteway-40l-travel-backpack)
+55. [tomtoc — Navigator-T66 Liteway 40L, Trail Wanderer](https://www.tomtoc.com/products/navigator-t66-liteway-travel-laptop-backpack-40l-trail-wanderer-edition)

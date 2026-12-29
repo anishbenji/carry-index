@@ -89,6 +89,14 @@ export function estimateOf(model: PublicModel): string | undefined {
   return markEstimate(formatRange(formatCapacity(range[0]), formatCapacity(range[1])), true);
 }
 
+/** The least and the most `versions` hold, with the sizes they compress and expand to; null when none has a volume. */
+export function volumeRange(versions: readonly PublicBuild[]): Range | null {
+  const litres = versions.flatMap((b) =>
+    isSized(b) ? [b.compressesTo?.litres ?? b.capacityLitres, b.expandsTo?.litres ?? b.capacityLitres] : [],
+  );
+  return litres.length > 0 ? [Math.min(...litres), Math.max(...litres)] : null;
+}
+
 export function litresOf(build: PublicBuild): number {
   if (!isSized(build)) throw new Error(`${build.slug} has no volume`);
   return build.capacityLitres;
@@ -173,14 +181,14 @@ export function modelSummary(model: PublicModel): BagSummary {
 }
 
 /**
- * The size a bag expands to, for the lines that give one volume for all its versions: undefined unless each of them has
+ * The size a bag expands to, or compresses to, for the lines that give one volume for all its versions: undefined unless each of them has
  * that volume and that larger size, so a version that does not expand never seems to.
  */
-export function bagExpandsTo(model: PublicModel): number | undefined {
+export function bagExpandsTo(model: PublicModel, size: "expandsTo" | "compressesTo" = "expandsTo"): number | undefined {
   const { capacity, current } = modelSummary(model);
   if (!capacity) return undefined;
-  const litres = current[0].expandsTo?.litres;
-  const shared = capacity[0].value === capacity[1].value && current.every((b) => b.expandsTo?.litres === litres);
+  const litres = current[0][size]?.litres;
+  const shared = capacity[0].value === capacity[1].value && current.every((b) => b[size]?.litres === litres);
   return shared ? litres : undefined;
 }
 
@@ -241,9 +249,13 @@ interface RankedBag {
   poundsAtLow?: readonly number[];
 }
 
+/** The places a bag is told exactly. Past them its line gives a share, so that one more bag rewrites a few pages, not half. */
+const EXACT_PLACES = 10;
+
 /**
  * A bag shares its position with other bags whose lightest versions match its own. `listed` counts the bags beside them
- * that have no rank too: a bag is "the only" one only in a list of one.
+ * that have no rank too: a bag is "the only" one only in a list of one. A share counts from the nearer end, takes in every bag of the same
+ * weight and is rounded up to a tenth, so the line holds for them all.
  */
 export function rankBags(bags: readonly RankedBag[], noun = "bag", listed = bags.length): Map<string, BagRank> {
   if (!bags.every(({ low, high }) => Number.isFinite(low) && Number.isFinite(high))) {
@@ -260,16 +272,26 @@ export function rankBags(bags: readonly RankedBag[], noun = "bag", listed = bags
     const joint = tied.length > 1;
     const pounds = new Set(tied.flatMap((bag) => bag.poundsAtLow ?? []));
     const position = start + 1;
+    // Whole numbers are divided last, so exactly a tenth stays 10%. At most one end can be within half the list.
+    const percent = (count: number) => Math.ceil((count * 10) / bags.length) * 10;
+    const [fromLight, fromHeavy] = [percent(end), percent(bags.length - start)];
+    const share =
+      fromLight <= 50
+        ? `In the lightest ${fromLight}% of`
+        : fromHeavy <= 50
+          ? `In the heaviest ${fromHeavy}% of`
+          : "In the middle of the";
     for (const bag of tied) {
       const otherMax = (!joint && heaviest === bag ? next : heaviest)?.high ?? 0;
       const order = position === 1 ? "lightest" : bag.low >= otherMax ? "heaviest" : `${ordinal(position)} lightest`;
+      const exact = position <= EXACT_PLACES || order === "heaviest";
       const phrase = joint ? `Joint ${order}` : order.charAt(0).toUpperCase() + order.slice(1);
       ranks.set(bag.slug, {
         position,
         of: bags.length,
         weightGrams: bag.low,
-        line: `${listed === 1 ? "The only" : phrase} ${noun} listed`,
-        ...(joint && pounds.size > 1 ? { decidingGrams: bag.low } : {}),
+        line: exact ? `${listed === 1 ? "The only" : phrase} ${noun} listed` : `${share} ${noun}s listed`,
+        ...(exact && joint && pounds.size > 1 ? { decidingGrams: bag.low } : {}),
       });
     }
     start = end;

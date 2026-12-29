@@ -8,42 +8,7 @@
   },
   {
     "file": "bag-four-views.spec.ts",
-    "title": "every desktop bag page shows all its declared drawings apart, and the panel ends at its bar (part 1 of 6)",
-    "tag": "once",
-    "reason": "Sets 900 and 1280 px desktop widths explicitly; dark changes colour only.",
-    "proof": "Expected: hide one desktop view or add padding below .fig-cap -> fails desktop-light."
-  },
-  {
-    "file": "bag-four-views.spec.ts",
-    "title": "every desktop bag page shows all its declared drawings apart, and the panel ends at its bar (part 2 of 6)",
-    "tag": "once",
-    "reason": "Sets 900 and 1280 px desktop widths explicitly; dark changes colour only.",
-    "proof": "Expected: hide one desktop view or add padding below .fig-cap -> fails desktop-light."
-  },
-  {
-    "file": "bag-four-views.spec.ts",
-    "title": "every desktop bag page shows all its declared drawings apart, and the panel ends at its bar (part 3 of 6)",
-    "tag": "once",
-    "reason": "Sets 900 and 1280 px desktop widths explicitly; dark changes colour only.",
-    "proof": "Expected: hide one desktop view or add padding below .fig-cap -> fails desktop-light."
-  },
-  {
-    "file": "bag-four-views.spec.ts",
-    "title": "every desktop bag page shows all its declared drawings apart, and the panel ends at its bar (part 4 of 6)",
-    "tag": "once",
-    "reason": "Sets 900 and 1280 px desktop widths explicitly; dark changes colour only.",
-    "proof": "Expected: hide one desktop view or add padding below .fig-cap -> fails desktop-light."
-  },
-  {
-    "file": "bag-four-views.spec.ts",
-    "title": "every desktop bag page shows all its declared drawings apart, and the panel ends at its bar (part 5 of 6)",
-    "tag": "once",
-    "reason": "Sets 900 and 1280 px desktop widths explicitly; dark changes colour only.",
-    "proof": "Expected: hide one desktop view or add padding below .fig-cap -> fails desktop-light."
-  },
-  {
-    "file": "bag-four-views.spec.ts",
-    "title": "every desktop bag page shows all its declared drawings apart, and the panel ends at its bar (part 6 of 6)",
+    "title": "every desktop bag page shows all its declared drawings apart, and the panel ends at its bar (part N of M)",
     "tag": "once",
     "reason": "Sets 900 and 1280 px desktop widths explicitly; dark changes colour only.",
     "proof": "Expected: hide one desktop view or add padding below .fig-cap -> fails desktop-light."
@@ -215,6 +180,13 @@
     "tag": "light",
     "reason": "No own width, as the phone's taller panel is where the page moved; dark changes colour only.",
     "proof": "Run 25 Dec 2026: with focus on the first maker's button after a reset it failed desktop-light and phone-light."
+  },
+  {
+    "file": "bags.spec.ts",
+    "title": "each bag's volume ends at the right edge of its row, beside the name or under it",
+    "tag": "once",
+    "reason": "Sets its own widths and text sizes; the rows are laid out the same in light and dark.",
+    "proof": "Run 29 Dec 2026 on the build of def8ffafe: failed desktop-light, volumes under a name 181 px and more short of the edge."
   },
   {
     "file": "card-drawings.spec.ts",
@@ -1464,84 +1436,7 @@
   },
   {
     "file": "drawings-units.spec.ts",
-    "title": "the served drawings draw what the build's grid draws, closer than a 0.003 px move, and the committed drawings within the grid's rounding (part 1 of 12)",
-    "tag": "once",
-    "reason": "Paints each served file alone, at a fixed scale, on a blank page. The build's drawing check, run on the served file, refuses anything that could depend on the theme or screen.",
-    "proof": "Run 13 Dec 2026, be943741: a dark-mode rule in a `<style>`, and a `style = \"color-scheme…\"` on each path, each added where the build writes the files, failed 3 of 3 in desktop light; with no break it passed 3 of 3."
-  },
-  {
-    "file": "drawings-units.spec.ts",
-    "title": "the served drawings draw what the build's grid draws, closer than a 0.003 px move, and the committed drawings within the grid's rounding (part 2 of 12)",
-    "tag": "once",
-    "reason": "Paints each served file alone, at a fixed scale, on a blank page. The build's drawing check, run on the served file, refuses anything that could depend on the theme or screen.",
-    "proof": "Run 13 Dec 2026, be943741: a dark-mode rule in a `<style>`, and a `style = \"color-scheme…\"` on each path, each added where the build writes the files, failed 3 of 3 in desktop light; with no break it passed 3 of 3."
-  },
-  {
-    "file": "drawings-units.spec.ts",
-    "title": "the served drawings draw what the build's grid draws, closer than a 0.003 px move, and the committed drawings within the grid's rounding (part 3 of 12)",
-    "tag": "once",
-    "reason": "Paints each served file alone, at a fixed scale, on a blank page. The build's drawing check, run on the served file, refuses anything that could depend on the theme or screen.",
-    "proof": "Run 13 Dec 2026, be943741: a dark-mode rule in a `<style>`, and a `style = \"color-scheme…\"` on each path, each added where the build writes the files, failed 3 of 3 in desktop light; with no break it passed 3 of 3."
-  },
-  {
-    "file": "drawings-units.spec.ts",
-    "title": "the served drawings draw what the build's grid draws, closer than a 0.003 px move, and the committed drawings within the grid's rounding (part 4 of 12)",
-    "tag": "once",
-    "reason": "Paints each served file alone, at a fixed scale, on a blank page. The build's drawing check, run on the served file, refuses anything that could depend on the theme or screen.",
-    "proof": "Run 13 Dec 2026, be943741: a dark-mode rule in a `<style>`, and a `style = \"color-scheme…\"` on each path, each added where the build writes the files, failed 3 of 3 in desktop light; with no break it passed 3 of 3."
-  },
-  {
-    "file": "drawings-units.spec.ts",
-    "title": "the served drawings draw what the build's grid draws, closer than a 0.003 px move, and the committed drawings within the grid's rounding (part 5 of 12)",
-    "tag": "once",
-    "reason": "Paints each served file alone, at a fixed scale, on a blank page. The build's drawing check, run on the served file, refuses anything that could depend on the theme or screen.",
-    "proof": "Run 13 Dec 2026, be943741: a dark-mode rule in a `<style>`, and a `style = \"color-scheme…\"` on each path, each added where the build writes the files, failed 3 of 3 in desktop light; with no break it passed 3 of 3."
-  },
-  {
-    "file": "drawings-units.spec.ts",
-    "title": "the served drawings draw what the build's grid draws, closer than a 0.003 px move, and the committed drawings within the grid's rounding (part 6 of 12)",
-    "tag": "once",
-    "reason": "Paints each served file alone, at a fixed scale, on a blank page. The build's drawing check, run on the served file, refuses anything that could depend on the theme or screen.",
-    "proof": "Run 13 Dec 2026, be943741: a dark-mode rule in a `<style>`, and a `style = \"color-scheme…\"` on each path, each added where the build writes the files, failed 3 of 3 in desktop light; with no break it passed 3 of 3."
-  },
-  {
-    "file": "drawings-units.spec.ts",
-    "title": "the served drawings draw what the build's grid draws, closer than a 0.003 px move, and the committed drawings within the grid's rounding (part 7 of 12)",
-    "tag": "once",
-    "reason": "Paints each served file alone, at a fixed scale, on a blank page. The build's drawing check, run on the served file, refuses anything that could depend on the theme or screen.",
-    "proof": "Run 13 Dec 2026, be943741: a dark-mode rule in a `<style>`, and a `style = \"color-scheme…\"` on each path, each added where the build writes the files, failed 3 of 3 in desktop light; with no break it passed 3 of 3."
-  },
-  {
-    "file": "drawings-units.spec.ts",
-    "title": "the served drawings draw what the build's grid draws, closer than a 0.003 px move, and the committed drawings within the grid's rounding (part 8 of 12)",
-    "tag": "once",
-    "reason": "Paints each served file alone, at a fixed scale, on a blank page. The build's drawing check, run on the served file, refuses anything that could depend on the theme or screen.",
-    "proof": "Run 13 Dec 2026, be943741: a dark-mode rule in a `<style>`, and a `style = \"color-scheme…\"` on each path, each added where the build writes the files, failed 3 of 3 in desktop light; with no break it passed 3 of 3."
-  },
-  {
-    "file": "drawings-units.spec.ts",
-    "title": "the served drawings draw what the build's grid draws, closer than a 0.003 px move, and the committed drawings within the grid's rounding (part 9 of 12)",
-    "tag": "once",
-    "reason": "Paints each served file alone, at a fixed scale, on a blank page. The build's drawing check, run on the served file, refuses anything that could depend on the theme or screen.",
-    "proof": "Run 13 Dec 2026, be943741: a dark-mode rule in a `<style>`, and a `style = \"color-scheme…\"` on each path, each added where the build writes the files, failed 3 of 3 in desktop light; with no break it passed 3 of 3."
-  },
-  {
-    "file": "drawings-units.spec.ts",
-    "title": "the served drawings draw what the build's grid draws, closer than a 0.003 px move, and the committed drawings within the grid's rounding (part 10 of 12)",
-    "tag": "once",
-    "reason": "Paints each served file alone, at a fixed scale, on a blank page. The build's drawing check, run on the served file, refuses anything that could depend on the theme or screen.",
-    "proof": "Run 13 Dec 2026, be943741: a dark-mode rule in a `<style>`, and a `style = \"color-scheme…\"` on each path, each added where the build writes the files, failed 3 of 3 in desktop light; with no break it passed 3 of 3."
-  },
-  {
-    "file": "drawings-units.spec.ts",
-    "title": "the served drawings draw what the build's grid draws, closer than a 0.003 px move, and the committed drawings within the grid's rounding (part 11 of 12)",
-    "tag": "once",
-    "reason": "Paints each served file alone, at a fixed scale, on a blank page. The build's drawing check, run on the served file, refuses anything that could depend on the theme or screen.",
-    "proof": "Run 13 Dec 2026, be943741: a dark-mode rule in a `<style>`, and a `style = \"color-scheme…\"` on each path, each added where the build writes the files, failed 3 of 3 in desktop light; with no break it passed 3 of 3."
-  },
-  {
-    "file": "drawings-units.spec.ts",
-    "title": "the served drawings draw what the build's grid draws, closer than a 0.003 px move, and the committed drawings within the grid's rounding (part 12 of 12)",
+    "title": "the served drawings draw what the build's grid draws, closer than a 0.003 px move, and the committed drawings within the grid's rounding (part N of M)",
     "tag": "once",
     "reason": "Paints each served file alone, at a fixed scale, on a blank page. The build's drawing check, run on the served file, refuses anything that could depend on the theme or screen.",
     "proof": "Run 13 Dec 2026, be943741: a dark-mode rule in a `<style>`, and a `style = \"color-scheme…\"` on each path, each added where the build writes the files, failed 3 of 3 in desktop light; with no break it passed 3 of 3."
@@ -3018,168 +2913,21 @@
   },
   {
     "file": "photos.spec.ts",
-    "title": "every live bag's drawings, lines and labels can be seen whole at 320, 360, 380px (part 1 of 8)",
+    "title": "every live bag's drawings, lines and labels can be seen whole at 320, 360, 380px (part N of M)",
     "tag": "once",
     "reason": "Explicit desktop/multi-width or DOM/HTTP/no-JS check; dark adds no signal.",
     "proof": "Expected: reduce a view's room below 4.5 px at [320, 360, 380] -> fails desktop-light."
   },
   {
     "file": "photos.spec.ts",
-    "title": "every live bag's drawings, lines and labels can be seen whole at 320, 360, 380px (part 2 of 8)",
-    "tag": "once",
-    "reason": "Explicit desktop/multi-width or DOM/HTTP/no-JS check; dark adds no signal.",
-    "proof": "Expected: reduce a view's room below 4.5 px at [320, 360, 380] -> fails desktop-light."
-  },
-  {
-    "file": "photos.spec.ts",
-    "title": "every live bag's drawings, lines and labels can be seen whole at 320, 360, 380px (part 3 of 8)",
-    "tag": "once",
-    "reason": "Explicit desktop/multi-width or DOM/HTTP/no-JS check; dark adds no signal.",
-    "proof": "Expected: reduce a view's room below 4.5 px at [320, 360, 380] -> fails desktop-light."
-  },
-  {
-    "file": "photos.spec.ts",
-    "title": "every live bag's drawings, lines and labels can be seen whole at 320, 360, 380px (part 4 of 8)",
-    "tag": "once",
-    "reason": "Explicit desktop/multi-width or DOM/HTTP/no-JS check; dark adds no signal.",
-    "proof": "Expected: reduce a view's room below 4.5 px at [320, 360, 380] -> fails desktop-light."
-  },
-  {
-    "file": "photos.spec.ts",
-    "title": "every live bag's drawings, lines and labels can be seen whole at 320, 360, 380px (part 5 of 8)",
-    "tag": "once",
-    "reason": "Explicit desktop/multi-width or DOM/HTTP/no-JS check; dark adds no signal.",
-    "proof": "Expected: reduce a view's room below 4.5 px at [320, 360, 380] -> fails desktop-light."
-  },
-  {
-    "file": "photos.spec.ts",
-    "title": "every live bag's drawings, lines and labels can be seen whole at 320, 360, 380px (part 6 of 8)",
-    "tag": "once",
-    "reason": "Explicit desktop/multi-width or DOM/HTTP/no-JS check; dark adds no signal.",
-    "proof": "Expected: reduce a view's room below 4.5 px at [320, 360, 380] -> fails desktop-light."
-  },
-  {
-    "file": "photos.spec.ts",
-    "title": "every live bag's drawings, lines and labels can be seen whole at 320, 360, 380px (part 7 of 8)",
-    "tag": "once",
-    "reason": "Explicit desktop/multi-width or DOM/HTTP/no-JS check; dark adds no signal.",
-    "proof": "Expected: reduce a view's room below 4.5 px at [320, 360, 380] -> fails desktop-light."
-  },
-  {
-    "file": "photos.spec.ts",
-    "title": "every live bag's drawings, lines and labels can be seen whole at 320, 360, 380px (part 8 of 8)",
-    "tag": "once",
-    "reason": "Explicit desktop/multi-width or DOM/HTTP/no-JS check; dark adds no signal.",
-    "proof": "Expected: reduce a view's room below 4.5 px at [320, 360, 380] -> fails desktop-light."
-  },
-  {
-    "file": "photos.spec.ts",
-    "title": "every live bag's drawings, lines and labels can be seen whole at 390, 430px (part 1 of 8)",
+    "title": "every live bag's drawings, lines and labels can be seen whole at 390, 430px (part N of M)",
     "tag": "once",
     "reason": "Explicit desktop/multi-width or DOM/HTTP/no-JS check; dark adds no signal.",
     "proof": "Expected: reduce a view's room below 4.5 px at [390, 430] -> fails desktop-light."
   },
   {
     "file": "photos.spec.ts",
-    "title": "every live bag's drawings, lines and labels can be seen whole at 390, 430px (part 2 of 8)",
-    "tag": "once",
-    "reason": "Explicit desktop/multi-width or DOM/HTTP/no-JS check; dark adds no signal.",
-    "proof": "Expected: reduce a view's room below 4.5 px at [390, 430] -> fails desktop-light."
-  },
-  {
-    "file": "photos.spec.ts",
-    "title": "every live bag's drawings, lines and labels can be seen whole at 390, 430px (part 3 of 8)",
-    "tag": "once",
-    "reason": "Explicit desktop/multi-width or DOM/HTTP/no-JS check; dark adds no signal.",
-    "proof": "Expected: reduce a view's room below 4.5 px at [390, 430] -> fails desktop-light."
-  },
-  {
-    "file": "photos.spec.ts",
-    "title": "every live bag's drawings, lines and labels can be seen whole at 390, 430px (part 4 of 8)",
-    "tag": "once",
-    "reason": "Explicit desktop/multi-width or DOM/HTTP/no-JS check; dark adds no signal.",
-    "proof": "Expected: reduce a view's room below 4.5 px at [390, 430] -> fails desktop-light."
-  },
-  {
-    "file": "photos.spec.ts",
-    "title": "every live bag's drawings, lines and labels can be seen whole at 390, 430px (part 5 of 8)",
-    "tag": "once",
-    "reason": "Explicit desktop/multi-width or DOM/HTTP/no-JS check; dark adds no signal.",
-    "proof": "Expected: reduce a view's room below 4.5 px at [390, 430] -> fails desktop-light."
-  },
-  {
-    "file": "photos.spec.ts",
-    "title": "every live bag's drawings, lines and labels can be seen whole at 390, 430px (part 6 of 8)",
-    "tag": "once",
-    "reason": "Explicit desktop/multi-width or DOM/HTTP/no-JS check; dark adds no signal.",
-    "proof": "Expected: reduce a view's room below 4.5 px at [390, 430] -> fails desktop-light."
-  },
-  {
-    "file": "photos.spec.ts",
-    "title": "every live bag's drawings, lines and labels can be seen whole at 390, 430px (part 7 of 8)",
-    "tag": "once",
-    "reason": "Explicit desktop/multi-width or DOM/HTTP/no-JS check; dark adds no signal.",
-    "proof": "Expected: reduce a view's room below 4.5 px at [390, 430] -> fails desktop-light."
-  },
-  {
-    "file": "photos.spec.ts",
-    "title": "every live bag's drawings, lines and labels can be seen whole at 390, 430px (part 8 of 8)",
-    "tag": "once",
-    "reason": "Explicit desktop/multi-width or DOM/HTTP/no-JS check; dark adds no signal.",
-    "proof": "Expected: reduce a view's room below 4.5 px at [390, 430] -> fails desktop-light."
-  },
-  {
-    "file": "photos.spec.ts",
-    "title": "every live bag's drawings, lines and labels can be seen whole at 1280, 900, 1920px (part 1 of 8)",
-    "tag": "once",
-    "reason": "Explicit desktop/multi-width or DOM/HTTP/no-JS check; dark adds no signal.",
-    "proof": "Expected: reduce a view's room below 4.5 px at [1280, 900, 1920] -> fails desktop-light."
-  },
-  {
-    "file": "photos.spec.ts",
-    "title": "every live bag's drawings, lines and labels can be seen whole at 1280, 900, 1920px (part 2 of 8)",
-    "tag": "once",
-    "reason": "Explicit desktop/multi-width or DOM/HTTP/no-JS check; dark adds no signal.",
-    "proof": "Expected: reduce a view's room below 4.5 px at [1280, 900, 1920] -> fails desktop-light."
-  },
-  {
-    "file": "photos.spec.ts",
-    "title": "every live bag's drawings, lines and labels can be seen whole at 1280, 900, 1920px (part 3 of 8)",
-    "tag": "once",
-    "reason": "Explicit desktop/multi-width or DOM/HTTP/no-JS check; dark adds no signal.",
-    "proof": "Expected: reduce a view's room below 4.5 px at [1280, 900, 1920] -> fails desktop-light."
-  },
-  {
-    "file": "photos.spec.ts",
-    "title": "every live bag's drawings, lines and labels can be seen whole at 1280, 900, 1920px (part 4 of 8)",
-    "tag": "once",
-    "reason": "Explicit desktop/multi-width or DOM/HTTP/no-JS check; dark adds no signal.",
-    "proof": "Expected: reduce a view's room below 4.5 px at [1280, 900, 1920] -> fails desktop-light."
-  },
-  {
-    "file": "photos.spec.ts",
-    "title": "every live bag's drawings, lines and labels can be seen whole at 1280, 900, 1920px (part 5 of 8)",
-    "tag": "once",
-    "reason": "Explicit desktop/multi-width or DOM/HTTP/no-JS check; dark adds no signal.",
-    "proof": "Expected: reduce a view's room below 4.5 px at [1280, 900, 1920] -> fails desktop-light."
-  },
-  {
-    "file": "photos.spec.ts",
-    "title": "every live bag's drawings, lines and labels can be seen whole at 1280, 900, 1920px (part 6 of 8)",
-    "tag": "once",
-    "reason": "Explicit desktop/multi-width or DOM/HTTP/no-JS check; dark adds no signal.",
-    "proof": "Expected: reduce a view's room below 4.5 px at [1280, 900, 1920] -> fails desktop-light."
-  },
-  {
-    "file": "photos.spec.ts",
-    "title": "every live bag's drawings, lines and labels can be seen whole at 1280, 900, 1920px (part 7 of 8)",
-    "tag": "once",
-    "reason": "Explicit desktop/multi-width or DOM/HTTP/no-JS check; dark adds no signal.",
-    "proof": "Expected: reduce a view's room below 4.5 px at [1280, 900, 1920] -> fails desktop-light."
-  },
-  {
-    "file": "photos.spec.ts",
-    "title": "every live bag's drawings, lines and labels can be seen whole at 1280, 900, 1920px (part 8 of 8)",
+    "title": "every live bag's drawings, lines and labels can be seen whole at 1280, 900, 1920px (part N of M)",
     "tag": "once",
     "reason": "Explicit desktop/multi-width or DOM/HTTP/no-JS check; dark adds no signal.",
     "proof": "Expected: reduce a view's room below 4.5 px at [1280, 900, 1920] -> fails desktop-light."
@@ -3207,56 +2955,7 @@
   },
   {
     "file": "photos.spec.ts",
-    "title": "every live bag captions drawings by view without repeating its name (part 1 of 8)",
-    "tag": "once",
-    "reason": "Non-layout HTML text check: checks drawing caption text on every live bag page; no viewport/theme rule.",
-    "proof": "Expected: repeat bag name in drawing caption -> fails desktop-light."
-  },
-  {
-    "file": "photos.spec.ts",
-    "title": "every live bag captions drawings by view without repeating its name (part 2 of 8)",
-    "tag": "once",
-    "reason": "Non-layout HTML text check: checks drawing caption text on every live bag page; no viewport/theme rule.",
-    "proof": "Expected: repeat bag name in drawing caption -> fails desktop-light."
-  },
-  {
-    "file": "photos.spec.ts",
-    "title": "every live bag captions drawings by view without repeating its name (part 3 of 8)",
-    "tag": "once",
-    "reason": "Non-layout HTML text check: checks drawing caption text on every live bag page; no viewport/theme rule.",
-    "proof": "Expected: repeat bag name in drawing caption -> fails desktop-light."
-  },
-  {
-    "file": "photos.spec.ts",
-    "title": "every live bag captions drawings by view without repeating its name (part 4 of 8)",
-    "tag": "once",
-    "reason": "Non-layout HTML text check: checks drawing caption text on every live bag page; no viewport/theme rule.",
-    "proof": "Expected: repeat bag name in drawing caption -> fails desktop-light."
-  },
-  {
-    "file": "photos.spec.ts",
-    "title": "every live bag captions drawings by view without repeating its name (part 5 of 8)",
-    "tag": "once",
-    "reason": "Non-layout HTML text check: checks drawing caption text on every live bag page; no viewport/theme rule.",
-    "proof": "Expected: repeat bag name in drawing caption -> fails desktop-light."
-  },
-  {
-    "file": "photos.spec.ts",
-    "title": "every live bag captions drawings by view without repeating its name (part 6 of 8)",
-    "tag": "once",
-    "reason": "Non-layout HTML text check: checks drawing caption text on every live bag page; no viewport/theme rule.",
-    "proof": "Expected: repeat bag name in drawing caption -> fails desktop-light."
-  },
-  {
-    "file": "photos.spec.ts",
-    "title": "every live bag captions drawings by view without repeating its name (part 7 of 8)",
-    "tag": "once",
-    "reason": "Non-layout HTML text check: checks drawing caption text on every live bag page; no viewport/theme rule.",
-    "proof": "Expected: repeat bag name in drawing caption -> fails desktop-light."
-  },
-  {
-    "file": "photos.spec.ts",
-    "title": "every live bag captions drawings by view without repeating its name (part 8 of 8)",
+    "title": "every live bag captions drawings by view without repeating its name (part N of M)",
     "tag": "once",
     "reason": "Non-layout HTML text check: checks drawing caption text on every live bag page; no viewport/theme rule.",
     "proof": "Expected: repeat bag name in drawing caption -> fails desktop-light."
@@ -4033,7 +3732,14 @@
   },
   {
     "file": "true-length-lines.spec.ts",
-    "title": "every width and depth line is as long as the size it states and sits under the body",
+    "title": "every width and depth line on a listing is as long as the size it states and sits under the body",
+    "tag": "light",
+    "reason": "Branches on phone (390) vs desktop (1280) and oneColumn(page); dark changes no lengths.",
+    "proof": "Expected: misscale width/depth ruler or misplace under body -> fails desktop-light and phone-light."
+  },
+  {
+    "file": "true-length-lines.spec.ts",
+    "title": "every width and depth line on a bag page is as long as the size it states and sits under the body (part N of M)",
     "tag": "light",
     "reason": "Branches on phone (390) vs desktop (1280) and oneColumn(page); dark changes no lengths.",
     "proof": "Expected: misscale width/depth ruler or misplace under body -> fails desktop-light and phone-light."
@@ -4089,87 +3795,24 @@
   },
   {
     "file": "drawings-scale.spec.ts",
-    "title": "at 320 px a bag page's drawing paints its box to the bottom (part 1 of 4)",
+    "title": "at 320 px a bag page's drawing paints its box to the bottom (part N of M)",
     "tag": "phone-light",
     "reason": "Sets a 320 px phone width explicitly; dark changes colour only.",
     "proof": "Proved: drop the bag-page 3/4 height:auto rule in bag.css -> fails phone-light at 320 px (able-carry-thirteen-daybag-13l 3/4 foot 3.1 px above its box)."
   },
   {
     "file": "drawings-scale.spec.ts",
-    "title": "at 320 px a bag page's drawing paints its box to the bottom (part 2 of 4)",
-    "tag": "phone-light",
-    "reason": "Sets a 320 px phone width explicitly; dark changes colour only.",
-    "proof": "Proved: drop the bag-page 3/4 height:auto rule in bag.css -> fails phone-light at 320 px (scarters-terminal-backpack-t2 3/4 foot 5.0 px above its box)."
-  },
-  {
-    "file": "drawings-scale.spec.ts",
-    "title": "at 320 px a bag page's drawing paints its box to the bottom (part 3 of 4)",
-    "tag": "phone-light",
-    "reason": "Sets a 320 px phone width explicitly; dark changes colour only.",
-    "proof": "Proved: drop the bag-page 3/4 height:auto rule in bag.css -> fails phone-light at 320 px (scarters-terminal-backpack-v1 3/4 foot 1.5 px above its box)."
-  },
-  {
-    "file": "drawings-scale.spec.ts",
-    "title": "at 320 px a bag page's drawing paints its box to the bottom (part 4 of 4)",
-    "tag": "phone-light",
-    "reason": "Sets a 320 px phone width explicitly; dark changes colour only.",
-    "proof": "Proved: drop the bag-page 3/4 height:auto rule in bag.css -> fails phone-light at 320 px (matador-18l-personal-item-travel-pack 3/4 foot 2.9 px above its box)."
-  },
-  {
-    "file": "drawings-scale.spec.ts",
-    "title": "at 380 px a bag page's drawing paints its box to the bottom (part 1 of 4)",
+    "title": "at 380 px a bag page's drawing paints its box to the bottom (part N of M)",
     "tag": "phone-light",
     "reason": "Sets a 380 px phone width explicitly; dark changes colour only.",
     "proof": "Proved: drop the bag-page 3/4 height:auto rule in bag.css -> fails phone-light at 380 px (able-carry-thirteen-daybag-13l 3/4 foot 14.6 px above its box)."
   },
   {
     "file": "drawings-scale.spec.ts",
-    "title": "at 380 px a bag page's drawing paints its box to the bottom (part 2 of 4)",
-    "tag": "phone-light",
-    "reason": "Sets a 380 px phone width explicitly; dark changes colour only.",
-    "proof": "Proved: drop the bag-page 3/4 height:auto rule in bag.css -> fails phone-light at 380 px (fyro-levo-36l 3/4 foot 7.2 px above its box)."
-  },
-  {
-    "file": "drawings-scale.spec.ts",
-    "title": "at 380 px a bag page's drawing paints its box to the bottom (part 3 of 4)",
-    "tag": "phone-light",
-    "reason": "Sets a 380 px phone width explicitly; dark changes colour only.",
-    "proof": "Proved: drop the bag-page 3/4 height:auto rule in bag.css -> fails phone-light at 380 px (pioneer-carry-panda-pack 3/4 foot 7.2 px above its box)."
-  },
-  {
-    "file": "drawings-scale.spec.ts",
-    "title": "at 380 px a bag page's drawing paints its box to the bottom (part 4 of 4)",
-    "tag": "phone-light",
-    "reason": "Sets a 380 px phone width explicitly; dark changes colour only.",
-    "proof": "Proved: drop the bag-page 3/4 height:auto rule in bag.css -> fails phone-light at 380 px (able-carry-daily-plus-21l 3/4 foot 8.1 px above its box)."
-  },
-  {
-    "file": "drawings-scale.spec.ts",
-    "title": "at 390 px a bag page's drawing paints its box to the bottom (part 1 of 4)",
+    "title": "at 390 px a bag page's drawing paints its box to the bottom (part N of M)",
     "tag": "phone-light",
     "reason": "Sets a 390 px phone width explicitly; dark changes colour only.",
     "proof": "Proved: drop the bag-page 3/4 height:auto rule in bag.css -> fails phone-light at 390 px (able-carry-thirteen-daybag-13l 3/4 foot 8.6 px above its box)."
-  },
-  {
-    "file": "drawings-scale.spec.ts",
-    "title": "at 390 px a bag page's drawing paints its box to the bottom (part 2 of 4)",
-    "tag": "phone-light",
-    "reason": "Sets a 390 px phone width explicitly; dark changes colour only.",
-    "proof": "Proved: drop the bag-page 3/4 height:auto rule in bag.css -> fails phone-light at 390 px (fyro-levo-36l 3/4 foot 1.0 px above its box)."
-  },
-  {
-    "file": "drawings-scale.spec.ts",
-    "title": "at 390 px a bag page's drawing paints its box to the bottom (part 3 of 4)",
-    "tag": "phone-light",
-    "reason": "Sets a 390 px phone width explicitly; dark changes colour only.",
-    "proof": "Proved: drop the bag-page 3/4 height:auto rule in bag.css -> fails phone-light at 390 px (pioneer-carry-panda-pack 3/4 foot 0.7 px above its box)."
-  },
-  {
-    "file": "drawings-scale.spec.ts",
-    "title": "at 390 px a bag page's drawing paints its box to the bottom (part 4 of 4)",
-    "tag": "phone-light",
-    "reason": "Sets a 390 px phone width explicitly; dark changes colour only.",
-    "proof": "Proved: drop the bag-page 3/4 height:auto rule in bag.css -> fails phone-light at 390 px (able-carry-daily-plus-21l 3/4 foot 2.1 px above its box)."
   },
   {
     "file": "drawings-scale.spec.ts",
@@ -4194,63 +3837,63 @@
   },
   {
     "file": "bag-drawing-fit.spec.ts",
-    "title": "at 16 px text and 320 px every bag page paints each drawing at its intended width, inside its panel",
+    "title": "at 16 px text and 320 px every bag page paints each drawing at its intended width, inside its panel (part N of M)",
     "tag": "once",
     "reason": "Sets a 320 px width and the text size itself; dark changes colour only.",
     "proof": "Expected: drop the --z zoom rule from card.css -> fails desktop-light at phone widths."
   },
   {
     "file": "bag-drawing-fit.spec.ts",
-    "title": "at 16 px text and 390 px every bag page paints each drawing at its intended width, inside its panel",
+    "title": "at 16 px text and 390 px every bag page paints each drawing at its intended width, inside its panel (part N of M)",
     "tag": "once",
     "reason": "Sets a 390 px width and the text size itself; dark changes colour only.",
     "proof": "Expected: drop the --z zoom rule from card.css -> fails desktop-light at phone widths."
   },
   {
     "file": "bag-drawing-fit.spec.ts",
-    "title": "at 16 px text and 1280 px every bag page paints each drawing at its intended width, inside its panel",
+    "title": "at 16 px text and 1280 px every bag page paints each drawing at its intended width, inside its panel (part N of M)",
     "tag": "once",
     "reason": "Sets a 1280 px width and the text size itself; dark changes colour only.",
     "proof": "Expected: drop the --z zoom rule from card.css -> fails desktop-light at phone widths."
   },
   {
     "file": "bag-drawing-fit.spec.ts",
-    "title": "at 20 px text and 320 px every bag page paints each drawing at its intended width, inside its panel",
+    "title": "at 20 px text and 320 px every bag page paints each drawing at its intended width, inside its panel (part N of M)",
     "tag": "once",
     "reason": "Sets a 320 px width and the text size itself; dark changes colour only.",
     "proof": "Expected: drop the --z zoom rule from card.css -> fails desktop-light at phone widths."
   },
   {
     "file": "bag-drawing-fit.spec.ts",
-    "title": "at 20 px text and 390 px every bag page paints each drawing at its intended width, inside its panel",
+    "title": "at 20 px text and 390 px every bag page paints each drawing at its intended width, inside its panel (part N of M)",
     "tag": "once",
     "reason": "Sets a 390 px width and the text size itself; dark changes colour only.",
     "proof": "Expected: drop the --z zoom rule from card.css -> fails desktop-light at phone widths."
   },
   {
     "file": "bag-drawing-fit.spec.ts",
-    "title": "at 20 px text and 1280 px every bag page paints each drawing at its intended width, inside its panel",
+    "title": "at 20 px text and 1280 px every bag page paints each drawing at its intended width, inside its panel (part N of M)",
     "tag": "once",
     "reason": "Sets a 1280 px width and the text size itself; dark changes colour only.",
     "proof": "Expected: drop the --z zoom rule from card.css -> fails desktop-light at phone widths."
   },
   {
     "file": "bag-drawing-fit.spec.ts",
-    "title": "at 32 px text and 320 px every bag page paints each drawing at its intended width, inside its panel",
+    "title": "at 32 px text and 320 px every bag page paints each drawing at its intended width, inside its panel (part N of M)",
     "tag": "once",
     "reason": "Sets a 320 px width and the text size itself; dark changes colour only.",
     "proof": "Expected: drop the --z zoom rule from card.css -> fails desktop-light at phone widths."
   },
   {
     "file": "bag-drawing-fit.spec.ts",
-    "title": "at 32 px text and 390 px every bag page paints each drawing at its intended width, inside its panel",
+    "title": "at 32 px text and 390 px every bag page paints each drawing at its intended width, inside its panel (part N of M)",
     "tag": "once",
     "reason": "Sets a 390 px width and the text size itself; dark changes colour only.",
     "proof": "Expected: drop the --z zoom rule from card.css -> fails desktop-light at phone widths."
   },
   {
     "file": "bag-drawing-fit.spec.ts",
-    "title": "at 32 px text and 1280 px every bag page paints each drawing at its intended width, inside its panel",
+    "title": "at 32 px text and 1280 px every bag page paints each drawing at its intended width, inside its panel (part N of M)",
     "tag": "once",
     "reason": "Sets a 1280 px width and the text size itself; dark changes colour only.",
     "proof": "Expected: drop the --z zoom rule from card.css -> fails desktop-light at phone widths."
@@ -4702,5 +4345,82 @@
     "tag": "once",
     "reason": "Opens its own touch page at 320 px; dark changes colour only.",
     "proof": "Run 27 Dec 2026: with the chart script of f66325e87, which counted each tap from its own place on the screen, desktop-light failed, six taps on the pile chose one bag of three."
+  },
+  {
+    "file": "volume-sort.spec.ts",
+    "title": "/bags sorts by the volume in the record, both ways",
+    "tag": "once",
+    "reason": "Compares the order of the bags, which no width or theme changes.",
+    "proof": "Run 27 Dec 2026: with largest first sorted as smallest first it failed desktop-light."
+  },
+  {
+    "file": "volume-sort.spec.ts",
+    "title": "/backpacks sorts by the volume in the record, both ways",
+    "tag": "once",
+    "reason": "Compares the order of the bags, which no width or theme changes.",
+    "proof": "Run 27 Dec 2026: with a bag that expands sorted by the text of its range it failed desktop-light."
+  },
+  {
+    "file": "volume-sort.spec.ts",
+    "title": "/backpacks/uhmwpe sorts by the volume in the record, both ways",
+    "tag": "once",
+    "reason": "Compares the order of the bags, which no width or theme changes.",
+    "proof": "Run 27 Dec 2026: with largest first sorted as smallest first it failed desktop-light."
+  },
+  {
+    "file": "volume-sort.spec.ts",
+    "title": "/backpacks/nylon sorts by the volume in the record, both ways",
+    "tag": "once",
+    "reason": "Compares the order of the bags, which no width or theme changes.",
+    "proof": "Run 27 Dec 2026: with a bag that expands sorted by the text of its range it failed desktop-light."
+  },
+  {
+    "file": "volume-sort.spec.ts",
+    "title": "/backpacks/x-pac sorts by the volume in the record, both ways",
+    "tag": "once",
+    "reason": "Compares the order of the bags, which no width or theme changes.",
+    "proof": "Run 27 Dec 2026: with a bag that expands sorted by the text of its range it failed desktop-light."
+  },
+  {
+    "file": "volume-sort.spec.ts",
+    "title": "/backpacks/canvas sorts by the volume in the record, both ways",
+    "tag": "once",
+    "reason": "Compares the order of the bags, which no width or theme changes.",
+    "proof": "Run 27 Dec 2026: with a bag that expands sorted by the text of its range it failed desktop-light."
+  },
+  {
+    "file": "volume-sort.spec.ts",
+    "title": "/backpacks/ecopak sorts by the volume in the record, both ways",
+    "tag": "once",
+    "reason": "Compares the order of the bags, which no width or theme changes.",
+    "proof": "Run 27 Dec 2026: with largest first sorted as smallest first it failed desktop-light."
+  },
+  {
+    "file": "volume-sort.spec.ts",
+    "title": "/slings sorts by the volume in the record, both ways",
+    "tag": "once",
+    "reason": "Compares the order of the bags, which no width or theme changes.",
+    "proof": "Run 27 Dec 2026: with largest first sorted as smallest first it failed desktop-light."
+  },
+  {
+    "file": "volume-sort.spec.ts",
+    "title": "/pouches sorts by the volume in the record, both ways",
+    "tag": "once",
+    "reason": "Compares the order of the bags, which no width or theme changes.",
+    "proof": "Run 27 Dec 2026: with largest first sorted as smallest first it failed desktop-light."
+  },
+  {
+    "file": "volume-sort.spec.ts",
+    "title": "/totes sorts by the volume in the record, both ways",
+    "tag": "once",
+    "reason": "Compares the order of the bags, which no width or theme changes.",
+    "proof": "Run 27 Dec 2026: with a bag that expands sorted by the text of its range it failed desktop-light."
+  },
+  {
+    "file": "volume-sort.spec.ts",
+    "title": "/duffels sorts by the volume in the record, both ways",
+    "tag": "once",
+    "reason": "Compares the order of the bags, which no width or theme changes.",
+    "proof": "Run 27 Dec 2026: with largest first sorted as smallest first it failed desktop-light."
   }
 ]

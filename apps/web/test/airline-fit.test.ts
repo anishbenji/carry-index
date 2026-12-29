@@ -3,8 +3,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { sizesFile } from "../../../packages/deploy/src/airline-sizes.ts";
-import { fitAssets, pack, packBag, SIZES_FILES, sizesFiles } from "../build/fit.ts";
+import { fitAssets, pack, packBag } from "../build/fit.ts";
 import type { Piece, Row } from "../src/scripts/airlines.ts";
 import airlines, { compare } from "../src/scripts/airlines.ts";
 import { add, checkedDate, matching, speaker, unpack } from "../src/scripts/fit.ts";
@@ -35,7 +34,6 @@ it("builds pinned summary and rules descriptors whose hex paths and SRI digests 
     });
     const parsedSummary = JSON.parse(summaryText as string) as {
       rules: { url: string; integrity: string };
-      sizes: { url: string; integrity: string }[];
       css: string;
     };
     expect(parsedSummary.css).toBe(".s{}");
@@ -48,18 +46,6 @@ it("builds pinned summary and rules descriptors whose hex paths and SRI digests 
       url: `/assets/rules-${rulesHash.toString("hex")}.json`,
       integrity: `sha256-${rulesHash.toString("base64")}`,
     });
-    expect(parsedSummary.sizes).toHaveLength(SIZES_FILES);
-    for (const named of parsedSummary.sizes) {
-      const sizesHash = createHash("sha256")
-        .update(files.get(named.url.slice(1)) as string)
-        .digest();
-      expect(named).toEqual({
-        url: `/assets/sizes-${sizesHash.toString("hex")}.json`,
-        integrity: `sha256-${sizesHash.toString("base64")}`,
-      });
-    }
-    const holding = parsedSummary.sizes[sizesFile("sample", SIZES_FILES)];
-    expect(JSON.parse(files.get(holding?.url.slice(1) as string) as string)).toEqual({ sample: [] });
   } finally {
     rmSync(base, { recursive: true, force: true });
   }
@@ -388,7 +374,7 @@ it("packs the rules download smaller and unpacks it to exactly what the pipeline
   expect(() => pack({ ...rules, rows: [misprinted as typeof row] })).toThrow("A: printed size does not follow");
 });
 
-it("leaves the rules file as it was when a bag is added, and changes only the one file that holds the bag", () => {
+it("leaves the shared files as they were when a bag is added, and every other bag's own numbers", () => {
   const base = mkdtempSync(join(tmpdir(), "cj-fit-added-"));
   try {
     const none: Piece = [5, "", 0, 0, 0, 0];
@@ -409,55 +395,68 @@ it("leaves the rules file as it was when a bag is added, and changes only the on
         const raw = JSON.stringify(data);
         writeFileSync(join(`${exportPath}.fit`, `${kind}-${createHash("sha256").update(raw).digest("hex")}.json`), raw);
       }
-      const { files, summary } = fitAssets(exportPath, { summary: "", rules: "" });
-      return { files, ...JSON.parse(files.get(summary.url.slice(1)) as string) };
+      return fitAssets(exportPath, { summary: "", rules: "" });
     };
     const slugs = Array.from({ length: 20 }, (_, i) => `bag-${"x".repeat(i)}`);
     const before = built("before", slugs);
     const after = built("after", [...slugs, "one-more-bag"]);
-    expect(after.rules).toEqual(before.rules);
-    const text = after.files.get(after.rules.url.slice(1)) as string;
-    expect(new Set(Object.keys(JSON.parse(text)))).toEqual(new Set(["css", "help", "rows"]));
-    const changed = (after.sizes as { url: string }[]).flatMap(({ url }, i) =>
-      url === before.sizes[i].url ? [] : [i],
-    );
-    expect(changed).toEqual([sizesFile("one-more-bag", SIZES_FILES)]);
-    const held = (after.sizes as { url: string }[]).flatMap(({ url }) =>
-      Object.keys(JSON.parse(after.files.get(url.slice(1)))),
-    );
-    expect(held).toHaveLength(slugs.length + 1);
-    expect(new Set(held)).toEqual(new Set([...slugs, "one-more-bag"]));
+    expect(after.files).toEqual(before.files);
+    expect(after.own).toEqual({ ...before.own, "one-more-bag": before.own["bag-"] });
   } finally {
     rmSync(base, { recursive: true, force: true });
   }
 });
 
-it("spreads bags evenly over the files of sizes, whatever the length of their names", () => {
-  // Names of nearly one length, as numbered bags are, then names that differ in their words alone.
-  const numbered = Array.from({ length: 600 }, (_, i) => `bag-${i + 1}`);
-  const makers = ["alpaka", "bellroy", "thule", "ula", "aer", "evergoods"];
-  const kinds = [
-    "pack",
-    "sling",
-    "tote",
-    "duffel",
-    "pouch",
-    "daypack",
-    "tech-pack",
-    "travel-pack",
-    "tote-pack",
-    "hip-bag",
-  ];
-  const named = makers.flatMap((maker) =>
-    kinds.flatMap((kind) => [...Array(10)].map((_, i) => `${maker}-${kind}-${5 * i + 5}l`)),
-  );
-  for (const slugs of [numbered, named]) {
-    const parts = sizesFiles(Object.fromEntries(slugs.map((slug) => [slug, []])));
-    const counts = parts.map((part) => Object.keys(part).length);
-    expect(slugs).toHaveLength(600);
-    const even = slugs.length / SIZES_FILES;
-    expect(Math.max(...counts), counts.join("/")).toBeLessThanOrEqual(even * 1.25);
-    expect(Math.min(...counts), counts.join("/")).toBeGreaterThanOrEqual(even * 0.75);
+it("gives each bag its own numbers, version by version: counts for its cards, and sizes too for its page", () => {
+  const base = mkdtempSync(join(tmpdir(), "cj-fit-own-"));
+  try {
+    const exportPath = join(base, "site.catalogue.json");
+    mkdirSync(`${exportPath}.fit`);
+    const sizes = [
+      [[5000, 4000, 2500], 1500, "2026-12-19", "2026-12-19"],
+      [[5000, 4000, 2500], 1500, "2026-12-19", "2026-12-19"],
+      [[6000, 4000, 2500], 1700, "2026-12-19", "2026-12-20"],
+    ];
+    const counts = [[[1, 0, 0, 0]], [[1, 0, 0, 0]], [[0, 0, 1, 0]]];
+    for (const [kind, data] of Object.entries({
+      rules: { rows: [], bags: { sample: sizes, other: sizes.slice(2) } },
+      summary: { other: counts.slice(2), sample: counts },
+    })) {
+      const raw = JSON.stringify(data);
+      writeFileSync(join(`${exportPath}.fit`, `${kind}-${createHash("sha256").update(raw).digest("hex")}.json`), raw);
+    }
+    const { own } = fitAssets(exportPath, { summary: "", rules: "" });
+    const read = (slug: string) => {
+      const [ownCounts, bag] = JSON.parse(own[slug]?.page as string);
+      const { bag: unpacked } = unpack({ rows: [], help: "" }, bag);
+      return [ownCounts, unpacked.map((v) => v && [v[0], v[1], v[2], v[3] ?? v[2]])];
+    };
+    expect(Object.keys(own)).toHaveLength(2);
+    expect(read("sample")).toEqual([counts, sizes]);
+    expect(JSON.parse(own.sample?.card as string)).toEqual(counts);
+    expect(read("other")).toEqual([counts.slice(2), sizes.slice(2)]);
+  } finally {
+    rmSync(base, { recursive: true, force: true });
+  }
+});
+
+it.each([
+  ["a bag with counts and no sizes", { a: [[[1, 0, 0, 0]]] }, {}],
+  ["a bag with sizes and no counts", {}, { a: [[[5000, 4000, 2500], 1500, "2026-12-19", "2026-12-19"]] }],
+  ["a version counted but not measured", { a: [[[1, 0, 0, 0]]] }, { a: [null] }],
+  ["a version left out of the sizes", { a: [null, null] }, { a: [null] }],
+])("stops the build at %s", (_, summary, bags) => {
+  const base = mkdtempSync(join(tmpdir(), "cj-fit-uneven-"));
+  try {
+    const exportPath = join(base, "site.catalogue.json");
+    mkdirSync(`${exportPath}.fit`);
+    for (const [kind, data] of Object.entries({ rules: { rows: [], bags }, summary })) {
+      const raw = JSON.stringify(data);
+      writeFileSync(join(`${exportPath}.fit`, `${kind}-${createHash("sha256").update(raw).digest("hex")}.json`), raw);
+    }
+    expect(() => fitAssets(exportPath, { summary: "", rules: "" })).toThrow("do not cover the same versions");
+  } finally {
+    rmSync(base, { recursive: true, force: true });
   }
 });
 

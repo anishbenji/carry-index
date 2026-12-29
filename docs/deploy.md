@@ -141,7 +141,8 @@ The workflow has five jobs.
    and name no private module.
    The airline files are sealed as a set (`airline-files` otherwise): the one summary names exactly the rules and size
    files that are there, by their digests, and each bag it lists is in the size file the page reads for it and no other,
-   with the same versions measured.
+   with the same versions measured. The build lists none there: each bag page and card carries its own numbers, and the
+   build stops if a bag's counts and sizes do not cover the same versions.
    The allow-list accepts sharing images at `assets/og-<hash>.png`, with 12 lowercase hexadecimal digits.
    Each must be an opaque 1200 × 630 RGB PNG with only IHDR, IDAT and IEND chunks. The build names these
    files from the PNG bytes. The gate checks their format and the build graph without pinning individual images.
@@ -186,9 +187,8 @@ The workflow has five jobs.
    path no page has (`/carry-journal-live-size-missing-page`), and must answer 404 (ADR-0046), not 200.
 
    - **Budgets and coverage.** Each page's budget comes from its route type in `packages/deploy/route-budgets.json`
-     (ADR-0017 amendments of 4 Dec and 20 Dec 2026), the same largest passing size `bun run size` holds it to (a listing
-     or collection passes up to 39,999 B and fails at 40,000 B; bag detail pages pass up to 16 KB;
-     every other non-listing page passes up to 14 KB), so the two checks can never disagree on a number
+     (ADR-0017 amendments of 4 Dec, 20 Dec and 29 Dec 2026), the same largest passing size `bun run size` holds it to (a list
+     page or collection passes up to 39,999 B, every other page up to 18,000 B), so the two checks can never disagree on a number
      (`apps/web/dist/client/fabrics/ultra.html` is
      `/fabrics/ultra`). Each built page gets one gzip and one Brotli target. Before any request, the check refuses the
      configuration if the budget file does not parse, a built page matches no route type or more than one, or the

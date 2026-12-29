@@ -1,0 +1,155 @@
+model:
+  id: bagsmart-blast-28l
+  brand: bagsmart
+  label: Blast 28L
+  family: Blast
+  category: backpack
+  sub_styles: [travel-pack]
+  carry_modes: [backpack_straps, hand]
+  use: [travel]
+  build_class: ultralight
+  drawings:
+    - file: drawings/bagsmart-blast-28l/sketch/bagsmart-blast-28l-sketch-front.svg
+      kind: drawing
+      view: front
+      shows_variant: bagsmart-blast-28l-taslon
+      credit: Carry Journal
+      permission: own
+    - file: drawings/bagsmart-blast-28l/sketch/bagsmart-blast-28l-sketch-iso.svg
+      kind: drawing
+      view: three-quarter
+      shows_variant: bagsmart-blast-28l-taslon
+      credit: Carry Journal
+      permission: own
+    - file: drawings/bagsmart-blast-28l/sketch/bagsmart-blast-28l-sketch-side.svg
+      kind: drawing
+      view: side
+      shows_variant: bagsmart-blast-28l-taslon
+      credit: Carry Journal
+      permission: own
+    - file: drawings/bagsmart-blast-28l/sketch/bagsmart-blast-28l-sketch-back.svg
+      kind: drawing
+      view: back
+      shows_variant: bagsmart-blast-28l-taslon
+      credit: Carry Journal
+      permission: own
+    - file: drawings/bagsmart-blast-28l/sketch/bagsmart-blast-28l-sketch-open.svg
+      kind: drawing
+      view: open
+      label: Laptop compartment
+      shows_variant: bagsmart-blast-28l-taslon
+      credit: Carry Journal
+      permission: own
+  photos: []
+  reviews:
+    - source: pack-hacker-bagsmart-blast-28l
+      covers: 2 weeks of use on the standard non-expanding 28L model (7.3/10). Plenty of quick-access pockets and a 40+ oz bottle pocket, but saggy without a laptop inside and rough unbranded zips.
+      used_for: []
+  pitch:
+    text: A weekend backpack with a wide opening for clothes and a separate compartment for a laptop and tablet.
+    basis: ours
+    decided: '2026-12-29'
+    source: pack-hacker-bagsmart-blast-28l
+variants:
+  - id: bagsmart-blast-28l-taslon
+    name: Blast 28L Travel Backpack
+    page: bagsmart-blast-28l
+    link:
+      url: https://www.bagsmart.com/products/28l-blast-travel-backpack
+      kind: product-page
+      affiliate_url: null
+    fabric:
+      shell: [bagsmart-taslon-nylon]
+      shell_as_written: Taslon Nylon with a PFAS-Free DWR Finish
+      lining: 210D High-Density Polyester Lining
+    volume_l: 28
+    weight_g: 900
+    dims_cm: {h: 42, w: 31, d: 20.5}
+    as_written:
+      weight: 0.90 kg / 1.98 lb
+      volume: 28 L
+      dims: 31 cm x 20.5 cm x 42 cm / 12.2" x 8.1" x 16.5"
+    units:
+      weight:
+        metric: {g: 900, from: maker}
+        imperial: {lb: 1.98, from: maker}
+      dims:
+        metric: {cm: [42, 31, 20.5], from: maker}
+        imperial: {in: [16.5, 12.2, 8.1], from: maker}
+    opening: Clamshell
+    laptop: {max_in: 15.6}
+    price: {amount: 69.99, currency: USD, seller: bagsmart}
+    warranty: 1-Year Warranty
+    colourways:
+      - {name: Beige, shell: bagsmart-taslon-nylon}
+      - {name: Black, shell: bagsmart-taslon-nylon}
+      - {name: Mossy, shell: bagsmart-taslon-nylon}
+      - {name: Arona, shell: bagsmart-taslon-nylon}
+      - {name: Navy Blue, shell: bagsmart-taslon-nylon}
+      - {name: Brandy Snifter, shell: bagsmart-taslon-nylon}
+      - {name: Tangerine, shell: bagsmart-taslon-nylon}
+      - {name: Daylily, shell: bagsmart-taslon-nylon}
+    notes:
+      weight_g: Maker prints 0.90 kg / 1.98 lb; Pack Hacker lists 2 lb (0.9 kg); Shopify JSON stores 907 g. Maker printed spec used.
+    checks:
+      - date: '2026-12-29'
+        source: bagsmart-blast-28l
+        basis: page
+        method: Maker product page, US imperial storefront view, and Shopify JSON feed
+        fields:
+          - name
+          - fabric.shell
+          - fabric.lining
+          - volume_l
+          - weight_g
+          - dims_cm
+          - laptop
+          - price
+          - colourways
+          - warranty
+          - opening
+    card:
+      opens: null
+      laptop_access:
+        value: own_compartment
+        basis: page
+        source: bagsmart-blast-28l
+        read: '2026-12-29'
+        quote: A 180-degree laptop compartment lets you lay the bag flat during security checks
+      laptop_fits:
+        value: {inches: 15.6, device: laptop}
+        basis: page
+        source: bagsmart-blast-28l
+        read: '2026-12-29'
+        quote: 'Laptop: 15.6"'
+      zips: []
+      max_load: null
+      hip_belt: null
+      load_lifters: null
+      frame_sheet: null
+      bottle_pockets:
+        value: {count: 1, kind: external}
+        basis: page
+        source: pack-hacker-bagsmart-blast-28l
+        read: '2026-12-29'
+        quote: There's just one water bottle pocket, which can accommodate big bottles—think 40+ ounces.
+      hidden_pocket:
+        value: true
+        basis: page
+        source: pack-hacker-bagsmart-blast-28l
+        read: '2026-12-29'
+        quote: On the side of the back panel is a hidden zippered pocket, which is good for a passport
+      luggage_pass_through:
+        value: true
+        basis: page
+        source: pack-hacker-bagsmart-blast-28l
+        read: '2026-12-29'
+        quote: The back panel has a luggage pass-through
+features:
+  - id: bagsmart-blast-28l-feature
+    text: The shoe pocket opens from underneath and has holes to let water drain out.
+    scope: design
+    status: approved
+    sources: [pack-hacker-bagsmart-blast-28l]
+    applies_to: [bagsmart-blast-28l-taslon]
+claims: []

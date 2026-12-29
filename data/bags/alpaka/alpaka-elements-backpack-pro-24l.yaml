@@ -1,0 +1,451 @@
+model:
+  id: alpaka-elements-backpack-pro-24l
+  brand: alpaka
+  label: "Elements Backpack Pro"
+  family: "Elements"
+  category: backpack
+  sub_styles: [daypack]
+  carry_modes: [backpack_straps, hand]
+  use: [edc]
+  build_class: structured
+  drawings:
+  - file: drawings/alpaka-elements-backpack-pro-24l/sketch/alpaka-elements-backpack-pro-24l-sketch-front.svg
+    kind: drawing
+    view: front
+    shows_variant: alpaka-elements-backpack-pro-24l-axoflux-400d
+    credit: Carry Journal
+    permission: own
+  - file: drawings/alpaka-elements-backpack-pro-24l/sketch/alpaka-elements-backpack-pro-24l-sketch-iso.svg
+    kind: drawing
+    view: three-quarter
+    shows_variant: alpaka-elements-backpack-pro-24l-axoflux-400d
+    credit: Carry Journal
+    permission: own
+  - file: drawings/alpaka-elements-backpack-pro-24l/sketch/alpaka-elements-backpack-pro-24l-sketch-side.svg
+    kind: drawing
+    view: side
+    shows_variant: alpaka-elements-backpack-pro-24l-axoflux-400d
+    credit: Carry Journal
+    permission: own
+  - file: drawings/alpaka-elements-backpack-pro-24l/sketch/alpaka-elements-backpack-pro-24l-sketch-open.svg
+    kind: drawing
+    view: open
+    label: Main compartment
+    shows_variant: alpaka-elements-backpack-pro-24l-axoflux-400d
+    credit: Carry Journal
+    permission: own
+  photos: []
+  reviews:
+  - source: pack-hacker-alpaka-elements-backpack-pro
+    covers: "A 2023 review of a pre-production bag in an older fabric, listed at 26 litres. Found it tight for bulky gear."
+    used_for: []
+  pitch:
+    text: "A work backpack that fits most 16-inch laptops and slips over a suitcase handle."
+    basis: ours
+    decided: '2026-12-29'
+    source: alpaka-elements-backpack-pro
+variants:
+- id: alpaka-elements-backpack-pro-24l-axoflux-400d
+  name: "Elements Backpack Pro"
+  short_name: Axoflux 400D
+  page: alpaka-elements-backpack-pro
+  link:
+    url: https://alpakagear.com/products/elements-backpack-pro?variant=45753305858210
+    kind: product-page
+    affiliate_url: null
+  fabric:
+    shell: [alpaka-axoflux-400d-nylon]
+    shell_as_written: "400D ripstop nylon in Black, Green, or Moonlight Blue"
+  volume_l: 24
+  weight_g: 1300
+  dims_cm:
+    h: 48
+    w: 31
+    d: 18
+  as_written:
+    weight: "1.3kg (2.9lbs)"
+    volume: "24L capacity"
+    dims: "48 × 31 × 18 cm (18.9\" × 12.2\" × 7.1\")"
+  units:
+    weight:
+      metric: { g: 1300, from: maker }
+      imperial: { lb: 2.9, from: maker }
+    dims:
+      metric: { cm: [48, 31, 18], from: maker }
+      imperial: { in: [18.9, 12.2, 7.1], from: maker }
+  laptop:
+    max_in: 16
+  opening: "Front panel opens with a half-zip"
+  price:
+    amount: 189
+    currency: USD
+    seller: alpaka
+  warranty: "Lifetime warranty against manufacturing defects"
+  colourways:
+  - name: "Black"
+    shell: alpaka-axoflux-400d-nylon
+  - name: "Green"
+    shell: alpaka-axoflux-400d-nylon
+  - name: "Moonlight Blue"
+    shell: alpaka-axoflux-400d-nylon
+  notes:
+    volume_l: "Older listings and reviews say 26 L at the same outside size."
+  checks:
+  - date: "2026-12-28"
+    source: alpaka-elements-backpack-pro
+    basis: page
+    method: "Maker product page, US prices, each colour selected"
+    fields: [name, fabric.shell, volume_l, weight_g, dims_cm, price, colourways, opening, laptop]
+  - date: "2026-12-29"
+    source: alpaka-faqs
+    basis: page
+    method: "Maker FAQ page, Warranty"
+    fields: [warranty]
+  - date: "2026-12-29"
+    source: alpaka-japan-elements-backpack-pro
+    basis: page
+    method: "ALPAKA's Japanese product page gives the 400D Axoflux shell as recycled nylon. The US page does not say recycled."
+    fields: [fabric.shell]
+  card:
+    opens: null
+    laptop_access:
+      value: inside_main
+      basis: page
+      source: alpaka-elements-backpack-pro
+      read: "2026-12-28"
+      quote: "the main compartment has a dedicated sleeve for up to a 16\" laptop"
+    laptop_fits:
+      value: { inches: 16, device: laptop }
+      basis: page
+      source: alpaka-elements-backpack-pro
+      read: "2026-12-28"
+      quote: "A dedicated sleeve fits most 16\" laptops"
+    zips:
+    - words: "YKK AquaGuard zippers"
+      basis: page
+      source: alpaka-elements-backpack-pro
+      read: "2026-12-28"
+      quote: "YKK AquaGuard zippers"
+    max_load: null
+    hip_belt: null
+    load_lifters: null
+    frame_sheet: null
+    bottle_pockets:
+      value: { count: 2, kind: external }
+      basis: page
+      source: alpaka-elements-backpack-pro
+      read: "2026-12-28"
+      quote: "Dual water bottle pockets"
+    hidden_pocket:
+      value: true
+      basis: page
+      source: alpaka-elements-backpack-pro
+      read: "2026-12-28"
+      quote: "Hidden front pocket"
+    luggage_pass_through:
+      value: true
+      basis: page
+      source: alpaka-elements-backpack-pro
+      read: "2026-12-28"
+      quote: "Padded back panel with luggage pass-through"
+- id: alpaka-elements-backpack-pro-24l-axoflux-600d
+  name: "Elements Backpack Pro"
+  short_name: Axoflux 600D
+  page: alpaka-elements-backpack-pro
+  link:
+    url: https://alpakagear.com/products/elements-backpack-pro?variant=43640245682338
+    kind: product-page
+    affiliate_url: null
+  fabric:
+    shell: [alpaka-axoflux-600d-polyester]
+    shell_as_written: "600D recycled polyester in Black or Army Green"
+  volume_l: 24
+  weight_g: 1500
+  dims_cm:
+    h: 48
+    w: 31
+    d: 18
+  as_written:
+    weight: "1.5kg (3.3lbs)"
+    volume: "24L capacity"
+    dims: "48 × 31 × 18 cm (18.9\" × 12.2\" × 7.1\")"
+  units:
+    weight:
+      metric: { g: 1500, from: maker }
+      imperial: { lb: 3.3, from: maker }
+    dims:
+      metric: { cm: [48, 31, 18], from: maker }
+      imperial: { in: [18.9, 12.2, 7.1], from: maker }
+  laptop:
+    max_in: 16
+  opening: "Front panel opens with a half-zip"
+  price:
+    amount: 189
+    currency: USD
+    seller: alpaka
+  warranty: "Lifetime warranty against manufacturing defects"
+  colourways:
+  - name: "Black"
+    shell: alpaka-axoflux-600d-polyester
+  - name: "Army Green"
+    shell: alpaka-axoflux-600d-polyester
+  notes:
+    volume_l: "Older listings and reviews say 26 L at the same outside size."
+    zips: "The zips are lockable on this version."
+  checks:
+  - date: "2026-12-28"
+    source: alpaka-elements-backpack-pro
+    basis: page
+    method: "Maker product page, US prices, each colour selected"
+    fields: [name, fabric.shell, volume_l, weight_g, dims_cm, price, colourways, opening, laptop]
+  - date: "2026-12-29"
+    source: alpaka-faqs
+    basis: page
+    method: "Maker FAQ page, Warranty"
+    fields: [warranty]
+  card:
+    opens: null
+    laptop_access:
+      value: inside_main
+      basis: page
+      source: alpaka-elements-backpack-pro
+      read: "2026-12-28"
+      quote: "the main compartment has a dedicated sleeve for up to a 16\" laptop"
+    laptop_fits:
+      value: { inches: 16, device: laptop }
+      basis: page
+      source: alpaka-elements-backpack-pro
+      read: "2026-12-28"
+      quote: "A dedicated sleeve fits most 16\" laptops"
+    zips:
+    - words: "YKK AquaGuard zippers"
+      basis: page
+      source: alpaka-elements-backpack-pro
+      read: "2026-12-28"
+      quote: "YKK AquaGuard zippers"
+    max_load: null
+    hip_belt: null
+    load_lifters: null
+    frame_sheet: null
+    bottle_pockets:
+      value: { count: 2, kind: external }
+      basis: page
+      source: alpaka-elements-backpack-pro
+      read: "2026-12-28"
+      quote: "Dual water bottle pockets"
+    hidden_pocket:
+      value: true
+      basis: page
+      source: alpaka-elements-backpack-pro
+      read: "2026-12-28"
+      quote: "Hidden front pocket"
+    luggage_pass_through:
+      value: true
+      basis: page
+      source: alpaka-elements-backpack-pro
+      read: "2026-12-28"
+      quote: "Padded back panel with luggage pass-through"
+- id: alpaka-elements-backpack-pro-24l-x-pac-vx42
+  name: "Elements Backpack Pro"
+  short_name: X-Pac VX42
+  page: alpaka-elements-backpack-pro
+  link:
+    url: https://alpakagear.com/products/elements-backpack-pro?variant=43350427664546
+    kind: product-page
+    affiliate_url: null
+  fabric:
+    shell: [x-pac-vx42]
+    shell_as_written: "VX42 in Black"
+  volume_l: 24
+  weight_g: 1300
+  dims_cm:
+    h: 48
+    w: 31
+    d: 18
+  as_written:
+    weight: "1.3kg (2.9lbs)"
+    volume: "24L capacity"
+    dims: "48 × 31 × 18 cm (18.9\" × 12.2\" × 7.1\")"
+  units:
+    weight:
+      metric: { g: 1300, from: maker }
+      imperial: { lb: 2.9, from: maker }
+    dims:
+      metric: { cm: [48, 31, 18], from: maker }
+      imperial: { in: [18.9, 12.2, 7.1], from: maker }
+  laptop:
+    max_in: 16
+  opening: "Front panel opens with a half-zip"
+  price:
+    amount: 229
+    currency: USD
+    seller: alpaka
+  warranty: "Lifetime warranty against manufacturing defects"
+  colourways:
+  - name: "Black"
+    shell: x-pac-vx42
+  notes:
+    volume_l: "Older listings and reviews say 26 L at the same outside size."
+    zips: "The zips are lockable on this version."
+  checks:
+  - date: "2026-12-28"
+    source: alpaka-elements-backpack-pro
+    basis: page
+    method: "Maker product page, US prices, each colour selected"
+    fields: [name, fabric.shell, volume_l, weight_g, dims_cm, price, colourways, opening, laptop]
+  - date: "2026-12-29"
+    source: alpaka-faqs
+    basis: page
+    method: "Maker FAQ page, Warranty"
+    fields: [warranty]
+  card:
+    opens: null
+    laptop_access:
+      value: inside_main
+      basis: page
+      source: alpaka-elements-backpack-pro
+      read: "2026-12-28"
+      quote: "the main compartment has a dedicated sleeve for up to a 16\" laptop"
+    laptop_fits:
+      value: { inches: 16, device: laptop }
+      basis: page
+      source: alpaka-elements-backpack-pro
+      read: "2026-12-28"
+      quote: "A dedicated sleeve fits most 16\" laptops"
+    zips:
+    - words: "YKK AquaGuard zippers"
+      basis: page
+      source: alpaka-elements-backpack-pro
+      read: "2026-12-28"
+      quote: "YKK AquaGuard zippers"
+    max_load: null
+    hip_belt: null
+    load_lifters: null
+    frame_sheet: null
+    bottle_pockets:
+      value: { count: 2, kind: external }
+      basis: page
+      source: alpaka-elements-backpack-pro
+      read: "2026-12-28"
+      quote: "Dual water bottle pockets"
+    hidden_pocket:
+      value: true
+      basis: page
+      source: alpaka-elements-backpack-pro
+      read: "2026-12-28"
+      quote: "Hidden front pocket"
+    luggage_pass_through:
+      value: true
+      basis: page
+      source: alpaka-elements-backpack-pro
+      read: "2026-12-28"
+      quote: "Padded back panel with luggage pass-through"
+- id: alpaka-elements-backpack-pro-24l-x-pac-x42
+  name: "Elements Backpack Pro"
+  short_name: X-Pac X42
+  page: alpaka-elements-backpack-pro
+  link:
+    url: https://alpakagear.com/products/elements-backpack-pro?variant=45203687375010
+    kind: product-page
+    affiliate_url: null
+  fabric:
+    shell: [x-pac-x42]
+    shell_as_written: "X42 in Olive Green"
+  volume_l: 24
+  weight_g: 1300
+  dims_cm:
+    h: 48
+    w: 31
+    d: 18
+  as_written:
+    weight: "1.3kg (2.9lbs)"
+    volume: "24L capacity"
+    dims: "48 × 31 × 18 cm (18.9\" × 12.2\" × 7.1\")"
+  units:
+    weight:
+      metric: { g: 1300, from: maker }
+      imperial: { lb: 2.9, from: maker }
+    dims:
+      metric: { cm: [48, 31, 18], from: maker }
+      imperial: { in: [18.9, 12.2, 7.1], from: maker }
+  laptop:
+    max_in: 16
+  opening: "Front panel opens with a half-zip"
+  price:
+    amount: 229
+    currency: USD
+    seller: alpaka
+  warranty: "Lifetime warranty against manufacturing defects"
+  colourways:
+  - name: "Olive Green"
+    shell: x-pac-x42
+  notes:
+    volume_l: "Older listings and reviews say 26 L at the same outside size."
+    zips: "The zips are lockable on this version."
+    fabric: "The page says X42. The image file names say VX42."
+  checks:
+  - date: "2026-12-28"
+    source: alpaka-elements-backpack-pro
+    basis: page
+    method: "Maker product page, US prices, each colour selected"
+    fields: [name, fabric.shell, volume_l, weight_g, dims_cm, price, colourways, opening, laptop]
+  - date: "2026-12-29"
+    source: alpaka-faqs
+    basis: page
+    method: "Maker FAQ page, Warranty"
+    fields: [warranty]
+  card:
+    opens: null
+    laptop_access:
+      value: inside_main
+      basis: page
+      source: alpaka-elements-backpack-pro
+      read: "2026-12-28"
+      quote: "the main compartment has a dedicated sleeve for up to a 16\" laptop"
+    laptop_fits:
+      value: { inches: 16, device: laptop }
+      basis: page
+      source: alpaka-elements-backpack-pro
+      read: "2026-12-28"
+      quote: "A dedicated sleeve fits most 16\" laptops"
+    zips:
+    - words: "YKK AquaGuard zippers"
+      basis: page
+      source: alpaka-elements-backpack-pro
+      read: "2026-12-28"
+      quote: "YKK AquaGuard zippers"
+    max_load: null
+    hip_belt: null
+    load_lifters: null
+    frame_sheet: null
+    bottle_pockets:
+      value: { count: 2, kind: external }
+      basis: page
+      source: alpaka-elements-backpack-pro
+      read: "2026-12-28"
+      quote: "Dual water bottle pockets"
+    hidden_pocket:
+      value: true
+      basis: page
+      source: alpaka-elements-backpack-pro
+      read: "2026-12-28"
+      quote: "Hidden front pocket"
+    luggage_pass_through:
+      value: true
+      basis: page
+      source: alpaka-elements-backpack-pro
+      read: "2026-12-28"
+      quote: "Padded back panel with luggage pass-through"
+features:
+- id: alpaka-elements-backpack-pro-24l-feature
+  text: "Webbing on the front panel lets you attach ALPAKA’s HUB accessories."
+  scope: design
+  status: approved
+  sources:
+  - alpaka-elements-backpack-pro
+  applies_to:
+  - alpaka-elements-backpack-pro-24l-axoflux-400d
+  - alpaka-elements-backpack-pro-24l-axoflux-600d
+  - alpaka-elements-backpack-pro-24l-x-pac-vx42
+  - alpaka-elements-backpack-pro-24l-x-pac-x42
+claims: []

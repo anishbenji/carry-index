@@ -189,6 +189,34 @@ features:
   applies_to:
   - patagonia-black-hole-micro-mlc-22l-300d
 claims:
+  - id: pmm22-pro-1
+    kind: pro
+    text: At airport security, you only need to unzip it partway to slide the laptop out.
+    voice: reviewers
+    support: two reviews, one of them on airport security
+    scope: design
+    basis: review
+    sources:
+      - danny-packs-video-patagonia-black-hole-micro-mlc-22l
+      - outdoorgearlab-patagonia-black-hole-micro-mlc
+    observed_on:
+      - patagonia-black-hole-micro-mlc-22l-300d
+    status: approved
+    source_notes:
+      - source: danny-packs-video-patagonia-black-hole-micro-mlc-22l
+        version: null
+        about: Video, read from its public captions.
+      - source: outdoorgearlab-patagonia-black-hole-micro-mlc
+        version: null
+        about: GearLab purchased its test bag. Its comparison table identifies the 22L Micro. Affiliate links.
+    evidence:
+      status: supported
+      note: 'Danny Packs opens the bag partway to take the laptop out and mentions airport security. OutdoorGearLab
+        reached the laptop without opening the bag all the way. The sleeve is inside the main zip. Reviewed builds:
+        Danny Packs (YouTube), Micro MLC 22L; OutdoorGearLab, Micro MLC 22L.'
+      checked: '2026-12-29'
+      method: Research agent found the sources; a separate checker re-opened each one and checked the line against it.
+    wording_note: The owner approved this wording on 29 Dec 2026.
   - id: pmm22-pro-2
     kind: pro
     text: Clothes go on one side and your laptop and cables on the other.

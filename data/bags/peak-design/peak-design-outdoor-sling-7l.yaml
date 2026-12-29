@@ -1,0 +1,296 @@
+model:
+  id: peak-design-outdoor-sling-7l
+  brand: peak-design
+  label: Outdoor Sling 7L
+  family: Outdoor Sling
+  category: sling
+  sub_styles: [edc-sling]
+  carry_modes: [shoulder, waist]
+  use: [edc, outdoor]
+  build_class: ultralight
+  drawings:
+    - file: drawings/peak-design-outdoor-sling-7l/sketch/peak-design-outdoor-sling-7l-sketch-front.svg
+      kind: drawing
+      view: front
+      shows_variant: peak-design-outdoor-sling-7l
+      credit: Carry Journal
+      permission: own
+    - file: drawings/peak-design-outdoor-sling-7l/sketch/peak-design-outdoor-sling-7l-sketch-iso.svg
+      kind: drawing
+      view: three-quarter
+      shows_variant: peak-design-outdoor-sling-7l
+      credit: Carry Journal
+      permission: own
+    - file: drawings/peak-design-outdoor-sling-7l/sketch/peak-design-outdoor-sling-7l-sketch-back.svg
+      kind: drawing
+      view: back
+      shows_variant: peak-design-outdoor-sling-7l
+      credit: Carry Journal
+      permission: own
+    - file: drawings/peak-design-outdoor-sling-7l/sketch/peak-design-outdoor-sling-7l-sketch-open.svg
+      kind: drawing
+      view: open
+      label: Main compartment
+      shows_variant: peak-design-outdoor-sling-7l
+      credit: Carry Journal
+      permission: own
+  photos: []
+  reviews:
+    - source: pack-hacker-peak-design-outdoor-sling-7l
+      covers: Two weeks of use. Room for larger items such as a battery bank.
+      used_for: []
+    - source: shuttermuse-peak-design-outdoor-sling-7l
+      covers: Camera use. Packs flat; the cords pull in spare space.
+      used_for: []
+    - source: live-science-peak-design-outdoor-sling-7l
+      covers: Hands-on camera use. Finds it surprisingly roomy.
+      used_for: []
+    - source: snapsbyfox-peak-design-outdoor-sling-7l
+      covers: 7 L Terra Shell 210D. Used without the insert for several months. Affiliate links.
+      used_for: []
+    - source: the-mountainborn-peak-design-outdoor-sling-7l
+      covers: 7 L Terra Shell 210D. Self-purchased. With and without the insert.
+      used_for: []
+    - source: widescenes-peak-design-outdoor-sling-7l
+      covers: 7 L Terra Shell 210D. Black with camera insert. Supplied by Peak Design. Affiliate links.
+      used_for: []
+    - source: shotkit-peak-design-outdoor-sling
+      covers: 7 L Terra Shell 210D. Only the findings for this size. Possible supplied sample. Affiliate links.
+      used_for: []
+  pitch:
+    text: A sling for taking a small mirrorless camera on a bike ride.
+    basis: ours
+    decided: '2026-12-29'
+    source: peak-design-outdoor-sling-7l
+variants:
+  - id: peak-design-outdoor-sling-7l
+    name: Outdoor Sling 7L
+    page: peak-design-outdoor-sling-7l
+    link:
+      url: https://www.peakdesign.com/global/products/outdoor-sling?Size=7L&Color=Black
+      kind: product-page
+      affiliate_url: null
+    fabric:
+      shell: [peak-design-terra-shell-210d]
+      shell_as_written: Terra Shell™ 210D ripstop
+    volume_l: 7.5
+    weight_g: 335
+    dims_cm: {h: 22, w: 35, d: 11}
+    as_written:
+      weight: 335g (0.74 lbs)
+      volume: 7.5L
+      dims: 35cm x 22cm x 11cm (13.78" x 8.66" x 4.33")
+    units:
+      weight:
+        metric: {g: 335, from: maker}
+        imperial: {lb: 0.74, from: maker}
+      dims:
+        metric: {cm: [22, 35, 11], from: maker}
+        imperial: {in: [8.66, 13.78, 4.33], from: maker}
+    price: {amount: 99.95, currency: USD, seller: peak-design}
+    warranty: Peak Design Lifetime Product Warranty
+    made_in: Indonesia
+    colourways:
+      - {name: Black, shell: peak-design-terra-shell-210d}
+      - {name: Eclipse, shell: peak-design-terra-shell-210d}
+      - {name: Cloud, shell: peak-design-terra-shell-210d}
+      - {name: Kelp, shell: peak-design-terra-shell-210d}
+    notes:
+      volume_l: Peak Design names it 7L and prints a capacity of 7.5L.
+      colourways: The Peak Design read shows Black only; the other colours come from the retailer and distributor checks.
+    checks:
+      - date: '2026-12-29'
+        source: peak-design-outdoor-sling-7l
+        basis: page
+        method: Maker product page for this size in Black, read in a browser, US dollar prices
+        fields: [name, volume_l, weight_g, dims_cm, fabric.shell, price]
+      - date: '2026-12-29'
+        source: storming-gravity-peak-design-outdoor-sling-7l
+        basis: page
+        method: Retailer's page for this size, options Black, Eclipse, Cloud
+        fields: [colourways]
+      - date: '2026-12-29'
+        source: focus-nordic-peak-design-outdoor-sling-7l
+        basis: page
+        method: Focus Nordic, a Peak Design distributor, lists Kelp in this size under Peak Design's own number BAS-7-KP-1
+        fields: [colourways]
+      - date: '2026-12-29'
+        source: pack-hacker-peak-design-outdoor-sling-7l
+        basis: page
+        method: Pack Hacker's spec list for this size
+        fields: [warranty, made_in]
+    card:
+      opens: null
+      laptop_access: null
+      laptop_fits: null
+      zips:
+        - words: '#5 weatherproof UltraZip'
+          basis: page
+          source: peak-design-outdoor-sling-7l
+          read: '2026-12-29'
+          quote: 'burly #5 weatherproof UltraZips™'
+      max_load: null
+      hip_belt: null
+      load_lifters: null
+      frame_sheet: null
+      bottle_pockets: null
+      hidden_pocket: null
+      luggage_pass_through: null
+features:
+  - id: peak-design-outdoor-sling-7l-feature
+    text: The elastic loops underneath hold a travel tripod or cinch the bag down when it’s half empty.
+    scope: design
+    status: approved
+    sources: [peak-design-outdoor-sling-7l]
+    applies_to: [peak-design-outdoor-sling-7l]
+claims:
+  - id: pdos7-pro-3
+    kind: pro
+    text: Even with a camera inside, the strap sits comfortably on your shoulder.
+    voice: reviewers
+    support: three reviews of comfort with camera gear
+    scope: design
+    basis: review
+    sources:
+      - shuttermuse-peak-design-outdoor-sling-7l
+      - snapsbyfox-peak-design-outdoor-sling-7l
+      - live-science-peak-design-outdoor-sling-7l
+    observed_on: [peak-design-outdoor-sling-7l]
+    status: approved
+    source_notes:
+      - source: shuttermuse-peak-design-outdoor-sling-7l
+        version: null
+        about: 7 L Terra Shell 210D. Eclipse. Supplied by Peak Design. Affiliate links.
+      - source: snapsbyfox-peak-design-outdoor-sling-7l
+        version: null
+        about: 7 L Terra Shell 210D. Used without the insert for several months. Affiliate links.
+      - source: live-science-peak-design-outdoor-sling-7l
+        version: null
+        about: 7 L Terra Shell 210D. With and without the insert. The sister publication’s account is the same test. Affiliate links.
+    evidence:
+      status: supported
+      note: Shutter Muse, in the shoulder strap discussion, liked the flexible padding. SnapsByFox found the harness supportive with weight inside. Live Science, Design and comfort, describes the easy carry during camera testing. Space.com shares the author and counts once. No particular lens or load limit is implied.
+      checked: '2026-12-29'
+      method: Paraphrased from hands-on sources; version and layout checked against the maker’s page. Shared verdicts pass.
+  - id: pdos7-pro-1
+    kind: pro
+    text: Without the camera insert, an 11″ tablet and keyboard fit beside a compact camera.
+    voice: reviewers
+    support: one review of the combination and one of tablet fit
+    scope: design
+    basis: review
+    sources: [snapsbyfox-peak-design-outdoor-sling-7l, the-mountainborn-peak-design-outdoor-sling-7l]
+    observed_on: [peak-design-outdoor-sling-7l]
+    status: approved
+    source_notes:
+      - source: snapsbyfox-peak-design-outdoor-sling-7l
+        version: null
+        about: 7 L Terra Shell 210D. Used without the insert for several months. Affiliate links.
+      - source: the-mountainborn-peak-design-outdoor-sling-7l
+        version: null
+        about: 7 L Terra Shell 210D. Self-purchased. With and without the insert.
+    evidence:
+      status: supported
+      note: SnapsByFox packed an 11-inch iPad Pro with keyboard and Leica Q3 together without a camera insert. The Mountainborn showed the same tablet size with a keyboard cover (15:42–17:53).
+      checked: '2026-12-29'
+      method: Paraphrased from hands-on sources; version and layout checked against the maker’s page.
+  - id: pdos7-pro-2
+    kind: pro
+    text: The extra cord stops the bag swinging forwards when you bend down.
+    voice: reviewers
+    support: one review of bending down and two of stability
+    scope: design
+    basis: review
+    sources:
+      - widescenes-peak-design-outdoor-sling-7l
+      - shuttermuse-peak-design-outdoor-sling-7l
+      - pack-hacker-peak-design-outdoor-sling-7l
+    observed_on: [peak-design-outdoor-sling-7l]
+    status: approved
+    source_notes:
+      - source: widescenes-peak-design-outdoor-sling-7l
+        version: null
+        about: 7 L Terra Shell 210D. Black with camera insert. Supplied by Peak Design. Affiliate links.
+      - source: shuttermuse-peak-design-outdoor-sling-7l
+        version: null
+        about: 7 L Terra Shell 210D. Eclipse. Supplied by Peak Design. Affiliate links.
+      - source: pack-hacker-peak-design-outdoor-sling-7l
+        version: null
+        about: 7 L Terra Shell 210D. Black, with and without the camera insert. Affiliate links.
+    evidence:
+      status: supported
+      note: WideScenes bent down with the stabilising cord fastened and the sling stayed put. Shutter Muse found the cord particularly useful with camera gear. Pack Hacker reported less movement when cycling or running.
+      checked: '2026-12-29'
+      method: Paraphrased from hands-on sources; version and layout checked against the maker’s page.
+  - id: pdos7-con-2
+    kind: con
+    text: There’s no padding in the base to cushion a camera.
+    voice: reviewers
+    support: two reviews
+    scope: design
+    basis: review
+    sources: [snapsbyfox-peak-design-outdoor-sling-7l, live-science-peak-design-outdoor-sling-7l]
+    observed_on: [peak-design-outdoor-sling-7l]
+    status: approved
+    source_notes:
+      - source: snapsbyfox-peak-design-outdoor-sling-7l
+        version: null
+        about: 7 L Terra Shell 210D. Used without the insert for several months. Affiliate links.
+      - source: live-science-peak-design-outdoor-sling-7l
+        version: null
+        about: 7 L Terra Shell 210D. With and without the insert. The sister publication’s account is the same test. Affiliate links.
+    evidence:
+      status: supported
+      note: SnapsByFox identified the bare base. Live Science tested the sling with and without the camera cube and noted the lack of cushioning in the shell.
+      checked: '2026-12-29'
+      method: Paraphrased from hands-on sources; version and layout checked against the maker’s page.
+  - id: pdos7-con-1
+    kind: con
+    text: Grab the strap at the buckle and you can release it by mistake.
+    voice: reviewers
+    support: three reviews
+    scope: design
+    basis: review
+    sources:
+      - shotkit-peak-design-outdoor-sling
+      - live-science-peak-design-outdoor-sling-7l
+      - the-mountainborn-peak-design-outdoor-sling-7l
+    observed_on: [peak-design-outdoor-sling-7l]
+    status: approved
+    source_notes:
+      - source: shotkit-peak-design-outdoor-sling
+        version: null
+        about: 7 L Terra Shell 210D. Only the findings for this size. Possible supplied sample. Affiliate links.
+      - source: live-science-peak-design-outdoor-sling-7l
+        version: null
+        about: 7 L Terra Shell 210D. With and without the insert. The sister publication’s account is the same test. Affiliate links.
+      - source: the-mountainborn-peak-design-outdoor-sling-7l
+        version: null
+        about: 7 L Terra Shell 210D. Self-purchased. With and without the insert.
+    evidence:
+      status: supported
+      note: Shotkit accidentally released the 7 L buckle when picking up the strap at the clasp and reported no such releases on the smaller sizes. Live Science identified the same grip. The Mountainborn described picking up the strap and dropping the bag (11:02–12:29). Others used the buckle without drops. The reports establish a possible trigger, with no measure of frequency.
+      checked: '2026-12-29'
+      method: Paraphrased from hands-on sources; version and layout checked against the maker’s page.
+  - id: pdos7-con-3
+    kind: con
+    text: The optional camera insert makes the inside pockets harder to reach.
+    voice: reviewers
+    support: two reviews
+    scope: design
+    basis: review
+    sources: [pack-hacker-peak-design-outdoor-sling-7l, the-mountainborn-peak-design-outdoor-sling-7l]
+    observed_on: [peak-design-outdoor-sling-7l]
+    status: approved
+    source_notes:
+      - source: pack-hacker-peak-design-outdoor-sling-7l
+        version: null
+        about: 7 L Terra Shell 210D. Black, with and without the camera insert. Affiliate links.
+      - source: the-mountainborn-peak-design-outdoor-sling-7l
+        version: null
+        about: 7 L Terra Shell 210D. Self-purchased. With and without the insert.
+    evidence:
+      status: supported
+      note: Pack Hacker found that the fitted X-Small Camera Cube V2 obstructed the inside organisers. The Mountainborn showed the same crowding (26:44–27:10). The outside pockets remain usable with less space.
+      checked: '2026-12-29'
+      method: Paraphrased from hands-on sources; version and layout checked against the maker’s page.

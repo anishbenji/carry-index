@@ -69,11 +69,12 @@ test("both listings show every exported view at its class's scale", { tag: "@onc
       const cards = page.locator("li.card");
       await cards.locator(".draw img").evaluateAll(async (images) => {
         await document.fonts.ready;
-        for (const image of images) {
-          const img = image as HTMLImageElement;
-          img.loading = "eager";
-          await img.decode();
-        }
+        await Promise.all(
+          (images as HTMLImageElement[]).map((img) => {
+            img.loading = "eager";
+            return img.decode();
+          }),
+        );
       });
       Object.assign(
         drawn,
@@ -643,16 +644,12 @@ async function checkPainted(page: Page, keys: readonly string[]) {
   }
 }
 
-// One test for every bag's page would pass the 30 s limit on a busy machine. The number is fixed because e2e/once.json
-// lists every title.
-const PAGE_PARTS = 4;
 // 380 px is where the Aer City Pack Pro 2 24L's 3/4 lifted under the old CSS; 320 and 390 the Matador 18L Personal Item Travel Pack's.
 for (const width of [320, 380, 390]) {
-  for (let part = 1; part <= PAGE_PARTS; part++) {
-    test(`at ${width} px a bag page's drawing paints its box to the bottom (part ${part} of ${PAGE_PARTS})`, {
+  for (const { name, items: keys } of inParts(Object.keys(DRAWINGS))) {
+    test(`at ${width} px a bag page's drawing paints its box to the bottom ${name}`, {
       tag: "@phone-light",
     }, async ({ page }) => {
-      const keys = Object.keys(DRAWINGS).filter((_, i) => i % PAGE_PARTS === part - 1);
       expect(keys.filter((key) => SETS[key]).length).toBeGreaterThan(0);
       await page.setViewportSize({ width, height: 900 });
       await checkPainted(page, keys);

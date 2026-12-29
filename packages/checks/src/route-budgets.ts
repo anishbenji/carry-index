@@ -51,12 +51,16 @@ export function loadRouteBudgets(
   return parseRouteBudgets(readFileSync(path, "utf8"));
 }
 
+/** The two page size limits in bytes (ADR-0017's two-page-limits amendment): list pages, and every other page. */
+const LIST_HTML_LIMIT = 39_999;
+const PAGE_HTML_LIMIT = 18_000;
+
 const LISTING_TYPES = new Set(["listing", "backpacks", "backpack-comparison", "directory", "collection"]);
 
 /**
- * Where `budgets` go past ADR-0017 and its route-type, bag-page-limit, list-page-limit and nylon-makers-limit
- * amendments, or past the limit of /bags in ADR-0056's numbered-pages amendment, one line per breach naming the route
- * type or file cap; empty when they stay within. Changing a figure here needs a recorded decision.
+ * Where `budgets` go past ADR-0017 and its route-type, list-page-limit and two-page-limits amendments, one line per
+ * breach naming the route type or file cap; empty when they stay within. Changing a figure here needs a recorded
+ * decision.
  */
 export function adr0017Problems(budgets: RouteBudgets): string[] {
   const problems: string[] = [];
@@ -68,22 +72,15 @@ export function adr0017Problems(budgets: RouteBudgets): string[] {
     if (value !== wanted) problems.push(`${what} is ${String(value)}, ADR-0017 sets ${String(wanted)}`);
   };
   const { routeTypes, files } = budgets;
-  if (routeTypes.bag === undefined) problems.push("bag: no route type, ADR-0017 sets one");
   for (const [name, row] of Object.entries(routeTypes)) {
     if (LISTING_TYPES.has(name)) {
-      exactly(`${name}: html`, row.html, name === "directory" ? 36_000 : 39_999);
+      exactly(`${name}: html`, row.html, LIST_HTML_LIMIT);
       exactly(`${name}: failAt`, row.failAt, 1);
       atMost(`${name}: fold html`, row.fold?.html, 14_000);
       atMost(`${name}: javascript limit`, row.javascript.limit, 15_000);
       if (row.forecast === undefined) problems.push(`${name}: forecast is missing, ADR-0017 sets one`);
-    } else if (name === "bag" || name === "nylon-makers") {
-      exactly(`${name}: html`, row.html, name === "bag" ? 16_000 : 18_000);
-      if (name === "nylon-makers") exactly(`${name}: pages`, row.pages.join(), "fabrics/nylon-makers.html");
-      atMost(`${name}: failAt`, row.failAt, 1);
-      atMost(`${name}: javascript limit`, row.javascript.limit, 8_000);
-      exactly(`${name}: javascript counts`, row.javascript.counts, "widget-code-included");
     } else {
-      atMost(`${name}: html`, row.html, 14_000);
+      exactly(`${name}: html`, row.html, PAGE_HTML_LIMIT);
       atMost(`${name}: failAt`, row.failAt, 1);
       atMost(`${name}: javascript limit`, row.javascript.limit, 8_000);
       exactly(`${name}: javascript counts`, row.javascript.counts, "widget-code-included");
@@ -259,15 +256,10 @@ const AIRLINE_SUMMARY =
   /<main data-summary="\/(assets\/summary-([0-9a-f]{64})\.json)" data-sri="sha256-([A-Za-z0-9+/]{43}=)">/;
 const AIRLINE_SUMMARY_TYPES: readonly string[] = ["bag", "backpacks"];
 /**
- * The most the summary may be in each encoding, in bytes: 40 for each bag, never under 3,000 or over 10,000. It holds a
- * few counts for every bag, so it grows with the catalogue (owner, 22 Dec 2026). The site map lists the catalogue's bags,
- * so a stray page in the build adds nothing.
+ * The most the summary may be in each encoding, in bytes. A page or card carries its own bag's counts, so the file holds
+ * only what they share and does not grow with the catalogue.
  */
-export function airlineSummaryLimit(siteDir: string): number {
-  const map = join(siteDir, "sitemap.xml");
-  const bags = existsSync(map) ? readFileSync(map, "utf8").matchAll(/<loc>[^<]*(\/bags\/[a-z0-9-]+)<\/loc>/g) : [];
-  return Math.min(10_000, Math.max(3000, 40 * new Set(Array.from(bags, ([, bag]) => bag)).size));
-}
+export const AIRLINE_SUMMARY_LIMIT = 1200;
 
 /**
  * `html` without the first airline summary address, and what is wrong with it: any other mention of the file, or of
@@ -291,8 +283,8 @@ function withoutAirlineSummary(
     problems.push(`/${file} does not match the digests in its name and data-sri`);
   const size = cache.get(file) ?? compressed(bytes);
   cache.set(file, size);
-  const limit = airlineSummaryLimit(siteDir);
-  if (Math.max(size.gzip, size.brotli) > limit) problems.push(`/${file} exceeds ${limit} B`);
+  if (Math.max(size.gzip, size.brotli) > AIRLINE_SUMMARY_LIMIT)
+    problems.push(`/${file} exceeds ${AIRLINE_SUMMARY_LIMIT} B`);
   const summaries = readdirSync(join(siteDir, "assets")).filter((name) => matchesGlob(name, "summary-*.json"));
   if (summaries.length > 1) problems.push(`the built site has ${summaries.length} airline summaries, not one`);
   return { html: rest, problems };

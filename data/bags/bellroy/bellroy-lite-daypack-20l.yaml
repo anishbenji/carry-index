@@ -1,0 +1,128 @@
+model:
+  id: bellroy-lite-daypack-20l
+  brand: bellroy
+  label: Lite Daypack 20L
+  family: Lite Daypack
+  category: backpack
+  sub_styles: [daypack]
+  carry_modes: [backpack_straps, hand]
+  use: [edc, travel]
+  build_class: ultralight
+  drawings:
+  - file: drawings/bellroy-lite-daypack-20l/sketch/bellroy-lite-daypack-20l-sketch-front.svg
+    kind: drawing
+    view: front
+    shows_variant: bellroy-lite-daypack-20l-dura-lite-nylon
+    credit: Carry Journal
+    permission: own
+  - file: drawings/bellroy-lite-daypack-20l/sketch/bellroy-lite-daypack-20l-sketch-iso.svg
+    kind: drawing
+    view: three-quarter
+    shows_variant: bellroy-lite-daypack-20l-dura-lite-nylon
+    credit: Carry Journal
+    permission: own
+  - file: drawings/bellroy-lite-daypack-20l/sketch/bellroy-lite-daypack-20l-sketch-back.svg
+    kind: drawing
+    view: back
+    shows_variant: bellroy-lite-daypack-20l-dura-lite-nylon
+    credit: Carry Journal
+    permission: own
+  - file: drawings/bellroy-lite-daypack-20l/sketch/bellroy-lite-daypack-20l-sketch-open.svg
+    kind: drawing
+    view: open
+    label: Main compartment
+    shows_variant: bellroy-lite-daypack-20l-dura-lite-nylon
+    credit: Carry Journal
+    permission: own
+  photos: []
+  reviews:
+  - source: pack-hacker-bellroy-lite-daypack
+    covers: "An earlier version in another fabric. Pack Hacker says it fell short of its testers' needs more than a few times."
+    used_for: []
+  - source: nomads-nation-bellroy-lite-daypack
+    covers: "An earlier version in another fabric. Nomads Nation packed it with room to spare."
+    used_for: []
+  pitch:
+    text: "A spare daypack you can roll up and slip into your luggage."
+    basis: ours
+    decided: '2026-12-29'
+    source: bellroy-lite-daypack-20l
+variants:
+- id: bellroy-lite-daypack-20l-dura-lite-nylon
+  name: Lite Daypack 20L
+  page: bellroy-lite-daypack-20l
+  link:
+    url: https://bellroy.com/products/lite-daypack
+    kind: product-page
+    affiliate_url: null
+  fabric:
+    shell:
+    - dura-lite-nylon
+    shell_as_written: Dura Lite Nylon
+  volume_l: 20
+  weight_g: 350
+  dims_cm:
+    h: 47
+    w: 35
+    d: 14
+  as_written:
+    weight: "12.3oz"
+    volume: "20L"
+    dims: "External Dimensions 18.5 × 13.8 × 5.5in"
+  shoulder_strap:
+    cm: [40, 57]
+    in: [15.7, 22.4]
+  units:
+    weight:
+      metric: { g: 350, from: maker }
+      imperial: { lb: 0.77, shown: 12.3 oz, from: maker }
+    dims:
+      metric: { cm: [47, 35, 14], from: maker }
+      imperial: { in: [18.5, 13.8, 5.5], from: maker }
+  price:
+    amount: 99
+    currency: USD
+    seller: bellroy
+  warranty: Bellroy covers faults in materials and workmanship for 6 years.
+  colourways:
+  - name: Black
+    shell: dura-lite-nylon
+  - name: River Rock
+    shell: dura-lite-nylon
+  - name: Ash
+    shell: dura-lite-nylon
+  - name: Clay
+    shell: dura-lite-nylon
+  checks:
+  - date: '2026-12-28'
+    source: bellroy-lite-daypack-20l
+    basis: page
+    method: Maker page in the US view (oz, inches, USD) and the metric view (g, mm). Unlabelled dimensions read as H × W × D.
+    fields: [name, fabric.shell, volume_l, weight_g, dims_cm, price, warranty, shoulder_strap, colourways]
+  card:
+    opens: null
+    laptop_access: null
+    laptop_fits: null
+    zips: []
+    max_load: null
+    hip_belt: null
+    load_lifters: null
+    frame_sheet: null
+    bottle_pockets:
+      value: { count: 1, kind: internal_stretch }
+      basis: page
+      source: bellroy-lite-daypack-20l
+      read: '2026-12-28'
+      quote: "Stretch bottle pocket"
+    hidden_pocket: null
+    luggage_pass_through: null
+features:
+- id: bellroy-lite-daypack-20l-feature
+  text: "A stretch pocket inside the bag keeps your bottle separate from loose items."
+  scope: design
+  status: approved
+  sources:
+  - bellroy-lite-daypack-20l
+  applies_to:
+  - bellroy-lite-daypack-20l-dura-lite-nylon
+claims: []

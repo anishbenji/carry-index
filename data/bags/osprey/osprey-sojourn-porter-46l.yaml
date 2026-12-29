@@ -148,4 +148,91 @@ features:
   - rei-osprey-sojourn-porter-46l
   applies_to:
   - osprey-sojourn-porter-46l-nylon-420d-recycled
-claims: []
+claims:
+  - id: osp46-pro-4
+    kind: pro
+    text: If you pack light, there’s room for a week’s clothes and a spare pair of shoes.
+    voice: reviewers
+    support: two reviews of a week’s packing and one of the extra shoes
+    scope: design
+    basis: review
+    sources:
+      - treeline-review-osprey-sojourn-porter-46l
+      - outdoorsmagic-osprey-sojourn-porter-46
+    observed_on: []
+    status: approved
+    source_notes:
+      - source: treeline-review-osprey-sojourn-porter-46l
+        version: earlier fabric
+        about: Earlier 460D Sojourn Porter 46 L with a 1680D base. Only the capacity is relevant.
+      - source: outdoorsmagic-osprey-sojourn-porter-46
+        version: null
+        about: Sojourn Porter 46 with WingJacket compression. The review does not identify the nylon weight. Only parts
+          shown on Osprey’s current Sojourn Porter 46L page are used.
+    evidence:
+      status: supported
+      note: Treeline Review, Our Verdict and Packing, fitted a week’s clothes, a laptop and shoes on a light packing
+        list in the earlier 460D pack. Outdoors Magic, Travel Performance, packed for eight days without identifying
+        the shell. Only the 46 L layout carries over.
+      checked: '2026-12-29'
+      method: Research agent found the sources; a separate checker re-opened each one and checked the line against it.
+    wording_note: The owner approved this wording on 29 Dec 2026.
+  - id: osp46-pro-1
+    kind: pro
+    text: The strap inside holds a stack of folded clothes in place.
+    voice: reviewers
+    support: two reviews of the strap and one of folded clothes
+    scope: design
+    basis: review
+    sources:
+      - outdoorgearlab-osprey-sojourn-porter-46
+      - outdoorsmagic-osprey-sojourn-porter-46
+    observed_on: []
+    status: approved
+    source_notes:
+      - source: outdoorgearlab-osprey-sojourn-porter-46
+        version: earlier fabric
+        about: Earlier 460D Sojourn Porter. Osprey’s Sojourn Porter 46L page shows the inside strap on the current 420D
+          bag.
+      - source: outdoorsmagic-osprey-sojourn-porter-46
+        version: null
+        about: Sojourn Porter 46 with WingJacket compression. The review does not identify the nylon weight. Only parts
+          shown on Osprey’s current Sojourn Porter 46L page are used.
+    evidence:
+      status: supported
+      note: OutdoorGearLab, Storage & Protection, secured folded clothes on the earlier 460D bag. Outdoors Magic, Travel
+        Performance, found the internal compression held gear in place but does not identify its shell denier. Osprey’s
+        Sojourn Porter 46L Features confirm the internal compression strap on the 420D version. No claim about spare
+        space or smaller loose items.
+      checked: '2026-12-29'
+      method: Research agent found the sources; a separate checker re-opened each one and checked the line against it.
+    wording_note: The owner approved this wording on 29 Dec 2026.
+  - id: osp46-con-4
+    kind: con
+    text: Packed full, it can feel bulky on your back.
+    voice: reviewers
+    support: two reviews
+    scope: design
+    basis: review
+    sources:
+      - outdoorgearlab-osprey-sojourn-porter-46
+      - outdoorsmagic-osprey-sojourn-porter-46
+    observed_on: []
+    status: approved
+    source_notes:
+      - source: outdoorgearlab-osprey-sojourn-porter-46
+        version: earlier fabric
+        about: Earlier 460D Sojourn Porter. Osprey’s Sojourn Porter 46L page shows the inside strap on the current 420D
+          bag.
+      - source: outdoorsmagic-osprey-sojourn-porter-46
+        version: null
+        about: Sojourn Porter 46 with WingJacket compression. The review does not identify the nylon weight. Only parts
+          shown on Osprey’s current Sojourn Porter 46L page are used.
+    evidence:
+      status: supported
+      note: OutdoorGearLab, Reasons to Avoid and carry discussion, and Outdoors Magic, Cons, both flag fully loaded
+        bulk. The current Sojourn Porter 46L retains the same capacity and external compression. Only the loaded size
+        is at issue. The body cloth, empty weight and ventilation differ or remain unverified.
+      checked: '2026-12-29'
+      method: Research agent found the sources; a separate checker re-opened each one and checked the line against it.
+    wording_note: The owner approved this wording on 29 Dec 2026.

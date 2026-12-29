@@ -1,0 +1,315 @@
+model:
+  id: topo-designs-global-travel-bag-30l
+  brand: topo-designs
+  label: Global Travel Bag 30L
+  family: Global Travel Bag
+  category: backpack
+  sub_styles: [travel-pack]
+  carry_modes: [backpack_straps, shoulder, hand]
+  use: [travel]
+  build_class: structured
+  drawings:
+    - file: drawings/topo-designs-global-travel-bag-30l/sketch/topo-designs-global-travel-bag-30l-sketch-front.svg
+      kind: drawing
+      view: front
+      shows_variant: topo-designs-global-travel-bag-30l
+      credit: Carry Journal
+      permission: own
+    - file: drawings/topo-designs-global-travel-bag-30l/sketch/topo-designs-global-travel-bag-30l-sketch-iso.svg
+      kind: drawing
+      view: three-quarter
+      shows_variant: topo-designs-global-travel-bag-30l
+      credit: Carry Journal
+      permission: own
+    - file: drawings/topo-designs-global-travel-bag-30l/sketch/topo-designs-global-travel-bag-30l-sketch-side.svg
+      kind: drawing
+      view: side
+      shows_variant: topo-designs-global-travel-bag-30l
+      credit: Carry Journal
+      permission: own
+    - file: drawings/topo-designs-global-travel-bag-30l/sketch/topo-designs-global-travel-bag-30l-sketch-back.svg
+      kind: drawing
+      view: back
+      shows_variant: topo-designs-global-travel-bag-30l
+      credit: Carry Journal
+      permission: own
+    - file: drawings/topo-designs-global-travel-bag-30l/sketch/topo-designs-global-travel-bag-30l-sketch-open.svg
+      kind: drawing
+      view: open
+      label: Main compartment
+      shows_variant: topo-designs-global-travel-bag-30l
+      credit: Carry Journal
+      permission: own
+  photos: []
+  reviews:
+    - source: pack-hacker-topo-designs-global-travel-bag
+      covers: Two weeks of use. Expands by bulging at the front; bottle pockets are small.
+      used_for: []
+    - source: cleverhiker-topo-designs-global-travel-bag
+      covers: A comparison with other travel bags. Finds the main compartment shallow.
+      used_for: []
+    - source: better-trail-topo-designs-global-travel-bag-30l
+      covers: Current 30 L with bottle pockets. City trip and a hike with a heavy load. Affiliate links.
+      used_for: []
+    - source: legacy-goods-topo-designs-global-travel-bag-30l
+      covers: Current 30 L with bottle pockets. General free-gear disclosure. Affiliate links.
+      used_for: []
+    - source: always-wander-topo-designs-global-travel-bag-30l
+      covers: Current 30 L with bottle pockets. Olive. Self-purchased. Affiliate links.
+      used_for: []
+  pitch:
+    text: A weekend bag you can carry on your back or over one shoulder.
+    basis: ours
+    decided: '2026-12-29'
+    source: topo-designs-global-travel-bag-30l
+variants:
+  - id: topo-designs-global-travel-bag-30l
+    name: Global Travel Bag 30L
+    page: topo-designs-global-travel-bag-30l
+    link:
+      url: https://topodesigns.com/products/global-travel-bag-30l-black-black
+      kind: product-page
+      affiliate_url: null
+    fabric:
+      shell: [nylon-1000d-recycled, nylon-400d-recycled]
+      shell_as_written: 1000D recycled nylon, 400D recycled nylon, 210D recycled nylon, 1680D recycled ballistic nylon
+    volume_l: 30
+    expands_to_l: 35
+    weight_g: 1410
+    dims_cm: {h: 51, w: 32, d: 18}
+    as_written:
+      weight: 42 oz (US page); 1.41 kg (European page)
+      volume: 1831 cu. in. / 30 L (*can expand to 35 L when fully packed)
+      dims: 12.5"w x 20"h x 7"d (US page); 32 w × 51 h × 18 d cm (12.5 × 20 × 7 in) (European page)
+    units:
+      weight:
+        metric: {g: 1410, from: maker}
+        imperial: {lb: 3.11, from: converted}
+      dims:
+        metric: {cm: [51, 32, 18], from: maker}
+        imperial: {in: [20, 12.5, 7], from: maker}
+    opening: U-shaped opening to the main compartment
+    laptop: {max_in: 15}
+    price: {amount: 219, currency: USD, seller: topo-designs}
+    warranty: Lifetime warranty against defects in materials and workmanship.
+    made_in: Vietnam
+    colourways:
+      - {name: Black / Black}
+      - {name: Navy / Sahara}
+      - {name: Classic Blue / Bone White}
+      - {name: Olive / Dark Khaki}
+      - {name: Woodland / Forest}
+    notes:
+      weight_g: Topo's US page says 42 oz, which is 1191 g. Its European page says 1.41 kg.
+      price: Regular price. On final sale at $99 on 29 Dec 2026.
+    checks:
+      - date: '2026-12-29'
+        source: topo-designs-global-travel-bag-30l
+        basis: page
+        method: Maker product page, US prices
+        fields: [name, volume_l, expands_to_l, dims_cm, fabric.shell, price, colourways, laptop, made_in, warranty]
+      - date: '2026-12-29'
+        source: topo-designs-global-travel-bag-30l-eu
+        basis: page
+        method: Maker's European product page, for the metric figures
+        fields: [weight_g, dims_cm, opening]
+    card:
+      opens:
+        value: clamshell
+        words: Clamshell
+        basis: page
+        source: topo-designs-global-travel-bag-30l
+        read: '2026-12-29'
+        quote: A clamshell opening makes packing simple
+      laptop_access:
+        value: own_compartment
+        basis: page
+        source: topo-designs-global-travel-bag-30l
+        read: '2026-12-29'
+        quote: Easy access to back panel laptop compartment
+      laptop_fits:
+        value: {inches: 15, device: laptop}
+        basis: page
+        source: topo-designs-global-travel-bag-30l
+        read: '2026-12-29'
+        quote: fits most 15” laptops
+      zips:
+        - words: YKK zips
+          basis: page
+          source: topo-designs-global-travel-bag-30l
+          read: '2026-12-29'
+          quote: Heavy-duty YKK zippers with security loop on main compartment
+      max_load: null
+      hip_belt:
+        value: included
+        words: Removable waist belt
+        basis: page
+        source: topo-designs-global-travel-bag-30l
+        read: '2026-12-29'
+        quote: Removable waist belt
+      load_lifters:
+        value: true
+        basis: page
+        source: topo-designs-global-travel-bag-30l
+        read: '2026-12-29'
+        quote: Load-lifter straps and sternum strap
+      frame_sheet: null
+      bottle_pockets:
+        value: {count: 2, kind: external}
+        basis: page
+        source: topo-designs-global-travel-bag-30l
+        read: '2026-12-29'
+        quote: Expandable side water bottle pockets
+      hidden_pocket: null
+      luggage_pass_through:
+        value: true
+        basis: page
+        source: topo-designs-global-travel-bag-30l
+        read: '2026-12-29'
+        quote: Pass-through panel secures bag to rolling luggage handle
+features:
+  - id: topo-designs-global-travel-bag-30l-feature
+    text: Clip a smaller bag to the front if it has matching PackFast loops.
+    scope: design
+    status: approved
+    sources: [topo-designs-global-travel-bag-30l]
+    applies_to: [topo-designs-global-travel-bag-30l]
+claims:
+  - id: tdgt30-pro-2
+    kind: pro
+    text: The fabric holds up well even when it scrapes against concrete.
+    voice: reviewers
+    support: one review of scraping on concrete and one of rough handling
+    scope: material
+    basis: review
+    sources: [cleverhiker-topo-designs-global-travel-bag, better-trail-topo-designs-global-travel-bag-30l]
+    observed_on: [topo-designs-global-travel-bag-30l]
+    status: approved
+    source_notes:
+      - source: cleverhiker-topo-designs-global-travel-bag
+        version: null
+        about: Current 30 L with bottle pockets. Two months of use. Independent purchase and testing stated. Affiliate links.
+      - source: better-trail-topo-designs-global-travel-bag-30l
+        version: null
+        about: Current 30 L with bottle pockets. City trip and a hike with a heavy load. Affiliate links.
+    evidence:
+      status: supported
+      note: CleverHiker found little wear after scraping the shell on concrete and handling it in overhead bins and car boots. Better Trail reported similar results on floors, in cargo bins and against brush.
+      checked: '2026-12-29'
+      method: Paraphrased from hands-on sources; version and layout checked against the maker’s page.
+  - id: tdgt30-pro-1
+    kind: pro
+    text: The front compartment is deep enough for a packing cube.
+    voice: reviewers
+    support: one packing test and one review of pocket depth
+    scope: design
+    basis: review
+    sources: [legacy-goods-topo-designs-global-travel-bag-30l, always-wander-topo-designs-global-travel-bag-30l]
+    observed_on: [topo-designs-global-travel-bag-30l]
+    status: approved
+    source_notes:
+      - source: legacy-goods-topo-designs-global-travel-bag-30l
+        version: null
+        about: Current 30 L with bottle pockets. General free-gear disclosure. Affiliate links.
+      - source: always-wander-topo-designs-global-travel-bag-30l
+        version: null
+        about: Current 30 L with bottle pockets. Olive. Self-purchased. Affiliate links.
+    evidence:
+      status: supported
+      note: Legacy Goods fitted packing cubes in the front compartment (03:45–04:00, 10:14–10:45). Always Wander estimated about 5 cm of depth there and suggested cubes or headphone cases.
+      checked: '2026-12-29'
+      method: Paraphrased from hands-on sources; version and layout checked against the maker’s page.
+  - id: tdgt30-pro-3
+    kind: pro
+    text: It sits close to your back when packed.
+    voice: reviewers
+    support: one review of carry and one of the shape
+    scope: design
+    basis: review
+    sources: [pack-hacker-topo-designs-global-travel-bag, legacy-goods-topo-designs-global-travel-bag-30l]
+    observed_on: [topo-designs-global-travel-bag-30l]
+    status: approved
+    source_notes:
+      - source: pack-hacker-topo-designs-global-travel-bag
+        version: null
+        about: Current 30 L with bottle pockets. Olive. A month of use. Affiliate links.
+      - source: legacy-goods-topo-designs-global-travel-bag-30l
+        version: null
+        about: Current 30 L with bottle pockets. General free-gear disclosure. Affiliate links.
+    evidence:
+      status: supported
+      note: Pack Hacker described how the shallow body keeps the load close to the back. Legacy Goods showed the slim side profile (03:30). No claim about under-seat fit.
+      checked: '2026-12-29'
+      method: Paraphrased from hands-on sources; version and layout checked against the maker’s page.
+  - id: tdgt30-con-2
+    kind: con
+    text: Even a small laptop needs to go in at an angle to clear the strap fittings.
+    voice: reviewers
+    support: two reviews of the fittings and one of laptop fit
+    scope: design
+    basis: review
+    sources:
+      - pack-hacker-topo-designs-global-travel-bag
+      - legacy-goods-topo-designs-global-travel-bag-30l
+      - always-wander-topo-designs-global-travel-bag-30l
+    observed_on: [topo-designs-global-travel-bag-30l]
+    status: approved
+    source_notes:
+      - source: pack-hacker-topo-designs-global-travel-bag
+        version: null
+        about: Current 30 L with bottle pockets. Olive. A month of use. Affiliate links.
+      - source: legacy-goods-topo-designs-global-travel-bag-30l
+        version: null
+        about: Current 30 L with bottle pockets. General free-gear disclosure. Affiliate links.
+      - source: always-wander-topo-designs-global-travel-bag-30l
+        version: null
+        about: Current 30 L with bottle pockets. Olive. Self-purchased. Affiliate links.
+    evidence:
+      status: supported
+      note: Pack Hacker had to angle a 13-inch laptop in because the strap fittings block the end of the zip. Legacy Goods showed the obstruction (11:51–12:24). Always Wander also tilted a small laptop.
+      checked: '2026-12-29'
+      method: Paraphrased from hands-on sources; version and layout checked against the maker’s page.
+  - id: tdgt30-con-3
+    kind: con
+    text: The narrow shoulder straps can dig in under a heavy load.
+    voice: reviewers
+    support: one review of strap pressure and one of heavy loads
+    scope: design
+    basis: review
+    sources: [cleverhiker-topo-designs-global-travel-bag, better-trail-topo-designs-global-travel-bag-30l]
+    observed_on: [topo-designs-global-travel-bag-30l]
+    status: approved
+    source_notes:
+      - source: cleverhiker-topo-designs-global-travel-bag
+        version: null
+        about: Current 30 L with bottle pockets. Two months of use. Independent purchase and testing stated. Affiliate links.
+      - source: better-trail-topo-designs-global-travel-bag-30l
+        version: null
+        about: Current 30 L with bottle pockets. City trip and a hike with a heavy load. Affiliate links.
+    evidence:
+      status: supported
+      note: CleverHiker felt the narrow straps press into the shoulders with a week’s gear. Better Trail found a loaded hike uncomfortable at about 11 kg but was fine at about 7 kg. Pack Hacker was comfortable at ordinary loads.
+      checked: '2026-12-29'
+      method: Paraphrased from hands-on sources; version and layout checked against the maker’s page.
+  - id: tdgt30-con-1
+    kind: con
+    text: Shoes are an awkward fit in the shallow main compartment.
+    voice: reviewers
+    support: one review of shoes and one of a camera cube
+    scope: design
+    basis: review
+    sources: [legacy-goods-topo-designs-global-travel-bag-30l, always-wander-topo-designs-global-travel-bag-30l]
+    observed_on: [topo-designs-global-travel-bag-30l]
+    status: approved
+    source_notes:
+      - source: legacy-goods-topo-designs-global-travel-bag-30l
+        version: null
+        about: Current 30 L with bottle pockets. General free-gear disclosure. Affiliate links.
+      - source: always-wander-topo-designs-global-travel-bag-30l
+        version: null
+        about: Current 30 L with bottle pockets. Olive. Self-purchased. Affiliate links.
+    evidence:
+      status: supported
+      note: Legacy Goods showed how shoes on their sides rose above the main compartment (06:15–06:31, 10:45). Always Wander ran into the same depth limit with a small camera cube.
+      checked: '2026-12-29'
+      method: Paraphrased from hands-on sources; version and layout checked against the maker’s page.

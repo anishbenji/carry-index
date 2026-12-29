@@ -184,4 +184,152 @@ features:
   applies_to:
   - civic-travel-bag-35l
   status: approved
-claims: []
+claims:
+  - id: ctb35-pro-1
+    kind: pro
+    text: A full bag feels lighter on the shoulders with the hip belt fastened.
+    voice: reviewers
+    support: two reviews of hip support and one of weight transfer
+    scope: design
+    basis: review
+    sources:
+      - pack-hacker-civic-travel-bag-35l
+      - always-wander-evergoods-civic-travel-bag-35l
+    observed_on:
+      - civic-travel-bag-35l
+    status: approved
+    source_notes:
+      - source: pack-hacker-civic-travel-bag-35l
+        version: null
+        about: Current 35 L in 420D nylon. The review also mentions other sizes. Only the 35 L test is used.
+      - source: always-wander-evergoods-civic-travel-bag-35l
+        version: null
+        about: Current 35 L in black 420D nylon, packed for a five-night trip in warm weather.
+    evidence:
+      status: supported
+      note: Pack Hacker, External Components, explicitly describes substantial weight transfer to the hip belt. Always
+        Wander, The Good, specifically praises the hip supports and reports a comfortable carry. Only Pack Hacker describes
+        the extent of the transfer.
+      checked: '2026-12-29'
+      method: Research agent found the sources; a separate checker re-opened each one and checked the line against it.
+    wording_note: The owner approved this wording on 29 Dec 2026.
+  - id: ctb35-pro-3
+    kind: pro
+    text: The pocket above the shoulder straps keeps small things separate from your clothes.
+    voice: reviewers
+    support: two reviews of the pocket and one of its separate space
+    scope: design
+    basis: review
+    sources:
+      - pack-hacker-civic-travel-bag-35l
+      - always-wander-evergoods-civic-travel-bag-35l
+    observed_on:
+      - civic-travel-bag-35l
+    status: approved
+    source_notes:
+      - source: pack-hacker-civic-travel-bag-35l
+        version: null
+        about: Current 35 L in 420D nylon. The review also mentions other sizes. Only the 35 L test is used.
+      - source: always-wander-evergoods-civic-travel-bag-35l
+        version: null
+        about: Current 35 L in black 420D nylon, packed for a five-night trip in warm weather.
+    evidence:
+      status: supported
+      note: Always Wander, The Good, describes the pocket’s separate space on a purchased 35 L. Pack Hacker, Inside
+        The Pack, used it for airport essentials. Neither measured how much packing space remained with the pocket full.
+      checked: '2026-12-29'
+      method: Research agent found the sources; a separate checker re-opened each one and checked the line against it.
+    wording_note: The owner approved this wording on 29 Dec 2026.
+  - id: ctb35-pro-2
+    kind: pro
+    text: There was room for loafers alongside five nights’ worth of summer clothes.
+    voice: reviewers
+    support: one review
+    scope: design
+    basis: review
+    sources:
+      - always-wander-evergoods-civic-travel-bag-35l
+    observed_on:
+      - civic-travel-bag-35l
+    status: approved
+    source_notes:
+      - source: always-wander-evergoods-civic-travel-bag-35l
+        version: null
+        about: Current 35 L in black 420D nylon, packed for a five-night trip in warm weather.
+    evidence:
+      status: supported
+      note: Always Wander, The Wandering Loadout, packed loafers, shirts, gym kit and swimwear for five nights in warm
+        weather. Pack Hacker, Inside The Backpack, packed four cubes and a small wash bag. Only Always Wander confirms
+        the shoes.
+      checked: '2026-12-29'
+      method: Research agent found the sources; a separate checker re-opened each one and checked the line against it.
+    wording_note: The owner approved this wording on 29 Dec 2026.
+  - id: ctb35-con-1
+    kind: con
+    text: A laptop slides out sideways, which can be awkward between plane seats.
+    voice: reviewers
+    support: one review
+    scope: design
+    basis: review
+    sources:
+      - pack-hacker-civic-travel-bag-35l
+    observed_on:
+      - civic-travel-bag-35l
+    status: approved
+    source_notes:
+      - source: pack-hacker-civic-travel-bag-35l
+        version: null
+        about: Current 35 L in 420D nylon. The review also mentions other sizes. Only the 35 L test is used.
+    evidence:
+      status: supported
+      note: Pack Hacker, Inside The Backpack, needed room beside the bag to remove a computer and describes the difficulty
+        between neighbouring plane seats.
+      checked: '2026-12-29'
+      method: Research agent found the sources; a separate checker re-opened each one and checked the line against it.
+    wording_note: The owner approved this wording on 29 Dec 2026.
+  - id: ctb35-con-2
+    kind: con
+    text: It’s a tight squeeze getting the hip belt back into its pockets.
+    voice: reviewers
+    support: one review
+    scope: design
+    basis: review
+    sources:
+      - pack-hacker-civic-travel-bag-35l
+    observed_on:
+      - civic-travel-bag-35l
+    status: approved
+    source_notes:
+      - source: pack-hacker-civic-travel-bag-35l
+        version: null
+        about: Current 35 L in 420D nylon. The review also mentions other sizes. Only the 35 L test is used.
+    evidence:
+      status: supported
+      note: Pack Hacker, External Components and Usage Timeline, describes tight storage pockets and feeling the belt
+        slightly against the back when it was poorly stowed.
+      checked: '2026-12-29'
+      method: Research agent found the sources; a separate checker re-opened each one and checked the line against it.
+    wording_note: The owner approved this wording on 29 Dec 2026.
+  - id: ctb35-con-3
+    kind: con
+    text: Slim bottles with a smooth finish can slip out of the side pockets.
+    voice: reviewers
+    support: one review
+    scope: design
+    basis: review
+    sources:
+      - pack-hacker-civic-travel-bag-35l
+    observed_on:
+      - civic-travel-bag-35l
+    status: approved
+    source_notes:
+      - source: pack-hacker-civic-travel-bag-35l
+        version: null
+        about: Current 35 L in 420D nylon. The review also mentions other sizes. Only the 35 L test is used.
+    evidence:
+      status: supported
+      note: Pack Hacker, External Components, found that slim, slick bottles could slip past the elastic rim despite
+        its grip. Large bottles fitted well.
+      checked: '2026-12-29'
+      method: Research agent found the sources; a separate checker re-opened each one and checked the line against it.
+    wording_note: The owner approved this wording on 29 Dec 2026.

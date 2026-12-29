@@ -149,4 +149,107 @@ features:
   - osprey-fairview-40
   applies_to:
   - osprey-fairview-40-nylon-210d-recycled-high-tenacity
-claims: []
+claims:
+  - id: ofv40-pro-4
+    kind: pro
+    text: Even with a weekend’s kit for two in packing cubes, there was room to spare.
+    voice: reviewers
+    support: one weekend load and one review of the layout
+    scope: design
+    basis: review
+    sources:
+      - base-magazine-osprey-fairview-40
+      - pack-hacker-osprey-fairview-40
+    observed_on: []
+    status: approved
+    source_notes:
+      - source: base-magazine-osprey-fairview-40
+        version: earlier version
+        about: Earlier 450D women’s pack used on a weekend trip. The current Fairview 40 retains the open main compartment.
+      - source: pack-hacker-osprey-fairview-40
+        version: earlier version
+        about: Earlier 450D women’s pack, used here for the 40 L front-opening layout only.
+    evidence:
+      status: supported
+      note: BASE, The Test, packed for two in separate cubes for a weekend and still had space left. Pack Hacker, Inside
+        The Pack, confirms the open compartment. Both used the earlier 450D version, which shares the current 40 L layout.
+      checked: '2026-12-29'
+      method: Research agent found the sources; a separate checker re-opened each one and checked the line against it.
+    wording_note: The owner approved this wording on 29 Dec 2026.
+  - id: ofv40-pro-3
+    kind: pro
+    text: The padded side handle is handy for pulling the bag out of an overhead locker.
+    voice: reviewers
+    support: two reviews of the handle and one of overhead use
+    scope: design
+    basis: review
+    sources:
+      - pack-hacker-osprey-fairview-40
+      - base-magazine-osprey-fairview-40
+    observed_on: []
+    status: approved
+    source_notes:
+      - source: pack-hacker-osprey-fairview-40
+        version: earlier version
+        about: Earlier 450D version. Osprey’s Fairview 40 page retains the padded side handle.
+      - source: base-magazine-osprey-fairview-40
+        version: earlier version
+        about: Earlier 450D version. Osprey’s Fairview 40 page retains the padded side handle.
+    evidence:
+      status: supported
+      note: Pack Hacker, External Components, recommends the padded side handle for pulling the bag from an overhead
+        locker. BASE Magazine, The Test, found the handle useful and raised a durability concern without reporting a
+        failure. Osprey’s Fairview 40 Features retain the padded side handle.
+      checked: '2026-12-29'
+      method: Research agent found the sources; a separate checker re-opened each one and checked the line against it.
+    wording_note: The owner approved this wording on 29 Dec 2026.
+  - id: ofv40-con-2
+    kind: con
+    text: There’s just one mesh pocket for small things in the main compartment.
+    voice: reviewers
+    support: one review
+    scope: design
+    basis: review
+    sources:
+      - pack-hacker-osprey-fairview-40
+    observed_on: []
+    status: approved
+    source_notes:
+      - source: pack-hacker-osprey-fairview-40
+        version: earlier version
+        about: Earlier 450D version. Osprey’s Fairview 40 page retains the zipped mesh pocket in the main compartment
+          lid.
+    evidence:
+      status: supported
+      note: Pack Hacker, Inside The Pack, found one undivided zipped mesh pocket in the lid. Osprey’s Fairview 40 Features
+        confirm this layout. The separate outside toiletry pocket is excluded.
+      checked: '2026-12-29'
+      method: Research agent found the sources; a separate checker re-opened each one and checked the line against it.
+    wording_note: The owner approved this wording on 29 Dec 2026.
+  - id: ofv40-con-1
+    kind: con
+    text: Getting the harness to fit can take a few tries at first.
+    voice: reviewers
+    support: two reviews
+    scope: design
+    basis: review
+    sources:
+      - pack-hacker-osprey-fairview-40
+      - base-magazine-osprey-fairview-40
+    observed_on: []
+    status: approved
+    source_notes:
+      - source: pack-hacker-osprey-fairview-40
+        version: earlier version
+        about: Earlier 450D version. Osprey’s Fairview 40 page retains torso, chest and hip adjustment.
+      - source: base-magazine-osprey-fairview-40
+        version: earlier version
+        about: Earlier 450D version. Osprey’s Fairview 40 page retains torso, chest and hip adjustment.
+    evidence:
+      status: supported
+      note: Pack Hacker, Fit Notes, and BASE Magazine, First Impressions, needed some time for initial adjustment and
+        liked the fit afterwards. Osprey’s Fairview 40 Features and Carry Info retain torso, chest and hip adjustment.
+        No claim about a particular buckle or repeated adjustment.
+      checked: '2026-12-29'
+      method: Research agent found the sources; a separate checker re-opened each one and checked the line against it.
+    wording_note: The owner approved this wording on 29 Dec 2026.
