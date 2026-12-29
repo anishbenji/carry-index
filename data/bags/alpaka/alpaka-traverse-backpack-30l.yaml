@@ -451,16 +451,13 @@ claims:
     text: Wide bottles are a tight fit, especially with the pack full.
     voice: reviewers
     support: two reviews, one on width and one on packing
-    scope: material
+    scope: design
     basis: review
     sources:
       - pack-hacker-alpaka-traverse-backpack-30l
       - nomads-nation-alpaka-traverse-backpack-30l
     observed_on:
       - alpaka-traverse-backpack-30l-axoflux-400d
-    applies_to:
-      - alpaka-traverse-backpack-30l-axoflux-400d
-      - alpaka-traverse-backpack-30l-x-pac-x42
     status: approved
     source_notes:
       - source: pack-hacker-alpaka-traverse-backpack-30l
@@ -472,8 +469,8 @@ claims:
     evidence:
       status: supported
       note: 'Pack Hacker found wider bottles harder to fit. Nomads Nation describes the squeeze with a full pack.
-        Axoflux and X-Pac X42 share one ALPAKA page, which lists a bottle sleeve for bottles up to 10 cm wide (alpakagear.com/products/traverse-backpack-30l,
-        read 29 Dec 2026). The X50 page describes a zipped bottle pocket instead (/traverse-backpack-30l-multicam-black).
+        ALPAKA Japan lists the same zipped side bottle pocket for Axoflux, X-Pac X42 and X50 (alpakagear.jp/view/item/000000000171,
+        /000000000212 and /000000000234, read 29 Dec 2026).
         Reviewed builds: Pack Hacker, Axoflux 400D version; Nomads Nation, Axoflux 400D version.'
       checked: "2026-12-29"
       method: Research agent found the sources; a separate checker re-opened each one and checked the line against it.
