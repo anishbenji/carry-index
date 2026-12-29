@@ -1,6 +1,8 @@
 import type { IdiomHit, Meter } from "./copy-idiom.ts";
 import {
   CLAIM_TAG_RULE,
+  doubledWords,
+  extendsWord,
   find,
   GAP,
   hasIdiom,
@@ -8,6 +10,7 @@ import {
   isAllowedClaimTag,
   isClaimTag,
   isOversizedClaimTag,
+  NAME_SPACE,
   oversizedClaimTag,
   readable,
   withoutFootnote,
@@ -303,6 +306,24 @@ function isCitation(name: string, attrs: ReadonlyMap<string, string>): boolean {
 }
 
 /**
+ * The renderer's mark on an element whose whole text is a source's name from our records, which the build holds it to
+ * (`apps/web/build/source-names.ts`). The words of a name may repeat ("Half Half Travel"); no other rule is turned off.
+ * An element with anything but plain text inside, or text not spaced as a name is, is read as unmarked.
+ */
+export const NAME_MARK = "data-name";
+
+/** Whether `raw` has no space at either end and single plain spaces inside, as a name in the records does. */
+const isSpaced = (raw: string, meter: Meter): boolean => lines(raw, meter)[0] === fold(decodeReferences(raw));
+
+/** A link's label with `name` joined by `NAME_SPACE` wherever it stands there as whole words. */
+const joinName = (label: string, name: string): string =>
+  label.replaceAll(name, (found, at: number) =>
+    extendsWord(label.charAt(at - 1)) || extendsWord(label.charAt(at + name.length))
+      ? found
+      : found.replaceAll(" ", NAME_SPACE),
+  );
+
+/**
  * The elements whose text is someone else's words, which the AI idiom group and the claim-tag allow-list leave out
  * (site-written text only, `docs/writing.md`): quotations (`blockquote`, `q`, or any element marked `data-quoted`, such as a
  * spec-table column that gives a maker's own spelling), "Maker says" lines (`.maker-says`), and reference and source
@@ -460,6 +481,11 @@ function readPage(html: string, meter: Meter = { steps: 0 }): PageText {
   const idiomParts: string[] = [];
   let idiomLength = 0;
   let quoted: { name: string; depth: number } | null = null;
+  // The element the last tag opened, when it marks a name (`NAME_MARK`), and the marked names whose own words repeat.
+  let marked: string | null = null;
+  const names = new Set<string>();
+  // Which `attributeLines` are a link's `aria-label`.
+  const linkLabels = new Set<number>();
   const toIdiom = (text: string) => {
     if (exempt !== null || quoted !== null) return;
     idiomParts.push(text);
@@ -483,14 +509,23 @@ function readPage(html: string, meter: Meter = { steps: 0 }): PageText {
       from = open + 1;
       continue;
     }
-    if (exempt === null) parts.push(html.slice(last, open));
-    toIdiom(html.slice(last, open));
+    const run = html.slice(last, open);
+    if (exempt === null) parts.push(run);
+    const isName = token.kind === "tag" && token.closing && token.name === marked && isSpaced(run, meter);
+    marked = null;
+    toIdiom(isName ? run.replaceAll(" ", NAME_SPACE) : run);
+    if (isName && doubledWords(run, meter).length > 0) names.add(run);
     last = from = token.end;
     if (token.kind === "other") continue;
     const { name, closing } = token;
     meter.steps += token.rawAttrs.length;
     const attrs = closing ? new Map<string, string>() : attributes(token.rawAttrs);
-    if (!closing) for (const value of attributeText(name, attrs)) attributeLines.push(value);
+    if (!closing && attrs.has(NAME_MARK)) marked = name;
+    if (!closing)
+      for (const value of attributeText(name, attrs)) {
+        if (name === "a" && value === attrs.get("aria-label")) linkLabels.add(attributeLines.length);
+        attributeLines.push(value);
+      }
     // Before the sourced-element check, which may end this token's turn: every cell that opens also closes here.
     if (closing && CELLS.has(name)) {
       const cell = cells.pop();
@@ -596,9 +631,12 @@ function readPage(html: string, meter: Meter = { steps: 0 }): PageText {
   toIdiom(html.slice(last));
   const attributeTexts = lines(attributeLines.join(BREAK), meter);
   const text = [...lines(parts.join(""), meter), ...attributeTexts].join("\n");
+  // A link's label repeats the name its text marks ("Half Half Travel on the …"), and no element can mark it there.
+  for (const i of names.size > 0 ? linkLabels : [])
+    for (const name of names) attributeLines[i] = joinName(attributeLines[i] ?? "", name);
   const idiom = [
     ...lines(idiomParts.join(""), meter, true).filter((line) => readable(line) !== ""),
-    ...attributeTexts,
+    ...lines(attributeLines.join(BREAK), meter),
   ].join("\n");
   return { text, idiom, claimTags, complete: true };
 }

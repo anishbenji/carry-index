@@ -33,6 +33,7 @@ import {
   sheetsDir,
   withJournalRules,
 } from "./site.ts";
+import { checkSourceNames, sourceNames } from "./source-names.ts";
 import { detailsAsset, weightAssets } from "./weight-chart.ts";
 
 export interface StaticSiteOptions {
@@ -606,12 +607,17 @@ export function staticSite(options: StaticSiteOptions): Plugin {
         page.kind === "backpacks" && page.group?.footer && !page.fallback ? [TYPE_SECTIONS[page.group.types[0]]] : [],
       );
       const lists = backpacksPageChecks();
+      const names = sourceNames(catalogue);
       const site = assembleSite({
         checkList: lists.check,
         combinedCss,
         pages,
         ...(sharing ? { images: sharing.images } : {}),
-        renderBody: (page) => renderPage(page, journal.posts[0], sections, fit && { ...fit.summary, own: fit.own }),
+        renderBody: (page) =>
+          checkSourceNames(
+            renderPage(page, journal.posts[0], sections, fit && { ...fit.summary, own: fit.own }),
+            names,
+          ),
         css,
         ...(homeSheet?.type === "asset" ? { homeCss: text(homeSheet.source) } : {}),
         ...(listingCss === undefined ? {} : { listingCss }),
