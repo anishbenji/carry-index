@@ -15,9 +15,9 @@
   {
     "airline": "Aer Lingus",
     "checked": "2026-12-29",
-    "evidence": "9c9b45040618ea5a06e0d610f6d41005de1f1d2e3e2154ab4d31e815b99b2a17",
+    "evidence": "144a12b8a6f13eb68c68e42da3aab51c31c1e2df3d123c3d601882a54831f27e",
     "co": {
-      "size": "some bookings within Europe charge to take the 10 kg bag on board or include it at check-in · included on board on transatlantic flights",
+      "size": "costs extra on board on some bookings within Europe",
       "weight": ""
     },
     "pi": {
@@ -93,7 +93,7 @@
   {
     "airline": "Air Astana",
     "checked": "2026-12-29",
-    "evidence": "35a9587c6377da4456ce9b68c525fea5c3c13b936b4c535c6bf162792ff3d8ca",
+    "evidence": "fda7802f2a872377a0b5abd1f1d118dde7c062d70d65153c179af60a9ddf06d7",
     "co": {
       "size": "Economy",
       "weight": ""
@@ -145,7 +145,7 @@
   {
     "airline": "Air Caraibes",
     "checked": "2026-12-29",
-    "evidence": "11a1eb70d5428dc82365cce0886e94c66f3f85fff72aab83992eb707ebadd7d5",
+    "evidence": "bc738e04c2912edbdbd6e634bf41ded9e4ab88ae9d150de9599cbb7ed137d3fb",
     "co": {
       "size": "transatlantic · regional inter-island limit 45 × 35 × 20 cm",
       "weight": "transatlantic · regional inter-island 5 kg shared"
@@ -212,11 +212,11 @@
     "checked": "2026-11-02",
     "evidence": "6a1097388635a05de047d5517e9a4ad325e928c4e1a7af3dfda4c5ba927d41a6",
     "co": {
-      "size": "one bag only",
-      "weight": "Xtra Carry-on raises the limit to 12 kg"
+      "size": "one bag only on domestic flights",
+      "weight": "shared by both bags on international flights · domestic Xtra Carry-On allows two bags, 12 kg together"
     },
     "pi": {
-      "size": "one bag only",
+      "size": "one bag only on domestic flights · international flights also allow a 40 × 30 × 10 cm bag under the seat",
       "weight": ""
     }
   },
@@ -782,7 +782,7 @@
   {
     "airline": "China Eastern",
     "checked": "2026-12-29",
-    "evidence": "8b60f7b4b9cf1e07d2874ed52a23b0e2985324196b83e307f565769bfc364c60",
+    "evidence": "e955e59ba25cea7518e5b1a1dea2a1f3a14aa053a0a220e45334d334e8a9bb26",
     "co": {
       "size": "",
       "weight": "Economy"
@@ -1315,7 +1315,7 @@
   {
     "airline": "IndiGo",
     "checked": "2026-12-29",
-    "evidence": "ef8451728f534091421ec8fff94c54290a4c398aaecd4ef349467cf51d26d0d4",
+    "evidence": "35b6b0e1ae43363cab4f68f6fba5a0479bbe532083422b8b43d0dea01748b052",
     "co": {
       "size": "",
       "weight": ""
@@ -1341,7 +1341,7 @@
   {
     "airline": "ITA Airways",
     "checked": "2026-12-29",
-    "evidence": "c67dba888e90af96c47183ddfcbcd5b14573f0fa366da2dbb89de576cb43d8d4",
+    "evidence": "746403eab7618ca91263b5a1659109868aa40188a3749cd78156f15eb7488fac",
     "co": {
       "size": "paid on Basic",
       "weight": ""
@@ -1511,7 +1511,7 @@
   {
     "airline": "Korean Air",
     "checked": "2026-12-29",
-    "evidence": "52f573309ba56ae6001ae360ab1996f1304c9c3018e092ef286dde377fd90dbe",
+    "evidence": "33388b8c9544fa49cf0c575c5e334338f21173e7cb5ea9009afab0d18d0ee17e",
     "co": {
       "size": "115 cm total or the side limits · some routes have different limits",
       "weight": "First or Prestige 18 kg for two bags"
@@ -1719,14 +1719,14 @@
   {
     "airline": "Norwegian",
     "checked": "2026-12-29",
-    "evidence": "1939866529712e2a29ff171726bce7e2509a3ea761572cfd1b75d44d9dda446f",
+    "evidence": "a5b6faae8d5cf11c179fa88cca6e54f7ed9af298762eb1d492db4fb2e1d12b85",
     "co": {
       "size": "LowFare+ and Flex",
-      "weight": "LowFare+ · Flex 15 kg shared"
+      "weight": "Flex 15 kg shared"
     },
     "pi": {
       "size": "under the seat on all fares · LowFare allows 10 kg for this item",
-      "weight": "LowFare+ · Flex 15 kg shared"
+      "weight": "Flex 15 kg shared"
     }
   },
   {
@@ -1837,7 +1837,7 @@
   {
     "airline": "Rex",
     "checked": "2026-12-29",
-    "evidence": "7a21837227c39bbc13428261001b72f3c6235626838524eac76e9a201ae0772f",
+    "evidence": "6050a1e0ac0159898d064ed8b9eccc219074dbf7b2332c09f283edda10eb049a",
     "co": {
       "size": "",
       "weight": ""
@@ -1967,9 +1967,9 @@
   {
     "airline": "Saudia",
     "checked": "2026-12-29",
-    "evidence": "912428ec4511a05bb43f6ea1e924a4d2c32a3e9f12cbc5a82d123a9b68085199",
+    "evidence": "d185e5730f7f712f53ca59496d5bed681aa8781bde37c6f9300f894aa7052e7d",
     "co": {
-      "size": "Guest · flights from the US or Canada to Saudi Arabia allow one item in all classes, up to 16 lb and 45 in",
+      "size": "Economy · flights from the US or Canada to Saudi Arabia allow one item in all classes, up to 16 lb and 45 in",
       "weight": ""
     },
     "pi": {
@@ -2071,7 +2071,7 @@
   {
     "airline": "South African Airways",
     "checked": "2026-12-29",
-    "evidence": "c3d2a734dd3e5266c5d6f68fc26710be4ee6cabe452dcb3f485bbc2b733a415d",
+    "evidence": "11eb6df327b077cc4bc9ad6c02cb41970fb52b284523c06763e197b40df194b4",
     "co": {
       "size": "",
       "weight": ""
@@ -2227,9 +2227,9 @@
   {
     "airline": "Thai Airways",
     "checked": "2026-12-29",
-    "evidence": "93993bd830041b9095e739046fc6776c901f0cdd025e274e72cb464db3caf894",
+    "evidence": "8f0e6572d5c1fcdb4aca1311855e495d5982f36a964c4f02ecb03aee2375cb8d",
     "co": {
-      "size": "table gives 56 × 45 × 25 cm · safety note gives 45 linear in (about 115 cm)",
+      "size": "the three side limits add up to 126 cm, over the 115 cm total",
       "weight": ""
     },
     "pi": {
@@ -2396,7 +2396,7 @@
   {
     "airline": "Uzbekistan Airways",
     "checked": "2026-12-29",
-    "evidence": "35b1f2fc3944457fd45477c85d436d5d9afe0046cb8db6fe3ba67b0be4fd8277",
+    "evidence": "bbb90327ea9134b3897f63ce4867ffe749055cc1c822ace00f83db1c50f3aada",
     "co": {
       "size": "",
       "weight": ""

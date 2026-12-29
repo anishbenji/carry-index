@@ -137,7 +137,7 @@
   "combined_kg": null,
   "fareNote": "",
   "source": "https://airastana.com/global-en/information/carry-on-baggage",
-  "quote": "must be no larger than 56 x 45 x 25cm, with a maximum weight of 8kg",
+  "quote": "must be no larger than 56 x 45 x 25cm, with a maximum weight of 8kg … One handbag or a small men's briefcase or backpack (maximum 3 kg, dimensions in the sum of three dimensions up to 80 cm)",
   "checked": "2026-12-29",
   "status": "verified",
   "by": "manual (apply.mjs)"
@@ -321,7 +321,7 @@
   "combined_kg": null,
   "fareNote": "",
   "source": "https://www.aerlingus.com/prepare/bags/carry-on-baggage/",
-  "quote": "Maximum weight: 10kg (22lb). Height 55cm (21.5\"), Width 40cm (15.5\"), Depth 24cm (9.5\")",
+  "quote": "1 x 10kg Carry-on Bag Per Passenger. Maximum weight: 10kg (22lb). Height 55cm (21.5\"), Width 40cm (15.5\"), Depth 24cm (9.5\") … A small personal item (handbag or laptop bag) is still included for all customers. … Chrome note: One, 40 × 30 × 20 cm (15.5 × 11.5 × 8 in), under the seat.",
   "checked": "2026-12-29",
   "status": "verified",
   "by": "manual (apply.mjs)"
@@ -2080,7 +2080,7 @@
   "combined_kg": null,
   "fareNote": "",
   "source": "https://www.thaiairways.com/en-th/content/baggage/carry-on-baggage/",
-  "quote": "not over 7 kg or 45 linear inches (around 115 cm)",
+  "quote": "Up to 7kg each. Maximum length 56 cm (22 inches), width 45 cm (18 inches), thickness 25 cm (10 inches). Dimensions including wheels, handles, and side pockets … every passenger is allowed one hand-carry baggage not over 7 kg or 45 linear inches (around 115 cm)to be taken on board, and properly stowed in a closed overhead bin.",
   "checked": "2026-12-29",
   "status": "verified",
   "by": "manual (apply.mjs)"
@@ -2113,7 +2113,7 @@
   "combined_kg": 10,
   "fareNote": "",
   "source": "https://www.koreanair.com/contents/plan-your-travel/baggage/carry-on-baggage?hl=en",
-  "quote": "Carry-on baggage weight: Not exceeding 10 kg in total",
+  "quote": "Carry-on baggage allowance: One carry-on bag + one personal item. Carry-on baggage weight: Not exceeding 10 kg in total … Chrome note: Within 115 cm in total or 55 × 40 × 20 cm, including handles and wheels … Chrome note: One laptop, briefcase or personal bag that fits under the seat in front; not exceeding 40 × 30 × 15 cm … For some routes, carry-on baggage allowance applies differently.",
   "checked": "2026-12-29",
   "status": "verified",
   "by": "manual (apply.mjs)"
@@ -2164,7 +2164,29 @@
     25
    ],
    "linear_cm": null,
-   "weight_kg": 7
+   "weight_kg": 7,
+   "units": {
+    "printed": {
+     "d": [
+      "metric",
+      "imperial"
+     ],
+     "l": null,
+     "kg": null
+    },
+    "d_in": [
+     22,
+     18,
+     10
+    ],
+    "l_in": null,
+    "lb": 15.4,
+    "converted": [
+     "lb"
+    ],
+    "read": "2026-12-29",
+    "from": "page"
+   }
   },
   "personal": {
    "dims_cm": null,
@@ -2209,7 +2231,7 @@
   "combined_kg": 10,
   "fareNote": "",
   "source": "https://www.norwegian.com/us/travel-info/baggage/hand-baggage/",
-  "quote": "Everyone can bring one underseat bag to be stored under the seat in front.",
+  "quote": "Everyone can bring one underseat bag to be stored under the seat in front. If you’re travelling on a LowFare+ or Flex ticket, you can also bring one overhead cabin bag. … Chrome note: Overhead bag 55 × 40 × 23 cm, on LowFare+ and Flex tickets only … Chrome note: LowFare 10 kg; LowFare+ 10 kg combined; Flex 15 kg combined … Chrome note: Underseat bag 30 × 40 × 20 cm on every ticket",
   "checked": "2026-12-29",
   "status": "verified",
   "by": "manual (apply.mjs)"
@@ -2238,7 +2260,7 @@
   "combined_kg": null,
   "fareNote": "",
   "source": "https://www.goindigo.in/information/baggage-policy.html",
-  "quote": "length -55cm + width- 35cm + height- 25cm",
+  "quote": "Each Customer is permitted to carry only 1 (one) Hand Baggage weighing a maximum of 7 (seven) kg and not exceeding the following dimensions, subject to any exclusions and other restrictions provided below: length -55cm + width- 35cm + height- 25cm … one additional personal article such as a ladies’ purse, a laptop or a small infant bag (if travelling with infant) not weighing more than 3 (three) kg",
   "checked": "2026-12-29",
   "status": "verified",
   "by": "manual (apply.mjs)"
@@ -2271,7 +2293,7 @@
   "combined_kg": null,
   "fareNote": "",
   "source": "https://www.ita-airways.com/gb/en/book-and-prepare/travel-information/baggage/carry-on-baggage",
-  "quote": "Accessory: 30 cm, 40 cm, 15 cm (11.8 in, 15.7 in, 5.9 in)",
+  "quote": "Hand baggage: max 8 kg (17.6 lbs) / 55 cm, 40 cm, 23 cm (21.7 in, 15.7 in, 9.0 in) + Accessory: 30 cm, 40 cm, 15 cm (11.8 in, 15.7 in, 5.9 in) … The Economy Basic fare does not include hand baggage, only an accessory.",
   "checked": "2026-12-29",
   "status": "verified",
   "by": "manual (apply.mjs)"
@@ -2300,7 +2322,7 @@
   "combined_kg": null,
   "fareNote": "",
   "source": "https://www.ceair.com/global/en_static/Announcement/BaggageService/CarryonBaggage/",
-  "quote": "A≤55cm(22 in) B≤40cm(16 in) C≤20cm(8 in)",
+  "quote": "A≤55cm(22 in) B≤40cm(16 in) C≤20cm(8 in) … one free carry on item that can be placed under the front seat(Reference dimensions of the space under the seat: 35 × 32 × 18 cm) … Chrome note: 8 kg; one piece in Economy and Premium Economy, domestic and international",
   "checked": "2026-12-29",
   "status": "verified",
   "by": "manual (apply.mjs)"
@@ -2333,7 +2355,7 @@
   "combined_kg": null,
   "fareNote": "",
   "source": "https://www.flysaa.com/manage-fly/baggage/hand-baggage",
-  "quote": "56cm (l) 36cm (w) 23cm (h)",
+  "quote": "1 piece not exceeding 8kg … 56cm (l) 36cm (w) 23cm (h) … 1 small handbag or small slimline laptop bag not exceeding dimensions of 30cm x 40cm x 10cm",
   "checked": "2026-12-29",
   "status": "verified",
   "by": "manual (apply.mjs)"
@@ -2391,7 +2413,7 @@
   "combined_kg": 12,
   "fareNote": "",
   "source": "https://www.aircaraibes.com/avant-voyage/bagages/franchise-format",
-  "quote": "1 piece of luggage and one accessory. The whole must not exceed 12 kg",
+  "quote": "1 piece of luggage and one accessory. The whole must not exceed 12 kg … Picture, transatlantic: h-55cm, L-35cm, l-25cm; accessory h-40cm, L-15cm, l-30cm … On the regional network (Inter-islands) 1 piece of luggage and one accessory. The whole must not exceed 5 kg",
   "checked": "2026-12-29",
   "status": "verified",
   "by": "manual (apply.mjs)"
@@ -2453,7 +2475,7 @@
   "combined_kg": 7,
   "fareNote": "",
   "source": "https://www.rex.com.au/FlightInfo/BaggageAllowance.aspx?pos=pabpi",
-  "quote": "Carry-on baggage on regional sector is subject to linear dimensions not exceeding 105cm.",
+  "quote": "7kg total. One small piece and one personal item … Carry-on baggage on regional sector is subject to linear dimensions not exceeding 105cm. … Chrome note: 48 × 34 × 23 cm; 105 cm in total",
   "checked": "2026-12-29",
   "status": "verified",
   "by": "manual (apply.mjs)"
@@ -2482,7 +2504,7 @@
   "combined_kg": null,
   "fareNote": "",
   "source": "https://www.uzairways.com/en/press-center/news/uzbekistan-airways-hand-baggage-regulations",
-  "quote": "The dimensions of any single item must not exceed 55 cm, 35 cm, and 25 cm",
+  "quote": "The dimensions of any single item must not exceed 55 cm, 35 cm, and 25 cm, and the maximum total sum of the three dimensions must not exceed 115 cm. … weighing no more than 5 kg with total dimensions not exceeding 92 cm (sum of three dimensions) … Chrome note: 8 kg in Economy; 10 kg in Business",
   "checked": "2026-12-29",
   "status": "verified",
   "by": "manual (apply.mjs)"
