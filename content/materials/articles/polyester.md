@@ -40,6 +40,7 @@ In its 2024 article, nylon maker Ascend put nylon 6,6 at about 40,000 rubs again
 - **CORDURA HP.** Sold as 1000D but actually a 915 × 1220 denier polyester, at 10.3 oz/yd² (about 349 g/m²) with a PU back [^13][^14]. Not all CORDURA is nylon.
 - **CORDURA re/cor™ RPET.** 300D filament from post-consumer bottles and packaging [^15].
 - **ALPAKA Axoflux 300D.** Recycled, PFAS-free polyester *(maker claim)* [^16][^81].
+- **ALPAKA Axoflux 600D.** The recycled polyester shell of the Black and Army Green [Elements Backpack Pro](/bags/alpaka-elements-backpack-pro-24l) *(maker claim)* [^31].
 - **Thule waxed P600.** The shell of the [Aion 28L](/bags/thule-aion-travel-backpack-28l) is a 600D recycled polyester canvas with a wax finish *(reviewer)* [^37]. See [canvas](/fabrics/canvas#thule) for the other Aion bags.
 - **tomtoc 840D recycled polyester.** The shell of one version of the [Explorer-T21 Sling Bag S](/bags/tomtoc-explorer-t21-s) *(maker claim)* [^38].
 - **tomtoc 400D recycled polyester.** The shell of the Green Aviator-T33 Chest Bags [1.5L](/bags/tomtoc-aviator-t33-1-5l), [2.5L](/bags/tomtoc-aviator-t33-2-5l) and [3.5L](/bags/tomtoc-aviator-t33-3-5l), the Dark Blue 1.5L and 3.5L, and the standard and Trail Wanderer versions of the [Aviator-T37](/bags/tomtoc-aviator-t37-1-3l) *(maker claim)* [^51][^52][^53][^54][^55].
