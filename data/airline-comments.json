@@ -1510,14 +1510,14 @@
   },
   {
     "airline": "Korean Air",
-    "checked": "2026-11-02",
-    "evidence": "b14b2f6916c1674999fd910cff05d6b6ba75347d3d73a2635c36e4de00d9ede2",
+    "checked": "2026-12-29",
+    "evidence": "52f573309ba56ae6001ae360ab1996f1304c9c3018e092ef286dde377fd90dbe",
     "co": {
-      "size": "115 cm total or the side limits",
+      "size": "115 cm total or the side limits · some routes have different limits",
       "weight": "First or Prestige 18 kg for two bags"
     },
     "pi": {
-      "size": "",
+      "size": "under the seat",
       "weight": "First or Prestige 18 kg for two bags"
     }
   },
@@ -1718,15 +1718,15 @@
   },
   {
     "airline": "Norwegian",
-    "checked": "2026-11-10",
-    "evidence": "140b1b2471541f615e80d47ab3b4b7d89cd2df3e0fcdd38de07a622f17e0fd75",
+    "checked": "2026-12-29",
+    "evidence": "1939866529712e2a29ff171726bce7e2509a3ea761572cfd1b75d44d9dda446f",
     "co": {
-      "size": "LowFare+",
-      "weight": ""
+      "size": "LowFare+ and Flex",
+      "weight": "LowFare+ · Flex 15 kg shared"
     },
     "pi": {
-      "size": "",
-      "weight": ""
+      "size": "under the seat on all fares · LowFare allows 10 kg for this item",
+      "weight": "LowFare+ · Flex 15 kg shared"
     }
   },
   {
@@ -1966,10 +1966,10 @@
   },
   {
     "airline": "Saudia",
-    "checked": "2026-11-02",
-    "evidence": "39fd2e58b0339a247b86760161224c748b701e7a32e6230836a2c342a60e539e",
+    "checked": "2026-12-29",
+    "evidence": "912428ec4511a05bb43f6ea1e924a4d2c32a3e9f12cbc5a82d123a9b68085199",
     "co": {
-      "size": "Guest · except from US or Canada",
+      "size": "Guest · flights from the US or Canada to Saudi Arabia allow one item in all classes, up to 16 lb and 45 in",
       "weight": ""
     },
     "pi": {
@@ -2330,10 +2330,10 @@
   },
   {
     "airline": "Turkish Airlines",
-    "checked": "2026-11-02",
+    "checked": "2026-12-29",
     "evidence": "5ebee9ed988eca92e85328586e98b785fc1a6b099fea0d904252867c5979f347",
     "co": {
-      "size": "Economy",
+      "size": "Economy · limits can vary by destination",
       "weight": ""
     },
     "pi": {

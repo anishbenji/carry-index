@@ -8647,9 +8647,9 @@
    ]
   },
   "src": "https://www.koreanair.com/contents/plan-your-travel/baggage/carry-on-baggage?hl=en",
-  "v": "2026-11-02",
+  "v": "2026-12-29",
   "seed": "August 28, 2025",
-  "quote": "Within 115 cm (45 in) in total or 55 cm x 40 cm x 20 cm (including handles and wheels)"
+  "quote": "Carry-on baggage weight: Not exceeding 10 kg in total"
  },
  {
   "n": "Kuwait Airways",
@@ -9842,9 +9842,9 @@
    "gen": []
   },
   "src": "https://www.norwegian.com/us/travel-info/baggage/hand-baggage/",
-  "v": "2026-11-10",
+  "v": "2026-12-29",
   "seed": "March 3, 2026",
-  "quote": "of your hand baggage that counts! LowFare Max weight limit 10 kg Small underseat cabin bag (30x40x20cm) LowFare+ Combined weight limit of 10 kg. Small underseat cabin bag (30x40x20cm) Overhead cabin bag (55x40x23cm) Fle"
+  "quote": "Everyone can bring one underseat bag to be stored under the seat in front."
  },
  {
   "n": "Oman Air",
@@ -11200,9 +11200,9 @@
    ]
   },
   "src": "https://www.saudia.com/en/manage/baggage/carry-on-baggage",
-  "v": "2026-11-02",
+  "v": "2026-12-29",
   "seed": "August 28, 2025",
-  "quote": "Guest Class | One hand bag or briefcase | 1 | Maximum dimensions: 56 × 45 × 25 cm"
+  "quote": "Economy Class: One handbag or briefcase, 1, Maximum dimensions: 56 × 45 × 25 cm (22 × 18 × 10 in), Up to 7 kg"
  },
  {
   "n": "Scoot",
@@ -13267,7 +13267,7 @@
    ]
   },
   "src": "https://www.turkishairlines.com/en-us/any-questions/carry-on-baggage/",
-  "v": "2026-11-02",
+  "v": "2026-12-29",
   "seed": "August 28, 2025",
   "quote": "one piece of cabin baggage with a maximum dimensions of 23x40x55 cm and a maximum weight of 8 kg"
  },

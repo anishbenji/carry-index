@@ -2084,5 +2084,134 @@
   "seedDiff": "matches (official adds 115 cm linear and 75 cm linear for handbag)",
   "render": "static",
   "anchor": "width 45 cm (18 inches), thickness 25 cm (10 inches)"
+ },
+ {
+  "name": "Korean Air",
+  "region": [
+   "Asia"
+  ],
+  "carryOn": {
+   "dims_cm": [
+    55,
+    40,
+    20
+   ],
+   "linear_cm": 115,
+   "weight_kg": null
+  },
+  "personal": {
+   "dims_cm": [
+    40,
+    30,
+    15
+   ],
+   "linear_cm": null,
+   "weight_kg": null,
+   "underSeatOnly": false,
+   "allowed": true
+  },
+  "combined_kg": 10,
+  "fareNote": "",
+  "source": "https://www.koreanair.com/contents/plan-your-travel/baggage/carry-on-baggage?hl=en",
+  "quote": "Carry-on baggage weight: Not exceeding 10 kg in total",
+  "checked": "2026-12-29",
+  "status": "verified",
+  "by": "manual (apply.mjs)"
+ },
+ {
+  "name": "Turkish Airlines",
+  "region": [
+   "Middle East",
+   "Europe"
+  ],
+  "carryOn": {
+   "dims_cm": [
+    55,
+    40,
+    23
+   ],
+   "linear_cm": null,
+   "weight_kg": 8
+  },
+  "personal": {
+   "dims_cm": [
+    40,
+    30,
+    15
+   ],
+   "linear_cm": null,
+   "weight_kg": 4,
+   "underSeatOnly": false,
+   "allowed": true
+  },
+  "combined_kg": null,
+  "fareNote": "",
+  "source": "https://www.turkishairlines.com/en-us/any-questions/carry-on-baggage/",
+  "quote": "one piece of cabin baggage with a maximum dimensions of 23x40x55 cm and a maximum weight of 8 kg",
+  "checked": "2026-12-29",
+  "status": "verified",
+  "by": "manual (apply.mjs)"
+ },
+ {
+  "name": "Saudia",
+  "region": [
+   "Middle East"
+  ],
+  "carryOn": {
+   "dims_cm": [
+    56,
+    45,
+    25
+   ],
+   "linear_cm": null,
+   "weight_kg": 7
+  },
+  "personal": {
+   "dims_cm": null,
+   "linear_cm": null,
+   "weight_kg": null,
+   "underSeatOnly": false,
+   "allowed": true
+  },
+  "combined_kg": null,
+  "fareNote": "",
+  "source": "https://www.saudia.com/en/manage/baggage/carry-on-baggage",
+  "quote": "Economy Class: One handbag or briefcase, 1, Maximum dimensions: 56 × 45 × 25 cm (22 × 18 × 10 in), Up to 7 kg",
+  "checked": "2026-12-29",
+  "status": "verified",
+  "by": "manual (apply.mjs)"
+ },
+ {
+  "name": "Norwegian",
+  "region": [
+   "Europe"
+  ],
+  "carryOn": {
+   "dims_cm": [
+    55,
+    40,
+    23
+   ],
+   "linear_cm": null,
+   "weight_kg": null
+  },
+  "personal": {
+   "dims_cm": [
+    40,
+    30,
+    20
+   ],
+   "linear_cm": null,
+   "weight_kg": null,
+   "underSeatOnly": false,
+   "allowed": true
+  },
+  "combined_kg": 10,
+  "fareNote": "",
+  "source": "https://www.norwegian.com/us/travel-info/baggage/hand-baggage/",
+  "quote": "Everyone can bring one underseat bag to be stored under the seat in front.",
+  "checked": "2026-12-29",
+  "status": "verified",
+  "by": "manual (apply.mjs)"
  }
 ]
