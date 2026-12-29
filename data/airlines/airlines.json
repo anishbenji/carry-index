@@ -1821,17 +1821,14 @@
     25
    ],
    "l": null,
-   "kg": 5,
+   "kg": null,
    "units": {
     "printed": {
      "d": [
       "metric"
      ],
      "l": null,
-     "kg": [
-      "metric",
-      "imperial"
-     ]
+     "kg": null
     },
     "d_in": [
      21.7,
@@ -1839,7 +1836,7 @@
      9.8
     ],
     "l_in": null,
-    "lb": 11,
+    "lb": null,
     "converted": [
      "d_in"
     ],
@@ -1854,20 +1851,32 @@
    "us": false,
    "no": false
   },
-  "ckg": null,
+  "ckg": 5,
+  "cku": {
+   "printed": {
+    "kg": [
+     "metric",
+     "imperial"
+    ]
+   },
+   "lb": 11,
+   "converted": [],
+   "read": "2026-12-30",
+   "from": "page"
+  },
   "notes": {
    "co": [
     "Eco: 5 kg within French Polynesia, 7 kg to Rarotonga; Premium 10 kg"
    ],
    "pi": [
-    "One accessory allowed in addition; no size or weight published"
+    "One personal item shares the cabin bag’s size and weight allowance"
    ],
    "gen": []
   },
   "src": "https://www.airtahiti.com/en/carry-on-baggage",
-  "v": "2026-11-13",
+  "v": "2026-12-30",
   "seed": "August 28, 2025",
-  "quote": "Number of baggage : 1 hand baggage and 1 accessory per passenger Maximum total dimensions : 55 x 35 x 25 cm Eco cabin : 5 kg (11 lb) for the islands of French Polynesia and 7 kg (15.5 lb) for Rarotonga (Cook islands). Premium cabin : 10 kg"
+  "quote": "Number of bags: 1 cabin bag and 1 personal item per passenger … All your belongings (cabin bag and accessories) must fit within the dimensions and weight listed above. … Chrome note: 55 × 35 × 25 cm … Chrome note: Eco 5 kg (11 lb) within French Polynesia, 7 kg to Rarotonga. Premium 10 kg"
  },
  {
   "n": "Air Transat",
