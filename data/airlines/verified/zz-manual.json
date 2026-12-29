@@ -137,8 +137,8 @@
   "combined_kg": null,
   "fareNote": "",
   "source": "https://airastana.com/global-en/information/carry-on-baggage",
-  "quote": "carry-on baggage ... must be no larger than 56 x 45 x 25cm, with a maximum weight of 8kg. ... One handbag or a small men's briefcase or backpack (maximum 3 kg, dimensions in the sum of three dimensions up to 80 cm)",
-  "checked": "2026-11-13",
+  "quote": "must be no larger than 56 x 45 x 25cm, with a maximum weight of 8kg",
+  "checked": "2026-12-29",
   "status": "verified",
   "by": "manual (apply.mjs)"
  },
@@ -321,8 +321,8 @@
   "combined_kg": null,
   "fareNote": "",
   "source": "https://www.aerlingus.com/prepare/bags/carry-on-baggage/",
-  "quote": "Maximum weight: 10kg (22lb) Maximum Size; Height 55cm (21.5\") Width 40cm (15.5\") Depth 24cm (9.5\") 1 x Small Personal Item ... Maximum Size; Height 40cm (15.5\") Width 30cm (11.5\") Depth 20cm (8\")",
-  "checked": "2026-11-13",
+  "quote": "Maximum weight: 10kg (22lb). Height 55cm (21.5\"), Width 40cm (15.5\"), Depth 24cm (9.5\")",
+  "checked": "2026-12-29",
   "status": "verified",
   "by": "manual (apply.mjs)"
  },
@@ -2054,7 +2054,9 @@
  },
  {
   "name": "Thai Airways",
-  "region": "Asia",
+  "region": [
+   "Asia"
+  ],
   "carryOn": {
    "dims_cm": [
     56,
@@ -2076,14 +2078,12 @@
    "allowed": true
   },
   "combined_kg": null,
-  "fareNote": "Page also states a looser rule: one bag not over 7 kg or 45 linear inches (~115 cm).",
+  "fareNote": "",
   "source": "https://www.thaiairways.com/en-th/content/baggage/carry-on-baggage/",
-  "quote": "Total weight of the carry-on baggage must not exceed seven kg (15 lb).",
-  "checked": "2026-11-02",
+  "quote": "not over 7 kg or 45 linear inches (around 115 cm)",
+  "checked": "2026-12-29",
   "status": "verified",
-  "seedDiff": "matches (official adds 115 cm linear and 75 cm linear for handbag)",
-  "render": "static",
-  "anchor": "width 45 cm (18 inches), thickness 25 cm (10 inches)"
+  "by": "manual (apply.mjs)"
  },
  {
   "name": "Korean Air",
@@ -2210,6 +2210,279 @@
   "fareNote": "",
   "source": "https://www.norwegian.com/us/travel-info/baggage/hand-baggage/",
   "quote": "Everyone can bring one underseat bag to be stored under the seat in front.",
+  "checked": "2026-12-29",
+  "status": "verified",
+  "by": "manual (apply.mjs)"
+ },
+ {
+  "name": "IndiGo",
+  "region": [
+   "Asia"
+  ],
+  "carryOn": {
+   "dims_cm": [
+    55,
+    35,
+    25
+   ],
+   "linear_cm": null,
+   "weight_kg": 7
+  },
+  "personal": {
+   "dims_cm": null,
+   "linear_cm": null,
+   "weight_kg": 3,
+   "underSeatOnly": false,
+   "allowed": true
+  },
+  "combined_kg": null,
+  "fareNote": "",
+  "source": "https://www.goindigo.in/information/baggage-policy.html",
+  "quote": "length -55cm + width- 35cm + height- 25cm",
+  "checked": "2026-12-29",
+  "status": "verified",
+  "by": "manual (apply.mjs)"
+ },
+ {
+  "name": "ITA Airways",
+  "region": [
+   "Europe"
+  ],
+  "carryOn": {
+   "dims_cm": [
+    55,
+    40,
+    23
+   ],
+   "linear_cm": null,
+   "weight_kg": 8
+  },
+  "personal": {
+   "dims_cm": [
+    40,
+    30,
+    15
+   ],
+   "linear_cm": null,
+   "weight_kg": null,
+   "underSeatOnly": false,
+   "allowed": true
+  },
+  "combined_kg": null,
+  "fareNote": "",
+  "source": "https://www.ita-airways.com/gb/en/book-and-prepare/travel-information/baggage/carry-on-baggage",
+  "quote": "Accessory: 30 cm, 40 cm, 15 cm (11.8 in, 15.7 in, 5.9 in)",
+  "checked": "2026-12-29",
+  "status": "verified",
+  "by": "manual (apply.mjs)"
+ },
+ {
+  "name": "China Eastern",
+  "region": [
+   "Asia"
+  ],
+  "carryOn": {
+   "dims_cm": [
+    55,
+    40,
+    20
+   ],
+   "linear_cm": null,
+   "weight_kg": 8
+  },
+  "personal": {
+   "dims_cm": null,
+   "linear_cm": null,
+   "weight_kg": null,
+   "underSeatOnly": true,
+   "allowed": true
+  },
+  "combined_kg": null,
+  "fareNote": "",
+  "source": "https://www.ceair.com/global/en_static/Announcement/BaggageService/CarryonBaggage/",
+  "quote": "A≤55cm(22 in) B≤40cm(16 in) C≤20cm(8 in)",
+  "checked": "2026-12-29",
+  "status": "verified",
+  "by": "manual (apply.mjs)"
+ },
+ {
+  "name": "South African Airways",
+  "region": [
+   "Africa"
+  ],
+  "carryOn": {
+   "dims_cm": [
+    56,
+    36,
+    23
+   ],
+   "linear_cm": null,
+   "weight_kg": 8
+  },
+  "personal": {
+   "dims_cm": [
+    40,
+    30,
+    10
+   ],
+   "linear_cm": null,
+   "weight_kg": null,
+   "underSeatOnly": false,
+   "allowed": true
+  },
+  "combined_kg": null,
+  "fareNote": "",
+  "source": "https://www.flysaa.com/manage-fly/baggage/hand-baggage",
+  "quote": "56cm (l) 36cm (w) 23cm (h)",
+  "checked": "2026-12-29",
+  "status": "verified",
+  "by": "manual (apply.mjs)"
+ },
+ {
+  "name": "SriLankan Airlines",
+  "region": [
+   "Asia"
+  ],
+  "carryOn": {
+   "dims_cm": null,
+   "linear_cm": 115,
+   "weight_kg": 7
+  },
+  "personal": {
+   "dims_cm": null,
+   "linear_cm": null,
+   "weight_kg": null,
+   "underSeatOnly": false,
+   "allowed": true
+  },
+  "combined_kg": null,
+  "fareNote": "",
+  "source": "https://www.srilankan.com/bgalw",
+  "quote": "Each piece of hand baggage must weigh no more than 7 kg and measure no more than a total of 115cm (l+h+w).",
+  "checked": "2026-12-29",
+  "status": "verified",
+  "by": "manual (apply.mjs)"
+ },
+ {
+  "name": "Air Caraibes",
+  "region": [
+   "North America"
+  ],
+  "carryOn": {
+   "dims_cm": [
+    55,
+    35,
+    25
+   ],
+   "linear_cm": null,
+   "weight_kg": null
+  },
+  "personal": {
+   "dims_cm": [
+    40,
+    30,
+    15
+   ],
+   "linear_cm": null,
+   "weight_kg": null,
+   "underSeatOnly": false,
+   "allowed": true
+  },
+  "combined_kg": 12,
+  "fareNote": "",
+  "source": "https://www.aircaraibes.com/avant-voyage/bagages/franchise-format",
+  "quote": "1 piece of luggage and one accessory. The whole must not exceed 12 kg",
+  "checked": "2026-12-29",
+  "status": "verified",
+  "by": "manual (apply.mjs)"
+ },
+ {
+  "name": "Cayman Airways",
+  "region": [
+   "North America"
+  ],
+  "carryOn": {
+   "dims_cm": [
+    60.9,
+    40.6,
+    27.9
+   ],
+   "linear_cm": 129.5,
+   "weight_kg": null
+  },
+  "personal": {
+   "dims_cm": [
+    35.6,
+    35.6,
+    25.4
+   ],
+   "linear_cm": 96.5,
+   "weight_kg": 6.8,
+   "underSeatOnly": false,
+   "allowed": true
+  },
+  "combined_kg": null,
+  "fareNote": "",
+  "source": "https://www.caymanairways.com/baggage-policy",
+  "quote": "International Jet Service, Baggage: 51 inches (24”L x 16”W x 11”H)",
+  "checked": "2026-12-29",
+  "status": "verified",
+  "by": "manual (apply.mjs)"
+ },
+ {
+  "name": "Rex",
+  "region": [
+   "Oceania"
+  ],
+  "carryOn": {
+   "dims_cm": [
+    48,
+    34,
+    23
+   ],
+   "linear_cm": 105,
+   "weight_kg": null
+  },
+  "personal": {
+   "dims_cm": null,
+   "linear_cm": null,
+   "weight_kg": null,
+   "underSeatOnly": false,
+   "allowed": true
+  },
+  "combined_kg": 7,
+  "fareNote": "",
+  "source": "https://www.rex.com.au/FlightInfo/BaggageAllowance.aspx?pos=pabpi",
+  "quote": "Carry-on baggage on regional sector is subject to linear dimensions not exceeding 105cm.",
+  "checked": "2026-12-29",
+  "status": "verified",
+  "by": "manual (apply.mjs)"
+ },
+ {
+  "name": "Uzbekistan Airways",
+  "region": [
+   "Asia"
+  ],
+  "carryOn": {
+   "dims_cm": [
+    55,
+    35,
+    25
+   ],
+   "linear_cm": 115,
+   "weight_kg": 8
+  },
+  "personal": {
+   "dims_cm": null,
+   "linear_cm": 92,
+   "weight_kg": 5,
+   "underSeatOnly": true,
+   "allowed": true
+  },
+  "combined_kg": null,
+  "fareNote": "",
+  "source": "https://www.uzairways.com/en/press-center/news/uzbekistan-airways-hand-baggage-regulations",
+  "quote": "The dimensions of any single item must not exceed 55 cm, 35 cm, and 25 cm",
   "checked": "2026-12-29",
   "status": "verified",
   "by": "manual (apply.mjs)"

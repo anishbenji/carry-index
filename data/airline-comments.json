@@ -14,14 +14,14 @@
   },
   {
     "airline": "Aer Lingus",
-    "checked": "2026-11-13",
-    "evidence": "1820cac1dc7a4b8150e334a1d18cb253705dcad233fea56e134cb7464fe3f6f6",
+    "checked": "2026-12-29",
+    "evidence": "9c9b45040618ea5a06e0d610f6d41005de1f1d2e3e2154ab4d31e815b99b2a17",
     "co": {
-      "size": "",
+      "size": "some bookings within Europe charge to take the 10 kg bag on board or include it at check-in · included on board on transatlantic flights",
       "weight": ""
     },
     "pi": {
-      "size": "",
+      "size": "under the seat",
       "weight": ""
     }
   },
@@ -92,8 +92,8 @@
   },
   {
     "airline": "Air Astana",
-    "checked": "2026-11-13",
-    "evidence": "40b523200538c5a7452d8811de7a85fd7661a361fc8ef743b187d5c496fee9de",
+    "checked": "2026-12-29",
+    "evidence": "35a9587c6377da4456ce9b68c525fea5c3c13b936b4c535c6bf162792ff3d8ca",
     "co": {
       "size": "Economy",
       "weight": ""
@@ -144,15 +144,15 @@
   },
   {
     "airline": "Air Caraibes",
-    "checked": "2026-11-15",
-    "evidence": "9d2f5f0b9b5112d9705ec4fa1ad6fade674773f0f2b168f6f0732e8c9c7187ba",
+    "checked": "2026-12-29",
+    "evidence": "11a1eb70d5428dc82365cce0886e94c66f3f85fff72aab83992eb707ebadd7d5",
     "co": {
-      "size": "transatlantic",
-      "weight": ""
+      "size": "transatlantic · regional inter-island limit 45 × 35 × 20 cm",
+      "weight": "transatlantic · regional inter-island 5 kg shared"
     },
     "pi": {
-      "size": "transatlantic",
-      "weight": ""
+      "size": "same size on transatlantic and regional flights",
+      "weight": "transatlantic · regional inter-island 5 kg shared"
     }
   },
   {
@@ -742,10 +742,10 @@
   },
   {
     "airline": "Cayman Airways",
-    "checked": "2026-11-15",
-    "evidence": "7a0149ffd470e53f1db1ed9a3659600627a0246f9e51fd0f4d510c4d386b404d",
+    "checked": "2026-12-29",
+    "evidence": "e55ae751be2f709624cc16724a4ac3a7c8ab92f36f303b7a4f979b9f1ff92689",
     "co": {
-      "size": "international jet",
+      "size": "international jet · domestic propeller service allows one 14 × 14 × 10 in bag up to 15 lb",
       "weight": ""
     },
     "pi": {
@@ -781,14 +781,14 @@
   },
   {
     "airline": "China Eastern",
-    "checked": "2026-11-15",
-    "evidence": "68776e8b1a685f192ef6ad80b29b1764a2abe34a7742a4f12e3ae199b029c656",
+    "checked": "2026-12-29",
+    "evidence": "8b60f7b4b9cf1e07d2874ed52a23b0e2985324196b83e307f565769bfc364c60",
     "co": {
       "size": "",
       "weight": "Economy"
     },
     "pi": {
-      "size": "under seat · reference space only",
+      "size": "under the seat · 35 × 32 × 18 cm is the reference space",
       "weight": ""
     }
   },
@@ -1314,8 +1314,8 @@
   },
   {
     "airline": "IndiGo",
-    "checked": "2026-11-15",
-    "evidence": "53c5a42835483c5563c2fab653fc81c70cdcd16627e4d49f07fc465bbfd685da",
+    "checked": "2026-12-29",
+    "evidence": "ef8451728f534091421ec8fff94c54290a4c398aaecd4ef349467cf51d26d0d4",
     "co": {
       "size": "",
       "weight": ""
@@ -1340,8 +1340,8 @@
   },
   {
     "airline": "ITA Airways",
-    "checked": "2026-12-20",
-    "evidence": "e22fcf2dcfecba6eb54139d8ae894e0ab835b74c022f392e0fa8e2e4919b5173",
+    "checked": "2026-12-29",
+    "evidence": "c67dba888e90af96c47183ddfcbcd5b14573f0fa366da2dbb89de576cb43d8d4",
     "co": {
       "size": "paid on Basic",
       "weight": ""
@@ -1836,8 +1836,8 @@
   },
   {
     "airline": "Rex",
-    "checked": "2026-11-15",
-    "evidence": "40510f29683d222e6bded3d8c70f7c2fd5edc5c11bcb5db2dc58a088707c754e",
+    "checked": "2026-12-29",
+    "evidence": "7a21837227c39bbc13428261001b72f3c6235626838524eac76e9a201ae0772f",
     "co": {
       "size": "",
       "weight": ""
@@ -2070,8 +2070,8 @@
   },
   {
     "airline": "South African Airways",
-    "checked": "2026-11-15",
-    "evidence": "348cd64593592c125f83d35b91861898fddc92ccf4fa05c4d72fd14e54aec1dc",
+    "checked": "2026-12-29",
+    "evidence": "c3d2a734dd3e5266c5d6f68fc26710be4ee6cabe452dcb3f485bbc2b733a415d",
     "co": {
       "size": "",
       "weight": ""
@@ -2122,8 +2122,8 @@
   },
   {
     "airline": "SriLankan Airlines",
-    "checked": "2026-11-15",
-    "evidence": "fc80cdb31424f56e93a6e746cffd2724148f7f09c2076af970331b6c04497c54",
+    "checked": "2026-12-29",
+    "evidence": "018a030294aae26cbbe397ac2327354ce8ea9988646506d33270336f0d08a457",
     "co": {
       "size": "Economy",
       "weight": ""
@@ -2226,10 +2226,10 @@
   },
   {
     "airline": "Thai Airways",
-    "checked": "2026-11-02",
-    "evidence": "13246d22e51c346dbd32b1944c4fb9cdd22dfe181bcb39c95a02c0caa01ba116",
+    "checked": "2026-12-29",
+    "evidence": "93993bd830041b9095e739046fc6776c901f0cdd025e274e72cb464db3caf894",
     "co": {
-      "size": "check total rule",
+      "size": "table gives 56 × 45 × 25 cm · safety note gives 45 linear in (about 115 cm)",
       "weight": ""
     },
     "pi": {
@@ -2395,8 +2395,8 @@
   },
   {
     "airline": "Uzbekistan Airways",
-    "checked": "2026-11-15",
-    "evidence": "0015bc9900dad9edefc9370292f7867354e99212a54808d68e2f3a709afc18ed",
+    "checked": "2026-12-29",
+    "evidence": "35b1f2fc3944457fd45477c85d436d5d9afe0046cb8db6fe3ba67b0be4fd8277",
     "co": {
       "size": "",
       "weight": ""

@@ -140,9 +140,9 @@
    "gen": []
   },
   "src": "https://www.aerlingus.com/prepare/bags/carry-on-baggage/",
-  "v": "2026-11-13",
+  "v": "2026-12-29",
   "seed": "November 4, 2025",
-  "quote": "Maximum weight: 10kg (22lb) Maximum Size; Height 55cm (21.5\") Width 40cm (15.5\") Depth 24cm (9.5\") 1 x Small Personal Item ... Maximum Size; Height 40cm (15.5\") Width 30cm (11.5\") Depth 20cm (8\")"
+  "quote": "Maximum weight: 10kg (22lb). Height 55cm (21.5\"), Width 40cm (15.5\"), Depth 24cm (9.5\")"
  },
  {
   "n": "Aeroflot",
@@ -525,9 +525,9 @@
    "gen": []
   },
   "src": "https://airastana.com/global-en/information/carry-on-baggage",
-  "v": "2026-11-13",
+  "v": "2026-12-29",
   "seed": "August 28, 2025",
-  "quote": "carry-on baggage ... must be no larger than 56 x 45 x 25cm, with a maximum weight of 8kg. ... One handbag or a small men's briefcase or backpack (maximum 3 kg, dimensions in the sum of three dimensions up to 80 cm)"
+  "quote": "must be no larger than 56 x 45 x 25cm, with a maximum weight of 8kg"
  },
  {
   "n": "Air Baltic",
@@ -871,9 +871,9 @@
    "gen": []
   },
   "src": "https://www.aircaraibes.com/avant-voyage/bagages/franchise-format",
-  "v": "2026-11-15",
+  "v": "2026-12-29",
   "seed": "August 28, 2025",
-  "quote": "Sur le réseau transatlantique: 1 bagage et un accessoire*. L'ensemble ne doit pas dépasser 12 kg ... [image] h-55cm, L-35cm, l-25cm + h-40cm, L-15cm, l-30cm = 12 kg"
+  "quote": "1 piece of luggage and one accessory. The whole must not exceed 12 kg"
  },
  {
   "n": "Air China",
@@ -4270,9 +4270,9 @@
    "gen": []
   },
   "src": "https://www.caymanairways.com/baggage-policy",
-  "v": "2026-11-15",
+  "v": "2026-12-29",
   "seed": "August 28, 2025",
-  "quote": "International Jet Service - Baggage: 51 inches (24\"L x 16\"W x 11\"H); Personal item: 38 inches (14\"L x 14\"W x 10\"H) and 15lbs"
+  "quote": "International Jet Service, Baggage: 51 inches (24”L x 16”W x 11”H)"
  },
  {
   "n": "Cebu Pacific",
@@ -4515,9 +4515,9 @@
    "gen": []
   },
   "src": "https://www.ceair.com/global/en_static/Announcement/BaggageService/CarryonBaggage/",
-  "v": "2026-11-15",
+  "v": "2026-12-29",
   "seed": "August 28, 2025",
-  "quote": "Economy: Weight ≤8kg; A≤55cm(22 in) B≤40cm(16 in) C≤20cm(8 in). Personal item: can be placed under the front seat; reference space 35 × 32 × 18 cm."
+  "quote": "A≤55cm(22 in) B≤40cm(16 in) C≤20cm(8 in)"
  },
  {
   "n": "China Southern Airlines",
@@ -7550,9 +7550,9 @@
    "gen": []
   },
   "src": "https://www.goindigo.in/information/baggage-policy.html",
-  "v": "2026-11-15",
+  "v": "2026-12-29",
   "seed": "August 28, 2025",
-  "quote": "one hand bag weighing a maximum of 7 (seven) kg and not exceeding the following dimensions: length -55cm + width- 35cm + height- 25cm. One extra personal item ... not weighing more than 3 (three) kg"
+  "quote": "length -55cm + width- 35cm + height- 25cm"
  },
  {
   "n": "Iran Air",
@@ -7660,10 +7660,10 @@
    "pi": [],
    "gen": []
   },
-  "src": "https://www.ita-airways.com/en_gb/fly-ita/baggage/hand-baggage.html",
-  "v": "2026-11-15",
+  "src": "https://www.ita-airways.com/gb/en/book-and-prepare/travel-information/baggage/carry-on-baggage",
+  "v": "2026-12-29",
   "seed": "December 23, 2025",
-  "quote": "You may bring one carry-on bag, with a maximum weight of 8 kg and dimensions of 55 cm x 40 cm x 23 cm. ... ITA Airways allows one personal item, such as a handbag, small backpack, or laptop bag. [image text] Carry-on luggage: max 8 kg (17.6 lbs) / 55 cm, 40 cm, 23 cm (21,7 in, 15,7 in, 9,0 in) + Accessory: 30 cm, 40 cm, 15 cm (11,8 in, 15,7 in, 5,9 in)."
+  "quote": "Accessory: 30 cm, 40 cm, 15 cm (11.8 in, 15.7 in, 5.9 in)"
  },
  {
   "n": "Japan Airlines",
@@ -10473,9 +10473,9 @@
    "gen": []
   },
   "src": "https://www.rex.com.au/FlightInfo/BaggageAllowance.aspx?pos=pabpi",
-  "v": "2026-11-15",
+  "v": "2026-12-29",
   "seed": "August 28, 2025",
-  "quote": "Carry-on Baggage Allowance: 7kg total. One small piece and one personal item ... [image: 48cm x 34cm x 23cm] Carry-on baggage is subject to linear dimensions not exceeding 105cm"
+  "quote": "Carry-on baggage on regional sector is subject to linear dimensions not exceeding 105cm."
  },
  {
   "n": "Riyadh Air",
@@ -11821,9 +11821,9 @@
    "gen": []
   },
   "src": "https://www.flysaa.com/manage-fly/baggage/hand-baggage",
-  "v": "2026-11-15",
+  "v": "2026-12-29",
   "seed": "August 28, 2025",
-  "quote": "Economy Class: 1 piece not exceeding 8kg ... 56cm (l) 36cm (w) 23cm (h) ... 1 small handbag or small slimline laptop bag not exceeding dimensions of 30cm x 40cm x 10cm"
+  "quote": "56cm (l) 36cm (w) 23cm (h)"
  },
  {
   "n": "Southwest",
@@ -12087,9 +12087,9 @@
    ]
   },
   "src": "https://www.srilankan.com/bgalw",
-  "v": "2026-11-15",
+  "v": "2026-12-29",
   "seed": "August 28, 2025",
-  "quote": "Each piece of hand baggage must weigh no more than 7 kg and measure no more than a total of 115cm (l+h+w). In Economy Class, passengers are allowed one piece of hand baggage."
+  "quote": "Each piece of hand baggage must weigh no more than 7 kg and measure no more than a total of 115cm (l+h+w)."
  },
  {
   "n": "STARLUX Airlines",
@@ -12687,9 +12687,9 @@
    "gen": []
   },
   "src": "https://www.thaiairways.com/en-th/content/baggage/carry-on-baggage/",
-  "v": "2026-11-02",
+  "v": "2026-12-29",
   "seed": "August 28, 2025",
-  "quote": "Total weight of the carry-on baggage must not exceed seven kg (15 lb)."
+  "quote": "not over 7 kg or 45 linear inches (around 115 cm)"
  },
  {
   "n": "Thai Lion Air",
@@ -13604,9 +13604,9 @@
    "gen": []
   },
   "src": "https://www.uzairways.com/en/press-center/news/uzbekistan-airways-hand-baggage-regulations",
-  "v": "2026-11-15",
+  "v": "2026-12-29",
   "seed": "August 28, 2025",
-  "quote": "For Economy Class passengers — 8 kg; The dimensions of any single item must not exceed 55 cm, 35 cm, and 25 cm ... total sum of the three dimensions must not exceed 115 cm ... personal item: weighing no more than 5 kg with total dimensions not exceeding 92 cm (sum of three dimensions)"
+  "quote": "The dimensions of any single item must not exceed 55 cm, 35 cm, and 25 cm"
  },
  {
   "n": "VietJet Air",
