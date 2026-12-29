@@ -4369,12 +4369,10 @@ describe("readPublicExport on the repository's data", () => {
     expect(wrong).toEqual([]);
   });
 
-  it("leaves out only the section's selection and research sentences", () => {
+  it("leaves out no first-person sentence", () => {
     const withheld: Withheld[] = [];
     readPublicExport(repo, (w) => w.reason === "ownership" && withheld.push(w));
-    expect(withheld).toEqual([
-      { file: "data/sections/uhmwpe-backpacks.yaml", field: "scope_note", reason: "ownership" },
-    ]);
+    expect(withheld).toEqual([]);
     expect("leftOut" in catalogue.section, "the section exports leftOut again").toBe(false);
   });
 
@@ -4385,8 +4383,7 @@ describe("readPublicExport on the repository's data", () => {
     };
     // Assert as boolean with fixed message so a failure diff never prints withheld text to public CI logs.
     const scopeNote = withheldSentences(section.scope_note);
-    const scopeNoteKnown = ["Which fabrics count is my call, fabric by fabric.", "Three things I look at:"];
-    expect(isDeepStrictEqual(scopeNote, scopeNoteKnown), "scope_note's withheld sentences changed").toBe(true);
+    expect(isDeepStrictEqual(scopeNote, []), "scope_note's withheld sentences changed").toBe(true);
     const exclusions = section.exclusions.map((e) => withheldSentences(e.reason));
     const exclusionsKnown = [["I found no sign that Able Carry has released a Challenge ULTRA build"]];
     expect(isDeepStrictEqual(exclusions, exclusionsKnown), "exclusions[].reason's withheld sentences changed").toBe(

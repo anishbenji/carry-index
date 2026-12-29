@@ -6,12 +6,7 @@ category: backpack
 rule:
   category: backpack
   shell_material: any fibre == UHMWPE
-  tests:
-  - UHMWPE is a main structural part of the fabric, going by the maker's own description
-  - The maker sells it as a UHMWPE fabric
-  - 'Bags in it stand apart from the maker''s nylon bags the way UHMWPE bags usually do: lighter, with the technical look and feel'
-  disqualifier: A fabric is out if UHMWPE is only a ripstop grid or a minor reinforcement in an ordinary nylon or polyester weave
-scope_note: 'EDC and travel backpacks with a UHMWPE fabric shell. Which fabrics count is my call, fabric by fabric. Three things I look at:'
+scope_note: EDC and travel backpacks with a UHMWPE fabric shell.
 exclusions:
 - name: Able Carry Max EDC
   reason: I found no sign that Able Carry has released a Challenge ULTRA build
