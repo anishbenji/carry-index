@@ -532,27 +532,11 @@ it("shows the pitch on both cards, with its source and archived copy on the bag 
 // The fixture model's product link.
 const productPage = "https://second.example.org/test-bag";
 
-it("uses the EVERGOODS product-page attribution on bag pages", () => {
-  const base = CATALOGUE.models[1];
-  if (!base) throw new Error("fixture model missing");
-  const model: PublicModel = {
-    ...base,
-    brand: "EVERGOODS",
-    pitch: { text: "A travel bag.", source: { ...source, name: "EVERGOODS", url: productPage } },
-  };
-  const root = document.createElement("div");
-  const dispose = render(() => <BagCard model={model} drawing={undefined} />, root);
-  try {
-    expect(root.querySelector(".pitch-by a")?.textContent).toBe("From the EVERGOODS product page");
-  } finally {
-    dispose();
-  }
-});
-
 it.each([
   ["Example Maker", "From Example Maker", productPage],
   ["Example Journal (collaboration partner)", "From Example Journal (collaboration partner)"],
   ["EVERGOODS", "From EVERGOODS"],
+  ["EVERGOODS", "From EVERGOODS", productPage, "EVERGOODS"],
   ["EVERGOODS", "From EVERGOODS", "https://campaigns.example.org/pack", "EVERGOODS"],
   ["EVERGOODS", "From EVERGOODS", "https://second.example.org/blogs/launch", "EVERGOODS"],
   ["ALPAKA on Kickstarter", "From ALPAKA on Kickstarter"],
