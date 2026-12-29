@@ -61,14 +61,15 @@ export default { ...open(config), testIgnore: ["**/evidence/**"], testDir: ${JSO
 });
 
 describe("onceProblems", () => {
-  const listing = (...tests: Array<{ title: string; tags?: string[]; projects?: string[] }>): Listing => ({
+  const listing = (...tests: Array<{ title: string; tags?: string[]; projects?: string[]; line?: number }>): Listing => ({
     suites: [
       {
         title: "a.spec.ts",
         file: "a.spec.ts",
-        specs: tests.map(({ title, tags = [], projects = FOUR }) => ({
+        specs: tests.map(({ title, tags = [], projects = FOUR, line = 1 }) => ({
           title,
           file: "a.spec.ts",
+          line,
           tags,
           tests: projects.map((projectName) => ({ projectName })),
         })),
@@ -242,6 +243,12 @@ describe("onceProblems", () => {
       expect(onceProblems(numbered, numbered, [entry("walk (part 1 of 1)")])).toEqual([
         "in e2e/once.json as @once, but no test has that tag: a.spec.ts › walk (part 1 of 1)",
         missing("walk (part N of M)"),
+      ]);
+    });
+
+    it("refuses a part declared elsewhere, though the parts are numbered to include it", () => {
+      expect(problems(part(1, 3), part(2, 3), { ...part(3, 3), line: 9 })).toEqual([
+        "parts from more than one test: a.spec.ts › walk (part N of M), at lines 1, 9",
       ]);
     });
 

@@ -2,6 +2,7 @@
 interface ListedSpec {
   title: string;
   file: string;
+  line: number;
   tags: string[];
   tests: Array<{ projectName: string }>;
 }
@@ -45,6 +46,8 @@ const listedName = (name: string): string => name.replace(PART, ANY_PART);
 interface ListedTest {
   tags: Set<string>;
   projects: Set<string>;
+  /** Where it is declared: every part of one test comes from one place. */
+  line: number;
   /** Whether two tests of this name run in one project. */
   twice: boolean;
 }
@@ -55,7 +58,7 @@ function testsOf(listing: Listing): Map<string, ListedTest> {
   const walk = (suite: ListedSuite, titles: string[]): void => {
     for (const spec of suite.specs ?? []) {
       const key = [spec.file, ...titles, spec.title].join(" › ");
-      const test = tests.get(key) ?? { tags: new Set(), projects: new Set(), twice: false };
+      const test = tests.get(key) ?? { tags: new Set(), projects: new Set(), line: spec.line, twice: false };
       for (const tag of spec.tags) test.tags.add(tag.replace(/^@/, ""));
       for (const { projectName } of spec.tests) {
         test.twice ||= test.projects.has(projectName);
@@ -74,7 +77,7 @@ function testsOf(listing: Listing): Map<string, ListedTest> {
  * What is wrong with the setup tags (`@once`, `@light`, `@desktop`, `@phone-light`). `every` lists the suite with the
  * config's filters removed, `run` as the config runs it, and `approved` is `e2e/once.json`. A tagged test must be
  * approved for that exact tag and run only in its projects; every untagged test must run in all four projects. Tests
- * that differ only in "(part N of M)" are one test in parts: all M must be there, with the same tags.
+ * that differ only in "(part N of M)" are one test in parts: all M must be there, from one place, with the same tags.
  */
 export function onceProblems(every: Listing, run: Listing, approved: readonly OnceEntry[]): string[] {
   const problems: string[] = [];
@@ -123,6 +126,8 @@ export function onceProblems(every: Listing, run: Listing, approved: readonly On
     }
     const tags = tests.map((test) => [...(all.get(test)?.tags ?? [])].join(" "));
     if (new Set(tags).size > 1) problems.push(`parts with different tags: ${name}`);
+    const lines = new Set(tests.map((test) => all.get(test)?.line));
+    if (lines.size > 1) problems.push(`parts from more than one test: ${name}, at lines ${[...lines].join(", ")}`);
   }
   for (const [name, { tags, twice }] of all) {
     if (twice) problems.push(`listed twice: ${name}`);
