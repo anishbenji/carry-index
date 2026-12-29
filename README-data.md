@@ -15,9 +15,7 @@ Sits in `~/code/the-carry-index/`, beside the existing `data/airlines/` and `too
 | `data/sections/uhmwpe-backpacks.yaml` | The listing page: rule, exclusions, revision |
 | `schema/carry-journal.schema.json` | JSON Schema for all of the above |
 | `tools/validate.py` | Schema check, reference check, per-field provenance, lint rules, report |
-| `tools/airline_fit.py` | Airline fit per build from `data/airlines/airlines.json`, with the page widget's rules; writes `reports/airline-fit.md` |
 | `data/my-notes.yaml`, `data/my-bags.yaml` | Optional local files, ignored by git and never published |
-| `tools/migrate/` | The old `BAGS` array as transcribed and the one-off scripts that built the data from it, ending with `apply_decisions.py` |
 | `research/` | Raw results of the 13 Nov 2026 source search and the drafted rewrites; `research/reviews-2026-11-17/` holds the 17 Nov 2026 wider search (research files, checker files, merged results, the plan per bag and `applied.json`) |
 | `_backup-archive-2026-11.tar.xz` (local, never committed) | The retired one-off scripts of the 17 Nov 2026 pass, inside `_backup-2026-11-17-review-scripts/`: `tools/reviews_2026_11_17/` and `tools/factcheck_2026_11_17/`, which applied the search and the fact-check fixes, and `summary_lines.py`, `applied_doc.py`, `review_list.py` and `extra_reports.py`, which wrote the review reports of the retired mock page (the site now ranks builds in `packages/pipeline/src/public.ts`). Also the data from before that pass (`_backup-2026-11-17-data/`). Do not re-run them: they rebuild or edit `data/` from the 17 Nov backup and would undo every later change |
 | `reports/` | Generated reports, plus `findings-2026-11-13.md` and `sources-search-2026-11-13.md` |
@@ -26,13 +24,10 @@ Sits in `~/code/the-carry-index/`, beside the existing `data/airlines/` and `too
 
 ```
 uv run --no-project --python 3.12 --with-requirements tools/validate-requirements.txt python tools/validate.py --today 2026-11-13
-uv run --no-project --python 3.12 --with-requirements tools/validate-requirements.txt python tools/airline_fit.py > reports/airline-fit.md
 ```
 
 `validate.py` exits with 1 on any error. Errors block publishing: an unknown or missing type or carry mode, a sub-style under another type, a third or repeated sub-style, a key `model` does not have, a key given twice in a bag file, a broken reference, a current build with no link out, a listed build with no `card` block, a launch-critical field (name, current price, volume, weight, dimensions) with no check, a card value or pitch with an invalid schema, unknown or `own` source, or invalid or future date, a pro or con with no source, a maker statement filed as a pro or con, a line from another build that does not name the build, text that names another bag, or text that says a review was not found. Warnings cover stale checks (price after 30 days, other fields after 180). `my_note` links are checked only where
 `data/my-notes.yaml` exists (the owner's checkout); elsewhere the validator prints that it skipped them.
-
-`tools/migrate/run_all.sh` rebuilds `data/` from the old page. Do not run it once the YAML has been edited by hand: it overwrites edits.
 
 ## What the records hold
 
@@ -45,7 +40,7 @@ uv run --no-project --python 3.12 --with-requirements tools/validate-requirement
 - **Other builds.** A point reported on another build carries `from_build` (label, generation, size, fabric) and `status: to-assign` until Anish decides whether it applies. Each of its sources that covered another build names it in its `source_notes` entry's `version` ("first EDX"), which the card shows after that source only ("JB Outside (YouTube) – first EDX"). When the source does not say which version it covered, the note says so on purpose with `version: null`, and the card shows that source plain. The export stops on a `from_build` line where no note has a `version` (a label or `null`).
 - **Review list.** `model.reviews` lists the reviews and owner reports on file with the build each covers; `model.sourcing` is one plain line, kept as a record and not published. Nothing on a card says a review was not found.
 - **Computed, not typed.** `computed` records old-page comparisons that are now worked out from data, and whether the rule is built yet.
-- **Units.** Each build has `units`: the weight and dimensions in metric and imperial, each marked `maker` (the maker prints it) or `converted` (worked out by us); a weight may instead be `other-source` (a review or shop gives it, and neither the maker nor we took it). Converted grams are whole, pounds 2 decimals, centimetres and inches 1 decimal. The page's unit switch reads this; fit and sort orders always use the metric figures. The table of what each maker prints is `UNITS` in `tools/migrate/apply_decisions.py`.
+- **Units.** Each build has `units`: the weight and dimensions in metric and imperial, each marked `maker` (the maker prints it) or `converted` (worked out by us); a weight may instead be `other-source` (a review or shop gives it, and neither the maker nor we took it). Converted grams are whole, pounds 2 decimals, centimetres and inches 1 decimal. The page's unit switch reads this; fit and sort orders always use the metric figures.
 - **Volume not stated.** When the maker publishes no volume, write `volume_l: not_stated`, as shown in [Units](docs/units.md#volume-not-stated). Leaving the field out stops the build. A volume from a review or a shop is credited to it on the bag page. Our own estimate is written `volume_l: { estimate: 1.7 }` and shown as one ([Units](docs/units.md#estimated-volume)).
 - **Expanded and compressed volume.** A variant that expands may carry `expands_to_l`, the maker's larger figure in litres, beside `volume_l`, as shown in [Units](docs/units.md#expanded-and-compressed-volume). It must be larger than `volume_l` and has its own name in `checks[].fields`. A smaller stated volume goes in `compresses_to_l`, which must be less than `volume_l` and is checked the same way. The export withholds and reports either one without a public check.
 - **Packed size, weight and strap length.** A variant may carry `packed` and `shoulder_strap` as shown in [Units](docs/units.md#packed-size-weight-and-strap-length). In `checks[].fields`, use `packed.dims_cm` for both printed sizes, `packed.weight_with_cord_g` for the weight with the cord and `shoulder_strap` for both printed ranges. One check can name all three. The export withholds and reports each figure without a public check and keeps the others.

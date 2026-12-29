@@ -539,7 +539,7 @@ const nearSide = (inches: number, cm: number): boolean =>
   near(inches * MM_PER_INCH, cm * 10) || (Number.isInteger(cm) && Math.abs(inches * MM_PER_INCH - cm * 10) < 10);
 /**
  * Whether `value` is `exact` rounded to `places` decimals (docs/units.md, rounding table): within half a step of it, so
- * a tie may round either way, as `tools/migrate/apply_decisions.py` rounds half up on the decimal text.
+ * a tie may round either way.
  */
 const convertedTo = (value: number, exact: number, places: number): boolean =>
   Math.abs(value - exact) <= 0.5 * 10 ** -places + 1e-9;

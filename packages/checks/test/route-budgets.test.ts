@@ -440,7 +440,7 @@ describe("evaluateRouteBudgets: the 90% cutoff (review r2)", () => {
   it("holds the committed list pages, /bags included, to 39,999 B and every other page to 18,000 B", () => {
     const parsed = parseRouteBudgets(REAL);
     if (!parsed.ok) throw new Error("the committed budgets do not parse");
-    for (const name of ["listing", "backpacks", "backpack-comparison", "directory", "collection"] as const) {
+    for (const name of ["backpacks", "backpack-comparison", "directory"] as const) {
       const row = parsed.budgets.routeTypes[name];
       if (row === undefined) throw new Error(`no ${name} route type`);
       expect(largestPassingSize(row), name).toBe(39_999);
@@ -533,7 +533,6 @@ describe("matchRouteTypes", () => {
   it("gives today's and the restructure's pages their route types", () => {
     const pages = [
       "index.html",
-      "other-bags.html",
       "bags.html",
       "bags/page/2.html",
       "bags/page/10.html",
@@ -556,7 +555,6 @@ describe("matchRouteTypes", () => {
       "slings.html",
       "backpacks.html",
       "backpacks/uhmwpe.html",
-      "collections/uhmwpe-backpacks.html",
       "gear/ula-cicada-22l.html",
       "bags/ula-cicada-22l.html",
       "fabrics.html",
@@ -566,7 +564,6 @@ describe("matchRouteTypes", () => {
       "fabrics/x-pac-makers.html",
       "fabrics/new-fabric.html",
       "glossary.html",
-      "gear.html",
       "journal.html",
       "journal/example-post.html",
       "about.html",
@@ -578,7 +575,6 @@ describe("matchRouteTypes", () => {
     expect(problems).toEqual([]);
     expect(Object.fromEntries(types)).toEqual({
       "index.html": "home",
-      "other-bags.html": "listing",
       "bags.html": "directory",
       "bags/page/2.html": "directory",
       "bags/page/10.html": "directory",
@@ -601,7 +597,6 @@ describe("matchRouteTypes", () => {
       "slings.html": "backpacks",
       "backpacks.html": "backpacks",
       "backpacks/uhmwpe.html": "backpacks",
-      "collections/uhmwpe-backpacks.html": "collection",
       "gear/ula-cicada-22l.html": "item",
       "bags/ula-cicada-22l.html": "bag",
       "fabrics.html": "learn",
@@ -611,7 +606,6 @@ describe("matchRouteTypes", () => {
       "fabrics/x-pac-makers.html": "learn",
       "fabrics/new-fabric.html": "learn",
       "glossary.html": "learn",
-      "gear.html": "learn",
       "journal.html": "journal",
       "journal/example-post.html": "journal",
       "about.html": "site",
@@ -670,8 +664,8 @@ describe("forecastLine", () => {
     const root = site({ "a.html": html, ...drawings });
     const parsed = parseRouteBudgets(REAL);
     if (!parsed.ok) throw new Error("the committed budgets do not parse");
-    const listing = parsed.budgets.routeTypes.listing;
-    if (listing?.forecast === undefined) throw new Error("the listing row has no forecast");
+    const listing = parsed.budgets.routeTypes.backpacks;
+    if (listing?.forecast === undefined) throw new Error("the backpacks row has no forecast");
     const { line, problems } = forecastLine(
       join(root, SITE),
       "a.html",
@@ -700,8 +694,8 @@ describe("forecastLine", () => {
       return page(`<ol>${ids.map(card).join("")}</ol><table><tbody>${ids.map(row).join("")}</tbody></table>`);
     };
     const parsed = parseRouteBudgets(REAL);
-    const listing = parsed.ok ? parsed.budgets.routeTypes.listing : undefined;
-    if (!listing) throw new Error("the committed budgets have no listing row");
+    const listing = parsed.ok ? parsed.budgets.routeTypes.backpacks : undefined;
+    if (!listing) throw new Error("the committed budgets have no backpacks row");
     const added = (full: boolean) => {
       const { line } = forecastLine(".", "a.html", html(full), listing, []);
       return (/adds up to gzip (\d+) B, brotli (\d+) B/.exec(line) ?? []).slice(1).map(Number);
@@ -716,8 +710,8 @@ describe("forecastLine", () => {
 
   it("reads no tags in a comment", () => {
     const parsed = parseRouteBudgets(REAL);
-    const listing = parsed.ok ? parsed.budgets.routeTypes.listing : undefined;
-    if (!listing) throw new Error("the committed budgets have no listing row");
+    const listing = parsed.ok ? parsed.budgets.routeTypes.backpacks : undefined;
+    if (!listing) throw new Error("the committed budgets have no backpacks row");
     // The first item is the larger, so it is the one the line measures.
     const items = { alpha: "canvas zip strap buckle sleeve harness lining pocket webbing grommet flap", beta: "cord" };
     const added = (note: string) => {
@@ -733,13 +727,13 @@ describe("forecastLine", () => {
 
   it("fails the run when a listing shows a first-view drawing that is not in the built site", () => {
     const html = page(
-      `<ol><li data-model="alpha-pack"><img src="/drawings/alpha/sketch/alpha-sketch-front.svg"></li></ol>` +
+      `<ol class="cards"><li data-model="alpha-pack"><img src="/drawings/alpha/sketch/alpha-sketch-front.svg"></li></ol>` +
         `<section id="map">chart</section>`,
     );
-    const result = evaluateRouteBudgets(site({ "other-bags.html": html, ...CAPPED }));
+    const result = evaluateRouteBudgets(site({ "backpacks.html": html, ...CAPPED }));
     expect(result.ok).toBe(false);
     expect(result.lines).toContain(
-      "forecast: other-bags.html: a drawing the page shows, /drawings/alpha/sketch/alpha-sketch-front.svg, is not in the built site: FAIL",
+      "forecast: backpacks.html: a drawing the page shows, /drawings/alpha/sketch/alpha-sketch-front.svg, is not in the built site: FAIL",
     );
   });
 });

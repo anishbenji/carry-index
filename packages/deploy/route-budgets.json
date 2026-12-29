@@ -8,15 +8,6 @@
       "failAt": 1,
       "javascript": { "limit": "8 kB", "counts": "widget-code-included" }
     },
-    "listing": {
-      "description": "Category listing (ADR-0053 decision 2)",
-      "pages": ["other-bags.html"],
-      "html": "39999 B",
-      "failAt": 1,
-      "fold": { "before": "<section id=\"map\"", "html": "14 kB" },
-      "javascript": { "limit": "15 kB", "counts": "before-widget-opens" },
-      "forecast": { "firstViewDrawings": ["drawings/**/*-front.svg", "drawings/**/*-side.svg"] }
-    },
     "backpacks": {
       "description": "Backpack listings and combined type listings (ADR-0056, ADR-0060)",
       "pages": [
@@ -76,15 +67,6 @@
       "javascript": { "limit": "15 kB", "counts": "before-widget-opens" },
       "forecast": { "firstViewDrawings": ["drawings/**/*-front.svg", "drawings/**/*-side.svg"] }
     },
-    "collection": {
-      "description": "Collection /collections/<slug> (ADR-0053 decision 3)",
-      "pages": ["collections/*.html"],
-      "html": "39999 B",
-      "failAt": 1,
-      "fold": { "before": "<section id=\"map\"", "html": "14 kB" },
-      "javascript": { "limit": "15 kB", "counts": "before-widget-opens" },
-      "forecast": { "firstViewDrawings": ["drawings/**/*-front.svg", "drawings/**/*-side.svg"] }
-    },
     "bag": {
       "description": "Bag detail /bags/<slug> (ADR-0056)",
       "pages": ["bags/*.html"],
@@ -100,8 +82,8 @@
       "javascript": { "limit": "8 kB", "counts": "widget-code-included" }
     },
     "learn": {
-      "description": "Learn note, glossary and hubs (/fabrics, /fabrics/<id>, /glossary, /learn, /gear)",
-      "pages": ["fabrics.html", "fabrics/*.html", "glossary.html", "learn.html", "gear.html"],
+      "description": "Learn note, glossary and hubs (/fabrics, /fabrics/<id>, /glossary, /learn)",
+      "pages": ["fabrics.html", "fabrics/*.html", "glossary.html", "learn.html"],
       "html": "18 kB",
       "failAt": 1,
       "javascript": { "limit": "8 kB", "counts": "widget-code-included" }
