@@ -5,16 +5,10 @@
     sans-serif;
   overflow-wrap: anywhere;
   margin-top: 1rem;
-  --details: 3em;
-}
-/* The hint takes a third line on the narrowest phones. */
-@media (max-width: 22em) {
-  #vplot {
-    --details: 4.5em;
-  }
+  position: relative;
 }
 #vplot .plot-controls {
-  min-height: calc(4.5em + 14px + var(--details));
+  min-height: calc(4.5em + 14px);
 }
 /* Clear filters can appear after the chart has loaded: its line is held open, so nothing below it moves. */
 #vplot .plot-controls button {
@@ -194,10 +188,30 @@
   max-width: 100%;
   margin: 5px 0;
 }
+/* For screen readers, as `.sr-only`. On screen only for a chosen bag while the popup is not there to show it. */
 #vplot output {
-  display: block;
-  height: var(--details);
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+#vplot:not(.ready) output.pinned:not(.away) {
+  position: fixed;
+  inset: auto 0 0;
+  width: auto;
+  height: auto;
+  clip-path: none;
+  background: var(--s);
+  max-height: 25vh;
   overflow: auto;
+  z-index: 10;
+  padding: 8px;
+  border-top: 1px solid;
+}
+/* A click on the chart lets the keys move it, and is no reason to frame it. */
+#vplot svg:focus:not(:focus-visible) {
+  outline: 0;
 }
 #vplot svg.active [data-point]:not(.hot) {
   opacity: 0.13;
@@ -231,35 +245,9 @@
   stroke-width: 3.5px;
   stroke-linejoin: round;
 }
-#vplot strong {
-  position: fixed;
-  pointer-events: none;
-  background: var(--s);
-  padding: 3px 6px;
-  border: 1px solid;
-  border-radius: 4px;
-  max-width: 200px;
-  z-index: 10;
-}
 @media (max-width: 760px) {
-  #vplot:has(.pinned:not(.away)) select {
-    margin-bottom: calc(var(--details) + 5px);
-  }
-  #vplot output.pinned:not(.away) {
-    height: auto;
-    position: fixed;
-    bottom: 0;
-    left: 0;
-    right: 0;
-    background: var(--s);
-    max-height: 25vh;
-    overflow: auto;
-    z-index: 10;
-    padding: 8px;
-    border-top: 1px solid;
-  }
   /* The pinned bag's details never cover what the keyboard moves to. */
-  html:has(.pinned):not(:has(.away)) {
+  html:has(#vplot:not(.ready) .pinned:not(.away)) {
     scroll-padding-bottom: 25vh;
   }
   /*

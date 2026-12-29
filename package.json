@@ -105,6 +105,18 @@
       "limit": "11 kB"
     },
     {
+      "name": "apps/web weight chart popup, styles included, gzip (deferred, ADR-0017)",
+      "path": "apps/web/dist/client/assets/popup-*.js",
+      "gzip": true,
+      "limit": "5 kB"
+    },
+    {
+      "name": "apps/web weight chart popup, styles included, Brotli (deferred, ADR-0017)",
+      "path": "apps/web/dist/client/assets/popup-*.js",
+      "brotli": true,
+      "limit": "5 kB"
+    },
+    {
       "name": "apps/web listing sort/filter island, gzip (lazy island, under 7 KB so listing total stays under 15 KB, ADR-0017)",
       "path": "apps/web/dist/client/assets/listing-*.js",
       "gzip": true,

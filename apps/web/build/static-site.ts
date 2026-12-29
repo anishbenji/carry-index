@@ -33,7 +33,7 @@ import {
   sheetsDir,
   withJournalRules,
 } from "./site.ts";
-import { weightAssets } from "./weight-chart.ts";
+import { detailsAsset, weightAssets } from "./weight-chart.ts";
 
 export interface StaticSiteOptions {
   /** The Vite root, `apps/web`. */
@@ -256,7 +256,7 @@ export function staticSite(options: StaticSiteOptions): Plugin {
   let headers = "";
   let published: string[] = [];
   let fit: ReturnType<typeof fitAssets> | undefined;
-  type Plot = Awaited<ReturnType<typeof weightAssets>>;
+  type Plot = Awaited<ReturnType<typeof weightAssets>> & { details: ReturnType<typeof detailsAsset> };
   /** The combined lists' interactive charts, by the list's file. */
   const plots = new Map<string, Plot>();
   let exportPath = "";
@@ -274,8 +274,11 @@ export function staticSite(options: StaticSiteOptions): Plugin {
       // page-type controls bundle self-contained with zero shared chunks and zero extra request chains.
       order: "pre",
       handler(source, importer) {
-        // A second dynamic importer would otherwise turn the pass-through into a shared request.
-        if (source === "\0vite/preload-helper.js" && importer?.endsWith("?entry=bag")) return "\0cj-bag-preload";
+        // Another dynamic importer would otherwise turn the pass-through into a shared request.
+        if (source === "\0vite/preload-helper.js") {
+          if (importer?.endsWith("?entry=bag")) return "\0cj-bag-preload";
+          if (importer === resolve(scriptsDir, "weight-chart.ts")) return "\0cj-chart-preload";
+        }
         if (!importer || !source.startsWith(".")) return null;
         const match = ENTRY_QUERY.exec(importer);
         const importerPath = match ? importer.slice(0, match.index) : importer;
@@ -310,7 +313,8 @@ export function staticSite(options: StaticSiteOptions): Plugin {
         // The build sets `modulePreload: false` and the lazy listing island has no CSS deps, so Vite's ~750 B preload
         // helper is dead weight; replacing it with a pass-through (pinned to the verified Vite version) lets Rolldown
         // inline raw `import("./listing-*.js")`.
-        if (id === "\0vite/preload-helper.js" || id === "\0cj-bag-preload") return preloadHelperOverride(viteVersion);
+        if (["\0vite/preload-helper.js", "\0cj-bag-preload", "\0cj-chart-preload"].includes(id))
+          return preloadHelperOverride(viteVersion);
         const match = ENTRY_QUERY.exec(id);
         if (!match) return null;
         const realPath = id.slice(0, match.index);
@@ -352,7 +356,10 @@ export function staticSite(options: StaticSiteOptions): Plugin {
       if (options.allowedScripts?.includes("bags"))
         for (const { file, page } of siteData.pages)
           if (page.kind === "backpacks" && sizedModels(page.models).length > 0 && !page.fallback)
-            plots.set(file, await weightAssets(page.models, page.group?.scale, page.fabric?.id));
+            plots.set(file, {
+              ...(await weightAssets(page.models, page.group?.scale, page.fabric?.id)),
+              details: detailsAsset(page.models, siteData.drawings.sets, page.fabric?.id),
+            });
       if (plots.size) {
         this.emitFile({ type: "chunk", id: resolve(scriptsDir, "weight-chart.ts"), name: "weight-chart" });
         this.addWatchFile(resolve(options.root, "src/weight/plot.css"));
@@ -422,7 +429,7 @@ export function staticSite(options: StaticSiteOptions): Plugin {
         allowed.add("listing-controls");
       }
       if (allowed.has("bags")) allowed.add("numbered-bags").add("large-list").add("large-combined");
-      if (plots.size) allowed.add("weight-chart");
+      if (plots.size) allowed.add("weight-chart").add("popup");
       const keptScripts = new Map<string, number>();
       const scriptFiles = new Map<string, string>();
       const fonts: string[] = [];
@@ -589,8 +596,10 @@ export function staticSite(options: StaticSiteOptions): Plugin {
         for (const { file, page } of pages) {
           const own = plots.get(file);
           if (page.kind !== "backpacks" || !own) continue;
-          for (const [fileName, source] of own.files) this.emitFile({ type: "asset", fileName, source });
-          page.plot = { ...own.frame, script: `/${script}` };
+          const { details } = own;
+          for (const [fileName, source] of [...own.files, [details.file, details.text] as const])
+            this.emitFile({ type: "asset", fileName, source });
+          page.plot = { ...own.frame, script: `/${script}`, details };
         }
       const renderPage = render;
       const sections = pages.flatMap(({ page }) =>
