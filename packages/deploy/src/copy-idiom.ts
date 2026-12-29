@@ -198,10 +198,14 @@ const JOINER = /[\p{N}_-]/u;
 /** A review site the pages cite, whose name repeats a word; only this exact spelling as a whole name may. */
 const DOUBLED_NAME = "Half Half Travel";
 
-/** Whether `DOUBLED_NAME` stands at `at` and ends there as a whole word. */
+/** What may follow `DOUBLED_NAME`, or its possessive: nothing, a space, a `GAP` or closing punctuation. */
+const AFTER_NAME = ` ${GAP}.,:;!?)"`;
+
+/** Whether `DOUBLED_NAME` stands at `at` and ends there as a whole name. */
 function isDoubledName(line: string, at: number): boolean {
-  const after = line.charAt(at + DOUBLED_NAME.length);
-  return line.startsWith(DOUBLED_NAME, at) && !WORD_CHAR.test(after) && !JOINER.test(after);
+  if (!line.startsWith(DOUBLED_NAME, at)) return false;
+  const end = at + DOUBLED_NAME.length;
+  return AFTER_NAME.includes(line.charAt(line.startsWith("'s", end) ? end + 2 : end));
 }
 
 /**
