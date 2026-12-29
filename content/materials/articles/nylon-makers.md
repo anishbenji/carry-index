@@ -100,7 +100,7 @@ In 2019 Carryology reported that EVERGOODS uses INVISTA's nylon 6,6 without the 
 **Versa Shell:** a nylon shell fabric, used on the standard versions of the Travel and Everyday bags *(maker claim)* [^50][^51][^52][^53][^54][^55].
 
 - **Mono Shell 660D nylon:** a crinkle nylon, recycled and finished with a PFAS-free water repellent *(maker claim)* [^56].
-- **Terra Shell 210D ripstop:** a fully recycled ripstop with a PU coating inside and a PFAS-free water-repellent finish, used on the Outdoor Backpack [18L](/bags/peak-design-outdoor-backpack-18l), [25L](/bags/peak-design-outdoor-backpack-25l) and [45L](/bags/peak-design-outdoor-backpack-45l) *(maker claim)* [^73]. Peak Design's Nordic distributor gives the fibre as nylon [^74][^75].
+- **Terra Shell 210D ripstop:** a fully recycled ripstop with a PU coating inside and a PFAS-free water-repellent finish, used on the Outdoor Backpack [18L](/bags/peak-design-outdoor-backpack-18l), [25L](/bags/peak-design-outdoor-backpack-25l) and [45L](/bags/peak-design-outdoor-backpack-45l) *(maker claim)* [^73]. Peak Design's Nordic distributor gives the fibre as nylon *(maker claim)* [^74][^75].
 
 ## Pioneer Carry {#pioneer-carry}
 

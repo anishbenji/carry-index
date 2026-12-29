@@ -145,7 +145,11 @@ variants:
       read: '2026-12-28'
       quote: "quick-adjusting sternum straps and load lifters"
     frame_sheet: null
-    bottle_pockets: null
+    bottle_pockets:
+      value: { count: 2, kind: stretch }
+      basis: ours
+      decided: '2026-12-29'
+      looked_at: [peak-design-outdoor-backpack-45l]
     hidden_pocket: null
     luggage_pass_through: null
 features:
