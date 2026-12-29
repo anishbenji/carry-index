@@ -136,15 +136,18 @@ export function passes(st: State, tokens: string | readonly string[], vol: strin
   );
 }
 
+/** Every number in a version's `data-vol`, the volume in its record first. */
+export const sizes = (vol = ""): string[] => vol.split(/[,-]/);
+
 /**
- * Blank last in either direction; numbers numerically, text ignoring case. As `compareSortValues`, which is not
+ * Blank last in either direction; numbers numerically, a `data-vol` by its first, text ignoring case. As `compareSortValues`, which is not
  * imported: code the two listing scripts shared would become a third file.
  */
 export function compare(a = "", b = "", desc = false): number {
   const [x, y] = [a, b].map((value) => (value === NO_VOLUME ? "" : value.toLowerCase())) as [string, string];
   if (!x || !y) return x ? -1 : y ? 1 : 0;
   const text = x < y ? -1 : x > y ? 1 : 0;
-  const gap = Number(x) - Number(y);
+  const gap = Number(sizes(x)[0]) - Number(sizes(y)[0]);
   const order = Number.isNaN(gap) ? text : gap;
   return desc ? -order : order;
 }

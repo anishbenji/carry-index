@@ -1420,7 +1420,6 @@ function Glance(props: { build: PublicBuild; rank?: BagRank | undefined }) {
 /** The card's data attributes carry the sort keys its listing script reads (filtered lists use `data-t` instead of fabric/class/collab). */
 function cardAttributes(model: PublicModel, mixed = false, filtered?: boolean) {
   const keys = cardKeys(model, mixed);
-  const [build] = model.builds;
   const figures =
     filtered && model.builds.length > 1
       ? figuresText(model, (b) => fabricGrade(b) || formatFabric(b.fabric), mixed)
@@ -1433,8 +1432,10 @@ function cardAttributes(model: PublicModel, mixed = false, filtered?: boolean) {
       ? {}
       : {
           "data-weight-g": keys.weight[0],
-          // Left out where the card's `data-vol` is one number: the list then sorts by that.
-          "data-capacity-l": filtered && !build?.expandsTo && !build?.compressesTo ? undefined : keys.capacity?.[0],
+          "data-capacity-l":
+            filtered && model.builds.length === 1 && typeof model.builds[0]?.capacityLitres === "number"
+              ? undefined
+              : keys.capacity?.[0],
           "data-fabric-sort": keys.fabricSort,
           "data-price": keys.price?.[0],
           "data-gpl": keys.gramsPerLitre?.[0],

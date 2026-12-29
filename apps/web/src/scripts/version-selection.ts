@@ -1,5 +1,5 @@
 import type { State } from "./listing-rules.ts";
-import { compare, NO_VOLUME, SORT } from "./listing-rules.ts";
+import { compare, NO_VOLUME, SORT, sizes } from "./listing-rules.ts";
 
 /** One version's figures, as `figuresText` (`listing-view.ts`) wrote them, with its litres or `NO_VOLUME`. */
 export type Figures = [
@@ -15,9 +15,6 @@ export type Figures = [
 
 type Row = { el: HTMLElement; versions: { slug: string; vol: string }[]; figures?: Figures[] };
 
-/** Every volume in a version's `vol`, the one in its record first. */
-const sizes = (vol = "") => vol.split(/[,-]/);
-
 /**
  * A bag's figures, one row a version, checked once against the versions on the page; undefined for a bag of one. The
  * litres are not in the attribute, as each version's own element holds them.
@@ -27,7 +24,7 @@ function figuresOf(row: Row): Figures[] | undefined {
   if (!row.figures && versions.length > 1) {
     const data = (row.el.dataset.figures ?? "").split(";").map((version, i) => {
       const figures = version.split("|");
-      figures.splice(5, 0, sizes(versions[i]?.vol)[0] ?? "");
+      figures.splice(5, 0, versions[i]?.vol ?? "");
       return figures as Figures;
     });
     if (`${data.map(([slug]) => slug)}` !== `${versions.map(({ slug }) => slug)}`)
@@ -67,10 +64,8 @@ export function directoryValue(row: Row, mask: boolean[], state: State | undefin
   ] as const) {
     const span = row.el.querySelector(selector);
     if (!span) continue;
-    const each =
-      key === 5
-        ? all.flatMap((f) => sizes(row.versions.find((v) => v.slug === f[0])?.vol).map((v) => f.with(5, v) as Figures))
-        : all;
+    // A volume can be a range; the other two are one number each.
+    const each = all.flatMap((f) => sizes(f[key]).map((size) => f.with(key, size) as Figures));
     // Equal pounds may have different printed precision; each end shows its first version's.
     const low = endOf(each, key);
     const high = endOf(each, key, true);
