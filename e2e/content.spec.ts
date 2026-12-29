@@ -258,8 +258,9 @@ test(
   },
 );
 
-// Opening the linked pages takes most of the time, so new bags add a part and never make one longer. A page's part comes
-// from its own address, so every linked page is in exactly one part whatever else is linked.
+// Opening the linked pages takes most of the time, so they are shared among parts. Each part grows a little with new bags
+// until the next is added, at every 150 sets of drawings. A page's part comes from its own address, so every linked page
+// is in exactly one part whatever else is linked.
 const LINK_PARTS = Math.ceil(Object.keys(DRAWINGS).length / 150);
 const linkPart = (path: string) => createHash("sha256").update(path).digest().readUInt32BE() % LINK_PARTS;
 for (let part = 0; part < LINK_PARTS; part++)
