@@ -2489,7 +2489,9 @@ describe("staticSite", () => {
       for (const { slug } of models) expect(servedBag).not.toContain(slug);
       if (model.photos?.length) photoSheets.push(servedBag);
       else {
-        const key = [model.drawings.length > 0, tiltRules !== "", panels, count, scoped].join("/");
+        // Two sizes add the rules of the airline check's choice (`panelRules`).
+        const sizes = model.builds.some((build) => build.expandsTo?.size);
+        const key = [model.drawings.length > 0, tiltRules !== "", panels, sizes, count, scoped].join("/");
         if (plainSheets.has(key)) expect(servedBag, model.slug).toBe(plainSheets.get(key));
         plainSheets.set(key, servedBag);
       }
