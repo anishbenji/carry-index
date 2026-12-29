@@ -300,8 +300,7 @@ test("the grid's rounding bound allows a long 45° line and still fails an added
 });
 
 // Chromium single-precision SVG paths drift up to 0.003 units; compare against a 0.003-unit control and 32/255 delta.
-// 32 sets took up to 81 s in CI, of the 120 s allowed.
-for (const { name, items: sets } of inParts(Object.entries(DRAWINGS), 25))
+for (const { name, items: sets } of inParts(Object.entries(DRAWINGS)))
   test(`the served drawings draw what the build's grid draws, closer than a 0.003 px move, and the committed drawings within the grid's rounding ${name}`, {
     tag: "@once",
   }, async ({ page, request }) => {
