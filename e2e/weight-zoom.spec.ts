@@ -303,6 +303,8 @@ for (const list of LISTS)
     const swipe = async (dy: number) => {
       await touch("touchStart", [200, 500]);
       for (let i = 1; i <= 8; i++) await touch("touchMove", [200, 500 + (dy * i) / 8]);
+      // Chromium takes a finger that lifts 80 ms or more after its last move as stopped, so the page has no momentum.
+      await page.waitForTimeout(100);
       await touch("touchEnd");
     };
     /** How far down the page is, once a swipe's own momentum has ended. */

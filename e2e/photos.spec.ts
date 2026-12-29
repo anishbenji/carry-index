@@ -18,6 +18,7 @@ import {
 import { drawingPaint, paintedPixel } from "./drawing-paint.ts";
 import { viewsInRow } from "./drawing-row.ts";
 import { setPath, showSet } from "./drawing-set-page.ts";
+import { inParts } from "./parts.ts";
 import { PHOTO_PAGE, syntheticGallery } from "./photos-fixture.ts";
 import { gotoReady, oneColumn, watch } from "./ready.ts";
 import { sizeOfSet, TILTED, tiltedLines } from "./tilted-lines.ts";
@@ -230,21 +231,16 @@ test("trimmed phone photos select their painted resolution at DPR 3", { tag: "@p
   }
 });
 
-// The tests that open every bag run in this many parts, so none nears its time limit as bags are added. The number is
-// fixed because e2e/once.json lists every title.
-const DRAWN = Object.entries(DRAWINGS);
-const BAG_PARTS = 8;
-const PARTS = Array.from({ length: BAG_PARTS }, (_, i) => ({
-  name: `(part ${i + 1} of ${BAG_PARTS})`,
-  bags: DRAWN.filter((_, index) => index % BAG_PARTS === i),
-}));
+const PARTS = inParts(Object.entries(DRAWINGS));
 // Each group starts at a width that opens the page; the widths after it only resize it.
 const LABEL_WIDTHS = [
   [320, 360, 380],
   [390, 430],
   [1280, 900, 1920],
 ];
-for (const { widths, name, bags } of LABEL_WIDTHS.flatMap((widths) => PARTS.map((part) => ({ widths, ...part })))) {
+for (const { widths, name, items: bags } of LABEL_WIDTHS.flatMap((widths) =>
+  PARTS.map((part) => ({ widths, ...part })),
+)) {
   const title = `every live bag's drawings, lines and labels can be seen whole at ${widths.join(", ")}px`;
   test(`${title} ${name}`, { tag: "@once" }, async ({ page }) => {
     test.setTimeout(120_000);
@@ -401,7 +397,7 @@ test("the viewer shows a drawing trimmed to its ink whole, unmoved and larger", 
   expect(large.height).toBeGreaterThan(small?.height ?? Number.POSITIVE_INFINITY);
 });
 
-for (const { name: part, bags } of PARTS) {
+for (const { name: part, items: bags } of PARTS) {
   test(`every live bag captions drawings by view without repeating its name ${part}`, {
     tag: "@once",
   }, async ({ page }) => {
