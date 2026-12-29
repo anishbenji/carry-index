@@ -1,6 +1,6 @@
 ### Added
 
-- For and Against points, each with its sources, on 29 bags from Able Carry, Aer, ALPAKA, Bagsmart, Bellroy, Cotopaxi, Matador, Mission Workshop, Mystery Ranch, Orbitkey, Patagonia, Thule, TOM BIHN and Tortuga.
+- For and Against points, each with its sources, on 27 bags from Able Carry, Aer, ALPAKA, Bellroy, Cotopaxi, Matador, Mission Workshop, Mystery Ranch, Orbitkey, Patagonia, Thule, TOM BIHN and Tortuga.
 
 ### Fixed
 
