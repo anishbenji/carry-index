@@ -61,7 +61,9 @@ export default { ...open(config), testIgnore: ["**/evidence/**"], testDir: ${JSO
 });
 
 describe("onceProblems", () => {
-  const listing = (...tests: Array<{ title: string; tags?: string[]; projects?: string[]; line?: number }>): Listing => ({
+  const listing = (
+    ...tests: Array<{ title: string; tags?: string[]; projects?: string[]; line?: number }>
+  ): Listing => ({
     suites: [
       {
         title: "a.spec.ts",
