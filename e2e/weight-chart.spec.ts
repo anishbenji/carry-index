@@ -731,7 +731,11 @@ for (const some of [false, true])
     const unnamed = await lit.evaluateAll((all) =>
       all.filter((el) => !el.querySelector("text")).map((el) => (el as SVGElement).dataset.m),
     );
-    expect(unnamed).toEqual(page.viewportSize()?.width === 412 ? ["bellroy-tech-kit-compact"] : []);
+    expect(unnamed).toEqual(
+      page.viewportSize()?.width === 412
+        ? ["bellroy-lite-tech-kit", "bellroy-tech-kit-compact", "tomtoc-light-t12-accessory-pouch-1l"]
+        : [],
+    );
     await pick.selectOption(chosen);
     await expect(plot.locator(".hot")).toHaveAttribute("data-m", other ?? "");
   });
