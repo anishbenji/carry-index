@@ -47,6 +47,8 @@ export interface PlotFrame {
   script: string;
   url: string;
   integrity: string;
+  /** What the popup adds to the chart's data, fetched when the chart is first used. */
+  details?: { url: string; integrity: string };
   phone: string;
   wide: string;
   /** The key's fabrics by colour, empty where the list has no bag in one, and none at all for a one-fabric list. */
@@ -365,6 +367,8 @@ export function BackpacksPage(props: {
                 data-src={props.plot.script}
                 data-json={props.plot.url}
                 data-integrity={props.plot.integrity}
+                data-details={props.plot.details?.url}
+                data-seal={props.plot.details?.integrity}
                 data-scale={props.group?.scale}
                 class={props.plot.short ? "short" : undefined}
               >
@@ -381,7 +385,6 @@ export function BackpacksPage(props: {
                     Choose a bag to see its {props.plot.fabrics.length ? "fabrics" : "versions"} and weights. Tap again
                     to cycle through nearby bags.
                   </output>
-                  <strong hidden></strong>
                   <span class="sr-only" aria-live="polite"></span>
                 </div>
                 {/* In the page from the start, so its lines are held open at any width and in any font. */}

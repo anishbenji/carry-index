@@ -146,6 +146,24 @@ describe.each(PAGES)("%s", (path) => {
     expect(document.activeElement).toBe(document.querySelector("[data-facets-open]"));
   });
 
+  it("shows what the address says on Back, after a link in the page and a reset", async () => {
+    open(path);
+    openPanel(document);
+    press("Maker", "Delta");
+    history.pushState(null, "", "#packs");
+    dispatchEvent(new PopStateEvent("popstate"));
+    expect(shown()).toBe("d");
+    reset()?.click();
+    expect([shown().length, location.search]).toEqual([4, ""]);
+    const back = new Promise((resolve) => addEventListener("popstate", resolve, { once: true }));
+    history.back();
+    await back;
+    expect([shown(), location.search]).toEqual(["d", "?maker=delta"]);
+    history.replaceState(null, "", path);
+    dispatchEvent(new PopStateEvent("popstate"));
+    expect(shown()).toHaveLength(4);
+  });
+
   it("offers every sort and puts a bag with no figure for it last", () => {
     open(path);
     openPanel(document);

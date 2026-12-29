@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto";
 import { fitSchema } from "@cj/schema";
 import { z } from "zod";
+import { checkedDetails } from "../../schema/src/chart-details.ts";
 import { checkedChart } from "../../schema/src/weight-chart.ts";
 import { checkCard } from "./card-tree.ts";
 import { BACKPACK_FALLBACK_FILE, FABRIC_FILE } from "./fabric-pages.ts";
@@ -291,6 +292,12 @@ export const ALLOW_LIST: readonly AllowListRow[] = [
     kind: "weight chart",
     path: /^assets\/weight-chart-[a-f0-9]{8}\.json$/,
     accepts: isLater(checkedChart),
+    canonical: canonicalJson,
+  },
+  {
+    kind: "weight chart details",
+    path: /^assets\/chart-details-[a-f0-9]{8}\.json$/,
+    accepts: isLater(checkedDetails),
     canonical: canonicalJson,
   },
   { kind: "weight chart picture", path: /^assets\/weight-still-[a-f0-9]{8}\.svg$/, accepts: isDrawing },

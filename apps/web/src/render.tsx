@@ -13,7 +13,7 @@ import type { ContentPage, Post } from "./notes.tsx";
 import { ContentPageView } from "./notes.tsx";
 import { BagPage, NotFoundPage, SiteLayout } from "./pages.tsx";
 import type { BackpackFallback } from "./routes.ts";
-import { BAGS_PATH, bagPath, HOME_PATH, listPath } from "./routes.ts";
+import { bagPath, bagsPagePath, HOME_PATH, listPath } from "./routes.ts";
 import type { VerifiedAsset } from "./scripts/verified-asset.ts";
 import type { BagRank } from "./view.ts";
 
@@ -31,7 +31,7 @@ export type StaticPage =
       fabric?: import("./routes.ts").FabricPage;
       fallback?: BackpackFallback;
     }
-  | { kind: "bags"; models: readonly PublicModel[]; brief?: boolean; typePages?: readonly string[] }
+  | { kind: "bags"; models: readonly PublicModel[]; number?: number; brief?: boolean; typePages?: readonly string[] }
   | {
       kind: "bag";
       model: PublicModel;
@@ -56,7 +56,7 @@ export function currentPath(page: StaticPage): string | undefined {
   if (page.kind === "home") return HOME_PATH;
   if (page.kind === "learn") return LEARN_PATH;
   if (page.kind === "backpacks") return listPath(page) + (page.fallback ? `/${page.fallback}` : "");
-  if (page.kind === "bags") return BAGS_PATH;
+  if (page.kind === "bags") return bagsPagePath(page.number ?? 1);
   if (page.kind === "bag") return bagPath(page.model.slug);
   if (page.kind !== "content") return undefined;
   const content = page.content;
@@ -111,7 +111,7 @@ export function renderBody(
         {page.kind === "backpacks" ? (
           <BackpacksPage {...page} airlines={usesFit && fit ? (slug) => ownAirlines(fit, slug).card : undefined} />
         ) : page.kind === "bags" ? (
-          <BagsPage models={page.models} brief={page.brief} typePages={page.typePages} />
+          <BagsPage models={page.models} number={page.number} brief={page.brief} typePages={page.typePages} />
         ) : page.kind === "bag" ? (
           <BagPage
             model={page.model}

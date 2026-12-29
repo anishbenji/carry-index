@@ -30,17 +30,21 @@ export const fabricLists = (models: readonly PublicModel[]) => {
   })).filter((list) => list.models.length > 0);
 };
 
+/** The links between a list's numbered pages, and the button beside its count that asks again for bags that did not load. */
+export const PAGE_LINKS_CSS =
+  ".dir-count .controls{margin:-.75rem 0}" +
+  "[data-pages]{display:flex;flex-wrap:wrap;align-items:center;margin:1rem 0;border-block:1px solid var(--l);padding:.5rem 0}" +
+  "[data-pages] a{padding:.5rem .75rem;border-inline-start:1px solid var(--l)}[data-pages] a:first-child{border:0}" +
+  "[data-pages] [aria-current]{font-weight:750;text-decoration:none;background:var(--f)}";
+/** The same on `/bags`, whose links have no `.bpacks` around them to set the space above. They go while a filter is on. */
+export const BAGS_PAGE_LINKS_CSS = `${PAGE_LINKS_CSS}[data-pages]{margin-top:calc(.735rem + .46vw)}[data-pages][hidden]{display:none}`;
+
 /**
  * The large list's own rules, in the listing sheet only when there is one.
  * The page's frame reaches from its top to its end, so left in it would be what the browser's scroll anchoring holds on
  * to, and nothing else would stay in place.
  */
-export const LATER_CSS =
-  "@media print{[data-later-load]{display:none}}.sheet::before{overflow-anchor:none}.dir-count .controls{margin:-.75rem 0}" +
-  "[data-pages]{display:flex;flex-wrap:wrap;align-items:center;margin:1rem 0;border-block:1px solid var(--l);padding:.5rem 0}" +
-  "[data-pages] a{padding:.5rem .75rem;border-inline-start:1px solid var(--l)}[data-pages] a:first-child,[data-pages] #table{border:0}" +
-  "[data-pages] [aria-current]{font-weight:750;text-decoration:none;background:var(--f)}[data-pages] #table{margin-left:auto}" +
-  "[data-js] [data-other]{display:none}";
+export const LATER_CSS = `@media print{[data-later-load]{display:none}}.sheet::before{overflow-anchor:none}${PAGE_LINKS_CSS}[data-pages] #table{border:0;margin-left:auto}[data-js] [data-other]{display:none}`;
 
 const VOID = new Set(["img", "input", "br"]);
 const ENTITIES: Readonly<Record<string, string>> = { amp: "&", lt: "<", gt: ">", quot: '"' };

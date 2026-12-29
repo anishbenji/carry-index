@@ -357,6 +357,321 @@
     "proof": "Expected: let drawing column overflow at 9px root font-size -> fails desktop-light."
   },
   {
+    "file": "chart-popup.spec.ts",
+    "title": "a dot under another bag's bar shows the dot's own bag",
+    "tag": "once",
+    "reason": "Needs a mouse, which phones lack; dark changes no behaviour.",
+    "proof": "Run 28 Dec 2026: on the site before the popup it failed desktop-light."
+  },
+  {
+    "file": "chart-popup.spec.ts",
+    "title": "a click or a tap on the open bag's shading keeps its popup",
+    "tag": "light",
+    "reason": "Dark changes no behaviour.",
+    "proof": "Run 28 Dec 2026: with the click judged after the shading was redrawn it failed desktop-light and phone-light."
+  },
+  {
+    "file": "chart-popup.spec.ts",
+    "title": "a click on the chart draws no frame round it, and the keyboard's focus stays visible",
+    "tag": "once",
+    "reason": "Needs a mouse, which phones lack; dark changes no behaviour.",
+    "proof": "Run 28 Dec 2026: on the site before the popup it failed desktop-light."
+  },
+  {
+    "file": "chart-popup.spec.ts",
+    "title": "nothing of the popup loads before the chart is used, and it loads once",
+    "tag": "once",
+    "reason": "Needs a mouse, which phones lack; dark changes no behaviour.",
+    "proof": "Run 28 Dec 2026: with the popup's files asked for as the chart loads it failed desktop-light."
+  },
+  {
+    "file": "chart-popup.spec.ts",
+    "title": "the mouse can move from a dot into its popup, and leaving both closes it",
+    "tag": "once",
+    "reason": "Needs a mouse, which phones lack; dark changes no behaviour.",
+    "proof": "Run 28 Dec 2026: with no wait before another bag shows it failed desktop-light."
+  },
+  {
+    "file": "chart-popup.spec.ts",
+    "title": "a click keeps the popup until Escape, its × or a click elsewhere",
+    "tag": "once",
+    "reason": "Needs a mouse, which phones lack; dark changes no behaviour.",
+    "proof": "Run 28 Dec 2026: with Escape left out it failed desktop-light."
+  },
+  {
+    "file": "chart-popup.spec.ts",
+    "title": "the picker opens the popup and keeps the keyboard, and Escape inside gives it back",
+    "tag": "once",
+    "reason": "Keyboard only; the same script runs at every width and in dark.",
+    "proof": "Run 28 Dec 2026: with the focus not given back it failed desktop-light."
+  },
+  {
+    "file": "chart-popup.spec.ts",
+    "title": "a bag picked from the list below the window has its popup beside it once the page scrolls there",
+    "tag": "once",
+    "reason": "On a phone the popup is fixed to the foot of the window; dark changes no behaviour.",
+    "proof": "Run 28 Dec 2026: with the popup left where it opened it failed desktop-light."
+  },
+  {
+    "file": "chart-popup.spec.ts",
+    "title": "moving the mouse from one version's dot to another marks the other's row, and the popup stays put",
+    "tag": "once",
+    "reason": "Needs a mouse, which phones lack; dark changes no behaviour.",
+    "proof": "Run 28 Dec 2026: with the row set only when another bag shows it failed desktop-light."
+  },
+  {
+    "file": "chart-popup.spec.ts",
+    "title": "a bag zoomed until only the middle of its bar shows has its popup by that bar",
+    "tag": "light",
+    "reason": "Dark changes no behaviour.",
+    "proof": "Run 28 Dec 2026: with the popup placed by dots alone it failed desktop-light and phone-light."
+  },
+  {
+    "file": "chart-popup.spec.ts",
+    "title": "Escape closes the line while the popup loads, and the popup then stays closed",
+    "tag": "light",
+    "reason": "Dark changes no behaviour.",
+    "proof": "Run 28 Dec 2026: with Escape heard only by the popup it failed desktop-light and phone-light."
+  },
+  {
+    "file": "chart-popup.spec.ts",
+    "title": "Escape closes the line when the popup did not load",
+    "tag": "light",
+    "reason": "Dark changes no behaviour.",
+    "proof": "Run 28 Dec 2026: with Escape heard only by the popup it failed desktop-light and phone-light."
+  },
+  {
+    "file": "chart-popup.spec.ts",
+    "title": "a tap elsewhere closes the line while the popup loads, and the popup then stays closed",
+    "tag": "light",
+    "reason": "Dark changes no behaviour.",
+    "proof": "Run 28 Dec 2026: with the tap heard only by the popup it failed desktop-light and phone-light."
+  },
+  {
+    "file": "chart-popup.spec.ts",
+    "title": "a tap elsewhere closes the line when the popup did not load",
+    "tag": "light",
+    "reason": "Dark changes no behaviour.",
+    "proof": "Run 28 Dec 2026: with the tap heard only by the popup it failed desktop-light and phone-light."
+  },
+  {
+    "file": "chart-popup.spec.ts",
+    "title": "a bag with more versions than fit says how many, and each can be reached",
+    "tag": "light",
+    "reason": "Dark changes no behaviour.",
+    "proof": "Run 28 Dec 2026: without the count it failed desktop-light and phone-light."
+  },
+  {
+    "file": "chart-popup.spec.ts",
+    "title": "the popup gives every bag on /backpacks/nylon the facts the catalogue has, and its card's drawing",
+    "tag": "once",
+    "reason": "Reads text and addresses, the same at every width and in dark.",
+    "proof": "Run 28 Dec 2026: with the prices left out of the details it failed desktop-light."
+  },
+  {
+    "file": "chart-popup.spec.ts",
+    "title": "the popup gives every bag on /backpacks/x-pac the facts the catalogue has, and its card's drawing",
+    "tag": "once",
+    "reason": "Reads text and addresses, the same at every width and in dark.",
+    "proof": "Run 28 Dec 2026: with the prices left out of the details it failed desktop-light."
+  },
+  {
+    "file": "chart-popup.spec.ts",
+    "title": "a bag picked from the list low in the window has its popup whole, clear of the list and the buttons",
+    "tag": "once",
+    "reason": "On a phone the popup is fixed to the foot of the window; dark changes no behaviour.",
+    "proof": "Run 28 Dec 2026: with the popup kept under the buttons it failed desktop-light."
+  },
+  {
+    "file": "chart-popup.spec.ts",
+    "title": "the popup compares its bag, and says so when five are compared already",
+    "tag": "light",
+    "reason": "Dark changes no behaviour.",
+    "proof": "Run 28 Dec 2026: without the message it failed desktop-light and phone-light."
+  },
+  {
+    "file": "chart-popup.spec.ts",
+    "title": "the popup gives every bag on /backpacks the facts the catalogue has, and its card's drawing",
+    "tag": "once",
+    "reason": "Reads text and addresses, the same at every width and in dark.",
+    "proof": "Run 28 Dec 2026: with the prices left out of the details it failed desktop-light."
+  },
+  {
+    "file": "chart-popup.spec.ts",
+    "title": "the popup gives every bag on /backpacks/uhmwpe the facts the catalogue has, and its card's drawing",
+    "tag": "once",
+    "reason": "Reads text and addresses, the same at every width and in dark.",
+    "proof": "Run 28 Dec 2026: with the prices left out of the details it failed desktop-light."
+  },
+  {
+    "file": "chart-popup.spec.ts",
+    "title": "the popup gives every bag on /slings the facts the catalogue has, and its card's drawing",
+    "tag": "once",
+    "reason": "Reads text and addresses, the same at every width and in dark.",
+    "proof": "Run 28 Dec 2026: with the prices left out of the details it failed desktop-light."
+  },
+  {
+    "file": "chart-popup.spec.ts",
+    "title": "the popup gives every bag on /pouches the facts the catalogue has, and its card's drawing",
+    "tag": "once",
+    "reason": "Reads text and addresses, the same at every width and in dark.",
+    "proof": "Run 28 Dec 2026: with the prices left out of the details it failed desktop-light."
+  },
+  {
+    "file": "chart-popup.spec.ts",
+    "title": "the popup gives every bag on /totes the facts the catalogue has, and its card's drawing",
+    "tag": "once",
+    "reason": "Reads text and addresses, the same at every width and in dark.",
+    "proof": "Run 28 Dec 2026: with the prices left out of the details it failed desktop-light."
+  },
+  {
+    "file": "chart-popup.spec.ts",
+    "title": "the popup gives every bag on /duffels the facts the catalogue has, and its card's drawing",
+    "tag": "once",
+    "reason": "Reads text and addresses, the same at every width and in dark.",
+    "proof": "Run 28 Dec 2026: with the prices left out of the details it failed desktop-light."
+  },
+  {
+    "file": "chart-popup.spec.ts",
+    "title": "the weights and densities follow the units, and a version picked by its dot is marked",
+    "tag": "once",
+    "reason": "Reads text, the same at every width and in dark.",
+    "proof": "Run 28 Dec 2026: with g/L shown as L/lb it failed desktop-light."
+  },
+  {
+    "file": "chart-popup.spec.ts",
+    "title": "the area between a bag's weights and volumes is shaded while the bag is picked or compared",
+    "tag": "once",
+    "reason": "Reads the drawing's own coordinates; phones and dark run the same code.",
+    "proof": "Run 28 Dec 2026: without the area it failed desktop-light."
+  },
+  {
+    "file": "chart-popup.spec.ts",
+    "title": "the popup stays in the window at 1280 px and covers none of its own bag's marks",
+    "tag": "once",
+    "reason": "Sets its own desktop width; dark changes no geometry.",
+    "proof": "Run 28 Dec 2026: with the popup placed over the marks it failed desktop-light."
+  },
+  {
+    "file": "chart-popup.spec.ts",
+    "title": "the popup stays in the window at 1024 px and covers none of its own bag's marks",
+    "tag": "once",
+    "reason": "Sets its own desktop width; dark changes no geometry.",
+    "proof": "Run 28 Dec 2026: with the popup placed over the marks it failed desktop-light."
+  },
+  {
+    "file": "chart-popup.spec.ts",
+    "title": "without the popup file the line gives the bag's facts, and the next use asks again",
+    "tag": "light",
+    "reason": "Dark changes no behaviour.",
+    "proof": "Run 28 Dec 2026: with no second request it failed desktop-light and phone-light."
+  },
+  {
+    "file": "chart-popup.spec.ts",
+    "title": "without the chart-details file the line gives the bag's facts, and the next use asks again",
+    "tag": "light",
+    "reason": "Dark changes no behaviour.",
+    "proof": "Run 28 Dec 2026: with no second request it failed desktop-light and phone-light."
+  },
+  {
+    "file": "chart-popup.spec.ts",
+    "title": "the line shows a bag until a slow popup is ready, which then opens on that bag",
+    "tag": "light",
+    "reason": "Dark changes no behaviour.",
+    "proof": "Run 28 Dec 2026: with the line left hidden it failed desktop-light and phone-light."
+  },
+  {
+    "file": "chart-popup.spec.ts",
+    "title": "on a phone a tap opens the panel clear of the bag, and a swipe down, × or a tap elsewhere closes it",
+    "tag": "phone-light",
+    "reason": "Touch and the phone's panel only; dark changes no behaviour.",
+    "proof": "Run 28 Dec 2026: with the swipe left out it failed phone-light."
+  },
+  {
+    "file": "chart-popup.spec.ts",
+    "title": "with the panel open one finger still scrolls the page and two still pinch it",
+    "tag": "phone-light",
+    "reason": "Touch and the phone's panel only; dark changes no behaviour.",
+    "proof": "Run 28 Dec 2026: with the panel's head taking every touch it failed phone-light."
+  },
+  {
+    "file": "chart-popup.spec.ts",
+    "title": "the popup fits a 320 px window with 16 px text on every list",
+    "tag": "once",
+    "reason": "Sets its own width and text size; dark changes no geometry.",
+    "proof": "Run 28 Dec 2026: with a panel 340 px wide it failed desktop-light."
+  },
+  {
+    "file": "chart-popup.spec.ts",
+    "title": "the popup fits a 320 px window with 32 px text on every list",
+    "tag": "once",
+    "reason": "Sets its own width and text size; dark changes no geometry.",
+    "proof": "Run 28 Dec 2026: with its text kept on one line it failed desktop-light."
+  },
+  {
+    "file": "chart-popup.spec.ts",
+    "title": "the popup fits a 390 px window with 32 px text on every list",
+    "tag": "once",
+    "reason": "Sets its own width and text size; dark changes no geometry.",
+    "proof": "Run 28 Dec 2026: with its text kept on one line it failed desktop-light."
+  },
+  {
+    "file": "chart-popup.spec.ts",
+    "title": "the popup fits a 1280 px window with 32 px text on every list",
+    "tag": "once",
+    "reason": "Sets its own width and text size; dark changes no geometry.",
+    "proof": "Run 28 Dec 2026: with no limit on its height it failed desktop-light."
+  },
+  {
+    "file": "chart-popup.spec.ts",
+    "title": "with reduced motion the panel and the page move at once",
+    "tag": "phone-light",
+    "reason": "The phone's panel only; dark changes no motion.",
+    "proof": "Run 28 Dec 2026: with the page always gliding it failed phone-light."
+  },
+  {
+    "file": "chart-popup.spec.ts",
+    "title": "the first popup leaves the page alone when it arrives under a finger on Add to compare",
+    "tag": "phone-light",
+    "reason": "The phone's panel only; dark changes no scrolling.",
+    "proof": "Run 29 Dec 2026: with the popup always clearing its bag it failed phone-light."
+  },
+  {
+    "file": "chart-popup.spec.ts",
+    "title": "the first popup leaves the page alone when it arrives under the mouse on Add to compare",
+    "tag": "phone-light",
+    "reason": "The phone's panel only; dark changes no scrolling.",
+    "proof": "Run 29 Dec 2026: with the popup always clearing its bag it failed phone-light."
+  },
+  {
+    "file": "chart-popup.spec.ts",
+    "title": "the first popup leaves the page alone when it arrives under a finger scrolling",
+    "tag": "phone-light",
+    "reason": "The phone's panel only; dark changes no scrolling.",
+    "proof": "Run 29 Dec 2026: with the popup always clearing its bag it failed phone-light."
+  },
+  {
+    "file": "chart-popup.spec.ts",
+    "title": "the first popup leaves the page alone when it arrives under the wheel",
+    "tag": "phone-light",
+    "reason": "The phone's panel only; dark changes no scrolling.",
+    "proof": "Run 29 Dec 2026: with the popup always clearing its bag it failed phone-light."
+  },
+  {
+    "file": "chart-popup.spec.ts",
+    "title": "the first popup leaves the page alone when it arrives after Page Up",
+    "tag": "phone-light",
+    "reason": "The phone's panel only; dark changes no scrolling.",
+    "proof": "Run 29 Dec 2026: with only touches and the wheel counted it failed phone-light."
+  },
+  {
+    "file": "chart-popup.spec.ts",
+    "title": "the first popup clears its bag when only the page has moved since the pick",
+    "tag": "phone-light",
+    "reason": "The phone's panel only; dark changes no scrolling.",
+    "proof": "Run 29 Dec 2026: with the scroll position alone compared it failed phone-light."
+  },
+  {
     "file": "chart.spec.ts",
     "title": "the chart's lines and marks take their colours and its text reads at 4.5:1, in the system scheme",
     "tag": "desktop",
@@ -1468,6 +1783,62 @@
     "tag": "desktop",
     "reason": "Non-layout colour check: forced-colors toggles and pills across light/dark; their colours have no width query.",
     "proof": "Run 26 Dec 2026 on a list of 21 bags: failed with a planted fault (pressed-button rings removed and filters at least 340 px wide)."
+  },
+  {
+    "file": "numbered-bags.spec.ts",
+    "title": "the page links look and sit as they do on /backpacks",
+    "tag": "light",
+    "reason": "Compares computed styles between two pages in the same theme; dark changes both pages' colours by the same tokens.",
+    "proof": "Run 29 Dec 2026: on main's build, whose /bags is one page, it failed desktop-light and phone-light."
+  },
+  {
+    "file": "numbered-bags.spec.ts",
+    "title": "filters from a numbered page cover every bag, keep focus, and Back returns to them",
+    "tag": "light",
+    "reason": "No own width; checks the rows, address, focus and count on desktop and phone; dark changes colour only.",
+    "proof": "Run 29 Dec 2026: on main's build, whose /bags is one page, it failed desktop-light and phone-light."
+  },
+  {
+    "file": "numbered-bags.spec.ts",
+    "title": "a type's address on /bags lands on the type, whatever page has it",
+    "tag": "light",
+    "reason": "No own width; checks addresses and scroll place on desktop and phone; dark changes colour only.",
+    "proof": "Run 29 Dec 2026: on main's build, whose /bags is one page, it failed desktop-light and phone-light."
+  },
+  {
+    "file": "numbered-bags.spec.ts",
+    "title": "the other bags failing to load leaves the page as it was, and Try again filters them all",
+    "tag": "light",
+    "reason": "No own width; checks the rows, address and message on desktop and phone; dark changes colour only.",
+    "proof": "Run 29 Dec 2026: on main's build, whose /bags is one page, it failed desktop-light and phone-light."
+  },
+  {
+    "file": "numbered-bags.spec.ts",
+    "title": "without scripts › the pages together list every bag once, and a type's address offers a link to its page",
+    "tag": "light",
+    "reason": "No own width; checks rows and links without scripts on desktop and phone; dark changes colour only.",
+    "proof": "Run 29 Dec 2026: on main's build, whose /bags is one page, it failed desktop-light and phone-light."
+  },
+  {
+    "file": "numbered-bags.spec.ts",
+    "title": "Back and Forward show what the address says after a type link and a reset",
+    "tag": "light",
+    "reason": "Checks addresses, counts and rows, which no theme changes.",
+    "proof": "Run 29 Dec 2026 on the build of 0242f4168: failed desktop-light and phone-light, 372 bags at a filtered address."
+  },
+  {
+    "file": "numbered-bags.spec.ts",
+    "title": "a shared link whose other bags do not load says so and offers to try again",
+    "tag": "light",
+    "reason": "Checks a message, a link and rows, which no theme changes.",
+    "proof": "Run 29 Dec 2026 on the build of 0242f4168: failed desktop-light and phone-light, no message."
+  },
+  {
+    "file": "numbered-bags.spec.ts",
+    "title": "a page published after the one that is open is refused, and Try again gets both afresh",
+    "tag": "light",
+    "reason": "Checks a message, a link and rows, which no theme changes.",
+    "proof": "Run 29 Dec 2026 on the build of 0242f4168: failed desktop-light and phone-light, one bag listed twice."
   },
   {
     "file": "published-lists.spec.ts",
@@ -4166,10 +4537,10 @@
   },
   {
     "file": "weight-zoom.spec.ts",
-    "title": "the hint under Find a bag shows in full on a 320 px phone",
+    "title": "the details of a bag with one version show in full on a 320 px phone",
     "tag": "once",
     "reason": "The test sets its own width; dark changes colour only.",
-    "proof": "Observed 23 Dec 2026: take the third line held for the hint at up to 22em out of the built pages -> fails desktop-light, with 20 px of the hint cut off on /backpacks in the device's font; put back, it passes."
+    "proof": "Run 28 Dec 2026: with the panel's rows cut to 20 px it failed desktop-light."
   },
   {
     "file": "weight-zoom.spec.ts",

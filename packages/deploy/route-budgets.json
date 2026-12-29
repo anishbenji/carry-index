@@ -68,9 +68,9 @@
       "forecast": { "firstViewDrawings": ["drawings/**/*-front.svg", "drawings/**/*-side.svg"] }
     },
     "directory": {
-      "description": "The directory of every bag /bags (ADR-0056)",
-      "pages": ["bags.html"],
-      "html": "39999 B",
+      "description": "The directory of every bag /bags, a page up to 200 bags (ADR-0056)",
+      "pages": ["bags.html", "bags/page/*.html"],
+      "html": "36000 B",
       "failAt": 1,
       "fold": { "before": "<div class=\"dir\"", "html": "14 kB" },
       "javascript": { "limit": "15 kB", "counts": "before-widget-opens" },

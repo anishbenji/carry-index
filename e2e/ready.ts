@@ -5,7 +5,7 @@ import { BAGS_PATH, backpackFallbacks, CARDS_IN_HTML } from "../apps/web/src/rou
 export async function gotoReady(page: Page, path: string): Promise<Response | null> {
   const response = await page.goto(path);
   await expect(page.locator('[data-controls="prefs"]').first()).toBeVisible();
-  if (path.startsWith("/bags") && !path.startsWith("/bags/")) {
+  if (/^\/bags(?:\/page\/\d+)?(?:[?#]|$)/.test(path)) {
     await expect(page.locator("[data-facets][data-ready]")).toBeVisible();
   }
   // The comparison table's sort buttons, which a list split into numbered pages has on a page of its own.
@@ -61,7 +61,7 @@ export async function listCount(request: APIRequestContext, path: string): Promi
 
 /**
  * Whether a list is split into numbered pages of its cards: past CARDS_IN_HTML bags (ADR-0060 numbered pages), except
- * the directory, whose short rows all stay on one page. Its comparison table then has a page of its own, and a shared
+ * the directory, whose pages hold more bags and which filters as one list (ADR-0056). Its comparison table then has a page of its own, and a shared
  * address's filters and sort apply at once, without an Apply step (`numbered.ts`).
  */
 export const paged = async (request: APIRequestContext, path: string): Promise<boolean> =>

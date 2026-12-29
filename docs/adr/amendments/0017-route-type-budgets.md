@@ -7,7 +7,8 @@
   dropping the 90% early stop while keeping 20 full cards in HTML)
 - **Proposed amendments:** [Deferred backpack chart files](0017-chart-files.md),
   [the same on every list that loads them](0017-chart-files-lists.md),
-  [the airline summary's address](0017-airline-summary.md)
+  [the airline summary's address](0017-airline-summary.md),
+  [the weight chart's popup](0017-chart-popup.md)
 - **Amends:** [ADR-0017](../0017-budgets.md) (N2), how its size rows are applied; the three combined rows (every front
   and side drawing, every back and three-quarter drawing, all fabric figures) are retired and replaced by per-file caps.
   No other number changes.

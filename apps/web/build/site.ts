@@ -4,7 +4,14 @@ import type { PublicCatalogue, PublicModel } from "@cj/schema";
 import { headerValues } from "../../../packages/deploy/src/headers.ts";
 import { bagStylesheet, hasScopedSources, maxBuilds } from "../src/build-switch.ts";
 import { pagePath, SITE_ORIGIN } from "../src/content-routes.ts";
-import { combinedListings, directoryTotal, filterModels, mainListings, TYPE_SECTIONS } from "../src/directory.ts";
+import {
+  combinedListings,
+  directoryPages,
+  directoryTotal,
+  filterModels,
+  mainListings,
+  TYPE_SECTIONS,
+} from "../src/directory.ts";
 import { drawingPanels, openingKey } from "../src/drawing-sets.ts";
 import type { DrawingSet } from "../src/drawings.ts";
 import { tiltedCss } from "../src/drawings.ts";
@@ -20,6 +27,7 @@ import {
   BAGS_PATH,
   backpackFallbacks,
   bagFile,
+  bagsPagePath,
   fabricTitle,
   HOME_FILE,
   listPath,
@@ -27,6 +35,7 @@ import {
   pageNumber,
   TYPE_GROUPS,
 } from "../src/routes.ts";
+import { EARLY_ROWS } from "../src/scripts/early-rows.ts";
 import { isSized, listingRanks, listingStats, modelsByLightest } from "../src/view.ts";
 import { checkBackpacksPage } from "./backpack-size.ts";
 import {
@@ -39,7 +48,7 @@ import {
   withCsp,
 } from "./csp.ts";
 import { omitEndTags } from "./end-tags.ts";
-import { CARDS_IN_HTML, fabricLists, isBackpack, laterList } from "./later-cards.ts";
+import { BAGS_PAGE_LINKS_CSS, CARDS_IN_HTML, fabricLists, isBackpack, laterList } from "./later-cards.ts";
 
 /**
  * N2 (ADR-0017): the whole site's CSS under 10 KB compressed, read as 10,000 bytes at the levels Cloudflare
@@ -228,6 +237,17 @@ export function sitePages(catalogue: PublicCatalogue, drawings: Readonly<Record<
       page: { kind: "bags", models: catalogue.models },
       ...canonicalFor(BAGS_FILE),
     },
+    ...directoryPages(catalogue.models)
+      .slice(1)
+      .map((_, i): PageSpec => {
+        const number = i + 2;
+        return {
+          file: `${bagsPagePath(number).slice(1)}.html`,
+          title: `Bags · Page ${number} · ${SITE}`,
+          description: "Bags by type and maker, with the volume of each.",
+          page: { kind: "bags", models: catalogue.models, number },
+        };
+      }),
     {
       file: BACKPACKS_FILE,
       title: `Backpacks · ${SITE}`,
@@ -622,6 +642,8 @@ export function assembleSite(options: {
   headers: string;
   /** `/bags`'s hashed script, in a template there for the controls to insert. */
   directorySrc?: string;
+  /** The hashed script `/bags` takes in its place once it has numbered pages (`numbered-bags.ts`). */
+  numberedBagsSrc?: string;
   /** The hashed script `/backpacks` takes in its place when some of its cards come from data (`large-list.ts`). */
   largeListSrc?: string;
   /** The same for a combined listing in numbered pages (`large-combined.ts`). */
@@ -717,8 +739,8 @@ export function assembleSite(options: {
     options.pages.some(({ page }) => page.kind === "bag")
   )
     throw new Error("the site has bag pages but no bag stylesheet (src/bag.css, the styles-bag input)");
-  const { directorySrc, largeListSrc, largeCombinedSrc } = options;
-  for (const [name, src] of Object.entries({ directorySrc, largeListSrc, largeCombinedSrc })) {
+  const { directorySrc, numberedBagsSrc, largeListSrc, largeCombinedSrc } = options;
+  for (const [name, src] of Object.entries({ directorySrc, numberedBagsSrc, largeListSrc, largeCombinedSrc })) {
     if (src !== undefined && !ALLOWED_SCRIPT_SRC.test(src))
       throw new Error(`${name} ${JSON.stringify(src)} must be a hashed /assets/*.js path`);
   }
@@ -897,7 +919,8 @@ export function assembleSite(options: {
   }
   // The directory (`/bags`) draws no card, chart or table, so it takes the listing's sheet without their blocks, and,
   // from `compareCss`, without the rules added for each list's cards. A rule it lost and matches fails the build below.
-  if (options.listingCss !== undefined && options.pages.some(({ page }) => page.kind === "bags"))
+  const bagsPages = options.pages.flatMap(({ page }) => (page.kind === "bags" ? [bagsPagePath(page.number ?? 1)] : []));
+  if (options.listingCss !== undefined && bagsPages.length > 0)
     served.set(
       "bags",
       ofPage(
@@ -910,7 +933,7 @@ export function assembleSite(options: {
           ...(["card", "catalogue", "comparison", "other-lists"] as const).map((flag) => [flag, false] as const),
         ],
         CARD_BLOCKS.map(({ flag }) => [flag, false] as const),
-      ),
+      ) + (bagsPages.length > 1 ? BAGS_PAGE_LINKS_CSS : ""),
     );
   /** The sheet a page gets: its own, else the next larger one given, else the shared one. */
   const sheetOf = (page: StaticPage): SheetName =>
@@ -981,7 +1004,7 @@ export function assembleSite(options: {
           .map(sha256),
       ),
     ],
-    scripts: [...new Set(snippets.map(sha256))].sort(byCodeUnit),
+    scripts: [...new Set([...snippets, ...(bagsPages.length > 1 ? [EARLY_ROWS] : [])].map(sha256))].sort(byCodeUnit),
   };
   const used = new Set<string>();
   const files = new Map<string, string>();
@@ -1004,7 +1027,10 @@ export function assembleSite(options: {
     const largeSrc = group ? largeCombinedSrc : largeListSrc;
     if (large && fallback !== "compare" && directorySrc !== undefined && largeSrc === undefined)
       throw new Error(`${spec.file}: a list of over ${CARDS_IN_HTML} bags needs its own script`);
-    const lateSrc = fallback === "compare" ? undefined : large ? largeSrc : directorySrc;
+    const numbered = spec.page.kind === "bags" && bagsPages.length > 1;
+    if (numbered && directorySrc !== undefined && numberedBagsSrc === undefined)
+      throw new Error(`${spec.file}: /bags in numbered pages needs its own script`);
+    const lateSrc = fallback === "compare" ? undefined : large ? largeSrc : numbered ? numberedBagsSrc : directorySrc;
     // Inert, server-written URLs let the directory start the module under Trusted Types.
     const chart = spec.page.kind === "backpacks" && spec.page.plot?.script;
     const deferred = chart
@@ -1014,11 +1040,15 @@ export function assembleSite(options: {
       (spec.page.kind === "bags" || spec.page.kind === "backpacks") && lateSrc !== undefined
         ? `<template><script type="module" src="${lateSrc}"></script></template>${deferred}`
         : "";
+    // The addresses are in an attribute, so the script is one text, with one hash, on every page.
+    const early = numbered
+      ? `<script data-early="${bagsPages.filter((path) => path !== pagePath(spec.file)).join(" ")}">${EARLY_ROWS}</script>`
+      : "";
     const documentOf = (body: string) => {
       if (!validVersionRows(body.replace(late, ""))) throw new Error(`${spec.file}: a page's body holds a <template>`);
       const docOptions: Parameters<typeof documentHtml>[0] = {
         ...spec,
-        body: compactBody(spec.page, body),
+        body: early + compactBody(spec.page, body),
         css:
           spec.page.kind === "home"
             ? homeCss
@@ -1037,7 +1067,11 @@ export function assembleSite(options: {
                       : optionalNotes(lite, body))),
       };
       const image = options.images?.get(
-        fallback && spec.page.kind === "backpacks" ? `${listPath(spec.page).slice(1)}.html` : spec.file,
+        fallback && spec.page.kind === "backpacks"
+          ? `${listPath(spec.page).slice(1)}.html`
+          : spec.page.kind === "bags"
+            ? BAGS_FILE
+            : spec.file,
       );
       if (image) docOptions.image = image;
       const snippet =
@@ -1185,6 +1219,16 @@ export function assembleSite(options: {
       );
     }
     if (hasExternalScripts(html)) usesSelfScripts = true;
+  }
+  if (bagsPages.length > 1) {
+    // One name for all of them, from all their text: the filters join rows only from pages of one build.
+    const numbered = bagsPages.map((path) => `${path.slice(1)}.html`);
+    const build = sha256(numbered.map((file) => files.get(file)).join("")).slice(8, 16);
+    for (const file of numbered)
+      files.set(
+        file,
+        (files.get(file) as string).replace("<script data-early=", `<script data-build="${build}" data-early=`),
+      );
   }
   const stray = [...site.styles, ...site.scripts].filter((h) => !used.has(h));
   if (stray.length > 0) throw new Error(`the site's CSP set holds hashes no page uses: ${stray.join(" ")}`);
