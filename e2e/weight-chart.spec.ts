@@ -561,7 +561,9 @@ for (const [path, width] of LISTS.flatMap((path) => [390, 1280].map((width) => [
         // director.
         const pouches = width === 390 ? ["ALPAKA Flight Pouch", "Bellroy Tech Kit Compact"] : [];
         const totes =
-          width === 390 ? { "g/L": ["ALPAKA Flight Tote (M)"], "L/lb": ["Bellroy Tokyo Totepack Compact 14L"] }[unit] : [];
+          width === 390
+            ? { "g/L": ["ALPAKA Flight Tote (M)"], "L/lb": ["Bellroy Tokyo Totepack Compact 14L"] }[unit]
+            : [];
         // The Matador two overlap on a phone.
         const duffels =
           width === 390
