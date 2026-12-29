@@ -33,6 +33,8 @@ const NUMBER = String.raw`-?(?:\d+(?:\.\d+)?|\.\d+)`;
 const ID = "[A-Za-z][A-Za-z0-9_-]*";
 const IS_NUMBER = new RegExp(`^${NUMBER}$`);
 const IS_COLOUR = /^(?:#[0-9A-Fa-f]{3}|#[0-9A-Fa-f]{6}|none)$/;
+/** White or near-white: every channel at `e0` or above. */
+const IS_LIGHT = /^#(?:[EFef]{3}|(?:[EFef][0-9A-Fa-f]){3})$/;
 const IS_URL_ID = new RegExp(`^url\\(#${ID}\\)$`);
 /** Numbers separated by exactly one space or comma (no run of separators, so the pattern cannot backtrack). */
 const IS_NUMBER_LIST = new RegExp(`^${NUMBER}(?:[ ,]${NUMBER})*$`);
@@ -238,7 +240,8 @@ const shownName = (kind: "element" | "attribute", name: string): string =>
  * not in double quotes, a character or entity reference, a comment, CDATA, a processing instruction or a DOCTYPE,
  * text outside a `<title>` (or, for a figure, a `<text>`), a non-ASCII or control character (a figure's text may
  * hold the few `isFigureTextCharacter` allows), a nested or second `<svg>`, anything but a shape inside a
- * `<clipPath>`, a reference (`href="#id"`, `url(#id)`) to an id the file does not define, or anything not closed. `profile` says
+ * `<clipPath>`, a reference (`href="#id"`, `url(#id)`) to an id the file does not define, anything not closed, or, for
+ * a bag drawing, a white or near-white fill or stroke outside a `<mask>`. `profile` says
  * which allow-list applies: the bag drawings' (the default) or the figures'. Returns where each path's `d` value is.
  * Linear in the file's length.
  */
@@ -371,6 +374,10 @@ function readDrawing(svg: string, profile: Profile = DRAWING, found?: { title: b
       if (value.includes("<") || !rule(value)) {
         // The value's length only, never its text: a refusal is printed to the public build log (35 r9).
         throw fail(spaced, `invalid value ${attribute}= (${value.length} characters) on <${name}>`);
+      }
+      // Dark mode inverts the whole drawing, so a light shape turns into a dark block. In a mask, white is what shows.
+      if (profile === DRAWING && /^(?:fill|stroke)$/.test(attribute) && parent !== "mask" && IS_LIGHT.test(value)) {
+        throw fail(spaced, `${attribute}="${value}" on <${name}>: a drawing may not use white or near-white`);
       }
       if (name === "path" && attribute === "d") paths.push({ start: quote + 1, end });
       if (attribute === "id") ids.add(value);

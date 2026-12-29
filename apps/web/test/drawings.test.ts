@@ -57,10 +57,19 @@ import { drawingKeys } from "./drawing-keys.ts";
 const REPO = new URL("../../../", import.meta.url).pathname;
 const byName = (a: string, b: string) => a.localeCompare(b);
 
+/** A committed drawing, cleaned; a refusal names the file. */
+function cleanedSketch(file: string): string {
+  try {
+    return cleanDrawing(readFileSync(`${REPO}${file}`, "utf8"));
+  } catch (error) {
+    throw new Error(`${file}: ${error instanceof Error ? error.message : String(error)}`);
+  }
+}
+
 const viewBoxes = new Map<string, ViewBox>();
 function committedViewBox(code: string, view: View): ViewBox {
   const file = drawingFile(code, view);
-  const box = viewBoxes.get(file) ?? viewBoxOf(cleanDrawing(readFileSync(`${REPO}${file}`, "utf8")));
+  const box = viewBoxes.get(file) ?? viewBoxOf(cleanedSketch(file));
   viewBoxes.set(file, box);
   return box;
 }
@@ -195,7 +204,7 @@ const forms = new Map<string, { before: string; after: string; ungridded: string
 const formsOf = (file: string) => {
   let form = forms.get(file);
   if (!form) {
-    const before = cleanDrawing(readFileSync(`${REPO}${file}`, "utf8"));
+    const before = cleanedSketch(file);
     form = { before, after: servedDrawing(before), ungridded: compactDrawing(before) };
     forms.set(file, form);
   }
@@ -267,7 +276,21 @@ describe("cleanDrawing", () => {
     for (const file of files) {
       const raw = readFileSync(`${REPO}${file}`, "utf8");
       const stripped = raw.replace(/<metadata\b[\s\S]*?<\/metadata>/g, "").replace(/\s+xmlns:c2pa="[^"]*"/g, "");
-      expect(cleanDrawing(raw), file).toBe(stripped);
+      expect(cleanedSketch(file), file).toBe(stripped);
+    }
+  });
+
+  it("refuses a white or near-white fill or stroke, naming the colour, and keeps the greys drawings use", () => {
+    const svg = (inner: string) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 20">${inner}</svg>`;
+    expectRefused([
+      [svg('<path fill="#fff" d="M0 0"/>'), /fill="#fff" on <path>: .*white/],
+      [svg('<path fill="#F4F1E8" d="M0 0"/>'), /fill="#F4F1E8" on <path>/],
+      [svg('<g fill="#e0e0e0"><path d="M0 0"/></g>'), /fill="#e0e0e0" on <g>/],
+      [svg('<line x1="0" y1="0" x2="1" y2="1" stroke="#fff"/>'), /stroke="#fff" on <line>/],
+    ]);
+    for (const colour of ["#111", "#454545", "#dfdfdf", "none"]) {
+      const ok = svg(`<path fill="${colour}" d="M0 0"/>`);
+      expect(cleanDrawing(ok)).toBe(ok);
     }
   });
 
@@ -939,7 +962,7 @@ describe("inkFrame: the frame a page draws a drawing in", () => {
 
   it("trims every committed drawing", () => {
     for (const file of committedSketches()) {
-      const cleaned = cleanDrawing(readFileSync(`${REPO}${file}`, "utf8"));
+      const cleaned = cleanedSketch(file);
       const [whole, frame] = [viewBoxOf(cleaned), inkFrame(cleaned)];
       expect(frame[2] * frame[3], file).toBeLessThan(whole[2] * whole[3]);
     }
@@ -1296,6 +1319,21 @@ describe("loadDrawings reads only the catalogue's approved drawings (35 r8, P1)"
           centres,
         ),
       ).toThrow(/sketch-iso/);
+    } finally {
+      done();
+    }
+  });
+
+  it("names the file and the colour of a white fill", async () => {
+    const { repo, done } = await fullRepo();
+    try {
+      const { writeFileSync } = await import("node:fs");
+      const file = drawingFile(code, "back");
+      const approved = approvals(repo).filter((m) => m.slug === slug);
+      writeFileSync(repo + file, SVG.replace("</svg>", '<path fill="#fff" d="M0 0L1 1Z"/></svg>'));
+      expect(() => loadDrawings(repo, approved, {}, SYNTHETIC_CENTRES)).toThrow(
+        `${file}: not a plain drawing: fill="#fff"`,
+      );
     } finally {
       done();
     }
