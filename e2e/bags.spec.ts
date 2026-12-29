@@ -191,8 +191,8 @@ test("a shared link whose script comes late waits for its button, pressed by cli
 test("a late shared link's button works from the keyboard and keeps the reader's place", { tag: "@light" }, async ({
   page,
 }) => {
-  await gotoLate(page, "/bags?style=travel-pack#bag-ula-dragonfly-36l");
-  const row = page.locator("#bag-ula-dragonfly-36l");
+  await gotoLate(page, "/bags?style=travel-pack#bag-goruck-gr2-34l");
+  const row = page.locator("#bag-goruck-gr2-34l");
   await expect(row).toBeInViewport();
   await apply(page).focus();
   const top = await page.evaluate(() => scrollY);
