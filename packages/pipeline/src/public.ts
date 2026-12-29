@@ -270,6 +270,7 @@ const modelFile = z.object({
             label: z.string().optional(),
             version: idSchema.optional(),
             expanded: z.literal(true).optional(),
+            state: modelSchema.shape.drawings.unwrap().shape.state,
           })
           .refine((row) => row.view !== "open" || row.kind === "drawing"),
       )
@@ -1335,7 +1336,7 @@ function modelOf(
 }
 
 type DrawingRow = NonNullable<ModelFile["model"]["drawings"]>[number];
-type ShownDrawing = Pick<DrawingRow, "view" | "file" | "label" | "version" | "expanded">;
+type ShownDrawing = Pick<DrawingRow, "view" | "file" | "label" | "version" | "expanded" | "state">;
 
 /** The rows of one drawing set that the site may show, after checking its open and packed views. */
 function setDrawings(slug: string, declared: readonly DrawingRow[], drawingFiles: ReadonlySet<string>): ShownDrawing[] {
@@ -1383,8 +1384,8 @@ function setDrawings(slug: string, declared: readonly DrawingRow[], drawingFiles
 const EXPANDED_VIEWS = ["front", "side", "back", "three-quarter", "open"] as const;
 
 /**
- * A bag's drawings: its own set, then any set true of one version only (`version`) and the bag at the size it expands to
- * (`expanded`). Sets are shown beside each other, so with a second one every drawing of the bag must be owned and on file. The bag's two sizes come
+ * A bag's drawings: its own set, then any set true of one version only (`version`), the bag at the size it expands to
+ * (`expanded`) and, for a bag with one version, the bag in each other `state`. Sets are shown beside each other, so with a second one every drawing of the bag must be owned and on file. The bag's two sizes come
  * together or not at all: an outside size needs its drawings, the drawings need the size, and both sizes need the same
  * views, every one of `EXPANDED_VIEWS` among them.
  */
@@ -1394,8 +1395,9 @@ function drawingsOf(
   builds: readonly PublicBuild[],
   drawingFiles: ReadonlySet<string>,
 ): ShownDrawing[] {
-  const own = declared.filter((d) => !d.version && !d.expanded);
-  const setOf = (d: DrawingRow) => (d.expanded ? "expanded" : d.version);
+  const own = declared.filter((d) => !d.version && !d.expanded && !d.state);
+  // A state starts with a capital or a figure (`DRAWING_STATE` in the schema), so it is never `expanded` or a version's id.
+  const setOf = (d: DrawingRow) => (d.expanded ? "expanded" : (d.state ?? d.version));
   const others = declared.filter((d) => !own.includes(d));
   const sets = new Set(others.map(setOf));
   const lost = sets.size && declared.find((d) => d.permission !== "own" || !drawingFiles.has(d.file));
@@ -1403,14 +1405,30 @@ function drawingsOf(
   const shown = setDrawings(slug, own, drawingFiles);
   for (const name of sets) {
     const rows = others.filter((d) => setOf(d) === name);
-    const [{ version, expanded }] = rows as [DrawingRow];
+    const [{ version, expanded, state }] = rows as [DrawingRow];
     if (expanded && rows.some((d) => d.version))
       throw new InputError(`${slug}: a drawing is of one version or of the expanded bag, not both`);
+    if (rows.some((d) => d.state && (d.version || d.expanded)))
+      throw new InputError(`${slug}: a drawing of a state is not of a version or of the expanded bag too`);
+    if (state && builds.length > 1)
+      throw new InputError(`${slug}: the drawing state ${state} is for a bag with one version`);
+    if (state && new Set(rows.map((d) => (d.view === "open" ? d.file : d.view))).size !== rows.length)
+      throw new InputError(`${slug}: the drawing state ${state} has a view twice; each state needs its own caption`);
     if (version && !builds.some((b) => b.slug === version))
       throw new InputError(`${slug}: a drawing names unknown build ${version}`);
     const set = setDrawings(slug, rows, drawingFiles);
-    shown.push(...set.map((d) => ({ ...d, ...(version && { version }), ...(expanded && { expanded }) })));
+    shown.push(
+      ...set.map((d) => ({
+        ...d,
+        ...(version && { version }),
+        ...(expanded && { expanded }),
+        ...(state && { state }),
+      })),
+    );
   }
+  const states = new Set(others.flatMap((d) => d.state ?? []));
+  if (new Set([...states].map((state) => state.toLowerCase())).size !== states.size)
+    throw new InputError(`${slug}: two drawing states have the same caption`);
   if (sets.size && (!own.length || builds.every((b) => sets.has(b.slug))))
     throw new InputError(`${slug}: the bag's own drawings must be true of at least one version`);
   const grown = builds.some((b) => b.expandsTo?.size);
@@ -1418,7 +1436,8 @@ function drawingsOf(
     throw new InputError(`${slug}: an expanded size and the drawings of it must be given together`);
   // The airline check takes one choice from the page: the version, or the size of a bag with one version.
   if (grown && builds.length > 1) throw new InputError(`${slug}: an expanded size is for a bag with one version`);
-  const views = (expanded: true | undefined) => shown.flatMap((d) => (d.expanded === expanded ? [d.view] : [])).sort();
+  const views = (expanded: true | undefined) =>
+    shown.flatMap((d) => (d.expanded === expanded && !d.state ? [d.view] : [])).sort();
   if (grown && views(true).join() !== views(undefined).join())
     throw new InputError(`${slug}: the expanded bag needs the same views as the bag at its smaller size`);
   // The two sizes now have the same views, so one of them is enough to check.

@@ -385,7 +385,10 @@ fabric family notes) is in `src/pages.tsx`.
   (the bag at the size it expands to). `DRAWINGS` lists such a set as `<slug>#<version>` or `<slug>#expanded`
   (`src/drawing-sets.ts`), and the build stops when one of a bag's several sets loses a drawing. The bag page draws each
   set, named in its caption: the version switch and the full-size viewer show the chosen version's, both sizes of an
-  expanding bag always show, at one scale (`pageScale`), and the airline check asks which size. A card and the
+  expanding bag always show, at one scale (`pageScale`), and the airline check asks which size. A `state` ("Backpack",
+  "46 L") on rows of a bag with one version is one more set, `<slug>#<state>`, that only the bag's own page draws
+  (`pagePanels`): after the others, at their scale, to the length in `STATE_LENGTHS`, with the state as its caption and no
+  size printed. A state may be a ¾ alone. A card and the
   sharing image draw the set of the version the bag opens on, at its smaller size. A card keeps that drawing, its
   caption and the sizes of a version it is true of when a version with a set of its own is chosen.
 - Every page, the fabric notes, glossary, about and sources pages included, has the one v29 header: the wordmark, a

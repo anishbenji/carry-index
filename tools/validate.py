@@ -115,15 +115,28 @@ EXPANDED_VIEWS = {'front', 'side', 'back', 'three-quarter', 'open'}  # What a ba
 
 
 def check_drawings(model, label, errors, variants=()):
-    """Each set of drawings: the bag's own, one true of one version only, or the bag at the size it expands to."""
+    """Each set of drawings: the bag's own, one true of one version only, or the bag at the size it expands to,
+    or the bag in another state."""
     sets, ids = {}, {v['id'] for v in variants if v.get('record') != 'comparison'}
     for d in model.get('drawings', []):
         if 'version' in d and 'expanded' in d:
             errors.append(f'{label}: a drawing is of one version or of the expanded bag, not both')
-        sets.setdefault(EXPANDED if 'expanded' in d else d.get('version'), []).append(d)
+        if 'state' in d and ('version' in d or 'expanded' in d):
+            errors.append(f'{label}: a drawing of a state is not of a version or of the expanded bag too')
+        key = ('state', d['state']) if 'state' in d else EXPANDED if 'expanded' in d else d.get('version')
+        sets.setdefault(key, []).append(d)
     for drawings in sets.values():
         check_drawing_set(drawings, label, errors)
-    drawn = set(sets) - {None, EXPANDED}
+    states = [key for key in sets if isinstance(key, tuple)]
+    if states and len(ids) > 1:
+        errors.append(f'{label}: a drawing state is for a bag with one version')
+    if len({state.lower() for _, state in states}) < len(states):
+        errors.append(f'{label}: two drawing states have the same caption')
+    for key in states:
+        views = [d.get('view') for d in sets[key] if d.get('view') != 'open']
+        if len(set(views)) < len(views):
+            errors.append(f'{label}: the drawing state {key[1]} has a view twice; each state needs its own caption')
+    drawn = set(sets) - {None, EXPANDED, *states}
     if drawn - ids:
         errors.append(f'{label}: a drawing\'s version must be a build of this bag')
     if set(sets) - {None} and (None not in sets or drawn >= ids):

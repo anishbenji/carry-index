@@ -12,8 +12,8 @@ import {
   mainListings,
   TYPE_SECTIONS,
 } from "../src/directory.ts";
-import { drawingPanels, openingKey } from "../src/drawing-sets.ts";
-import type { DrawingSet } from "../src/drawings.ts";
+import { openingKey, pagePanels } from "../src/drawing-sets.ts";
+import type { DrawingSet, PageSet } from "../src/drawings.ts";
 import { tiltedCss } from "../src/drawings.ts";
 import { formatCapacity, markEstimate } from "../src/format.ts";
 import { LANDING_DESCRIPTION } from "../src/landing.ts";
@@ -154,9 +154,13 @@ function listDescription(models: readonly PublicModel[], what: string): string {
 
 /**
  * Every page of the site: the listing, one page per model, the directory, and the 404 page. Throws on a slug used twice. `drawings`
- * holds each model's line drawings by slug; a model without one shows none.
+ * holds each model's line drawings by slug; a model without one shows none. `states` holds those of the bags' states.
  */
-export function sitePages(catalogue: PublicCatalogue, drawings: Readonly<Record<string, DrawingSet>> = {}): PageSpec[] {
+export function sitePages(
+  catalogue: PublicCatalogue,
+  drawings: Readonly<Record<string, DrawingSet>> = {},
+  states: Readonly<Record<string, PageSet>> = {},
+): PageSpec[] {
   const slugs = new Set<string>();
   const backpacks = catalogue.models.filter(isBackpack);
   const ranks = listingRanks(backpacks);
@@ -168,7 +172,7 @@ export function sitePages(catalogue: PublicCatalogue, drawings: Readonly<Record<
     slugs.add(model.slug);
     // A collaboration names both makers, as the listing's maker line does (F-8).
     const name = `${makerLine(model)} ${model.name}`;
-    const panels = drawingPanels(model, drawings);
+    const panels = pagePanels(model, drawings, states);
     return {
       file: bagFile(model.slug),
       title: `${name} · ${SITE}`,

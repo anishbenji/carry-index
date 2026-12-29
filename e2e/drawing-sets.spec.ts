@@ -14,6 +14,8 @@ const PLAIN = "/bags/example-roll-pack-plain";
 const POUCH = "/bags/example-edition-pouch";
 /** A pouch without photos, whose limited version is drawn by its front alone. */
 const FRONT = "/bags/example-front-pouch";
+/** A duffel drawn in two states: a larger volume by its ¾ alone, and worn on the back. */
+const DUFFEL = "/bags/example-cinch-duffel";
 const TYPES: Readonly<Record<string, string>> = {
   ".css": "text/css",
   ".html": "text/html; charset=utf-8",
@@ -153,17 +155,21 @@ test("a bag that expands past its class is drawn at its opening size's scale, an
   await serve(page);
   for (const width of [320, 390, 1280]) {
     await page.setViewportSize({ width, height: 900 });
-    for (const path of [ROLL, PLAIN]) {
+    // Front, side, back, ¾ and inside at both sizes, and the duffel's front and ¾, its ¾ at 36 L and its four views worn.
+    for (const [path, count] of [
+      [ROLL, 10],
+      [PLAIN, 10],
+      [DUFFEL, 7],
+    ] as const) {
       await page.goto(path);
       const views = page.locator(".media .vw img");
-      // Front, side, back, ¾ and inside, at both sizes.
-      await expect(views).toHaveCount(10);
+      await expect(views).toHaveCount(count);
       for (const view of await views.all()) {
         await view.evaluate((img) => img.scrollIntoView({ block: "center", inline: "center" }));
         // A box on part of a pixel can be counted a hair short of whole.
         await expect(view, `${path} at ${width} px, ${await view.getAttribute("alt")}`).toBeInViewport({ ratio: 0.99 });
       }
-      if (width < 1280) continue;
+      if (width < 1280 || path === DUFFEL) continue;
       // 440 and 620 mm, 600 mm being 192 px on a list and 1.4 times that on the page.
       const fronts = await page
         .locator(".media .view-front img")
@@ -245,7 +251,7 @@ test("each size of an expanding bag has its own airline results", async ({ page 
 
 test("pages with several drawing sets have no accessibility problems", async ({ page }) => {
   await serve(page);
-  for (const path of [ROLL, PLAIN, POUCH, FRONT, "/backpacks", "/pouches"]) {
+  for (const path of [ROLL, PLAIN, POUCH, FRONT, DUFFEL, "/backpacks", "/pouches"]) {
     await gotoReady(page, path);
     expect((await new AxeBuilder({ page }).analyze()).violations, path).toEqual([]);
   }

@@ -1,11 +1,12 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import { BODY_FINGERPRINTS } from "../../build/drawing-fingerprints.ts";
 import { cleanDrawing, fingerprint } from "../../build/drawings.ts";
-import { BODY_BOXES, BODY_CENTRES, BODY_EDGES, DRAWINGS } from "../../src/drawings.ts";
-import { SETS, sketch, VIEWS } from "./bags.ts";
+import { BODY_BOXES, BODY_CENTRES, BODY_EDGES, DRAWINGS, STATE_LENGTHS } from "../../src/drawings.ts";
+import { LENGTHS, SETS, sketch, VIEWS } from "./bags.ts";
 
 /** Writes the made-up bags' drawings under `dir`, and lists their sets in the drawing tables. */
 export function writeDrawings(dir: string): void {
+  Object.assign(STATE_LENGTHS, LENGTHS);
   for (const [key, { code, size, views = VIEWS }] of Object.entries(SETS)) {
     mkdirSync(`${dir}drawings/${code}/sketch`, { recursive: true });
     for (const view of views.map((view) => (view === "three-quarter" ? "iso" : view)))
@@ -28,6 +29,6 @@ export function writeDrawings(dir: string): void {
       ...byView(({ width }) => [width / 2, width]),
       ...(!views.includes("three-quarter") && { iso: null }),
     };
-    if (size[1] > size[0]) (BODY_EDGES as Record<string, object>)[code] = [0, size[1]];
+    if (size[1] > size[0] && views.includes("front")) (BODY_EDGES as Record<string, object>)[code] = [0, size[1]];
   }
 }

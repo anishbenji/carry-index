@@ -25,7 +25,7 @@ import {
 } from "./drawing-scale.ts";
 import type { DrawingPanelSet } from "./drawing-sets.ts";
 import { drawingPanels } from "./drawing-sets.ts";
-import type { Drawing, DrawingSet } from "./drawings.ts";
+import type { Drawing, DrawingSet, PageSet } from "./drawings.ts";
 import { shiftClass } from "./drawings.ts";
 import { ESTIMATE, fabricGrade, formatCapacity, formatFabric, formatGrams, shownBase, shownFabrics } from "./format.ts";
 import {
@@ -611,7 +611,7 @@ function TiltedView(props: {
 const squareMm = (limit: number): number => (limit > 400 ? 100 : 50);
 
 /** What a panel's drawing is, or whose it is when the bag has several sets, and the size of the squares behind it. */
-function SketchCaption(props: { drawing: DrawingSet | undefined; sized: boolean; name?: string | undefined }) {
+function SketchCaption(props: { drawing: PageSet | undefined; sized: boolean; name?: string | undefined }) {
   const limit = props.sized && props.drawing?.limit;
   return (
     <span>
@@ -669,7 +669,7 @@ function DrawingPanel(props: {
   model: PublicModel;
   builds: readonly PublicBuild[];
   multi: Panes;
-  drawing: DrawingSet | undefined;
+  drawing: PageSet | undefined;
   /** One of a bag's several sets, which its captions name. */
   panel?: DrawingPanelSet | undefined;
   page?: PagePanel | undefined;

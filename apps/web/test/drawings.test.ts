@@ -2231,7 +2231,7 @@ describe("loadDrawings: the body tables must match the drawings", () => {
 
   it("checks the body middles of a set that has no body boxes", () => {
     const { mmtm, ...rest } = BODY_CENTRES;
-    if (!mmtm) throw new Error("the Momentum has no body middles");
+    if (!mmtm?.front) throw new Error("the Momentum has no body middles");
     const wrong = { ...rest, mmtm: { ...mmtm, front: [mmtm.front[0], mmtm.front[1] + 1] as const } };
     expect(() => loadDrawings(REPO, only("mmtm"), {}, wrong)).toThrow(/mmtm-sketch-front\.svg/);
   });

@@ -6,8 +6,8 @@ import { join } from "node:path";
 import type { PublicModel } from "@cj/schema";
 import { afterAll, beforeAll, expect, it } from "vitest";
 import { loadDrawings } from "../../build/drawings.ts";
-import { BODY_CENTRES } from "../../src/drawings.ts";
-import { ONE_SET_BAGS, SET_BAGS } from "./bags.ts";
+import { BODY_CENTRES, STATE_LENGTHS } from "../../src/drawings.ts";
+import { ONE_SET_BAGS, SET_BAGS, STATE_BAG } from "./bags.ts";
 import { writeDrawings } from "./inputs.ts";
 
 const [pack, , pouch] = SET_BAGS as [PublicModel, PublicModel, PublicModel];
@@ -84,4 +84,36 @@ it("stops when one of a bag's several sets loses a drawing", () => {
 it("still leaves a bag with one set undrawn when a view is not approved", () => {
   const [, , one] = ONE_SET_BAGS as [PublicModel, PublicModel, PublicModel];
   expect(load(one, (rows) => rows.filter(({ view }) => view !== "side")).sets).toEqual({});
+});
+
+it("loads a set for each of a bag's states, at the bag's own scale, and one may be a ¾ alone", () => {
+  const { sets, states } = load(STATE_BAG);
+  expect(Object.keys(sets)).toEqual(["example-cinch-duffel"]);
+  expect(Object.keys(states)).toEqual(["example-cinch-duffel#36 L", "example-cinch-duffel#Backpack"]);
+  expect([...Object.values(sets), ...Object.values(states)].map(({ limit, lengthMm }) => [limit, lengthMm])).toEqual([
+    [600, undefined],
+    [600, 700],
+    [600, 560],
+  ]);
+  expect(states["example-cinch-duffel#36 L"]).toEqual({ limit: 600, lengthMm: 700, iso: expect.anything() });
+});
+
+it("stops when a state loses a drawing or its length, and when another set is a ¾ alone", () => {
+  const front = "drawings/example-cinch-backpack/sketch/example-cinch-backpack-sketch-front.svg";
+  expect(() => load(STATE_BAG, (rows) => rows.filter(({ file }) => file !== front))).toThrow(
+    /needs each of them whole/,
+  );
+  const lengths = STATE_LENGTHS as Record<string, number>;
+  const { "example-cinch-36l": length = 0 } = lengths;
+  delete lengths["example-cinch-36l"];
+  expect(() => load(STATE_BAG)).toThrow(/example-cinch-36l.*STATE_LENGTHS/);
+  lengths["example-cinch-36l"] = length;
+  lengths["example-cinch"] = 400;
+  expect(() => load(STATE_BAG)).toThrow(/example-cinch.*STATE_LENGTHS/);
+  delete lengths["example-cinch"];
+  const centres = { ...BODY_CENTRES, "example-cinch": { front: null, side: null, back: null } } as typeof BODY_CENTRES;
+  const rows = STATE_BAG.drawings.filter(({ view, state }) => state || view !== "front");
+  expect(() => loadDrawings(dir, [{ ...STATE_BAG, drawings: rows }], {}, centres, (text) => text)).toThrow(
+    /example-cinch.*only a state/,
+  );
 });

@@ -100,10 +100,17 @@ class PackedFiguresTest(unittest.TestCase):
                 (rows(), grown, 1), (rows() + rows(expanded=True), ids, 1),
                 (rows(every) + rows('front', expanded=True), grown, 1), (rows() + rows(expanded=True), grown, 1),
                 *[(rows(v) + rows(v, expanded=True), grown, 1) for v in (every.replace(lost, '') for lost in every.split())],
-                (rows(every) + rows(every, expanded=True), grown + ids[1:], 1)]:
+                (rows(every) + rows(every, expanded=True), grown + ids[1:], 1),
+                (rows() + rows('three-quarter', state='46 L') + rows(state='Backpack'), ids[:1], 0),
+                (rows(state='Backpack'), ids[:1], 1), (rows() + rows(state='Backpack'), ids, 1),
+                (rows() + rows(state='Backpack') * 2, ids[:1], 1),
+                (rows() + rows(state='Backpack') + rows(state='BACKPACK'), ids[:1], 1),
+                (rows() + rows('front', state='Backpack', version='a'), ids[:1], 1)]:
             errors = []
             validate.check_drawings({'drawings': drawings}, 'x', errors, variants)
             self.assertEqual(len(errors), refused, errors)
+        for caption in ['', ' ', 'expanded', 'Two  spaces', 'Backpack ', 'A caption that is far too long']:
+            self.assertFalse(media.is_valid(dict(rows('front')[0], state=caption)), caption)
 
     def test_incomplete_or_nonpositive(self):
         for fields in [{'packed': {'dims_in': SIZE['dims_in']}}, {'packed': {'weight_with_cord_g': 0}},

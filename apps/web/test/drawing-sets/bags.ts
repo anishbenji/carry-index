@@ -5,7 +5,7 @@ import { PHOTO } from "../photo-fixture.ts";
 /*
  * Made-up bags for the two cases one drawing set cannot show: a limited version with a mark of its own (the pouches, one
  * without photos whose limited version is drawn by its front alone), and one version that rolls open to a larger size
- * (the packs). No real bag, figure or drawing is copied.
+ * (the packs). The duffel adds states: a larger volume drawn by its ¾ alone, and the bag worn on the back. No real bag, figure or drawing is copied.
  */
 
 type Size = readonly [height: number, width: number, depth: number];
@@ -36,9 +36,18 @@ export const SETS: Readonly<Record<string, { code: string; size: Size; views?: r
   "example-roll-pack#expanded": { code: "example-roll-open", size: [620, 310, 210] },
   "example-roll-pack-plain": { code: "example-roll", size: [440, 310, 130] },
   "example-roll-pack-plain#expanded": { code: "example-roll-open", size: [620, 310, 210] },
+  "example-cinch-duffel": { code: "example-cinch", size: [240, 400, 240], views: ["front", "three-quarter"] },
+  "example-cinch-duffel#36 L": { code: "example-cinch-36l", size: [240, 700, 240], views: ["three-quarter"] },
+  "example-cinch-duffel#Backpack": {
+    code: "example-cinch-backpack",
+    size: [560, 240, 240],
+    views: ["front", "side", "back", "three-quarter"],
+  },
 };
+/** How long each state is drawn, in mm, by its folder (`STATE_LENGTHS`). */
+export const LENGTHS: Readonly<Record<string, number>> = { "example-cinch-36l": 700, "example-cinch-backpack": 560 };
 
-const rows = (key: string, only: Pick<PublicModel["drawings"][number], "version" | "expanded"> = {}) =>
+const rows = (key: string, only: Pick<PublicModel["drawings"][number], "version" | "expanded" | "state"> = {}) =>
   (SETS[key]?.views ?? VIEWS).map((view) => {
     const { code = "" } = SETS[key] ?? {};
     const file = `drawings/${code}/sketch/${code}-sketch-${view === "three-quarter" ? "iso" : view}.svg`;
@@ -161,6 +170,27 @@ export const SET_BAGS: readonly PublicModel[] = [
   pouch,
   frontPouch,
 ];
+
+const duffel = "example-cinch-duffel";
+export const STATE_BAG: PublicModel = {
+  ...single,
+  slug: duffel,
+  name: "Example Cinch Duffel",
+  brand: "Example Maker",
+  builds: [
+    {
+      ...version(duffel, "Example Cinch Duffel", "Example Cinch Duffel", 700, 20, [240, 400, 240]),
+      expandsTo: { litres: 36, source },
+    },
+  ],
+  drawings: [
+    ...rows(duffel),
+    ...rows(`${duffel}#36 L`, { state: "36 L" }),
+    ...rows(`${duffel}#Backpack`, { state: "Backpack" }),
+  ],
+};
+/** The same duffel without its states. */
+export const STATELESS_BAG: PublicModel = { ...STATE_BAG, drawings: STATE_BAG.drawings.filter(({ state }) => !state) };
 
 /** The same bags as the site can hold them today: one set each, and the larger volume without its size. */
 export const ONE_SET_BAGS: readonly PublicModel[] = SET_BAGS.map((model) => ({

@@ -126,6 +126,12 @@
           "const": true,
           "description": "A drawing of the bag at expands_to_dims_cm."
         },
+        "state": {
+          "$ref": "#/$defs/cardWords",
+          "maxLength": 24,
+          "pattern": "^[A-Z0-9]\\S*( \\S+)*$",
+          "description": "A drawing of the bag in another state, such as 46 L or Backpack: the caption its page gives the set. Only a bag with one version can have one."
+        },
         "shows_variant": {
           "type": [
             "string",

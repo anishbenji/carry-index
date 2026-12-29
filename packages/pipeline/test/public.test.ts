@@ -560,6 +560,38 @@ it("exports drawings that are true of some versions only", () => {
   expect(() => drawings(drawingSet("heavy", heavy), MODEL)).toThrow(/sketch-back\.svg must be owned and on file/);
 });
 
+it("exports the drawings of a bag's other states, each under its own caption, on a bag of one version", () => {
+  const heavyFrom = MODEL.indexOf("- id: example-pack-30l-heavy");
+  const nylonFrom = MODEL.indexOf("- id: example-pack-30l-nylon");
+  const one = (MODEL.slice(0, heavyFrom) + MODEL.slice(nylonFrom))
+    .replace(/^features:[\s\S]*/m, "")
+    .replace("    permission: none", "    permission: own");
+  const drawings = (rows: string, model = one) =>
+    exported(input({ drawings: SET_FILES }, [model.replace("  photos:", `${rows}  photos:`)])).models[0]?.drawings;
+  const large = drawingSet("large", "state: 46 L", ["three-quarter"]);
+  const worn = drawingSet("heavy", "state: Backpack");
+  expect(drawings(large + worn)?.flatMap(({ state, view }) => (state ? [[state, view]] : []))).toEqual([
+    ["46 L", "three-quarter"],
+    ["Backpack", "front"],
+    ["Backpack", "side"],
+    ["Backpack", "three-quarter"],
+  ]);
+  for (const [rows, reason] of [
+    [drawingSet("large", "state: Backpack\n    expanded: true"), /not of a version or of the expanded bag too/],
+    [drawingSet("large", "state: Backpack\n    version: example-pack-30l-light"), /not of a version/],
+    [worn + drawingSet("large", "state: Backpack"), /has a view twice/],
+    [worn + drawingSet("large", "state: BACKPACK"), /the same caption/],
+    [drawingSet("large", "state: ''"), /state/],
+    [drawingSet("large", "state: backpack"), /state/],
+    [drawingSet("large", "state: 'Backpack '"), /state/],
+    [drawingSet("large", "state: A caption that is far too long"), /state/],
+    [drawingSet("missing", "state: Backpack"), /owned and on file/],
+  ] as const)
+    expect(() => drawings(rows), rows).toThrow(reason);
+  const several = MODEL.replace("    permission: none", "    permission: own");
+  expect(() => drawings(worn, several)).toThrow(/a bag with one version/);
+});
+
 it("exports the size a bag expands to only whole: its size, its check and its drawings, on a bag of one version", () => {
   const heavyFrom = MODEL.indexOf("- id: example-pack-30l-heavy");
   const nylonFrom = MODEL.indexOf("- id: example-pack-30l-nylon");

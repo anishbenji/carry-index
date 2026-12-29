@@ -2350,17 +2350,18 @@ export type BodyCentre = readonly [centre: number, width: number];
  *
  * Set side to null only for a signed-off front, back and ¾ set, back to null as well only for a signed-off front and ¾
  * set, and iso (the ¾) to null as well only where the front alone is signed off. The front then anchors scale and
- * alignment.
+ * alignment. Set all but iso to null only for a state of a bag signed off as a ¾ alone.
  */
 export const BODY_CENTRES: Readonly<
   Record<
     string,
     Readonly<
-      { front: BodyCentre } & (
-        | { side: BodyCentre; back?: BodyCentre; iso?: never }
-        | { side: null; back: BodyCentre | null; iso?: never }
-        | { side: null; back: null; iso: null }
-      )
+      | ({ front: BodyCentre } & (
+          | { side: BodyCentre; back?: BodyCentre; iso?: never }
+          | { side: null; back: BodyCentre | null; iso?: never }
+          | { side: null; back: null; iso: null }
+        ))
+      | { front: null; side: null; back: null; iso?: never }
     >
   >
 > = {
@@ -2777,7 +2778,7 @@ export const BODY_CENTRES: Readonly<
 
 /** The views a set's `BODY_CENTRES` row declares it does not have. */
 export const absentViews = (centres: (typeof BODY_CENTRES)[string] | undefined): View[] =>
-  (["side", "back", "iso"] as const).filter((view) => centres?.[view] === null);
+  (["front", "side", "back", "iso"] as const).filter((view) => centres?.[view] === null);
 
 /**
  * Throws unless the set has a middle for this `view`, measured on a drawing of this width and inside it. The ¾ view has
@@ -3121,6 +3122,12 @@ export const ISO_BODY_LENGTHS: Readonly<Record<string, number>> = {
 };
 
 /**
+ * How long each state of a bag is drawn, in mm, by drawing folder: the front's body height, or a ¾'s longest inked side
+ * where that is its only view. A state has no published size of its own in the catalogue, so its page prints none.
+ */
+export const STATE_LENGTHS: Readonly<Record<string, number>> = {};
+
+/**
  * Checks the `view`'s own body box, where it has one, against its drawing's `viewBox`: measured on that very viewBox, all
  * four numbers (else the drawing has changed: remeasure the box), top above bottom, within the viewBox. Throws on a box
  * for a ¾ view.
@@ -3166,19 +3173,22 @@ export function bodyTilt(
 
 /**
  * `limit` is the bag's class (`drawingClass`), the same for all its sets. Absent for a bag that publishes no size.
- * `drawnMm` is its row in `DRAWN_HEIGHTS`.
+ * `drawnMm` is its row in `DRAWN_HEIGHTS`, and `lengthMm` a state's in `STATE_LENGTHS`.
  */
-export type DrawingSet = {
+interface SetSize {
   limit?: DrawingClass;
   drawnMm?: number;
-  front: Drawing;
+  lengthMm?: number;
   packed?: Drawing;
   open?: (Drawing & { label: string })[];
-} & (
-  | { side: Drawing; back?: Drawing; iso?: Drawing }
-  | { side?: never; back?: Drawing; iso: Drawing }
-  | { side?: never; back?: never; iso?: never }
-);
+}
+export type DrawingSet = SetSize & { front: Drawing } & (
+    | { side: Drawing; back?: Drawing; iso?: Drawing }
+    | { side?: never; back?: Drawing; iso: Drawing }
+    | { side?: never; back?: never; iso?: never }
+  );
+/** A set a bag's own page draws. That of a state may be a ¾ alone, which no list or card takes. */
+export type PageSet = DrawingSet | (SetSize & { front?: never; side?: never; back?: never; iso: Drawing });
 
 /**
  * Larger text widens the labels but not the drawings, so the room under a view, and on a phone's row between two, grows
@@ -3199,8 +3209,8 @@ const DIGIT_CSS = [..."abcd"]
   .join("");
 
 /** The rules for a tilted bag's lines, for a sheet whose page draws one of these sets; "" for every other. */
-export function tiltedCss(sets: readonly (DrawingSet | undefined)[]): string {
-  return sets.some((set) => set?.front.tilt || set?.back?.tilt) ? TILTED_CSS + DIGIT_CSS : "";
+export function tiltedCss(sets: readonly (PageSet | undefined)[]): string {
+  return sets.some((set) => set?.front?.tilt || set?.back?.tilt) ? TILTED_CSS + DIGIT_CSS : "";
 }
 
 /**

@@ -1,16 +1,19 @@
 import type { PublicBuild, PublicModel } from "@cj/schema";
-import type { DrawingSet } from "./drawings.ts";
+import type { DrawingSet, PageSet } from "./drawings.ts";
 import { formatCapacity } from "./format.ts";
 import { litresOf, modelSummary, versionName } from "./view.ts";
 
-type Row = Pick<PublicModel["drawings"][number], "version" | "expanded">;
+type Row = Pick<PublicModel["drawings"][number], "version" | "expanded" | "state">;
 
 /**
  * The name of a drawing row's set in `DRAWINGS` and among the loaded sets: the bag's slug for its own set,
- * `<slug>#<version>` for one true of that version only and `<slug>#expanded` for the bag at the size it expands to.
+ * `<slug>#<version>` for one true of that version only, `<slug>#expanded` for the bag at the size it expands to and
+ * `<slug>#<state>` for the bag in another state.
  */
-export const setKey = (slug: string, { version, expanded }: Row): string =>
-  expanded ? `${slug}#expanded` : version ? `${slug}#${version}` : slug;
+export const setKey = (slug: string, { version, expanded, state }: Row): string => {
+  const of = expanded ? "expanded" : (state ?? version);
+  return of ? `${slug}#${of}` : slug;
+};
 
 const versionKey = (model: PublicModel, build: PublicBuild | undefined): string =>
   setKey(model.slug, model.drawings.find(({ version }) => version && version === build?.slug) ?? {});
@@ -22,8 +25,8 @@ export const openingKey = (model: PublicModel): string =>
 /** One set of a bag that has several: what it shows, and the versions, by their place in the switch, it is true of. */
 export interface DrawingPanelSet {
   key: string;
-  set: DrawingSet | undefined;
-  /** What tells it from the bag's other sets: its versions, or its volume. */
+  set: PageSet | undefined;
+  /** What tells it from the bag's other sets: its versions, its volume or its state. */
   name: string;
   /** The versions drawn. For the expanded bag, the version at that size. */
   builds: readonly PublicBuild[];
@@ -43,6 +46,8 @@ function expandedBuild(build: PublicBuild): PublicBuild | undefined {
     converted: { ...build.converted, dimensions: false },
   };
 }
+
+const volume = (build: PublicBuild) => formatCapacity(litresOf(build));
 
 /** A bag's drawing sets, that of the version it opens on first; none for a bag with one set, true of every version. */
 export function drawingPanels(
@@ -66,9 +71,36 @@ export function drawingPanels(
   const larger = expandedBuild(only);
   if (!larger) return panels;
   const key = setKey(model.slug, { expanded: true });
-  const volume = (build: PublicBuild) => formatCapacity(litresOf(build));
   return [
     ...panels.map((panel) => ({ ...panel, name: volume(only) })),
     { key, set: sets[key], name: volume(larger), builds: [larger], places: [1] },
+  ];
+}
+
+/**
+ * The sets a bag's own page draws: `drawingPanels`, then one for each state of the bag, which no list or card shows. A
+ * state prints no size, because the bag's published ones are not of it.
+ */
+export function pagePanels(
+  model: PublicModel,
+  sets: Readonly<Record<string, DrawingSet>> = {},
+  stateSets: Readonly<Record<string, PageSet>> = {},
+): readonly DrawingPanelSet[] {
+  const panels = drawingPanels(model, sets);
+  const states = new Set(model.drawings.flatMap(({ state }) => state ?? []));
+  const { versions } = modelSummary(model);
+  const [only] = versions;
+  if (!states.size || !only) return panels;
+  const own = { key: model.slug, set: sets[model.slug], name: volume(only), builds: versions, places: [1] };
+  return [
+    ...(panels.length ? panels : [own]),
+    ...[...states].map((state): DrawingPanelSet => {
+      const key = setKey(model.slug, { state });
+      // A volume keeps its figure and unit together, as `formatCapacity` does.
+      const [, litres] = /^(\d+(?:\.\d+)?) L$/.exec(state) ?? [];
+      const name = litres ? formatCapacity(Number(litres)) : state;
+      const unsized = { ...only, dimensionsMm: null, dimensionsInches: null };
+      return { key, set: stateSets[key], name, builds: [unsized], places: [1] };
+    }),
   ];
 }

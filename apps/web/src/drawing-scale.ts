@@ -1,6 +1,6 @@
 import type { PublicBuild } from "@cj/schema";
 import type { DrawingPanelSet } from "./drawing-sets.ts";
-import type { Drawing, DrawingSet } from "./drawings.ts";
+import type { Drawing, DrawingSet, PageSet } from "./drawings.ts";
 import { CLASS_LIMIT_PX } from "./drawings.ts";
 
 /** The widest pair of views a list's card shows side by side, in px. */
@@ -18,9 +18,9 @@ const UNSIZED_PX = 160;
 /** On a phone's row a ¾ is at most this many times as tall as the tallest other view (owner, 26 Dec 2026). */
 const ROW_ISO_MOST = 1.75;
 
-export function drawingViews(set: DrawingSet | undefined): [string, Drawing][] {
+export function drawingViews(set: PageSet | undefined): [string, Drawing][] {
   const order: Readonly<Partial<Record<string, number>>> = { front: 0, side: 1, back: 2, iso: 4 };
-  const { open, packed, limit, drawnMm, ...views } = set ?? {};
+  const { open, packed, limit, drawnMm, lengthMm, ...views } = set ?? {};
   return Object.entries(views)
     .filter((entry): entry is [string, Drawing] => entry[1] !== undefined)
     .sort(([a], [b]) => (order[a] ?? 3) - (order[b] ?? 3));
@@ -54,18 +54,26 @@ export interface DrawnSize {
 /**
  * How large a set is drawn for a version of this published size (ADR-0061): the front's body has the longer of its
  * published height and width at the class's scale, and the ¾'s longest inked side is as long as the front's, or its
- * `ISO_SHARES` share of it. A ¾ in `ISO_BODY_LENGTHS` has its body as long as the front's body instead. `times` is the
- * page's scale over a list's.
+ * `ISO_SHARES` share of it. A ¾ in `ISO_BODY_LENGTHS` has its body as long as the front's body instead. A state of the
+ * bag has no published size: it is drawn to its `STATE_LENGTHS` row, at the same scale. `times` is the page's scale over
+ * a list's.
  */
 export function drawnSize(
-  set: DrawingSet,
+  set: PageSet,
   size: { height: number; width: number } | null | undefined,
   times = 1,
 ): DrawnSize {
   const { limit, front, side, back, iso } = set;
-  const pxPerMm = size && limit ? (CLASS_LIMIT_PX * times) / limit : undefined;
+  const scale = limit && (CLASS_LIMIT_PX * times) / limit;
+  const pxPerMm = size && scale ? scale : undefined;
   const tall = set.drawnMm ?? size?.height ?? 0;
-  let body = (UNSIZED_PX * times * front.height) / Math.max(front.width, front.height) / (front.scale ?? 1);
+  const state = scale && set.lengthMm && scale * set.lengthMm;
+  if (!front) {
+    const longest = state || UNSIZED_PX * times;
+    const isoPx = (longest * iso.height) / Math.max(iso.width, iso.height) / (iso.scale ?? 1);
+    return { linePx: 0, bodyPx: 0, isoPx, rowIsoPx: isoPx };
+  }
+  let body = state || (UNSIZED_PX * times * front.height) / Math.max(front.width, front.height) / (front.scale ?? 1);
   if (size && pxPerMm) body = pxPerMm * (size.width > tall && front.aspect ? size.width / front.aspect : tall);
   const bodyPx = Math.round(body);
   const linePx = pxPerMm ? Math.round(tall * pxPerMm) : bodyPx;
@@ -83,7 +91,7 @@ export function drawnSize(
 }
 
 /** `builds` with the height `set` is drawn at (`DRAWN_HEIGHTS`), which its height line's label must read. */
-export const drawnBuilds = (set: DrawingSet | undefined, builds: readonly PublicBuild[]): readonly PublicBuild[] => {
+export const drawnBuilds = (set: PageSet | undefined, builds: readonly PublicBuild[]): readonly PublicBuild[] => {
   const height = set?.drawnMm;
   if (!height) return builds;
   return builds.map((build) => ({
@@ -126,7 +134,7 @@ export function checkDrawnSizes(
  * each of the `builds` drawn, fit in `most` px, and one above the other where they do not.
  */
 export function viewRows(
-  set: DrawingSet | undefined,
+  set: PageSet | undefined,
   size: DrawnSize,
   most: number,
   builds: readonly Pick<PublicBuild, "dimensionsMm">[] = [],
