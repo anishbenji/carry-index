@@ -1,0 +1,298 @@
+model:
+  id: bagsmart-faro-29l
+  brand: bagsmart
+  label: Faro 29L Travel Backpack Set
+  family: Faro
+  category: backpack
+  sub_styles: [travel-pack]
+  carry_modes: [backpack_straps, hand]
+  use: [travel]
+  build_class: structured
+  drawings:
+    - file: drawings/bagsmart-faro-29l/sketch/bagsmart-faro-29l-sketch-front.svg
+      kind: drawing
+      view: front
+      shows_variant: bagsmart-faro-29l-300d-oxford
+      credit: Carry Journal
+      permission: own
+    - file: drawings/bagsmart-faro-29l/sketch/bagsmart-faro-29l-sketch-iso.svg
+      kind: drawing
+      view: three-quarter
+      shows_variant: bagsmart-faro-29l-300d-oxford
+      credit: Carry Journal
+      permission: own
+    - file: drawings/bagsmart-faro-29l/sketch/bagsmart-faro-29l-sketch-side.svg
+      kind: drawing
+      view: side
+      shows_variant: bagsmart-faro-29l-300d-oxford
+      credit: Carry Journal
+      permission: own
+    - file: drawings/bagsmart-faro-29l/sketch/bagsmart-faro-29l-sketch-back.svg
+      kind: drawing
+      view: back
+      shows_variant: bagsmart-faro-29l-300d-oxford
+      credit: Carry Journal
+      permission: own
+    - file: drawings/bagsmart-faro-29l/sketch/bagsmart-faro-29l-sketch-open.svg
+      kind: drawing
+      view: open
+      label: Main compartment
+      shows_variant: bagsmart-faro-29l-300d-oxford
+      credit: Carry Journal
+      permission: own
+  photos: []
+  reviews:
+    - source: pack-hacker-bagsmart-faro-29l
+      covers: 2 weeks of use on Rust (7.2/10). Held five days of clothes in packing cubes; bottom shoe pocket eats into main space; thin wide straps tire on long carries; no laptop false bottom.
+      used_for: []
+    - source: shane-bellare-bagsmart-faro-29l
+      covers: 2 weeks of use on Bone White (BAGSMART-supplied sample). Packed 4 days of clothes; shoe pocket eats into main space; no laptop false bottom; compression straps clear main zip.
+      used_for: []
+    - source: utmostcoin-bagsmart-faro-29l
+      covers: Japan trip on Rust (BAGSMART-supplied sample). Shell shed rain well; 40 oz bottle held securely; shoe pocket eats into main cavity; some zip ends felt less sturdy.
+      used_for: []
+    - source: travalova-bagsmart-faro-29l
+      covers: Hands-on pack-out and spray test on Faro 29L set. Fits 16-inch MacBook Pro; zips dampened slightly in heavy spray (7/10); soft structure works as personal item when not overpacked.
+      used_for: []
+  pitch:
+    text: The backpack comes with a matching crossbody bag for days out.
+    basis: ours
+    decided: '2026-12-29'
+    source: bagsmart-faro-29l
+variants:
+  - id: bagsmart-faro-29l-300d-oxford
+    name: Faro 29L Travel Backpack Set
+    page: bagsmart-faro-29l
+    link:
+      url: https://www.bagsmart.com/products/faro-29l-carry-on-travel-backpack-set
+      kind: product-page
+      affiliate_url: null
+    fabric:
+      shell: [polyester-300d-oxford]
+      shell_as_written: 300D Oxford Polyester
+    volume_l: 29
+    weight_g: 910
+    dims_cm: {h: 44, w: 29, d: 19}
+    as_written:
+      weight: 0.91 kg (2.01 lb)
+      volume: 29 L
+      dims: 44 cm × 29 cm × 19 cm (17.3" × 11.4" × 7.5")
+    units:
+      weight:
+        metric: {g: 910, from: maker}
+        imperial: {lb: 2.01, from: maker}
+      dims:
+        metric: {cm: [44, 29, 19], from: maker}
+        imperial: {in: [17.3, 11.4, 7.5], from: maker}
+    opening: Clamshell
+    laptop: {max_in: 15.6}
+    price: {amount: 74.99, currency: USD, seller: bagsmart}
+    warranty: 1-Year Warranty
+    colourways:
+      - {name: Bone White, shell: polyester-300d-oxford}
+      - {name: Rust, shell: polyester-300d-oxford}
+      - {name: Black, shell: polyester-300d-oxford}
+      - {name: Arona, shell: polyester-300d-oxford}
+    notes:
+      volume_l: 'Nominal rectangular box from maker dimensions is 24.24 L vs stated 29 L; capacity test method is unstated. Matching EU/AU listings state ''Capacity of Crossbody Bag: 1.5L'' separately.'
+      weight_g: Maker does not state whether 0.91 kg / 2.01 lb includes the detachable crossbody bag. Pack Hacker lists 2 lb (0.9 kg); Shane Bellare lists 910g ≈ 2 lb (no weighing method stated).
+    checks:
+      - date: '2026-12-29'
+        source: bagsmart-faro-29l
+        basis: page
+        method: Maker product page (US metric and imperial views) and Shopify JSON feed
+        fields: [name, fabric.shell, volume_l, weight_g, dims_cm, laptop, price, colourways, warranty]
+    card:
+      opens:
+        value: clamshell
+        words: Clamshell
+        basis: page
+        source: pack-hacker-bagsmart-faro-29l
+        read: '2026-12-29'
+        quote: The main compartment opens like a clamshell, with the front folding out.
+      laptop_access:
+        value: own_compartment
+        basis: page
+        source: pack-hacker-bagsmart-faro-29l
+        read: '2026-12-29'
+        quote: The laptop compartment can fit up to a 16-inch MacBook Pro.
+      laptop_fits:
+        value: {inches: 15.6, device: laptop}
+        basis: page
+        source: bagsmart-faro-29l
+        read: '2026-12-29'
+        quote: 'Laptop: 15.6"'
+      zips:
+        - words: SBS zippers
+          basis: page
+          source: pack-hacker-bagsmart-faro-29l
+          read: '2026-12-29'
+          quote: Polyester, SBS Zippers, Unbranded Hardware
+      max_load: null
+      hip_belt: null
+      load_lifters: null
+      frame_sheet: null
+      bottle_pockets:
+        value: {count: 1, kind: external}
+        basis: page
+        source: pack-hacker-bagsmart-faro-29l
+        read: '2026-12-29'
+        quote: On the left side of the Faro is a water bottle pocket
+      hidden_pocket:
+        value: true
+        basis: page
+        source: pack-hacker-bagsmart-faro-29l
+        read: '2026-12-29'
+        quote: Underneath the side handle is a zippered pocket. It's well-hidden beneath a fabric welt
+      luggage_pass_through:
+        value: true
+        basis: page
+        source: pack-hacker-bagsmart-faro-29l
+        read: '2026-12-29'
+        quote: The back panel is covered in meshed foam, plus it has a luggage pass-through strap.
+features:
+  - id: bagsmart-faro-29l-feature
+    text: A pocket sits out of sight under the side handle.
+    scope: design
+    status: approved
+    sources: [pack-hacker-bagsmart-faro-29l]
+    applies_to: [bagsmart-faro-29l-300d-oxford]
+claims:
+  - id: bsfr29-pro-1
+    kind: pro
+    text: The deep side pocket holds a large insulated bottle firmly.
+    voice: reviewers
+    support: one written review and one saved video example
+    scope: design
+    basis: review
+    sources: [pack-hacker-bagsmart-faro-29l, utmostcoin-bagsmart-faro-29l]
+    observed_on: [bagsmart-faro-29l-300d-oxford]
+    status: approved
+    source_notes:
+      - source: pack-hacker-bagsmart-faro-29l
+        version: null
+        about: Rust 29 L set, two weeks of use. The companion video is the same test.
+      - source: utmostcoin-bagsmart-faro-29l
+        version: null
+        about: Rust 29 L set. BAGSMART supplied the sample. The review includes use on a trip to Japan.
+    evidence:
+      status: supported
+      note: Pack Hacker, External Components, found the deep pocket held insulated bottles securely in the 18–20 oz range. In the saved 04:31 excerpt, UtmostCoin describes the elastic gripping a 40 oz bottle on a supplied 29 L sample. The larger example does not establish a fit for every bottle diameter.
+      checked: '2026-12-29'
+      method: Paraphrased from hands-on sources; version and layout checked against the maker’s page. Video support is from the saved timed excerpts only.
+  - id: bsfr29-pro-2
+    kind: pro
+    text: Lightly packed, the soft bag can squeeze under a plane seat.
+    voice: reviewers
+    support: two reviews
+    scope: design
+    basis: review
+    sources: [travalova-bagsmart-faro-29l, utmostcoin-bagsmart-faro-29l]
+    observed_on: [bagsmart-faro-29l-300d-oxford]
+    status: approved
+    source_notes:
+      - source: travalova-bagsmart-faro-29l
+        version: null
+        about: 29 L set with the matching crossbody bag. The review includes a pack-out and spray test.
+      - source: utmostcoin-bagsmart-faro-29l
+        version: null
+        about: Rust 29 L set. BAGSMART supplied the sample. The review includes use on a trip to Japan.
+    evidence:
+      status: supported
+      note: Travalova describes personal-item use with a light load at 05:17–05:25. UtmostCoin describes stowing it at the feet on planes and trains at 03:32. This is a possible fit, not a guarantee for any airline.
+      checked: '2026-12-29'
+      method: Paraphrased from hands-on sources; version and layout checked against the maker’s page.
+  - id: bsfr29-pro-3
+    kind: pro
+    text: Rain beads on the fabric, though a heavy spray can leave the zips damp.
+    voice: reviewers
+    support: one spray test and one account of rain
+    scope: material
+    basis: review
+    sources: [travalova-bagsmart-faro-29l, utmostcoin-bagsmart-faro-29l]
+    observed_on: [bagsmart-faro-29l-300d-oxford]
+    status: approved
+    source_notes:
+      - source: travalova-bagsmart-faro-29l
+        version: null
+        about: 29 L set with the matching crossbody bag. The review includes a pack-out and spray test.
+      - source: utmostcoin-bagsmart-faro-29l
+        version: null
+        about: Rust 29 L set. BAGSMART supplied the sample. The review includes use on a trip to Japan.
+    evidence:
+      status: supported
+      note: Travalova found slight dampness at the zips after heavy spraying (04:49–04:57). UtmostCoin describes rain beading off the Faro a companion carried in Japan (01:35). The gear that got soaked was in a different bag.
+      checked: '2026-12-29'
+      method: Paraphrased from hands-on sources; version and layout checked against the maker’s page.
+  - id: bsfr29-con-1
+    kind: con
+    text: Shoes in the bottom pocket leave less room for clothes above.
+    voice: reviewers
+    support: three reviews
+    scope: design
+    basis: review
+    sources: [pack-hacker-bagsmart-faro-29l, shane-bellare-bagsmart-faro-29l, utmostcoin-bagsmart-faro-29l]
+    observed_on: [bagsmart-faro-29l-300d-oxford]
+    status: approved
+    source_notes:
+      - source: pack-hacker-bagsmart-faro-29l
+        version: null
+        about: Rust 29 L set, two weeks of use. The companion video is the same test.
+      - source: shane-bellare-bagsmart-faro-29l
+        version: null
+        about: Bone White 29 L set. BAGSMART supplied the sample. Two weeks of use.
+      - source: utmostcoin-bagsmart-faro-29l
+        version: null
+        about: Rust 29 L set. BAGSMART supplied the sample. The review includes use on a trip to Japan.
+    evidence:
+      status: supported
+      note: Pack Hacker describes the shoe compartment pushing into the main space. Shane Bellare at 13:53–13:59 and UtmostCoin at 04:55–04:58 describe the same loss of room. No fixed fraction is assumed.
+      checked: '2026-12-29'
+      method: Paraphrased from hands-on sources; version and layout checked against the maker’s page.
+  - id: bsfr29-con-2
+    kind: con
+    text: The laptop sleeve has no raised bottom.
+    voice: reviewers
+    support: two reviews
+    scope: design
+    basis: review
+    sources: [pack-hacker-bagsmart-faro-29l, shane-bellare-bagsmart-faro-29l]
+    observed_on: [bagsmart-faro-29l-300d-oxford]
+    status: approved
+    source_notes:
+      - source: pack-hacker-bagsmart-faro-29l
+        version: null
+        about: Rust 29 L set, two weeks of use. The companion video is the same test.
+      - source: shane-bellare-bagsmart-faro-29l
+        version: null
+        about: Bone White 29 L set. BAGSMART supplied the sample. Two weeks of use.
+    evidence:
+      status: supported
+      note: Pack Hacker and Shane Bellare (14:45–14:50) both identify the absence of a raised bottom in the 29 L laptop sleeve. Neither measured the gap to the outer base or tested a drop.
+      checked: '2026-12-29'
+      method: Paraphrased from hands-on sources; version and layout checked against the maker’s page.
+  - id: bsfr29-con-3
+    kind: con
+    text: The zips feel basic.
+    voice: reviewers
+    support: two saved video assessments and one qualified written review
+    scope: design
+    basis: review
+    sources: [pack-hacker-bagsmart-faro-29l, shane-bellare-bagsmart-faro-29l, utmostcoin-bagsmart-faro-29l]
+    observed_on: [bagsmart-faro-29l-300d-oxford]
+    status: approved
+    source_notes:
+      - source: pack-hacker-bagsmart-faro-29l
+        version: null
+        about: Rust 29 L set, two weeks of use. The companion video is the same test.
+      - source: shane-bellare-bagsmart-faro-29l
+        version: null
+        about: Bone White 29 L set. BAGSMART supplied the sample. Two weeks of use.
+      - source: utmostcoin-bagsmart-faro-29l
+        version: null
+        about: Rust 29 L set. BAGSMART supplied the sample. The review includes use on a trip to Japan.
+    evidence:
+      status: supported
+      note: Pack Hacker, External Components and two-week check, would have preferred different hardware but found the SBS zips functional with no catching or loss of integrity. Shane Bellare (15:25) rated the hardware entry level on the supplied Bone White set. UtmostCoin (09:55) found the zip end less sturdy than expected on the supplied Rust set. The two video observations come from saved excerpts. The line concerns feel only, without a judgement about stitching or durability.
+      checked: '2026-12-29'
+      method: Paraphrased from hands-on sources; version and layout checked against the maker’s page. Video support is from the saved timed excerpts only.

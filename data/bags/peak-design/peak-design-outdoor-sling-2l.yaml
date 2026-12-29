@@ -1,0 +1,277 @@
+model:
+  id: peak-design-outdoor-sling-2l
+  brand: peak-design
+  label: Outdoor Sling 2L
+  family: Outdoor Sling
+  category: sling
+  sub_styles: [edc-sling]
+  carry_modes: [shoulder, waist]
+  use: [edc, outdoor]
+  build_class: ultralight
+  drawings:
+    - file: drawings/peak-design-outdoor-sling-2l/sketch/peak-design-outdoor-sling-2l-sketch-front.svg
+      kind: drawing
+      view: front
+      shows_variant: peak-design-outdoor-sling-2l
+      credit: Carry Journal
+      permission: own
+    - file: drawings/peak-design-outdoor-sling-2l/sketch/peak-design-outdoor-sling-2l-sketch-iso.svg
+      kind: drawing
+      view: three-quarter
+      shows_variant: peak-design-outdoor-sling-2l
+      credit: Carry Journal
+      permission: own
+    - file: drawings/peak-design-outdoor-sling-2l/sketch/peak-design-outdoor-sling-2l-sketch-back.svg
+      kind: drawing
+      view: back
+      shows_variant: peak-design-outdoor-sling-2l
+      credit: Carry Journal
+      permission: own
+    - file: drawings/peak-design-outdoor-sling-2l/sketch/peak-design-outdoor-sling-2l-sketch-open.svg
+      kind: drawing
+      view: open
+      label: Main compartment
+      shows_variant: peak-design-outdoor-sling-2l
+      credit: Carry Journal
+      permission: own
+  photos: []
+  reviews:
+    - source: pack-hacker-peak-design-outdoor-sling-2l
+      covers: Two weeks of use. A tiny sling that gets lumpy when packed with bulky things.
+      used_for: []
+    - source: sypnotix-peak-design-outdoor-sling-2l
+      covers: 2 L Terra Shell 210D. Written review of the retail design. Affiliate links.
+      used_for: []
+    - source: shotkit-peak-design-outdoor-sling
+      covers: The 2 L specifications list compatible phone models and diagonal entry. The review also covers larger sizes. Sample terms are unclear.
+      used_for: []
+    - source: snapsbyfox-peak-design-outdoor-sling-2l
+      covers: 2 L Terra Shell 210D. Used for several months. Affiliate links.
+      used_for: []
+    - source: nomads-nation-peak-design-outdoor-sling-2l
+      covers: 2 L Terra Shell 210D. Only the findings for this size. General free-gear disclosure. Affiliate links.
+      used_for: []
+  pitch:
+    text: A little sling for just your phone and keys, worn round the waist or across the chest.
+    basis: ours
+    decided: '2026-12-29'
+    source: peak-design-outdoor-sling-2l
+variants:
+  - id: peak-design-outdoor-sling-2l
+    name: Outdoor Sling 2L
+    page: peak-design-outdoor-sling-2l
+    link:
+      url: https://www.peakdesign.com/global/products/outdoor-sling
+      kind: product-page
+      affiliate_url: null
+    fabric:
+      shell: [peak-design-terra-shell-210d]
+      shell_as_written: Terra Shell™ 210D ripstop
+    volume_l: 2
+    weight_g: 177
+    dims_cm: {h: 15, w: 28, d: 7}
+    as_written:
+      weight: 177g (0.39 lbs)
+      volume: 2L
+      dims: 28cm x 15cm x 7cm (11.02" x 5.91" x 2.76")
+    units:
+      weight:
+        metric: {g: 177, from: maker}
+        imperial: {lb: 0.39, from: maker}
+      dims:
+        metric: {cm: [15, 28, 7], from: maker}
+        imperial: {in: [5.91, 11.02, 2.76], from: maker}
+    price: {amount: 59.95, currency: USD, seller: peak-design}
+    warranty: Peak Design Lifetime Product Warranty
+    made_in: Indonesia
+    colourways:
+      - {name: Black, shell: peak-design-terra-shell-210d}
+      - {name: Eclipse, shell: peak-design-terra-shell-210d}
+      - {name: Cloud, shell: peak-design-terra-shell-210d}
+      - {name: Kelp, shell: peak-design-terra-shell-210d}
+    notes:
+      colourways: The Peak Design read shows Black only; the other colours come from the retailer and distributor checks.
+    checks:
+      - date: '2026-12-29'
+        source: peak-design-outdoor-sling-2l
+        basis: page
+        method: Maker product page for this size in Black, read in a browser, US dollar prices
+        fields: [name, volume_l, weight_g, dims_cm, fabric.shell, price]
+      - date: '2026-12-29'
+        source: storming-gravity-peak-design-outdoor-sling-2l
+        basis: page
+        method: Retailer's page for this size, options Black, Eclipse, Cloud
+        fields: [colourways]
+      - date: '2026-12-29'
+        source: ginichi-peak-design-outdoor-sling-2l
+        basis: page
+        method: Ginichi, Peak Design's distributor in Japan, lists Kelp in this size under Peak Design's own number BAS-2-KP-1
+        fields: [colourways]
+      - date: '2026-12-29'
+        source: pack-hacker-peak-design-outdoor-sling-2l
+        basis: page
+        method: Pack Hacker's spec list for this size
+        fields: [warranty, made_in]
+    card:
+      opens: null
+      laptop_access: null
+      laptop_fits: null
+      zips:
+        - words: '#5 weatherproof UltraZip'
+          basis: page
+          source: peak-design-outdoor-sling-2l
+          read: '2026-12-29'
+          quote: 'burly #5 weatherproof UltraZip™'
+      max_load: null
+      hip_belt: null
+      load_lifters: null
+      frame_sheet: null
+      bottle_pockets: null
+      hidden_pocket: null
+      luggage_pass_through: null
+features:
+  - id: peak-design-outdoor-sling-2l-feature
+    text: Unclip the padded strap and turn it round to wear the bag on your other shoulder.
+    scope: design
+    status: approved
+    sources: [peak-design-outdoor-sling-2l]
+    applies_to: [peak-design-outdoor-sling-2l]
+claims:
+  - id: pdos2-pro-3
+    kind: pro
+    text: A large phone fits in the back pocket and sits close against your body.
+    voice: reviewers
+    support: two reviews of the pocket and one large-phone fit report
+    scope: design
+    basis: review
+    sources:
+      - sypnotix-peak-design-outdoor-sling-2l
+      - pack-hacker-peak-design-outdoor-sling-2l
+      - shotkit-peak-design-outdoor-sling
+    observed_on: [peak-design-outdoor-sling-2l]
+    status: approved
+    source_notes:
+      - source: sypnotix-peak-design-outdoor-sling-2l
+        version: null
+        about: 2 L Terra Shell 210D. Written review of the retail design. Affiliate links.
+      - source: pack-hacker-peak-design-outdoor-sling-2l
+        version: pre-production sample
+        about: Pre-production 2 L sample. Only the narrow magnetic opening confirmed on the retail sling carries over.
+      - source: shotkit-peak-design-outdoor-sling
+        version: null
+        about: The 2 L specifications list compatible phone models and diagonal entry. The review also covers larger sizes. Sample terms are unclear.
+    evidence:
+      status: supported
+      note: Sypnotix describes large phones sitting close to the body in the rear pocket. Pack Hacker, Inside The Sling, tried an unspecified phone on a pre-production 2 L and found the magnets tricky with the phone in place. Shotkit lists compatible large phones in its 2 L specifications, without a separate fit test. The saved retail listing confirms the body-side magnetic pocket.
+      checked: '2026-12-29'
+      method: Paraphrased from hands-on sources; version and layout checked against the maker’s page.
+  - id: pdos2-pro-1
+    kind: pro
+    text: A compact camera fits alongside a passport and wallet.
+    voice: reviewers
+    support: one review
+    scope: design
+    basis: review
+    sources: [snapsbyfox-peak-design-outdoor-sling-2l]
+    observed_on: [peak-design-outdoor-sling-2l]
+    status: approved
+    source_notes:
+      - source: snapsbyfox-peak-design-outdoor-sling-2l
+        version: null
+        about: 2 L Terra Shell 210D. Used for several months. Affiliate links.
+    evidence:
+      status: supported
+      note: SnapsByFox packed a Ricoh GR, a pocket video camera, travel documents, wallet and charger at once. A larger fixed-lens camera needed the space to itself.
+      checked: '2026-12-29'
+      method: Paraphrased from hands-on sources; version and layout checked against the maker’s page.
+  - id: pdos2-pro-2
+    kind: pro
+    text: It can fit in a seatback pocket with a passport and a few small essentials inside.
+    voice: reviewers
+    support: one review
+    scope: design
+    basis: review
+    sources: [shotkit-peak-design-outdoor-sling]
+    observed_on: [peak-design-outdoor-sling-2l]
+    status: approved
+    source_notes:
+      - source: shotkit-peak-design-outdoor-sling
+        version: null
+        about: 2 L Terra Shell 210D. Only the findings for this size. Possible supplied sample. Affiliate links.
+    evidence:
+      status: supported
+      note: Shotkit put the 2 L in an aircraft seatback pocket with passports and small essentials inside. This is one trip, separate from the account of using the 7 L in flight. Seat pocket sizes vary.
+      checked: '2026-12-29'
+      method: Paraphrased from hands-on sources; version and layout checked against the maker’s page.
+  - id: pdos2-con-3
+    kind: con
+    text: There’s no padding under a camera when you set the sling down.
+    voice: reviewers
+    support: three reviews of the unpadded base
+    scope: design
+    basis: review
+    sources:
+      - snapsbyfox-peak-design-outdoor-sling-2l
+      - sypnotix-peak-design-outdoor-sling-2l
+      - shotkit-peak-design-outdoor-sling
+    observed_on: [peak-design-outdoor-sling-2l]
+    status: approved
+    source_notes:
+      - source: snapsbyfox-peak-design-outdoor-sling-2l
+        version: null
+        about: 2 L Terra Shell 210D. Used for several months. Affiliate links.
+      - source: sypnotix-peak-design-outdoor-sling-2l
+        version: null
+        about: 2 L Terra Shell 210D. Written review of the retail design. Affiliate links.
+      - source: shotkit-peak-design-outdoor-sling
+        version: null
+        about: 2 L reviewed alongside the two larger slings. The padding discussion covers all three. Possible supplied sample. Affiliate links.
+    evidence:
+      status: supported
+      note: SnapsByFox and Sypnotix both flag the bare base of the 2 L when setting a camera down. Shotkit, Protection and Security Features, places padding only on the body side and strap across the range. This concerns the bottom of the sling, with no separate camera case.
+      checked: '2026-12-29'
+      method: Paraphrased from hands-on sources; version and layout checked against the maker’s page. Shared verdicts pass.
+  - id: pdos2-con-1
+    kind: con
+    text: Worn on the left shoulder, the bag opens outwards and small things can spill out.
+    voice: reviewers
+    support: two reviews
+    scope: design
+    basis: review
+    sources: [sypnotix-peak-design-outdoor-sling-2l, snapsbyfox-peak-design-outdoor-sling-2l]
+    observed_on: [peak-design-outdoor-sling-2l]
+    status: approved
+    source_notes:
+      - source: sypnotix-peak-design-outdoor-sling-2l
+        version: null
+        about: 2 L Terra Shell 210D. Written review of the retail design. Affiliate links.
+      - source: snapsbyfox-peak-design-outdoor-sling-2l
+        version: null
+        about: 2 L Terra Shell 210D. Used for several months. Affiliate links.
+    evidence:
+      status: supported
+      note: Sypnotix described the opening facing away on the left shoulder. SnapsByFox also warned of spilling items when opening it on the left. Neither reported losing anything.
+      checked: '2026-12-29'
+      method: Paraphrased from hands-on sources; version and layout checked against the maker’s page.
+  - id: pdos2-con-2
+    kind: con
+    text: The shoulder pad can end up across your chest when you move the bag to your back.
+    voice: reviewers
+    support: one demonstration and one review of the fixed pad
+    scope: design
+    basis: review
+    sources: [nomads-nation-peak-design-outdoor-sling-2l, snapsbyfox-peak-design-outdoor-sling-2l]
+    observed_on: [peak-design-outdoor-sling-2l]
+    status: approved
+    source_notes:
+      - source: nomads-nation-peak-design-outdoor-sling-2l
+        version: null
+        about: 2 L Terra Shell 210D. Only the findings for this size. General free-gear disclosure. Affiliate links.
+      - source: snapsbyfox-peak-design-outdoor-sling-2l
+        version: null
+        about: 2 L Terra Shell 210D. Used for several months. Affiliate links.
+    evidence:
+      status: supported
+      note: Nomads Nation showed the fixed pad moving onto the torso when switching from front to back (03:53–04:58, 13:10–13:24). SnapsByFox also described adjusting the strap to place the fixed pad.
+      checked: '2026-12-29'
+      method: Paraphrased from hands-on sources; version and layout checked against the maker’s page.

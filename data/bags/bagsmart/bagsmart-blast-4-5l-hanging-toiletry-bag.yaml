@@ -1,0 +1,231 @@
+model:
+  id: bagsmart-blast-4-5l-hanging-toiletry-bag
+  brand: bagsmart
+  label: Blast 4.5L Hanging Toiletry Bag
+  family: Blast
+  category: dopp-kit
+  carry_modes: [hand]
+  use: [travel]
+  build_class: structured
+  drawings:
+    - file: drawings/bagsmart-blast-4-5l-hanging-toiletry-bag/sketch/bagsmart-blast-4-5l-hanging-toiletry-bag-sketch-front.svg
+      kind: drawing
+      view: front
+      shows_variant: bagsmart-blast-4-5l-hanging-toiletry-bag-nylon
+      credit: Carry Journal
+      permission: own
+    - file: drawings/bagsmart-blast-4-5l-hanging-toiletry-bag/sketch/bagsmart-blast-4-5l-hanging-toiletry-bag-sketch-iso.svg
+      kind: drawing
+      view: three-quarter
+      shows_variant: bagsmart-blast-4-5l-hanging-toiletry-bag-nylon
+      credit: Carry Journal
+      permission: own
+    - file: drawings/bagsmart-blast-4-5l-hanging-toiletry-bag/sketch/bagsmart-blast-4-5l-hanging-toiletry-bag-sketch-back.svg
+      kind: drawing
+      view: back
+      shows_variant: bagsmart-blast-4-5l-hanging-toiletry-bag-nylon
+      credit: Carry Journal
+      permission: own
+    - file: drawings/bagsmart-blast-4-5l-hanging-toiletry-bag/sketch/bagsmart-blast-4-5l-hanging-toiletry-bag-sketch-open.svg
+      kind: drawing
+      view: open
+      label: Main compartment
+      shows_variant: bagsmart-blast-4-5l-hanging-toiletry-bag-nylon
+      credit: Carry Journal
+      permission: own
+  photos: []
+  reviews:
+    - source: pack-hacker-bagsmart-blast-4-5l-hanging-toiletry-bag
+      covers: 2 weeks of use on Pecan Brown (7.7/10). Large footprint on counter and in luggage; sturdy base stands upright; front waterproof pocket has no dividers.
+      used_for: []
+    - source: travel-and-leisure-best-toiletry-bags
+      covers: Hands-on packing, wet-pocket and countertop test of the 4.5 L Blast toiletry bag with own photographs; fit a large toiletry load.
+      used_for: []
+  pitch:
+    text: A wash bag for bathrooms with little space round the sink.
+    basis: ours
+    decided: '2026-12-29'
+    source: bagsmart-blast-4-5l-hanging-toiletry-bag
+variants:
+  - id: bagsmart-blast-4-5l-hanging-toiletry-bag-nylon
+    name: Blast 4.5L Hanging Toiletry Bag
+    page: bagsmart-blast-4-5l-hanging-toiletry-bag
+    link:
+      url: https://www.bagsmart.com/products/blast-toiletry-bag
+      kind: product-page
+      affiliate_url: null
+    fabric:
+      shell: [nylon-unspecified]
+      shell_as_written: Nylon
+    volume_l: 4.5
+    weight_g: 300
+    dims_cm: {h: 15, w: 26, d: 12}
+    as_written:
+      weight: 0.66lbs / 300g
+      volume: 4.5L
+      dims: 26cm x 12cm x 15cm / 10.24" x 4.72" x 5.9"
+    units:
+      weight:
+        metric: {g: 300, from: maker}
+        imperial: {lb: 0.66, from: maker}
+      dims:
+        metric: {cm: [15, 26, 12], from: maker}
+        imperial: {in: [5.9, 10.24, 4.72], from: maker}
+    opening: Dual-zip wide top lid
+    price: {amount: 29.99, currency: USD, seller: bagsmart}
+    warranty: 1-year free replacement for manufacturing defects
+    colourways:
+      - {name: Mossy, shell: nylon-unspecified}
+      - {name: Peyote, shell: nylon-unspecified}
+      - {name: Rose Dawn, shell: nylon-unspecified}
+      - {name: Pecan Brown, shell: nylon-unspecified}
+      - {name: Navy Blue, shell: nylon-unspecified}
+    checks:
+      - date: '2026-12-29'
+        source: bagsmart-blast-4-5l-hanging-toiletry-bag
+        basis: page
+        method: Maker product page and Shopify JSON feed (US)
+        fields: [name, fabric.shell, volume_l, weight_g, dims_cm, price, colourways, warranty, opening]
+    card:
+      opens: null
+      laptop_access: null
+      laptop_fits: null
+      zips: []
+      max_load: null
+      hip_belt: null
+      load_lifters: null
+      frame_sheet: null
+      bottle_pockets: null
+      hidden_pocket: null
+      luggage_pass_through: null
+features:
+  - id: bagsmart-blast-4-5l-hanging-toiletry-bag-feature
+    text: Hang it from a towel rail and swivel the bag to face you.
+    scope: design
+    status: approved
+    sources: [bagsmart-blast-4-5l-hanging-toiletry-bag]
+    applies_to: [bagsmart-blast-4-5l-hanging-toiletry-bag-nylon]
+claims:
+  - id: bsbt45-pro-1
+    kind: pro
+    text: Half a dozen travel-size bottles fit in the front pocket alone.
+    voice: reviewers
+    support: one packing example and one review of overall capacity
+    scope: design
+    basis: review
+    sources: [pack-hacker-bagsmart-blast-4-5l-hanging-toiletry-bag, travel-and-leisure-best-toiletry-bags]
+    observed_on: [bagsmart-blast-4-5l-hanging-toiletry-bag-nylon]
+    status: approved
+    source_notes:
+      - source: pack-hacker-bagsmart-blast-4-5l-hanging-toiletry-bag
+        version: null
+        about: Pecan Brown, 4.5 L. Two weeks of use. The companion video covers the same test.
+      - source: travel-and-leisure-best-toiletry-bags
+        version: null
+        about: Exact 4.5 L bag. Only the packing, wet-pocket and counter observations confirmed in the source check are used.
+    evidence:
+      status: supported
+      note: Pack Hacker fitted six travel-size bottles in the front pocket of the Pecan Brown bag. Travel + Leisure confirms generous overall capacity in its own packing test. Only Pack Hacker gives the bottle count.
+      checked: '2026-12-29'
+      method: Paraphrased from hands-on sources; version and layout checked against the maker’s page.
+  - id: bsbt45-pro-2
+    kind: pro
+    text: It stands up on the counter even when it’s nearly empty.
+    voice: reviewers
+    support: one review of stability and one of counter use
+    scope: design
+    basis: review
+    sources: [pack-hacker-bagsmart-blast-4-5l-hanging-toiletry-bag, travel-and-leisure-best-toiletry-bags]
+    observed_on: [bagsmart-blast-4-5l-hanging-toiletry-bag-nylon]
+    status: approved
+    source_notes:
+      - source: pack-hacker-bagsmart-blast-4-5l-hanging-toiletry-bag
+        version: null
+        about: Pecan Brown, 4.5 L. Two weeks of use. The companion video covers the same test.
+      - source: travel-and-leisure-best-toiletry-bags
+        version: null
+        about: Exact 4.5 L bag. Only the packing, wet-pocket and counter observations confirmed in the source check are used.
+    evidence:
+      status: supported
+      note: Pack Hacker found the base kept the bag upright regardless of the load. Travel + Leisure also used the bag on a counter, without specifying the load.
+      checked: '2026-12-29'
+      method: Paraphrased from hands-on sources; version and layout checked against the maker’s page.
+  - id: bsbt45-pro-3
+    kind: pro
+    text: The lined front pocket keeps liquid toiletries separate from dry ones.
+    voice: reviewers
+    support: two reviews
+    scope: design
+    basis: review
+    sources: [pack-hacker-bagsmart-blast-4-5l-hanging-toiletry-bag, travel-and-leisure-best-toiletry-bags]
+    observed_on: [bagsmart-blast-4-5l-hanging-toiletry-bag-nylon]
+    status: approved
+    source_notes:
+      - source: pack-hacker-bagsmart-blast-4-5l-hanging-toiletry-bag
+        version: null
+        about: Pecan Brown, 4.5 L. Two weeks of use. The companion video covers the same test.
+      - source: travel-and-leisure-best-toiletry-bags
+        version: null
+        about: Exact 4.5 L bag. Only the packing, wet-pocket and counter observations confirmed in the source check are used.
+    evidence:
+      status: supported
+      note: Pack Hacker, Inside The Toiletry Bag, packed travel-size liquids in the clear-lined front pocket. Travel + Leisure used the front wet storage on the 4.5 L Blast to keep bottles of liquids apart from dry items. Neither test establishes spill containment.
+      checked: '2026-12-29'
+      method: Paraphrased from hands-on sources; version and layout checked against the maker’s page.
+  - id: bsbt45-con-1
+    kind: con
+    text: It takes up a lot of room in a suitcase.
+    voice: reviewers
+    support: one review
+    scope: design
+    basis: review
+    sources: [pack-hacker-bagsmart-blast-4-5l-hanging-toiletry-bag]
+    observed_on: [bagsmart-blast-4-5l-hanging-toiletry-bag-nylon]
+    status: approved
+    source_notes:
+      - source: pack-hacker-bagsmart-blast-4-5l-hanging-toiletry-bag
+        version: null
+        about: Pecan Brown, 4.5 L. Two weeks of use. The companion video covers the same test.
+    evidence:
+      status: supported
+      note: Pack Hacker found the boxy footprint large both in luggage and on a bathroom counter.
+      checked: '2026-12-29'
+      method: Paraphrased from hands-on sources; version and layout checked against the maker’s page.
+  - id: bsbt45-con-3
+    kind: con
+    text: There are no loops in the front pocket to stop bottles sliding about.
+    voice: reviewers
+    support: one review
+    scope: design
+    basis: review
+    sources: [pack-hacker-bagsmart-blast-4-5l-hanging-toiletry-bag]
+    observed_on: [bagsmart-blast-4-5l-hanging-toiletry-bag-nylon]
+    status: approved
+    source_notes:
+      - source: pack-hacker-bagsmart-blast-4-5l-hanging-toiletry-bag
+        version: null
+        about: Pecan Brown, 4.5 L. Two weeks of use. The companion video covers the same test.
+    evidence:
+      status: supported
+      note: Pack Hacker found no loops or dividers in the front pocket. The main compartment has its own loops.
+      checked: '2026-12-29'
+      method: Paraphrased from hands-on sources; version and layout checked against the maker’s page.
+  - id: bsbt45-con-2
+    kind: con
+    text: A damp toothbrush stays wet if you zip the lid pocket shut.
+    voice: reviewers
+    support: one review
+    scope: design
+    basis: review
+    sources: [pack-hacker-bagsmart-blast-4-5l-hanging-toiletry-bag]
+    observed_on: [bagsmart-blast-4-5l-hanging-toiletry-bag-nylon]
+    status: approved
+    source_notes:
+      - source: pack-hacker-bagsmart-blast-4-5l-hanging-toiletry-bag
+        version: null
+        about: Pecan Brown, 4.5 L. Two weeks of use. The companion video covers the same test.
+    evidence:
+      status: supported
+      note: Pack Hacker found a damp toothbrush needed the PVC lid pocket left partly open to dry.
+      checked: '2026-12-29'
+      method: Paraphrased from hands-on sources; version and layout checked against the maker’s page.

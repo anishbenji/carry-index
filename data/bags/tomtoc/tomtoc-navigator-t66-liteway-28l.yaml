@@ -1,0 +1,364 @@
+model:
+  id: tomtoc-navigator-t66-liteway-28l
+  brand: tomtoc
+  label: Navigator-T66 Liteway Travel Laptop Backpack 28L
+  family: Navigator-T66
+  category: backpack
+  sub_styles: [travel-pack]
+  carry_modes: [backpack_straps, hand]
+  use: [travel]
+  build_class: structured
+  drawings:
+    - file: drawings/tomtoc-navigator-t66-liteway-28l/sketch/tomtoc-navigator-t66-liteway-28l-sketch-front.svg
+      kind: drawing
+      view: front
+      shows_variant: tomtoc-navigator-t66-liteway-28l-ripstop
+      credit: Carry Journal
+      permission: own
+    - file: drawings/tomtoc-navigator-t66-liteway-28l/sketch/tomtoc-navigator-t66-liteway-28l-sketch-iso.svg
+      kind: drawing
+      view: three-quarter
+      shows_variant: tomtoc-navigator-t66-liteway-28l-ripstop
+      credit: Carry Journal
+      permission: own
+    - file: drawings/tomtoc-navigator-t66-liteway-28l/sketch/tomtoc-navigator-t66-liteway-28l-sketch-back.svg
+      kind: drawing
+      view: back
+      shows_variant: tomtoc-navigator-t66-liteway-28l-ripstop
+      credit: Carry Journal
+      permission: own
+  photos: []
+  reviews:
+    - source: pack-hacker-tomtoc-navigator-t66-liteway-28l
+      covers: Tested exact 28L Liteway in Black. Packed 5–7 days of warm-weather clothing with compression cubes; noted sagginess when lightly packed and long zip pulls catching on neighbouring tracks.
+      used_for: []
+    - source: nomads-nation-tomtoc-navigator-t66-liteway
+      covers: Tested 28L and 40L Liteway side by side. Fit one large cube, one small cube, a toiletry kit and a tech pouch in the 28L; noted thinner padding than Classic T66 and compression straps obstructing zips.
+      used_for: []
+    - source: onebag-tomtoc-liteway-28l-owner
+      covers: One buyer identifies the T66 Liteway 28 L used for short work trips. No evidence for the Trail Wanderer price.
+      used_for: []
+  pitch:
+    text: A weekend backpack with a separate compartment for a laptop and tablet.
+    basis: ours
+    decided: '2026-12-29'
+    source: tomtoc-navigator-t66-liteway-28l
+variants:
+  - id: tomtoc-navigator-t66-liteway-28l-ripstop
+    name: Navigator-T66 Liteway Travel Laptop Backpack 28L
+    short_name: 400D ripstop polyester
+    page: tomtoc-navigator-t66-liteway-28l
+    link:
+      url: https://www.tomtoc.com/products/navigator-t66-liteway-28l-travel-backpack
+      kind: product-page
+      affiliate_url: null
+    fabric:
+      shell: [polyester-400d-recycled]
+      shell_as_written: Sustainable 400D Ripstop Polyester
+      base: 1680D Abrasion-resistant Polyester
+      base_material: polyester-1680d
+    volume_l: 28
+    weight_g: 1000
+    dims_cm: {h: 45, w: 30, d: 20}
+    laptop: {max_in: 16}
+    as_written:
+      weight: 2.20 lbs (1 kg)
+      volume: 28L
+      dims: 'Height: 17.72" (45 cm) × Width: 11.81" (30 cm) × Depth: 7.87" (20 cm)'
+    units:
+      weight:
+        metric: {g: 1000, from: maker}
+        imperial: {lb: 2.2, from: maker}
+      dims:
+        metric: {cm: [45, 30, 20], from: maker}
+        imperial: {in: [17.72, 11.81, 7.87], from: maker}
+    opening: Clamshell main compartment plus 180-degree rear laptop compartment with pass-through flap
+    price: {amount: 89.99, currency: USD, seller: tomtoc}
+    warranty: 1 year, or 2 years if the bag is registered.
+    colourways:
+      - {name: Black, shell: polyester-400d-recycled}
+      - {name: Gray, shell: polyester-400d-recycled}
+      - {name: Green, shell: polyester-400d-recycled}
+      - {name: Dark Blue, shell: polyester-400d-recycled}
+    notes:
+      weight_g: Pack Hacker text states 2.09 lb (950 g) and spec box 2.2 lb (1 kg); Nomads Nation lists 2.3 lb (1.04 kg).
+      fabric: Nomads Nation refers to the shell as ripstop nylon; maker page and gallery cards state 400D ripstop polyester with 1680D polyester base.
+    checks:
+      - date: '2026-12-29'
+        source: tomtoc-navigator-t66-liteway-28l
+        basis: page
+        method: 'US maker product page; regular price before 12% cart discount; fabric denier from gallery #15/#20.'
+        fields: [name, fabric.shell, fabric.base, volume_l, weight_g, dims_cm, laptop, price, colourways, opening]
+      - date: '2026-12-29'
+        source: tomtoc-warranty
+        basis: page
+        method: 'Maker warranty policy: one year from purchase, two when registered.'
+        fields: [warranty]
+    card:
+      opens:
+        value: clamshell_flat
+        words: Clamshell opening
+        basis: page
+        source: tomtoc-navigator-t66-liteway-28l
+        read: '2026-12-29'
+        quote: Clamshell opening for suitcase-style packing and unpacking
+      laptop_access:
+        value: own_compartment
+        basis: page
+        source: tomtoc-navigator-t66-liteway-28l
+        read: '2026-12-29'
+        quote: TSA-friendly laptop compartment opens 90°–180° for security
+      laptop_fits:
+        value: {inches: 16, device: laptop}
+        basis: page
+        source: tomtoc-navigator-t66-liteway-28l
+        read: '2026-12-29'
+        quote: Laptop compartment fits devices up to 16"
+      zips:
+        - words: YKK zippers
+          basis: page
+          source: tomtoc-navigator-t66-liteway-28l
+          read: '2026-12-29'
+          quote: Premium YKK zippers for reliable performance
+      max_load: null
+      hip_belt: null
+      load_lifters: null
+      frame_sheet: null
+      bottle_pockets:
+        value: {count: 2, kind: external}
+        basis: page
+        source: tomtoc-navigator-t66-liteway-28l
+        read: '2026-12-29'
+        quote: Side pockets for bottles and travel liquids
+      hidden_pocket: null
+      luggage_pass_through:
+        value: true
+        basis: page
+        source: tomtoc-navigator-t66-liteway-28l
+        read: '2026-12-29'
+        quote: Luggage pass-through strap for suitcase attachment
+  - id: tomtoc-navigator-t66-liteway-28l-trail-wanderer
+    name: Navigator-T66 Liteway Travel Laptop Backpack 28L - Trail Wanderer Edition
+    short_name: Trail Wanderer Edition
+    page: tomtoc-navigator-t66-liteway-28l-trail-wanderer
+    link:
+      url: https://www.tomtoc.com/products/navigator-t66-liteway-travel-laptop-backpack-28l-trail-wanderer-edition
+      kind: product-page
+      affiliate_url: null
+    fabric:
+      shell: [polyester-400d]
+      shell_as_written: Sustainable 400D Ripstop Polyester
+      base: 1680D Abrasion-resistant Polyester
+      base_material: polyester-1680d
+    volume_l: 28
+    weight_g: 1000
+    dims_cm: {h: 45, w: 30, d: 20}
+    laptop: {max_in: 16}
+    as_written:
+      weight: 2.20 lbs (1 kg)
+      volume: 28L
+      dims: 'Height: 17.72" (45 cm) × Width: 11.81" (30 cm) × Depth: 7.87" (20 cm)'
+    units:
+      weight:
+        metric: {g: 1000, from: maker}
+        imperial: {lb: 2.2, from: maker}
+      dims:
+        metric: {cm: [45, 30, 20], from: maker}
+        imperial: {in: [17.72, 11.81, 7.87], from: maker}
+    opening: Clamshell main compartment plus 180-degree rear laptop compartment with pass-through flap
+    price: {amount: 99.99, currency: USD, seller: tomtoc}
+    warranty: 1 year, or 2 years if the bag is registered.
+    colourways:
+      - {name: Moss Green, shell: polyester-400d}
+    checks:
+      - date: '2026-12-29'
+        source: tomtoc-navigator-t66-liteway-28l-trail-wanderer
+        basis: page
+        method: 'US maker Trail Wanderer 28L product page and gallery #13/#18.'
+        fields: [name, fabric.shell, fabric.base, volume_l, weight_g, dims_cm, laptop, price, colourways, opening]
+      - date: '2026-12-29'
+        source: tomtoc-warranty
+        basis: page
+        method: 'Maker warranty policy: one year from purchase, two when registered.'
+        fields: [warranty]
+    card:
+      opens:
+        value: clamshell_flat
+        words: Clamshell opening
+        basis: page
+        source: tomtoc-navigator-t66-liteway-28l-trail-wanderer
+        read: '2026-12-29'
+        quote: Clamshell main compartment for suitcase-style packing
+      laptop_access:
+        value: own_compartment
+        basis: page
+        source: tomtoc-navigator-t66-liteway-28l-trail-wanderer
+        read: '2026-12-29'
+        quote: TSA-friendly laptop compartment opens 90°–180° for security checks
+      laptop_fits:
+        value: {inches: 16, device: laptop}
+        basis: page
+        source: tomtoc-navigator-t66-liteway-28l-trail-wanderer
+        read: '2026-12-29'
+        quote: Dedicated padded compartment fits a 16" laptop and 13" iPad
+      zips:
+        - words: YKK zippers
+          basis: page
+          source: tomtoc-navigator-t66-liteway-28l-trail-wanderer
+          read: '2026-12-29'
+          quote: Premium YKK zippers for reliable everyday use
+      max_load: null
+      hip_belt: null
+      load_lifters: null
+      frame_sheet: null
+      bottle_pockets:
+        value: {count: 2, kind: external}
+        basis: page
+        source: tomtoc-navigator-t66-liteway-28l-trail-wanderer
+        read: '2026-12-29'
+        quote: Side pockets for bottles and travel liquids
+      hidden_pocket: null
+      luggage_pass_through:
+        value: true
+        basis: page
+        source: tomtoc-navigator-t66-liteway-28l-trail-wanderer
+        read: '2026-12-29'
+        quote: Rear luggage pass-through for suitcase attachment
+features:
+  - id: tomtoc-navigator-t66-liteway-28l-feature
+    text: A panel folds down to stiffen the base and folds away when you pack light.
+    scope: design
+    status: approved
+    sources: [pack-hacker-tomtoc-navigator-t66-liteway-28l]
+    applies_to: [tomtoc-navigator-t66-liteway-28l-ripstop, tomtoc-navigator-t66-liteway-28l-trail-wanderer]
+claims:
+  - id: tt66l28-pro-3
+    kind: pro
+    text: It feels well made for a budget travel pack.
+    voice: reviewers
+    support: one review and one owner review
+    scope: general
+    basis: review
+    sources: [pack-hacker-tomtoc-navigator-t66-liteway-28l, onebag-tomtoc-liteway-28l-owner]
+    observed_on: [tomtoc-navigator-t66-liteway-28l-ripstop]
+    status: approved
+    source_notes:
+      - source: pack-hacker-tomtoc-navigator-t66-liteway-28l
+        version: standard version
+        about: Black 28 L Liteway in standard ripstop polyester. Two weeks of use.
+      - source: onebag-tomtoc-liteway-28l-owner
+        version: standard version
+        about: One buyer identifies the T66 Liteway 28 L used for short work trips. No evidence for the Trail Wanderer price.
+    evidence:
+      status: supported
+      note: Pack Hacker, External Components and conclusion, praised the hardware on the standard 28 L Liteway and rated it a budget option. A buyer in r/onebag who used the same size for work trips praised the build and value. Only Pack Hacker mentioned the quality of the zips. No long-term wear or Trail Wanderer price claim.
+      checked: '2026-12-29'
+      method: Paraphrased from hands-on sources; version and layout checked against the maker’s page.
+  - id: tt66l28-pro-1
+    kind: pro
+    text: With compression cubes there’s room for several days’ worth of light clothes and a pair of sandals.
+    voice: reviewers
+    support: one review of this load and one of packing cubes
+    scope: design
+    basis: review
+    sources: [pack-hacker-tomtoc-navigator-t66-liteway-28l, nomads-nation-tomtoc-navigator-t66-liteway]
+    observed_on: [tomtoc-navigator-t66-liteway-28l-ripstop]
+    status: approved
+    source_notes:
+      - source: pack-hacker-tomtoc-navigator-t66-liteway-28l
+        version: null
+        about: Black 28 L Liteway in standard ripstop polyester. Two weeks of use.
+      - source: nomads-nation-tomtoc-navigator-t66-liteway
+        version: null
+        about: Standard Liteway 28 L and 40 L tested together. Size-specific packing examples are kept separate from joint observations.
+    evidence:
+      status: supported
+      note: Pack Hacker packed five to seven days of light clothing in compression cubes, plus sandals and toiletries, with little room left. Nomads Nation’s separate 28 L packing example fitted a large cube, a small cube, a wash kit and a tech pouch. The sandals come from the first example only.
+      checked: '2026-12-29'
+      method: Paraphrased from hands-on sources; version and layout checked against the maker’s page.
+  - id: tt66l28-pro-2
+    kind: pro
+    text: Pack a wash bag on top and you can get it out through the laptop compartment.
+    voice: reviewers
+    support: one demonstration and one review of the connecting flap
+    scope: design
+    basis: review
+    sources: [pack-hacker-tomtoc-navigator-t66-liteway-28l, nomads-nation-tomtoc-navigator-t66-liteway]
+    observed_on: [tomtoc-navigator-t66-liteway-28l-ripstop]
+    status: approved
+    source_notes:
+      - source: pack-hacker-tomtoc-navigator-t66-liteway-28l
+        version: null
+        about: Black 28 L Liteway in standard ripstop polyester. Two weeks of use.
+      - source: nomads-nation-tomtoc-navigator-t66-liteway
+        version: null
+        about: Standard Liteway 28 L and 40 L tested together. Size-specific packing examples are kept separate from joint observations.
+    evidence:
+      status: supported
+      note: Pack Hacker describes reaching through the zipped divider at security for a wash bag packed on top. Nomads Nation describes the connecting flap in the joint review. Both sizes have the same route through the divider. The wash bag example comes from the 28 L.
+      checked: '2026-12-29'
+      method: Paraphrased from hands-on sources; version and layout checked against the maker’s page.
+  - id: tt66l28-con-1
+    kind: con
+    text: The straps on the left need undoing before the front opens flat.
+    voice: reviewers
+    support: one review of the left buckles and one of zip access
+    scope: design
+    basis: review
+    sources: [pack-hacker-tomtoc-navigator-t66-liteway-28l, nomads-nation-tomtoc-navigator-t66-liteway]
+    observed_on: [tomtoc-navigator-t66-liteway-28l-ripstop]
+    status: approved
+    source_notes:
+      - source: pack-hacker-tomtoc-navigator-t66-liteway-28l
+        version: null
+        about: Black 28 L Liteway in standard ripstop polyester. Two weeks of use.
+      - source: nomads-nation-tomtoc-navigator-t66-liteway
+        version: null
+        about: Standard Liteway 28 L and 40 L tested together. Size-specific packing examples are kept separate from joint observations.
+    evidence:
+      status: supported
+      note: Pack Hacker specifically had to release the left compression straps to open the 28 L from the front. Nomads Nation notes zip obstruction on the shared strap layout. Neither finding requires undoing every strap.
+      checked: '2026-12-29'
+      method: Paraphrased from hands-on sources; version and layout checked against the maker’s page.
+  - id: tt66l28-con-2
+    kind: con
+    text: The soft fabric sags when there’s little inside.
+    voice: reviewers
+    support: one review of sagging and one of the fabric
+    scope: material
+    basis: review
+    sources: [pack-hacker-tomtoc-navigator-t66-liteway-28l, nomads-nation-tomtoc-navigator-t66-liteway]
+    observed_on: [tomtoc-navigator-t66-liteway-28l-ripstop]
+    applies_to: [tomtoc-navigator-t66-liteway-28l-ripstop]
+    status: approved
+    source_notes:
+      - source: pack-hacker-tomtoc-navigator-t66-liteway-28l
+        version: null
+        about: Black 28 L Liteway in standard ripstop polyester. Two weeks of use.
+      - source: nomads-nation-tomtoc-navigator-t66-liteway
+        version: null
+        about: Standard Liteway 28 L and 40 L tested together. Size-specific packing examples are kept separate from joint observations.
+    evidence:
+      status: supported
+      note: Pack Hacker reports sagging on lightly packed commutes in its 28 L fit notes. Tightening the side straps helped. Nomads Nation describes the flexible shell on both Liteways and reports that the filled bag stands up.
+      checked: '2026-12-29'
+      method: Paraphrased from hands-on sources; version and layout checked against the maker’s page.
+  - id: tt66l28-con-3
+    kind: con
+    text: The cord on the top pocket can catch in the laptop zip.
+    voice: reviewers
+    support: one review
+    scope: design
+    basis: review
+    sources: [pack-hacker-tomtoc-navigator-t66-liteway-28l]
+    observed_on: [tomtoc-navigator-t66-liteway-28l-ripstop]
+    status: approved
+    source_notes:
+      - source: pack-hacker-tomtoc-navigator-t66-liteway-28l
+        version: null
+        about: Black 28 L Liteway in standard ripstop polyester. Two weeks of use.
+    evidence:
+      status: supported
+      note: Pack Hacker’s external components section describes repeated catches between neighbouring zip pulls and tracks on the 28 L. The top pocket cord and laptop zip are the specific pair it names.
+      checked: '2026-12-29'
+      method: Paraphrased from hands-on sources; version and layout checked against the maker’s page.

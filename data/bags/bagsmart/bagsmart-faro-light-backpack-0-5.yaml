@@ -1,0 +1,137 @@
+model:
+  id: bagsmart-faro-light-backpack-0-5
+  brand: bagsmart
+  label: Faro Light Backpack 0.5 (26L)
+  family: Faro
+  category: backpack
+  sub_styles: [daypack]
+  carry_modes: [backpack_straps, hand]
+  use: [edc, outdoor]
+  build_class: ultralight
+  drawings:
+    - file: drawings/bagsmart-faro-light-backpack-0-5/sketch/bagsmart-faro-light-backpack-0-5-sketch-front.svg
+      kind: drawing
+      view: front
+      shows_variant: bagsmart-faro-light-backpack-0-5-cordura
+      credit: Carry Journal
+      permission: own
+    - file: drawings/bagsmart-faro-light-backpack-0-5/sketch/bagsmart-faro-light-backpack-0-5-sketch-iso.svg
+      kind: drawing
+      view: three-quarter
+      shows_variant: bagsmart-faro-light-backpack-0-5-cordura
+      credit: Carry Journal
+      permission: own
+    - file: drawings/bagsmart-faro-light-backpack-0-5/sketch/bagsmart-faro-light-backpack-0-5-sketch-back.svg
+      kind: drawing
+      view: back
+      shows_variant: bagsmart-faro-light-backpack-0-5-cordura
+      credit: Carry Journal
+      permission: own
+    - file: drawings/bagsmart-faro-light-backpack-0-5/sketch/bagsmart-faro-light-backpack-0-5-sketch-open.svg
+      kind: drawing
+      view: open
+      label: Main compartment
+      shows_variant: bagsmart-faro-light-backpack-0-5-cordura
+      credit: Carry Journal
+      permission: own
+  photos: []
+  reviews: []
+  pitch:
+    text: A light daypack for the walk to work or a day in the hills.
+    basis: ours
+    decided: '2026-12-29'
+    source: bagsmart-faro-light-backpack-0-5
+variants:
+  - id: bagsmart-faro-light-backpack-0-5-cordura
+    name: Faro Light Backpack 0.5
+    page: bagsmart-faro-light-backpack-0-5
+    link:
+      url: https://www.bagsmart.com/products/faro-light-backpack-0-5
+      kind: product-page
+      affiliate_url: null
+    fabric:
+      shell: [bagsmart-cordura-nylon]
+      shell_as_written: Nylon（Fluor-Free Cordura）
+      lining: polyester
+    volume_l: 26
+    weight_g: 520
+    dims_cm: {h: 48, w: 28.5, d: 20.5}
+    as_written:
+      weight: 0.52 kg / 520g / 1.15 lb
+      volume: 26L
+      dims: 28.5 cm x 20.5 cm x 48 cm / 11.2" x 8.1" x 18.9"
+    units:
+      weight:
+        metric: {g: 520, from: maker}
+        imperial: {lb: 1.15, from: maker}
+      dims:
+        metric: {cm: [48, 28.5, 20.5], from: maker}
+        imperial: {in: [18.9, 11.2, 8.1], from: maker}
+    opening: Front-panel clamshell
+    laptop: {max_in: 15}
+    price: {amount: 79.99, currency: USD, seller: bagsmart}
+    warranty: 1-Year Warranty
+    colourways:
+      - {name: Black, shell: bagsmart-cordura-nylon}
+      - {name: Icy Blue, shell: bagsmart-cordura-nylon}
+      - {name: Mediterranea, shell: bagsmart-cordura-nylon}
+      - {name: Moss, shell: bagsmart-cordura-nylon}
+    notes:
+      fabric: Page states 'Nylon（Fluor-Free Cordura）' and 'Water-Repellent CORDURA® Nylon' without a denier.
+      laptop_access: Open gallery photo shows the laptop sleeve against the back wall inside the main compartment; separate external access is unverified.
+    checks:
+      - date: '2026-12-29'
+        source: bagsmart-faro-light-backpack-0-5
+        basis: page
+        method: Maker product page, US imperial storefront view, and Shopify JSON feed
+        fields: [name, fabric.shell, fabric.lining, volume_l, weight_g, dims_cm, laptop, price, colourways, warranty]
+    card:
+      opens: null
+      laptop_access:
+        value: inside_main
+        basis: ours
+        decided: '2026-12-29'
+        looked_at: [bagsmart-faro-light-backpack-0-5]
+      laptop_fits:
+        value: {inches: 15, device: laptop}
+        basis: page
+        source: bagsmart-faro-light-backpack-0-5
+        read: '2026-12-29'
+        quote: Fits up to 15"
+      zips: []
+      max_load: null
+      hip_belt:
+        value: included
+        words: Removable
+        basis: page
+        source: bagsmart-faro-light-backpack-0-5
+        read: '2026-12-29'
+        quote: Removable Hip Belt
+      load_lifters: null
+      frame_sheet:
+        value: true
+        words: Removable support board
+        basis: page
+        source: bagsmart-faro-light-backpack-0-5
+        read: '2026-12-29'
+        quote: removable support board
+      bottle_pockets:
+        value: {count: 2, kind: external}
+        basis: page
+        source: bagsmart-faro-light-backpack-0-5
+        read: '2026-12-29'
+        quote: Dual bottle pockets
+      hidden_pocket: null
+      luggage_pass_through:
+        value: true
+        basis: ours
+        decided: '2026-12-29'
+        looked_at: [bagsmart-faro-light-backpack-0-5]
+features:
+  - id: bagsmart-faro-light-backpack-0-5-feature
+    text: You can take the support board out of the back panel.
+    scope: design
+    status: approved
+    sources: [bagsmart-faro-light-backpack-0-5]
+    applies_to: [bagsmart-faro-light-backpack-0-5-cordura]
+claims: []

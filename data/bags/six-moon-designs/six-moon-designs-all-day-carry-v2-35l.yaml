@@ -1,0 +1,310 @@
+model:
+  id: six-moon-designs-all-day-carry-v2-35l
+  brand: six-moon-designs
+  label: All Day Carry V2 35L
+  family: All Day Carry
+  category: backpack
+  sub_styles: [travel-pack]
+  carry_modes: [backpack_straps, hand]
+  use: [travel, outdoor]
+  build_class: structured
+  drawings:
+    - file: drawings/six-moon-designs-all-day-carry-v2-35l/sketch/six-moon-designs-all-day-carry-v2-35l-sketch-front.svg
+      kind: drawing
+      view: front
+      shows_variant: null
+      credit: Carry Journal
+      permission: own
+    - file: drawings/six-moon-designs-all-day-carry-v2-35l/sketch/six-moon-designs-all-day-carry-v2-35l-sketch-iso.svg
+      kind: drawing
+      view: three-quarter
+      shows_variant: null
+      credit: Carry Journal
+      permission: own
+    - file: drawings/six-moon-designs-all-day-carry-v2-35l/sketch/six-moon-designs-all-day-carry-v2-35l-sketch-side.svg
+      kind: drawing
+      view: side
+      shows_variant: null
+      credit: Carry Journal
+      permission: own
+    - file: drawings/six-moon-designs-all-day-carry-v2-35l/sketch/six-moon-designs-all-day-carry-v2-35l-sketch-back.svg
+      kind: drawing
+      view: back
+      shows_variant: null
+      credit: Carry Journal
+      permission: own
+  photos: []
+  reviews:
+    - source: travel-bulletin-best-travel-backpacks
+      covers: Roundup entry (8 Oct 2026) covering both 35L and 45L without naming which size was tested. Notes hiking-pack fit and generous carry; no measured capacity.
+      used_for: []
+  pitch:
+    text: A weekend backpack that opens flat like a suitcase and has an adjustable hiking harness.
+    basis: ours
+    decided: '2026-12-29'
+    source: six-moon-designs-all-day-carry-v2
+variants:
+  - id: six-moon-designs-all-day-carry-v2-35l-ultra-200x
+    name: All Day Carry V2 35L ULTRA 200X
+    short_name: ULTRA 200X
+    page: six-moon-designs-all-day-carry-v2
+    link:
+      url: https://www.sixmoondesigns.com/products/all-day-carry-travel-backpack-v2
+      kind: product-page
+      affiliate_url: null
+    fabric:
+      shell: [ultra-200x]
+      shell_as_written: Ultra 200 X
+      lining: Challenge Sailcloth RBC200
+      other: Challenge Sailcloth UltraStretch pockets; waterproof zippers
+    volume_l: 35
+    weight_g: 1360
+    dims_cm: {h: 53, w: 30, d: 18}
+    as_written:
+      weight: 48.0 oz / 1,360 g
+      dims: 12″ × 21″ × 7″ (30 × 53 × 18 cm)
+    units:
+      weight:
+        metric: {g: 1360, from: maker}
+        imperial: {lb: 3.0, shown: 48 oz, from: maker}
+      dims:
+        metric: {cm: [53, 30, 18], from: maker}
+        imperial: {in: [21, 12, 7], from: maker}
+    price: {amount: 465, currency: USD, seller: six-moon-designs}
+    colourways:
+      - {name: Black Magic}
+    warranty: Lifetime Product Support
+    checks:
+      - date: '2026-12-29'
+        source: six-moon-designs-all-day-carry-v2
+        basis: page
+        method: Maker product page re-read, US prices, Specifications and Features
+        fields: [name, fabric.shell, fabric.lining, volume_l, weight_g, dims_cm, price, colourways, warranty]
+    card:
+      opens:
+        value: clamshell
+        words: Opens like a suitcase
+        basis: page
+        source: six-moon-designs-all-day-carry-v2
+        read: '2026-12-29'
+        quote: Clamshell access Open it like a suitcase.
+      laptop_access: null
+      laptop_fits: null
+      zips:
+        - words: Waterproof zippers
+          basis: page
+          source: six-moon-designs-all-day-carry-v2
+          read: '2026-12-29'
+          quote: Waterproof zippers Help keep weather out.
+      max_load:
+        value: {metric: 16 kg, imperial: 35 lb}
+        basis: page
+        source: six-moon-designs-all-day-carry-v2
+        read: '2026-12-29'
+        quote: Maximum load 35 lb 16 kg
+      hip_belt:
+        value: included
+        words: Removable, included in the listed weight
+        basis: page
+        source: six-moon-designs-all-day-carry-v2
+        read: '2026-12-29'
+        quote: Removable hip belt Take it off for city days.
+      load_lifters:
+        value: true
+        basis: page
+        source: six-moon-designs-all-day-carry-v2
+        read: '2026-12-29'
+        quote: with load lifters and a functional hip belt
+      frame_sheet: null
+      bottle_pockets:
+        value: {count: 2, kind: external}
+        basis: ours
+        decided: '2026-12-27'
+        looked_at: [six-moon-designs-all-day-carry-v2]
+      hidden_pocket: null
+      luggage_pass_through:
+        value: true
+        basis: page
+        source: six-moon-designs-all-day-carry-v2
+        read: '2026-12-29'
+        quote: Luggage pass-through A 19 cm opening fits more roller bag handles.
+  - id: six-moon-designs-all-day-carry-v2-35l-robic
+    name: All Day Carry V2 35L Robic
+    short_name: Robic
+    page: six-moon-designs-all-day-carry-v2
+    link:
+      url: https://www.sixmoondesigns.com/products/all-day-carry-travel-backpack-v2
+      kind: product-page
+      affiliate_url: null
+    fabric:
+      shell: [robic-200d]
+      shell_as_written: Robic Nylon 200D
+      lining: Challenge Sailcloth RBC200
+      other: Challenge Sailcloth UltraStretch pockets; waterproof zippers
+    volume_l: 35
+    weight_g: 1370
+    dims_cm: {h: 53, w: 30, d: 18}
+    as_written:
+      weight: 48.3 oz / 1,370 g
+      dims: 12″ × 21″ × 7″ (30 × 53 × 18 cm)
+    units:
+      weight:
+        metric: {g: 1370, from: maker}
+        imperial: {lb: 3.02, shown: 48.3 oz, from: maker}
+      dims:
+        metric: {cm: [53, 30, 18], from: maker}
+        imperial: {in: [21, 12, 7], from: maker}
+    price: {amount: 300, currency: USD, seller: six-moon-designs}
+    colourways:
+      - {name: Black}
+    warranty: Lifetime Product Support
+    checks:
+      - date: '2026-12-29'
+        source: six-moon-designs-all-day-carry-v2
+        basis: page
+        method: Maker product page re-read, US prices, Specifications and Features
+        fields: [name, fabric.shell, fabric.lining, volume_l, weight_g, dims_cm, price, colourways, warranty]
+    card:
+      opens:
+        value: clamshell
+        words: Opens like a suitcase
+        basis: page
+        source: six-moon-designs-all-day-carry-v2
+        read: '2026-12-29'
+        quote: Clamshell access Open it like a suitcase.
+      laptop_access: null
+      laptop_fits: null
+      zips:
+        - words: Waterproof zippers
+          basis: page
+          source: six-moon-designs-all-day-carry-v2
+          read: '2026-12-29'
+          quote: Waterproof zippers Help keep weather out.
+      max_load:
+        value: {metric: 16 kg, imperial: 35 lb}
+        basis: page
+        source: six-moon-designs-all-day-carry-v2
+        read: '2026-12-29'
+        quote: Maximum load 35 lb 16 kg
+      hip_belt:
+        value: included
+        words: Removable, included in the listed weight
+        basis: page
+        source: six-moon-designs-all-day-carry-v2
+        read: '2026-12-29'
+        quote: Removable hip belt Take it off for city days.
+      load_lifters:
+        value: true
+        basis: page
+        source: six-moon-designs-all-day-carry-v2
+        read: '2026-12-29'
+        quote: with load lifters and a functional hip belt
+      frame_sheet: null
+      bottle_pockets:
+        value: {count: 2, kind: external}
+        basis: ours
+        decided: '2026-12-27'
+        looked_at: [six-moon-designs-all-day-carry-v2]
+      hidden_pocket: null
+      luggage_pass_through:
+        value: true
+        basis: page
+        source: six-moon-designs-all-day-carry-v2
+        read: '2026-12-29'
+        quote: Luggage pass-through A 19 cm opening fits more roller bag handles.
+  - id: six-moon-designs-all-day-carry-v2-35l-vx21
+    name: All Day Carry V2 35L X-Pac VX21
+    short_name: X-Pac VX21
+    page: six-moon-designs-all-day-carry-v2
+    link:
+      url: https://www.sixmoondesigns.com/products/all-day-carry-travel-backpack-v2
+      kind: product-page
+      affiliate_url: null
+    fabric:
+      shell: [x-pac-vx21]
+      shell_as_written: X-Pac VX21
+      lining: Challenge Sailcloth RBC200
+      other: Challenge Sailcloth UltraStretch pockets; waterproof zippers
+    volume_l: 35
+    weight_g: 1385
+    dims_cm: {h: 53, w: 30, d: 18}
+    as_written:
+      weight: 48.9 oz / 1,385 g
+      dims: 12″ × 21″ × 7″ (30 × 53 × 18 cm)
+    units:
+      weight:
+        metric: {g: 1385, from: maker}
+        imperial: {lb: 3.06, shown: 48.9 oz, from: maker}
+      dims:
+        metric: {cm: [53, 30, 18], from: maker}
+        imperial: {in: [21, 12, 7], from: maker}
+    price: {amount: 365, currency: USD, seller: six-moon-designs}
+    colourways:
+      - {name: Cosmic Berry}
+      - {name: Moss}
+    warranty: Lifetime Product Support
+    checks:
+      - date: '2026-12-29'
+        source: six-moon-designs-all-day-carry-v2
+        basis: page
+        method: Maker product page re-read, US prices, Specifications and Features
+        fields: [name, fabric.shell, fabric.lining, volume_l, weight_g, dims_cm, price, colourways, warranty]
+    card:
+      opens:
+        value: clamshell
+        words: Opens like a suitcase
+        basis: page
+        source: six-moon-designs-all-day-carry-v2
+        read: '2026-12-29'
+        quote: Clamshell access Open it like a suitcase.
+      laptop_access: null
+      laptop_fits: null
+      zips:
+        - words: Waterproof zippers
+          basis: page
+          source: six-moon-designs-all-day-carry-v2
+          read: '2026-12-29'
+          quote: Waterproof zippers Help keep weather out.
+      max_load:
+        value: {metric: 16 kg, imperial: 35 lb}
+        basis: page
+        source: six-moon-designs-all-day-carry-v2
+        read: '2026-12-29'
+        quote: Maximum load 35 lb 16 kg
+      hip_belt:
+        value: included
+        words: Removable, included in the listed weight
+        basis: page
+        source: six-moon-designs-all-day-carry-v2
+        read: '2026-12-29'
+        quote: Removable hip belt Take it off for city days.
+      load_lifters:
+        value: true
+        basis: page
+        source: six-moon-designs-all-day-carry-v2
+        read: '2026-12-29'
+        quote: with load lifters and a functional hip belt
+      frame_sheet: null
+      bottle_pockets:
+        value: {count: 2, kind: external}
+        basis: ours
+        decided: '2026-12-27'
+        looked_at: [six-moon-designs-all-day-carry-v2]
+      hidden_pocket: null
+      luggage_pass_through:
+        value: true
+        basis: page
+        source: six-moon-designs-all-day-carry-v2
+        read: '2026-12-29'
+        quote: Luggage pass-through A 19 cm opening fits more roller bag handles.
+features:
+  - id: six-moon-designs-all-day-carry-v2-35l-feature
+    text: The hip belt comes off for days around town.
+    scope: design
+    status: approved
+    sources: [six-moon-designs-all-day-carry-v2]
+    applies_to:
+      - six-moon-designs-all-day-carry-v2-35l-ultra-200x
+      - six-moon-designs-all-day-carry-v2-35l-robic
+      - six-moon-designs-all-day-carry-v2-35l-vx21
+claims: []

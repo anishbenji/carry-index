@@ -1,0 +1,262 @@
+model:
+  id: tom-bihn-luminary-15
+  brand: tom-bihn
+  label: Luminary 15
+  family: Luminary
+  category: backpack
+  sub_styles: [daypack]
+  carry_modes: [backpack_straps, hand]
+  use: [edc]
+  build_class: ultralight
+  drawings:
+    - file: drawings/tom-bihn-luminary-15/sketch/tom-bihn-luminary-15-sketch-front.svg
+      kind: drawing
+      view: front
+      shows_variant: tom-bihn-luminary-15
+      credit: Carry Journal
+      permission: own
+    - file: drawings/tom-bihn-luminary-15/sketch/tom-bihn-luminary-15-sketch-side.svg
+      kind: drawing
+      view: side
+      shows_variant: tom-bihn-luminary-15
+      credit: Carry Journal
+      permission: own
+    - file: drawings/tom-bihn-luminary-15/sketch/tom-bihn-luminary-15-sketch-back.svg
+      kind: drawing
+      view: back
+      shows_variant: tom-bihn-luminary-15
+      credit: Carry Journal
+      permission: own
+    - file: drawings/tom-bihn-luminary-15/sketch/tom-bihn-luminary-15-sketch-open.svg
+      kind: drawing
+      view: open
+      label: Main compartment
+      shows_variant: tom-bihn-luminary-15
+      credit: Carry Journal
+      permission: own
+  photos: []
+  reviews:
+    - source: pack-hacker-tom-bihn-luminary-15
+      covers: Two weeks of use. Looks small, holds more than it suggests.
+      used_for: []
+    - source: alex-kwa-tom-bihn-luminary-15
+      covers: The smallest size this reviewer would carry on their back.
+      used_for: []
+    - source: the-gadgeteer-tom-bihn-luminary-15
+      covers: Earlier 525D Luminary 15. The current 630D version retains the separate side entry. TOM BIHN supplied this sample.
+      used_for: []
+  pitch:
+    text: A daypack for a morning at the museum and an afternoon working in a café.
+    basis: ours
+    decided: '2026-12-29'
+    source: tom-bihn-luminary-15
+variants:
+  - id: tom-bihn-luminary-15
+    name: Luminary 15
+    page: tom-bihn-luminary-15
+    link:
+      url: https://www.tombihn.com/products/luminary-15
+      kind: product-page
+      affiliate_url: null
+    fabric:
+      shell: [tom-bihn-ballistic-nylon-630d]
+      shell_as_written: 630 denier high tenacity 2x2 ballistic nylon (bluesign® certified)
+      lining: 200 denier Halcyon; 210 denier Cerylon in Agave
+    volume_l: 15
+    weight_g: 680
+    dims_cm: {h: 42, w: 28, d: 20}
+    as_written:
+      weight: '630d Ballistic: 1 lb 8 oz / 680 grams'
+      volume: 15 liters / 915 cubic inches
+      dims: 11" (w) x 16.5" (h) x 7.9" (d); 280 (w) x 420 (h) x 200 (d) mm
+    units:
+      weight:
+        metric: {g: 680, from: maker}
+        imperial: {lb: 1.5, shown: 1 lb 8 oz, from: maker}
+      dims:
+        metric: {cm: [42, 28, 20], from: maker}
+        imperial: {in: [16.5, 11, 7.9], from: maker}
+    opening: Asymmetrical half-zip
+    laptop: {max_in: 13}
+    price: {amount: 180, currency: USD, seller: tom-bihn}
+    warranty: Lifetime Guarantee
+    made_in: Seattle, WA, USA
+    colourways:
+      - {name: Agave, shell: tom-bihn-ballistic-nylon-630d}
+      - {name: Black, shell: tom-bihn-ballistic-nylon-630d}
+      - {name: Deep Blue, shell: tom-bihn-ballistic-nylon-630d}
+      - {name: Nebulous, shell: tom-bihn-ballistic-nylon-630d}
+      - {name: Aubergine, shell: tom-bihn-ballistic-nylon-630d}
+    notes:
+      lining: From the option names. The Interior line mentions only 210 denier Cerylon.
+    checks:
+      - date: '2026-12-29'
+        source: tom-bihn-luminary-15
+        basis: page
+        method: Maker product page, US prices, each option read
+        fields:
+          - name
+          - fabric.shell
+          - fabric.lining
+          - volume_l
+          - weight_g
+          - dims_cm
+          - laptop
+          - price
+          - colourways
+          - made_in
+          - warranty
+          - opening
+    card:
+      opens: null
+      laptop_access:
+        value: own_compartment
+        basis: page
+        source: tom-bihn-luminary-15
+        read: '2026-12-29'
+        quote: Built-in padded laptop compartment with exterior entry
+      laptop_fits:
+        value: {inches: 13, device: laptop}
+        basis: page
+        source: tom-bihn-luminary-15
+        read: '2026-12-29'
+        quote: fits most 13” laptops
+      zips:
+        - words: 'YKK #8 water-repellent zips'
+          basis: page
+          source: tom-bihn-luminary-15
+          read: '2026-12-29'
+          quote: '3x #8 YKK racquet coil water-repellent zippers'
+      max_load: null
+      hip_belt: null
+      load_lifters: null
+      frame_sheet: null
+      bottle_pockets:
+        value: {count: 1, kind: internal}
+        basis: page
+        source: tom-bihn-luminary-15
+        read: '2026-12-29'
+        quote: Zip-away stretch mesh water bottle pocket or divider
+      hidden_pocket: null
+      luggage_pass_through: null
+features:
+  - id: tom-bihn-luminary-15-feature
+    text: Zip the mesh sleeve into place and your bottle stands in the middle of the bag.
+    scope: design
+    status: approved
+    sources: [tom-bihn-luminary-15]
+    applies_to: [tom-bihn-luminary-15]
+claims:
+  - id: tblum15-pro-3
+    kind: pro
+    text: You can get at the laptop without disturbing the rest of the bag.
+    voice: reviewers
+    support: three reviews of the earlier version
+    scope: design
+    basis: review
+    sources: [the-gadgeteer-tom-bihn-luminary-15, pack-hacker-tom-bihn-luminary-15, alex-kwa-tom-bihn-luminary-15]
+    observed_on: []
+    status: approved
+    source_notes:
+      - source: the-gadgeteer-tom-bihn-luminary-15
+        version: earlier 525D version
+        about: Earlier 525D Luminary 15. The current 630D version retains the separate side entry. TOM BIHN supplied this sample.
+      - source: pack-hacker-tom-bihn-luminary-15
+        version: earlier 525D version
+        about: Earlier 525D Luminary 15. The current 630D version retains the separate side entry.
+      - source: alex-kwa-tom-bihn-luminary-15
+        version: earlier 525D version
+        about: Earlier 525D Luminary 15. The current 630D version retains the separate side entry.
+    evidence:
+      status: supported
+      note: The Gadgeteer used the separate exterior laptop opening. Pack Hacker describes the rear sleeve and Alex Kwa used the side zip, inserting the short edge first. All three tested the earlier 525D run. TOM BIHN’s current 630D listing confirms the same separate entry, so the main compartment can stay shut.
+      checked: '2026-12-29'
+      method: Paraphrased from hands-on sources; version and layout checked against the maker’s page.
+  - id: tblum15-pro-1
+    kind: pro
+    text: It stays slim with a laptop and a light jacket inside.
+    voice: reviewers
+    support: two reviews
+    scope: design
+    basis: review
+    sources: [the-gadgeteer-tom-bihn-luminary-15, pack-hacker-tom-bihn-luminary-15]
+    observed_on: []
+    status: approved
+    source_notes:
+      - source: the-gadgeteer-tom-bihn-luminary-15
+        version: earlier 525D version
+        about: 15 L, earlier 525D run. The current 630D bag retains the dimensions, pocket layout and laptop opening. Blue. Supplied by TOM BIHN. Affiliate links.
+      - source: pack-hacker-tom-bihn-luminary-15
+        version: earlier 525D version
+        about: 15 L, earlier 525D run. The current 630D bag retains the dimensions, pocket layout and laptop opening. Deep Blue. Two weeks of use. Affiliate links.
+    evidence:
+      status: supported
+      note: The Gadgeteer packed a laptop, notebook, bottle and two pouches with space above for a light jacket. Pack Hacker carried a hoodie alongside a laptop and accessories. The same shape and dimensions carry over. Observed on the 525D run only. The 630D model keeps this layout.
+      checked: '2026-12-29'
+      method: Paraphrased from hands-on sources; version and layout checked against the maker’s page.
+  - id: tblum15-pro-2
+    kind: pro
+    text: Swing the bag round on one shoulder and the side pocket faces up.
+    voice: reviewers
+    support: one review
+    scope: design
+    basis: review
+    sources: [alex-kwa-tom-bihn-luminary-15]
+    observed_on: []
+    status: approved
+    source_notes:
+      - source: alex-kwa-tom-bihn-luminary-15
+        version: earlier 525D version
+        about: 15 L, earlier 525D run. The current 630D bag retains the dimensions, pocket layout and laptop opening. Black with Cloud lining. Affiliate links.
+    evidence:
+      status: supported
+      note: Alex Kwa showed how the side opening turns upwards for access on one shoulder. The side zip layout is unchanged. Observed on the 525D run only. The 630D model keeps this layout.
+      checked: '2026-12-29'
+      method: Paraphrased from hands-on sources; version and layout checked against the maker’s page.
+  - id: tblum15-con-1
+    kind: con
+    text: You may need to tilt a 13-inch laptop to get it through the short side zip.
+    voice: reviewers
+    support: two laptop fit tests and one measurement of the opening
+    scope: design
+    basis: review
+    sources: [alex-kwa-tom-bihn-luminary-15, the-gadgeteer-tom-bihn-luminary-15, pack-hacker-tom-bihn-luminary-15]
+    observed_on: []
+    status: approved
+    source_notes:
+      - source: alex-kwa-tom-bihn-luminary-15
+        version: earlier 525D version
+        about: 15 L, earlier 525D run. The current 630D bag retains the dimensions, pocket layout and laptop opening. Black with Cloud lining. Affiliate links.
+      - source: the-gadgeteer-tom-bihn-luminary-15
+        version: earlier 525D version
+        about: 15 L, earlier 525D run. The current 630D bag retains the dimensions, pocket layout and laptop opening. Blue. Supplied by TOM BIHN. Affiliate links.
+      - source: pack-hacker-tom-bihn-luminary-15
+        version: earlier 525D version
+        about: 15 L, earlier 525D run. The current 630D bag retains the dimensions, pocket layout and laptop opening. Deep Blue. Two weeks of use. Affiliate links.
+    evidence:
+      status: supported
+      note: Alex Kwa tilted a 13-inch MacBook Pro and Pack Hacker angled a 13-inch MacBook Air. The Gadgeteer measured an 11-inch side opening on the earlier 525D bag. The current 630D design retains side entry and the maker specifies most 13-inch laptops. The angle depends on the device.
+      checked: '2026-12-29'
+      method: Paraphrased from hands-on sources; version and layout checked against the maker’s page.
+  - id: tblum15-con-2
+    kind: con
+    text: The main zip stops high on one side, making it hard to see inside.
+    voice: reviewers
+    support: one review of visibility and one of the zip layout
+    scope: design
+    basis: review
+    sources: [pack-hacker-tom-bihn-luminary-15, alex-kwa-tom-bihn-luminary-15]
+    observed_on: []
+    status: approved
+    source_notes:
+      - source: pack-hacker-tom-bihn-luminary-15
+        version: earlier 525D version
+        about: 15 L, earlier 525D run. The current 630D bag retains the dimensions, pocket layout and laptop opening. Deep Blue. Two weeks of use. Affiliate links.
+      - source: alex-kwa-tom-bihn-luminary-15
+        version: earlier 525D version
+        about: 15 L, earlier 525D run. The current 630D bag retains the dimensions, pocket layout and laptop opening. Black with Cloud lining. Affiliate links.
+    evidence:
+      status: supported
+      note: Pack Hacker found the uneven opening narrowed the view from above. Alex Kwa explained how the side zips cut the main opening short. The current bag retains the asymmetric half-zip. Observed on the 525D run only. The 630D model keeps this layout.
+      checked: '2026-12-29'
+      method: Paraphrased from hands-on sources; version and layout checked against the maker’s page.

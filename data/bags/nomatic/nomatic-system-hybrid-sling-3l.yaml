@@ -1,0 +1,206 @@
+model:
+  id: nomatic-system-hybrid-sling-3l
+  brand: nomatic
+  label: System Hybrid Sling 3L
+  family: System
+  category: sling
+  sub_styles: [edc-sling]
+  carry_modes: [shoulder, hand]
+  use: [edc, travel]
+  build_class: structured
+  drawings:
+    - file: drawings/nomatic-system-hybrid-sling-3l/sketch/nomatic-system-hybrid-sling-3l-sketch-front.svg
+      kind: drawing
+      view: front
+      shows_variant: nomatic-system-hybrid-sling-3l-cordura-500d
+      credit: Carry Journal
+      permission: own
+    - file: drawings/nomatic-system-hybrid-sling-3l/sketch/nomatic-system-hybrid-sling-3l-sketch-iso.svg
+      kind: drawing
+      view: three-quarter
+      shows_variant: nomatic-system-hybrid-sling-3l-cordura-500d
+      credit: Carry Journal
+      permission: own
+    - file: drawings/nomatic-system-hybrid-sling-3l/sketch/nomatic-system-hybrid-sling-3l-sketch-back.svg
+      kind: drawing
+      view: back
+      shows_variant: nomatic-system-hybrid-sling-3l-cordura-500d
+      credit: Carry Journal
+      permission: own
+    - file: drawings/nomatic-system-hybrid-sling-3l/sketch/nomatic-system-hybrid-sling-3l-sketch-open.svg
+      kind: drawing
+      view: open
+      label: Main compartment
+      shows_variant: nomatic-system-hybrid-sling-3l-cordura-500d
+      credit: Carry Journal
+      permission: own
+  photos: []
+  reviews:
+    - source: pack-hacker-nomatic-system-hybrid-sling-3l
+      covers: Retail 3L (7.4/10; written article logs 2 Weeks of Use, companion video titled 3 Weeks of Use). Accordion organization limits bulky gear; thin unpadded strap digs in under heavy loads; less versatile outside Nomatic's system.
+      used_for: []
+    - source: nomads-nation-nomatic-system-travel-backpack-31l
+      covers: Retail 3L tested alongside the 31L pack. Modular clipping is fiddly/not streamlined and the rear zip pocket is tight.
+      used_for: []
+    - source: chase-reeves-nomatic-travel-system
+      covers: Pre-launch Kickstarter sample of the System Hybrid Sling 3L (retail parity unverified). Wide-opening heavily padded caddy; T-bar mounting is slightly cumbersome.
+      used_for: []
+  pitch:
+    text: A sling that doubles as a desk tidy for chargers and cables.
+    basis: ours
+    decided: '2026-12-29'
+    source: nomatic-system-hybrid-sling-3l
+variants:
+  - id: nomatic-system-hybrid-sling-3l-cordura-500d
+    name: System Hybrid Sling 3L
+    page: nomatic-system-hybrid-sling-3l
+    link:
+      url: https://www.nomatic.com/products/system-hybrid-sling-3l
+      kind: product-page
+      affiliate_url: null
+    fabric:
+      shell: [cordura-500d-nylon]
+      shell_as_written: Water-resistant 500D CORDURA®
+    volume_l: 3
+    weight_g: 249
+    dims_cm: {h: 16.5, w: 20.3, d: 6.4}
+    as_written:
+      weight: 0.55 lb
+      volume: 3L
+      dims: 6.5" × 8" × 2.5"
+    units:
+      weight:
+        metric: {g: 249, from: converted}
+        imperial: {lb: 0.55, from: maker}
+      dims:
+        metric: {cm: [16.5, 20.3, 6.4], from: converted}
+        imperial: {in: [6.5, 8, 2.5], from: maker}
+    opening: Wide-open split zip
+    price: {amount: 69.99, currency: USD, seller: nomatic}
+    warranty: Five years against manufacturing defects, for the original purchaser
+    colourways:
+      - {name: Black, shell: cordura-500d-nylon}
+      - {name: Cactus, shell: cordura-500d-nylon}
+    notes:
+      volume_l: Stated 3L. Nominal rectangular box is ~2.13 L from maker dimensions (and ~2.72 L from Pack Hacker's listed 6.5 × 8.5 × 3 in).
+      weight_g: Pack Hacker's spec table lists 0.56 lb (254 g before coarse rounding to 0.3 kg), with no weighing method stated.
+    checks:
+      - date: '2026-12-29'
+        source: nomatic-system-hybrid-sling-3l
+        basis: page
+        method: Maker product page and Shopify JSON feed (US)
+        fields: [name, fabric.shell, volume_l, weight_g, dims_cm, price, colourways, opening]
+      - date: '2026-12-29'
+        source: nomatic-warranty
+        basis: page
+        method: Live maker warranty page
+        fields: [warranty]
+    card:
+      opens: null
+      laptop_access: null
+      laptop_fits: null
+      zips:
+        - words: YKK zippers
+          basis: page
+          source: nomatic-system-hybrid-sling-3l
+          read: '2026-12-29'
+          quote: high-quality YKK zippers
+      max_load: null
+      hip_belt: null
+      load_lifters: null
+      frame_sheet: null
+      bottle_pockets: null
+      hidden_pocket:
+        value: true
+        basis: page
+        source: nomatic-system-hybrid-sling-3l
+        read: '2026-12-29'
+        quote: A zippered back pocket sits against your body, which makes it a good spot for your passport
+      luggage_pass_through: null
+features:
+  - id: nomatic-system-hybrid-sling-3l-feature
+    text: Clip it across the shoulder straps of a System Travel Backpack to carry it on your chest.
+    scope: design
+    status: approved
+    sources: [nomatic-system-hybrid-sling-3l]
+    applies_to: [nomatic-system-hybrid-sling-3l-cordura-500d]
+claims:
+  - id: nshs3-pro-1
+    kind: pro
+    text: The mesh pockets and folding divider keep small cables apart.
+    voice: reviewers
+    support: one review
+    scope: design
+    basis: review
+    sources: [pack-hacker-nomatic-system-hybrid-sling-3l]
+    observed_on: [nomatic-system-hybrid-sling-3l-cordura-500d]
+    status: approved
+    source_notes:
+      - source: pack-hacker-nomatic-system-hybrid-sling-3l
+        version: null
+        about: Retail 3 L sling. The written test and companion video count once.
+    evidence:
+      status: supported
+      note: Pack Hacker describes the accordion divider and mesh pockets keeping small items organised in the retail sling. Cables are an example.
+      checked: '2026-12-29'
+      method: Paraphrased from hands-on sources; version and layout checked against the maker’s page.
+  - id: nshs3-con-1
+    kind: con
+    text: The dividers leave little space for bulky items.
+    voice: reviewers
+    support: one review
+    scope: design
+    basis: review
+    sources: [pack-hacker-nomatic-system-hybrid-sling-3l]
+    observed_on: [nomatic-system-hybrid-sling-3l-cordura-500d]
+    status: approved
+    source_notes:
+      - source: pack-hacker-nomatic-system-hybrid-sling-3l
+        version: null
+        about: Retail 3 L sling. The written test and companion video count once.
+    evidence:
+      status: supported
+      note: Pack Hacker identifies the physical limit imposed by the divided interior on larger items in the retail sling.
+      checked: '2026-12-29'
+      method: Paraphrased from hands-on sources; version and layout checked against the maker’s page.
+  - id: nshs3-con-2
+    kind: con
+    text: Clipping it onto the backpack can be fiddly.
+    voice: reviewers
+    support: one retail demonstration and one pre-launch review
+    scope: design
+    basis: review
+    sources: [nomads-nation-nomatic-system-travel-backpack-31l, chase-reeves-nomatic-travel-system]
+    observed_on: [nomatic-system-hybrid-sling-3l-cordura-500d]
+    status: approved
+    source_notes:
+      - source: nomads-nation-nomatic-system-travel-backpack-31l
+        version: null
+        about: Retail 3 L sling shown with the 31 L backpack. Only observations about the sling and that pairing are used.
+      - source: chase-reeves-nomatic-travel-system
+        version: pre-launch sample
+        about: Pre-launch 3 L sling. Retail parity is unconfirmed. The same mounting difficulty appears independently in the retail demonstration.
+    evidence:
+      status: supported
+      note: Nomads Nation mounts the retail sling the wrong way round at 25:31–25:37. Chase Reeves also found the T-bar attachment awkward at 18:40 on a pre-launch sample. The retail demonstration establishes this point on the sold sling.
+      checked: '2026-12-29'
+      method: Paraphrased from hands-on sources; version and layout checked against the maker’s page.
+  - id: nshs3-con-3
+    kind: con
+    text: The shoulder strap is thin and has no padding.
+    voice: reviewers
+    support: one review
+    scope: design
+    basis: review
+    sources: [pack-hacker-nomatic-system-hybrid-sling-3l]
+    observed_on: [nomatic-system-hybrid-sling-3l-cordura-500d]
+    status: approved
+    source_notes:
+      - source: pack-hacker-nomatic-system-hybrid-sling-3l
+        version: null
+        about: Retail 3 L sling. The written test and companion video count once.
+    evidence:
+      status: supported
+      note: Pack Hacker describes the narrow, unpadded strap. The reviewer’s experience of it digging in under load is not generalised.
+      checked: '2026-12-29'
+      method: Paraphrased from hands-on sources; version and layout checked against the maker’s page.

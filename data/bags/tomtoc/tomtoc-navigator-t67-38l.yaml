@@ -1,0 +1,270 @@
+model:
+  id: tomtoc-navigator-t67-38l
+  brand: tomtoc
+  label: Navigator-T67 Travel Laptop Backpack 38L
+  family: Navigator-T67
+  category: backpack
+  sub_styles: [travel-pack]
+  carry_modes: [backpack_straps, hand]
+  use: [travel]
+  build_class: structured
+  drawings:
+    - file: drawings/tomtoc-navigator-t67-38l/sketch/tomtoc-navigator-t67-38l-sketch-front.svg
+      kind: drawing
+      view: front
+      shows_variant: tomtoc-navigator-t67-38l-rpet-1680d
+      credit: Carry Journal
+      permission: own
+    - file: drawings/tomtoc-navigator-t67-38l/sketch/tomtoc-navigator-t67-38l-sketch-iso.svg
+      kind: drawing
+      view: three-quarter
+      shows_variant: tomtoc-navigator-t67-38l-rpet-1680d
+      credit: Carry Journal
+      permission: own
+    - file: drawings/tomtoc-navigator-t67-38l/sketch/tomtoc-navigator-t67-38l-sketch-side.svg
+      kind: drawing
+      view: side
+      shows_variant: tomtoc-navigator-t67-38l-rpet-1680d
+      credit: Carry Journal
+      permission: own
+    - file: drawings/tomtoc-navigator-t67-38l/sketch/tomtoc-navigator-t67-38l-sketch-back.svg
+      kind: drawing
+      view: back
+      shows_variant: tomtoc-navigator-t67-38l-rpet-1680d
+      credit: Carry Journal
+      permission: own
+    - file: drawings/tomtoc-navigator-t67-38l/sketch/tomtoc-navigator-t67-38l-sketch-open.svg
+      kind: drawing
+      view: open
+      label: Main compartment
+      shows_variant: tomtoc-navigator-t67-38l-rpet-1680d
+      credit: Carry Journal
+      permission: own
+  photos: []
+  reviews:
+    - source: nomads-nation-tomtoc-navigator-t67-38l
+      covers: Tested exact 38L Black. Lists 3 lb (1.36 kg); found usable volume felt closer to 33 L. Praised thick harness padding and microfiber laptop bay; noted compression straps block zips, bag leans instead of standing upright, and luggage pass-through is tight.
+      used_for: []
+    - source: one-bag-travels-tomtoc-navigator-t67-38l
+      covers: Video review of exact 38L Black on a Delta carry-on trip. Measured 37 L with packing peanuts; praised upright luggage pass-through and stiffer lid, noted removal of the side grab handle and lack of lid pockets.
+      used_for: []
+    - source: everyday-gear-tomtoc-navigator-t67-38l
+      covers: Video review of exact 38L Black. Praised thick contoured straps and rear-bay access to the main compartment; noted internal divider keeps falling down, no side/bottom grab handles, and shallow top and bottle pockets.
+      used_for: []
+  pitch:
+    text: A travel backpack with room for a small daypack alongside the packing cubes.
+    basis: ours
+    decided: '2026-12-29'
+    source: nomads-nation-tomtoc-navigator-t67-38l
+variants:
+  - id: tomtoc-navigator-t67-38l-rpet-1680d
+    name: Navigator-T67 Travel Laptop Backpack 38L
+    page: tomtoc-navigator-t67-38l
+    link:
+      url: https://www.tomtoc.com/products/navigator-t67-travel-laptop-backpack
+      kind: product-page
+      affiliate_url: null
+    fabric:
+      shell: [polyester-1680d-recycled]
+      shell_as_written: Crafted from recycled 1680D PET fabric
+    volume_l: 38
+    weight_g: 1345
+    dims_cm: {h: 52, w: 33, d: 23}
+    laptop: {max_in: 17.3}
+    as_written:
+      weight: 2.97 lbs (1345 g)
+      volume: 38L
+      dims: 'Height: 20.47" (52.0 cm) × Width: 12.99" (33.0 cm) × Depth: 9.06" (23.0 cm)'
+    units:
+      weight:
+        metric: {g: 1345, from: maker}
+        imperial: {lb: 2.97, from: maker}
+      dims:
+        metric: {cm: [52, 33, 23], from: maker}
+        imperial: {in: [20.47, 12.99, 9.06], from: maker}
+    opening: Clamshell main compartment plus 90–180-degree rear laptop compartment with pass-through
+    price: {amount: 109.99, currency: USD, seller: tomtoc}
+    warranty: 1 year, or 2 years if the bag is registered.
+    colourways:
+      - {name: Black, shell: polyester-1680d-recycled}
+    notes:
+      fabric: 'Nomads Nation refers to the shell as 1680D ballistic nylon; maker page and gallery #14 state recycled 1680D PET / reclaimed polyester.'
+      volume_l: Nomads Nation noted real-world capacity felt closer to 33 L.
+    checks:
+      - date: '2026-12-29'
+        source: tomtoc-navigator-t67-38l
+        basis: page
+        method: 'US maker product page; regular price before 10% cart discount; fabric confirmed by text and gallery #14.'
+        fields: [name, fabric.shell, volume_l, weight_g, dims_cm, laptop, price, colourways, opening]
+      - date: '2026-12-29'
+        source: tomtoc-warranty
+        basis: page
+        method: 'Maker warranty policy: one year from purchase, two when registered.'
+        fields: [warranty]
+    card:
+      opens:
+        value: clamshell_flat
+        words: Suitcase-style opening
+        basis: page
+        source: tomtoc-navigator-t67-38l
+        read: '2026-12-29'
+        quote: Suitcase-style opening simplifies packing and unpacking
+      laptop_access:
+        value: own_compartment
+        basis: page
+        source: tomtoc-navigator-t67-38l
+        read: '2026-12-29'
+        quote: 90°–180° opening tech compartment aids security checks
+      laptop_fits:
+        value: {inches: 17.3, device: laptop}
+        basis: page
+        source: tomtoc-navigator-t67-38l
+        read: '2026-12-29'
+        quote: Fits laptops up to 17.3" and tablets up to 13"
+      zips:
+        - words: YKK zippers
+          basis: page
+          source: tomtoc-navigator-t67-38l
+          read: '2026-12-29'
+          quote: YKK zippers and Duraflex buckles ensure long-lasting performance
+      max_load: null
+      hip_belt: null
+      load_lifters: null
+      frame_sheet: null
+      bottle_pockets:
+        value: {count: 1, kind: external}
+        basis: page
+        source: tomtoc-navigator-t67-38l
+        read: '2026-12-29'
+        quote: additional front, top and side pockets to store your glasses, documents, and water bottle
+      hidden_pocket: null
+      luggage_pass_through:
+        value: true
+        basis: page
+        source: tomtoc-navigator-t67-38l
+        read: '2026-12-29'
+        quote: Top handle and luggage strap offer versatile carrying
+features:
+  - id: tomtoc-navigator-t67-38l-feature
+    text: A bottle goes on the right, with a zipped pocket for small things on the left.
+    scope: design
+    status: approved
+    sources: [tomtoc-navigator-t67-38l]
+    applies_to: [tomtoc-navigator-t67-38l-rpet-1680d]
+claims:
+  - id: tt6738-pro-1
+    kind: pro
+    text: The contoured shoulder straps have thick padding.
+    voice: reviewers
+    support: one review of the padding and one of the strap shape
+    scope: design
+    basis: review
+    sources: [nomads-nation-tomtoc-navigator-t67-38l, everyday-gear-tomtoc-navigator-t67-38l]
+    observed_on: [tomtoc-navigator-t67-38l-rpet-1680d]
+    status: approved
+    source_notes:
+      - source: nomads-nation-tomtoc-navigator-t67-38l
+        version: null
+        about: Black 38 L, T67M1D1. The packing example and comfort notes refer to this bag.
+      - source: everyday-gear-tomtoc-navigator-t67-38l
+        version: null
+        about: Black 38 L, T67M1D1. Video of use on weekend trips. Captions checked.
+    evidence:
+      status: supported
+      note: Nomads Nation describes the thick shoulder padding on the 38 L and also notes limits to comfort on long carries. The maker confirms the contoured shape. The original Everyday Gear notes describe curved straps (04:40–04:55). The later check could not replay that passage. No claim about comfort under load.
+      checked: '2026-12-29'
+      method: Paraphrased from hands-on sources; version and layout checked against the maker’s page. The later check limits the claim to the confirmed design.
+  - id: tt6738-pro-2
+    kind: pro
+    text: Unzip the divider in the laptop compartment to reach your clothes.
+    voice: reviewers
+    support: two reviews of the opening
+    scope: design
+    basis: review
+    sources: [everyday-gear-tomtoc-navigator-t67-38l, nomads-nation-tomtoc-navigator-t67-38l]
+    observed_on: [tomtoc-navigator-t67-38l-rpet-1680d]
+    status: approved
+    source_notes:
+      - source: everyday-gear-tomtoc-navigator-t67-38l
+        version: null
+        about: Black 38 L, T67M1D1. Video of use on weekend trips. Captions checked.
+      - source: nomads-nation-tomtoc-navigator-t67-38l
+        version: null
+        about: Black 38 L, T67M1D1. The packing example and comfort notes refer to this bag.
+    evidence:
+      status: supported
+      note: Nomads Nation confirms the zip through the divider to the main compartment. The original Everyday Gear notes describe that route (07:06–07:48). The later check confirmed the opening but could not verify access to the bottom with the bag upright.
+      checked: '2026-12-29'
+      method: Paraphrased from hands-on sources; version and layout checked against the maker’s page. The later check limits the claim to the confirmed design.
+  - id: tt6738-pro-3
+    kind: pro
+    text: It sits upright on a suitcase handle, with the top pocket in reach.
+    voice: reviewers
+    support: two video reviews
+    scope: design
+    basis: review
+    sources: [one-bag-travels-tomtoc-navigator-t67-38l, everyday-gear-tomtoc-navigator-t67-38l]
+    observed_on: [tomtoc-navigator-t67-38l-rpet-1680d]
+    status: approved
+    source_notes:
+      - source: one-bag-travels-tomtoc-navigator-t67-38l
+        version: null
+        about: Black 38 L, T67M1D1. Travel test on a flight to Michigan. Video captions checked.
+      - source: everyday-gear-tomtoc-navigator-t67-38l
+        version: null
+        about: Black 38 L, T67M1D1. Video of use on weekend trips. Captions checked.
+    evidence:
+      status: supported
+      note: One Bag Travels shows the upright position and easier access on a rolling case (04:34–04:44). Everyday Gear describes how that position helps keep a bottle upright (03:18–03:27). Nomads Nation found the sleeve snug on some handles. No universal fit is implied.
+      checked: '2026-12-29'
+      method: Paraphrased from hands-on sources; version and layout checked against the maker’s page.
+  - id: tt6738-con-2
+    kind: con
+    text: The inside of the lid has no pockets for small things.
+    voice: reviewers
+    support: two video reviews of the lid and one review of the main compartment
+    scope: design
+    basis: review
+    sources:
+      - one-bag-travels-tomtoc-navigator-t67-38l
+      - everyday-gear-tomtoc-navigator-t67-38l
+      - nomads-nation-tomtoc-navigator-t67-38l
+    observed_on: [tomtoc-navigator-t67-38l-rpet-1680d]
+    status: approved
+    source_notes:
+      - source: one-bag-travels-tomtoc-navigator-t67-38l
+        version: null
+        about: Black 38 L, T67M1D1. Travel test on a flight to Michigan. Video captions checked.
+      - source: everyday-gear-tomtoc-navigator-t67-38l
+        version: null
+        about: Black 38 L, T67M1D1. Video of use on weekend trips. Captions checked.
+      - source: nomads-nation-tomtoc-navigator-t67-38l
+        version: null
+        about: Black 38 L, T67M1D1. The packing example and comfort notes refer to this bag.
+    evidence:
+      status: supported
+      note: One Bag Travels shows the bare underside of the lid (06:18–06:28). Everyday Gear also wanted a zip pocket there (06:40). Nomads Nation describes the open main compartment as useful for packing cubes. The mesh pocket in the rear compartment is separate.
+      checked: '2026-12-29'
+      method: Paraphrased from hands-on sources; version and layout checked against the maker’s page.
+  - id: tt6738-con-1
+    kind: con
+    text: There’s no side handle to grab when lifting it off a luggage rack.
+    voice: reviewers
+    support: two video reviews
+    scope: design
+    basis: review
+    sources: [everyday-gear-tomtoc-navigator-t67-38l, one-bag-travels-tomtoc-navigator-t67-38l]
+    observed_on: [tomtoc-navigator-t67-38l-rpet-1680d]
+    status: approved
+    source_notes:
+      - source: everyday-gear-tomtoc-navigator-t67-38l
+        version: null
+        about: Black 38 L, T67M1D1. Video of use on weekend trips. Captions checked.
+      - source: one-bag-travels-tomtoc-navigator-t67-38l
+        version: null
+        about: Black 38 L, T67M1D1. Travel test on a flight to Michigan. Video captions checked.
+    evidence:
+      status: supported
+      note: Everyday Gear describes the missing side and bottom handles (02:50–03:05). One Bag Travels also notes the lack of a side handle (04:55). The luggage rack is an example of when a side handle would help.
+      checked: '2026-12-29'
+      method: Paraphrased from hands-on sources; version and layout checked against the maker’s page.

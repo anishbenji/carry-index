@@ -1,0 +1,300 @@
+model:
+  id: tom-bihn-bixi
+  brand: tom-bihn
+  label: Bixi
+  family: Bixi
+  category: backpack
+  sub_styles: [travel-pack, daypack]
+  carry_modes: [backpack_straps, hand]
+  use: [travel, edc]
+  build_class: structured
+  drawings:
+    - file: drawings/tom-bihn-bixi/sketch/tom-bihn-bixi-sketch-front.svg
+      kind: drawing
+      view: front
+      shows_variant: tom-bihn-bixi
+      credit: Carry Journal
+      permission: own
+    - file: drawings/tom-bihn-bixi/sketch/tom-bihn-bixi-sketch-iso.svg
+      kind: drawing
+      view: three-quarter
+      shows_variant: tom-bihn-bixi
+      credit: Carry Journal
+      permission: own
+    - file: drawings/tom-bihn-bixi/sketch/tom-bihn-bixi-sketch-side.svg
+      kind: drawing
+      view: side
+      shows_variant: tom-bihn-bixi
+      credit: Carry Journal
+      permission: own
+    - file: drawings/tom-bihn-bixi/sketch/tom-bihn-bixi-sketch-back.svg
+      kind: drawing
+      view: back
+      shows_variant: tom-bihn-bixi
+      credit: Carry Journal
+      permission: own
+    - file: drawings/tom-bihn-bixi/sketch/tom-bihn-bixi-sketch-open.svg
+      kind: drawing
+      view: open
+      label: Main compartment
+      shows_variant: tom-bihn-bixi
+      credit: Carry Journal
+      permission: own
+  photos: []
+  reviews:
+    - source: pack-hacker-tom-bihn-bixi
+      covers: Two weeks of use. Feels large for everyday carry on smaller frames.
+      used_for: []
+    - source: alex-kwa-tom-bihn-bixi
+      covers: Slightly roomier than the Synik 26 and not too big for a daily bag.
+      used_for: []
+    - source: danny-packs-tom-bihn-bixi
+      covers: 32 L 630D ballistic nylon. Halcyon lining. Supplied by TOM BIHN. Affiliate links.
+      used_for: []
+    - source: zelpio-tom-bihn-bixi
+      covers: 32 L 630D ballistic nylon. Deep Blue with Zest lining. Mexico and weekend trips. Article spells the name Bixie.
+      used_for: []
+  pitch:
+    text: A backpack for work trips that keeps your laptop and tablet apart from your clothes.
+    basis: ours
+    decided: '2026-12-29'
+    source: tom-bihn-bixi
+variants:
+  - id: tom-bihn-bixi
+    name: Bixi
+    page: tom-bihn-bixi
+    link:
+      url: https://www.tombihn.com/products/bixi
+      kind: product-page
+      affiliate_url: null
+    fabric:
+      shell: [tom-bihn-ballistic-nylon-630d]
+      shell_as_written: bluesign® certified 630d High-Tenacity 2x2 Ballistic nylon
+      lining: 200 denier Halcyon/nylon ripstop
+    volume_l: 32
+    weight_g: 1325
+    dims_cm: {h: 43, w: 36, d: 25}
+    as_written:
+      weight: 2lb 14oz / 1325 grams
+      volume: 32 Liters / 1950 cubic inches (ASTM Standard Measure)
+      dims: 14.2” (w) x 17” (h) x 9.8” (d)/ 360mm (w) x 430mm (h) x 250mm (d) (filled dimensions)
+    units:
+      weight:
+        metric: {g: 1325, from: maker}
+        imperial: {lb: 2.88, shown: 2lb 14oz, from: maker}
+      dims:
+        metric: {cm: [43, 36, 25], from: maker}
+        imperial: {in: [17, 14.2, 9.8], from: maker}
+    opening: Full clamshell
+    laptop: {max_in: 16}
+    price: {amount: 365, currency: USD, seller: tom-bihn}
+    warranty: Lifetime Guarantee
+    made_in: Seattle, WA, USA
+    colourways:
+      - {name: Deep Blue, shell: tom-bihn-ballistic-nylon-630d}
+      - {name: Aubergine, shell: tom-bihn-ballistic-nylon-630d}
+      - {name: Black, shell: tom-bihn-ballistic-nylon-630d}
+      - {name: Saguaro, shell: tom-bihn-ballistic-nylon-630d}
+    notes:
+      dims_cm: Filled size. Seam to seam it is 470 × 325 × 200 mm.
+    checks:
+      - date: '2026-12-29'
+        source: tom-bihn-bixi
+        basis: page
+        method: Maker product page, US prices, each option read
+        fields:
+          - name
+          - fabric.shell
+          - fabric.lining
+          - volume_l
+          - weight_g
+          - dims_cm
+          - laptop
+          - price
+          - colourways
+          - made_in
+          - warranty
+          - opening
+    card:
+      opens:
+        value: clamshell
+        words: Full clamshell opening
+        basis: page
+        source: tom-bihn-bixi
+        read: '2026-12-29'
+        quote: Full Clamshell Opening makes packing for longer trips a breeze
+      laptop_access: null
+      laptop_fits:
+        value: {inches: 16, device: laptop}
+        basis: page
+        source: tom-bihn-bixi
+        read: '2026-12-29'
+        quote: designed to accommodate laptops up to 16 inches
+      zips:
+        - words: 'YKK #10 water-resistant zips'
+          basis: page
+          source: tom-bihn-bixi
+          read: '2026-12-29'
+          quote: '2x #10 YKK water-resistant racquet-coil zippers'
+      max_load: null
+      hip_belt:
+        value: included
+        basis: page
+        source: tom-bihn-bixi
+        read: '2026-12-29'
+        quote: 1x Gatekeeper waist strap
+      load_lifters: null
+      frame_sheet: null
+      bottle_pockets:
+        value: {count: 1, kind: external}
+        basis: page
+        source: tom-bihn-bixi
+        read: '2026-12-29'
+        quote: External water bottle pocket that fits most 24 oz bottles
+      hidden_pocket: null
+      luggage_pass_through:
+        value: true
+        basis: page
+        source: tom-bihn-bixi
+        read: '2026-12-29'
+        quote: Two-way luggage pass-through sleeve to attach to your rolling luggage
+features:
+  - id: tom-bihn-bixi-feature
+    text: It slides over a suitcase handle either upright or on its side.
+    scope: design
+    status: approved
+    sources: [tom-bihn-bixi]
+    applies_to: [tom-bihn-bixi]
+claims:
+  - id: tbbixi-pro-1
+    kind: pro
+    text: There’s room for a spare pair of shoes alongside a few days’ clothes.
+    voice: reviewers
+    support: two reviews
+    scope: design
+    basis: review
+    sources: [pack-hacker-tom-bihn-bixi, danny-packs-tom-bihn-bixi]
+    observed_on: [tom-bihn-bixi]
+    status: approved
+    source_notes:
+      - source: pack-hacker-tom-bihn-bixi
+        version: null
+        about: 32 L 630D ballistic nylon. Wilderness, including a four-day trip. Affiliate links.
+      - source: danny-packs-tom-bihn-bixi
+        version: null
+        about: 32 L 630D ballistic nylon. Halcyon lining. Supplied by TOM BIHN. Affiliate links.
+    evidence:
+      status: supported
+      note: Pack Hacker packed shoes, toiletries and several outfits for four days. Danny Packs fitted shoes with two packing cubes and a wash kit (10:10–11:08).
+      checked: '2026-12-29'
+      method: Paraphrased from hands-on sources; version and layout checked against the maker’s page.
+  - id: tbbixi-pro-2
+    kind: pro
+    text: Bulky pouches fit up front without eating into the space for clothes.
+    voice: reviewers
+    support: two reviews
+    scope: design
+    basis: review
+    sources: [zelpio-tom-bihn-bixi, danny-packs-tom-bihn-bixi]
+    observed_on: [tom-bihn-bixi]
+    status: approved
+    source_notes:
+      - source: zelpio-tom-bihn-bixi
+        version: null
+        about: 32 L 630D ballistic nylon. Deep Blue with Zest lining. Mexico and weekend trips. Article spells the name Bixie.
+      - source: danny-packs-tom-bihn-bixi
+        version: null
+        about: 32 L 630D ballistic nylon. Halcyon lining. Supplied by TOM BIHN. Affiliate links.
+    evidence:
+      status: supported
+      note: Zelpio found the front pocket kept its depth with the main compartment full. Danny Packs fitted two pouches in front while carrying shoes and cubes inside (06:40–07:10, 10:10–11:08).
+      checked: '2026-12-29'
+      method: Paraphrased from hands-on sources; version and layout checked against the maker’s page.
+  - id: tbbixi-pro-3
+    kind: pro
+    text: The sleeve holds a laptop clear of the bottom and sides.
+    voice: reviewers
+    support: one laptop test and one check of the sleeve
+    scope: design
+    basis: review
+    sources: [zelpio-tom-bihn-bixi, alex-kwa-tom-bihn-bixi]
+    observed_on: [tom-bihn-bixi]
+    status: approved
+    source_notes:
+      - source: zelpio-tom-bihn-bixi
+        version: null
+        about: 32 L 630D ballistic nylon. Deep Blue with Zest lining. Mexico and weekend trips. Article spells the name Bixie.
+      - source: alex-kwa-tom-bihn-bixi
+        version: null
+        about: 32 L 630D ballistic nylon. Black with Northwest Sky lining, pre-order release. Affiliate links.
+    evidence:
+      status: supported
+      note: Zelpio checked bottom and side clearance with a 15-inch laptop. Alex Kwa described the same suspension on the early 630D release.
+      checked: '2026-12-29'
+      method: Paraphrased from hands-on sources; version and layout checked against the maker’s page.
+  - id: tbbixi-con-1
+    kind: con
+    text: The waist strap does little to take the weight off your shoulders.
+    voice: reviewers
+    support: two reviews
+    scope: design
+    basis: review
+    sources: [zelpio-tom-bihn-bixi, danny-packs-tom-bihn-bixi]
+    observed_on: [tom-bihn-bixi]
+    status: approved
+    source_notes:
+      - source: zelpio-tom-bihn-bixi
+        version: null
+        about: 32 L 630D ballistic nylon. Deep Blue with Zest lining. Mexico and weekend trips. Article spells the name Bixie.
+      - source: danny-packs-tom-bihn-bixi
+        version: null
+        about: 32 L 630D ballistic nylon. Halcyon lining. Supplied by TOM BIHN. Affiliate links.
+    evidence:
+      status: supported
+      note: Zelpio found little weight transfer with the supplied strap and distinguished the optional padded belt. Danny Packs described the supplied strap as a way to control sway (04:37–04:49).
+      checked: '2026-12-29'
+      method: Paraphrased from hands-on sources; version and layout checked against the maker’s page.
+  - id: tbbixi-con-2
+    kind: con
+    text: Loose items sink to the bottom of the deep front pocket.
+    voice: reviewers
+    support: two reviews
+    scope: design
+    basis: review
+    sources: [pack-hacker-tom-bihn-bixi, danny-packs-tom-bihn-bixi]
+    observed_on: [tom-bihn-bixi]
+    status: approved
+    source_notes:
+      - source: pack-hacker-tom-bihn-bixi
+        version: null
+        about: 32 L 630D ballistic nylon. Wilderness, including a four-day trip. Affiliate links.
+      - source: danny-packs-tom-bihn-bixi
+        version: null
+        about: 32 L 630D ballistic nylon. Halcyon lining. Supplied by TOM BIHN. Affiliate links.
+    evidence:
+      status: supported
+      note: Pack Hacker found loose items sank to the bottom of the long front and inner pockets. Danny Packs showed even a small tablet sliding to the bottom of the front zip pocket (08:07–08:21).
+      checked: '2026-12-29'
+      method: Paraphrased from hands-on sources; version and layout checked against the maker’s page.
+  - id: tbbixi-con-3
+    kind: con
+    text: The main and front zips lock, but the laptop zip doesn’t.
+    voice: reviewers
+    support: two reviews
+    scope: design
+    basis: review
+    sources: [zelpio-tom-bihn-bixi, danny-packs-tom-bihn-bixi]
+    observed_on: [tom-bihn-bixi]
+    status: approved
+    source_notes:
+      - source: zelpio-tom-bihn-bixi
+        version: null
+        about: 32 L 630D ballistic nylon. Deep Blue with Zest lining. Mexico and weekend trips. Article spells the name Bixie.
+      - source: danny-packs-tom-bihn-bixi
+        version: null
+        about: 32 L 630D ballistic nylon. Halcyon lining. Supplied by TOM BIHN. Affiliate links.
+    evidence:
+      status: supported
+      note: Zelpio identified the non-locking zip on the laptop compartment. Danny Packs showed that it lacks the locking pulls fitted to the main and front compartments (08:34–08:48).
+      checked: '2026-12-29'
+      method: Paraphrased from hands-on sources; version and layout checked against the maker’s page.

@@ -1,0 +1,274 @@
+model:
+  id: peak-design-outdoor-sling-4l
+  brand: peak-design
+  label: Outdoor Sling 4L
+  family: Outdoor Sling
+  category: sling
+  sub_styles: [edc-sling]
+  carry_modes: [shoulder, waist]
+  use: [edc, outdoor]
+  build_class: ultralight
+  drawings:
+    - file: drawings/peak-design-outdoor-sling-4l/sketch/peak-design-outdoor-sling-4l-sketch-front.svg
+      kind: drawing
+      view: front
+      shows_variant: peak-design-outdoor-sling-4l
+      credit: Carry Journal
+      permission: own
+    - file: drawings/peak-design-outdoor-sling-4l/sketch/peak-design-outdoor-sling-4l-sketch-iso.svg
+      kind: drawing
+      view: three-quarter
+      shows_variant: peak-design-outdoor-sling-4l
+      credit: Carry Journal
+      permission: own
+    - file: drawings/peak-design-outdoor-sling-4l/sketch/peak-design-outdoor-sling-4l-sketch-back.svg
+      kind: drawing
+      view: back
+      shows_variant: peak-design-outdoor-sling-4l
+      credit: Carry Journal
+      permission: own
+    - file: drawings/peak-design-outdoor-sling-4l/sketch/peak-design-outdoor-sling-4l-sketch-open.svg
+      kind: drawing
+      view: open
+      label: Main compartment
+      shows_variant: peak-design-outdoor-sling-4l
+      credit: Carry Journal
+      permission: own
+  photos: []
+  reviews:
+    - source: pack-hacker-peak-design-outdoor-sling-4l
+      covers: Two weeks of use. Finds it the most usable of the three sizes.
+      used_for: []
+    - source: fstoppers-peak-design-outdoor-sling-4l
+      covers: A photographer pairs it with the 18L Outdoor Backpack.
+      used_for: []
+    - source: gearbywomen-peak-design-outdoor-sling-4l
+      covers: 4 L Terra Shell 210D. Eclipse. General free-gear disclosure. Affiliate links.
+      used_for: []
+    - source: nomads-nation-peak-design-outdoor-sling-4l
+      covers: 4 L Terra Shell 210D. Black. General free-gear disclosure. Affiliate links.
+      used_for: []
+  pitch:
+    text: A sling with room for a couple of paperbacks or your headphones.
+    basis: ours
+    decided: '2026-12-29'
+    source: pack-hacker-peak-design-outdoor-sling-4l
+variants:
+  - id: peak-design-outdoor-sling-4l
+    name: Outdoor Sling 4L
+    page: peak-design-outdoor-sling-4l
+    link:
+      url: https://www.peakdesign.com/global/products/outdoor-sling
+      kind: product-page
+      affiliate_url: null
+    fabric:
+      shell: [peak-design-terra-shell-210d]
+      shell_as_written: Terra Shell™ 210D ripstop
+    volume_l: 4
+    weight_g: 185
+    dims_cm: {h: 17.5, w: 31, d: 5}
+    as_written:
+      weight: 185g (0.41 lbs)
+      volume: 4L
+      dims: 31.0cm x 17.5cm x 5.0cm (12.20" x 6.89" x 1.97")
+    units:
+      weight:
+        metric: {g: 185, from: maker}
+        imperial: {lb: 0.41, from: maker}
+      dims:
+        metric: {cm: [17.5, 31, 5], from: maker}
+        imperial: {in: [6.89, 12.2, 1.97], from: maker}
+    price: {amount: 79.95, currency: USD, seller: peak-design}
+    warranty: Peak Design Lifetime Product Warranty
+    made_in: Indonesia
+    colourways:
+      - {name: Black, shell: peak-design-terra-shell-210d}
+      - {name: Eclipse, shell: peak-design-terra-shell-210d}
+      - {name: Kelp, shell: peak-design-terra-shell-210d}
+    notes:
+      dims_cm: As Peak Design prints it. The outside size comes to about 2.7 L, so the 5 cm depth was probably measured empty.
+      colourways: The Peak Design read shows Black only; the other colours come from the retailer and distributor checks.
+    checks:
+      - date: '2026-12-29'
+        source: peak-design-outdoor-sling-4l
+        basis: page
+        method: Maker product page for this size in Black, read in a browser, US dollar prices
+        fields: [name, volume_l, weight_g, dims_cm, fabric.shell, price]
+      - date: '2026-12-29'
+        source: storming-gravity-peak-design-outdoor-sling-4l
+        basis: page
+        method: Retailer's page for this size, options Black, Eclipse
+        fields: [colourways]
+      - date: '2026-12-29'
+        source: focus-nordic-peak-design-outdoor-sling-4l
+        basis: page
+        method: Focus Nordic, a Peak Design distributor, lists Kelp in this size under Peak Design's own number BAS-4-KP-1
+        fields: [colourways]
+      - date: '2026-12-29'
+        source: pack-hacker-peak-design-outdoor-sling-4l
+        basis: page
+        method: Pack Hacker's spec list for this size
+        fields: [warranty, made_in]
+    card:
+      opens: null
+      laptop_access: null
+      laptop_fits: null
+      zips:
+        - words: '#5 weatherproof UltraZip'
+          basis: page
+          source: peak-design-outdoor-sling-4l
+          read: '2026-12-29'
+          quote: 'burly #5 weatherproof UltraZip™'
+      max_load: null
+      hip_belt: null
+      load_lifters: null
+      frame_sheet: null
+      bottle_pockets: null
+      hidden_pocket: null
+      luggage_pass_through: null
+features:
+  - id: peak-design-outdoor-sling-4l-feature
+    text: Your passport fits in the zip pocket behind the mesh pouches.
+    scope: design
+    status: approved
+    sources: [pack-hacker-peak-design-outdoor-sling-4l]
+    applies_to: [peak-design-outdoor-sling-4l]
+claims:
+  - id: pdos4-pro-1
+    kind: pro
+    text: The mesh against your back lets air through on a bike ride.
+    voice: reviewers
+    support: two reviews of airflow and one of cycling comfort
+    scope: design
+    basis: review
+    sources:
+      - pack-hacker-peak-design-outdoor-sling-4l
+      - gearbywomen-peak-design-outdoor-sling-4l
+      - fstoppers-peak-design-outdoor-sling-4l
+    observed_on: [peak-design-outdoor-sling-4l]
+    status: approved
+    source_notes:
+      - source: pack-hacker-peak-design-outdoor-sling-4l
+        version: null
+        about: 4 L Terra Shell 210D. Black, two weeks of use. Affiliate links.
+      - source: gearbywomen-peak-design-outdoor-sling-4l
+        version: null
+        about: 4 L Terra Shell 210D. Eclipse. General free-gear disclosure. Affiliate links.
+      - source: fstoppers-peak-design-outdoor-sling-4l
+        version: null
+        about: 4 L Terra Shell 210D. Eclipse, paired with the outdoor backpack. Affiliate links.
+    evidence:
+      status: supported
+      note: Pack Hacker reported good airflow from the perforated back on active outings including cycling. GearByWomen demonstrated the airflow channels (06:22–06:36). Fstoppers found the sling comfortable on a bike.
+      checked: '2026-12-29'
+      method: Paraphrased from hands-on sources; version and layout checked against the maker’s page.
+  - id: pdos4-pro-2
+    kind: pro
+    text: A quick spray of water runs off the fabric and coated zips.
+    voice: reviewers
+    support: one brief spray test and one shower test
+    scope: material
+    basis: review
+    sources: [fstoppers-peak-design-outdoor-sling-4l, gearbywomen-peak-design-outdoor-sling-4l]
+    observed_on: [peak-design-outdoor-sling-4l]
+    status: approved
+    source_notes:
+      - source: fstoppers-peak-design-outdoor-sling-4l
+        version: null
+        about: 4 L Terra Shell 210D. Eclipse, paired with the outdoor backpack. Affiliate links.
+      - source: gearbywomen-peak-design-outdoor-sling-4l
+        version: null
+        about: 4 L Terra Shell 210D. Eclipse. General free-gear disclosure. Affiliate links.
+    evidence:
+      status: supported
+      note: GearByWomen showed the 4 L shell and coated zips shedding a brief spray (10:40–10:49). Fstoppers reported that the sling stood up to a shower test. The timed dry-interior result concerned the backpack. Neither source reports checking each sling pocket for dryness.
+      checked: '2026-12-29'
+      method: Paraphrased from hands-on sources; version and layout checked against the maker’s page.
+  - id: pdos4-pro-3
+    kind: pro
+    text: With the strap off, it doubles as a pouch for chargers and cables.
+    voice: reviewers
+    support: two reviews
+    scope: design
+    basis: review
+    sources: [pack-hacker-peak-design-outdoor-sling-4l, nomads-nation-peak-design-outdoor-sling-4l]
+    observed_on: [peak-design-outdoor-sling-4l]
+    status: approved
+    source_notes:
+      - source: pack-hacker-peak-design-outdoor-sling-4l
+        version: null
+        about: 4 L Terra Shell 210D. Black, two weeks of use. Affiliate links.
+      - source: nomads-nation-peak-design-outdoor-sling-4l
+        version: null
+        about: 4 L Terra Shell 210D. Black. General free-gear disclosure. Affiliate links.
+    evidence:
+      status: supported
+      note: Pack Hacker described using the body as a tech pouch after removing the strap, though the clips were stiff. Nomads Nation showed the same conversion (06:08–06:19).
+      checked: '2026-12-29'
+      method: Paraphrased from hands-on sources; version and layout checked against the maker’s page.
+  - id: pdos4-con-1
+    kind: con
+    text: A full main compartment leaves little room in the front pocket.
+    voice: reviewers
+    support: two reviews
+    scope: design
+    basis: review
+    sources: [pack-hacker-peak-design-outdoor-sling-4l, nomads-nation-peak-design-outdoor-sling-4l]
+    observed_on: [peak-design-outdoor-sling-4l]
+    status: approved
+    source_notes:
+      - source: pack-hacker-peak-design-outdoor-sling-4l
+        version: null
+        about: 4 L Terra Shell 210D. Black, two weeks of use. Affiliate links.
+      - source: nomads-nation-peak-design-outdoor-sling-4l
+        version: null
+        about: 4 L Terra Shell 210D. Black. General free-gear disclosure. Affiliate links.
+    evidence:
+      status: supported
+      note: Pack Hacker found the divider bulged into the front pocket. Nomads Nation found little separate space there when measuring both compartments (01:40–01:58, 10:33–10:46). No revised capacity is claimed.
+      checked: '2026-12-29'
+      method: Paraphrased from hands-on sources; version and layout checked against the maker’s page.
+  - id: pdos4-con-2
+    kind: con
+    text: It sags when lightly packed.
+    voice: reviewers
+    support: two reviews
+    scope: design
+    basis: review
+    sources: [gearbywomen-peak-design-outdoor-sling-4l, pack-hacker-peak-design-outdoor-sling-4l]
+    observed_on: [peak-design-outdoor-sling-4l]
+    status: approved
+    source_notes:
+      - source: gearbywomen-peak-design-outdoor-sling-4l
+        version: null
+        about: 4 L Terra Shell 210D. Eclipse. General free-gear disclosure. Affiliate links.
+      - source: pack-hacker-peak-design-outdoor-sling-4l
+        version: null
+        about: 4 L Terra Shell 210D. Black, two weeks of use. Affiliate links.
+    evidence:
+      status: supported
+      note: GearByWomen found the lightly loaded bag sagged across the front (00:55, 11:33–11:49). Pack Hacker traced the sag to the thin, soft fabric.
+      checked: '2026-12-29'
+      method: Paraphrased from hands-on sources; version and layout checked against the maker’s page.
+  - id: pdos4-con-3
+    kind: con
+    text: The back pocket’s magnetic opening leaves it exposed to rain.
+    voice: reviewers
+    support: one water test and one review of the opening
+    scope: design
+    basis: review
+    sources: [gearbywomen-peak-design-outdoor-sling-4l, fstoppers-peak-design-outdoor-sling-4l]
+    observed_on: [peak-design-outdoor-sling-4l]
+    status: approved
+    source_notes:
+      - source: gearbywomen-peak-design-outdoor-sling-4l
+        version: null
+        about: 4 L Terra Shell 210D. Eclipse. General free-gear disclosure. Affiliate links.
+      - source: fstoppers-peak-design-outdoor-sling-4l
+        version: null
+        about: 4 L Terra Shell 210D. Eclipse, paired with the outdoor backpack. Affiliate links.
+    evidence:
+      status: supported
+      note: GearByWomen warned that the magnetic pocket at the back has an exposed opening (10:45). Fstoppers described an open slip pocket used for tissues and a lens cloth. Neither reported that water got in or damaged the contents.
+      checked: '2026-12-29'
+      method: Paraphrased from hands-on sources; version and layout checked against the maker’s page.

@@ -1,0 +1,184 @@
+model:
+  id: tomtoc-light-t12-accessory-pouch-1l
+  brand: tomtoc
+  label: Light-T12 Electronic Accessory Pouch 1L
+  family: Light-T12
+  category: pouch
+  sub_styles: [tech-pouch]
+  carry_modes: [hand]
+  use: [edc, travel]
+  build_class: structured
+  drawings:
+    - file: drawings/tomtoc-light-t12-accessory-pouch-1l/sketch/tomtoc-light-t12-accessory-pouch-1l-sketch-front.svg
+      kind: drawing
+      view: front
+      shows_variant: tomtoc-light-t12-accessory-pouch-1l-rpet-600d
+      credit: Carry Journal
+      permission: own
+    - file: drawings/tomtoc-light-t12-accessory-pouch-1l/sketch/tomtoc-light-t12-accessory-pouch-1l-sketch-iso.svg
+      kind: drawing
+      view: three-quarter
+      shows_variant: tomtoc-light-t12-accessory-pouch-1l-rpet-600d
+      credit: Carry Journal
+      permission: own
+    - file: drawings/tomtoc-light-t12-accessory-pouch-1l/sketch/tomtoc-light-t12-accessory-pouch-1l-sketch-side.svg
+      kind: drawing
+      view: side
+      shows_variant: tomtoc-light-t12-accessory-pouch-1l-rpet-600d
+      credit: Carry Journal
+      permission: own
+    - file: drawings/tomtoc-light-t12-accessory-pouch-1l/sketch/tomtoc-light-t12-accessory-pouch-1l-sketch-open.svg
+      kind: drawing
+      view: open
+      label: Main compartment
+      shows_variant: tomtoc-light-t12-accessory-pouch-1l-rpet-600d
+      credit: Carry Journal
+      permission: own
+  photos: []
+  reviews:
+    - source: nomads-nation-tomtoc-light-t12
+      covers: Tested both 1L (Small) and 1.8L (Medium) in standard Black 600D polyester. Noted the 1L fills quickly and barely fits a Magic Mouse beside cables and a battery.
+      used_for: []
+  pitch:
+    text: A small polyester pouch for a phone charger and earbuds.
+    basis: ours
+    decided: '2026-12-29'
+    source: tomtoc-light-t12-accessory-pouch-1l
+variants:
+  - id: tomtoc-light-t12-accessory-pouch-1l-rpet-600d
+    name: Light-T12 Electronic Accessory Pouch 1L
+    short_name: 600D recycled polyester
+    page: tomtoc-light-t12-accessory-pouch-1l
+    link:
+      url: https://www.tomtoc.com/products/light-t12-electronic-accessory-pouch-s
+      kind: product-page
+      affiliate_url: null
+    fabric:
+      shell: [polyester-600d-recycled]
+      shell_as_written: Durable RPET 600D polyester
+    volume_l: 1
+    weight_g: 105
+    dims_cm: {h: 12, w: 23.5, d: 6.5}
+    as_written:
+      weight: 0.23 lbs (105 g)
+      volume: 1L
+      dims: 'Height: 9.25" (23.5 cm) × Width: 4.72" (12.0 cm) × Depth: 2.56" (6.5 cm)'
+    units:
+      weight:
+        metric: {g: 105, from: maker}
+        imperial: {lb: 0.23, from: maker}
+      dims:
+        metric: {cm: [12, 23.5, 6.5], from: maker}
+        imperial: {in: [4.72, 9.25, 2.56], from: maker}
+    opening: Single top zip
+    price: {amount: 20.99, currency: USD, seller: tomtoc}
+    warranty: 1 year, or 2 years if the bag is registered.
+    colourways:
+      - {name: Black, shell: polyester-600d-recycled}
+      - {name: Green, shell: polyester-600d-recycled}
+      - {name: Navy Blue, shell: polyester-600d-recycled}
+      - {name: Gray, shell: polyester-600d-recycled}
+      - {name: Pink, shell: polyester-600d-recycled}
+      - {name: Sand, shell: polyester-600d-recycled}
+      - {name: Light Blue, shell: polyester-600d-recycled}
+      - {name: Orange, shell: polyester-600d-recycled}
+      - {name: Citrus, shell: polyester-600d-recycled}
+    notes:
+      price: Black is $20.99; the other eight 600D colourways are $21.99 regular price (before 10% cart discount).
+      dims_cm: 'Maker text swaps Height and Width; maker diagram #177 confirms 4.72 in high × 9.25 in wide × 2.56 in deep.'
+    checks:
+      - date: '2026-12-29'
+        source: tomtoc-light-t12-accessory-pouch-1l
+        basis: page
+        method: US maker product page; Black regular price before 10% cart discount.
+        fields: [name, fabric.shell, volume_l, weight_g, dims_cm, price, colourways, opening]
+      - date: '2026-12-29'
+        source: tomtoc-warranty
+        basis: page
+        method: 'Maker warranty policy: one year from purchase, two when registered.'
+        fields: [warranty]
+    card:
+      opens: null
+      laptop_access: null
+      laptop_fits: null
+      zips:
+        - words: YKK zipper
+          basis: page
+          source: tomtoc-light-t12-accessory-pouch-1l
+          read: '2026-12-29'
+          quote: Durable YKK zipper for smooth, reliable daily use.
+      max_load: null
+      hip_belt: null
+      load_lifters: null
+      frame_sheet: null
+      bottle_pockets: null
+      hidden_pocket: null
+      luggage_pass_through: null
+  - id: tomtoc-light-t12-accessory-pouch-1l-moss-green-ripstop
+    name: Light-T12 Electronic Accessory Pouch 1L (Moss Green)
+    short_name: 400D ripstop polyester
+    page: tomtoc-light-t12-accessory-pouch-1l
+    link:
+      url: https://www.tomtoc.com/products/light-t12-electronic-accessory-pouch-s
+      kind: product-page
+      affiliate_url: null
+    fabric:
+      shell: [polyester-400d]
+      shell_as_written: Sustainable 400D Ripstop Polyester
+    volume_l: 1
+    weight_g: 105
+    dims_cm: {h: 12, w: 23.5, d: 6.5}
+    as_written:
+      weight: 0.23 lbs (105 g)
+      volume: 1L
+      dims: 'Height: 9.25" (23.5 cm) × Width: 4.72" (12.0 cm) × Depth: 2.56" (6.5 cm)'
+    units:
+      weight:
+        metric: {g: 105, from: maker}
+        imperial: {lb: 0.23, from: maker}
+      dims:
+        metric: {cm: [12, 23.5, 6.5], from: maker}
+        imperial: {in: [4.72, 9.25, 2.56], from: maker}
+    opening: Single top zip
+    price: {amount: 24.99, currency: USD, seller: tomtoc}
+    warranty: 1 year, or 2 years if the bag is registered.
+    colourways:
+      - {name: Moss Green, shell: polyester-400d}
+    notes:
+      fabric: 'SKU T12S1T1GC (Trail Wanderer / GOODES INDUSTRIES patch). Gallery image #133 prints ''Sustainable 400D Ripstop Polyester'' with a recycling icon but no explicit recycled-fibre statement or share; maps to existing polyester-400d with ripstop wording kept here. Page text does not separate its weight from the 600D version.'
+    checks:
+      - date: '2026-12-29'
+        source: tomtoc-light-t12-accessory-pouch-1l
+        basis: page
+        method: 'US maker product page, Moss Green variant (SKU T12S1T1GC) and gallery image #133.'
+        fields: [name, fabric.shell, volume_l, weight_g, dims_cm, price, colourways, opening]
+      - date: '2026-12-29'
+        source: tomtoc-warranty
+        basis: page
+        method: 'Maker warranty policy: one year from purchase, two when registered.'
+        fields: [warranty]
+    card:
+      opens: null
+      laptop_access: null
+      laptop_fits: null
+      zips:
+        - words: YKK zipper
+          basis: page
+          source: tomtoc-light-t12-accessory-pouch-1l
+          read: '2026-12-29'
+          quote: Durable YKK zipper for smooth, reliable daily use.
+      max_load: null
+      hip_belt: null
+      load_lifters: null
+      frame_sheet: null
+      bottle_pockets: null
+      hidden_pocket: null
+      luggage_pass_through: null
+features:
+  - id: tomtoc-light-t12-accessory-pouch-1l-feature
+    text: The phone sleeve and cable pockets share the same top zip.
+    scope: design
+    status: approved
+    sources: [tomtoc-light-t12-accessory-pouch-1l]
+    applies_to: [tomtoc-light-t12-accessory-pouch-1l-rpet-600d, tomtoc-light-t12-accessory-pouch-1l-moss-green-ripstop]
+claims: []
