@@ -3,6 +3,7 @@ import type { Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
 import { CARDS_IN_HTML } from "../apps/web/src/routes.ts";
 import { modelsByLightest } from "../apps/web/src/view.ts";
+import { bagsPageOf } from "./bags-pages.ts";
 import { exportedModels } from "./drawing-catalogue.ts";
 import { filteredByLightest } from "./filtered-order.ts";
 import { cardPages, gotoReady, paged, splitPages, watch } from "./ready.ts";
@@ -74,7 +75,7 @@ async function headingOnBags(page: Page, type: string) {
   // The font is optional: a first visit can keep the fallback, whose lines wrap elsewhere, and Back would then have it.
   await page.goto("/about");
   await page.evaluate(() => document.fonts.load("400 16px Archivo"));
-  await gotoReady(page, "/bags");
+  await gotoReady(page, bagsPageOf(type));
   await page.locator(`#${type}`).evaluate((section) => section.scrollIntoView());
   return page.locator(`#${type}-h a`);
 }
@@ -94,7 +95,7 @@ for (const { types, list, name, title } of LISTS)
     await expect(page.locator("h1")).toHaveText(split ? `${title} · Page 1` : title);
     await expect.poll(() => visibleCards(page)).toEqual(first(live(...types)));
     await page.goBack();
-    await expect(page).toHaveURL("/bags");
+    await expect(page).toHaveURL(bagsPageOf(list));
     await expect.poll(async () => Math.abs((await top()) - before)).toBeLessThanOrEqual(1);
     await page.goForward();
     await expect(page).toHaveURL(`/${list}`);
@@ -116,7 +117,7 @@ for (const { type, id, name, list, title } of SHARED)
     await link.click();
     await expectFiltered(page, list, `type=${type}`, filtered);
     await page.goBack();
-    await expect(page).toHaveURL("/bags");
+    await expect(page).toHaveURL(bagsPageOf(id));
     await expect.poll(async () => Math.abs((await top()) - before)).toBeLessThanOrEqual(1);
     // The same address typed or shared, rather than followed.
     await page.goto("about:blank");
@@ -175,14 +176,14 @@ test.describe("without scripts", () => {
     page,
   }) => {
     for (const { types, list } of LISTS) {
-      await page.goto("/bags");
+      await page.goto(bagsPageOf(list));
       await page.locator(`#${list}-h a`).click();
       await expect(page).toHaveURL(`/${list}`);
       expect(await visibleCards(page)).toEqual(first(live(...types)));
       await expectEveryPage(page, list, live(...types));
     }
     for (const { type, id, list, title } of SHARED) {
-      await page.goto("/bags");
+      await page.goto(bagsPageOf(id));
       await page.locator(`#${id}-h a`).click();
       await expect(page).toHaveURL(`/${list}#type=${type}`);
       await expect(page.locator("h1")).toContainText(title);

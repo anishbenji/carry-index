@@ -6,6 +6,7 @@ import { combinedListings } from "../apps/web/src/directory.ts";
 import { backpackFallbacks } from "../apps/web/src/routes.ts";
 import { isPlainPng } from "../packages/deploy/src/icons.ts";
 import type { PublicModel } from "../packages/schema/src/public.ts";
+import { BAGS_PAGES } from "./bags-pages.ts";
 import { exportedModels } from "./drawing-catalogue.ts";
 import { POSTS } from "./journal.ts";
 import { KEEP_DRAWING } from "./launch.ts";
@@ -110,6 +111,11 @@ test("sitemap.xml lists home, the listing, every public bag page and every conte
       expect(/<link rel="canonical" href="([^"]+)">/.exec(html)?.[1], `${path}/${fallback}`).toBe(`${ORIGIN}${self}`);
       if (fallback !== "compare") numbered.push(self);
     }
+  }
+  for (const path of BAGS_PAGES.slice(1)) {
+    const html = await (await page.request.get(path)).text();
+    expect(/<link rel="canonical" href="([^"]+)">/.exec(html)?.[1], path).toBe(`${ORIGIN}${path}`);
+    numbered.push(path);
   }
   const listings = [...canonical.values()];
   expect([...new Set(paths)].sort(byCodeUnit)).toEqual(

@@ -16,7 +16,7 @@ import { hasCopyProblem, hasProcessVoice, readerText } from "../../../packages/d
 import { FABRIC_PAGES } from "../../../packages/deploy/src/fabric-pages.ts";
 import { checkHeaders } from "../../../packages/deploy/src/headers.ts";
 import { loadDrawings } from "../build/drawings.ts";
-import { CARDS_IN_HTML, laterPath } from "../build/later-cards.ts";
+import { BAGS_PAGE_LINKS_CSS, CARDS_IN_HTML, laterPath } from "../build/later-cards.ts";
 import * as inputs from "../build/load-site.ts";
 import { SECURITY_TXT_EXPIRES } from "../build/notes.ts";
 import { edgeBytes, sitePages, usesUnits } from "../build/site.ts";
@@ -26,7 +26,7 @@ import { chartScale, light, night } from "../build/weight-scale.ts";
 import { bagStylesheet, buildSwitchCss, hasScopedSources, maxBuilds } from "../src/build-switch.ts";
 import { cardHrefs } from "../src/Card.tsx";
 import { pagePath } from "../src/content-routes.ts";
-import { combinedListings, directorySections, TYPE_SECTIONS } from "../src/directory.ts";
+import { combinedListings, directoryPages, directorySections, TYPE_SECTIONS } from "../src/directory.ts";
 import { drawingViews, viewHang } from "../src/drawing-scale.ts";
 import { openingKey } from "../src/drawing-sets.ts";
 import { DRAWINGS, DRAWN_HEIGHTS, tiltedCss } from "../src/drawings.ts";
@@ -45,6 +45,7 @@ import { panelRules, photoRules } from "../src/photos.ts";
 import { BACKPACK_FALLBACK_FILE } from "../src/routes.ts";
 import { BOOT_SCRIPT_MAX_BYTES, bootScript, footerBootScript } from "../src/scripts/boot.ts";
 import { applyUnits } from "../src/scripts/controls-dom.ts";
+import { EARLY_ROWS } from "../src/scripts/early-rows.ts";
 import { initListing } from "../src/scripts/listing-dom.ts";
 import { GRAMS_PER_POUND } from "../src/scripts/units.ts";
 import { modelsByLightest } from "../src/view.ts";
@@ -85,6 +86,11 @@ const dirs: string[] = [];
 afterEach(() => {
   for (const dir of dirs.splice(0)) rmSync(dir, { recursive: true, force: true });
 });
+
+const isBagPage = (file: string) => file.startsWith("bags/") && !file.startsWith("bags/page/");
+/** The files of /bags: one, or its numbered pages. */
+const bagsFiles = () =>
+  directoryPages(realCatalogue().models).map((_, at) => (at === 0 ? "bags.html" : `bags/page/${at + 1}.html`));
 
 type Hook = (this: unknown, ...args: unknown[]) => unknown;
 type Bundle = Record<
@@ -1332,9 +1338,7 @@ describe("staticSite", () => {
     const { models } = realCatalogue();
     const byName = (a: string, b: string) => a.localeCompare(b);
     const slugs = models.map((m) => m.slug).sort(byName);
-    expect(emitted.filter((file) => file.startsWith("bags/")).sort(byName)).toEqual(
-      slugs.map((slug) => `bags/${slug}.html`).sort(byName),
-    );
+    expect(emitted.filter(isBagPage).sort(byName)).toEqual(slugs.map((slug) => `bags/${slug}.html`).sort(byName));
     expect(Object.keys(DRAWINGS).sort(byName)).toEqual(drawingKeys(models).sort(byName));
     const win = new Window();
     try {
@@ -1598,7 +1602,8 @@ describe("staticSite", () => {
       expect(doc.querySelectorAll('nav[aria-label="Footer"] a[href="/slings"]').length, file).toBe(1);
       expect(doc.querySelectorAll('nav[aria-label="Site"] a[href="/slings"]').length, file).toBe(0);
     }
-    const bags = parse("bags.html");
+    const lists = bagsFiles().map(parse);
+    const bags = { querySelector: (at: string) => lists.map((page) => page.querySelector(at)).find(Boolean) ?? null };
     expect(bags.querySelector("#backpacks-h a")?.getAttribute("href")).toBe("/backpacks");
     expect(bags.querySelector("#slings-h")?.textContent).toBe("Slings");
     expect(bags.querySelector("#slings-h a")?.getAttribute("href")).toBe("/slings");
@@ -2117,8 +2122,12 @@ describe("staticSite", () => {
       expect(html, page).toContain(`<script>${expected}</script>`);
     }
     const scriptSrc = /script-src ([^;]*);/.exec(sources.get("_headers") ?? "")?.[1]?.split(" ");
-    expect(new Set(scriptSrc)).toEqual(new Set(["'self'", sha(full), sha(theme), sha(listing)]));
-    expect(scriptSrc).toHaveLength(4);
+    // A numbered /bags asks for its other pages from the head of each when its address has filters.
+    const early = bagsFiles().length > 1 ? [sha(EARLY_ROWS)] : [];
+    expect(new Set(scriptSrc)).toEqual(new Set(["'self'", sha(full), sha(theme), sha(listing), ...early]));
+    expect(scriptSrc).toHaveLength(4 + early.length);
+    for (const file of bagsFiles())
+      expect(sources.get(file)?.includes(EARLY_ROWS) ?? false, file).toBe(early.length > 0);
     for (const [file, html] of sources) {
       if (file.endsWith(".html")) expect(html.includes("/assets/listing-AbCdEfGh.js"), file).toBe(false);
     }
@@ -2160,7 +2169,7 @@ describe("staticSite", () => {
           "duffels.html",
         ].includes(file) ||
           fallback?.[2] === "compare" ||
-          (fallback !== null && numbered(fallback[1] ?? ""))
+          (fallback !== null && fallback[1] !== "bags" && numbered(fallback[1] ?? ""))
           ? listing
           : hasUnits
             ? full
@@ -2171,7 +2180,7 @@ describe("staticSite", () => {
     expect(counts.full).toBeGreaterThan(0);
     expect(counts.theme).toBeGreaterThan(0);
     expect(snippet(sources.get("backpacks/uhmwpe.html") ?? "")).toBe(listing);
-    const bagFile = pages.find(([file]) => file.startsWith("bags/"))?.[0];
+    const bagFile = pages.find(([file]) => isBagPage(file))?.[0];
     expect(bagFile).toBeDefined();
     expect(snippet(sources.get(bagFile ?? "") ?? "")).toBe(full);
     for (const file of [
@@ -2298,13 +2307,14 @@ describe("staticSite", () => {
       const split = fabricIn(realCatalogue(), id).length > CARDS_IN_HTML;
       expect(sheetOf(`backpacks/${id}.html`), id).toBe(split ? sheetOf("backpacks.html") : inlined);
     }
-    // /bags takes the listing sheet without the rules added for its cards.
-    expect(sources.get("bags.html")).toContain(`<style>${listingSheet.source}</style>`);
+    // /bags takes the listing sheet without the rules added for its cards, and with those of its page links.
+    const bagsSheet = bagsFiles().length > 1 ? `${listingSheet.source}${BAGS_PAGE_LINKS_CSS}` : listingSheet.source;
+    for (const file of bagsFiles()) expect(sheetOf(file), file).toBe(bagsSheet);
     const shared = readFileSync(join(out, "client.sheets/listing.css"), "utf8");
     expect(shared).toContain(listingSheet.source);
     expect(shared).toContain(".card:has(.bsw input");
     for (const [file, html] of sources) {
-      if (file.startsWith("bags/")) expect(html.includes(`<style>${shared}</style>`), file).toBe(true);
+      if (isBagPage(file)) expect(html.includes(`<style>${shared}</style>`), file).toBe(true);
     }
     for (const page of ["404.html", "fabrics/ultra.html", "glossary.html"]) {
       expect(sources.get(page), page).toContain(`<style>${sheet.source}</style>`);
@@ -2387,7 +2397,7 @@ describe("staticSite", () => {
     await generate({ [sheet.fileName]: sheet, [bagSheet.fileName]: bagSheet, [listingSheet.fileName]: listingSheet });
     const { sets, files } = loadDrawings(repo, realCatalogue().models);
     expect(new Set(emitted.filter((file) => /^drawings\/.+-sketch-/.test(file)))).toEqual(new Set(files.keys()));
-    const bagPages = [...sources].filter(([file]) => file.startsWith("bags/")).map(([, html]) => html);
+    const bagPages = [...sources].filter(([file]) => isBagPage(file)).map(([, html]) => html);
     const bagBuilds = Math.max(...bagPages.map(switchBuilds));
     expect(bagBuilds).toBeGreaterThanOrEqual(2);
     const bagInlined = bagStylesheet(plainBag, bagBuilds);
@@ -2513,7 +2523,7 @@ describe("staticSite", () => {
     const onBags = new Map<string, Set<string>>();
     const byBag = new Map<string, Map<string, string[]>>();
     for (const [file, html] of sources) {
-      if (!file.startsWith("bags/")) continue;
+      if (!isBagPage(file)) continue;
       const bagGroups = new Map<string, string[]>();
       for (const { title, links } of groups(html)) {
         bagGroups.set(title, links);

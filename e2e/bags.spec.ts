@@ -3,6 +3,7 @@ import type { Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
 import { isBackpack } from "../apps/web/build/later-cards.ts";
 import { CARDS_IN_HTML } from "../apps/web/src/routes.ts";
+import { ALL_BAGS, BAGS_ON_PAGES, BAGS_PAGES } from "./bags-pages.ts";
 import { approvedViews, exportedModels } from "./drawing-catalogue.ts";
 import { comparisonOf, gotoReady, listCount, paged, watch } from "./ready.ts";
 
@@ -14,6 +15,8 @@ const backpacks = exportedModels().filter(isBackpack);
 const filteredStatus = (matches: number, all: number) =>
   `${matches} of ${all} backpacks · Weight: lightest first${matches > CARDS_IN_HTML ? ` · Page 1 of ${Math.ceil(matches / CARDS_IN_HTML)}` : ""}`;
 
+/** The script of /bags, which is another one while the list has numbered pages. */
+const DIRECTORY_SCRIPT = BAGS_PAGES.length > 1 ? /\/assets\/numbered-bags-/ : /\/assets\/bags-/;
 const rows = (page: Page) => page.locator(".dir [data-model]:visible");
 const apply = (page: Page) => page.getByRole("button", { name: "Apply shared filters and sort" });
 const toggle = (page: Page) => page.getByRole("button", { name: "Filter and sort", exact: true });
@@ -25,7 +28,7 @@ async function gotoLate(page: Page, path: string): Promise<void> {
   const held = new Promise<void>((resolve) => {
     release = resolve;
   });
-  await page.route(/\/assets\/bags-/, async (route) => {
+  await page.route(DIRECTORY_SCRIPT, async (route) => {
     await held;
     await route.continue();
   });
@@ -173,15 +176,15 @@ test("a shared link whose script comes late waits for its button, pressed by cli
   page,
 }) => {
   await gotoLate(page, SHARED);
-  const all = await rows(page).count();
+  await expect(rows(page)).toHaveCount(BAGS_ON_PAGES[0] ?? 0);
   await expect(toggle(page)).toBeHidden();
   await apply(page).click();
   await expect(toggle(page)).toBeFocused();
   await expect(apply(page)).toBeHidden();
   const shown = await rows(page).count();
-  expect(shown).toBeLessThan(all);
+  expect(shown).toBeLessThan(ALL_BAGS);
   expect((await litres(page)).every((l) => l >= 10 && l < 25)).toBe(true);
-  await expect(page.locator("[data-count]")).toHaveText(`${shown} of ${all} bags · Weight: lightest first`);
+  await expect(page.locator("[data-count]")).toHaveText(`${shown} of ${ALL_BAGS} bags · Weight: lightest first`);
   expect(new URL(page.url()).search).toBe("?volume=10-19,20-24&sort=weight-asc");
 });
 
@@ -227,7 +230,8 @@ test("filters by key, says how many show, and the address brings the choice back
   page,
 }) => {
   await gotoReady(page, "/bags");
-  const all = await rows(page).count();
+  await expect(rows(page)).toHaveCount(BAGS_ON_PAGES[0] ?? 0);
+  await expect(page.locator("[data-count]")).toHaveText(`${ALL_BAGS} bags`);
   await toggle(page).focus();
   await page.keyboard.press("Enter");
   await expect(toggle(page)).toHaveAttribute("aria-expanded", "true");
@@ -236,8 +240,8 @@ test("filters by key, says how many show, and the address brings the choice back
   await page.keyboard.press("Space");
   await expect(pill).toHaveAttribute("aria-pressed", "true");
   const shown = await rows(page).count();
-  expect(shown).toBeLessThan(all);
-  await expect(page.locator("[data-count]")).toHaveText(`${shown} of ${all} bags`);
+  expect(shown).toBeLessThan(ALL_BAGS);
+  await expect(page.locator("[data-count]")).toHaveText(`${shown} of ${ALL_BAGS} bags`);
   await page.reload();
   await expect(rows(page)).toHaveCount(shown);
 });
@@ -247,8 +251,8 @@ test("the list stands alone when its script fails or scripts are off", { tag: "@
   browser,
   baseURL,
 }) => {
-  await page.route(/\/assets\/bags-/, (route) => route.abort());
-  const failed = page.waitForEvent("requestfailed", (request) => /\/assets\/bags-/.test(request.url()));
+  await page.route(DIRECTORY_SCRIPT, (route) => route.abort());
+  const failed = page.waitForEvent("requestfailed", (request) => DIRECTORY_SCRIPT.test(request.url()));
   await page.goto(SHARED);
   await failed;
   // The wait for the script runs out after five seconds.
@@ -269,10 +273,13 @@ test("a version's link lands on its row of the bag's page", { tag: "@light" }, a
 });
 
 test("every bag in the list has a page", async ({ page, request }) => {
-  await page.goto("/bags");
-  const hrefs = await page
-    .locator(".dir a")
-    .evaluateAll((links) => links.map((a) => (a as HTMLAnchorElement).pathname));
+  const hrefs: string[] = [];
+  for (const address of BAGS_PAGES) {
+    await page.goto(address);
+    const links = page.locator(".dir [data-model] a");
+    hrefs.push(...(await links.evaluateAll((found) => found.map((a) => (a as HTMLAnchorElement).pathname))));
+  }
+  expect(new Set(hrefs).size).toBe(ALL_BAGS);
   for (const path of new Set(hrefs)) expect((await request.get(path, { maxRedirects: 0 })).status(), path).toBe(200);
 });
 
@@ -403,22 +410,24 @@ test("volume fields apply on Enter, retain focus, validate and clear with a pres
   await toggle(page).click();
   const from = page.getByRole("spinbutton", { name: "From", exact: true });
   const to = page.getByRole("spinbutton", { name: "To", exact: true });
-  const all = await rows(page).count();
+  const onPage = BAGS_ON_PAGES[0] ?? 0;
   const volume = page.getByRole("group", { name: "Volume (L)", exact: true });
   const presets = await volume.getByRole("button").count();
   expect((await from.boundingBox())?.height).toBe(
     (await page.getByLabel("Sort", { exact: true }).boundingBox())?.height,
   );
   await from.fill("18");
-  await expect(rows(page)).toHaveCount(all);
+  await expect(rows(page)).toHaveCount(onPage);
   await to.fill("26");
   await to.press("Enter");
   await expect(to).toBeFocused();
+  // The other pages' bags can still be on their way.
+  await expect(page.locator("[data-count]")).toContainText(" of ");
   expect(new URL(page.url()).search).toBe("?volume=18-26");
   expect((await litres(page)).every((l) => l >= 18 && l < 27)).toBe(true);
   const shown = await rows(page).count();
   expect(shown).toBeGreaterThan(0);
-  await expect(page.locator("[data-count]")).toHaveText(`${shown} of ${all} bags`);
+  await expect(page.locator("[data-count]")).toHaveText(`${shown} of ${ALL_BAGS} bags`);
   const message = page.locator("#volume-error");
   await expect(message).toBeVisible();
   await expect(message).toHaveText("");
@@ -453,9 +462,9 @@ test("volume fields apply on Enter, retain focus, validate and clear with a pres
   await to.fill("999");
   await to.press("Enter");
   await expect(rows(page)).toHaveCount(0);
-  await expect(page.locator("[data-count]")).toHaveText(`0 of ${all} bags`);
+  await expect(page.locator("[data-count]")).toHaveText(`0 of ${ALL_BAGS} bags`);
   await page.getByRole("link", { name: "Show all", exact: true }).click();
-  await expect(rows(page)).toHaveCount(all);
+  await expect(rows(page)).toHaveCount(onPage);
   expect(problems).toEqual([]);
 });
 
@@ -595,7 +604,7 @@ test("the directory loads home-controls (not bag-controls) while theme, units an
   });
   await gotoReady(page, "/bags");
   expect(scripts.some((s) => /^\/assets\/home-controls-/.test(s))).toBe(true);
-  expect(scripts.some((s) => /^\/assets\/bags-/.test(s))).toBe(true);
+  expect(scripts.some((s) => DIRECTORY_SCRIPT.test(s))).toBe(true);
   expect(scripts.some((s) => /^\/assets\/bag-controls-/.test(s))).toBe(false);
   await page.locator("[data-theme-cycle]").click();
   await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
@@ -620,8 +629,11 @@ test("sorting draws every bag's figures again as they were built", async ({ brow
       );
   // Without scripts, so the figures are the built ones.
   const plain = await browser.newPage({ javaScriptEnabled: false });
-  await plain.goto("/bags");
-  const built = await figures(plain);
+  const built: Awaited<ReturnType<typeof figures>> = {};
+  for (const address of BAGS_PAGES) {
+    await plain.goto(address);
+    Object.assign(built, await figures(plain));
+  }
   await plain.close();
   await gotoReady(page, "/bags?sort=weight-asc");
   await expect(rows(page).first()).not.toHaveId(Object.keys(built)[0] ?? "");

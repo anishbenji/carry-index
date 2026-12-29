@@ -8,7 +8,7 @@ import type { Plugin } from "vite";
 import { createRunnableDevEnvironment, resolveConfig, version as viteVersion } from "vite";
 import { listingStylesheet, maxBuilds } from "../src/build-switch.ts";
 import { pagePath } from "../src/content-routes.ts";
-import { combinedListings, shortAddressRules, TYPE_SECTIONS } from "../src/directory.ts";
+import { combinedListings, directoryPages, shortAddressRules, TYPE_SECTIONS } from "../src/directory.ts";
 import { openingKey } from "../src/drawing-sets.ts";
 import { tiltedCss } from "../src/drawings.ts";
 import type { renderBody } from "../src/render.tsx";
@@ -219,7 +219,7 @@ export function controlsChunkProblem(chunk: ScriptChunk, name = "controls"): str
     : `cj-static-site: the ${name} script, which non-listing pages load, ${found.join("; ")}`;
 }
 
-const ENTRY_QUERY = /\?entry=(bag|home|listing|large|combined|directory)$/;
+const ENTRY_QUERY = /\?entry=(bag|home|listing|large|combined|directory|numbered)$/;
 
 /** The exact Vite version whose `\0vite/preload-helper.js` contract has been verified for our pass-through override. */
 export const PRELOAD_HELPER_VITE_VERSION = "8.3.8";
@@ -246,6 +246,7 @@ export function staticSite(options: StaticSiteOptions): Plugin {
     [resolve(scriptsDir, "controls-home.ts"), "home"],
     [resolve(scriptsDir, "controls-listing.ts"), "listing"],
     [resolve(scriptsDir, "bags.ts"), "directory"],
+    [resolve(scriptsDir, "numbered-bags.ts"), "numbered"],
     [resolve(scriptsDir, "large-list.ts"), "large"],
     [resolve(scriptsDir, "large-combined.ts"), "combined"],
   ]);
@@ -292,7 +293,9 @@ export function staticSite(options: StaticSiteOptions): Plugin {
             ? "./later-on.ts"
             : tag === "combined" && source === "./combined-off.ts"
               ? "./combined-on.ts"
-              : source;
+              : tag === "numbered" && source === "./other-pages-off.ts"
+                ? "./other-pages-on.ts"
+                : source;
         const target = resolve(dirname(importerPath), part);
         if (
           target === resolve(scriptsDir, "airlines.ts") ||
@@ -339,6 +342,8 @@ export function staticSite(options: StaticSiteOptions): Plugin {
         sharing = sharingImages(options.sharing, cards);
         for (const file of [...sources, ...sharing.sources]) this.addWatchFile(file);
       }
+      if (options.allowedScripts?.includes("bags") && directoryPages(catalogue.models).length > 1)
+        this.emitFile({ type: "chunk", id: resolve(scriptsDir, "numbered-bags.ts"), name: "numbered-bags" });
       // Only a build with a list that needs it makes the large list's script, so no other build ships or changes a file.
       if (options.allowedScripts?.includes("bags") && catalogue.models.filter(isBackpack).length > CARDS_IN_HTML)
         this.emitFile({ type: "chunk", id: resolve(scriptsDir, "large-list.ts"), name: "large-list" });
@@ -423,7 +428,7 @@ export function staticSite(options: StaticSiteOptions): Plugin {
         allowed.add("airlines");
         allowed.add("listing-controls");
       }
-      if (allowed.has("bags")) allowed.add("large-list").add("large-combined");
+      if (allowed.has("bags")) allowed.add("numbered-bags").add("large-list").add("large-combined");
       if (plots.size) allowed.add("weight-chart").add("popup");
       const keptScripts = new Map<string, number>();
       const scriptFiles = new Map<string, string>();
@@ -459,6 +464,7 @@ export function staticSite(options: StaticSiteOptions): Plugin {
       if (allowed.has("controls") && !controls) this.error("cj-static-site: the controls script was not built");
       const directory = scriptFiles.get("bags");
       if (allowed.has("bags") && !directory) this.error("cj-static-site: the directory script was not built");
+      const numberedBags = scriptFiles.get("numbered-bags");
       const largeList = scriptFiles.get("large-list");
       const largeCombined = scriptFiles.get("large-combined");
       const listing = scriptFiles.get("listing");
@@ -616,6 +622,7 @@ export function staticSite(options: StaticSiteOptions): Plugin {
         ...(options.testWithoutBagSheet ? { testWithoutBagSheet: true as const } : {}),
         headers,
         ...(directory ? { directorySrc: `/${directory}` } : {}),
+        ...(numberedBags ? { numberedBagsSrc: `/${numberedBags}` } : {}),
         ...(largeList ? { largeListSrc: `/${largeList}` } : {}),
         ...(largeCombined ? { largeCombinedSrc: `/${largeCombined}` } : {}),
         redirects: shortAddressRules(
