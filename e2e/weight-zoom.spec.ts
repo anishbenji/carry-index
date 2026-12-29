@@ -300,12 +300,18 @@ for (const list of LISTS)
     const place = () => svg.evaluate((el) => scrollTo(0, scrollY + el.getBoundingClientRect().top - 60));
     await place();
     const touch = await fingers(page);
-    const swipe = async (dy: number) => {
-      await touch("touchStart", [200, 500]);
-      for (let i = 1; i <= 8; i++) await touch("touchMove", [200, 500 + (dy * i) / 8]);
-      await touch("touchEnd");
-    };
-    /** How far down the page is, once a swipe's own momentum has ended. */
+    const cdp = await page.context().newCDPSession(page);
+    // Lifted without a fling: how far one goes depends on the machine's timing, and it can carry the chart off screen.
+    const swipe = (dy: number) =>
+      cdp.send("Input.synthesizeScrollGesture", {
+        x: 200,
+        y: 500,
+        yDistance: dy,
+        speed: 550,
+        gestureSourceType: "touch",
+        preventFling: true,
+      });
+    /** How far down the page is, once it has come to rest. */
     const scroll = async () => {
       let last = -1;
       await expect
