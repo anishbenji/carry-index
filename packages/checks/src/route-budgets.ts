@@ -55,7 +55,7 @@ export function loadRouteBudgets(
 const LIST_HTML_LIMIT = 39_999;
 const PAGE_HTML_LIMIT = 18_000;
 
-const LISTING_TYPES = new Set(["listing", "backpacks", "backpack-comparison", "directory", "collection"]);
+const LISTING_TYPES = new Set(["backpacks", "backpack-comparison", "directory"]);
 
 /**
  * Where `budgets` go past ADR-0017 and its route-type, list-page-limit and two-page-limits amendments, one line per
