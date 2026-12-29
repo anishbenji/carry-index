@@ -141,4 +141,107 @@ features:
   - pack-hacker-tortuga-daypack-pro
   applies_to:
   - tortuga-daypack-pro
-claims: []
+claims:
+  - id: tdp-pro-1
+    kind: pro
+    text: The straps and back panel let air through on hot walks.
+    voice: reviewers
+    support: one review of airflow in heat and one of the perforated harness
+    scope: design
+    basis: review
+    sources:
+      - pack-hacker-tortuga-daypack-pro
+      - a-brother-abroad-tortuga-daypack-pro
+    observed_on:
+      - tortuga-daypack-pro
+    status: approved
+    source_notes:
+      - source: pack-hacker-tortuga-daypack-pro
+        version: null
+        about: Two weeks of use. Affiliate links.
+      - source: a-brother-abroad-tortuga-daypack-pro
+        version: early prototype
+        about: Early SHELL70RS prototype, supplied by Tortuga. Same harness layout. Months of use, no affiliate links.
+    evidence:
+      status: supported
+      note: 'Pack Hacker describes the perforated foam and loaded comfort. A Brother Abroad reports airflow on hot
+        walks with the early sample. Both used the older SHELL70RS label and matching harness layout. Reviewed builds:
+        Pack Hacker, SHELL70RS (renamed ECOPAK EPX70RS); A Brother Abroad, early prototype (SHELL70RS).'
+      checked: "2026-12-29"
+      method: Research agent found the sources; a separate checker re-opened each one and checked the line against it.
+    wording_note: The owner approved this wording on 29 Dec 2026.
+  - id: tdp-pro-2
+    kind: pro
+    text: There’s room in the main compartment for a grocery run.
+    voice: reviewers
+    support: one review of grocery use and one separate packing test
+    scope: design
+    basis: review
+    sources:
+      - pack-hacker-tortuga-daypack-pro
+      - a-brother-abroad-tortuga-daypack-pro
+    observed_on:
+      - tortuga-daypack-pro
+    status: approved
+    source_notes:
+      - source: pack-hacker-tortuga-daypack-pro
+        version: null
+        about: Two weeks of use. Affiliate links.
+      - source: a-brother-abroad-tortuga-daypack-pro
+        version: early prototype
+        about: Early SHELL70RS prototype, supplied by Tortuga. Same harness layout. Months of use, no affiliate links.
+    evidence:
+      status: supported
+      note: 'Pack Hacker fitted a cube and large washbag side by side. A Brother Abroad carried groceries and daily
+        gear in the prototype of the same 21 L design. Reviewed builds: Pack Hacker, SHELL70RS (renamed ECOPAK EPX70RS);
+        A Brother Abroad, early prototype (SHELL70RS).'
+      checked: "2026-12-29"
+      method: Research agent found the sources; a separate checker re-opened each one and checked the line against it.
+    wording_note: The owner approved this wording on 29 Dec 2026.
+  - id: tdp-con-1
+    kind: con
+    text: When the fabric sags, it can take both hands to unzip the top pocket.
+    voice: reviewers
+    support: one review
+    scope: material
+    basis: review
+    sources:
+      - pack-hacker-tortuga-daypack-pro
+    observed_on:
+      - tortuga-daypack-pro
+    status: approved
+    source_notes:
+      - source: pack-hacker-tortuga-daypack-pro
+        version: null
+        about: Two weeks of use. Affiliate links.
+    evidence:
+      status: supported
+      note: 'Pack Hacker found the soft top collapsed on a partial load, bending this pocket’s zip. The fabric was
+        labelled SHELL70RS, now ECOPAK EPX70RS. Other zips were not implicated. Reviewed builds: Pack Hacker, SHELL70RS
+        (renamed ECOPAK EPX70RS).'
+      checked: "2026-12-29"
+      method: Research agent found the sources; a separate checker re-opened each one and checked the line against it.
+    wording_note: The owner approved this wording on 29 Dec 2026.
+  - id: tdp-con-2
+    kind: con
+    text: If the bag tips over when it’s half full, a slim bottle can slip out.
+    voice: reviewers
+    support: one review
+    scope: design
+    basis: review
+    sources:
+      - pack-hacker-tortuga-daypack-pro
+    observed_on:
+      - tortuga-daypack-pro
+    status: approved
+    source_notes:
+      - source: pack-hacker-tortuga-daypack-pro
+        version: null
+        about: Two weeks of use. Affiliate links.
+    evidence:
+      status: supported
+      note: 'Pack Hacker links retention to the load, bottle width and weight, particularly with a heavy filled bottle
+        in a partly loaded pack. Reviewed builds: Pack Hacker, SHELL70RS (renamed ECOPAK EPX70RS).'
+      checked: "2026-12-29"
+      method: Research agent found the sources; a separate checker re-opened each one and checked the line against it.
+    wording_note: The owner approved this wording on 29 Dec 2026.

@@ -116,7 +116,7 @@ Details that decide edge cases:
   straight after a, an, the, its, their, or, with or is, so a layer list or spec cell ("70d ripstop") passes.
 - Doubled words are whole words repeated with one space between ("not not", "The the"). A word glued to a digit,
   underscore or hyphen ("3mm mm", "the 2x x scale") and words with punctuation between ("table, table") do not
-  count.
+  count. The review site's name "Half Half Travel", in exactly that spelling, passes.
 - An em dash fails anywhere in prose, headings, list items and table cells with words, once in each sentence that holds
   one. A table cell (`<td>` or `<th>`) whose whole text is the dash (an empty cell's placeholder) passes; a heading,
   paragraph or list item that is only a dash fails. Reference and source lists are left out.

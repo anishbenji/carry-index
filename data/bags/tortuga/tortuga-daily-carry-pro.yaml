@@ -45,7 +45,7 @@ model:
     covers: "Alex Kwa fits five 1.5-litre bottles in the main compartment with room to spare."
     used_for: []
   pitch:
-    text: "A backpack for travelling with a 16-inch laptop and a 12.9-inch tablet."
+    text: "A backpack for travelling with a 16-inch laptop and a tablet."
     basis: ours
     decided: '2026-12-28'
     source: tortuga-daily-carry-pro
@@ -155,4 +155,124 @@ features:
   - tortuga-daily-carry-pro
   applies_to:
   - tortuga-daily-carry-pro
-claims: []
+claims:
+  - id: tdcp-pro-1
+    kind: pro
+    text: There’s room for a long weekend’s clothes.
+    voice: reviewers
+    support: four reviews
+    scope: design
+    basis: review
+    sources:
+      - alex-kwa-tortuga-daily-carry-pro
+      - pack-hacker-tortuga-daily-carry-pro
+      - matterful-tortuga-daily-carry-pro
+      - the-mountainborn-video-tortuga-daily-carry-pro
+    observed_on:
+      - tortuga-daily-carry-pro
+    status: approved
+    source_notes:
+      - source: alex-kwa-tortuga-daily-carry-pro
+        version: null
+        about: Regular use.
+      - source: pack-hacker-tortuga-daily-carry-pro
+        version: null
+        about: Affiliate links.
+      - source: matterful-tortuga-daily-carry-pro
+        version: null
+        about: Affiliate links.
+      - source: the-mountainborn-video-tortuga-daily-carry-pro
+        version: null
+        about: Read from the video’s captions. Supplied by Tortuga, about a month of use.
+    evidence:
+      status: supported
+      note: 'Alex Kwa allows three nights. Pack Hacker packed two cubes, shirts, trousers and toiletries with room
+        left. Matterful describes weekend use. The Mountainborn reports a three-night trip at 29:21–29:29. Reviewed
+        builds: Alex Kwa, current version; Pack Hacker, current version; Matterful, current version; The Mountainborn,
+        current version.'
+      checked: "2026-12-29"
+      method: Research agent found the sources; a separate checker re-opened each one and checked the line against it.
+    wording_note: The owner approved this wording on 29 Dec 2026.
+  - id: tdcp-pro-3
+    kind: pro
+    text: A 1-litre bottle fits in a side pocket.
+    voice: reviewers
+    support: three reviews
+    scope: design
+    basis: review
+    sources:
+      - alex-kwa-tortuga-daily-carry-pro
+      - nomads-nation-tortuga-daily-carry-pro
+      - zelpio-tortuga-daily-carry-pro
+    observed_on:
+      - tortuga-daily-carry-pro
+    status: approved
+    source_notes:
+      - source: alex-kwa-tortuga-daily-carry-pro
+        version: null
+        about: Regular use.
+      - source: nomads-nation-tortuga-daily-carry-pro
+        version: null
+        about: The outlet runs its own bag brand.
+      - source: zelpio-tortuga-daily-carry-pro
+        version: null
+        about: Affiliate links.
+    evidence:
+      status: supported
+      note: 'Alex Kwa carried a litre bottle. Nomads Nation reports the same fit and Zelpio used a litre flask. No
+        simultaneous test of both pockets. Reviewed builds: Alex Kwa, current version; Nomads Nation, current version;
+        Zelpio, current version.'
+      checked: "2026-12-29"
+      method: Research agent found the sources; a separate checker re-opened each one and checked the line against it.
+    wording_note: The owner approved this wording on 29 Dec 2026.
+  - id: tdcp-con-1
+    kind: con
+    text: Zipping the top pocket shut with one hand can be tricky.
+    voice: reviewers
+    support: one review
+    scope: design
+    basis: review
+    sources:
+      - pack-hacker-tortuga-daily-carry-pro
+    observed_on:
+      - tortuga-daily-carry-pro
+    status: approved
+    source_notes:
+      - source: pack-hacker-tortuga-daily-carry-pro
+        version: null
+        about: Affiliate links.
+    evidence:
+      status: supported
+      note: 'Pack Hacker struggled to close this pocket with one hand while finding the pulls generally smooth. The
+        wider claim about coated zips does not follow. Reviewed builds: Pack Hacker, current version.'
+      checked: "2026-12-29"
+      method: Research agent found the sources; a separate checker re-opened each one and checked the line against it.
+    wording_note: The owner approved this wording on 29 Dec 2026.
+  - id: tdcp-con-2
+    kind: con
+    text: The grab handles have very little padding.
+    voice: reviewers
+    support: two reviews
+    scope: design
+    basis: review
+    sources:
+      - alex-kwa-tortuga-daily-carry-pro
+      - the-mountainborn-video-tortuga-daily-carry-pro
+    observed_on:
+      - tortuga-daily-carry-pro
+    status: approved
+    source_notes:
+      - source: alex-kwa-tortuga-daily-carry-pro
+        version: null
+        about: Regular use.
+      - source: the-mountainborn-video-tortuga-daily-carry-pro
+        version: null
+        about: Read from the video’s captions. Supplied by Tortuga, about a month of use.
+    evidence:
+      status: supported
+      note: 'Alex Kwa wanted more padding. The Mountainborn describes the thin side handle and comparable top loop
+        at 25:42–26:03 and found them adequate. Reviewed builds: Alex Kwa, current version; The Mountainborn, current
+        version.'
+      checked: "2026-12-29"
+      method: Research agent found the sources; a separate checker re-opened each one and checked the line against it.
+    wording_note: The owner approved this wording on 29 Dec 2026.

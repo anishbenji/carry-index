@@ -331,4 +331,128 @@ features:
     applies_to:
       - aer-travel-weekender-cordura-1680d
       - aer-travel-weekender-x-pac-vx42
-claims: []
+claims:
+  - id: atw-pro-1
+    kind: pro
+    text: The bag stays open on its own while you pack.
+    voice: reviewers
+    support: one review
+    scope: design
+    basis: review
+    sources:
+      - the-gadgeteer-aer-travel-weekender
+    observed_on:
+      - aer-travel-weekender-cordura-1680d
+    status: approved
+    source_notes:
+      - source: the-gadgeteer-aer-travel-weekender
+        version: null
+        about: Aer supplied the ballistic nylon bag for testing.
+    evidence:
+      status: supported
+      note: 'The Gadgeteer loaded the large compartment without having to prop it open. Reviewed builds: The Gadgeteer,
+        CORDURA.'
+      checked: "2026-12-29"
+      method: Research agent found the sources; a separate checker re-opened each one and checked the line against it.
+    wording_note: The owner approved this wording on 29 Dec 2026.
+  - id: atw-pro-2
+    kind: pro
+    text: You can slide the pad along the strap to centre it on your shoulder.
+    voice: reviewers
+    support: two reviews
+    scope: design
+    basis: review
+    sources:
+      - the-gadgeteer-aer-travel-weekender
+      - pack-hacker-aer-travel-weekender
+    observed_on:
+      - aer-travel-weekender-cordura-1680d
+    status: approved
+    source_notes:
+      - source: the-gadgeteer-aer-travel-weekender
+        version: null
+        about: Aer supplied the ballistic nylon bag for testing.
+      - source: pack-hacker-aer-travel-weekender
+        version: null
+        about: The review identifies 1680D ballistic nylon. Affiliate links.
+    evidence:
+      status: supported
+      note: 'The Gadgeteer centred the floating pad. Pack Hacker describes it sliding in either direction. Reviewed
+        builds: The Gadgeteer, CORDURA; Pack Hacker, CORDURA.'
+      checked: "2026-12-29"
+      method: Research agent found the sources; a separate checker re-opened each one and checked the line against it.
+    wording_note: The owner approved this wording on 29 Dec 2026.
+  - id: atw-con-1
+    kind: con
+    text: A bottle can slip out when the bag hangs across your body.
+    voice: reviewers
+    support: one review
+    scope: design
+    basis: review
+    sources:
+      - pack-hacker-aer-travel-weekender
+    observed_on:
+      - aer-travel-weekender-cordura-1680d
+    status: approved
+    source_notes:
+      - source: pack-hacker-aer-travel-weekender
+        version: null
+        about: The review identifies 1680D ballistic nylon. Affiliate links.
+    evidence:
+      status: supported
+      note: 'Pack Hacker notes the unelasticated openings and the risk of bottles falling out in crossbody use. Reviewed
+        builds: Pack Hacker, CORDURA.'
+      checked: "2026-12-29"
+      method: Research agent found the sources; a separate checker re-opened each one and checked the line against it.
+    wording_note: The owner approved this wording on 29 Dec 2026.
+  - id: atw-con-2
+    kind: con
+    text: The vertical front zip needs a firm tug.
+    voice: reviewers
+    support: two reviews
+    scope: design
+    basis: review
+    sources:
+      - pack-hacker-aer-travel-weekender
+      - nomads-nation-aer-travel-weekender
+    observed_on:
+      - aer-travel-weekender-cordura-1680d
+    status: approved
+    source_notes:
+      - source: pack-hacker-aer-travel-weekender
+        version: null
+        about: The review identifies 1680D ballistic nylon. Affiliate links.
+      - source: nomads-nation-aer-travel-weekender
+        version: null
+        about: The reviewer identifies 1680D ballistic nylon and founded competing brand Fyro.
+    evidence:
+      status: supported
+      note: 'Pack Hacker found the track hard to work. Nomads Nation describes resistance from the zip’s coating and
+        uses the tabs for leverage. Aer’s X-Pac page lists waterproof zips (aersf.com/products/travel-weekender-x-pac,
+        read 29 Dec 2026). Reviewed builds: Pack Hacker, CORDURA; Nomads Nation, CORDURA.'
+      checked: "2026-12-29"
+      method: Research agent found the sources; a separate checker re-opened each one and checked the line against it.
+    wording_note: The owner approved this wording on 29 Dec 2026.
+  - id: atw-con-3
+    kind: con
+    text: A full front pocket crowds the organiser behind it.
+    voice: reviewers
+    support: one review
+    scope: design
+    basis: review
+    sources:
+      - pack-hacker-aer-travel-weekender
+    observed_on:
+      - aer-travel-weekender-cordura-1680d
+    status: approved
+    source_notes:
+      - source: pack-hacker-aer-travel-weekender
+        version: null
+        about: The review identifies 1680D ballistic nylon. Affiliate links.
+    evidence:
+      status: supported
+      note: 'Pack Hacker found less space in the second pocket with gloves, a hat and a jacket in front. Reviewed
+        builds: Pack Hacker, CORDURA.'
+      checked: "2026-12-29"
+      method: Research agent found the sources; a separate checker re-opened each one and checked the line against it.
+    wording_note: The owner approved this wording on 29 Dec 2026.
