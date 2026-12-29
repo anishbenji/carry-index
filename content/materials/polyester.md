@@ -21,7 +21,7 @@ An independent fact-check on 23 Oct 2026 compared every number and claim on this
 
 - A reputable source on bottle-to-fibre vs textile-to-textile rPET, and on rPET vs virgin yarn quality.
 
-## Sources (85, numbered as on the page)
+## Sources (94, numbered as on the page)
 
 1. [Britannica — Polyethylene terephthalate](https://www.britannica.com/science/polyethylene-terephthalate)
 2. [Swicofil — Fibre density chart](https://www.swicofil.com/commerce/basic-information/yarn-manual/density-chart)

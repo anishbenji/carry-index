@@ -81,7 +81,7 @@ variants:
     units:
       weight:
         metric: {g: 1325, from: maker}
-        imperial: {lb: 2.88, shown: 2lb 14oz, from: maker}
+        imperial: {lb: 2.88, shown: 2 lb 14 oz, from: maker}
       dims:
         metric: {cm: [43, 36, 25], from: maker}
         imperial: {in: [17, 14.2, 9.8], from: maker}

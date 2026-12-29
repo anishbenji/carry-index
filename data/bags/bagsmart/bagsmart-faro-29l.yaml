@@ -102,6 +102,11 @@ variants:
         basis: page
         method: Maker product page (US metric and imperial views) and Shopify JSON feed
         fields: [name, fabric.shell, volume_l, weight_g, dims_cm, laptop, price, colourways, warranty]
+      - date: '2026-12-29'
+        source: pack-hacker-bagsmart-faro-29l
+        basis: page
+        method: Written review, which describes how the bag opens.
+        fields: [opening]
     card:
       opens:
         value: clamshell

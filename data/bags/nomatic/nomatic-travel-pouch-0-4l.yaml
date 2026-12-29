@@ -97,6 +97,11 @@ variants:
         basis: page
         method: Live maker warranty page
         fields: [warranty]
+      - date: '2026-12-29'
+        source: pack-hacker-nomatic-access-pouch
+        basis: page
+        method: Written review, which describes how the bag opens.
+        fields: [opening]
     card:
       opens: null
       laptop_access: null

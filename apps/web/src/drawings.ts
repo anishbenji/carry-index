@@ -3115,6 +3115,9 @@ export const ISO_BODY_LENGTHS: Readonly<Record<string, number>> = {
   "black-ember-tkx": 683,
   "bellroy-lite-sling-7l": 5250,
   "bellroy-lite-sling-mini-4l": 4140,
+  "peak-design-outdoor-sling-2l": 1868,
+  "peak-design-outdoor-sling-4l": 2740,
+  "peak-design-outdoor-sling-7l": 3060,
 };
 
 /**

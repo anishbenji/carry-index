@@ -84,7 +84,18 @@ variants:
         source: bagsmart-faro-light-backpack-0-5
         basis: page
         method: Maker product page, US imperial storefront view, and Shopify JSON feed
-        fields: [name, fabric.shell, fabric.lining, volume_l, weight_g, dims_cm, laptop, price, colourways, warranty]
+        fields:
+          - name
+          - fabric.shell
+          - fabric.lining
+          - volume_l
+          - weight_g
+          - dims_cm
+          - laptop
+          - price
+          - colourways
+          - warranty
+          - opening
     card:
       opens: null
       laptop_access:
