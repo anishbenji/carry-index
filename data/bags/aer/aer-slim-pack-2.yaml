@@ -447,11 +447,13 @@ claims:
     text: Fill the front and back pockets and there’s little room left in the middle.
     voice: reviewers
     support: one review
-    scope: design
+    scope: material
     basis: review
     sources:
       - pack-hacker-aer-slim-pack-2
     observed_on:
+      - aer-slim-pack-2-x-pac-vx42
+    applies_to:
       - aer-slim-pack-2-x-pac-vx42
     status: approved
     source_notes:
@@ -461,8 +463,9 @@ claims:
     evidence:
       status: supported
       note: 'Pack Hacker found little space in the middle when the front and back pockets were full, though larger
-        items still fitted. Aer’s two pages give the same laptop pocket and the same 45 x 31 x 8 cm for both fabrics
-        (aersf.com/products/slim-pack-2 and /slim-pack-2-x-pac, read 29 Dec 2026). Reviewed builds: Pack Hacker, X-Pac.'
+        items still fitted. Aer’s pages do not describe the front and back pockets (aersf.com/products/slim-pack-2
+        and /slim-pack-2-x-pac, read 29 Dec 2026), so the point stays with the reviewed fabric. Reviewed builds: Pack
+        Hacker, X-Pac.'
       checked: "2026-12-29"
       method: Research agent found the sources; a separate checker re-opened each one and checked the line against it.
     wording_note: The owner approved this wording on 29 Dec 2026.

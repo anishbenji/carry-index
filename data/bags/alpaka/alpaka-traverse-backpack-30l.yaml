@@ -428,11 +428,13 @@ claims:
     text: There’s no raised base to keep the laptop clear of the floor.
     voice: reviewers
     support: one review
-    scope: design
+    scope: material
     basis: review
     sources:
       - nomads-nation-alpaka-traverse-backpack-30l
     observed_on:
+      - alpaka-traverse-backpack-30l-axoflux-400d
+    applies_to:
       - alpaka-traverse-backpack-30l-axoflux-400d
     status: approved
     source_notes:
@@ -442,9 +444,9 @@ claims:
     evidence:
       status: supported
       note: 'Nomads Nation found no raised base beneath the laptop sleeve on Axoflux. No test established contact
-        with the outer base or the effect of a drop. ALPAKA describes the same 16″ laptop compartment for X-Pac X42
-        (alpakagear.com/products/traverse-backpack-30l) and X50 (/traverse-backpack-30l-multicam-black), and neither
-        page mentions a raised base, read 29 Dec 2026. Reviewed builds: Nomads Nation, Axoflux 400D version.'
+        with the outer base or the effect of a drop. ALPAKA’s X-Pac listings do not state the sleeve’s clearance (alpakagear.com/products/traverse-backpack-30l
+        and /traverse-backpack-30l-multicam-black, read 29 Dec 2026). Reviewed builds: Nomads Nation, Axoflux 400D
+        version.'
       checked: "2026-12-29"
       method: Research agent found the sources; a separate checker re-opened each one and checked the line against it.
     wording_note: The owner approved this wording on 29 Dec 2026.
@@ -453,13 +455,16 @@ claims:
     text: Wide bottles are a tight fit, especially with the pack full.
     voice: reviewers
     support: two reviews, one on width and one on packing
-    scope: design
+    scope: material
     basis: review
     sources:
       - pack-hacker-alpaka-traverse-backpack-30l
       - nomads-nation-alpaka-traverse-backpack-30l
     observed_on:
       - alpaka-traverse-backpack-30l-axoflux-400d
+    applies_to:
+      - alpaka-traverse-backpack-30l-axoflux-400d
+      - alpaka-traverse-backpack-30l-x-pac-x42
     status: approved
     source_notes:
       - source: pack-hacker-alpaka-traverse-backpack-30l
@@ -471,9 +476,9 @@ claims:
     evidence:
       status: supported
       note: 'Pack Hacker found wider bottles harder to fit. Nomads Nation describes the squeeze with a full pack.
-        ALPAKA gives the bottle pocket the same 10 cm limit for X-Pac X42 (alpakagear.com/products/traverse-backpack-30l)
-        and X50 (/traverse-backpack-30l-multicam-black), read 29 Dec 2026. Reviewed builds: Pack Hacker, Axoflux 400D
-        version; Nomads Nation, Axoflux 400D version.'
+        Axoflux and X-Pac X42 share one ALPAKA page, which lists a bottle sleeve for bottles up to 10 cm wide (alpakagear.com/products/traverse-backpack-30l,
+        read 29 Dec 2026). The X50 page describes a zipped bottle pocket instead (/traverse-backpack-30l-multicam-black).
+        Reviewed builds: Pack Hacker, Axoflux 400D version; Nomads Nation, Axoflux 400D version.'
       checked: "2026-12-29"
       method: Research agent found the sources; a separate checker re-opened each one and checked the line against it.
     wording_note: The owner approved this wording on 29 Dec 2026.
