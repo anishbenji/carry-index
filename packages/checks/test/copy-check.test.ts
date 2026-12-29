@@ -406,6 +406,15 @@ describe("idiom-doubled-word: a forward scan over whole words", () => {
     ["The the pack.", ["The the"]],
     ["It is is light, and and dry.", ["is is", "and and"]],
     ["It’s it’s light.", ["It's it's"]],
+    ["It is half half empty.", ["half half"]],
+    ["Half Half Travelling light.", ["Half Half"]],
+    ["half half travel", ["half half"]],
+    ["Half Half Travel-Size", ["Half Half"]],
+    ["Half Half Travel‑Size", ["Half Half"]],
+    ["Half Half Travel’n Gear", ["Half Half"]],
+    ["Half Half Travel’sort", ["Half Half"]],
+    ["Half Half Half Travel tested it.", ["Half Half"]],
+    ["Half Half Travel tested the the pack.", ["the the"]],
   ])("%j fails on %j", (sentence, phrases) => {
     expect(doubledWords(sentence.replaceAll("’", "'")).map((h) => h.phrase)).toEqual(phrases);
   });
@@ -418,6 +427,11 @@ describe("idiom-doubled-word: a forward scan over whole words", () => {
     ["A co-op op shop."],
     ["Twenty 20 g bags."],
     ["A 210D d backer."],
+    ["Half Half Travel tested it."],
+    ["In Half Half Travel's review it sags."],
+    ["Half Half Travel, 12 May 2026"],
+    ["It sags (Half Half Travel)."],
+    ["Half Half Travel"],
   ])("%j passes", (sentence) => {
     expect(doubledWords(sentence)).toEqual([]);
   });
