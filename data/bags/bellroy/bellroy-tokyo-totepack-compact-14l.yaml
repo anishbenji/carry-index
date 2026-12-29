@@ -222,4 +222,152 @@ features:
   applies_to:
   - bellroy-tokyo-totepack-compact-14l-baida-nylon
   - bellroy-tokyo-totepack-compact-14l-nova-nylon
-claims: []
+claims:
+  - id: bttc14-pro-1
+    kind: pro
+    text: A strip of fabric keeps the zip from scraping the laptop.
+    voice: reviewers
+    support: one review
+    scope: design
+    basis: review
+    sources:
+      - pack-hacker-bellroy-tokyo-totepack-compact
+    observed_on:
+      - bellroy-tokyo-totepack-compact-14l-baida-nylon
+    status: approved
+    source_notes:
+      - source: pack-hacker-bellroy-tokyo-totepack-compact
+        version: null
+        about: The 14L review names Baida in the material and front pocket sections. Affiliate links.
+    evidence:
+      status: supported
+      note: 'Pack Hacker shows a protective strip under the main zip between the teeth and the computer. Reviewed
+        builds: Pack Hacker, Baida Nylon.'
+      checked: "2026-12-29"
+      method: Research agent found the sources; a separate checker re-opened each one and checked the line against it.
+    wording_note: The owner approved this wording on 29 Dec 2026.
+  - id: bttc14-pro-2
+    kind: pro
+    text: The backpack straps are thinly padded but still comfortable day to day.
+    voice: reviewers
+    support: two reviews
+    scope: design
+    basis: review
+    sources:
+      - pack-hacker-bellroy-tokyo-totepack-compact
+      - nomads-nation-bellroy-tokyo-totepack
+    observed_on:
+      - bellroy-tokyo-totepack-compact-14l-baida-nylon
+    status: approved
+    source_notes:
+      - source: pack-hacker-bellroy-tokyo-totepack-compact
+        version: null
+        about: The 14L review names Baida in the material and front pocket sections. Affiliate links.
+      - source: nomads-nation-bellroy-tokyo-totepack
+        version: null
+        about: Two weeks carrying the 14L. Fabric unspecified. The author founded Fyro. Used only to corroborate Baida
+          findings.
+    evidence:
+      status: supported
+      note: 'Pack Hacker and Nomads Nation liked the straps on the 14 L. Nomads Nation found a heavy load less comfortable.
+        Reviewed builds: Pack Hacker, Baida Nylon.'
+      checked: "2026-12-29"
+      method: Research agent found the sources; a separate checker re-opened each one and checked the line against it.
+    wording_note: The owner approved this wording on 29 Dec 2026.
+  - id: bttc14-pro-3
+    kind: pro
+    text: Both bottle pockets fold flat against the sides when empty.
+    voice: reviewers
+    support: one review
+    scope: design
+    basis: review
+    sources:
+      - pack-hacker-bellroy-tokyo-totepack-compact
+    observed_on:
+      - bellroy-tokyo-totepack-compact-14l-baida-nylon
+    status: approved
+    source_notes:
+      - source: pack-hacker-bellroy-tokyo-totepack-compact
+        version: null
+        about: The 14L review names Baida in the material and front pocket sections. Affiliate links.
+    evidence:
+      status: supported
+      note: 'Pack Hacker folded the inside pockets flat before packing. Cube sizes were unspecified. Reviewed builds:
+        Pack Hacker, Baida Nylon.'
+      checked: "2026-12-29"
+      method: Research agent found the sources; a separate checker re-opened each one and checked the line against it.
+    wording_note: The owner approved this wording on 29 Dec 2026.
+  - id: bttc14-con-1
+    kind: con
+    text: The short tote handles can be awkward to get over your shoulder.
+    voice: reviewers
+    support: one review
+    scope: design
+    basis: review
+    sources:
+      - pack-hacker-bellroy-tokyo-totepack-compact
+    observed_on:
+      - bellroy-tokyo-totepack-compact-14l-baida-nylon
+    status: approved
+    source_notes:
+      - source: pack-hacker-bellroy-tokyo-totepack-compact
+        version: null
+        about: The 14L review names Baida in the material and front pocket sections. Affiliate links.
+    evidence:
+      status: supported
+      note: 'Pack Hacker could carry the tote at the elbow but could not get the handles over a shoulder. This is
+        one fit test. Reviewed builds: Pack Hacker, Baida Nylon.'
+      checked: "2026-12-29"
+      method: Research agent found the sources; a separate checker re-opened each one and checked the line against it.
+    wording_note: The owner approved this wording on 29 Dec 2026.
+  - id: bttc14-con-2
+    kind: con
+    text: It’s hard to reach the bottom through the narrow opening.
+    voice: reviewers
+    support: two reviews
+    scope: design
+    basis: review
+    sources:
+      - pack-hacker-bellroy-tokyo-totepack-compact
+      - nomads-nation-bellroy-tokyo-totepack
+    observed_on:
+      - bellroy-tokyo-totepack-compact-14l-baida-nylon
+    status: approved
+    source_notes:
+      - source: pack-hacker-bellroy-tokyo-totepack-compact
+        version: null
+        about: The 14L review names Baida in the material and front pocket sections. Affiliate links.
+      - source: nomads-nation-bellroy-tokyo-totepack
+        version: null
+        about: Two weeks carrying the 14L. Fabric unspecified. The author founded Fyro. Used only to corroborate Baida
+          findings.
+    evidence:
+      status: supported
+      note: 'Pack Hacker and Nomads Nation both describe difficulty reaching items deep inside through the top zip.
+        Reviewed builds: Pack Hacker, Baida Nylon.'
+      checked: "2026-12-29"
+      method: Research agent found the sources; a separate checker re-opened each one and checked the line against it.
+    wording_note: The owner approved this wording on 29 Dec 2026.
+  - id: bttc14-con-3
+    kind: con
+    text: You may have to unclip your keys to reach the door lock.
+    voice: reviewers
+    support: one review
+    scope: design
+    basis: review
+    sources:
+      - pack-hacker-bellroy-tokyo-totepack-compact
+    observed_on:
+      - bellroy-tokyo-totepack-compact-14l-baida-nylon
+    status: approved
+    source_notes:
+      - source: pack-hacker-bellroy-tokyo-totepack-compact
+        version: null
+        about: The 14L review names Baida in the material and front pocket sections. Affiliate links.
+    evidence:
+      status: supported
+      note: 'Pack Hacker had to detach keys from the short leash to reach a door lock. Reviewed builds: Pack Hacker,
+        Baida Nylon.'
+      checked: "2026-12-29"
+      method: Research agent found the sources; a separate checker re-opened each one and checked the line against it.
+    wording_note: The owner approved this wording on 29 Dec 2026.

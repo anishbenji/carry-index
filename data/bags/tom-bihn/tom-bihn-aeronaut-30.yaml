@@ -269,4 +269,187 @@ features:
     applies_to:
       - tom-bihn-aeronaut-30-ballistic-630d
       - tom-bihn-aeronaut-30-ballistic-1050d
-claims: []
+claims:
+  - id: tba30-pro-1
+    kind: pro
+    text: There’s no need to undo the padded handle to open the main compartment.
+    voice: reviewers
+    support: two reviews of access and one of handle position
+    scope: design
+    basis: review
+    sources:
+      - nomads-nation-tom-bihn-aeronaut-30
+      - snarky-nomad-tom-bihn-aeronaut-30
+      - arslan-tom-bihn-aeronaut-30
+    observed_on:
+      - tom-bihn-aeronaut-30-ballistic-1050d
+    status: approved
+    source_notes:
+      - source: nomads-nation-tom-bihn-aeronaut-30
+        version: null
+        about: Hands-on test. Affiliate links. Author founded Fyro.
+      - source: snarky-nomad-tom-bihn-aeronaut-30
+        version: 2015 version
+        about: Earlier production and strap bundle. Denier unconfirmed. Free sample from TOM BIHN.
+      - source: arslan-tom-bihn-aeronaut-30
+        version: 2018 version
+        about: Earlier 1050D production, supplied by TOM BIHN in 2018. The zip specification has changed.
+    evidence:
+      status: supported
+      note: 'Nomads Nation and Snarky Nomad used the opening with the handle fastened. Arslan confirms the offset
+        zip. The current opening remains clear of the handle despite the change of fastener. Reviewed builds: Nomads
+        Nation, 1050D Ballistic version; Snarky Nomad, 2015 Ballistic, 30 L; Fatih Arslan, 1050D Ballistic version.'
+      checked: "2026-12-29"
+      method: Research agent found the sources; a separate checker re-opened each one and checked the line against it.
+    wording_note: The owner approved this wording on 29 Dec 2026.
+  - id: tba30-pro-2
+    kind: pro
+    text: An end pocket is big enough for shoes or a jacket.
+    voice: reviewers
+    support: two reviews
+    scope: design
+    basis: review
+    sources:
+      - nomads-nation-tom-bihn-aeronaut-30
+      - arslan-tom-bihn-aeronaut-30
+    observed_on:
+      - tom-bihn-aeronaut-30-ballistic-1050d
+    status: approved
+    source_notes:
+      - source: nomads-nation-tom-bihn-aeronaut-30
+        version: null
+        about: Hands-on test. Affiliate links. Author founded Fyro.
+      - source: arslan-tom-bihn-aeronaut-30
+        version: 2018 version
+        about: Earlier 1050D production, supplied by TOM BIHN in 2018. The zip specification has changed.
+    evidence:
+      status: supported
+      note: 'Nomads Nation names shoes and jackets. Arslan fitted shoes. The maker retains the end compartments on
+        both listed fabrics. Reviewed builds: Nomads Nation, 1050D Ballistic version; Fatih Arslan, 1050D Ballistic
+        version.'
+      checked: "2026-12-29"
+      method: Research agent found the sources; a separate checker re-opened each one and checked the line against it.
+    wording_note: The owner approved this wording on 29 Dec 2026.
+  - id: tba30-pro-3
+    kind: pro
+    text: Folded clothes stay put under the straps even without packing cubes.
+    voice: reviewers
+    support: three reviews of the straps, one explicitly without cubes
+    scope: design
+    basis: review
+    sources:
+      - nomads-nation-tom-bihn-aeronaut-30
+      - arslan-tom-bihn-aeronaut-30
+      - snarky-nomad-tom-bihn-aeronaut-30
+    observed_on:
+      - tom-bihn-aeronaut-30-ballistic-1050d
+    status: approved
+    source_notes:
+      - source: nomads-nation-tom-bihn-aeronaut-30
+        version: null
+        about: Hands-on test. Affiliate links. Author founded Fyro.
+      - source: arslan-tom-bihn-aeronaut-30
+        version: 2018 version
+        about: Earlier 1050D production, supplied by TOM BIHN in 2018. The zip specification has changed.
+      - source: snarky-nomad-tom-bihn-aeronaut-30
+        version: 2015 version
+        about: Earlier production and strap bundle. Denier unconfirmed. Free sample from TOM BIHN.
+    evidence:
+      status: supported
+      note: 'Nomads Nation cinched clothing down. Arslan used the straps on folded clothes without cubes. Snarky Nomad
+        describes the same restraint. The straps are still included. Reviewed builds: Nomads Nation, 1050D Ballistic
+        version; Fatih Arslan, 1050D Ballistic version; Snarky Nomad, 2015 Ballistic, 30 L.'
+      checked: "2026-12-29"
+      method: Research agent found the sources; a separate checker re-opened each one and checked the line against it.
+    wording_note: The owner approved this wording on 29 Dec 2026.
+  - id: tba30-con-1
+    kind: con
+    text: There’s no built-in laptop sleeve.
+    voice: reviewers
+    support: three reviews
+    scope: design
+    basis: review
+    sources:
+      - nomads-nation-tom-bihn-aeronaut-30
+      - arslan-tom-bihn-aeronaut-30
+      - snarky-nomad-tom-bihn-aeronaut-30
+    observed_on:
+      - tom-bihn-aeronaut-30-ballistic-1050d
+    status: approved
+    source_notes:
+      - source: nomads-nation-tom-bihn-aeronaut-30
+        version: null
+        about: Hands-on test. Affiliate links. Author founded Fyro.
+      - source: arslan-tom-bihn-aeronaut-30
+        version: 2018 version
+        about: Earlier 1050D production, supplied by TOM BIHN in 2018. The zip specification has changed.
+      - source: snarky-nomad-tom-bihn-aeronaut-30
+        version: 2015 version
+        about: Earlier production and strap bundle. Denier unconfirmed. Free sample from TOM BIHN.
+    evidence:
+      status: supported
+      note: 'Nomads Nation, Arslan and Snarky Nomad agree there is no dedicated sleeve. Arslan packed a separate case.
+        Other ways of carrying a laptop are possible. Reviewed builds: Nomads Nation, 1050D Ballistic version; Fatih
+        Arslan, 1050D Ballistic version; Snarky Nomad, 2015 Ballistic, 30 L.'
+      checked: "2026-12-29"
+      method: Research agent found the sources; a separate checker re-opened each one and checked the line against it.
+    wording_note: The owner approved this wording on 29 Dec 2026.
+  - id: tba30-con-2
+    kind: con
+    text: The shoulder strap costs extra.
+    voice: reviewers
+    support: one review and the maker’s current contents list
+    scope: general
+    basis: review
+    sources:
+      - nomads-nation-tom-bihn-aeronaut-30
+      - tom-bihn-aeronaut-30
+    observed_on:
+      - tom-bihn-aeronaut-30-ballistic-1050d
+    status: approved
+    source_notes:
+      - source: nomads-nation-tom-bihn-aeronaut-30
+        version: null
+        about: Hands-on test. Affiliate links. Author founded Fyro.
+      - source: tom-bihn-aeronaut-30
+        version: null
+        about: Current contents list and optional accessories, checked at the canonical www address. Bundle only, not
+          a hands-on fabric test.
+    evidence:
+      status: supported
+      note: 'Nomads Nation identifies the optional strap. The maker’s current contents list confirms it is sold separately.
+        Snarky Nomad’s earlier bundle included a strap. The maker page is not a second hands-on test. Reviewed builds:
+        Nomads Nation, 1050D Ballistic version.'
+      checked: "2026-12-29"
+      method: Research agent found the sources; a separate checker re-opened each one and checked the line against it.
+    wording_note: The owner approved this wording on 29 Dec 2026.
+  - id: tba30-con-3
+    kind: con
+    text: Without the optional frame, it’s best for short walks with a light load.
+    voice: reviewers
+    support: two reviews
+    scope: design
+    basis: review
+    sources:
+      - nomads-nation-tom-bihn-aeronaut-30
+      - snarky-nomad-tom-bihn-aeronaut-30
+    observed_on:
+      - tom-bihn-aeronaut-30-ballistic-1050d
+    status: approved
+    source_notes:
+      - source: nomads-nation-tom-bihn-aeronaut-30
+        version: null
+        about: Hands-on test. Affiliate links. Author founded Fyro.
+      - source: snarky-nomad-tom-bihn-aeronaut-30
+        version: 2015 version
+        about: Earlier production and strap bundle. Denier unconfirmed. Free sample from TOM BIHN.
+    evidence:
+      status: supported
+      note: 'Nomads Nation favours short carries or lighter loads without the frame. Snarky Nomad preferred short
+        walks with the earlier strap arrangement. Arslan liked long carries with the optional frame. TOM BIHN lists
+        the same shoulder straps and removable foam back panel for the 630d and 1050d versions on one page (tombihn.com/products/aeronaut-30,
+        read 29 Dec 2026). Reviewed builds: Nomads Nation, 1050D Ballistic version; Snarky Nomad, 2015 Ballistic,
+        30 L.'
+      checked: "2026-12-29"
+      method: Research agent found the sources; a separate checker re-opened each one and checked the line against it.
+    wording_note: The owner approved this wording on 29 Dec 2026.

@@ -154,4 +154,95 @@ features:
       - mission-workshop-spar-ultra
     applies_to:
       - mission-workshop-spar-ultra-8l-ultra-400x
-claims: []
+claims:
+  - id: mwsu8-pro-1
+    kind: pro
+    text: The magnetic buckle on the flap opens with one hand and clicks shut.
+    voice: reviewers
+    support: three earlier reviews of the shared buckle
+    scope: design
+    basis: review
+    sources:
+      - pack-hacker-mission-workshop-spar
+      - nine-to-five-toys-mission-workshop-spar
+      - the-perfect-pack-mission-workshop-spar
+    observed_on: []
+    status: approved
+    source_notes:
+      - source: pack-hacker-mission-workshop-spar
+        version: earlier version
+        about: 2019–20 review of the earlier sling. Same 8L Spar design and Fidlock top flap. One month of use.
+          Affiliate links.
+      - source: nine-to-five-toys-mission-workshop-spar
+        version: earlier version
+        about: 2019–20 review of the earlier sling. Same 8L Spar design and Fidlock top flap. Affiliate links.
+      - source: the-perfect-pack-mission-workshop-spar
+        version: earlier version
+        about: 2019–20 review of the earlier sling. Same 8L Spar design and Fidlock top flap. Months of use.
+    evidence:
+      status: supported
+      note: 'Pack Hacker operated the buckle one-handed, 9to5Toys heard the click and The Perfect Pack found it easy
+        to use. The current sling retains the one-handed magnetic buckle. Reviewed builds: Pack Hacker, Earlier 8
+        L, VX-07 Diamond Ripstop; 9to5Toys, Earlier 8 L, VX-07 Diamond Ripstop; The Perfect Pack, Earlier 8 L, HT500.'
+      checked: "2026-12-29"
+      method: Research agent found the sources; a separate checker re-opened each one and checked the line against it.
+    wording_note: The owner approved this wording on 29 Dec 2026.
+  - id: mwsu8-pro-2
+    kind: pro
+    text: The soft front pocket has room for glasses and a clip for keys.
+    voice: reviewers
+    support: three earlier reviews of the shared pocket
+    scope: design
+    basis: review
+    sources:
+      - pack-hacker-mission-workshop-spar
+      - the-perfect-pack-mission-workshop-spar
+      - nine-to-five-toys-mission-workshop-spar
+    observed_on: []
+    status: approved
+    source_notes:
+      - source: pack-hacker-mission-workshop-spar
+        version: earlier version
+        about: 2019–20 review of the earlier sling. Same 8L Spar front pocket. One month of use. Affiliate links.
+      - source: the-perfect-pack-mission-workshop-spar
+        version: earlier version
+        about: 2019–20 review of the earlier sling. Same 8L Spar front pocket. Months of use.
+      - source: nine-to-five-toys-mission-workshop-spar
+        version: earlier version
+        about: 2019–20 review of the earlier sling. Same 8L Spar front pocket. Affiliate links.
+    evidence:
+      status: supported
+      note: 'Pack Hacker, The Perfect Pack and 9to5Toys describe the lined pocket and clip on earlier slings. The
+        current version retains the lined phone pocket and hook. There is no scratch guarantee. Reviewed builds: Pack
+        Hacker, Earlier 8 L, VX-07 Diamond Ripstop; The Perfect Pack, Earlier 8 L, HT500; 9to5Toys, Earlier 8 L, VX-07
+        Diamond Ripstop.'
+      checked: "2026-12-29"
+      method: Research agent found the sources; a separate checker re-opened each one and checked the line against it.
+    wording_note: The owner approved this wording on 29 Dec 2026.
+  - id: mwsu8-con-1
+    kind: con
+    text: Small things are hard to keep apart in the main compartment.
+    voice: reviewers
+    support: two earlier reviews of the shared layout
+    scope: design
+    basis: review
+    sources:
+      - pack-hacker-mission-workshop-spar
+      - the-perfect-pack-mission-workshop-spar
+    observed_on: []
+    status: approved
+    source_notes:
+      - source: pack-hacker-mission-workshop-spar
+        version: earlier version
+        about: 2019–20 review of the earlier sling. Same interior layout. One month of use. Affiliate links.
+      - source: the-perfect-pack-mission-workshop-spar
+        version: earlier version
+        about: 2019–20 review of the earlier sling. Same interior layout. Months of use.
+    evidence:
+      status: supported
+      note: 'Pack Hacker used pouches. The Perfect Pack confirms the open main space with a tablet sleeve. The current
+        layout matches. A pouch is optional. Reviewed builds: Pack Hacker, Earlier 8 L, VX-07 Diamond Ripstop; The
+        Perfect Pack, Earlier 8 L, HT500.'
+      checked: "2026-12-29"
+      method: Research agent found the sources; a separate checker re-opened each one and checked the line against it.
+    wording_note: The owner approved this wording on 29 Dec 2026.

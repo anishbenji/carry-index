@@ -340,4 +340,122 @@ features:
       - able-carry-core-sling-mini-ultra-200x
       - able-carry-core-sling-mini-ripstop
       - able-carry-core-sling-mini-x-pac-vx21
-claims: []
+claims:
+  - id: accsm-pro-1
+    kind: pro
+    text: The strap flips round to put the buckle on either side.
+    voice: reviewers
+    support: one review
+    scope: design
+    basis: review
+    sources:
+      - pack-hacker-able-carry-core-sling-mini
+    observed_on:
+      - able-carry-core-sling-mini-ripstop
+    status: approved
+    source_notes:
+      - source: pack-hacker-able-carry-core-sling-mini
+        version: null
+        about: The exterior section names the 210-denier ripstop test sample. Affiliate links.
+    evidence:
+      status: supported
+      note: 'Pack Hacker detached and reversed the strap to change the buckle position. Reviewed builds: Pack Hacker,
+        Ripstop.'
+      checked: "2026-12-29"
+      method: Research agent found the sources; a separate checker re-opened each one and checked the line against it.
+    wording_note: The owner approved this wording on 29 Dec 2026.
+  - id: accsm-pro-2
+    kind: pro
+    text: The mesh pockets inside are handy for earbuds or lip balm.
+    voice: reviewers
+    support: one review
+    scope: design
+    basis: review
+    sources:
+      - pack-hacker-able-carry-core-sling-mini
+    observed_on:
+      - able-carry-core-sling-mini-ripstop
+    status: approved
+    source_notes:
+      - source: pack-hacker-able-carry-core-sling-mini
+        version: null
+        about: The exterior section names the 210-denier ripstop test sample. Affiliate links.
+    evidence:
+      status: supported
+      note: 'Pack Hacker names both as examples for the pair of mesh pockets on one wall. The review does not specify
+        keeping keys apart. Reviewed builds: Pack Hacker, Ripstop.'
+      checked: "2026-12-29"
+      method: Research agent found the sources; a separate checker re-opened each one and checked the line against it.
+    wording_note: The owner approved this wording on 29 Dec 2026.
+  - id: accsm-con-1
+    kind: con
+    text: With a heavier load, the thin strap can dig into your shoulder after a while.
+    voice: reviewers
+    support: two reviews of pressure over time, one specifying heavier loads
+    scope: design
+    basis: review
+    sources:
+      - pack-hacker-able-carry-core-sling-mini
+      - nomads-nation-able-carry-core-sling-mini
+    observed_on:
+      - able-carry-core-sling-mini-ripstop
+    status: approved
+    source_notes:
+      - source: pack-hacker-able-carry-core-sling-mini
+        version: null
+        about: The exterior section names the 210-denier ripstop test sample. Affiliate links.
+      - source: nomads-nation-able-carry-core-sling-mini
+        version: null
+        about: Nomads Nation describes the ripstop Mini in the test and material table. The author founded Fyro.
+    evidence:
+      status: supported
+      note: 'Pack Hacker noticed pressure with longer wear. Nomads Nation distinguishes light daily use from the pressure
+        that builds with heavier items over time. Reviewed builds: Pack Hacker, Ripstop; Nomads Nation, Ripstop.'
+      checked: "2026-12-29"
+      method: Research agent found the sources; a separate checker re-opened each one and checked the line against it.
+    wording_note: The owner approved this wording on 29 Dec 2026.
+  - id: accsm-con-2
+    kind: con
+    text: A phone makes the front pocket bulge.
+    voice: reviewers
+    support: one review
+    scope: design
+    basis: review
+    sources:
+      - pack-hacker-able-carry-core-sling-mini
+    observed_on:
+      - able-carry-core-sling-mini-ripstop
+    status: approved
+    source_notes:
+      - source: pack-hacker-able-carry-core-sling-mini
+        version: null
+        about: The exterior section names the 210-denier ripstop test sample. Affiliate links.
+    evidence:
+      status: supported
+      note: 'Pack Hacker saw the outline change with a phone in the front pocket. Reviewed builds: Pack Hacker, Ripstop.'
+      checked: "2026-12-29"
+      method: Research agent found the sources; a separate checker re-opened each one and checked the line against it.
+    wording_note: The owner approved this wording on 29 Dec 2026.
+  - id: accsm-con-3
+    kind: con
+    text: The key clip sometimes gets in the way, but it comes off.
+    voice: reviewers
+    support: one review
+    scope: design
+    basis: review
+    sources:
+      - pack-hacker-able-carry-core-sling-mini
+    observed_on:
+      - able-carry-core-sling-mini-ripstop
+    status: approved
+    source_notes:
+      - source: pack-hacker-able-carry-core-sling-mini
+        version: null
+        about: The exterior section names the 210-denier ripstop test sample. Affiliate links.
+    evidence:
+      status: supported
+      note: 'Pack Hacker found the centrally mounted leash moved around and obstructed access when unused. It detaches.
+        Reviewed builds: Pack Hacker, Ripstop.'
+      checked: "2026-12-29"
+      method: Research agent found the sources; a separate checker re-opened each one and checked the line against it.
+    wording_note: The owner approved this wording on 29 Dec 2026.
