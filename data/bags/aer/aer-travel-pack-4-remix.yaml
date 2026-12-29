@@ -1,0 +1,283 @@
+model:
+  id: aer-travel-pack-4-remix
+  brand: aer
+  label: Travel Pack 4 Remix
+  family: Travel Pack 4
+  category: backpack
+  sub_styles: [travel-pack]
+  carry_modes: [backpack_straps, hand]
+  use: [travel]
+  build_class: structured
+  drawings:
+    - file: drawings/aer-travel-pack-4-remix/sketch/aer-travel-pack-4-remix-sketch-front.svg
+      kind: drawing
+      view: front
+      shows_variant: aer-travel-pack-4-remix-cordura
+      credit: Carry Journal
+      permission: own
+    - file: drawings/aer-travel-pack-4-remix/sketch/aer-travel-pack-4-remix-sketch-iso.svg
+      kind: drawing
+      view: three-quarter
+      shows_variant: aer-travel-pack-4-remix-cordura
+      credit: Carry Journal
+      permission: own
+    - file: drawings/aer-travel-pack-4-remix/sketch/aer-travel-pack-4-remix-sketch-side.svg
+      kind: drawing
+      view: side
+      shows_variant: aer-travel-pack-4-remix-cordura
+      credit: Carry Journal
+      permission: own
+    - file: drawings/aer-travel-pack-4-remix/sketch/aer-travel-pack-4-remix-sketch-back.svg
+      kind: drawing
+      view: back
+      shows_variant: aer-travel-pack-4-remix-cordura
+      credit: Carry Journal
+      permission: own
+  photos: []
+  reviews:
+    - source: unpackd-aer-travel-pack-4-remix
+      covers: Hands-on video comparison against Travel Pack 4 28L (21 Dec 2026; Aer supplied the review bag). Says it feels a tad bigger in use, with non-PU-coated zips, panel luggage pass-through and no hip-belt loops.
+      used_for: []
+    - source: nitpacker-aer-travel-pack-4-remix
+      covers: Hands-on 3-night pack-out video (27 Nov 2026). Confirms vertical front pocket holds bulky gear when main bay is full, smooth non-PU zips, sturdier panel pass-through, and left-shoulder vertical-zip orientation.
+      used_for: []
+    - source: desy-cheng-aer-travel-pack-4-remix
+      covers: Hands-on video comparison against Travel Pack 4 28L (25 Nov 2026; exact quotes unverified on fact-check). Covers six changes, noting the vertical front compartment adds usable space while trading away the second bottle pocket.
+      used_for: []
+    - source: pangolins-with-packs-aer-travel-pack-4-remix
+      covers: 28 L Remix supplied by Aer. The review compares its lower back panel with the ordinary Travel Pack 4.
+      used_for: []
+  pitch:
+    text: A limited-edition travel backpack with a front pocket you reach from the side.
+    basis: ours
+    decided: '2026-12-29'
+    source: aer-travel-pack-4-remix
+variants:
+  - id: aer-travel-pack-4-remix-cordura
+    name: Travel Pack 4 Remix
+    short_name: CORDURA
+    page: aer-travel-pack-4-remix
+    link:
+      url: https://aersf.com/products/travel-pack-4-remix
+      kind: product-page
+      affiliate_url: null
+    fabric:
+      shell: [cordura-1680d-ballistic-nylon]
+      shell_as_written: 1680D CORDURA® ballistic nylon exterior (bluesign® approved)
+      lining: Lightweight ripstop nylon interior (bluesign® approved)
+      other: YKK® zippers, Duraflex® hardware
+    volume_l: 28
+    weight_g: 1700
+    dims_cm: {h: 49, w: 32, d: 22}
+    as_written:
+      weight: 3.77 lbs (US); 1.7 kg / 3.77 lbs (UK)
+      volume: 28L
+      dims: 'Height: 19.25" (49 cm), Width: 12.75" (32 cm), Depth: 8.5" (22 cm)'
+    units:
+      weight:
+        metric: {g: 1700, from: maker}
+        imperial: {lb: 3.77, from: maker}
+      dims:
+        metric: {cm: [49, 32, 22], from: maker}
+        imperial: {in: [19.25, 12.75, 8.5], from: maker}
+    laptop: {max_in: 16}
+    opening: Lay-flat main compartment
+    price: {amount: 269, currency: USD, seller: aer}
+    release: limited
+    warranty: Lifetime warranty covering manufacturing defects in materials or workmanship
+    colourways:
+      - {name: Black, shell: cordura-1680d-ballistic-nylon}
+    notes:
+      weight_g: Aer UK prints '1.7 kg / 3.77 lbs' (1700 g); Aer US prints '3.77 lbs' (1710 g converted). Uses Aer UK's published metric figure per site convention for Aer.
+      release: Aer x Gryffin limited edition, launched 9 Nov 2026 (US) / 22 Nov 2026 (UK). Sold out on 29 Dec 2026; UK page states it will not be restocked.
+      made_in: Not stated on US or UK product pages (unverified).
+    checks:
+      - date: '2026-12-29'
+        source: aer-travel-pack-4-remix
+        basis: page
+        method: Maker US product page, full specs and features
+        fields: [name, fabric.shell, fabric.lining, volume_l, dims_cm, laptop, opening, price, release, colourways]
+      - date: '2026-12-29'
+        source: aer-travel-pack-4-remix-uk
+        basis: page
+        method: Maker UK product page, published metric weight (1.7 kg / 3.77 lbs) and limited-edition non-restock wording
+        fields: [weight_g, release]
+      - date: '2026-12-29'
+        source: aer-warranty
+        basis: page
+        method: Maker warranty page
+        fields: [warranty]
+    card:
+      opens:
+        value: clamshell_flat
+        words: Lay-flat main compartment
+        basis: page
+        source: aer-travel-pack-4-remix
+        read: '2026-12-29'
+        quote: Lay-flat main compartment for easy packing
+      laptop_access:
+        value: own_compartment
+        basis: page
+        source: aer-travel-pack-4-remix
+        read: '2026-12-29'
+        quote: Padded, suspended laptop pocket with soft lining (fits up to 16")
+      laptop_fits:
+        value: {inches: 16, device: laptop}
+        basis: page
+        source: aer-travel-pack-4-remix
+        read: '2026-12-29'
+        quote: Padded, suspended laptop pocket with soft lining (fits up to 16")
+      zips:
+        - words: YKK® zippers
+          basis: page
+          source: aer-travel-pack-4-remix
+          read: '2026-12-29'
+          quote: YKK® zippers
+      max_load: null
+      hip_belt: null
+      load_lifters:
+        value: true
+        basis: page
+        source: aer-travel-pack-4-remix
+        read: '2026-12-29'
+        quote: Ergonomic shoulder straps with load lifters
+      frame_sheet:
+        value: true
+        basis: page
+        source: aer-travel-pack-4-remix
+        read: '2026-12-29'
+        quote: Internal framesheet for added structure and support
+      bottle_pockets:
+        value: {count: 1, kind: external}
+        basis: page
+        source: aer-travel-pack-4-remix
+        read: '2026-12-29'
+        quote: Exterior water bottle pocket
+      hidden_pocket:
+        value: true
+        words: tracker
+        basis: page
+        source: aer-travel-pack-4-remix
+        read: '2026-12-29'
+        quote: Hidden smart tracker pocket
+      luggage_pass_through:
+        value: true
+        basis: page
+        source: aer-travel-pack-4-remix
+        read: '2026-12-29'
+        quote: Luggage handle pass-through
+features:
+  - id: aer-travel-pack-4-remix-feature
+    text: Your passport fits beside the key clip in the zipped side pocket.
+    scope: design
+    status: approved
+    sources: [unpackd-aer-travel-pack-4-remix]
+    applies_to: [aer-travel-pack-4-remix-cordura]
+claims:
+  - id: atp4rm-pro-1
+    kind: pro
+    text: A light jacket and gloves fit up front even with a weekend’s clothes packed.
+    voice: reviewers
+    support: one packing test with a jacket and one review of front pocket space
+    scope: design
+    basis: review
+    sources: [nitpacker-aer-travel-pack-4-remix, unpackd-aer-travel-pack-4-remix]
+    observed_on: [aer-travel-pack-4-remix-cordura]
+    status: approved
+    source_notes:
+      - source: nitpacker-aer-travel-pack-4-remix
+        version: null
+        about: 28 L Remix in Black 1680D CORDURA. Packed for a three-night trip.
+      - source: unpackd-aer-travel-pack-4-remix
+        version: null
+        about: 28 L Remix in Black 1680D CORDURA. Supplied by Aer.
+    evidence:
+      status: supported
+      note: nitpacker fitted a light insulated jacket and thick gloves up front after packing clothes and toiletries for three nights (02:19–04:05). UnPack’D fitted over-ear headphones in the same pocket (01:31–02:15). Desy Cheng’s captions returned HTTP 429 on recheck, so that video is excluded from support.
+      checked: '2026-12-29'
+      method: Paraphrased from hands-on sources; version and layout checked against the maker’s page.
+  - id: atp4rm-pro-3
+    kind: pro
+    text: The wide panel at the back keeps a packed bag steady on a suitcase handle.
+    voice: reviewers
+    support: three reviews
+    scope: design
+    basis: review
+    sources:
+      - unpackd-aer-travel-pack-4-remix
+      - nitpacker-aer-travel-pack-4-remix
+      - pangolins-with-packs-aer-travel-pack-4-remix
+    observed_on: [aer-travel-pack-4-remix-cordura]
+    status: approved
+    source_notes:
+      - source: unpackd-aer-travel-pack-4-remix
+        version: null
+        about: 28 L Remix in Black 1680D CORDURA. Supplied by Aer.
+      - source: nitpacker-aer-travel-pack-4-remix
+        version: null
+        about: 28 L Remix in Black 1680D CORDURA. Packed for a three-night trip.
+      - source: pangolins-with-packs-aer-travel-pack-4-remix
+        version: null
+        about: 28 L Remix supplied by Aer. The review compares its lower back panel with the ordinary Travel Pack 4.
+    evidence:
+      status: supported
+      note: UnPack’D fitted the loaded Remix to a rolling case (07:20–08:40). nitpacker described the weight distribution (06:40–07:10 and 11:31–12:15). Pangolins with Packs, Luggage passthrough, independently found the new lower panel steadier on a suitcase. Aer supplied that bag and UnPack’D’s. Purchase or sponsorship status for nitpacker is unconfirmed.
+      checked: '2026-12-29'
+      method: Paraphrased from hands-on sources; version and layout checked against the maker’s page. Shared verdicts pass. Video references are from the prior source check. No fresh captions.
+  - id: atp4rm-pro-2
+    kind: pro
+    text: The padded sides hold their shape while you pack.
+    voice: reviewers
+    support: one review
+    scope: design
+    basis: review
+    sources: [unpackd-aer-travel-pack-4-remix]
+    observed_on: [aer-travel-pack-4-remix-cordura]
+    status: approved
+    source_notes:
+      - source: unpackd-aer-travel-pack-4-remix
+        version: null
+        about: 28 L Remix in Black 1680D CORDURA. Supplied by Aer.
+    evidence:
+      status: supported
+      note: UnPack'D showed how the sides held their shape with the bag open for packing cubes and pouches (11:40–12:35).
+      checked: '2026-12-29'
+      method: Paraphrased from hands-on sources; version and layout checked against the maker’s page.
+  - id: atp4rm-con-1
+    kind: con
+    text: There’s nowhere to attach a hip belt.
+    voice: reviewers
+    support: one review
+    scope: design
+    basis: review
+    sources: [unpackd-aer-travel-pack-4-remix]
+    observed_on: [aer-travel-pack-4-remix-cordura]
+    status: approved
+    source_notes:
+      - source: unpackd-aer-travel-pack-4-remix
+        version: null
+        about: 28 L Remix in Black 1680D CORDURA. Supplied by Aer.
+    evidence:
+      status: supported
+      note: UnPack'D showed the uninterrupted mesh at the base and absence of belt fittings (10:05–10:20). The supplied evidence also records a check of the maker’s rear photo.
+      checked: '2026-12-29'
+      method: Paraphrased from hands-on sources; version and layout checked against the maker’s page.
+  - id: atp4rm-con-2
+    kind: con
+    text: The front zip is harder to reach when you swing the bag round on your right shoulder.
+    voice: reviewers
+    support: one review
+    scope: design
+    basis: review
+    sources: [nitpacker-aer-travel-pack-4-remix]
+    observed_on: [aer-travel-pack-4-remix-cordura]
+    status: approved
+    source_notes:
+      - source: nitpacker-aer-travel-pack-4-remix
+        version: null
+        about: 28 L Remix in Black 1680D CORDURA. Packed for a three-night trip.
+    evidence:
+      status: supported
+      note: nitpacker normally swings the bag round on the right shoulder and described the vertical front zip as easier to reach from the left (03:07–03:30). The account establishes a preference without fixing the angle of the opening.
+      checked: '2026-12-29'
+      method: Paraphrased from hands-on sources; version and layout checked against the maker’s page.

@@ -1,7 +1,7 @@
 import type { Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
 
-// Hub's six figures are excluded: /fabrics has no room in its 14 kB edge budget.
+// The hub's six figures are committed but not placed (`apps/web/test/figures.test.ts`).
 const FIGURES: Readonly<Record<string, readonly string[]>> = {
   "/fabrics/x-pac": ["x-pac-1", "x-pac-2"],
   "/fabrics/ecopak": ["ecopak-1", "ecopak-2"],

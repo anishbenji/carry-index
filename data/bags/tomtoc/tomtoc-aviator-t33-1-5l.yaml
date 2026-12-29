@@ -191,4 +191,127 @@ features:
   applies_to:
   - tomtoc-aviator-t33-1-5l-nylon
   - tomtoc-aviator-t33-1-5l-recycled-polyester
-claims: []
+claims:
+  - id: t33n15-pro-1
+    kind: pro
+    text: You get sturdy YKK zips and a solid buckle for the money.
+    voice: reviewers
+    support: two reviews
+    scope: general
+    basis: review
+    sources:
+      - pack-hacker-tomtoc-aviator-t33-1-5l
+      - broke-backpacker-tomtoc-aviator-t33-1-5l
+    observed_on:
+      - tomtoc-aviator-t33-1-5l-nylon
+    status: approved
+    source_notes:
+      - source: pack-hacker-tomtoc-aviator-t33-1-5l
+        version: null
+        about: Small nylon sling with the short rear zip.
+      - source: broke-backpacker-tomtoc-aviator-t33-1-5l
+        version: 1.5L and 3.5L versions
+        about: Comparison of nylon slings. The smaller size’s price and common hardware and strap are relevant.
+    evidence:
+      status: supported
+      note: Pack Hacker, External Components and Verdict, praises the hardware and value at US$38.99. The Broke Backpacker,
+        Materials and Pricing, likes the hardware and sees value over time at US$35.99 despite reservations about the
+        price for the size. Both listed prices, US$37.99 and US$38.99, fall within the reviewed range.
+      checked: '2026-12-29'
+      method: Research agent found the sources; a separate checker re-opened each one and checked the line against it.
+    wording_note: The owner approved this wording on 29 Dec 2026.
+  - id: t33n15-pro-2
+    kind: pro
+    text: It sits comfortably across your chest even with a backpack on.
+    voice: reviewers
+    support: one review
+    scope: design
+    basis: review
+    sources:
+      - broke-backpacker-tomtoc-aviator-t33-1-5l
+    observed_on:
+      - tomtoc-aviator-t33-1-5l-nylon
+    status: approved
+    source_notes:
+      - source: broke-backpacker-tomtoc-aviator-t33-1-5l
+        version: 1.5L and 3.5L versions
+        about: Nylon 1.5 L sling worn across the chest with a backpack.
+    evidence:
+      status: supported
+      note: The Broke Backpacker describes wearing the nylon sling comfortably across the chest while carrying a backpack.
+      checked: '2026-12-29'
+      method: Research agent found the sources; a separate checker re-opened each one and checked the line against it.
+    wording_note: The owner approved this wording on 29 Dec 2026.
+  - id: t33n15-con-1
+    kind: con
+    text: The back zip is too short for some phones.
+    voice: reviewers
+    support: two reviews
+    scope: design
+    basis: review
+    sources:
+      - pack-hacker-tomtoc-aviator-t33-1-5l
+      - one-bag-travels-tomtoc-aviator-t35-1-5l
+    observed_on:
+      - tomtoc-aviator-t33-1-5l-nylon
+    status: approved
+    source_notes:
+      - source: pack-hacker-tomtoc-aviator-t33-1-5l
+        version: null
+        about: Small nylon sling with the short rear zip.
+      - source: one-bag-travels-tomtoc-aviator-t35-1-5l
+        version: null
+        about: The short rear zip was tested on the small nylon T33, separate from the X-Pac T35.
+    evidence:
+      status: supported
+      note: Pack Hacker, Inside The Sling, found the rear opening too small for a phone. One Bag Travels, rear pocket
+        comparison, tried both a Pixel 8 and an iPhone 15 in the small T33. The T35 has a longer zip.
+      checked: '2026-12-29'
+      method: Research agent found the sources; a separate checker re-opened each one and checked the line against it.
+    wording_note: The owner approved this wording on 29 Dec 2026.
+  - id: t33n15-con-2
+    kind: con
+    text: It’s awkward to wear round the waist.
+    voice: reviewers
+    support: one review
+    scope: design
+    basis: review
+    sources:
+      - ross-jukes-photo-tomtoc-aviator-t33-1-5l
+    observed_on:
+      - tomtoc-aviator-t33-1-5l-nylon
+    status: approved
+    source_notes:
+      - source: ross-jukes-photo-tomtoc-aviator-t33-1-5l
+        version: null
+        about: Supplied small nylon sling used for photography accessories.
+    evidence:
+      status: supported
+      note: Ross Jukes, carry comparison, struggled to wear the supplied nylon 1.5 L sling as a waist pack. The cause
+        is uncertain.
+      checked: '2026-12-29'
+      method: Research agent found the sources; a separate checker re-opened each one and checked the line against it.
+    wording_note: The owner approved this wording on 29 Dec 2026.
+  - id: t33n15-con-3
+    kind: con
+    text: Lumpy things in the back pocket can press against you.
+    voice: reviewers
+    support: one review
+    scope: design
+    basis: review
+    sources:
+      - pack-hacker-tomtoc-aviator-t33-1-5l
+    observed_on:
+      - tomtoc-aviator-t33-1-5l-nylon
+    status: approved
+    source_notes:
+      - source: pack-hacker-tomtoc-aviator-t33-1-5l
+        version: null
+        about: Small nylon sling with the short rear zip.
+    evidence:
+      status: supported
+      note: Pack Hacker, Inside the Sling, found that oddly shaped objects in the back pocket could make the nylon sling
+        uncomfortable to wear.
+      checked: '2026-12-29'
+      method: Research agent found the sources; a separate checker re-opened each one and checked the line against it.
+    wording_note: The owner approved this wording on 29 Dec 2026.

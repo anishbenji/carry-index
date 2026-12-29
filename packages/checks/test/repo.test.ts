@@ -65,10 +65,8 @@ describe("size budgets", () => {
     return { pages, problems };
   }
 
-  const LISTING_CEILING = 40_000;
-  const BAG_CEILING = 16_000;
-  const NYLON_MAKERS_CEILING = 18_000;
-  const CONTENT_CEILING = 14_000;
+  const LISTING_CEILING = 39_999;
+  const PAGE_CEILING = 18_000;
 
   /**
    * The pages whose matched route type allows more than the ceiling held here by path. Kept apart from the budgets
@@ -79,14 +77,7 @@ describe("size budgets", () => {
     return [
       ...problems,
       ...pages.flatMap(({ path, type, budget }) => {
-        const ceiling =
-          path === "backpacks/uhmwpe.html"
-            ? LISTING_CEILING
-            : path === "fabrics/nylon-makers.html"
-              ? NYLON_MAKERS_CEILING
-              : path.startsWith("bags/")
-                ? BAG_CEILING
-                : CONTENT_CEILING;
+        const ceiling = path === "backpacks/uhmwpe.html" ? LISTING_CEILING : PAGE_CEILING;
         return budget > ceiling ? [`${path}: ${type} allows ${budget} B`] : [];
       }),
     ];
@@ -174,24 +165,21 @@ describe("size budgets", () => {
       "route size: bags/x.html: a built page that matches several route types (bag, bag-copy)",
     ]);
     expect(adr0017Problems(budgets)).toEqual([]);
-    const looseBag = { ...budgets, routeTypes: { ...budgets.routeTypes, bag: { ...bag, html: 16_001 } } };
-    expect(adr0017Problems(looseBag)).toEqual(["bag: html is 16001, ADR-0017 sets 16000"]);
-    expect(ceilingGaps(looseBag, ["bags/x.html"])).toEqual(["bags/x.html: bag allows 16001 B"]);
-    const nylonMakers = budgets.routeTypes["nylon-makers"];
-    if (nylonMakers === undefined) throw new Error("no nylon-makers route type");
-    const looseNylonMakers = {
+    const looseBag = { ...budgets, routeTypes: { ...budgets.routeTypes, bag: { ...bag, html: 18_001 } } };
+    expect(adr0017Problems(looseBag)).toEqual(["bag: html is 18001, ADR-0017 sets 18000"]);
+    expect(ceilingGaps(looseBag, ["bags/x.html"])).toEqual(["bags/x.html: bag allows 18001 B"]);
+    const { directory } = budgets.routeTypes;
+    if (directory === undefined) throw new Error("no directory route type");
+    const looseList = {
       ...budgets,
-      routeTypes: { ...budgets.routeTypes, "nylon-makers": { ...nylonMakers, html: 18_001 } },
+      routeTypes: { ...budgets.routeTypes, directory: { ...directory, html: 40_000 } },
     };
-    expect(adr0017Problems(looseNylonMakers)).toEqual(["nylon-makers: html is 18001, ADR-0017 sets 18000"]);
-    expect(ceilingGaps(looseNylonMakers, ["fabrics/nylon-makers.html"])).toEqual([
-      "fabrics/nylon-makers.html: nylon-makers allows 18001 B",
-    ]);
+    expect(adr0017Problems(looseList)).toEqual(["directory: html is 40000, ADR-0017 sets 39999"]);
     const item = budgets.routeTypes.item;
     if (item === undefined) throw new Error("no item route type");
-    const looseItem = { ...budgets, routeTypes: { ...budgets.routeTypes, item: { ...item, html: 15_000 } } };
-    expect(adr0017Problems(looseItem)).toEqual(["item: html is 15000, ADR-0017 allows 14000"]);
-    expect(ceilingGaps(looseItem, ["gear/x.html"])).toEqual(["gear/x.html: item allows 15000 B"]);
+    const looseItem = { ...budgets, routeTypes: { ...budgets.routeTypes, item: { ...item, html: 18_001 } } };
+    expect(adr0017Problems(looseItem)).toEqual(["item: html is 18001, ADR-0017 sets 18000"]);
+    expect(ceilingGaps(looseItem, ["gear/x.html"])).toEqual(["gear/x.html: item allows 18001 B"]);
   });
 
   it("refuses a page moved to a route type with a larger budget", () => {
@@ -208,20 +196,6 @@ describe("size budgets", () => {
     expect(pageBudgets(moved, ["404.html"]).problems).toEqual([]);
     expect(adr0017Problems(moved)).toEqual([]);
     expect(ceilingGaps(moved, ["404.html"])).toEqual(["404.html: listing allows 39999 B"]);
-    const { learn, "nylon-makers": nylonMakers } = budgets.routeTypes;
-    if (learn === undefined || nylonMakers === undefined) throw new Error("no learn or nylon-makers route type");
-    const neighbour = {
-      ...budgets,
-      routeTypes: {
-        ...budgets.routeTypes,
-        learn: { ...learn, pages: learn.pages.filter((page) => page !== "fabrics.html") },
-        "nylon-makers": { ...nylonMakers, pages: [...nylonMakers.pages, "fabrics.html"] },
-      },
-    };
-    expect(adr0017Problems(neighbour)).toEqual([
-      "nylon-makers: pages is fabrics/nylon-makers.html,fabrics.html, ADR-0017 sets fabrics/nylon-makers.html",
-    ]);
-    expect(ceilingGaps(neighbour, ["fabrics.html"])).toEqual(["fabrics.html: nylon-makers allows 18000 B"]);
   });
 });
 

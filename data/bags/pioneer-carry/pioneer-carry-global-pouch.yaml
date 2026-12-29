@@ -256,4 +256,123 @@ features:
   - pack-hacker-pioneer-global-pouch
   applies_to:
   - pioneer-carry-global-pouch-raide
-claims: []
+claims:
+  - id: pcgp-pro-3
+    kind: pro
+    text: The soft sides make it easy to squeeze into a full bag.
+    voice: reviewers
+    support: one review
+    scope: material
+    basis: review
+    sources:
+      - pack-hacker-pioneer-global-pouch
+    observed_on:
+      - pioneer-carry-global-pouch-10xd
+    applies_to:
+      - pioneer-carry-global-pouch-10xd
+    status: approved
+    source_notes:
+      - source: pack-hacker-pioneer-global-pouch
+        version: null
+        about: Onyx pouch in 10XD with the central zipped divider.
+    evidence:
+      status: supported
+      note: Pack Hacker, Usage & Features, found the soft, unpadded Onyx 10XD pouch easy to compress to save room in
+        a bag.
+      checked: '2026-12-29'
+      method: Research agent found the sources; a separate checker re-opened each one and checked the line against it.
+    wording_note: The owner approved this wording on 29 Dec 2026.
+  - id: pcgp-pro-1
+    kind: pro
+    text: Coiled cables and small chargers fit in the side pockets.
+    voice: reviewers
+    support: one review
+    scope: design
+    basis: review
+    sources:
+      - always-wander-pioneer-carry-global-pouch
+    observed_on:
+      - pioneer-carry-global-pouch-10xd
+    status: approved
+    source_notes:
+      - source: always-wander-pioneer-carry-global-pouch
+        version: null
+        about: Personally purchased Forest pouch in 10XD, tested for daily use and travel.
+    evidence:
+      status: supported
+      note: Always Wander, Features and The Load Out, carried cables and small charger plugs in the slip pockets of
+        a purchased Forest 10XD pouch.
+      checked: '2026-12-29'
+      method: Research agent found the sources; a separate checker re-opened each one and checked the line against it.
+    wording_note: The owner approved this wording on 29 Dec 2026.
+  - id: pcgp-pro-2
+    kind: pro
+    text: The outer zip can stay put when it’s partly open.
+    voice: reviewers
+    support: one review
+    scope: design
+    basis: review
+    sources:
+      - always-wander-pioneer-carry-global-pouch
+    observed_on:
+      - pioneer-carry-global-pouch-10xd
+    status: approved
+    source_notes:
+      - source: always-wander-pioneer-carry-global-pouch
+        version: null
+        about: Personally purchased Forest pouch in 10XD, tested for daily use and travel.
+    evidence:
+      status: supported
+      note: Always Wander, Features, found the outer zips appeared to hold their position on a purchased Forest 10XD
+        pouch. No particular angle of the pull is assumed.
+      checked: '2026-12-29'
+      method: Research agent found the sources; a separate checker re-opened each one and checked the line against it.
+    wording_note: The owner approved this wording on 29 Dec 2026.
+  - id: pcgp-con-1
+    kind: con
+    text: You have to stretch the soft divider pocket open to reach the corners.
+    voice: reviewers
+    support: one review
+    scope: material
+    basis: review
+    sources:
+      - pack-hacker-pioneer-global-pouch
+    observed_on:
+      - pioneer-carry-global-pouch-10xd
+    applies_to:
+      - pioneer-carry-global-pouch-10xd
+    status: approved
+    source_notes:
+      - source: pack-hacker-pioneer-global-pouch
+        version: null
+        about: Onyx pouch in 10XD with the central zipped divider.
+    evidence:
+      status: supported
+      note: Pack Hacker, Usage & Features, had to stretch the fabric of the middle pocket to reach its corners on the
+        Onyx 10XD pouch.
+      checked: '2026-12-29'
+      method: Research agent found the sources; a separate checker re-opened each one and checked the line against it.
+    wording_note: The owner approved this wording on 29 Dec 2026.
+  - id: pcgp-con-2
+    kind: con
+    text: A bulky travel adaptor can make the pouch bulge.
+    voice: reviewers
+    support: one review
+    scope: design
+    basis: review
+    sources:
+      - always-wander-pioneer-carry-global-pouch
+    observed_on:
+      - pioneer-carry-global-pouch-10xd
+    status: approved
+    source_notes:
+      - source: always-wander-pioneer-carry-global-pouch
+        version: null
+        about: Personally purchased Forest pouch in 10XD, tested for daily use and travel.
+    evidence:
+      status: supported
+      note: Always Wander, The Bad, could fit a large international adaptor but left it out because it pushed the pouch
+        out of shape. Smaller plugs fitted.
+      checked: '2026-12-29'
+      method: Research agent found the sources; a separate checker re-opened each one and checked the line against it.
+    wording_note: The owner approved this wording on 29 Dec 2026.

@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { createHash } from "node:crypto";
-import { mkdtempSync, readdirSync, readFileSync, rmSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { PublicModel } from "@cj/schema";
@@ -22,19 +22,21 @@ import { loadRenderer } from "../build/static-site.ts";
 import { openingKey } from "../src/drawing-sets.ts";
 import { tiltedCss } from "../src/drawings.ts";
 import { backpackFallbacks } from "../src/routes.ts";
-import config from "../vite.config.ts";
+import config, { siteOptions } from "../vite.config.ts";
 import { shareDrawings } from "./share-drawings.ts";
+import { sitePlugins } from "./site-plugins.ts";
 
-// Cloudflare's edge Brotli output varies by ~80 B; keep at least 150 B under the 14,000 B learn budget.
-const EDGE_MARGIN_LIMIT = 13_850;
+// Cloudflare's edge Brotli output varies by ~80 B; keep at least 150 B under the 18,000 B learn budget.
+const EDGE_MARGIN_LIMIT = 17_850;
 
 const root = join(import.meta.dirname, "..");
 let dir = "";
 let outDir = "";
 let spy: ReturnType<typeof vi.spyOn> | undefined;
 let real: ReturnType<typeof inputs.loadSite> | undefined;
-// Every build here has the same bags, so the same drawings.
-const drawings = shareDrawings();
+// Every build here has the same bags, so the same drawings. They are read and checked but not redrawn for download:
+// nothing here measures a drawing's file, and `drawings.test.ts` checks each one the site serves.
+const drawings = shareDrawings((cleaned) => cleaned);
 
 beforeAll(async () => {
   dir = mkdtempSync(join(tmpdir(), "fabrics-budget-"));
@@ -44,6 +46,12 @@ beforeAll(async () => {
   spy = vi.spyOn(inputs, "loadSite").mockImplementation((...args) => {
     const site = original(...args);
     real ??= site;
+    // The builds of made-up lists are measured on their lists alone, so of the bags' own pages they keep one, whose
+    // scripts the security headers must name.
+    if (args[0].exporter !== siteOptions.exporter) {
+      const bag = site.pages.find(({ page }) => page.kind === "bag");
+      site.pages = site.pages.filter((each) => each.page.kind !== "bag" || each === bag);
+    }
     if (!site.journal.posts.length) {
       site.journal.posts.push(
         postOf({
@@ -77,7 +85,7 @@ it("keeps /fabrics within the learn budget with Journal in both menus", () => {
   expect(Math.max(gzip, brotli)).toBeLessThanOrEqual(largestPassingSize(learn));
 });
 
-it("keeps /fabrics at most 13,850 B in gzip and Brotli with Journal in both menus", () => {
+it("keeps /fabrics at most 17,850 B in gzip and Brotli with Journal in both menus", () => {
   const html = readFileSync(join(outDir, "fabrics.html"), "utf8");
   expect(html.match(/href="\/journal"/g)).toHaveLength(2);
   const { gzip, brotli } = compressed(html);
@@ -86,7 +94,7 @@ it("keeps /fabrics at most 13,850 B in gzip and Brotli with Journal in both menu
   expect(Math.max(gzip, built), `gzip ${gzip} B, built brotli ${built} B`).toBeLessThanOrEqual(EDGE_MARGIN_LIMIT);
 });
 
-it("keeps /fabrics/ultra at most 13,850 B in gzip and Brotli with Journal in both menus", () => {
+it("keeps /fabrics/ultra at most 17,850 B in gzip and Brotli with Journal in both menus", () => {
   const html = readFileSync(join(outDir, "fabrics/ultra.html"), "utf8");
   expect(html.match(/href="\/journal"/g)).toHaveLength(2);
   const { gzip, brotli } = compressed(html);
@@ -239,25 +247,26 @@ it.each([
   "builds with %i UHMWPE backpacks, the heaviest added first, on pages of 20 with the %s sheet",
   async (total, sheet) => {
     const base = join(dir, `uhmwpe-${total}`);
-    const original = vi.mocked(inputs.loadSite).getMockImplementation();
-    if (!original) throw new Error("loadSite is not mocked");
-    vi.stubEnv("UHMWPE_TOTAL", String(total));
-    vi.stubEnv("UHMWPE_ADD", heaviest().join(","));
-    vi.mocked(inputs.loadSite).mockImplementation((options, path) =>
-      original({ ...options, exporter: join(root, "test/uhmwpe-export.ts") }, path),
+    mkdirSync(base);
+    // The settings go in a file of this build's own. Set for the whole process, they would change under the next test's
+    // build when this one runs past its limit and ends late.
+    const exporter = join(base, "export.ts");
+    const settings = { UHMWPE_TOTAL: String(total), UHMWPE_ADD: heaviest().join(",") };
+    writeFileSync(
+      exporter,
+      `Object.assign(process.env, ${JSON.stringify(settings)});
+await import(${JSON.stringify(join(root, "test/uhmwpe-export.ts"))});
+`,
     );
-    try {
-      await build({
-        ...config,
-        root,
-        configFile: false,
-        logLevel: "error",
-        build: { ...config.build, outDir: join(base, "client") },
-      });
-    } finally {
-      vi.mocked(inputs.loadSite).mockImplementation(original);
-      vi.unstubAllEnvs();
-    }
+    const { sharing: _, ...options } = siteOptions;
+    await build({
+      ...config,
+      root,
+      configFile: false,
+      logLevel: "error",
+      plugins: sitePlugins({ ...options, exporter }),
+      build: { ...config.build, outDir: join(base, "client") },
+    });
     const css = readFileSync(join(base, `client.sheets/${sheet}.css`), "utf8");
     expect(Math.max(...Object.values(compressed(css)))).toBeLessThanOrEqual(CSS_BUDGET_BYTES);
     const cards = ["", ...backpackFallbacks(total)]

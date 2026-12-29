@@ -387,6 +387,32 @@ export const DRAWINGS: Readonly<Record<string, string>> = {
   "goruck-gr3-45l": "goruck-gr3-45l",
   "alpaka-elements-backpack-pro-24l": "alpaka-elements-backpack-pro-24l",
   "evergoods-civic-daily-tote-24l": "evergoods-civic-daily-tote-24l",
+  "topo-designs-global-travel-bag-30l": "topo-designs-global-travel-bag-30l",
+  "peak-design-outdoor-sling-7l": "peak-design-outdoor-sling-7l",
+  "peak-design-outdoor-sling-4l": "peak-design-outdoor-sling-4l",
+  "peak-design-outdoor-sling-2l": "peak-design-outdoor-sling-2l",
+  "alpaka-essential-backpack-16l": "alpaka-essential-backpack-16l",
+  "alpaka-essential-backpack-pro-22l": "alpaka-essential-backpack-pro-22l",
+  "tom-bihn-bixi": "tom-bihn-bixi",
+  "tom-bihn-luminary-15": "tom-bihn-luminary-15",
+  "aer-travel-pack-4-remix": "aer-travel-pack-4-remix",
+  "six-moon-designs-all-day-carry-v2-35l": "six-moon-designs-all-day-carry-v2-35l",
+  "six-moon-designs-all-day-carry-v2-45l": "six-moon-designs-all-day-carry-v2-45l",
+  "tomtoc-light-t12-accessory-pouch-1l": "tomtoc-light-t12-accessory-pouch-1l",
+  "tomtoc-light-t12-accessory-pouch-1-8l": "tomtoc-light-t12-accessory-pouch-1-8l",
+  "tomtoc-terra-a27-portable-pouch": "tomtoc-terra-a27-portable-pouch",
+  "tomtoc-navigator-t66-liteway-28l": "tomtoc-navigator-t66-liteway-28l",
+  "tomtoc-navigator-t66-liteway-40l": "tomtoc-navigator-t66-liteway-40l",
+  "tomtoc-navigator-t67-38l": "tomtoc-navigator-t67-38l",
+  "bagsmart-blast-4-5l-hanging-toiletry-bag": "bagsmart-blast-4-5l-hanging-toiletry-bag",
+  "bagsmart-faro-29l": "bagsmart-faro-29l",
+  "bagsmart-blast-28l": "bagsmart-blast-28l",
+  "bagsmart-faro-light-backpack-0-5": "bagsmart-faro-light-backpack-0-5",
+  "nomatic-system-travel-backpack-41l": "nomatic-system-travel-backpack-41l",
+  "nomatic-system-hybrid-sling-3l": "nomatic-system-hybrid-sling-3l",
+  "nomatic-travel-duffel-bag-40l": "nomatic-travel-duffel-bag-40l",
+  "nomatic-travel-pouch-0-4l": "nomatic-travel-pouch-0-4l",
+  "pioneer-carry-global-pouch-xl": "pioneer-carry-global-pouch-xl",
 };
 
 /** Required unless `BODY_CENTRES` declares one absent (`absentViews`). */
@@ -2193,6 +2219,123 @@ export const BODY_BOXES: Readonly<Record<string, BodyBoxes>> = {
     side: [1842, 3951, [0, 0, 1560, 4071]],
     back: [1998, 4170, [0, 0, 3636, 4320]],
   },
+  "topo-designs-global-travel-bag-30l": {
+    front: [234, 4494, [0, 0, 3390, 4626]],
+    side: [120, 4035, [0, 0, 2070, 4280]],
+    back: [205, 3755, [0, 0, 2795, 3950]],
+  },
+  "peak-design-outdoor-sling-7l": {
+    front: [210, 2680, [0, 0, 4365, 2880]],
+    back: [230, 2340, [0, 0, 4725, 2470]],
+  },
+  "peak-design-outdoor-sling-4l": {
+    front: [285, 2485, [0, 0, 4380, 2605]],
+    back: [264, 1748, [0, 0, 3860, 1856]],
+  },
+  "peak-design-outdoor-sling-2l": {
+    front: [120, 2180, [0, 0, 4160, 2295]],
+    back: [300, 1770, [0, 0, 4440, 1895]],
+  },
+  "alpaka-essential-backpack-16l": {
+    front: [126, 4338, [0, 0, 3918, 4464]],
+    back: [126, 4308, [0, 0, 3768, 4464]],
+  },
+  "alpaka-essential-backpack-pro-22l": {
+    front: [330, 4302, [0, 0, 2940, 4428]],
+    side: [315, 4215, [0, 0, 2515, 4405]],
+    back: [294, 4266, [0, 0, 3864, 4392]],
+  },
+  "tom-bihn-bixi": {
+    front: [252, 4361, [0, 0, 3451, 4487]],
+    side: [147, 3699, [0, 0, 2409, 3807]],
+    back: [198, 3678, [0, 0, 4104, 4122]],
+  },
+  "tom-bihn-luminary-15": {
+    front: [126, 3810, [0, 0, 2610, 3918]],
+    side: [204, 4224, [0, 0, 2250, 4344]],
+    back: [135, 4488, [0, 0, 4077, 4884]],
+  },
+  "aer-travel-pack-4-remix": {
+    front: [248, 3920, [0, 0, 3060, 4064]],
+    side: [204, 3908, [0, 0, 3244, 4036]],
+    back: [276, 3956, [0, 0, 3072, 4076]],
+  },
+  "six-moon-designs-all-day-carry-v2-35l": {
+    front: [168, 4408, [0, 0, 3176, 4548]],
+    side: [148, 3724, [0, 0, 3288, 3848]],
+    back: [135, 4180, [0, 0, 2875, 4470]],
+  },
+  "six-moon-designs-all-day-carry-v2-45l": {
+    front: [180, 4416, [0, 0, 3284, 4568]],
+    side: [140, 4265, [0, 0, 3675, 4465]],
+    back: [90, 4195, [0, 0, 2965, 4645]],
+  },
+  "tomtoc-light-t12-accessory-pouch-1l": {
+    front: [78, 2004, [0, 0, 4344, 2556]],
+    side: [546, 4062, [0, 0, 2106, 4614]],
+  },
+  "tomtoc-light-t12-accessory-pouch-1-8l": {
+    front: [84, 2136, [0, 0, 4356, 2856]],
+    side: [505, 3410, [0, 0, 2005, 3915]],
+    back: [114, 2100, [0, 0, 4344, 2682]],
+  },
+  "tomtoc-terra-a27-portable-pouch": {
+    front: [90, 2556, [0, 0, 4344, 2634]],
+    side: [126, 4186, [0, 0, 2583, 4319]],
+  },
+  "tomtoc-navigator-t66-liteway-28l": {
+    front: [405, 3895, [0, 0, 3190, 4040]],
+    back: [345, 3925, [0, 0, 3045, 4240]],
+  },
+  "tomtoc-navigator-t66-liteway-40l": {
+    front: [410, 4015, [0, 0, 2795, 4275]],
+  },
+  "tomtoc-navigator-t67-38l": {
+    front: [390, 3855, [0, 0, 2995, 4005]],
+    side: [210, 3700, [0, 0, 2835, 4035]],
+    back: [410, 4165, [0, 0, 3060, 4345]],
+  },
+  "bagsmart-blast-4-5l-hanging-toiletry-bag": {
+    front: [330, 2718, [0, 0, 4374, 2808]],
+    back: [306, 2670, [0, 0, 4134, 2778]],
+  },
+  "bagsmart-faro-29l": {
+    front: [550, 3910, [0, 0, 3000, 4240]],
+    side: [528, 3828, [0, 0, 1749, 4158]],
+    back: [495, 3870, [0, 0, 3150, 4255]],
+  },
+  "bagsmart-blast-28l": {
+    front: [880, 3960, [0, 0, 2580, 4450]],
+    side: [710, 3475, [0, 0, 1435, 3995]],
+    back: [396, 3522, [0, 0, 3042, 4518]],
+  },
+  "bagsmart-faro-light-backpack-0-5": {
+    front: [684, 4032, [0, 0, 2796, 4506]],
+    back: [1008, 4326, [0, 0, 2664, 4464]],
+  },
+  "nomatic-system-travel-backpack-41l": {
+    front: [390, 4380, [0, 0, 2680, 4750]],
+    side: [370, 4200, [0, 0, 3220, 4555]],
+    back: [430, 3970, [0, 0, 2720, 4210]],
+  },
+  "nomatic-system-hybrid-sling-3l": {
+    front: [290, 3110, [0, 0, 4185, 3375]],
+    back: [300, 3150, [0, 0, 4185, 3420]],
+  },
+  "nomatic-travel-duffel-bag-40l": {
+    front: [365, 4365, [0, 0, 2910, 4630]],
+    side: [320, 3970, [0, 0, 3030, 4220]],
+    back: [410, 4025, [0, 0, 3240, 4180]],
+  },
+  "nomatic-travel-pouch-0-4l": {
+    front: [264, 4302, [0, 0, 3360, 4560]],
+    back: [120, 3684, [0, 0, 4302, 4014]],
+  },
+  "pioneer-carry-global-pouch-xl": {
+    front: [93, 2886, [0, 0, 4698, 2976]],
+    side: [138, 4326, [0, 0, 2664, 4458]],
+    back: [100, 3050, [0, 0, 4695, 3140]],
+  },
 };
 
 /** Where a view's width or depth line is centred: `[centre, width]`, the body's middle and the viewBox's width it was
@@ -2604,6 +2747,32 @@ export const BODY_CENTRES: Readonly<
   "goruck-gr3-45l": { front: [1556, 3200], side: null, back: [1692, 3400] },
   "alpaka-elements-backpack-pro-24l": { front: [1576, 3200], side: [884, 2856] },
   "evergoods-civic-daily-tote-24l": { front: [1136, 2280], side: [771, 1560], back: [1812, 3636] },
+  "topo-designs-global-travel-bag-30l": { front: [1710, 3390], side: [905, 2070], back: [1315, 2795] },
+  "peak-design-outdoor-sling-7l": { front: [2180, 4365], side: null, back: [2395, 4725] },
+  "peak-design-outdoor-sling-4l": { front: [2090, 4380], side: null, back: [1920, 3860] },
+  "peak-design-outdoor-sling-2l": { front: [2095, 4160], side: null, back: [2255, 4440] },
+  "alpaka-essential-backpack-16l": { front: [1902, 3918], side: null, back: [1890, 3768] },
+  "alpaka-essential-backpack-pro-22l": { front: [1428, 2940], side: [935, 2515], back: [1914, 3864] },
+  "tom-bihn-bixi": { front: [1715, 3451], side: [861, 2409], back: [2106, 4104] },
+  "tom-bihn-luminary-15": { front: [1305, 2610], side: [1080, 2250], back: [2040, 4077] },
+  "aer-travel-pack-4-remix": { front: [1532, 3060], side: [1004, 3244], back: [1528, 3072] },
+  "six-moon-designs-all-day-carry-v2-35l": { front: [1588, 3176], side: [788, 3288], back: [1380, 2875] },
+  "six-moon-designs-all-day-carry-v2-45l": { front: [1704, 3284], side: [940, 3675], back: [1390, 2965] },
+  "tomtoc-light-t12-accessory-pouch-1l": { front: [2430, 4344], side: [1050, 2106] },
+  "tomtoc-light-t12-accessory-pouch-1-8l": { front: [2358, 4356], side: [945, 2005], back: [1974, 4344] },
+  "tomtoc-terra-a27-portable-pouch": { front: [2268, 4344], side: [1288, 2583] },
+  "tomtoc-navigator-t66-liteway-28l": { front: [1600, 3190], side: null, back: [1530, 3045] },
+  "tomtoc-navigator-t66-liteway-40l": { front: [1420, 2795], side: null, back: null },
+  "tomtoc-navigator-t67-38l": { front: [1525, 2995], side: [1755, 2835], back: [1555, 3060] },
+  "bagsmart-blast-4-5l-hanging-toiletry-bag": { front: [2148, 4374], side: null, back: [2100, 4134] },
+  "bagsmart-faro-29l": { front: [1440, 3000], side: [814, 1749], back: [1500, 3150] },
+  "bagsmart-blast-28l": { front: [1255, 2580], side: [735, 1435], back: [1464, 3042] },
+  "bagsmart-faro-light-backpack-0-5": { front: [1380, 2796], side: null, back: [1320, 2664] },
+  "nomatic-system-travel-backpack-41l": { front: [1340, 2680], side: [1020, 3220], back: [1315, 2720] },
+  "nomatic-system-hybrid-sling-3l": { front: [2090, 4185], side: null, back: [2070, 4185] },
+  "nomatic-travel-duffel-bag-40l": { front: [1455, 2910], side: [2060, 3030], back: [1810, 3240] },
+  "nomatic-travel-pouch-0-4l": { front: [1554, 3360], side: null, back: [1944, 4302] },
+  "pioneer-carry-global-pouch-xl": { front: [2379, 4698], side: [1326, 2664], back: [2390, 4695] },
 };
 
 /** The views a set's `BODY_CENTRES` row declares it does not have. */
@@ -2793,6 +2962,15 @@ export const BODY_EDGES: Readonly<Record<string, BodyEdges>> = {
   "evergoods-transit-duffel-25l": [202.8, 4232.8],
   "able-carry-core-sling": [105.6, 4128.6],
   "evergoods-civic-daily-tote-24l": [107.8, 2169.4],
+  "peak-design-outdoor-sling-7l": [215, 4145],
+  "peak-design-outdoor-sling-4l": [125, 4055],
+  "peak-design-outdoor-sling-2l": [235, 3955],
+  "tomtoc-light-t12-accessory-pouch-1l": [630, 4230],
+  "tomtoc-light-t12-accessory-pouch-1-8l": [498, 4218],
+  "tomtoc-terra-a27-portable-pouch": [354, 4182],
+  "bagsmart-blast-4-5l-hanging-toiletry-bag": [198, 4098],
+  "nomatic-system-hybrid-sling-3l": [190, 3990],
+  "pioneer-carry-global-pouch-xl": [144, 4614],
 };
 
 /** Throws unless the body's edges stand either side of its recorded middle, evenly to within 1 % of its width. */
@@ -2878,6 +3056,10 @@ export const DRAWING_FAMILIES: readonly {
   { limit: 600, bags: ["tomtoc-explorer-t21-10l", "tomtoc-explorer-t21-s"] },
   { limit: 400, bags: ["able-carry-core-sling-mini", "able-carry-core-sling", "able-carry-core-sling-plus"] },
   { limit: 400, bags: ["evergoods-civic-access-sling-1l", "evergoods-civic-access-sling-2l"] },
+  {
+    limit: 400,
+    bags: ["peak-design-outdoor-sling-2l", "peak-design-outdoor-sling-4l", "peak-design-outdoor-sling-7l"],
+  },
 ];
 
 /**
@@ -2933,6 +3115,9 @@ export const ISO_BODY_LENGTHS: Readonly<Record<string, number>> = {
   "black-ember-tkx": 683,
   "bellroy-lite-sling-7l": 5250,
   "bellroy-lite-sling-mini-4l": 4140,
+  "peak-design-outdoor-sling-2l": 1868,
+  "peak-design-outdoor-sling-4l": 2740,
+  "peak-design-outdoor-sling-7l": 3060,
 };
 
 /**

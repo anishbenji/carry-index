@@ -199,4 +199,157 @@ features:
   - patagonia-black-hole-mini-mlc-30l
   applies_to:
   - patagonia-black-hole-mini-mlc-30l-300d
-claims: []
+claims:
+  - id: pmlc30-pro-4
+    kind: pro
+    text: Three weeks of flights and bus rides left barely a scuff.
+    voice: reviewers
+    support: one review
+    scope: material
+    basis: review
+    sources:
+      - we-are-explorers-patagonia-black-hole-mini-mlc-30l
+    observed_on:
+      - patagonia-black-hole-mini-mlc-30l-300d
+    status: approved
+    source_notes:
+      - source: we-are-explorers-patagonia-black-hole-mini-mlc-30l
+        version: null
+        about: Supplied 30 L sample used for three weeks of international travel.
+    evidence:
+      status: supported
+      note: We Are Explorers, Performance, reported very little scuffing after three weeks of flights and bus journeys
+        with a supplied 30 L pack in the matte 300D fabric.
+      checked: '2026-12-29'
+      method: Research agent found the sources; a separate checker re-opened each one and checked the line against it.
+    wording_note: The owner approved this wording on 29 Dec 2026.
+  - id: pmlc30-pro-2
+    kind: pro
+    text: Even in warm weather, the shoulder straps and back panel breathe well.
+    voice: reviewers
+    support: two reviews of ventilation and one of use in the heat
+    scope: design
+    basis: review
+    sources:
+      - pack-hacker-patagonia-black-hole-mini-mlc-30l
+      - the-wildest-road-patagonia-black-hole-mini-mlc-30l
+    observed_on:
+      - patagonia-black-hole-mini-mlc-30l-300d
+    status: approved
+    source_notes:
+      - source: pack-hacker-patagonia-black-hole-mini-mlc-30l
+        version: null
+        about: Current 30 L bag with the rear electronics compartment and stowable straps.
+      - source: the-wildest-road-patagonia-black-hole-mini-mlc-30l
+        version: null
+        about: 30 L bag with the mesh divider and rear electronics compartment. The separate 45 L comparison is excluded.
+    evidence:
+      status: supported
+      note: Pack Hacker, Fit Notes, describes ventilation through the straps and back panel in humid heat. The Wildest
+        Road, Fit and comfort, found both breathable and recommends the bag for hot climates. No airflow measurement
+        is implied.
+      checked: '2026-12-29'
+      method: Research agent found the sources; a separate checker re-opened each one and checked the line against it.
+    wording_note: The owner approved this wording on 29 Dec 2026.
+  - id: pmlc30-pro-1
+    kind: pro
+    text: Cables and small accessories fit in the pockets opposite the laptop sleeve.
+    voice: reviewers
+    support: two reviews
+    scope: design
+    basis: review
+    sources:
+      - pack-hacker-patagonia-black-hole-mini-mlc-30l
+      - the-wildest-road-patagonia-black-hole-mini-mlc-30l
+    observed_on:
+      - patagonia-black-hole-mini-mlc-30l-300d
+    status: approved
+    source_notes:
+      - source: pack-hacker-patagonia-black-hole-mini-mlc-30l
+        version: null
+        about: Current 30 L bag with the rear electronics compartment and stowable straps.
+      - source: the-wildest-road-patagonia-black-hole-mini-mlc-30l
+        version: null
+        about: 30 L bag with the mesh divider and rear electronics compartment. The separate 45 L comparison is excluded.
+    evidence:
+      status: supported
+      note: Pack Hacker, Inside The Pack, describes storage for small electronics and limited space for bulky chargers.
+        The Wildest Road, Laptop and electronics compartment, confirms the pockets opposite the sleeves. Always Wander,
+        The Bad, prefers a separate pocket for bulkier gear.
+      checked: '2026-12-29'
+      method: Research agent found the sources; a separate checker re-opened each one and checked the line against it.
+    wording_note: The owner approved this wording on 29 Dec 2026.
+  - id: pmlc30-con-1
+    kind: con
+    text: Packing the bag full can squeeze the top pocket.
+    voice: reviewers
+    support: two reviews of shared space and one of the pocket getting squeezed
+    scope: design
+    basis: review
+    sources:
+      - the-wildest-road-patagonia-black-hole-mini-mlc-30l
+      - always-wander-patagonia-black-hole-mini-mlc-30l
+    observed_on:
+      - patagonia-black-hole-mini-mlc-30l-300d
+    status: approved
+    source_notes:
+      - source: the-wildest-road-patagonia-black-hole-mini-mlc-30l
+        version: null
+        about: 30 L bag with the mesh divider and rear electronics compartment. The separate 45 L comparison is excluded.
+      - source: always-wander-patagonia-black-hole-mini-mlc-30l
+        version: null
+        about: Matte 30 L version with a mesh divider and rear laptop compartment.
+    evidence:
+      status: supported
+      note: The Wildest Road, Stash pocket, found the pocket large but notes it can compress when the main space is
+        full. Always Wander, Black Hole Mini MLC Features, confirms the shared space. Pack Hacker calls it small. The
+        point concerns compression only.
+      checked: '2026-12-29'
+      method: Research agent found the sources; a separate checker re-opened each one and checked the line against it.
+    wording_note: The owner approved this wording on 29 Dec 2026.
+  - id: pmlc30-con-2
+    kind: con
+    text: On a suitcase handle, the bag sits sideways and can be harder to get into.
+    voice: reviewers
+    support: one review
+    scope: design
+    basis: review
+    sources:
+      - pack-hacker-patagonia-black-hole-mini-mlc-30l
+    observed_on:
+      - patagonia-black-hole-mini-mlc-30l-300d
+    status: approved
+    source_notes:
+      - source: pack-hacker-patagonia-black-hole-mini-mlc-30l
+        version: null
+        about: Current 30 L bag with the rear electronics compartment and stowable straps.
+    evidence:
+      status: supported
+      note: Pack Hacker, External Components, found the sideways position on a wheeled case stable but access less convenient.
+        Patagonia’s Lash Points section confirms the suitcase attachment. Access depends on the item.
+      checked: '2026-12-29'
+      method: Research agent found the sources; a separate checker re-opened each one and checked the line against it.
+    wording_note: The owner approved this wording on 29 Dec 2026.
+  - id: pmlc30-con-3
+    kind: con
+    text: The gaps between settings can make it tricky to get the chest strap at the right height.
+    voice: reviewers
+    support: one review
+    scope: design
+    basis: review
+    sources:
+      - pack-hacker-patagonia-black-hole-mini-mlc-30l
+    observed_on:
+      - patagonia-black-hole-mini-mlc-30l-300d
+    status: approved
+    source_notes:
+      - source: pack-hacker-patagonia-black-hole-mini-mlc-30l
+        version: null
+        about: Current 30 L bag with the rear electronics compartment and stowable straps.
+    evidence:
+      status: supported
+      note: Pack Hacker, Fit Notes, describes the gaps between attachment points and difficulty choosing one. The strap
+        worked and stayed put. No particular mismatch between two settings is claimed.
+      checked: '2026-12-29'
+      method: Research agent found the sources; a separate checker re-opened each one and checked the line against it.
+    wording_note: The owner approved this wording on 29 Dec 2026.

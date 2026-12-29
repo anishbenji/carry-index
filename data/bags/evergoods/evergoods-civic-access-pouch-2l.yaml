@@ -350,4 +350,83 @@ features:
   - civic-access-pouch-2l
   - civic-access-pouch-2l-x-pac
   - civic-access-pouch-2l-waxed-canvas
-claims: []
+claims:
+  - id: cap2n-pro-1
+    kind: pro
+    text: Padding all the way round cushions fragile gear.
+    voice: reviewers
+    support: two reviews of protection and one of padding coverage
+    scope: design
+    basis: review
+    sources:
+      - pack-hacker-civic-access-pouch-2l
+      - the-brooks-review-evergoods-civic-access-pouch-2l
+    observed_on:
+      - civic-access-pouch-2l
+    status: approved
+    source_notes:
+      - source: pack-hacker-civic-access-pouch-2l
+        version: null
+        about: 420D nylon pouch with a movable central divider.
+      - source: the-brooks-review-evergoods-civic-access-pouch-2l
+        version: null
+        about: Personally purchased 420D nylon pouch used on a desk and inside a backpack.
+    evidence:
+      status: supported
+      note: Pack Hacker, Usage Timeline and Pros, found padding around the whole pouch protected delicate items. The
+        Brooks Review, In Use, also found the contents well protected.
+      checked: '2026-12-29'
+      method: Research agent found the sources; a separate checker re-opened each one and checked the line against it.
+    wording_note: The owner approved this wording on 29 Dec 2026.
+  - id: cap2n-pro-2
+    kind: pro
+    text: Push the divider aside for more room in the middle.
+    voice: reviewers
+    support: one review
+    scope: design
+    basis: review
+    sources:
+      - pack-hacker-civic-access-pouch-2l
+    observed_on:
+      - civic-access-pouch-2l
+    status: approved
+    source_notes:
+      - source: pack-hacker-civic-access-pouch-2l
+        version: null
+        about: 420D nylon pouch with a movable central divider.
+    evidence:
+      status: supported
+      note: Pack Hacker, Usage & Features, shows how the divider moves to either side in the standard 420D nylon 2 L
+        pouch. What fits depends on the contents of the surrounding pockets.
+      checked: '2026-12-29'
+      method: Research agent found the sources; a separate checker re-opened each one and checked the line against it.
+    wording_note: The owner approved this wording on 29 Dec 2026.
+  - id: cap2n-con-1
+    kind: con
+    text: The stiff sides make it hard to squeeze into a full backpack.
+    voice: reviewers
+    support: two reviews of bulk and one of packing a full bag
+    scope: material
+    basis: review
+    sources:
+      - pack-hacker-civic-access-pouch-2l
+      - the-brooks-review-evergoods-civic-access-pouch-2l
+    observed_on:
+      - civic-access-pouch-2l
+    applies_to:
+      - civic-access-pouch-2l
+    status: approved
+    source_notes:
+      - source: pack-hacker-civic-access-pouch-2l
+        version: null
+        about: 420D nylon pouch with a movable central divider.
+      - source: the-brooks-review-evergoods-civic-access-pouch-2l
+        version: null
+        about: Personally purchased 420D nylon pouch used on a desk and inside a backpack.
+    evidence:
+      status: supported
+      note: Pack Hacker, Cons, specifies a full bag. Its timeline found ordinary bags easier. The Brooks Review, In
+        Use, found the rigid shape took up a lot of room for what it held.
+      checked: '2026-12-29'
+      method: Research agent found the sources; a separate checker re-opened each one and checked the line against it.
+    wording_note: The owner approved this wording on 29 Dec 2026.

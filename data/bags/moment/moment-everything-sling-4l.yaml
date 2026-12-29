@@ -169,4 +169,139 @@ features:
   applies_to:
   - moment-everything-sling-4l-urban-ripstop
   status: approved
-claims: []
+claims:
+  - id: mes4-pro-1
+    kind: pro
+    text: It’s easy to adjust the strap with the sling still on.
+    voice: reviewers
+    support: two reviews of adjustment and one of adjusting while worn
+    scope: design
+    basis: review
+    sources:
+      - pack-hacker-moment-everything-sling-4l
+      - filmphotography-eu-moment-everything-sling-4l
+    observed_on:
+      - moment-everything-sling-4l-urban-ripstop
+    status: approved
+    source_notes:
+      - source: pack-hacker-moment-everything-sling-4l
+        version: null
+        about: 4 L micro ripstop sling. The listed fabric and attachment hardware match.
+      - source: filmphotography-eu-moment-everything-sling-4l
+        version: null
+        about: Comparison of the 2 L and 4 L. The larger model and explicitly shared parts are used.
+    evidence:
+      status: supported
+      note: Pack Hacker, External Components, could adjust the strap one-handed while wearing it. FilmPhotography.eu,
+        The 4L, praises the quick adjustment and pivoting attachment.
+      checked: '2026-12-29'
+      method: Research agent found the sources; a separate checker re-opened each one and checked the line against it.
+    wording_note: The owner approved this wording on 29 Dec 2026.
+  - id: mes4-pro-3
+    kind: pro
+    text: A compact camera can fit alongside an SLR with a prime lens.
+    voice: reviewers
+    support: one review of this combination and another of a small camera kit
+    scope: design
+    basis: review
+    sources:
+      - filmphotography-eu-moment-everything-sling-4l
+      - pack-hacker-moment-everything-sling-4l
+    observed_on:
+      - moment-everything-sling-4l-urban-ripstop
+    status: approved
+    source_notes:
+      - source: filmphotography-eu-moment-everything-sling-4l
+        version: null
+        about: Comparison of the 2 L and 4 L. The larger model and explicitly shared parts are used.
+      - source: pack-hacker-moment-everything-sling-4l
+        version: null
+        about: 4 L micro ripstop sling. The listed fabric and attachment hardware match.
+    evidence:
+      status: supported
+      note: FilmPhotography.eu, The Moment Everything Sling 4L, specifically describes this combination. Pack Hacker,
+        Full Review, gives the broader example of a small camera kit. Lens and body sizes vary.
+      checked: '2026-12-29'
+      method: Research agent found the sources; a separate checker re-opened each one and checked the line against it.
+    wording_note: The owner approved this wording on 29 Dec 2026.
+  - id: mes4-pro-2
+    kind: pro
+    text: A small e-reader fits in the soft, padded sleeve.
+    voice: reviewers
+    support: one review of e-reader fit and a second of the sleeve
+    scope: design
+    basis: review
+    sources:
+      - pack-hacker-moment-everything-sling-4l
+      - filmphotography-eu-moment-everything-sling-4l
+    observed_on:
+      - moment-everything-sling-4l-urban-ripstop
+    status: approved
+    source_notes:
+      - source: pack-hacker-moment-everything-sling-4l
+        version: null
+        about: 4 L micro ripstop sling. The listed fabric and attachment hardware match.
+      - source: filmphotography-eu-moment-everything-sling-4l
+        version: null
+        about: Comparison of the 2 L and 4 L. The larger model and explicitly shared parts are used.
+    evidence:
+      status: supported
+      note: Pack Hacker, Inside The Sling, describes dense soft padding and a small e-reader fitting comfortably. FilmPhotography.eu
+        identifies the separate sleeve on the 4 L, using a handheld console as its example.
+      checked: '2026-12-29'
+      method: Research agent found the sources; a separate checker re-opened each one and checked the line against it.
+    wording_note: The owner approved this wording on 29 Dec 2026.
+  - id: mes4-con-1
+    kind: con
+    text: The hooks underneath can come loose if the straps are slack.
+    voice: reviewers
+    support: two reviews of loose hooks and one of a hook coming off
+    scope: design
+    basis: review
+    sources:
+      - pack-hacker-moment-everything-sling-4l
+      - filmphotography-eu-moment-everything-sling-4l
+    observed_on:
+      - moment-everything-sling-4l-urban-ripstop
+    status: approved
+    source_notes:
+      - source: pack-hacker-moment-everything-sling-4l
+        version: null
+        about: 4 L micro ripstop sling. The listed fabric and attachment hardware match.
+      - source: filmphotography-eu-moment-everything-sling-4l
+        version: null
+        about: Comparison of the 2 L and 4 L. The larger model and explicitly shared parts are used.
+    evidence:
+      status: supported
+      note: Pack Hacker, External Components, saw a hook detach when slack. FilmPhotography.eu, following the 4 L section,
+        found the hooks loose on both sizes.
+      checked: '2026-12-29'
+      method: Research agent found the sources; a separate checker re-opened each one and checked the line against it.
+    wording_note: The owner approved this wording on 29 Dec 2026.
+  - id: mes4-con-2
+    kind: con
+    text: There’s no handle to grab when picking up a full bag.
+    voice: reviewers
+    support: two reviews
+    scope: design
+    basis: review
+    sources:
+      - pack-hacker-moment-everything-sling-4l
+      - filmphotography-eu-moment-everything-sling-4l
+    observed_on:
+      - moment-everything-sling-4l-urban-ripstop
+    status: approved
+    source_notes:
+      - source: pack-hacker-moment-everything-sling-4l
+        version: null
+        about: 4 L micro ripstop sling. The listed fabric and attachment hardware match.
+      - source: filmphotography-eu-moment-everything-sling-4l
+        version: null
+        about: Comparison of the 2 L and 4 L. The larger model and explicitly shared parts are used.
+    evidence:
+      status: supported
+      note: Pack Hacker, External Components, found the loaded bag awkward to lift. FilmPhotography.eu, The 4L, also
+        missed a handle. The record lists shoulder carry only and the drawings show no top handle.
+      checked: '2026-12-29'
+      method: Research agent found the sources; a separate checker re-opened each one and checked the line against it.
+    wording_note: The owner approved this wording on 29 Dec 2026.

@@ -38,7 +38,7 @@ with its reason in `LEFT_OUT` there, and a grade with its own note needs a line 
 
 ### When the bags no longer fit the note
 
-`bun run size` stops a note over its 14,000 B. When the list of bags is what takes it there, give the list a page of its
+`bun run size` stops a note over its 18,000 B. When the list of bags is what takes it there, give the list a page of its
 own, as X-Pac, ULTRA and polyester have. The owner has approved the addresses `/fabrics/<id>-makers` for any fabric that needs one.
 
 1. Add the id to `MAKER_PAGES` in `apps/web/build/notes.ts`. The page, the note's links to it and its sitemap entry follow.
