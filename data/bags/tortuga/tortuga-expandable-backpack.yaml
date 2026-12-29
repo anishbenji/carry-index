@@ -224,9 +224,9 @@ claims:
     wording_note: The owner approved this wording on 29 Dec 2026.
   - id: texp-pro-3
     kind: pro
-    text: The hip belt takes some of the load off your shoulders.
+    text: It carries comfortably even when full.
     voice: reviewers
-    support: three reviews of support from the harness and hip belt
+    support: three reviews of the full pack
     scope: design
     basis: review
     sources:
@@ -248,13 +248,14 @@ claims:
         about: Hands-on test. Affiliate links.
     evidence:
       status: supported
-      note: 'Pack Hacker, Nomads Nation and Indie Traveller describe load support from the harness and hip belt. The
-        source check supports weight transfer. An owner found a heavy load uncomfortable, so this is not a general
-        comfort claim. Reviewed builds: Pack Hacker, 630D CORDURA version; Nomads Nation, 630D CORDURA version; Indie
-        Traveller, 630D CORDURA version.'
+      note: 'Nomads Nation says the harness keeps heavy loads comfortable. Indie Traveller says you can put a heavy
+        load in it and still be very comfortable. Pack Hacker calls it comfortable to carry and locked in with the
+        straps, hip belt, load lifters and sternum strap in use. One owner on Reddit found a heavy load uncomfortable.
+        Reviewed builds: Pack Hacker, 630D CORDURA version; Nomads Nation, 630D CORDURA version; Indie Traveller,
+        630D CORDURA version.'
       checked: "2026-12-29"
       method: Research agent found the sources; a separate checker re-opened each one and checked the line against it.
-    wording_note: The owner approved this wording on 29 Dec 2026.
+    wording_note: New wording of 29 Dec 2026, waiting for the owner's approval.
   - id: texp-con-1
     kind: con
     text: To open the bag wide, you first have to unclip the straps across the zip.

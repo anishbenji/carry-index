@@ -163,7 +163,7 @@ claims:
     wording_note: The owner approved this wording on 29 Dec 2026.
   - id: bvs9-con-1
     kind: con
-    text: The main zip leaves a gap at the side even when it’s shut.
+    text: The main zip can leave a small gap at the side even when it’s shut.
     voice: reviewers
     support: one review
     scope: design
@@ -179,11 +179,11 @@ claims:
           Affiliate links.
     evidence:
       status: supported
-      note: Pack Hacker describes a small gap beside the closed main zip on the launch sling. The reviewer reached
-        through one side only. The current version retains the same end-opening design.
+      note: Pack Hacker reports that the main zip can leave a small gap at the side when closed on the launch sling.
+        The current version retains the same end-opening design.
       checked: "2026-12-29"
       method: Research agent found the sources; a separate checker re-opened each one and checked the line against it.
-    wording_note: The owner approved this wording on 29 Dec 2026.
+    wording_note: New wording of 29 Dec 2026, waiting for the owner's approval.
   - id: bvs9-con-2
     kind: con
     text: Tall things in the slip pockets can get in the way of the sunglasses pocket.

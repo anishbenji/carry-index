@@ -344,9 +344,9 @@ features:
 claims:
   - id: adp3-pro-1
     kind: pro
-    text: The shoulder padding makes a full pack comfortable to carry.
+    text: The padded back and shoulder straps keep it comfortable when it’s full.
     voice: reviewers
-    support: two reviews of loaded comfort, one specifically crediting the strap padding
+    support: two reviews, one crediting the back panel and one the strap padding
     scope: design
     basis: review
     sources:
@@ -364,12 +364,12 @@ claims:
         about: The review describes the coated nylon front and ballistic sides. The author founded Fyro.
     evidence:
       status: supported
-      note: 'Both CORDURA reviews credit the harness under load. Pack Hacker found the full pack comfortable. Nomads
-        Nation credits the thick shoulder padding but warns of a stiff back on smaller frames. Reviewed builds: Pack
-        Hacker, CORDURA; Nomads Nation, CORDURA.'
+      note: 'Pack Hacker found the full pack comfortable and credits the curved, padded back panel. Nomads Nation
+        credits the thick shoulder padding, and warns of a stiff back on smaller frames. Reviewed builds: Pack Hacker,
+        CORDURA; Nomads Nation, CORDURA.'
       checked: "2026-12-29"
       method: Research agent found the sources; a separate checker re-opened each one and checked the line against it.
-    wording_note: The owner approved this wording on 29 Dec 2026.
+    wording_note: New wording of 29 Dec 2026, waiting for the owner's approval.
   - id: adp3-pro-2
     kind: pro
     text: An e-reader and a travel mouse fit in the front organiser.
