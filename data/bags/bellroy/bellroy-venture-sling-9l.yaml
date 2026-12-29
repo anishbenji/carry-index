@@ -183,7 +183,7 @@ claims:
         The current version retains the same end-opening design.
       checked: "2026-12-29"
       method: Research agent found the sources; a separate checker re-opened each one and checked the line against it.
-    wording_note: New wording of 29 Dec 2026, waiting for the owner's approval.
+    wording_note: The owner approved this wording on 29 Dec 2026.
   - id: bvs9-con-2
     kind: con
     text: Tall things in the slip pockets can get in the way of the sunglasses pocket.

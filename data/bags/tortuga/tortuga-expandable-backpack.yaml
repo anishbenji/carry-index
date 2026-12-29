@@ -255,7 +255,7 @@ claims:
         630D CORDURA version.'
       checked: "2026-12-29"
       method: Research agent found the sources; a separate checker re-opened each one and checked the line against it.
-    wording_note: New wording of 29 Dec 2026, waiting for the owner's approval.
+    wording_note: The owner approved this wording on 29 Dec 2026.
   - id: texp-con-1
     kind: con
     text: To open the bag wide, you first have to unclip the straps across the zip.
