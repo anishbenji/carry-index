@@ -179,4 +179,74 @@ describe("onceProblems", () => {
     ]);
     expect(onceProblems({ suites: [] }, { suites: [] }, [])).toEqual(["no tests were listed"]);
   });
+
+  describe("a test in parts", () => {
+    const LIGHT = ["desktop-light"];
+    const part = (n: number | string, of: number | string, tags = ["once"], projects = LIGHT) => ({
+      title: `walk (part ${n} of ${of})`,
+      tags,
+      projects,
+    });
+    const walk = [entry("walk (part N of M)")];
+    const problems = (...tests: Parameters<typeof listing>) => onceProblems(listing(...tests), listing(...tests), walk);
+    const parts = (has: string) =>
+      `not parts 1 to M of one M, once each: a.spec.ts › walk (part N of M), which has ${has}`;
+
+    it("needs one entry, whatever the number of parts", () => {
+      expect(problems(part(1, 1))).toEqual([]);
+      expect(problems(part(1, 3), part(2, 3), part(3, 3))).toEqual([]);
+    });
+
+    it("refuses a missing part, a doubled part, one too many and a different M", () => {
+      expect(problems(part(1, 3), part(3, 3))).toEqual([parts("1 of 3, 3 of 3")]);
+      expect(problems(part(1, 2), part(1, 2), part(2, 2))).toEqual(["listed twice: a.spec.ts › walk (part 1 of 2)"]);
+      expect(problems(part(1, 2), part(2, 2), part(3, 2))).toEqual([parts("1 of 2, 2 of 2, 3 of 2")]);
+      expect(problems(part(1, 2), part(3, 2))).toEqual([parts("1 of 2, 3 of 2")]);
+      expect(problems(part(1, 2), part(2, 3))).toEqual([parts("1 of 2, 2 of 3")]);
+    });
+
+    it("refuses a part with another tag, or none", () => {
+      expect(problems(part(1, 2), part(2, 2, ["light"], ["desktop-light", "phone-light"]))).toEqual([
+        "in e2e/once.json as @once, but test is tagged @light: a.spec.ts › walk (part 2 of 2)",
+        "parts with different tags: a.spec.ts › walk (part N of M)",
+      ]);
+      expect(problems(part(1, 2), part(2, 2, [], FOUR))).toEqual([
+        "parts with different tags: a.spec.ts › walk (part N of M)",
+      ]);
+    });
+
+    it("refuses a part that runs in other projects, or in none", () => {
+      expect(problems(part(1, 2), part(2, 2, ["once"], ["phone-light"]))).toEqual([
+        "runs in phone-light, not desktop-light: a.spec.ts › walk (part 2 of 2)",
+      ]);
+      expect(onceProblems(listing(part(1, 2), part(2, 2)), listing(part(1, 2)), walk)).toEqual([
+        "runs in no project, not desktop-light: a.spec.ts › walk (part 2 of 2)",
+      ]);
+    });
+
+    it("lets no test go without its own entry by calling itself a part", () => {
+      const other = (title: string) => ({ title, tags: ["once"], projects: LIGHT });
+      const missing = (title: string) => `tagged @once, but not in e2e/once.json: a.spec.ts › ${title}`;
+      expect(problems(part(1, 1), other("other (part 1 of 1)"))).toEqual([missing("other (part N of M)")]);
+      expect(problems(part(1, 1), other("walk"))).toEqual([missing("walk")]);
+      expect(problems(part(1, 1), other("walk (part 1 of 1) again"))).toEqual([missing("walk (part 1 of 1) again")]);
+      expect(problems(part(1, 1), part("01", 1))).toEqual([missing("walk (part 01 of 1)")]);
+      expect(problems(part(1, 1), part(2, 2))).toEqual([parts("1 of 1, 2 of 2")]);
+      expect(problems(part(1, 1), part("N", "M"))).toEqual([parts("1 of 1, N of M")]);
+      const single = listing(other("walk"));
+      expect(onceProblems(single, single, walk)).toEqual([
+        "in e2e/once.json as @once, but no test has that tag: a.spec.ts › walk (part N of M)",
+        missing("walk"),
+      ]);
+      const numbered = listing(part(1, 1));
+      expect(onceProblems(numbered, numbered, [entry("walk (part 1 of 1)")])).toEqual([
+        "in e2e/once.json as @once, but no test has that tag: a.spec.ts › walk (part 1 of 1)",
+        missing("walk (part N of M)"),
+      ]);
+    });
+
+    it("checks the parts of an untagged test too", () => {
+      expect(onceProblems(listing(part(1, 2, [], FOUR)), listing(part(1, 2, [], FOUR)), [])).toEqual([parts("1 of 2")]);
+    });
+  });
 });

@@ -1,0 +1,1 @@
+No change to the site. The browser tests that open every bag's page are shared out by the number of bags, so none takes longer as bags are added, and the list of approved test setups names each of them once.

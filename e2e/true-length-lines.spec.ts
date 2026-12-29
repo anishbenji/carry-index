@@ -15,6 +15,7 @@ import {
   recordedViews,
 } from "./drawing-catalogue.ts";
 import { setPath, showSet } from "./drawing-set-page.ts";
+import { inParts } from "./parts.ts";
 import { cardPages, gotoReady } from "./ready.ts";
 import { tiltedPage } from "./tilted-fixture.ts";
 import { sizeOfSet, sizesOf, TILTED, tiltedLines } from "./tilted-lines.ts";
@@ -158,14 +159,14 @@ function check(found: readonly Line[], context: string, sizes: typeof SIZES) {
 }
 
 test(
-  "every width and depth line is as long as the size it states and sits under the body",
+  "every width and depth line on a listing is as long as the size it states and sits under the body",
   { tag: "@light" },
   async ({ page }, info) => {
     test.setTimeout(120_000);
     await page.setViewportSize({ width: info.project.name.startsWith("phone") ? 390 : 1280, height: 900 });
     await page.route("**/drawings/**", (route) => route.abort());
     const keys = new Set(Object.keys(DRAWINGS));
-    // The listings show backpacks only; every bag's own page is checked below.
+    // The listings show backpacks only; every bag's own page has its own test below.
     const listed = new Set(
       exportedModels()
         .filter(isBackpack)
@@ -191,17 +192,31 @@ test(
       }
       if (listing === "/backpacks") for (const bags of Object.values(shown)) expect(bags).toEqual(listed);
     }
-    for (const key of keys) {
-      await gotoReady(page, setPath(key));
-      await showSet(page, key);
-      const { slug } = bagOfSet(key);
-      const sizes = { [slug]: sizeOfSet(key) };
-      const found = await page.evaluate(lines, { centres: { [slug]: CENTRES[key] ?? {} }, sizes });
-      expect(found.map((line) => line.view)).toEqual(linedViews(key));
-      check(found, `bag page of ${key}`, sizes);
-    }
   },
 );
+
+for (const { name, items: keys } of inParts(Object.keys(DRAWINGS)))
+  test(
+    `every width and depth line on a bag page is as long as the size it states and sits under the body ${name}`,
+    {
+      tag: "@light",
+    },
+    async ({ page }, info) => {
+      test.setTimeout(120_000);
+      expect(keys.length).toBeGreaterThan(0);
+      await page.setViewportSize({ width: info.project.name.startsWith("phone") ? 390 : 1280, height: 900 });
+      await page.route("**/drawings/**", (route) => route.abort());
+      for (const key of keys) {
+        await gotoReady(page, setPath(key));
+        await showSet(page, key);
+        const { slug } = bagOfSet(key);
+        const sizes = { [slug]: sizeOfSet(key) };
+        const found = await page.evaluate(lines, { centres: { [slug]: CENTRES[key] ?? {} }, sizes });
+        expect(found.map((line) => line.view)).toEqual(linedViews(key));
+        check(found, `bag page of ${key}`, sizes);
+      }
+    },
+  );
 
 /** Checks the tilted views in `expected` on screen and in print, in larger text and beside a page that never scrolls sideways. */
 async function checkTiltedPage(
