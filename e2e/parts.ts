@@ -1,5 +1,5 @@
-/** The most bag pages one test opens, well inside the time limit on a busy machine. */
-const MOST_PAGES = 50;
+/** The most bag pages one test opens. On a laptop 47 took up to 21 s of the 30 s limit, and a busy one is half as slow again. */
+const MOST_PAGES = 35;
 
 /** Shares `all` out among as many tests as it needs, so new bags add a test and never make one longer. */
 export function inParts<T>(all: readonly T[]): { name: string; items: T[] }[] {
