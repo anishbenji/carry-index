@@ -2,7 +2,7 @@
 
 Page: `/fabrics/nylon-makers` · written 26 Dec 2026.
 
-## Sources (81, numbered as on the page)
+## Sources (83, numbered as on the page)
 
 1. [ALPAKA — Materials](https://alpakagear.com/pages/materials)
 2. [ALPAKA — Flight Sling Pro](https://alpakagear.com/en-de/products/flight-sling-pro-2-5l)
@@ -84,4 +84,6 @@ Page: `/fabrics/nylon-makers` · written 26 Dec 2026.
 78. [tomtoc — Terra-A27 Portable Pouch](https://www.tomtoc.com/products/terra-a27-portable-pouch)
 79. [tomtoc — Light-T12 Electronic Accessory Pouch Pro 1L](https://www.tomtoc.com/products/light-t12-electronic-accessory-pouch-pro-s)
 80. [tomtoc — Light-T12 Electronic Accessory Pouch Pro 1.8L](https://www.tomtoc.com/products/light-t12-electronic-accessory-pouch-pro-m)
-81. [Peak Design — Outdoor Sling](https://www.peakdesign.com/global/products/outdoor-sling) — page shows the chosen size and colour
+81. [Peak Design — Outdoor Sling 2L](https://www.peakdesign.com/global/products/outdoor-sling?Size=2L&Color=Black)
+82. [Peak Design — Outdoor Sling 4L](https://www.peakdesign.com/global/products/outdoor-sling?Size=4L&Color=Black)
+83. [Peak Design — Outdoor Sling 7L](https://www.peakdesign.com/global/products/outdoor-sling?Size=7L&Color=Black)
