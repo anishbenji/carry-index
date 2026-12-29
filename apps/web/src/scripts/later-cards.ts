@@ -32,7 +32,24 @@ export const WAIT_MS = 10_000;
 /** A drawing that stalls must not hold the data back for longer than this, as it does not hold the drawings. */
 const DRAWINGS_MS = 5_000;
 
+/** How each card's text begins in the data file; the build checks it. A quote inside a string is escaped, so no text in
+ * a card can match. */
+export const CARD = '["li",{"class":"card","id":"';
+/** Parsing the whole file at once blocks the page for longer with each bag, so the browser gets a turn after this many. */
+const CARDS_AT_ONCE = 20;
+
 const pause = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
+
+/** The cards in a data file's text. */
+async function readCards(texts: readonly string[]): Promise<unknown[]> {
+  const cards: unknown[] = [];
+  for (const [i, text] of texts.entries()) {
+    if (i && i % CARDS_AT_ONCE === 0) await pause(0);
+    // What is cut off is the comma before the next card, or the file's own `]}` after the last.
+    cards.push(JSON.parse(CARD + text.slice(0, i < texts.length - 1 ? -1 : -2)));
+  }
+  return cards;
+}
 
 /** Creates `<span class="controls"><button type="button">text</button></span>` for deferred card actions. */
 export function controlButton(doc: Document, text: string): { bar: HTMLSpanElement; button: HTMLButtonElement } {
@@ -58,14 +75,14 @@ export function laterCards(doc: Document): LaterCards | undefined {
   let on: Parameters<LaterCards["start"]>[0] | undefined;
   let waiting = entries.length;
 
-  const read = async <T>(kind: "index" | "data"): Promise<T> => {
+  const read = async (kind: "index" | "data"): Promise<string> => {
     const response = await fetch(`/assets/later-${kind}-${build}.json`, { priority: "low" });
-    const file = response.ok ? ((await response.json()) as { build?: string }) : undefined;
-    if (file?.build !== build) {
+    const text = response.ok ? await response.text() : "";
+    if (!text.startsWith(`{"build":"${build}",`)) {
       stale = response.ok || response.status === 404 || response.status === 410;
       throw new Error(`no later ${kind}`);
     }
-    return file as T;
+    return text;
   };
 
   /** Runs `change` with the section the reader is looking at held still, also while the browser settles card heights. */
@@ -101,7 +118,7 @@ export function laterCards(doc: Document): LaterCards | undefined {
   offer.hidden = true;
   offer.append(controls);
 
-  const fill = ({ cards }: { cards: readonly unknown[] }): void => {
+  const fill = (cards: readonly unknown[]): void => {
     pages.read(cards);
     if (doc.activeElement === button) doc.querySelector<HTMLElement>("[data-facets-open]")?.focus();
     waiting = 0;
@@ -117,8 +134,9 @@ export function laterCards(doc: Document): LaterCards | undefined {
 
   let counted: Promise<void> | undefined;
   const index = (): Promise<void> => {
-    counted ??= read<{ rows: readonly LaterRow[] }>("index")
-      .then(({ rows }) => {
+    counted ??= read("index")
+      .then((text) => {
+        const { rows } = JSON.parse(text) as { rows: readonly LaterRow[] };
         if (rows.length !== entries.length || rows.some(([slug], i) => entries[i]?.id !== `bag-${slug}`))
           throw new Error("unexpected backpack index");
         on?.index(entries, rows);
@@ -132,7 +150,8 @@ export function laterCards(doc: Document): LaterCards | undefined {
   let all: Promise<void> | undefined;
   const load = (): Promise<void> => {
     all ??= index()
-      .then(() => read<{ cards: readonly unknown[] }>("data"))
+      .then(() => read("data"))
+      .then((text) => readCards(text.split(CARD).slice(1)))
       .then(fill)
       .catch((error) => {
         all = undefined;
