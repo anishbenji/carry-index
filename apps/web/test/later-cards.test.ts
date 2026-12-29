@@ -98,7 +98,7 @@ describe("cards as data", () => {
       });
   });
 
-  it("builds a later card with the size its bag expands to, and gives the filters the smaller one", () => {
+  it("builds a later card with the size its bag expands to, and gives the filters both", () => {
     const list = page(21);
     const last = list.models.at(-1);
     const build = last?.builds[0];
@@ -109,7 +109,7 @@ describe("cards as data", () => {
     const read = (kind: "index" | "data") => JSON.parse(files.get(laterPath(kind, name)) ?? "");
     const [card] = buildCards(document, read("data").cards);
     expect(card?.querySelector(".specs dd")?.textContent?.replace(/\s+/g, " ")).toBe("40 L expands to 65 L");
-    expect(read("index").rows[0][2].map((version: string[]) => version[2])).toEqual(["40"]);
+    expect(read("index").rows[0][2].map((version: string[]) => version[2])).toEqual(["40-65"]);
   });
 
   it("names the files by what they hold, so a changed card has a new name", () => {

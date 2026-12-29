@@ -52,6 +52,7 @@ import {
   singleCurrency,
 } from "./listing-view.ts";
 import {
+  CompressesTo,
   ExpandsTo,
   Litres,
   NoFigure,
@@ -754,6 +755,9 @@ export function BagPage(props: {
             )}
           </Show>
           {stated && ` (${stated})`}
+          <Show when={bagExpandsTo(props.model, "compressesTo")}>
+            {(litres) => <>, compresses to {formatCapacity(litres())}</>}
+          </Show>
           <Show when={bagExpandsTo(props.model)}>{(litres) => <>, expands to {formatCapacity(litres())}</>}</Show>
         </p>
       </header>
@@ -823,6 +827,7 @@ export function BagPage(props: {
                         ) : (
                           <Litres l={build.capacityLitres} estimated={build.capacityEstimated} />
                         )}
+                        <CompressesTo l={build.compressesTo?.litres} />
                         <ExpandsTo l={build.expandsTo?.litres} />
                       </td>
                       <td>{buildFabric(build)}</td>

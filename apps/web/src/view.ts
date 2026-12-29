@@ -89,6 +89,14 @@ export function estimateOf(model: PublicModel): string | undefined {
   return markEstimate(formatRange(formatCapacity(range[0]), formatCapacity(range[1])), true);
 }
 
+/** The least and the most `versions` hold, with the sizes they compress and expand to; null when none has a volume. */
+export function volumeRange(versions: readonly PublicBuild[]): Range | null {
+  const litres = versions.flatMap((b) =>
+    isSized(b) ? [b.compressesTo?.litres ?? b.capacityLitres, b.expandsTo?.litres ?? b.capacityLitres] : [],
+  );
+  return litres.length > 0 ? [Math.min(...litres), Math.max(...litres)] : null;
+}
+
 export function litresOf(build: PublicBuild): number {
   if (!isSized(build)) throw new Error(`${build.slug} has no volume`);
   return build.capacityLitres;
@@ -173,14 +181,14 @@ export function modelSummary(model: PublicModel): BagSummary {
 }
 
 /**
- * The size a bag expands to, for the lines that give one volume for all its versions: undefined unless each of them has
+ * The size a bag expands to, or compresses to, for the lines that give one volume for all its versions: undefined unless each of them has
  * that volume and that larger size, so a version that does not expand never seems to.
  */
-export function bagExpandsTo(model: PublicModel): number | undefined {
+export function bagExpandsTo(model: PublicModel, size: "expandsTo" | "compressesTo" = "expandsTo"): number | undefined {
   const { capacity, current } = modelSummary(model);
   if (!capacity) return undefined;
-  const litres = current[0].expandsTo?.litres;
-  const shared = capacity[0].value === capacity[1].value && current.every((b) => b.expandsTo?.litres === litres);
+  const litres = current[0][size]?.litres;
+  const shared = capacity[0].value === capacity[1].value && current.every((b) => b[size]?.litres === litres);
   return shared ? litres : undefined;
 }
 
