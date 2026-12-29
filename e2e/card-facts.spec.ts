@@ -120,7 +120,7 @@ for (const javaScriptEnabled of [true, false]) {
       for (const path of ["/bags/evergoods-civic-travel-bag-26l", ...lists]) {
         await page.goto(path);
         const card = page.locator(
-          path.startsWith("/bags/") ? ".spec-sheet > .card" : "#bag-evergoods-civic-travel-bag-26l",
+          path.startsWith("/bags/") ? ".spec-sheet > .card" : ".card#bag-evergoods-civic-travel-bag-26l",
         );
         if (lists.includes(path) && (await card.count()) === 0) continue;
         cards++;
