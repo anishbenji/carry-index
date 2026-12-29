@@ -127,7 +127,7 @@ variants:
     max_load: null
     hip_belt:
       value: included
-      words: "Included, removable"
+      words: removable
       basis: page
       source: peak-design-outdoor-backpack-45l
       read: '2026-12-28'
