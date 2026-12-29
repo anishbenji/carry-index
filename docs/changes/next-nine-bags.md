@@ -8,4 +8,4 @@
 ### Changed
 
 - "Nylon by maker" adds Peak Design's Terra Shell 210D ripstop.
-- The polyester article adds ALPAKA's Axoflux 600D.
+- "Polyester by maker" adds ALPAKA's Axoflux 600D.

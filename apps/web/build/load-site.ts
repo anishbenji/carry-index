@@ -5,7 +5,7 @@ import type { PublicCatalogue } from "@cj/schema";
 import { pagePath } from "../src/content-routes.ts";
 import { loadDrawings } from "./drawings.ts";
 import { journalPages, loadJournal } from "./journal.ts";
-import { checkLinks, contentPages, keepNylonSourceIds, loadContent, withBags } from "./notes.ts";
+import { checkLinks, contentPages, keepSourceIds, loadContent, withBags } from "./notes.ts";
 import { sitePages } from "./site.ts";
 import type { StaticSiteOptions } from "./static-site.ts";
 
@@ -50,7 +50,7 @@ export function loadSite(
     : { sets: {}, files: new Map<string, string>(), sources: [], pictures: new Map<string, string>() };
   // The notes are read through the guarded reader from the repository root down (35 r9).
   const loaded = options.notes === undefined ? undefined : loadContent(options.notes, options.repo ?? options.notes);
-  const written = keepNylonSourceIds(loaded?.articles ?? []);
+  const written = keepSourceIds(loaded?.articles ?? []);
   // A made-up catalogue (tests) comes from an exporter of its own. It may have pages the site has never published, and
   // none of the bags the written notes are about.
   const real = options.repo !== undefined && options.exporter === siteInputs(options.repo).exporter;
