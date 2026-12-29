@@ -1421,6 +1421,8 @@ interface CardProps {
   /** Every set of a bag that has several (`drawingPanels`), for its own page. */
   panels?: readonly DrawingPanelSet[] | undefined;
   rank?: BagRank | undefined;
+  /** The bag's airline counts, version by version, and on its own page its sizes too (`fitAssets`). */
+  airlines?: string | undefined;
   /** On a list with the version filters: the card carries what they match on, and links each version. */
   filtered?: boolean;
   combined?: boolean;
@@ -1952,11 +1954,15 @@ function CardContents(props: CardProps & { list?: boolean }) {
             </div>
           </Show>
           <Show when={!bag && showFit}>
-            <div class="af" data-fit={multi ? undefined : catalogueBuilds.indexOf(builds[0])}></div>
+            <div
+              class="af"
+              data-fit={multi ? undefined : catalogueBuilds.indexOf(builds[0])}
+              data-own={props.airlines}
+            ></div>
           </Show>
           <Show when={bag}>
             <FitSizes model={model} />
-            <div class="af" data-slug={model.slug} data-err="The airline list didn’t load. Reopen to retry."></div>
+            <div class="af" data-own={props.airlines} data-err="The airline list didn’t load. Reopen to retry."></div>
             <details class="bands">
               <summary tabindex="0">Size and weight bands</summary>
             </details>

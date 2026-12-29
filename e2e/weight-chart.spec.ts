@@ -1,13 +1,17 @@
 import type { Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
+import { fabricLists } from "../apps/web/build/later-cards.ts";
+import { CARDS_IN_HTML } from "../apps/web/src/routes.ts";
 import { makerId } from "../apps/web/src/scripts/listing-rules.ts";
 import type { GuideUnit } from "../apps/web/test/density-guides.ts";
 import { guidesFor } from "../apps/web/test/density-guides.ts";
 import { FABRIC_PAGES } from "../packages/deploy/src/fabric-pages.ts";
+import type { PublicModel } from "../packages/schema/src/public.ts";
 import { chartedBags, hasVolume, listedBags } from "./charted-bags.ts";
 import { exportedListing, exportedModels } from "./drawing-catalogue.ts";
+import { ONE_PAGE_LIST } from "./one-page.ts";
 import { still } from "./placed.ts";
-import { gotoReady, watch } from "./ready.ts";
+import { gotoReady, paged, watch } from "./ready.ts";
 
 const LISTS = ["/backpacks", "/backpacks/uhmwpe", "/slings", "/pouches", "/totes", "/duffels"];
 
@@ -332,7 +336,10 @@ for (const path of [
     expect(loaded).toEqual([own, await frame.getAttribute("data-details")]);
   });
 
-test("the slings chart names the Type it follows, and Clear filters resets the list", async ({ page, request }) => {
+test("the slings chart names the Type it follows, Clear filters resets the list, and a Type drops a chosen bag it leaves out", async ({
+  page,
+  request,
+}) => {
   const { length: total } = await chartedBags(request, "/slings");
   await gotoReady(page, "/slings?type=crossbody#map");
   const frame = page.locator("#vplot");
@@ -343,8 +350,27 @@ test("the slings chart names the Type it follows, and Clear filters resets the l
   await frame.getByRole("button", { name: "Clear filters" }).click();
   await expect(frame.locator("b")).toHaveText(`All bags · ${total} of ${total}`);
   await expect(frame.locator("[data-dim]")).toHaveCount(0);
-  await expect(page.getByLabel("Type", { exact: true })).toHaveValue("");
+  const type = page.getByLabel("Type", { exact: true });
+  await expect(type).toHaveValue("");
   await expect(page).not.toHaveURL(/type=/);
+
+  // A paged list, with a bag chosen before the filter: `FILTERED` does this only on a list with one page.
+  expect(await paged(request, "/slings")).toBe(true);
+  const other = exportedModels().find((model) => model.category === "sling" && hasVolume(model))?.slug;
+  const pick = frame.locator("select");
+  const hint = await frame.locator("output").textContent();
+  const chosen = (await frame.locator(`[data-m="${other}"]`).getAttribute("data-point")) ?? "";
+  await page.locator("[data-facets-open]").click();
+  await pick.selectOption(chosen);
+  await expect(frame.locator(".hot")).toHaveAttribute("data-m", other ?? "");
+  await type.selectOption("crossbody");
+  await expect(frame.locator("b")).toHaveText(`Crossbodies · ${shown} of ${total}`);
+  await expect(frame.locator("svg.chart")).toHaveAttribute("aria-busy", "false");
+  await expect(frame.locator(`[data-m="${other}"]`)).toHaveAttribute("data-dim");
+  await expect(pick).toHaveValue("-1");
+  await expect(frame.locator(".hot")).toHaveCount(0);
+  await expect(frame.locator("svg.chart")).not.toHaveClass(/active/);
+  await expect(frame.locator("output")).toHaveText(hint ?? "");
 });
 
 for (const kind of ["script", "data"])
@@ -611,10 +637,11 @@ for (const [path, types, fabric, label] of [
   // Every pouch comes in X-Pac, so that filter would dim none.
   ["/pouches", ["pouch"], "uhmwpe", "UHMWPE"],
 ] as const)
-  test(`a fabric filter leaves every bag on ${path} marked in that fabric's colour`, async ({ page }) => {
+  test(`a fabric filter leaves every bag on ${path} marked in that fabric's colour`, async ({ page, request }) => {
     await gotoReady(page, `${path}?fabric=${fabric}#map`);
     // A list on one page asks before it takes a shared filter.
-    if (path === "/pouches") await page.getByRole("button", { name: "Apply shared filters and sort" }).click();
+    if (!(await paged(request, path)))
+      await page.getByRole("button", { name: "Apply shared filters and sort" }).click();
     const plot = page.locator("#vplot");
     await plot.locator("[data-dim]").first().waitFor();
     const { bags, wrong } = await plot.evaluate((root, label) => {
@@ -649,51 +676,78 @@ for (const [path, types, fabric, label] of [
     expect(wrong).toEqual([]);
   });
 
-for (const some of [false, true])
-  test(`a filter that leaves ${some ? "a few" : "none"} of the pouches drops the chosen bag, and clearing it brings every bag back`, async ({
+/**
+ * Two lists of one volume and one filter each: the pouches, on one page or more as they are published, and the sample that
+ * always fits on one page (`one-page.ts`). `none` is a volume no bag of the list comes near, whatever its values are.
+ */
+const FILTERED = [
+  {
+    name: "the pouches",
+    path: "/pouches",
+    key: "fabric",
+    none: "46-",
+    bags: () => exportedModels().filter(({ category }) => category === "pouch"),
+    values: ({ builds }: PublicModel) => builds.flatMap((b) => [b.fabric, ...(b.alsoFabrics ?? [])]),
+  },
+  {
+    name: "a list on one page",
+    path: ONE_PAGE_LIST,
+    key: "maker",
+    none: "0-9",
+    bags: () => (fabricLists(exportedModels())[0]?.models ?? []).slice(0, CARDS_IN_HTML),
+    values: ({ brand, collab }: PublicModel) => [brand, ...(collab ? [collab] : [])].map(makerId),
+  },
+];
+for (const [list, some] of FILTERED.flatMap((list) => [false, true].map((some) => [list, some] as const)))
+  test(`a filter that leaves ${some ? "a few" : "none"} of ${list.name} drops the chosen bag, and clearing it brings every bag back`, async ({
     page,
+    request,
   }) => {
-    const models = exportedModels()
+    const bags = list
+      .bags()
       .filter(hasVolume)
-      .map(({ slug, category, builds }) => ({
-        slug,
-        category,
-        fabrics: builds.flatMap((b) => [b.fabric, ...(b.alsoFabrics ?? [])]),
-      }));
-    const pouches = models.filter(({ category }) => category === "pouch");
-    // A volume no pouch comes near leaves none, whatever fabrics the pouches come in. The fabric the fewest pouches come
-    // in leaves a few, however many bags are added.
+      .map((model) => ({ slug: model.slug, values: list.values(model) }));
+    // The value the fewest bags have leaves a few, however many bags are added.
     const filter = some
-      ? pouches
-          .flatMap(({ fabrics }) => fabrics)
-          .map((fabric) => ({
-            query: `fabric=${fabric}`,
-            left: pouches
-              .filter((p) => p.fabrics.includes(fabric))
+      ? bags
+          .flatMap(({ values }) => values)
+          .map((value) => ({
+            query: `${list.key}=${value}`,
+            left: bags
+              .filter((p) => p.values.includes(value))
               .map((p) => p.slug)
               .sort(),
           }))
           .reduce((a, b) => (b.left.length < a.left.length ? b : a))
-      : { query: `fabric=${pouches[0]?.fabrics[0]}&volume=46-`, left: [] };
+      : { query: `${list.key}=${bags[0]?.values[0]}&volume=${list.none}`, left: [] };
     const matches = filter.left.length;
-    expect(matches).toBeLessThan(pouches.length);
-    const other = pouches.find(({ slug }) => !filter.left.includes(slug))?.slug;
+    expect(matches).toBeLessThan(bags.length);
+    const other = bags.find(({ slug }) => !filter.left.includes(slug))?.slug;
+    // A list on one page asks before it takes a shared filter; a paged one takes it as it opens.
+    const asks = !(await paged(request, list.path));
+    if (list.path === ONE_PAGE_LIST) expect(asks).toBe(true);
 
-    await gotoReady(page, `/pouches?${filter.query}#map`);
+    await gotoReady(page, `${list.path}?${filter.query}#map`);
     const plot = page.locator("#vplot");
     await plot.scrollIntoViewIfNeeded();
     const svg = plot.locator("svg.chart");
     const pick = plot.locator("select");
     const lit = plot.locator("[data-point]:not([data-dim])");
     const slugs = () => lit.evaluateAll((all) => all.map((el) => (el as SVGElement).dataset.m).sort());
+    const nameless = () =>
+      lit.evaluateAll((all) => all.filter((el) => !el.querySelector("text")).map((el) => (el as SVGElement).dataset.m));
     const hint = await plot.locator("output").textContent();
-    await expect(lit).toHaveCount(pouches.length);
     const chosen = (await plot.locator(`[data-m="${other}"]`).getAttribute("data-point")) ?? "";
-    await pick.selectOption(chosen);
-    await expect(plot.locator(".hot")).toHaveAttribute("data-point", chosen);
-
-    await page.getByRole("button", { name: "Apply shared filters and sort" }).click();
-    await expect(plot.locator(".plot-controls b")).toHaveText(new RegExp(` · ${matches} of ${pouches.length}$`));
+    const apply = page.getByRole("button", { name: "Apply shared filters and sort" });
+    let before: (string | undefined)[] = [];
+    if (asks) {
+      await expect(lit).toHaveCount(bags.length);
+      before = await nameless();
+      await pick.selectOption(chosen);
+      await expect(plot.locator(".hot")).toHaveAttribute("data-point", chosen);
+      await apply.click();
+    } else await expect(apply).toHaveCount(0);
+    await expect(plot.locator(".plot-controls b")).toHaveText(new RegExp(` · ${matches} of ${bags.length}$`));
     await expect(svg).toHaveAttribute("aria-busy", "false");
     await expect(pick.locator("option")).toHaveCount(matches + 1);
     await expect(pick).toHaveValue("-1");
@@ -723,19 +777,19 @@ for (const some of [false, true])
     }
 
     await plot.getByRole("button", { name: "Clear filters" }).click();
-    await expect(page).not.toHaveURL(/fabric=|volume=/);
+    await expect(page).not.toHaveURL(new RegExp(`${list.key}=|fabric=|volume=`));
     await expect(plot.locator("[data-dim]")).toHaveCount(0);
     await expect(svg).toHaveAttribute("aria-busy", "false");
-    await expect(pick.locator("option")).toHaveCount(pouches.length + 1);
-    expect(await slugs()).toEqual(pouches.map(({ slug }) => slug).sort());
-    const unnamed = await lit.evaluateAll((all) =>
-      all.filter((el) => !el.querySelector("text")).map((el) => (el as SVGElement).dataset.m),
-    );
-    expect(unnamed).toEqual(
-      page.viewportSize()?.width === 412
-        ? ["bellroy-lite-tech-kit", "bellroy-tech-kit-compact", "tomtoc-light-t12-accessory-pouch-1l"]
-        : [],
-    );
+    await expect(pick.locator("option")).toHaveCount(bags.length + 1);
+    expect(await slugs()).toEqual(bags.map(({ slug }) => slug).sort());
+    const unnamed = await nameless();
+    if (list.path === "/pouches")
+      expect(unnamed).toEqual(
+        page.viewportSize()?.width === 412
+          ? ["bellroy-lite-tech-kit", "bellroy-tech-kit-compact", "tomtoc-light-t12-accessory-pouch-1l"]
+          : [],
+      );
+    if (asks) expect(unnamed).toEqual(before);
     await pick.selectOption(chosen);
     await expect(plot.locator(".hot")).toHaveAttribute("data-m", other ?? "");
   });
