@@ -265,14 +265,14 @@ claims:
     scope: material
     basis: review
     sources:
-      - pack-hacker-pioneer-carry-global-pouch
+      - pack-hacker-pioneer-global-pouch
     observed_on:
       - pioneer-carry-global-pouch-10xd
     applies_to:
       - pioneer-carry-global-pouch-10xd
     status: approved
     source_notes:
-      - source: pack-hacker-pioneer-carry-global-pouch
+      - source: pack-hacker-pioneer-global-pouch
         version: null
         about: Onyx pouch in 10XD with the central zipped divider.
     evidence:
@@ -336,14 +336,14 @@ claims:
     scope: material
     basis: review
     sources:
-      - pack-hacker-pioneer-carry-global-pouch
+      - pack-hacker-pioneer-global-pouch
     observed_on:
       - pioneer-carry-global-pouch-10xd
     applies_to:
       - pioneer-carry-global-pouch-10xd
     status: approved
     source_notes:
-      - source: pack-hacker-pioneer-carry-global-pouch
+      - source: pack-hacker-pioneer-global-pouch
         version: null
         about: Onyx pouch in 10XD with the central zipped divider.
     evidence:

@@ -462,12 +462,11 @@ claims:
     kind: pro
     text: The inside stayed dry even with a hose pointed at the zips.
     voice: reviewers
-    support: one hose test and a second review of water resistance
+    support: one review
     scope: material
     basis: review
     sources:
       - outdoorgearlab-evergoods-civic-panel-loader-24l
-      - pack-hacker-civic-panel-loader-24l
     observed_on:
       - civic-panel-loader-24l
     applies_to:
@@ -478,9 +477,6 @@ claims:
         version: null
         about: The tested 24 L has the 840D nylon shell. The hose result is specific to nylon. The loaded carry report
           concerns the shared harness.
-      - source: pack-hacker-civic-panel-loader-24l
-        version: null
-        about: The review identifies the 840D nylon V3 and its revised harness. Some image captions still say V2.
     evidence:
       status: supported
       note: OutdoorGearLab, Likes, lined the bag with paper towels and sprayed the shell and zips. No water got in.

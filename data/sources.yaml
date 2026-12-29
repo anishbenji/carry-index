@@ -9528,12 +9528,6 @@ pack-hacker-moment-everything-sling-4l:
   publisher: Pack Hacker
   archived: null
   last_ok: '2026-12-29'
-pack-hacker-pioneer-carry-global-pouch:
-  url: https://www.packhacker.com/travel-gear/pioneer-carry/global-pouch/
-  kind: review
-  publisher: Pack Hacker
-  archived: null
-  last_ok: '2026-12-29'
 ross-jukes-photo-tomtoc-aviator-t33-1-5l:
   url: https://www.rossjukesphoto.co.uk/photographyblog/tomtoc-aviator-sling-for-photographers-review
   kind: review
@@ -9601,6 +9595,13 @@ carryology-tom-bihn-synapse-25:
   url: https://www.carryology.com/reviews-2/road-tests-tom-bihn-synapse-25/
   kind: review
   publisher: Carryology
+  archived: null
+  last_ok: "2026-12-29"
+  opened_by: Research agent, public page read on 29 Dec 2026
+osprey-farpoint-fairview-travel-daypack:
+  url: https://www.osprey.com/farpoint-fairview-travel-daypack
+  kind: maker-page
+  publisher: Osprey
   archived: null
   last_ok: "2026-12-29"
   opened_by: Research agent, public page read on 29 Dec 2026

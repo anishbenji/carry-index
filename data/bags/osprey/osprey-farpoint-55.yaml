@@ -220,11 +220,12 @@ claims:
   kind: pro
   text: The daypack has its own padded laptop sleeve.
   voice: reviewers
-  support: one review
+  support: one review and the maker’s features list
   scope: design
   basis: review
   sources:
     - pack-hacker-osprey-farpoint-55
+    - osprey-farpoint-fairview-travel-daypack
   observed_on: []
   status: approved
   source_notes:
@@ -232,6 +233,10 @@ claims:
       version: earlier version
       about: Earlier polyester version. Osprey’s Farpoint 55 Travel Pack page still shows the load-bearing frame,
         hip belt, detachable daypack and mesh pocket in the front flap.
+    - source: osprey-farpoint-fairview-travel-daypack
+      version: null
+      about: Features list for the 15 L daypack included with the Farpoint 55. It lists a padded sleeve for a laptop or
+        hydration reservoir. Not a hands-on test.
   evidence:
     status: supported
     note: Pack Hacker, Inside The Pack, found the detachable daypack’s laptop sleeve handy on café trips. Osprey’s

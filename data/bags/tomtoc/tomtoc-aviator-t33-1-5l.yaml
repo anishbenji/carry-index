@@ -210,7 +210,7 @@ claims:
         version: null
         about: Small nylon sling with the short rear zip.
       - source: broke-backpacker-tomtoc-aviator-t33-1-5l
-        version: null
+        version: 1.5L and 3.5L versions
         about: Comparison of nylon slings. The smaller size’s price and common hardware and strap are relevant.
     evidence:
       status: supported
@@ -234,7 +234,7 @@ claims:
     status: approved
     source_notes:
       - source: broke-backpacker-tomtoc-aviator-t33-1-5l
-        version: null
+        version: 1.5L and 3.5L versions
         about: Nylon 1.5 L sling worn across the chest with a backpack.
     evidence:
       status: supported

@@ -244,12 +244,11 @@ claims:
     kind: pro
     text: There was room for loafers alongside five nights’ worth of summer clothes.
     voice: reviewers
-    support: one review of shoes with clothes and a second of overall space
+    support: one review
     scope: design
     basis: review
     sources:
       - always-wander-evergoods-civic-travel-bag-35l
-      - pack-hacker-civic-travel-bag-35l
     observed_on:
       - civic-travel-bag-35l
     status: approved
@@ -257,9 +256,6 @@ claims:
       - source: always-wander-evergoods-civic-travel-bag-35l
         version: null
         about: Current 35 L in black 420D nylon, packed for a five-night trip in warm weather.
-      - source: pack-hacker-civic-travel-bag-35l
-        version: null
-        about: Current 35 L in 420D nylon. The review also mentions other sizes. Only the 35 L test is used.
     evidence:
       status: supported
       note: Always Wander, The Wandering Loadout, packed loafers, shirts, gym kit and swimwear for five nights in warm

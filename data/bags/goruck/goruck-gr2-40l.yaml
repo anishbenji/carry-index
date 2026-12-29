@@ -158,12 +158,11 @@ claims:
     kind: pro
     text: After two years of travel, the bag showed little wear.
     voice: reviewers
-    support: two reviews of durability and one two-year test
+    support: one review
     scope: material
     basis: review
     sources:
       - pack-hacker-goruck-gr2
-      - alex-kwa-goruck-gr2-40l
     observed_on:
       - gr2-40l
     status: approved
@@ -172,9 +171,6 @@ claims:
         version: null
         about: US 40 L in 1000D CORDURA. The long-term test concerns this size. Later commentary about lighter back
           panels is excluded.
-      - source: alex-kwa-goruck-gr2-40l
-        version: null
-        about: Black 40 L in 1000D CORDURA. Only observations from carrying the 40 L are used.
     evidence:
       status: supported
       note: Pack Hacker, two-year timeline, found fading and minor wear, including frayed webbing threads, but no need
@@ -216,12 +212,11 @@ claims:
     kind: pro
     text: It zipped shut with gym shoes laid over a few days’ work clothes.
     voice: reviewers
-    support: one review of the complete load and a second of the layout
+    support: one review
     scope: design
     basis: review
     sources:
       - the-perfect-pack-goruck-gr2-40l
-      - pack-hacker-goruck-gr2
     observed_on:
       - gr2-40l
     status: approved
@@ -229,10 +224,6 @@ claims:
       - source: the-perfect-pack-goruck-gr2-40l
         version: null
         about: US 40 L with a 1000D back. The comparison also covers the GR3. Only GR2 packing and access are used.
-      - source: pack-hacker-goruck-gr2
-        version: null
-        about: US 40 L in 1000D CORDURA. The long-term test concerns this size. Later commentary about lighter back
-          panels is excluded.
     evidence:
       status: supported
       note: The Perfect Pack, The Packing List, fitted a work kit for two to four nights including a laptop, with gym
@@ -261,13 +252,14 @@ claims:
         about: US 40 L in 1000D CORDURA. The long-term test concerns this size. Later commentary about lighter back
           panels is excluded.
       - source: alex-kwa-goruck-gr2-40l
-        version: earlier version
-        about: Earlier 40 L with a higher reported empty weight. Only the concern over heavy cabin luggage is used.
+        version: null
+        about: Black 40 L in 1000D CORDURA, reviewed in 2018, with a higher reported empty weight. Only the concern over
+          heavy cabin luggage is used.
     evidence:
       status: supported
       note: Pack Hacker’s sole listed con is the substantial empty weight on the 40 L matching the record. Alex Kwa,
-        opening travel account, was concerned about meeting a budget airline’s weight limit on an older, heavier run.
-        No airline rule or precise load is inferred.
+        opening travel account, was concerned about meeting a budget airline’s weight limit on a bag listed
+        there at 2.4 kg. No airline rule or precise load is inferred.
       checked: '2026-12-29'
       method: Research agent found the sources; a separate checker re-opened each one and checked the line against it.
     wording_note: The owner approved this wording on 29 Dec 2026.
