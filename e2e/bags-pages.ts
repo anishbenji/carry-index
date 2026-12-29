@@ -18,3 +18,10 @@ export function bagsPageOf(id: string): string {
   if (!path) throw new Error(`/bags has no ${id}`);
   return path;
 }
+
+/** The bag furthest down the first page of /bags among those of a style, by the name the style has in an address. */
+export function lastOnFirstPage(style: string): string {
+  const bag = pages[0].flatMap(({ models }) => models).findLast(({ subStyles }) => subStyles?.some((s) => s === style));
+  if (!bag) throw new Error(`the first page of /bags has no ${style}`);
+  return bag.slug;
+}

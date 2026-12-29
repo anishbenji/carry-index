@@ -1,7 +1,7 @@
 import type { Locator, Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
 import { isBackpack } from "../apps/web/build/later-cards.ts";
-import { drawingViews, LIST_VIEW_WIDTH } from "../apps/web/src/drawing-scale.ts";
+import { drawingViews, LIST_VIEW_WIDTH, PAGE_PAIR_WIDTH, PAGE_VIEW_WIDTH } from "../apps/web/src/drawing-scale.ts";
 import { openingKey } from "../apps/web/src/drawing-sets.ts";
 import type { View } from "../apps/web/src/drawings.ts";
 import { BODY_BOXES, BODY_CENTRES, DRAWINGS } from "../apps/web/src/drawings.ts";
@@ -221,6 +221,8 @@ interface Measured {
   middle: number;
   /** The view's own height line. */
   line: { base: number; length: number } | undefined;
+  /** How far its whole row can still move either way inside the panel. */
+  room: { left: number; right: number };
   /** From the lowest ink of the view's row to its width line, on the screen. */
   gap: number | undefined;
 }
@@ -267,6 +269,13 @@ async function measure(scope: Locator, slug: string): Promise<Measured[]> {
         .map((img) => img.getBoundingClientRect())
         .filter((img) => img.width && img.top < drawn.bottom && drawn.top < img.bottom);
       const lowest = Math.max(...row.map((img) => img.bottom));
+      const track = el.closest(".dviews");
+      const inside = track?.getBoundingClientRect();
+      const { paddingLeft, paddingRight } = track ? getComputedStyle(track) : { paddingLeft: "0", paddingRight: "0" };
+      // The views and the width lines under them, which can be longer than the drawing.
+      const parts = [...(track?.querySelectorAll(".drawing-space, .dw > span") ?? [])]
+        .filter((part) => part.checkVisibility())
+        .map((part) => part.getBoundingClientRect());
       out.push({
         view,
         body: ((box.bottom - box.top) / box.height) * drawn.height,
@@ -275,6 +284,10 @@ async function measure(scope: Locator, slug: string): Promise<Measured[]> {
         bottom: drawn.bottom + scrollY,
         middle: drawn.left + box.middle * drawn.width,
         line: line && { base: line.bottom + scrollY, length: line.height },
+        room: {
+          left: Math.min(...parts.map((part) => part.left)) - (inside?.left ?? 0) - Number.parseFloat(paddingLeft),
+          right: (inside?.right ?? 0) - Number.parseFloat(paddingRight) - Math.max(...parts.map((part) => part.right)),
+        },
         gap: width ? width.getBoundingClientRect().top - lowest : undefined,
       });
     }
@@ -360,38 +373,30 @@ async function checkLoneBack(draw: Locator, where: string): Promise<void> {
   expect(back.gap, `${where}: the back's width line 10 px under the bag`).toBeLessThanOrEqual(12);
 }
 
-/** Bags whose rows fill the panel, so their back cannot come all the way under the front, and the px it stays off it. */
-const CROWDED: Partial<Record<string, number>> = {
-  "able-carry-max-backpack-30l": 18,
-  "able-carry-max-backpack-32l": 35,
-  "peak-design-everyday-messenger-13l": 3,
-  "matador-24l-adventure-pack": 4,
-  "bellroy-venture-sling-9l": 18,
-  "fyro-citta-sling-3l": 4,
-  "pioneer-carry-panda-pack-xl": 7,
-  "piorama-delta": 3,
-  "patagonia-black-hole-mini-mlc-30l": 14,
-  "codeofbell-x-pak-sport": 5,
-  "heimplanet-transit-line-daypack-24l": 4,
-  "heimplanet-transit-line-travel-pack-28l": 4,
-  "fjallraven-farden-carry-on-pack-42": 4,
-};
+/** The build places a page's rows in the width of a pair, which leaves this much of the panel free on either side. */
+const PAGE_ROOM = (PAGE_VIEW_WIDTH - PAGE_PAIR_WIDTH) / 2;
 
-/** On a desktop, which shows every row at once, a back that starts a row stands under the front. */
-function checkUnder(views: Measured[], code: string, where: string, most = 1.5): void {
+/**
+ * On a desktop, which shows every row at once, a back that starts a row stands under the front, to `most` px. On a bag's
+ * page, where two wide rows can fill the panel, it may stand off it once neither row has room to move nearer (`beside`,
+ * the px a full row still leaves).
+ */
+function checkUnder(views: Measured[], code: string, where: string, most = 1.5, beside?: number): void {
   const [front, side, back] = ["front", "side", "back"].map((view) =>
     views.find((m) => m.view === view && !tilted(code, m.view)),
   );
   if (!front || !back || sameRow(front, back) || (side && sameRow(side, back))) return;
-  const off = Math.abs(front.middle - back.middle);
-  expect(off, `${where} ${code}: the back under the front`).toBeLessThanOrEqual(most);
+  const off = Math.abs(back.middle - front.middle);
+  const [left, right] = back.middle > front.middle ? [back, front] : [front, back];
+  const free = beside === undefined ? off : Math.max(left.room.left, right.room.right) - beside;
+  expect(Math.min(off, free), `${where} ${code}: the back under the front`).toBeLessThanOrEqual(most);
 }
 
 async function checkDrawing(draw: Locator, slug: string, code: string, where: string): Promise<number> {
   const views = await measure(draw.locator(".drawing-strip"), slug);
   expect(drawn(views), `${where} ${code}: the boxed views drawn`).toEqual(boxedViews(slug, ["front", "side", "back"]));
   const placed = check(views, code, where, heightLineShare(slug, sizeOfSet(slug).mm));
-  if ((draw.page().viewportSize()?.width ?? 0) >= 900) checkUnder(views, code, where, CROWDED[slug]);
+  if ((draw.page().viewportSize()?.width ?? 0) >= 900) checkUnder(views, code, where, 1.5, PAGE_ROOM);
   const gaps = await draw.locator(".vw").evaluateAll((views) =>
     views.map((view) => {
       const img = view.querySelector("img");

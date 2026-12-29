@@ -2,6 +2,7 @@ import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync, rmSync } from "node:fs";
 import { join } from "node:path";
 import { afterAll, beforeAll, describe, expect, test } from "vitest";
+import { parse } from "yaml";
 import { main } from "../src/cli.ts";
 import { checkModuleGraph } from "../src/graph-check.ts";
 import { graphReportPath } from "../src/graph-plugin.ts";
@@ -37,6 +38,44 @@ function shortAddresses(root: string): string[] {
     const from = rule.split(" ")[0] ?? "";
     return from.endsWith("/") ? [] : [`${from.slice(1)}.html`];
   });
+}
+
+interface BagFile {
+  model: { id: string };
+  variants: { id: string; record?: string }[];
+}
+
+/**
+ * Where a built site differs from the bag files. Each file has a page and a card on /bags, each listed version of a bag
+ * with several has its place on the page, and a version kept only for comparison is in no page and no data file.
+ */
+function bagProblems(bags: readonly BagFile[], site: ReadonlyMap<string, string>): string[] {
+  const shown = (files: string[], pattern: RegExp) =>
+    files.flatMap((file) => [...(site.get(file) ?? "").matchAll(pattern)].map((match) => match[1] ?? ""));
+  const names = [...site.keys()];
+  const pages = names.flatMap((file) => /^bags\/([^/]+)\.html$/.exec(file)?.[1] ?? []);
+  const cards = shown(
+    names.filter((file) => file === "bags.html" || file.startsWith("bags/page/")),
+    /\sdata-model="([^"]+)"/g,
+  );
+  const ids = bags.map((bag) => bag.model.id);
+  const text = [...site.values()].join("\n");
+  return [
+    ...ids.filter((id) => !pages.includes(id)).map((id) => `${id}: no page`),
+    ...ids.filter((id) => !cards.includes(id)).map((id) => `${id}: no card on /bags`),
+    ...[...new Set([...pages, ...cards])].filter((id) => !ids.includes(id)).map((id) => `${id}: no bag file`),
+    ...bags.flatMap(({ model, variants }) => {
+      const listed = variants.filter((version) => version.record !== "comparison").map((version) => version.id);
+      const versions = new Set(shown([`bags/${model.id}.html`], /\sdata-version="v-([^"]+)"/g));
+      const missing = listed.length > 1 ? listed.filter((id) => !versions.has(id)) : [];
+      const kept = variants.filter((version) => version.record === "comparison" && text.includes(version.id));
+      return [
+        ...missing.map((id) => `${id}: not on its bag's page`),
+        ...[...versions].filter((id) => !listed.includes(id)).map((id) => `${id}: on its bag's page but not listed`),
+        ...kept.map(({ id }) => `${id}: only for comparison, but on the site`),
+      ];
+    }),
+  ];
 }
 
 function pageCoverage(manifest: readonly ManifestEntry[], report: unknown): string[] {
@@ -128,6 +167,59 @@ describe("[slow] the apps/web build passes the gate", () => {
   test("[slow] every published address has a built page or short address, and each of those is listed", () => {
     const published = JSON.parse(readFileSync(join(REPO_ROOT, ADDRESSES), "utf8")) as string[];
     expect(addressProblems(published, [...builtPages(out.root), ...shortAddresses(out.root)])).toEqual([]);
+  });
+
+  test("[slow] the site shows every bag file's listed versions, and no version kept only for comparison", () => {
+    const folder = join(REPO_ROOT, "data/bags");
+    const bags = listFiles(folder)
+      .filter((file) => file.endsWith(".yaml"))
+      .map((file) => parse(readFileSync(join(folder, file), "utf8")) as BagFile);
+    expect(bags.length).toBeGreaterThan(0);
+    const site = listFiles(out.root).filter((file) => /\.(?:html|json|js|xml)$/.test(file));
+    expect(bagProblems(bags, new Map(site.map((file) => [file, readFileSync(join(out.root, file), "utf8")])))).toEqual(
+      [],
+    );
+  });
+});
+
+describe("the site against the bag files", () => {
+  const bags: BagFile[] = [
+    { model: { id: "one-pack" }, variants: [{ id: "one-nylon" }, { id: "one-kept", record: "comparison" }] },
+    { model: { id: "two-pack" }, variants: [{ id: "two-nylon" }, { id: "two-canvas", record: "full" }] },
+  ];
+  const radio = (id: string) => `<input type="radio" data-version="v-${id}">`;
+  const site = {
+    "bags.html": '<li data-model="one-pack"></li>',
+    "bags/page/2.html": '<li data-model="two-pack"></li>',
+    "bags/one-pack.html": "<h1>One</h1>",
+    "bags/two-pack.html": radio("two-nylon") + radio("two-canvas"),
+    "assets/later.json": '["one-nylon","two-nylon","two-canvas"]',
+  };
+  const problems = (change: Record<string, string>, without = "") =>
+    bagProblems(bags, new Map(Object.entries({ ...site, ...change }).filter(([file]) => file !== without)));
+
+  test("passes a site that shows what the files list", () => {
+    expect(problems({})).toEqual([]);
+  });
+
+  test("fails when a bag has no page, no card or no file", () => {
+    expect(problems({}, "bags/one-pack.html")).toEqual(["one-pack: no page"]);
+    expect(problems({ "bags.html": "" })).toEqual(["one-pack: no card on /bags"]);
+    expect(problems({ "bags/three-pack.html": "" })).toEqual(["three-pack: no bag file"]);
+  });
+
+  test("fails when a listed version is left out of its bag's page", () => {
+    expect(problems({ "bags/two-pack.html": radio("two-nylon") })).toEqual(["two-canvas: not on its bag's page"]);
+  });
+
+  test("fails when a version kept only for comparison is on a page or in a data file", () => {
+    expect(problems({ "bags/one-pack.html": radio("one-nylon") + radio("one-kept") })).toEqual([
+      "one-kept: on its bag's page but not listed",
+      "one-kept: only for comparison, but on the site",
+    ]);
+    expect(problems({ "assets/later.json": '["one-kept"]' })).toEqual([
+      "one-kept: only for comparison, but on the site",
+    ]);
   });
 });
 

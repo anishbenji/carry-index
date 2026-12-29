@@ -115,11 +115,15 @@ for (const javaScriptEnabled of [true, false]) {
     });
 
     test("Civic 26L hip belt says No once, in words everyone gets", async ({ page }) => {
-      for (const path of ["/bags/evergoods-civic-travel-bag-26l", "/backpacks/uhmwpe/page/2"]) {
+      let cards = 0;
+      const lists = await cardPages(page.request, "/backpacks/uhmwpe");
+      for (const path of ["/bags/evergoods-civic-travel-bag-26l", ...lists]) {
         await page.goto(path);
         const card = page.locator(
           path.startsWith("/bags/") ? ".spec-sheet > .card" : "#bag-evergoods-civic-travel-bag-26l",
         );
+        if (lists.includes(path) && (await card.count()) === 0) continue;
+        cards++;
         const panels = card.locator(".card-info > .bp");
         expect(await panels.count()).toBeGreaterThan(0);
         for (const panel of await panels.all()) {
@@ -129,6 +133,7 @@ for (const javaScriptEnabled of [true, false]) {
           await expect(belt.locator('[aria-hidden="true"], .sr-only')).toHaveCount(0);
         }
       }
+      expect(cards).toBe(2);
     });
   });
 }

@@ -3,7 +3,7 @@ import type { Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
 import { isBackpack } from "../apps/web/build/later-cards.ts";
 import { CARDS_IN_HTML } from "../apps/web/src/routes.ts";
-import { ALL_BAGS, BAGS_ON_PAGES, BAGS_PAGES } from "./bags-pages.ts";
+import { ALL_BAGS, BAGS_ON_PAGES, BAGS_PAGES, lastOnFirstPage } from "./bags-pages.ts";
 import { approvedViews, exportedModels } from "./drawing-catalogue.ts";
 import { comparisonOf, gotoReady, listCount, paged, watch } from "./ready.ts";
 
@@ -191,8 +191,9 @@ test("a shared link whose script comes late waits for its button, pressed by cli
 test("a late shared link's button works from the keyboard and keeps the reader's place", { tag: "@light" }, async ({
   page,
 }) => {
-  await gotoLate(page, "/bags?style=travel-pack#bag-goruck-gr2-34l");
-  const row = page.locator("#bag-goruck-gr2-34l");
+  const bag = `#bag-${lastOnFirstPage("travel-pack")}`;
+  await gotoLate(page, `/bags?style=travel-pack${bag}`);
+  const row = page.locator(bag);
   await expect(row).toBeInViewport();
   await apply(page).focus();
   const top = await page.evaluate(() => scrollY);
