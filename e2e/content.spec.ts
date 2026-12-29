@@ -3,6 +3,7 @@ import AxeBuilder from "@axe-core/playwright";
 import type { Page } from "@playwright/test";
 import { chromium, expect, test } from "@playwright/test";
 import { combinedListings } from "../apps/web/src/directory.ts";
+import { DRAWINGS } from "../apps/web/src/drawings.ts";
 import { backpackFallbacks } from "../apps/web/src/routes.ts";
 import { isPlainPng } from "../packages/deploy/src/icons.ts";
 import type { PublicModel } from "../packages/schema/src/public.ts";
@@ -257,53 +258,62 @@ test(
   },
 );
 
-test("every same-site link on the content pages resolves, to an element when it has an anchor, and every other link is https (plus the contact mailto on /about)", async ({
-  page,
-}) => {
-  const internal = new Map<string, Set<string>>();
-  let sawContactMailto = false;
-  for (const path of CONTENT) {
-    await page.goto(path);
-    const origin = new URL(page.url()).origin;
-    const hrefs = await page.locator("a[href]").evaluateAll((links) => links.map((a) => a.getAttribute("href") ?? ""));
-    for (const href of hrefs) {
-      const url = new URL(href, page.url());
-      if (url.origin === origin) {
-        const anchors = internal.get(url.pathname) ?? new Set<string>();
-        if (url.hash) anchors.add(decodeURIComponent(url.hash.slice(1)));
-        internal.set(url.pathname, anchors);
-      } else if (path === "/about" && href === "mailto:hello@carryjournal.com") {
-        sawContactMailto = true;
-      } else {
-        expect(href, `${path}: ${href}`).toMatch(/^https:\/\/[^/\\]/);
+// Opening the linked pages takes most of the time, so new bags add a part and never make one longer. A page's part comes
+// from its own address, so every linked page is in exactly one part whatever else is linked.
+const LINK_PARTS = Math.ceil(Object.keys(DRAWINGS).length / 150);
+const linkPart = (path: string) => createHash("sha256").update(path).digest().readUInt32BE() % LINK_PARTS;
+for (let part = 0; part < LINK_PARTS; part++)
+  test(`every same-site link on the content pages resolves, to an element when it has an anchor, and every other link is https (plus the contact mailto on /about) (part ${part + 1} of ${LINK_PARTS})`, async ({
+    page,
+  }) => {
+    const internal = new Map<string, Set<string>>();
+    let sawContactMailto = false;
+    for (const path of CONTENT) {
+      await page.goto(path);
+      const origin = new URL(page.url()).origin;
+      const hrefs = await page
+        .locator("a[href]")
+        .evaluateAll((links) => links.map((a) => a.getAttribute("href") ?? ""));
+      for (const href of hrefs) {
+        const url = new URL(href, page.url());
+        if (url.origin === origin) {
+          const anchors = internal.get(url.pathname) ?? new Set<string>();
+          if (url.hash) anchors.add(decodeURIComponent(url.hash.slice(1)));
+          internal.set(url.pathname, anchors);
+        } else if (path === "/about" && href === "mailto:hello@carryjournal.com") {
+          sawContactMailto = true;
+        } else {
+          expect(href, `${path}: ${href}`).toMatch(/^https:\/\/[^/\\]/);
+        }
       }
     }
-  }
-  expect(sawContactMailto).toBe(true);
-  // Every bag adds a linked page, so all are fetched and only those with linked anchors are opened, below. The parser
-  // runs on a blank page because the site's Trusted Types rule refuses it.
-  await page.goto("about:blank");
-  for (const [path, anchors] of internal) {
-    const response = await page.request.get(path);
-    expect(response.status(), path).toBe(200);
-    if (anchors.size === 0) continue;
-    const missing = await page.evaluate(
-      ({ html, ids }) => {
-        const linked = new DOMParser().parseFromString(html, "text/html");
-        return ids.filter((id) => !linked.getElementById(id));
-      },
-      { html: await response.text(), ids: [...anchors] },
-    );
-    expect(missing, path).toEqual([]);
-  }
-  // A script can still remove an element the served page has. The scripts start after the load event, so `goto` alone is too early.
-  for (const [path, anchors] of internal) {
-    if (anchors.size === 0) continue;
-    expect((await gotoReady(page, path))?.status(), path).toBe(200);
-    const removed = await page.evaluate((ids) => ids.filter((id) => !document.getElementById(id)), [...anchors]);
-    expect(removed, `${path}, once its scripts have run`).toEqual([]);
-  }
-});
+    expect(sawContactMailto).toBe(true);
+    // Every linked page is fetched and only those with linked anchors are opened, below. The parser
+    // runs on a blank page because the site's Trusted Types rule refuses it.
+    await page.goto("about:blank");
+    const linked = [...internal].filter(([path]) => linkPart(path) === part);
+    expect(linked.length).toBeGreaterThan(0);
+    for (const [path, anchors] of linked) {
+      const response = await page.request.get(path);
+      expect(response.status(), path).toBe(200);
+      if (anchors.size === 0) continue;
+      const missing = await page.evaluate(
+        ({ html, ids }) => {
+          const served = new DOMParser().parseFromString(html, "text/html");
+          return ids.filter((id) => !served.getElementById(id));
+        },
+        { html: await response.text(), ids: [...anchors] },
+      );
+      expect(missing, path).toEqual([]);
+    }
+    // A script can still remove an element the served page has. The scripts start after the load event, so `goto` alone is too early.
+    for (const [path, anchors] of linked) {
+      if (anchors.size === 0) continue;
+      expect((await gotoReady(page, path))?.status(), path).toBe(200);
+      const removed = await page.evaluate((ids) => ids.filter((id) => !document.getElementById(id)), [...anchors]);
+      expect(removed, `${path}, once its scripts have run`).toEqual([]);
+    }
+  });
 
 test("the fabric notes nav links to every sheet in order, and the hub's sources are on the sources page", async ({
   page,
