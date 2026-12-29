@@ -105,9 +105,9 @@ const sort = (value: string) => {
   select.value = value;
   select.dispatchEvent(new Event("change"));
 };
-const start = (address = "/backpacks", chart = "") => {
+const start = (address = "/backpacks", chart = "", html = body) => {
   history.replaceState(null, "", address);
-  document.body.innerHTML = body + chart;
+  document.body.innerHTML = html + chart;
   initDirectory(document);
   one("[data-facets-open]").click();
 };
@@ -212,18 +212,16 @@ type Tree = [string, Record<string, string>, ...unknown[]];
 describe("a card that holds what no card may", () => {
   const LAST = "bag-synthetic-pack-30";
   let last: Tree | undefined;
-  /** Sends the data file with its last card changed, once: pages of earlier tests ask for it again on Back. */
+  /** Changes the last card as it is read, once: pages of earlier tests ask for the file again on Back. */
   const spoil = (change: (card: Tree) => void) => {
     last = undefined;
-    const send = fetch;
-    vi.stubGlobal("fetch", async (url: string) => {
-      const response = await send(url);
-      if (last || url.includes("index")) return response;
-      const file = (await response.json()) as { cards: Tree[] };
-      last = file.cards.at(-1);
-      if (last?.[1].id !== LAST) throw new Error("no last card");
+    const parse = JSON.parse;
+    vi.spyOn(JSON, "parse").mockImplementation((text, reviver) => {
+      const card = parse(text, reviver);
+      if (last || card?.[1]?.id !== LAST) return card;
+      last = card as Tree;
       change(last);
-      return { ok: true, json: async () => file };
+      return card;
     });
   };
 
@@ -451,4 +449,44 @@ it("a list above the chart is laid out again once when the chart clears the filt
   plot.clear?.();
   expect(shown()).toEqual(numbers(1, 20));
   expect(times).toBe(1);
+});
+
+describe("the later cards' data file", () => {
+  it("is parsed a card at a time, and the browser gets a turn after every 20", async () => {
+    const { render } = await loadRenderer(`${resolve(import.meta.dirname, "..")}/`);
+    const page = { kind: "backpacks" as const, models: largeList(65), drawings: {}, references: CATALOGUE.references };
+    const later = laterFiles(render(page));
+    const [previous, { parse }] = [files, JSON];
+    files = later.files;
+    const order: string[] = [];
+    const spy = vi.spyOn(JSON, "parse").mockImplementation((text, reviver) => {
+      if (text.startsWith('["li"')) {
+        order.push("card");
+        // Runs as soon as the reading gives way.
+        if (order.at(-2) !== "card") setTimeout(() => order.push("turn"), 0);
+      }
+      return parse(text, reviver);
+    });
+    try {
+      start("/backpacks", "", render({ ...page, later: { build: later.build, after: CARDS_IN_HTML } }));
+      await settle();
+      const cards = (count: number) => Array.from({ length: count }, () => "card");
+      expect(order).toEqual([...cards(20), "turn", ...cards(20), "turn", ...cards(5), "turn"]);
+      const whole = [...files].find(([name]) => name.includes("later-data"))?.[1];
+      expect(spy.mock.calls.some(([text]) => text === whole)).toBe(false);
+    } finally {
+      files = previous;
+    }
+  }, 30_000);
+
+  it("that arrives cut short brings the load button", async () => {
+    const send = fetch;
+    vi.stubGlobal("fetch", async (url: string) => {
+      const response = await send(url);
+      return url.includes("index") ? response : new Response((await response.text()).slice(0, -40));
+    });
+    start();
+    await settle();
+    expect(button("Load 10 more cards")).toBeDefined();
+  });
 });

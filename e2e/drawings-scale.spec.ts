@@ -24,6 +24,7 @@ import {
 import { LABELS, viewsInRow } from "./drawing-row.ts";
 import { backpackCards } from "./drawing-scroll.ts";
 import { setPath, showSet } from "./drawing-set-page.ts";
+import { inParts } from "./parts.ts";
 import { cardPages } from "./ready.ts";
 import { sizeOfSet } from "./tilted-lines.ts";
 
@@ -522,14 +523,11 @@ for (const width of [320, 359, 375, 390, 393, 430]) {
   });
 }
 
-// One test for every bag's page would pass the 30 s limit on a busy machine, and takes longer with each bag added.
-const [BODY_PARTS, PAGE_PARTS] = [8, 4];
-for (let part = 1; part <= BODY_PARTS; part++) {
-  test(`each bag page's front, side and back views stand their bodies on one base line, at one body height (part ${part} of ${BODY_PARTS})`, async ({
+for (const { name, items: pages } of inParts(Object.entries(DRAWINGS))) {
+  test(`each bag page's front, side and back views stand their bodies on one base line, at one body height ${name}`, async ({
     page,
   }) => {
     let placed = 0;
-    const pages = Object.entries(DRAWINGS).filter((_, i) => i % BODY_PARTS === part - 1);
     for (const [key, code] of pages) {
       await page.goto(setPath(key));
       const draw = await showSet(page, key);
@@ -648,11 +646,10 @@ async function checkPainted(page: Page, keys: readonly string[]) {
 
 // 380 px is where the Aer City Pack Pro 2 24L's 3/4 lifted under the old CSS; 320 and 390 the Matador 18L Personal Item Travel Pack's.
 for (const width of [320, 380, 390]) {
-  for (let part = 1; part <= PAGE_PARTS; part++) {
-    test(`at ${width} px a bag page's drawing paints its box to the bottom (part ${part} of ${PAGE_PARTS})`, {
+  for (const { name, items: keys } of inParts(Object.keys(DRAWINGS))) {
+    test(`at ${width} px a bag page's drawing paints its box to the bottom ${name}`, {
       tag: "@phone-light",
     }, async ({ page }) => {
-      const keys = Object.keys(DRAWINGS).filter((_, i) => i % PAGE_PARTS === part - 1);
       expect(keys.filter((key) => SETS[key]).length).toBeGreaterThan(0);
       await page.setViewportSize({ width, height: 900 });
       await checkPainted(page, keys);

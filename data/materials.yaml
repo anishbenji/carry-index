@@ -1289,6 +1289,12 @@ alpaka-axoflux-400d-nylon:
     fields:
     - name_as_written
     - uhmwpe_role
+  - date: '2026-12-29'
+    source: alpaka-japan-elements-backpack-pro
+    basis: page
+    method: "ALPAKA's Japanese product page: 'ナイロン（400D Axoflux リサイクル）' (nylon, 400D Axoflux, recycled)"
+    fields: [name_as_written]
+    note: Gives the fibre as recycled nylon.
   fibre: recycled nylon
 alpaka-axoflux-x-grid-150d-polyester:
   name: Axoflux X-Grid 150D ripstop polyester
@@ -3228,3 +3234,74 @@ ecopak-epx70rs:
     fields:
     - name_as_written
     - uhmwpe_role
+peak-design-terra-shell-210d:
+  name: Terra Shell 210D ripstop
+  maker: Peak Design; mill not stated
+  family: nylon
+  fibre: recycled nylon
+  construction: 210D ripstop from 100% recycled fibre with an internal PU coating and a PFAS-free water-repellent finish
+  uhmwpe_role: none
+  uhmwpe_content:
+    published: false
+  in_uhmwpe_section:
+    decision: not-applicable
+  checks:
+  - date: '2026-12-28'
+    source: peak-design-outdoor-backpack-18l
+    basis: page
+    method: Maker product page, 18L. States 210D ripstop, 100% recycled, internal PU coating and PFAS-free finish; does not name the fibre
+    fields: [name_as_written]
+    note: Gives the construction.
+  - date: '2026-12-28'
+    source: peak-design-outdoor-backpack-25l
+    basis: page
+    method: Maker product page, 25L. States 210D ripstop, 100% recycled, internal PU coating and PFAS-free finish; does not name the fibre
+    fields: [name_as_written]
+    note: Gives the construction.
+  - date: '2026-12-28'
+    source: peak-design-outdoor-backpack-45l
+    basis: page
+    method: Maker product page, 45L. States 210D ripstop, 100% recycled, internal PU coating and PFAS-free finish; does not name the fibre
+    fields: [name_as_written]
+    note: Gives the construction.
+  - date: '2026-12-29'
+    source: focus-nordic-peak-design-outdoor-backpack-18l
+    basis: page
+    method: Distributor's launch release, 18L. Says "Terra Shell 210D ripstop nylon fabric", 100% recycled
+    fields: [name_as_written, uhmwpe_role]
+    note: Gives the fibre as recycled nylon.
+  - date: '2026-12-29'
+    source: focus-nordic-peak-design-outdoor-backpack-25l-45l
+    basis: page
+    method: Distributor's launch release, 25L and 45L. Says "Constructed from 100% recycled nylon"
+    fields: [uhmwpe_role]
+    note: Gives the fibre as recycled nylon.
+  - date: '2026-12-29'
+    source: pack-hacker-peak-design-outdoor-backpack-25l
+    basis: page
+    method: Review of the 25L. Says "a 210D ripstop nylon material"
+    fields: [uhmwpe_role]
+    note: Gives the fibre as nylon.
+  - date: '2026-12-29'
+    source: digital-camera-world-peak-design-outdoor-backpack-25l-45l
+    basis: page
+    method: Review of the 25L and 45L. Says "210D ripstop nylon"
+    fields: [uhmwpe_role]
+    note: Gives the fibre as nylon.
+alpaka-axoflux-600d-polyester:
+  name: Axoflux 600D recycled polyester
+  maker: ALPAKA
+  family: polyester
+  fibre: recycled polyester
+  uhmwpe_role: none
+  uhmwpe_content:
+    published: false
+  in_uhmwpe_section:
+    decision: not-applicable
+  checks:
+  - date: '2026-12-28'
+    source: alpaka-elements-backpack-pro
+    basis: page
+    method: 'Maker product page: "600D recycled polyester in Black or Army Green"'
+    fields: [name, uhmwpe_role]
+    note: Gives the fibre as recycled polyester.

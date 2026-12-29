@@ -73,6 +73,8 @@ export function BackpacksPage(props: {
   fabric?: FabricPage | undefined;
   fallback?: BackpackFallback;
   group?: import("./directory.ts").CombinedListing;
+  /** A bag's own airline counts, for its card. */
+  airlines?: ((slug: string) => string) | undefined;
 }) {
   const models = modelsByLightest(props.models, props.fabric !== undefined);
   const types = props.group?.types
@@ -129,6 +131,7 @@ export function BackpacksPage(props: {
       drawing={props.drawings[openingKey(model)]}
       rank={ranks?.get(model.slug)}
       combined={!!props.group}
+      airlines={props.airlines?.(model.slug)}
       filtered
     />
   );

@@ -23,6 +23,7 @@ const CONTENT = [
   "/fabrics/ecopak",
   "/fabrics/nylon",
   "/fabrics/nylon-makers",
+  "/fabrics/polyester-makers",
   "/fabrics/ultra-makers",
   "/fabrics/x-pac-makers",
   "/fabrics/polyester",

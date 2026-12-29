@@ -804,11 +804,26 @@ const MAKER_NYLONS: readonly (readonly [RegExp, string])[] = [
   [/^Everlast Nylon/, "/fabrics/nylon-makers#scarters"],
 ];
 
+/** The same for polyester. */
+const MAKER_POLYESTERS: readonly (readonly [RegExp, string])[] = [
+  [/^Axoflux/, "/fabrics/polyester-makers#alpaka"],
+  [/^(?:Canva Weave|Dura Polyester|Recycled Dura Weave)/, "/fabrics/polyester-makers#bellroy"],
+  [/^G-1000/, "/fabrics/polyester-makers#fj-llr-ven"],
+  [/^Picton/, "/fabrics/polyester-makers#minaal"],
+  [/^NEO Shield/, "/fabrics/polyester-makers#niid"],
+  [/^[39]00D recycled polyester ripstop with TPU laminate$/, "/fabrics/polyester-makers#patagonia"],
+  [/^FortiWeave/, "/fabrics/polyester-makers#troubadour"],
+];
+const MAKER_FABRICS = new Map([
+  ["nylon", MAKER_NYLONS],
+  ["polyester", MAKER_POLYESTERS],
+]);
+
 /** The one shell fabric of a version made in one, and the note it links to. */
 function soleFabric({ shellFabrics, secondaryFabrics, baseFabric }: Build) {
   const [fabric, second] = shellFabrics;
   if (!fabric || second || secondaryFabrics || baseFabric) return;
-  const own = fabric.family === "nylon" ? MAKER_NYLONS.find(([name]) => name.test(fabric.style)) : undefined;
+  const own = MAKER_FABRICS.get(fabric.family)?.find(([name]) => name.test(fabric.style));
   return { style: fabric.style, note: own?.[1] ?? FABRIC_NOTES[fabric.family] };
 }
 

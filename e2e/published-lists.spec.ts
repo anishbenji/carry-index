@@ -2,7 +2,9 @@ import AxeBuilder from "@axe-core/playwright";
 import type { APIRequestContext, Locator, Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
 import { isBackpack } from "../apps/web/build/later-cards.ts";
+import { formatGrams } from "../apps/web/src/format.ts";
 import { CARDS_IN_HTML } from "../apps/web/src/routes.ts";
+import { NO_CARRY_TYPES } from "../packages/schema/src/bag-types.ts";
 import { backpacksByWeight, exportedModels, publishedLists } from "./drawing-catalogue.ts";
 import { watch } from "./ready.ts";
 import { checkScaleNote } from "./scale-note.ts";
@@ -84,9 +86,17 @@ for (const path of LISTS) {
         await expect(full(page)).toHaveCount(here.length);
         expect(await ids(cards(page))).toEqual(here);
       }
-      const fit = full(page).last().locator(".af");
-      await fit.scrollIntoViewIfNeeded();
-      await expect(fit).toContainText("Carry-on weight");
+      // A later card has its attributes, `data-model` too, as soon as the data arrives, and its contents only once built.
+      const last = full(page).last();
+      const slug = await last.getAttribute("data-model");
+      const model = exportedModels().find((m) => m.slug === slug);
+      if (!model) throw new Error(`the catalogue has no ${slug}`);
+      // The airline check is on every card but those of types nobody carries on alone. They show their own weight.
+      const carried = !NO_CARRY_TYPES.some((type) => type === model.category);
+      const filled = last.locator(carried ? ".af" : ".card-specs");
+      await filled.scrollIntoViewIfNeeded();
+      const weights = model.builds.map((b) => formatGrams(b.weightGrams)).join("|");
+      await expect(filled).toContainText(carried ? "Carry-on weight" : new RegExp(`Weight\\s*(?:${weights})`));
       const files = asked.flatMap((asset) => /^\/assets\/later-(index|data)-[0-9a-f]+\.json$/.exec(asset)?.[1] ?? []);
       expect(files.sort()).toEqual(["data", "index"]);
       expect(problems).toEqual([]);

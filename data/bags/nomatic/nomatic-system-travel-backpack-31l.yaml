@@ -1,0 +1,174 @@
+model:
+  id: nomatic-system-travel-backpack-31l
+  brand: nomatic
+  label: "System Travel Backpack 31L"
+  family: "System Travel Backpack"
+  category: backpack
+  sub_styles: [travel-pack]
+  carry_modes: [backpack_straps, hand]
+  use: [travel]
+  build_class: structured
+  drawings:
+  - file: drawings/nomatic-system-travel-backpack-31l/sketch/nomatic-system-travel-backpack-31l-sketch-front.svg
+    kind: drawing
+    view: front
+    shows_variant: nomatic-system-travel-backpack-31l-cordura-500d
+    credit: Carry Journal
+    permission: own
+  - file: drawings/nomatic-system-travel-backpack-31l/sketch/nomatic-system-travel-backpack-31l-sketch-iso.svg
+    kind: drawing
+    view: three-quarter
+    shows_variant: nomatic-system-travel-backpack-31l-cordura-500d
+    credit: Carry Journal
+    permission: own
+  - file: drawings/nomatic-system-travel-backpack-31l/sketch/nomatic-system-travel-backpack-31l-sketch-side.svg
+    kind: drawing
+    view: side
+    shows_variant: nomatic-system-travel-backpack-31l-cordura-500d
+    credit: Carry Journal
+    permission: own
+  - file: drawings/nomatic-system-travel-backpack-31l/sketch/nomatic-system-travel-backpack-31l-sketch-back.svg
+    kind: drawing
+    view: back
+    shows_variant: nomatic-system-travel-backpack-31l-cordura-500d
+    credit: Carry Journal
+    permission: own
+  - file: drawings/nomatic-system-travel-backpack-31l/sketch/nomatic-system-travel-backpack-31l-sketch-open.svg
+    kind: drawing
+    view: open
+    label: Main compartment
+    shows_variant: nomatic-system-travel-backpack-31l-cordura-500d
+    credit: Carry Journal
+    permission: own
+  photos: []
+  reviews:
+  - source: pack-hacker-nomatic-system-travel-backpack-31l
+    covers: "Tested on a pre-production bag. Pack Hacker calls it a substantial travel pack."
+    used_for: []
+  - source: nomads-nation-nomatic-system-travel-backpack-31l
+    covers: "Nomads Nation measured around 31 litres closed. The outside pockets lose their room when the main compartment is full."
+    used_for: []
+  pitch:
+    text: "An expandable backpack that opens like a suitcase with equal space on each side."
+    basis: ours
+    decided: '2026-12-29'
+    source: nomatic-system-travel-backpack-31l
+variants:
+- id: nomatic-system-travel-backpack-31l-cordura-500d
+  name: "System Travel Backpack 31L"
+  page: nomatic-system-travel-backpack-31l
+  link:
+    url: https://www.nomatic.com/products/system-travel-backpack-31l
+    kind: product-page
+    affiliate_url: null
+  fabric:
+    shell: [cordura-500d-nylon]
+    shell_as_written: "Water-resistant 500D CORDURA®"
+  volume_l: 31
+  weight_g: 1701
+  dims_cm:
+    h: 52.1
+    w: 31.8
+    d: 21.6
+  as_written:
+    weight: "3.75 lbs"
+    volume: "31L"
+    dims: "20.5\" × 12.5\" × 8.5-10.5\""
+  units:
+    weight:
+      metric: { g: 1701, from: converted }
+      imperial: { lb: 3.75, from: maker }
+    dims:
+      metric: { cm: [52.1, 31.8, 21.6], from: converted }
+      imperial: { in: [20.5, 12.5, 8.5], from: maker }
+  laptop:
+    max_in: 16
+  opening: "Clamshell"
+  price:
+    amount: 279.99
+    currency: USD
+    seller: nomatic
+  warranty: "Five years against manufacturing defects, for the original purchaser"
+  colourways:
+  - name: "Black"
+    shell: cordura-500d-nylon
+  - name: "Cactus"
+    shell: cordura-500d-nylon
+  notes:
+    dims_cm: "Closed size. Expanded depth is 10.5 in (26.7 cm)."
+    volume_l: "Closed. Nomatic says the expansion adds about 25%."
+  checks:
+  - date: "2026-12-28"
+    source: nomatic-system-travel-backpack-31l
+    basis: page
+    method: "Maker product page, US prices, pack only"
+    fields: [name, fabric.shell, volume_l, weight_g, dims_cm, price, colourways, opening, laptop]
+  - date: "2026-12-11"
+    source: nomatic-warranty
+    basis: page
+    method: "Maker warranty page, saved copy of 11 Dec 2026"
+    fields: [warranty]
+  card:
+    opens:
+      value: clamshell
+      words: '50/50 clamshell'
+      basis: page
+      source: nomatic-system-travel-backpack-31l
+      read: "2026-12-28"
+      quote: "50/50 clamshell"
+    laptop_access:
+      value: own_compartment
+      basis: page
+      source: nomatic-system-travel-backpack-31l
+      read: "2026-12-28"
+      quote: "A dedicated compartment keeps your laptop protected and separate."
+    laptop_fits:
+      value: { inches: 16, device: laptop }
+      basis: page
+      source: nomatic-system-travel-backpack-31l
+      read: "2026-12-28"
+      quote: "Fits Up to a 16\" Laptop"
+    zips:
+    - words: "YKK zippers"
+      basis: page
+      source: nomatic-system-travel-backpack-31l
+      read: "2026-12-28"
+      quote: "YKK zippers with a coated tech compartment zipper"
+    max_load: null
+    hip_belt:
+      value: included
+      basis: page
+      source: nomatic-system-travel-backpack-31l
+      read: "2026-12-28"
+      quote: "Stowable waist straps"
+    load_lifters: null
+    frame_sheet: null
+    bottle_pockets:
+      value: { count: 2, kind: external }
+      basis: page
+      source: nomatic-system-travel-backpack-31l
+      read: "2026-12-28"
+      quote: "two expandable bottle pockets"
+    hidden_pocket:
+      value: true
+      basis: page
+      source: nomatic-system-travel-backpack-31l
+      read: "2026-12-28"
+      quote: "a hidden passport pocket"
+    luggage_pass_through:
+      value: true
+      basis: page
+      source: nomatic-system-travel-backpack-31l
+      read: "2026-12-28"
+      quote: "Slides over a rolling suitcase handle"
+features:
+- id: nomatic-system-travel-backpack-31l-feature
+  text: "Shoes fit in the lower outside pocket but take up space in the main compartment."
+  scope: design
+  status: approved
+  sources:
+  - nomatic-system-travel-backpack-31l
+  - nomads-nation-nomatic-system-travel-backpack-31l
+  applies_to:
+  - nomatic-system-travel-backpack-31l-cordura-500d
+claims: []
