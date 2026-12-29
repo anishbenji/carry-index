@@ -22,7 +22,6 @@ An independent fact-check on 23 Oct 2026 compared every number and claim on this
 ## Open questions
 
 - Hyosung's own statement of ROBIC's polymer.
-- Axoflux 600D fibre.
 - Independent like-for-like nylon vs polyester tests.
 
 ## Sources (54, numbered as on the page)

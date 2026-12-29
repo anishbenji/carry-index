@@ -59,6 +59,13 @@ describe("cards as data", () => {
     });
   });
 
+  it("stops the build when a card does not begin as the browser expects", () => {
+    const html = render(page(30));
+    const other = html.replace(/<li class="card" id="([^"]*)"/g, '<li id="$1" class="card"');
+    expect(other).not.toBe(html);
+    expect(() => laterFiles(other)).toThrow("a card does not begin with");
+  });
+
   it("gives the filters the same tokens and volumes as the cards", () => {
     const html = render(page(30));
     const { build, files } = laterFiles(html);

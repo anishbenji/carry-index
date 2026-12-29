@@ -1091,6 +1091,7 @@ describe("loadDrawings", () => {
         "evergoods-civic-access-sling-2l-ballistic-840d",
         "evergoods-civic-access-sling-2l-x-pac-x42",
       ],
+      "evergoods-civic-daily-tote-24l": ["evergoods-civic-daily-tote-24l-840d-ballistic-nylon"],
       "evergoods-transit-duffel-25l": ["transit-duffel-25l-nylon", "transit-duffel-25l-x-pac"],
       "evergoods-transit-duffel-35l": ["transit-duffel-35l-nylon", "transit-duffel-35l-x-pac"],
       "niid-neo-n1l": ["niid-neo-n1l-neo-shield"],

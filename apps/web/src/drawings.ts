@@ -378,6 +378,15 @@ export const DRAWINGS: Readonly<Record<string, string>> = {
   "tortuga-daypack-pro": "tortuga-daypack-pro",
   "tortuga-daily-carry-pro": "tortuga-daily-carry-pro",
   "matador-35l-global-travel-pack": "matador-35l-global-travel-pack",
+  "peak-design-outdoor-backpack-18l": "peak-design-outdoor-backpack-18l",
+  "peak-design-outdoor-backpack-25l": "peak-design-outdoor-backpack-25l",
+  "peak-design-outdoor-backpack-45l": "peak-design-outdoor-backpack-45l",
+  "bellroy-lite-daypack-20l": "bellroy-lite-daypack-20l",
+  "bellroy-lite-ready-pack-18l": "bellroy-lite-ready-pack-18l",
+  "nomatic-system-travel-backpack-31l": "nomatic-system-travel-backpack-31l",
+  "goruck-gr3-45l": "goruck-gr3-45l",
+  "alpaka-elements-backpack-pro-24l": "alpaka-elements-backpack-pro-24l",
+  "evergoods-civic-daily-tote-24l": "evergoods-civic-daily-tote-24l",
 };
 
 /** Required unless `BODY_CENTRES` declares one absent (`absentViews`). */
@@ -2146,6 +2155,44 @@ export const BODY_BOXES: Readonly<Record<string, BodyBoxes>> = {
     side: [176.8, 4032.1, [0, 0, 2828, 4116]],
     back: [400, 3968, [0, 0, 3800, 4160]],
   },
+  "peak-design-outdoor-backpack-18l": {
+    front: [275, 4213, [759, 726, 2871, 4334]],
+    back: [279, 3807, [657, 153, 3204, 4302]],
+  },
+  "peak-design-outdoor-backpack-25l": {
+    front: [410, 4280, [1120, 220, 2800, 4400]],
+    back: [333, 3843, [747, 189, 3096, 4131]],
+  },
+  "peak-design-outdoor-backpack-45l": {
+    front: [252, 4005, [810, 144, 2916, 4122]],
+    back: [306, 3915, [783, 99, 2988, 4293]],
+  },
+  "bellroy-lite-daypack-20l": {
+    front: [600, 4110, [630, 380, 2570, 4230]],
+    back: [620, 4130, [0, 350, 2990, 4250]],
+  },
+  "bellroy-lite-ready-pack-18l": {
+    front: [380, 4110, [680, 430, 2490, 4240]],
+    back: [290, 4060, [50, 480, 2880, 4180]],
+  },
+  "nomatic-system-travel-backpack-31l": {
+    front: [408, 4148, [0, 0, 2800, 4224]],
+    side: [327, 4641, [0, 0, 3900, 4860]],
+    back: [270, 4539, [0, 0, 3900, 4710]],
+  },
+  "goruck-gr3-45l": {
+    front: [176, 3860, [0, 0, 3200, 4000]],
+    back: [232, 4336, [0, 0, 3400, 4600]],
+  },
+  "alpaka-elements-backpack-pro-24l": {
+    front: [388, 4032, [0, 0, 3200, 4320]],
+    side: [492, 3644, [0, 0, 2856, 3808]],
+  },
+  "evergoods-civic-daily-tote-24l": {
+    front: [1380, 2804, [0, 0, 2280, 2904]],
+    side: [1842, 3951, [0, 0, 1560, 4071]],
+    back: [1998, 4170, [0, 0, 3636, 4320]],
+  },
 };
 
 /** Where a view's width or depth line is centred: `[centre, width]`, the body's middle and the viewBox's width it was
@@ -2548,6 +2595,15 @@ export const BODY_CENTRES: Readonly<
   "tortuga-daypack-pro": { front: [1841.2, 3612], side: [2441.4, 3822], back: [1740.2, 3540] },
   "tortuga-daily-carry-pro": { front: [1425.1, 2856], side: [1116, 2954], back: [1489, 2908] },
   "matador-35l-global-travel-pack": { front: [1400, 2800], side: [1760.8, 2828], back: [2050, 3800] },
+  "peak-design-outdoor-backpack-18l": { front: [1430, 2871], side: null, back: [1584, 3204] },
+  "peak-design-outdoor-backpack-25l": { front: [1400, 2800], side: null, back: [1498.5, 3096] },
+  "peak-design-outdoor-backpack-45l": { front: [1453.5, 2916], side: null, back: [1467, 2988] },
+  "bellroy-lite-daypack-20l": { front: [1260, 2570], side: null, back: [1490, 2990] },
+  "bellroy-lite-ready-pack-18l": { front: [1245, 2490], side: null, back: [1430, 2880] },
+  "nomatic-system-travel-backpack-31l": { front: [1392, 2800], side: [1146, 3900], back: [1920, 3900] },
+  "goruck-gr3-45l": { front: [1556, 3200], side: null, back: [1692, 3400] },
+  "alpaka-elements-backpack-pro-24l": { front: [1576, 3200], side: [884, 2856] },
+  "evergoods-civic-daily-tote-24l": { front: [1136, 2280], side: [771, 1560], back: [1812, 3636] },
 };
 
 /** The views a set's `BODY_CENTRES` row declares it does not have. */
@@ -2736,6 +2792,7 @@ export const BODY_EDGES: Readonly<Record<string, BodyEdges>> = {
   "evergoods-transit-duffel-35l": [152.1, 3717.3],
   "evergoods-transit-duffel-25l": [202.8, 4232.8],
   "able-carry-core-sling": [105.6, 4128.6],
+  "evergoods-civic-daily-tote-24l": [107.8, 2169.4],
 };
 
 /** Throws unless the body's edges stand either side of its recorded middle, evenly to within 1 % of its width. */

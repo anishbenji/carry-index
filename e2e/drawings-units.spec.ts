@@ -15,6 +15,7 @@ import { DRAWINGS, drawingFile, EXTRA_VIEWS, VIEWS } from "../apps/web/src/drawi
 import { UNITS_KEY } from "../apps/web/src/scripts/prefs.ts";
 import { formatImperial, parseUnit } from "../apps/web/src/scripts/units.ts";
 import { recordedViews } from "./drawing-catalogue.ts";
+import { inParts } from "./parts.ts";
 
 const REPO = fileURLToPath(new URL("../", import.meta.url));
 const LISTING = "/backpacks/uhmwpe";
@@ -299,16 +300,13 @@ test("the grid's rounding bound allows a long 45° line and still fails an added
 });
 
 // Chromium single-precision SVG paths drift up to 0.003 units; compare against a 0.003-unit control and 32/255 delta.
-// In fixed parts, because one run over every set grows with the catalogue until it passes its time limit.
-const GRID_PARTS = 12;
-for (let part = 1; part <= GRID_PARTS; part++)
-  test(`the served drawings draw what the build's grid draws, closer than a 0.003 px move, and the committed drawings within the grid's rounding (part ${part} of ${GRID_PARTS})`, {
+for (const { name, items: sets } of inParts(Object.entries(DRAWINGS)))
+  test(`the served drawings draw what the build's grid draws, closer than a 0.003 px move, and the committed drawings within the grid's rounding ${name}`, {
     tag: "@once",
   }, async ({ page, request }) => {
     test.setTimeout(120_000);
     const WORST_LEVELS = 32;
     await page.setContent("<!doctype html><title>compare</title>");
-    const sets = Object.entries(DRAWINGS).filter((_, i) => i % GRID_PARTS === part - 1);
     expect(sets.length).toBeGreaterThan(0);
     for (const [slug, code] of sets) {
       for (const view of [...VIEWS, ...EXTRA_VIEWS]) {

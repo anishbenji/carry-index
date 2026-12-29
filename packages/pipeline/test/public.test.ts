@@ -3458,6 +3458,36 @@ const approved: Record<string, { versions: string[]; comparison?: string }> = {
   "able-carry/able-carry-core-sling": {
     versions: ["able-carry-core-sling-ripstop", "able-carry-core-sling-ultra-200x", "able-carry-core-sling-x-pac-vx21"],
   },
+  "peak-design/peak-design-outdoor-backpack-18l": {
+    versions: ["peak-design-outdoor-backpack-18l-terra-shell-210d"],
+  },
+  "peak-design/peak-design-outdoor-backpack-25l": {
+    versions: ["peak-design-outdoor-backpack-25l-terra-shell-210d"],
+  },
+  "peak-design/peak-design-outdoor-backpack-45l": {
+    versions: ["peak-design-outdoor-backpack-45l-terra-shell-210d"],
+  },
+  "bellroy/bellroy-lite-daypack-20l": {
+    versions: ["bellroy-lite-daypack-20l-dura-lite-nylon"],
+  },
+  "bellroy/bellroy-lite-ready-pack-18l": {
+    versions: ["bellroy-lite-ready-pack-18l-dura-lite-nylon"],
+  },
+  "nomatic/nomatic-system-travel-backpack-31l": {
+    versions: ["nomatic-system-travel-backpack-31l-cordura-500d"],
+  },
+  "goruck/goruck-gr3-45l": { versions: ["goruck-gr3-45l-cordura-1000d"] },
+  "alpaka/alpaka-elements-backpack-pro-24l": {
+    versions: [
+      "alpaka-elements-backpack-pro-24l-axoflux-400d",
+      "alpaka-elements-backpack-pro-24l-axoflux-600d",
+      "alpaka-elements-backpack-pro-24l-x-pac-vx42",
+      "alpaka-elements-backpack-pro-24l-x-pac-x42",
+    ],
+  },
+  "evergoods/evergoods-civic-daily-tote-24l": {
+    versions: ["evergoods-civic-daily-tote-24l-840d-ballistic-nylon"],
+  },
 };
 
 describe("the export CLI lists the data files it read, for the build graph (35 r9, P1)", () => {
