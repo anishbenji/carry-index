@@ -246,6 +246,12 @@ test("every approved listing view loads in order on scroll and bag drawings load
     await page.goto(path);
     const cards = page.locator("#packs .card");
     expect(await cards.count()).toBeGreaterThan(0);
+    // The listing script loads all of the first card's drawings at once, marked by their priority, and makes them lazy
+    // again when the last is decoded, or after 5 s.
+    for (const drawing of await cards.first().locator(".draw img").all()) {
+      await expect(drawing).toHaveJSProperty("fetchPriority", "high");
+      await expect(drawing).toHaveAttribute("loading", "lazy", { timeout: 10_000 });
+    }
     for (const card of await cards.all()) {
       const slug = await card.getAttribute("data-model");
       if (!slug) throw new Error("Card without model");
