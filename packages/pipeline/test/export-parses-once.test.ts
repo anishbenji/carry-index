@@ -1,4 +1,5 @@
 import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { expect, it, vi } from "vitest";
 import { parseDocument } from "yaml";
@@ -7,7 +8,8 @@ import { publicExportFrom } from "../src/public.ts";
 // In a file of its own: the spy slows every YAML parse, and public.test.ts parses the whole catalogue.
 vi.mock("yaml", { spy: true });
 
-const read = (path: string) => readFileSync(fileURLToPath(new URL(`../../../${path}`, import.meta.url)), "utf8");
+const REPO = fileURLToPath(new URL("../../../", import.meta.url));
+const read = (path: string) => readFileSync(join(REPO, path), "utf8");
 
 it("parses each data file once in an export", () => {
   const path = "data/bags/ula-equipment/ula-dragonfly-36l.yaml";
