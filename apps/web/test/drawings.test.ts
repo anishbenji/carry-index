@@ -80,7 +80,7 @@ const referenceFor = (code: string) => (BODY_CENTRES[code]?.side === null ? "fro
 const { parse } = createRequire(join(REPO, "packages/pipeline/package.json"))("yaml") as {
   parse(text: string): { model: { id: string; drawings?: DrawingRecord[] } };
 };
-type DrawingRecord = { file: string; view: string; version?: string; expanded?: true };
+type DrawingRecord = { file: string; view: string; version?: string; expanded?: true; state?: string };
 const declared = new Map<string, { file: string; view: string }[]>();
 for (const path of readdirSync(join(REPO, "data/bags"), { recursive: true, encoding: "utf8" })) {
   if (!path.endsWith(".yaml")) continue;
@@ -110,12 +110,17 @@ const SYNTHETIC_CENTRES = Object.fromEntries(
 );
 
 function approvals(repo: string, refuse: ReadonlySet<string> = new Set()) {
-  return Object.entries(DRAWINGS).map(([slug, code]) => ({
-    slug,
-    drawings: (["front", "side", "back", "iso"] as const)
-      .filter((view) => existsSync(`${repo}${drawingFile(code, view)}`) && !refuse.has(`${slug} ${view}`))
-      .map((view) => ({ view: CATALOGUE_VIEW[view], file: drawingFile(code, view) })),
-  }));
+  return Object.entries(DRAWINGS).map(([key, code]) => {
+    // A state's rows say so, and its bag has the slug before it.
+    const [, bag = "", state] = /^([^#]+)#([A-Z0-9].*)$/.exec(key) ?? [];
+    return {
+      slug: state ? bag : key,
+      code,
+      drawings: (["front", "side", "back", "iso"] as const)
+        .filter((view) => existsSync(`${repo}${drawingFile(code, view)}`) && !refuse.has(`${key} ${view}`))
+        .map((view) => ({ view: CATALOGUE_VIEW[view], file: drawingFile(code, view), ...(state && { state }) })),
+    };
+  });
 }
 
 function servedAddress(files: ReadonlyMap<string, string>, file: string): string {
@@ -125,14 +130,20 @@ function servedAddress(files: ReadonlyMap<string, string>, file: string): string
 }
 
 /** The approvals of one drawing set, so a test of one set does not serve every other. */
-const only = (code: string, all = approvals(REPO)) => all.filter(({ slug }) => DRAWINGS[slug] === code);
+const only = (code: string, all = approvals(REPO)) => all.filter((bag) => bag.code === code);
 
-let committed: ReturnType<typeof loadDrawings>["sets"] | undefined;
+type Loaded = ReturnType<typeof loadDrawings>;
+/** A bag's own sets and those of its other states together. */
+const everySet = ({ sets, states }: Pick<Loaded, "sets" | "states">) => ({ ...sets, ...states });
+const isState = (key: string) => /#[A-Z0-9]/.test(key);
+
+let committed: Loaded | undefined;
 /** Every committed set with its figures. Its drawings are read and checked but not served, so its addresses are not the site's. */
-const committedSets = () => {
-  committed ??= loadDrawings(REPO, approvals(REPO), BODY_BOXES, BODY_CENTRES, (text) => text).sets;
+const loadCommitted = () => {
+  committed ??= loadDrawings(REPO, approvals(REPO), BODY_BOXES, BODY_CENTRES, (text) => text);
   return committed;
 };
+const committedSets = () => loadCommitted().sets;
 // Four tests read these sets; no one of them should pay for reading every drawing inside its own time limit.
 beforeAll(() => void committedSets());
 
@@ -153,7 +164,7 @@ const COMPACTED_TODAY = new Set([
 
 // Independent of the build's converter, so the two cannot share a mistake.
 function absolutePoints(d: string, add = (a: number, b: number) => a + b): Array<{ cmd: string; pts: number[] }> {
-  const tokens = d.match(/[MLQZmlqz]|[-+]?(?:\d+\.?\d*|\.\d+)/g) ?? [];
+  const tokens = d.match(/[MLQCSZmlqcsz]|[-+]?(?:\d+\.?\d*|\.\d+)/g) ?? [];
   const out: Array<{ cmd: string; pts: number[] }> = [];
   let x = 0;
   let y = 0;
@@ -175,7 +186,7 @@ function absolutePoints(d: string, add = (a: number, b: number) => a + b): Array
     } else if (cmd === "M") cmd = "L";
     else if (cmd === "m") cmd = "l";
     const rel = cmd === cmd.toLowerCase();
-    const count = cmd.toUpperCase() === "Q" ? 4 : 2;
+    const count = { Q: 4, S: 4, C: 6 }[cmd.toUpperCase()] ?? 2;
     const args = tokens.slice(i, i + count).map(Number);
     i += count;
     const pts = args.map((v, k) => (rel ? add(k % 2 === 0 ? x : y, v) : v));
@@ -972,8 +983,10 @@ describe("loadDrawings", () => {
     "loads the declared views of mapped bag $slug from the repository, cleaned, with their sizes",
     ({ slug, mapped }) => {
       const models = catalogue.models.filter((model) => model.slug === slug);
-      const { sets, files, pictures } = loadDrawings(REPO, models);
+      const { files, pictures, ...loaded } = loadDrawings(REPO, models);
+      const sets = everySet(loaded);
       expect(Object.keys(sets)).toEqual(mapped.map(([key]) => key));
+      expect(Object.keys(loaded.states)).toEqual(Object.keys(sets).filter(isState));
       expect([...pictures.keys()]).toEqual(mapped.map(([key]) => (sets[key]?.iso ?? sets[key]?.front)?.src));
       let count = 0;
       for (const [key, code] of mapped) {
@@ -982,9 +995,11 @@ describe("loadDrawings", () => {
           [];
         const set = sets[key];
         const address = (view: View) => servedAddress(files, drawingFile(code, view));
-        expect(set?.front.src).toBe(address("front"));
+        expect(set?.front?.src).toBe(expectedViews(code).includes("front") ? address("front") : undefined);
+        // Only a state may be a ¾ alone.
+        expect(set?.front !== undefined || isState(key)).toBe(true);
         expect(set?.side?.src).toBe(referenceFor(code) === "front" ? undefined : address("side"));
-        expect(set?.front.width).toBeGreaterThan(0);
+        expect((set?.front ?? set?.iso)?.width).toBeGreaterThan(0);
         expect(set?.back?.src).toBe(expectedViews(code).includes("back") ? address("back") : undefined);
         expect(set?.iso?.src).toBe(expectedViews(code).includes("iso") ? address("iso") : undefined);
         for (const [i, extra] of extras.entries()) {
@@ -1228,9 +1243,10 @@ describe("loadDrawings without the extra views", () => {
           writeFileSync(join(repo, drawingFile(code, view)), SVG);
         }
       }
-      const { sets, files, pictures } = loadDrawings(repo, approvals(`${repo}/`), {}, SYNTHETIC_CENTRES);
+      const { files, pictures, ...loaded } = loadDrawings(repo, approvals(`${repo}/`), {}, SYNTHETIC_CENTRES);
+      const sets = everySet(loaded);
       expect(files.size).toBe(Object.keys(DRAWINGS).length * 2);
-      expect([...pictures.keys()]).toEqual(Object.values(sets).map(({ front }) => front.src));
+      expect([...pictures.keys()]).toEqual(Object.keys(DRAWINGS).map((key) => sets[key]?.front?.src));
       for (const set of Object.values(sets)) expect([set.back, set.iso]).toEqual([undefined, undefined]);
       const [code] = Object.values(DRAWINGS);
       const approved = approvals(`${repo}/`);
@@ -1474,7 +1490,8 @@ describe("loadDrawings reads only the catalogue's approved drawings (35 r8, P1)"
   it("assembles every mapped bag's set from its own files when the build loads them all in one call", async () => {
     const { repo, done } = await fullRepo();
     try {
-      const { sets, files } = loadDrawings(repo, approvals(repo), {}, SYNTHETIC_CENTRES);
+      const { files, ...loaded } = loadDrawings(repo, approvals(repo), {}, SYNTHETIC_CENTRES);
+      const sets = everySet(loaded);
       expect(new Set(Object.keys(sets))).toEqual(new Set(Object.keys(DRAWINGS)));
       for (const [mapped, mappedCode] of Object.entries(DRAWINGS)) {
         const set = sets[mapped];
@@ -2094,7 +2111,7 @@ describe("loadDrawings: body boxes", () => {
   });
 
   it("draws the body of every front, side and back exactly as tall as its height line", () => {
-    const sets = committedSets();
+    const sets = everySet(loadCommitted());
     for (const [slug, code] of Object.entries(DRAWINGS)) {
       const set = sets[slug];
       if (!set) throw new Error(`no set for ${slug}`);
@@ -2239,7 +2256,7 @@ describe("loadDrawings: the body tables must match the drawings", () => {
 
 describe("loadDrawings: base alignment", () => {
   it("gives every level front, side and back its body's base in the trimmed frame, and a ¾ or a tilted view none", () => {
-    const sets = committedSets();
+    const sets = everySet(loadCommitted());
     for (const [slug, code] of Object.entries(DRAWINGS)) {
       for (const view of ["front", "side", "back", "iso"] as const) {
         const drawing = sets[slug]?.[view];
