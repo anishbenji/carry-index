@@ -142,10 +142,15 @@ test.each(["pass", "header", "noindex", "stale", "fragment", "query", "location"
 );
 
 test.each([
-  ["to another numbered page", "/totes /bags/page/2#totes 302\n", true],
-  ["back to the first page", "/totes /bags#totes 302\n", true],
+  ["to another numbered page of /bags", "/totes /bags/page/2#totes 302\n", true],
+  ["back to the first page of /bags", "/totes /bags#totes 302\n", true],
   ["to another type", "/totes /bags/page/2#duffels 302\n", false],
-])("main's address of a type may move %s of /bags: %s", async (_, rule, passes) => {
+  ["to a page 1", "/totes /bags/page/1#totes 302\n", false],
+  ["to a page 0", "/totes /bags/page/0#totes 302\n", false],
+  ["to a page 02", "/totes /bags/page/02#totes 302\n", false],
+  ["below a numbered page", "/totes /bags/page/2/x#totes 302\n", false],
+  ["to another list", "/totes /slings/page/2#totes 302\n", false],
+])("main's address of a type may move %s: %s", async (_, rule, passes) => {
   const site = minimalSite({ _redirects: rule });
   try {
     const body = '<main id="backpacks"></main>';

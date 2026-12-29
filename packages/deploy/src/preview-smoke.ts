@@ -116,7 +116,7 @@ export async function smoke(dir: string, origin: string, read: Read, mainRedirec
       throw new Error("invalid listing slash redirect");
   }
   // A type can move to another numbered page of /bags as bags are added.
-  const onAnyPage = (rule: string) => rule.replace(/ \/bags\/page\/\d+#/, " /bags#");
+  const onAnyPage = (rule: string) => rule.replace(/ \/bags\/page\/(?:[2-9]|[1-9]\d+)#/, " /bags#");
   const kept = new Set([...present, ...retired].map(onAnyPage));
   if (redirectRules(mainRedirects).some((rule) => !kept.has(onAnyPage(rule))))
     throw new Error("missing short-address redirect from main");
