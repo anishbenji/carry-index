@@ -207,6 +207,9 @@ const WORD = /\p{L}+(?:'\p{L}+)*/gu;
 /** A character that joins a run of letters into a longer token: a digit, an underscore or a hyphen. */
 const JOINER = /[\p{N}_-]/u;
 
+/** Whether `char` would make a word beside it longer ("" for a line's end does not). */
+export const extendsWord = (char: string): boolean => WORD_CHAR.test(char) || JOINER.test(char);
+
 /**
  * Each word repeated straight after itself with one space between ("not not", "The the"), by one forward scan over the
  * line's words. Only whole words count: a word glued to a digit, underscore or hyphen ("3mm mm", "the 2x x scale",

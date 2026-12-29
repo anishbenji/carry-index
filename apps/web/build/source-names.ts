@@ -12,8 +12,9 @@ export function sourceNames(catalogue: unknown): ReadonlySet<string> {
   return names;
 }
 
-const MARK = new RegExp(`\\s${NAME_MARK}(?=[\\s=/>])`, "g");
-const MARKED = new RegExp(`\\s${NAME_MARK}(?:="")?(?:\\s[^<>]*)?>([^<]*)</`, "g");
+// Any mention counts, in any case, as the check reads attribute names: one `MARKED` cannot read stops the build.
+const MARK = new RegExp(NAME_MARK, "gi");
+const MARKED = new RegExp(`\\s${NAME_MARK}(?:="")?(?:\\s[^<>]*)?>([^<]*)</`, "gi");
 
 /** The page, or an error when it marks anything but a source's whole name: the mark relaxes the copy check. */
 export function checkSourceNames(html: string, names: ReadonlySet<string>): string {

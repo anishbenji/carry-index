@@ -456,16 +456,36 @@ describe("idiom-doubled-word: a forward scan over whole words", () => {
         '<p><a aria-label="Half Half Travel" href="/">x</a></p>',
         "Half Half",
       ],
+      ["a longer name in a label", `<p>${label("Half Half Travelling on the Example Pack")}</p>`, "Half Half"],
+      ["the name before a hyphen in a label", `<p>${label("Half Half Travel-Size")}</p>`, "Half Half"],
+      ["the name in a picture description", `<p>${name}</p><img alt="Half Half Travel" src="/a.png">`, "Half Half"],
+      [
+        "the name in a label of anything but a link",
+        `<p>${name}</p><i aria-label="Half Half Travel"></i>`,
+        "Half Half",
+      ],
+      ["a space at the end of a mark", '<p><b data-name="">Half Travel </b>travel guides</p>', "Travel travel"],
+      ["a space at the start of a mark", '<p>The<b data-name=""> the Half</b></p>', "The the"],
+      ["a no-break space inside a mark", '<p><b data-name="">Half&nbsp;Half Travel</b></p>', "Half Half"],
       ["a mark around more than plain text", '<p><span data-name="">the <b>the</b> pack</span></p>', "the the"],
     ])("still fails %s", (_, html, phrase) => {
       expect(found(page(html))).toEqual(doubled(phrase));
       expect(hasCopyProblem(page(html))).toBe(true);
     });
 
+    it("still fails the name in the page's description", () => {
+      const described = page(`<p>${name}</p>`).replace(
+        "<title>",
+        '<meta name="description" content="Half Half Travel"><title>',
+      );
+      expect(found(described)).toEqual(doubled("Half Half"));
+    });
+
     it("turns off no other rule", () => {
       const other = page('<p>Read <span data-name="">Robust Robust Reviews</span>.</p>');
       expect(found(other)).toEqual([{ rule: "idiom-chatbot-word", phrase: "Robust" }]);
-      expect(rules(page('<p><span data-name="">Do the heavy lifting</span></p>'))).toEqual(["idiom-heavy-lifting"]);
+      for (const words of ["Do the heavy lifting", "Do the  heavy lifting", "Do the &nbsp;heavy lifting"])
+        expect(rules(page(`<p><span data-name="">${words}</span></p>`))).toEqual(["idiom-heavy-lifting"]);
     });
   });
 

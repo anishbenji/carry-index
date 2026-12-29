@@ -70,6 +70,7 @@ describe("checkSourceNames", () => {
       const ok = `<p><a ${mark} href="https://example.com/">Smith &amp; Sons</a><b ${mark}>Smith &amp; Sons</b></p>`;
       expect(checkSourceNames(ok, names)).toBe(ok);
     }
+    expect(() => checkSourceNames("<p DATA-NAME>the the</p>", names)).toThrow(/not "the the"/);
     for (const inner of ["the the", "Example Pack", "Smith", ""])
       expect(() => checkSourceNames(`<p data-name="">${inner}</p>`, names)).toThrow(/not "/);
     for (const html of ['<p data-name=""><b>Smith</b></p>', '<p data-name="x">Smith</p>'])
