@@ -15,7 +15,7 @@ import { initDirectory } from "../src/scripts/directory-dom.ts";
 import { catalogue } from "./real-catalogue.ts";
 
 const repo = join(import.meta.dirname, "../../..");
-const NOT_FABRICS = ["index", "compare", "glossary", "nylon-makers"];
+const NOT_FABRICS = ["index", "compare", "glossary", "nylon-makers", "polyester-makers"];
 
 /** A grade with a note of its own is listed as UHMWPE. This is how a bag names it, for the made-up bag that tests it. */
 const GRADES: Readonly<Record<string, string>> = {
@@ -119,7 +119,7 @@ it("has every fabric in the data in each place it should be", () => {
     ),
   );
   const parts = [...articles.values()].filter(({ sheet }) => sheet.parent !== undefined);
-  expect(parts.length, "pages that belong to a fabric note").toBe(3);
+  expect(parts.length, "pages that belong to a fabric note").toBe(4);
   for (const { sheet } of parts) {
     const note = [...articles.values()].find((article) => article.sheet.path === sheet.parent);
     expect(linked(note?.blocks ?? []).has(sheet.path), "the article a page belongs to links to it").toBe(true);

@@ -1689,7 +1689,7 @@ describe("staticSite", () => {
     const sections = new Map<string, string[]>();
     for (const [id, family] of Object.entries(families)) {
       // These bags have a page of their own.
-      const own = id === "nylon" || id === "x-pac" || id === "ultra";
+      const own = id === "nylon" || id === "x-pac" || id === "ultra" || id === "polyester";
       const doc = parse(`fabrics/${id}${own ? "-makers" : ""}.html`);
       const list = [...doc.querySelectorAll(own ? "main h2, main li" : "section:has(> h2#fabric-bags) :is(h3, li)")];
       const makers: string[] = [];
@@ -1800,10 +1800,15 @@ describe("staticSite", () => {
         }
       }
     }
-    for (const id of ["ultra", "ultra-makers"]) {
-      const line = parse(`fabrics/${id}.html`).querySelector("h2#fabric-bags + p");
-      expect(line?.textContent, id).toBe("See every bag in ULTRA.");
-      expect(line?.querySelector("a")?.getAttribute("href"), id).toBe("/bags?fabric=ultra");
+    for (const [id, name] of [
+      ["ultra", "ULTRA"],
+      ["polyester", "polyester"],
+    ]) {
+      for (const page of [id, `${id}-makers`]) {
+        const line = parse(`fabrics/${page}.html`).querySelector("h2#fabric-bags + p");
+        expect(line?.textContent, page).toBe(`See every bag in ${name}.`);
+        expect(line?.querySelector("a")?.getAttribute("href"), page).toBe(`/bags?fabric=${id}`);
+      }
     }
     const pages: Record<string, string> = {
       uhmwpe: "UHMWPE",

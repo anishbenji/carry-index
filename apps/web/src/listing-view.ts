@@ -155,9 +155,14 @@ export const FAMILY_NOTES: ReadonlyMap<string, string> = new Map([
   ["Ultradyne", `${fabricPath("uhmwpe")}#house`],
 ]);
 
-/** A maker's own nylon links to the maker's section on "Nylon by maker", which lists the bag; any other to its note. */
+/**
+ * A maker's own nylon or polyester links to the maker's section on "Nylon by maker" or "Polyester by maker", which lists
+ * the bag; any other to its note.
+ */
 function familyNote({ family, maker }: PublicBuild["shellFabrics"][number]): string | undefined {
-  return maker && family === "nylon" ? `${fabricPath("nylon-makers")}#${makerId(maker)}` : FAMILY_NOTES.get(family);
+  return maker && (family === "nylon" || family === "polyester")
+    ? `${fabricPath(`${family}-makers`)}#${makerId(maker)}`
+    : FAMILY_NOTES.get(family);
 }
 
 /**
