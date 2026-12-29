@@ -414,6 +414,13 @@
   },
   {
     "file": "chart-popup.spec.ts",
+    "title": "a bag picked from the list has its popup beside it when its dot first shows at the window's edge",
+    "tag": "once",
+    "reason": "On a phone the popup is fixed to the foot of the window; dark changes no behaviour.",
+    "proof": "Run 29 Dec 2026: with the popup settled as soon as the dot was whole it failed desktop-light."
+  },
+  {
+    "file": "chart-popup.spec.ts",
     "title": "moving the mouse from one version's dot to another marks the other's row, and the popup stays put",
     "tag": "once",
     "reason": "Needs a mouse, which phones lack; dark changes no behaviour.",

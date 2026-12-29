@@ -16,7 +16,7 @@ import {
   uniqueBuildIds,
   volumeShape,
 } from "./catalogue.ts";
-import { entryOf, InputError, idSchema, keyByLength, readYaml, zodProblems } from "./input-errors.ts";
+import { entryOf, InputError, idSchema, keyByLength, readYaml, readYamlOnce, zodProblems } from "./input-errors.ts";
 import { brandIdSchema, galleryOf } from "./photos.ts";
 
 /*
@@ -353,8 +353,8 @@ function published(raw: string | undefined, where: string): string | undefined {
 /** Zod's issues as `field.path: code`, joined: the place and kind, never the message or value (35 r9). */
 const issues = zodProblems;
 
-function parseFile<T extends z.ZodType>(schema: T, path: string, text: string): z.infer<T> {
-  const result = schema.safeParse(readYaml(path, text));
+function parseFile<T extends z.ZodType>(schema: T, path: string, text: string, read = readYaml): z.infer<T> {
+  const result = schema.safeParse(read(path, text));
   if (!result.success) throw new InputError(`${path}: ${issues(result.error, schema)}`);
   return result.data;
 }
@@ -1448,17 +1448,18 @@ function collabOf(
  * left out. Fails on the first problem, naming the file and field.
  */
 export function publicExportFrom(input: PublicInput, onWithheld: (w: Withheld) => void = () => {}): PublicCatalogue {
-  const base = exportFrom(input);
+  const read = readYamlOnce();
+  const base = exportFrom(input, read);
   const caps = exportCaps.safeParse(base);
   if (!caps.success) throw new InputError(`catalogue export: ${issues(caps.error, exportCaps)}`);
   const listed = base.listing.flatMap((m) => m.builds);
   if (listed.length > MAX_LISTED_BUILDS) {
     throw new InputError("catalogue export: listing: more than 1000 builds listed");
   }
-  const brands = parseFile(brandsFile, BRANDS_PATH, input.brands);
-  const materials = parseFile(materialsFile, MATERIALS_PATH, input.materials);
+  const brands = parseFile(brandsFile, BRANDS_PATH, input.brands, read);
+  const materials = parseFile(materialsFile, MATERIALS_PATH, input.materials, read);
   const sources = parseFile(sourcesFile, SOURCES_PATH, input.sources);
-  const section = parseFile(sectionFile, SECTION_PATH, input.section);
+  const section = parseFile(sectionFile, SECTION_PATH, input.section, read);
   const rates = parseFile(exchangeRatesSchema, "data/exchange-rates.yaml", input.rates ?? "{}");
   const ctx = new Context(sources, rates, onWithheld);
 
@@ -1470,7 +1471,7 @@ export function publicExportFrom(input: PublicInput, onWithheld: (w: Withheld) =
 
   const files = new Map<string, { path: string; data: ModelFile }>();
   for (const { path, text } of input.models) {
-    const data = parseFile(modelFile, path, text);
+    const data = parseFile(modelFile, path, text, read);
     uniqueBuildIds(path, data.variants);
     files.set(data.model.id, { path, data });
     for (const page of data.variants.flatMap(variantPages)) ctx.versionPages.add(page);

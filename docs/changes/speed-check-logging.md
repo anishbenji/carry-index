@@ -1,1 +1,0 @@
-No change to the site. The speed check now also logs each page load's layouts before the largest paint, when its font's response ended, and its longest tasks. The blocking-time check after a deploy logs a short summary of every load, not only the slow ones, and the machine's processor. Limits and results are unchanged.
