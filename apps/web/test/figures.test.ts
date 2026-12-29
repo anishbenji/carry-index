@@ -14,7 +14,7 @@ describe("the committed figures", () => {
     a.blocks.flatMap((b) => (b.kind === "figures" ? b.items.map((f) => ({ sheet: a.sheet.id, f })) : [])),
   );
 
-  // Held back: including these six pushed /fabrics to 14,137 B against its 14 kB edge budget.
+  // Held back when they pushed /fabrics to 14,137 B, over the 14,000 B it had then.
   const held = ["index-1.svg", "index-2.svg", "index-3.svg", "index-4.svg", "index-5.svg", "index-6.svg"];
 
   it("are all SVG files, each placed in exactly one article but the held-back six, passing the cleaner with a title", () => {

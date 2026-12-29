@@ -432,7 +432,7 @@ const rulesOf = (css: string): string[] =>
  * The rules only some fabric notes use (the at-a-glance box, figures, code and notes) sit in the shared sheet inside
  * `@supports (--note-extras: 1) { … }`, a condition every browser passes (`src/notes.css`). The build strips that block
  * from the sheet of every page that uses none of them, so the fabric notes hub, about, sources, 404, listing and bag
- * pages do not carry it (the hub was within 15 bytes of its 14 kB budget). Returns the sheet without the block, or the
+ * pages do not carry it. Returns the sheet without the block, or the
  * sheet as it is when it has none; throws on a block that does not close.
  */
 export function withoutNoteExtras(css: string): string {
@@ -481,7 +481,7 @@ function withoutFlagBlocks(css: string, flag: string, what: string, keepRules = 
 /**
  * Galleries, open or packed views, missing drawings, unverified figures and multiple builds cost enough to strip where
  * unused.
- * Each optional block sits inside `@supports (--<flag>: 1) { … }` so pages near their 16 kB budget do not carry all of
+ * Each optional block sits inside `@supports (--<flag>: 1) { … }` so pages do not carry all of
  * them. A page that draws one on a sheet without it fails the build (`assembleSite`). Throws on a block that does not
  * close.
  */

@@ -438,26 +438,18 @@ describe("evaluateRouteBudgets: the 90% cutoff (review r2)", () => {
     );
   });
 
-  it("holds the committed listings to 39,999 B, the pages of /bags to 36,000 B, bag pages to 16,000 B, the nylon makers page to 18,000 B and every other non-listing route to 14,000 B", () => {
+  it("holds the committed list pages, /bags included, to 39,999 B and every other page to 18,000 B", () => {
     const parsed = parseRouteBudgets(REAL);
     if (!parsed.ok) throw new Error("the committed budgets do not parse");
-    for (const name of ["listing", "backpacks", "backpack-comparison", "collection"] as const) {
+    for (const name of ["listing", "backpacks", "backpack-comparison", "directory", "collection"] as const) {
       const row = parsed.budgets.routeTypes[name];
       if (row === undefined) throw new Error(`no ${name} route type`);
       expect(largestPassingSize(row), name).toBe(39_999);
     }
-    const { directory, bag } = parsed.budgets.routeTypes;
-    if (directory === undefined) throw new Error("no directory route type");
-    expect(largestPassingSize(directory)).toBe(36_000);
-    if (bag === undefined) throw new Error("no bag route type");
-    expect(largestPassingSize(bag)).toBe(16_000);
-    const nylonMakers = parsed.budgets.routeTypes["nylon-makers"];
-    if (nylonMakers === undefined) throw new Error("no nylon-makers route type");
-    expect(largestPassingSize(nylonMakers)).toBe(18_000);
-    for (const name of ["home", "item", "learn", "journal", "site"] as const) {
+    for (const name of ["home", "bag", "item", "learn", "journal", "site"] as const) {
       const row = parsed.budgets.routeTypes[name];
       if (row === undefined) throw new Error(`no ${name} route type`);
-      expect(largestPassingSize(row), name).toBe(14_000);
+      expect(largestPassingSize(row), name).toBe(18_000);
     }
   });
 
@@ -484,39 +476,41 @@ describe("evaluateRouteBudgets: the 90% cutoff (review r2)", () => {
     throw new Error(`no page just over ${limit} B found`);
   };
 
-  it("passes the nylon makers page at 16,000 B and fails it just over 18,000 B, and its neighbours just over 14,000 B, under the committed budgets", () => {
-    const neighbours = ["fabrics.html", "fabrics/nylon.html", "fabrics/ultra.html", "fabrics/x-pac-makers.html"];
-    const over14k = htmlOver(14_000).html;
-    const makers = "fabrics/nylon-makers.html";
-    expect(evaluateRouteBudgets(site({ [makers]: htmlOver(16_000).html, ...CAPPED })).ok).toBe(true);
-    const over = evaluateRouteBudgets(
-      site({ [makers]: htmlOver(18_000).html, ...Object.fromEntries(neighbours.map((f) => [f, over14k])), ...CAPPED }),
-    );
+  it("passes the fabric pages, the nylon makers page among them, at 16,000 B and fails them just over 18,000 B under the committed budgets", () => {
+    const files = [
+      "fabrics.html",
+      "fabrics/nylon.html",
+      "fabrics/nylon-makers.html",
+      "fabrics/ultra.html",
+      "fabrics/x-pac-makers.html",
+    ];
+    const all = (html: string) =>
+      evaluateRouteBudgets(site({ ...Object.fromEntries(files.map((f) => [f, html])), ...CAPPED }));
+    expect(all(htmlOver(16_000).html).ok).toBe(true);
+    const over = all(htmlOver(18_000).html);
     expect(over.ok).toBe(false);
     const failing = (file: string) => over.lines.find((line) => line.includes(`${file} (`) && line.includes("HTML"));
-    expect(failing(makers)).toMatch(/\(nylon-makers\): HTML .*limit 18000 B: FAIL/);
-    for (const file of neighbours) expect(failing(file), file).toMatch(/\(learn\): HTML .*limit 14000 B: FAIL/);
+    for (const file of files) expect(failing(file), file).toMatch(/\(learn\): HTML .*limit 18000 B: FAIL/);
   });
 
-  it("fails a listing just over 39,999 B, a bag page just over 16,000 B and a non-bag page just over 14,000 B under the committed budgets", () => {
-    const between14kAnd16k = htmlOver(14_000);
-    expect(between14kAnd16k.size).toBeGreaterThan(14_000);
-    expect(between14kAnd16k.size).toBeLessThanOrEqual(16_000);
-    expect(evaluateRouteBudgets(site({ "bags/sample.html": between14kAnd16k.html, ...CAPPED })).ok).toBe(true);
-    const gearFail = evaluateRouteBudgets(site({ "gear/sample.html": between14kAnd16k.html, ...CAPPED }));
-    expect(gearFail.ok).toBe(false);
-    expect(gearFail.lines.join("\n")).toContain("gear/sample.html (item): HTML");
-    expect(gearFail.lines.join("\n")).toContain("limit 14000 B: FAIL");
-    const aboutFail = evaluateRouteBudgets(site({ "about.html": between14kAnd16k.html, ...CAPPED }));
-    expect(aboutFail.ok).toBe(false);
-    expect(aboutFail.lines.join("\n")).toContain("limit 14000 B: FAIL");
-
-    const over16k = htmlOver(16_000);
-    expect(over16k.size).toBeGreaterThan(16_000);
-    const bagFail = evaluateRouteBudgets(site({ "bags/sample.html": over16k.html, ...CAPPED }));
-    expect(bagFail.ok).toBe(false);
-    expect(bagFail.lines.join("\n")).toContain("bags/sample.html (bag): HTML");
-    expect(bagFail.lines.join("\n")).toContain("limit 16000 B: FAIL");
+  it("fails a list page just over 39,999 B and any other page just over 18,000 B under the committed budgets", () => {
+    const others = {
+      "index.html": "home",
+      "bags/sample.html": "bag",
+      "gear/sample.html": "item",
+      "about.html": "site",
+    };
+    const under = htmlOver(16_000);
+    expect(under.size).toBeLessThanOrEqual(18_000);
+    const over = htmlOver(18_000);
+    expect(over.size).toBeGreaterThan(18_000);
+    for (const [file, type] of Object.entries(others)) {
+      expect(evaluateRouteBudgets(site({ [file]: under.html, ...CAPPED })).ok, file).toBe(true);
+      const fail = evaluateRouteBudgets(site({ [file]: over.html, ...CAPPED }));
+      expect(fail.ok, file).toBe(false);
+      expect(fail.lines.join("\n")).toContain(`${file} (${type}): HTML`);
+      expect(fail.lines.join("\n")).toContain("limit 18000 B: FAIL");
+    }
 
     const listWrap = (body: string) => page(`<header>top</header><ol class="cards"><li>${body}</li></ol>`);
     const between36kAnd40k = htmlOver(36_000, listWrap);
@@ -614,7 +608,7 @@ describe("matchRouteTypes", () => {
       "fabrics.html": "learn",
       "fabrics/ultra.html": "learn",
       "fabrics/nylon.html": "learn",
-      "fabrics/nylon-makers.html": "nylon-makers",
+      "fabrics/nylon-makers.html": "learn",
       "fabrics/x-pac-makers.html": "learn",
       "fabrics/new-fabric.html": "learn",
       "glossary.html": "learn",
@@ -626,9 +620,6 @@ describe("matchRouteTypes", () => {
       "sources/makers.html": "site",
       "404.html": "site",
     });
-    expect(matchRouteTypes(["fabrics/nylon-makers-2.html"], budgets).problems).toEqual([
-      "route size: fabrics/nylon-makers-2.html: a built page that matches no route type",
-    ]);
   });
 
   it("refuses a page two route types claim", () => {
@@ -761,7 +752,7 @@ describe("the committed route budgets", () => {
     expect(parsed.ok ? [] : parsed.problems).toEqual([]);
   });
 
-  it("stay within ADR-0017 and its route-type, bag-page-limit, list-page-limit and nylon-makers-limit amendments", () => {
+  it("stay within ADR-0017 and its route-type, list-page-limit and two-page-limits amendments", () => {
     if (!parsed.ok) throw new Error("the committed budgets do not parse");
     expect(adr0017Problems(parsed.budgets)).toEqual([]);
   });

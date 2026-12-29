@@ -1,7 +1,8 @@
 # Amendment to ADR-0056: `/bags` in numbered pages
 
 - **Status:** Proposed (2026-12-28). The owner decided on 2026-12-28 that `/bags` has numbered pages; the record is
-  accepted when the owner merges its pull request
+  accepted when the owner merges its pull request. Its 36,000 B page limit is replaced by ADR-0017's
+  [two-page-limits amendment](0017-two-page-limits.md) (29 Dec 2026): 39,999 B
 - **Amends:** [ADR-0056](../0056-addresses.md), which lists every bag on one page; the
   [list page limit](0017-list-page-limit.md) of ADR-0017, for `/bags` alone; and [ADR-0015](../0015-static-first.md) and
   [ADR-0051](../0051-controls-after-paint.md), for one inline script on these pages

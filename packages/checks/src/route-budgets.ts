@@ -51,12 +51,16 @@ export function loadRouteBudgets(
   return parseRouteBudgets(readFileSync(path, "utf8"));
 }
 
+/** The two page size limits in bytes (ADR-0017's two-page-limits amendment): list pages, and every other page. */
+const LIST_HTML_LIMIT = 39_999;
+const PAGE_HTML_LIMIT = 18_000;
+
 const LISTING_TYPES = new Set(["listing", "backpacks", "backpack-comparison", "directory", "collection"]);
 
 /**
- * Where `budgets` go past ADR-0017 and its route-type, bag-page-limit, list-page-limit and nylon-makers-limit
- * amendments, or past the limit of /bags in ADR-0056's numbered-pages amendment, one line per breach naming the route
- * type or file cap; empty when they stay within. Changing a figure here needs a recorded decision.
+ * Where `budgets` go past ADR-0017 and its route-type, list-page-limit and two-page-limits amendments, one line per
+ * breach naming the route type or file cap; empty when they stay within. Changing a figure here needs a recorded
+ * decision.
  */
 export function adr0017Problems(budgets: RouteBudgets): string[] {
   const problems: string[] = [];
@@ -68,22 +72,15 @@ export function adr0017Problems(budgets: RouteBudgets): string[] {
     if (value !== wanted) problems.push(`${what} is ${String(value)}, ADR-0017 sets ${String(wanted)}`);
   };
   const { routeTypes, files } = budgets;
-  if (routeTypes.bag === undefined) problems.push("bag: no route type, ADR-0017 sets one");
   for (const [name, row] of Object.entries(routeTypes)) {
     if (LISTING_TYPES.has(name)) {
-      exactly(`${name}: html`, row.html, name === "directory" ? 36_000 : 39_999);
+      exactly(`${name}: html`, row.html, LIST_HTML_LIMIT);
       exactly(`${name}: failAt`, row.failAt, 1);
       atMost(`${name}: fold html`, row.fold?.html, 14_000);
       atMost(`${name}: javascript limit`, row.javascript.limit, 15_000);
       if (row.forecast === undefined) problems.push(`${name}: forecast is missing, ADR-0017 sets one`);
-    } else if (name === "bag" || name === "nylon-makers") {
-      exactly(`${name}: html`, row.html, name === "bag" ? 16_000 : 18_000);
-      if (name === "nylon-makers") exactly(`${name}: pages`, row.pages.join(), "fabrics/nylon-makers.html");
-      atMost(`${name}: failAt`, row.failAt, 1);
-      atMost(`${name}: javascript limit`, row.javascript.limit, 8_000);
-      exactly(`${name}: javascript counts`, row.javascript.counts, "widget-code-included");
     } else {
-      atMost(`${name}: html`, row.html, 14_000);
+      exactly(`${name}: html`, row.html, PAGE_HTML_LIMIT);
       atMost(`${name}: failAt`, row.failAt, 1);
       atMost(`${name}: javascript limit`, row.javascript.limit, 8_000);
       exactly(`${name}: javascript counts`, row.javascript.counts, "widget-code-included");

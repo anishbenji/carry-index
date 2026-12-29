@@ -4,7 +4,8 @@
   [ADR-0056](../0056-addresses.md) on 2026-12-08 (addresses, not numbers), by the
   [bag-page-limit amendment](0017-bag-page-limit.md) on 2026-12-20 (`/bags/<slug>` HTML raised to 16 KB) and by the
   [list-page-limit amendment](0017-list-page-limit.md) on 2026-12-20 (listing HTML raised from 35,999 B to 39,999 B,
-  dropping the 90% early stop while keeping 20 full cards in HTML)
+  dropping the 90% early stop while keeping 20 full cards in HTML); its HTML limits are replaced by the
+  [two-page-limits amendment](0017-two-page-limits.md) (29 Dec 2026)
 - **Proposed amendments:** [Deferred backpack chart files](0017-chart-files.md),
   [the same on every list that loads them](0017-chart-files-lists.md),
   [the airline summary's address](0017-airline-summary.md),
