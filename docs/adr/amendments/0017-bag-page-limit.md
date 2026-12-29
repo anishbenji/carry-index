@@ -1,6 +1,7 @@
 # Amendment to ADR-0017: 16,000-byte HTML limit for bag detail pages
 
-- **Status:** Accepted (owner, 2026-12-20)
+- **Status:** Accepted (owner, 2026-12-20); its limit is replaced by the
+  [two-page-limits amendment](0017-two-page-limits.md) (29 Dec 2026)
 - **Amends:** [ADR-0017](../0017-budgets.md) (N2), its [route-type budgets amendment](0017-route-type-budgets.md)
   (4 Dec 2026) and its [gallery-photos amendment](0017-gallery-photos.md) (13 Dec 2026). Raises only the HTML
   size limit of bag detail pages (`/bags/<slug>`). Every other non-listing route type keeps its 14,000-byte limit.

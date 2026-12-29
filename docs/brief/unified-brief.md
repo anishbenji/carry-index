@@ -140,14 +140,14 @@ These replace the first table of the architecture doc if you accept them. Like t
 | JavaScript, content pages | under 35 KB | under 8 KB compressed, the metrics beacon included, none of it before first paint |
 | JavaScript, listing page | under 35 KB | under 15 KB compressed before any widget opens |
 | CSS, whole site | not set | under 10 KB compressed |
-| HTML with its inlined CSS, content pages | not set | under 14 KB compressed, so the first response fits the first round trip. Changed 2026-12-20 (ADR-0017 amendment): bag detail pages (`/bags/<slug>`) at most 16,000 bytes (16 KB) compressed. Changed 2026-12-28 (ADR-0017 amendment): `/fabrics/nylon-makers` at most 18,000 bytes (18 KB); every other content page stays at most 14,000 bytes (14 KB) |
-| HTML, listing page | under 60 KB | under 40 KB compressed, with everything above the fold in the first 14 KB |
+| HTML with its inlined CSS, content pages | not set | at most 18,000 bytes compressed, for every page that is not a list (ADR-0017 amendment of 2026-12-29). Before that: under 14 KB, so the first response fits the first round trip; from 2026-12-20 bag detail pages (`/bags/<slug>`) 16,000 bytes; from 2026-12-28 `/fabrics/nylon-makers` 18,000 bytes |
+| HTML, listing page | under 60 KB | at most 39,999 bytes compressed, `/bags` included, with everything above the fold in the first 14,000 bytes |
 | Requests needed before LCP | not set | 1 on text-led pages, 2 on image-led pages. Changed 2026-11-29 (ADR-0050): 2 and 3, the font being the extra one. Read 2026-11-30 (ADR-0051): on image-led pages only the LCP image counts; the controls script loads after the first paint |
 | Web fonts | system, or one subset font | 0 KB: system fonts. Changed 2026-11-29 (ADR-0050): one self-hosted font file, at most 63 kB |
 | Third-party requests | 0 | 0 |
 | Back and forward | not set | every page restores from the browser's back/forward cache |
 
-A new connection carries roughly 14 to 15 KB in its first round trip, which is where the 14 KB figure comes from ([Core Web Vitals checklist](https://www.corewebvitals.io/core-web-vitals/ultimate-checklist)). The same source argues against inlining CSS, because it makes the HTML bigger. That argument weakens when the whole stylesheet is small, which is why inlining is tied to the 10 KB limit and measured in the spike.
+A new connection carries roughly 14 to 15 KB in its first round trip, which is where the original 14 KB figure for content pages comes from ([Core Web Vitals checklist](https://www.corewebvitals.io/core-web-vitals/ultimate-checklist)). The same source argues against inlining CSS, because it makes the HTML bigger. That argument weakens when the whole stylesheet is small, which is why inlining is tied to the 10 KB limit and measured in the spike.
 
 ### What to use, and what to leave out
 

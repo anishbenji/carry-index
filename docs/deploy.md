@@ -187,9 +187,8 @@ The workflow has five jobs.
    path no page has (`/carry-journal-live-size-missing-page`), and must answer 404 (ADR-0046), not 200.
 
    - **Budgets and coverage.** Each page's budget comes from its route type in `packages/deploy/route-budgets.json`
-     (ADR-0017 amendments of 4 Dec and 20 Dec 2026), the same largest passing size `bun run size` holds it to (a listing
-     or collection passes up to 39,999 B and fails at 40,000 B; bag detail pages pass up to 16 KB;
-     every other non-listing page passes up to 14 KB), so the two checks can never disagree on a number
+     (ADR-0017 amendments of 4 Dec, 20 Dec and 29 Dec 2026), the same largest passing size `bun run size` holds it to (a list
+     page or collection passes up to 39,999 B, every other page up to 18,000 B), so the two checks can never disagree on a number
      (`apps/web/dist/client/fabrics/ultra.html` is
      `/fabrics/ultra`). Each built page gets one gzip and one Brotli target. Before any request, the check refuses the
      configuration if the budget file does not parse, a built page matches no route type or more than one, or the

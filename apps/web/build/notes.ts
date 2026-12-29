@@ -307,7 +307,7 @@ function rebaseBlock(block: Block, change: (refs: Refs) => Refs): Block {
 
 /**
  * The article with its numbered sources listed on another page. The hub cites 107 sources; with them on the page it
- * is 18,092 B at edge compression against the 14 kB content-page budget (N2, ADR-0017), so its list is on the
+ * was 18,092 B at edge compression, over the 18,000 B page limit (N2, ADR-0017), so its list is on the
  * sources page.
  */
 function withSourcesOn(article: Article, path: string): Article {

@@ -25,8 +25,8 @@ import { backpackFallbacks } from "../src/routes.ts";
 import config from "../vite.config.ts";
 import { shareDrawings } from "./share-drawings.ts";
 
-// Cloudflare's edge Brotli output varies by ~80 B; keep at least 150 B under the 14,000 B learn budget.
-const EDGE_MARGIN_LIMIT = 13_850;
+// Cloudflare's edge Brotli output varies by ~80 B; keep at least 150 B under the 18,000 B learn budget.
+const EDGE_MARGIN_LIMIT = 17_850;
 
 const root = join(import.meta.dirname, "..");
 let dir = "";
@@ -77,7 +77,7 @@ it("keeps /fabrics within the learn budget with Journal in both menus", () => {
   expect(Math.max(gzip, brotli)).toBeLessThanOrEqual(largestPassingSize(learn));
 });
 
-it("keeps /fabrics at most 13,850 B in gzip and Brotli with Journal in both menus", () => {
+it("keeps /fabrics at most 17,850 B in gzip and Brotli with Journal in both menus", () => {
   const html = readFileSync(join(outDir, "fabrics.html"), "utf8");
   expect(html.match(/href="\/journal"/g)).toHaveLength(2);
   const { gzip, brotli } = compressed(html);
@@ -86,7 +86,7 @@ it("keeps /fabrics at most 13,850 B in gzip and Brotli with Journal in both menu
   expect(Math.max(gzip, built), `gzip ${gzip} B, built brotli ${built} B`).toBeLessThanOrEqual(EDGE_MARGIN_LIMIT);
 });
 
-it("keeps /fabrics/ultra at most 13,850 B in gzip and Brotli with Journal in both menus", () => {
+it("keeps /fabrics/ultra at most 17,850 B in gzip and Brotli with Journal in both menus", () => {
   const html = readFileSync(join(outDir, "fabrics/ultra.html"), "utf8");
   expect(html.match(/href="\/journal"/g)).toHaveLength(2);
   const { gzip, brotli } = compressed(html);

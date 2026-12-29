@@ -53,6 +53,11 @@ ceiling), keeping 20 full cards in HTML, 14,000 bytes above the fold and 15,000 
 Changed 2026-12-28 ([nylon-makers-limit amendment](amendments/0017-nylon-makers-limit.md)): `/fabrics/nylon-makers`, and
 no other page, may be up to 18,000 compressed bytes. Every other fabric page keeps 14,000 bytes.
 
+Changed 2026-12-29 ([two-page-limits amendment](amendments/0017-two-page-limits.md), the owner's decision): two page
+size limits replace all of the above. A list page may be up to 39,999 compressed bytes, `/bags` included, and every
+other page up to 18,000. The opening portion of a list page stays within 14,000 bytes, and no script or file limit
+changes.
+
 ## Why
 
 Accepted the recommendation.
