@@ -68,11 +68,12 @@ test("both listings show every exported view at its class's scale", { tag: "@onc
       const cards = page.locator("li.card");
       await cards.locator(".draw img").evaluateAll(async (images) => {
         await document.fonts.ready;
-        for (const image of images) {
-          const img = image as HTMLImageElement;
-          img.loading = "eager";
-          await img.decode();
-        }
+        await Promise.all(
+          (images as HTMLImageElement[]).map((img) => {
+            img.loading = "eager";
+            return img.decode();
+          }),
+        );
       });
       Object.assign(
         drawn,
