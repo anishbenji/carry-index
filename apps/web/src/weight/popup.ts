@@ -200,7 +200,7 @@ export function popup(
       base = root.getBoundingClientRect();
     let top = Math.max(0, (root.querySelector(".plot-zoom")?.getBoundingClientRect().bottom ?? 0) + 4),
       foot = innerHeight - 8;
-    away = at.y < top || at.bottom > innerHeight;
+    away = at.y < top || at.bottom > foot;
     box.style.maxHeight = "";
     // A bag picked from the list low in the window has its card above the list, until the page scrolls to the bag.
     const over = Math.min((pick.parentElement?.getBoundingClientRect().top ?? 0) - 8, foot);

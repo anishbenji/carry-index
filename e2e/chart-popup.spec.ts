@@ -35,6 +35,16 @@ async function hover(page: Page, at: readonly [number, number]) {
   await page.mouse.move(at[0] + 3, at[1] + 3);
   await page.mouse.move(...at);
 }
+/** Two boxes of one moment. Read one after the other, a page that still scrolls puts them apart. */
+const together = async (a: Locator, b: Locator) => {
+  const [first, second] = await a.evaluate(
+    (a, b) => [a, b as Element].map((el) => el.getBoundingClientRect().toJSON()) as [DOMRect, DOMRect],
+    await b.elementHandle(),
+  );
+  // A hidden element has an empty box at 0, 0.
+  if (!first.width || !second.width) throw Error("no dot or no popup");
+  return [first, second] as const;
+};
 const focused = (page: Page) =>
   page.evaluate(() => {
     const el = document.activeElement as HTMLElement | null;
@@ -202,9 +212,29 @@ test("a bag picked from the list below the window has its popup beside it once t
     await page.mouse.wheel(0, 100);
     expect((await dot.boundingBox())?.y).toBeLessThan(450);
   }).toPass({ intervals: [100] });
-  const at = await dot.boundingBox();
-  const card = await popup.boundingBox();
-  if (!at || !card) throw Error("no dot or no popup");
+  await still(dot);
+  const [at, card] = await together(dot, popup);
+  expect(card.y).toBeLessThanOrEqual(at.y);
+  expect(card.y + card.height).toBeGreaterThanOrEqual(at.y + at.height);
+});
+
+test("a bag picked from the list has its popup beside it when its dot first shows at the window's edge", {
+  tag: "@once",
+}, async ({ page }) => {
+  const { plot, popup, pick } = await openChart(page, "/pouches");
+  await pick.selectOption({ label: "Aer Slim Pouch 2" });
+  await expect(popup).toBeInViewport({ ratio: 1 });
+  const dot = plot.locator(`[data-point="${await pick.inputValue()}"] .build-dot`).last();
+  await expect(dot).not.toBeInViewport();
+  // The page stops with the dot whole, 2 px above the window's foot, and then goes on.
+  for (const by of ["edge", 300] as const) {
+    await dot.evaluate((el, by) => {
+      const { bottom } = el.getBoundingClientRect();
+      scrollBy({ top: by === "edge" ? bottom - innerHeight + 2 : by, behavior: "instant" });
+    }, by);
+    await still(dot);
+  }
+  const [at, card] = await together(dot, popup);
   expect(card.y).toBeLessThanOrEqual(at.y);
   expect(card.y + card.height).toBeGreaterThanOrEqual(at.y + at.height);
 });
