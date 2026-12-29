@@ -189,9 +189,13 @@ interface Profile {
   text: ReadonlySet<string>;
   /** The non-ASCII characters that text content may hold; undefined for none. */
   textCharacter?: (c: string) => boolean;
+  /** Set where a white or near-white fill or stroke outside a `<mask>` is refused. */
+  noLight?: true;
 }
 
 const DRAWING: Profile = { label: "not a plain drawing", elements: ALLOWED, text: new Set(["title"]) };
+/** A drawing that can ship: `DRAWING` with the colour rule. */
+const SHIPPED: Profile = { ...DRAWING, noLight: true };
 const FIGURE: Profile = {
   label: "not a figure",
   elements: FIGURE_ALLOWED,
@@ -240,8 +244,8 @@ const shownName = (kind: "element" | "attribute", name: string): string =>
  * not in double quotes, a character or entity reference, a comment, CDATA, a processing instruction or a DOCTYPE,
  * text outside a `<title>` (or, for a figure, a `<text>`), a non-ASCII or control character (a figure's text may
  * hold the few `isFigureTextCharacter` allows), a nested or second `<svg>`, anything but a shape inside a
- * `<clipPath>`, a reference (`href="#id"`, `url(#id)`) to an id the file does not define, anything not closed, or, for
- * a bag drawing, a white or near-white fill or stroke outside a `<mask>`. `profile` says
+ * `<clipPath>`, a reference (`href="#id"`, `url(#id)`) to an id the file does not define, anything not closed, or,
+ * under `noLight`, a white or near-white fill or stroke outside a `<mask>`. `profile` says
  * which allow-list applies: the bag drawings' (the default) or the figures'. Returns where each path's `d` value is.
  * Linear in the file's length.
  */
@@ -282,7 +286,7 @@ function readDrawing(svg: string, profile: Profile = DRAWING, found?: { title: b
       // A title with text, noted in this one pass (35 r8: a regex over the file was quadratic on a long title).
       if (found && open.at(-1) === "title" && /\S/.test(text)) found.title = true;
       if (!inText && !/^[ \t\r\n]*$/.test(text)) {
-        const where = profile === DRAWING ? "a <title>" : "a <title> or <text>";
+        const where = profile === FIGURE ? "a <title> or <text>" : "a <title>";
         throw fail(at, rootClosed ? "content after the root" : `text outside ${where}`);
       }
       at = end;
@@ -376,7 +380,7 @@ function readDrawing(svg: string, profile: Profile = DRAWING, found?: { title: b
         throw fail(spaced, `invalid value ${attribute}= (${value.length} characters) on <${name}>`);
       }
       // Dark mode inverts the whole drawing, so a light shape turns into a dark block. In a mask, white is what shows.
-      if (profile === DRAWING && /^(?:fill|stroke)$/.test(attribute) && parent !== "mask" && IS_LIGHT.test(value)) {
+      if (profile.noLight && /^(?:fill|stroke)$/.test(attribute) && parent !== "mask" && IS_LIGHT.test(value)) {
         throw fail(spaced, `${attribute}="${value}" on <${name}>: a drawing may not use white or near-white`);
       }
       if (name === "path" && attribute === "d") paths.push({ start: quote + 1, end });
@@ -449,10 +453,15 @@ function stripC2paNamespace(svg: string): string {
  * `readDrawing`), or the build stops naming the line and column of the first problem.
  */
 export function cleanDrawing(svg: string): string {
+  return cleanAs(svg, SHIPPED);
+}
+
+/** `cleanDrawing` without the colour rule, for a drawing that is only looked at, never shipped. */
+export function cleanForViewing(svg: string): string {
   return cleanAs(svg, DRAWING);
 }
 
-/** `cleanDrawing` for either profile: the size cap, the metadata strip, then the profile's allow-list. */
+/** `cleanDrawing` for any profile: the size cap, the metadata strip, then the profile's allow-list. */
 function cleanAs(svg: string, profile: Profile, found?: { title: boolean }): string {
   if (svg.length > MAX_DRAWING_BYTES || Buffer.byteLength(svg, "utf8") > MAX_DRAWING_BYTES) {
     throw new Error(`${profile.label}: it is larger than ${MAX_DRAWING_BYTES.toLocaleString("en")} bytes`);

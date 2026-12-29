@@ -9,7 +9,7 @@ import { join } from "node:path";
 import type { PublicCatalogue } from "@cj/schema";
 import { beforeAll, describe, expect, it } from "vitest";
 import { inputReader } from "../../../packages/deploy/src/repo-read.ts";
-import { sheetDrawings } from "../../../tools/drawings/compare-cli.ts";
+import { imageSource, sheetDrawings } from "../../../tools/drawings/compare-cli.ts";
 import { BODY_FINGERPRINTS } from "../build/drawing-fingerprints.ts";
 import {
   cleanDrawing,
@@ -58,9 +58,9 @@ const REPO = new URL("../../../", import.meta.url).pathname;
 const byName = (a: string, b: string) => a.localeCompare(b);
 
 /** A committed drawing, cleaned; a refusal names the file. */
-function cleanedSketch(file: string): string {
+function cleanedSketch(file: string, svg = readFileSync(`${REPO}${file}`, "utf8")): string {
   try {
-    return cleanDrawing(readFileSync(`${REPO}${file}`, "utf8"));
+    return cleanDrawing(svg);
   } catch (error) {
     throw new Error(`${file}: ${error instanceof Error ? error.message : String(error)}`);
   }
@@ -276,7 +276,7 @@ describe("cleanDrawing", () => {
     for (const file of files) {
       const raw = readFileSync(`${REPO}${file}`, "utf8");
       const stripped = raw.replace(/<metadata\b[\s\S]*?<\/metadata>/g, "").replace(/\s+xmlns:c2pa="[^"]*"/g, "");
-      expect(cleanedSketch(file), file).toBe(stripped);
+      expect(cleanedSketch(file, raw), file).toBe(stripped);
     }
   });
 
@@ -790,6 +790,16 @@ describe("gridDrawing", () => {
     expect(() => sheetDrawings(drawing, drawing, '<svg viewBox="0 0 9 9"><script/></svg>')).toThrow(
       /not a plain drawing/,
     );
+  });
+
+  it("shows a replaced drawing with a white fill, and refuses one as the new drawing", () => {
+    const drawing = plain("M10.1 20.1 15.5 20.2 15.5 25.2 10.1 25.1Z");
+    const white = drawing.replace("<path ", '<path fill="#fff" d="M1 1 9 1 9 9Z"/><path ');
+    const { replaced = "" } = sheetDrawings(drawing, drawing, white);
+    expect(replaced).toContain('fill="#fff"');
+    expect(imageSource(replaced).src).toMatch(/^data:image/);
+    expect(() => sheetDrawings(drawing, white, drawing)).toThrow(/fill="#fff"/);
+    expect(() => sheetDrawings(white, drawing, drawing)).toThrow(/fill="#fff"/);
   });
 
   it("refuses a drawing the allow-list refuses", () => {
