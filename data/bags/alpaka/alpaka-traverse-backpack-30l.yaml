@@ -428,13 +428,11 @@ claims:
     text: There’s no raised base to keep the laptop clear of the floor.
     voice: reviewers
     support: one review
-    scope: material
+    scope: design
     basis: review
     sources:
       - nomads-nation-alpaka-traverse-backpack-30l
     observed_on:
-      - alpaka-traverse-backpack-30l-axoflux-400d
-    applies_to:
       - alpaka-traverse-backpack-30l-axoflux-400d
     status: approved
     source_notes:
@@ -444,9 +442,7 @@ claims:
     evidence:
       status: supported
       note: 'Nomads Nation found no raised base beneath the laptop sleeve on Axoflux. No test established contact
-        with the outer base or the effect of a drop. ALPAKA’s X-Pac listings do not state the sleeve’s clearance (alpakagear.com/products/traverse-backpack-30l
-        and /traverse-backpack-30l-multicam-black, read 29 Dec 2026). Reviewed builds: Nomads Nation, Axoflux 400D
-        version.'
+        with the outer base or the effect of a drop. Reviewed builds: Nomads Nation, Axoflux 400D version.'
       checked: "2026-12-29"
       method: Research agent found the sources; a separate checker re-opened each one and checked the line against it.
     wording_note: The owner approved this wording on 29 Dec 2026.

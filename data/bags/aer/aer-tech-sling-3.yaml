@@ -433,13 +433,11 @@ claims:
     text: The zip gets harder to pull round the corners when the sling is full.
     voice: reviewers
     support: one review
-    scope: material
+    scope: design
     basis: review
     sources:
       - alex-kwa-aer-tech-sling-3
     observed_on:
-      - aer-tech-sling-3-x-pac-vx42
-    applies_to:
       - aer-tech-sling-3-x-pac-vx42
     status: approved
     source_notes:
@@ -449,7 +447,8 @@ claims:
     evidence:
       status: supported
       note: 'Alex Kwa felt extra resistance around the corners of the X-Pac version with a cased tablet and daily
-        gear inside. No snag or equivalent CORDURA result was reported. Reviewed builds: Alex Kwa, X-Pac.'
+        gear inside. The review puts it down to the sling’s firm structure, not the fabric. Reviewed builds: Alex
+        Kwa, X-Pac.'
       checked: "2026-12-29"
       method: Research agent found the sources; a separate checker re-opened each one and checked the line against it.
     wording_note: The owner approved this wording on 29 Dec 2026.
