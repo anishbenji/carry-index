@@ -95,7 +95,8 @@ import {
 /**
  * An outbound link: `https:` only, `rel="noopener"`, marked as external by CSS (the shared sheet marks every outbound
  * link; `.ext` adds the listing's link colour), with a name that stands alone. `cite` marks its text as a quoted
- * citation title (`data-cite`), which the copy-check leaves alone. `labelledBy` names it by the text of other
+ * citation title (`data-cite`), which the copy-check leaves alone; `sourceName` marks it as a source's name, as
+ * `SourceName` does. `labelledBy` names it by the text of other
  * elements on the page (`aria-labelledby`) in place of `name`. `href` is written last: a page repeats these links by the
  * hundred, and with the parts that seldom change side by side the largest bag page is about 270 bytes smaller.
  */
@@ -104,6 +105,7 @@ export function ExtLink(props: {
   name?: string | undefined;
   numbered?: boolean;
   cite?: boolean;
+  sourceName?: boolean;
   id?: string | undefined;
   labelledBy?: string | undefined;
   children: JSX.Element;
@@ -115,12 +117,21 @@ export function ExtLink(props: {
       aria-label={props.labelledBy === undefined ? props.name : undefined}
       aria-labelledby={props.labelledBy}
       data-cite={props.cite === true ? "" : undefined}
+      data-name={props.sourceName === true ? "" : undefined}
       rel="noopener"
       href={externalHref(props.href)}
     >
       {props.children}
     </a>
   );
+}
+
+/**
+ * A source's name from our records, outside a link of its own. `data-name` lets the copy check pass a name whose words
+ * repeat ("Half Half Travel"); the build refuses the mark on any other text (`build/source-names.ts`).
+ */
+function SourceName(props: { of: { name: string } }) {
+  return <span data-name="">{props.of.name}</span>;
 }
 
 /**
@@ -261,7 +272,7 @@ function Sources(props: {
             when={group.urls.length > 1}
             fallback={
               <>
-                <ExtLink href={group.urls[0] as string} name={name(group.name, group.urls[0] as string)}>
+                <ExtLink href={group.urls[0] as string} name={name(group.name, group.urls[0] as string)} sourceName>
                   {group.name}
                 </ExtLink>
                 <ArchivedCopy href={copy(group.urls[0] as string)} name={name(group.name, group.urls[0] as string)} />
@@ -269,7 +280,7 @@ function Sources(props: {
               </>
             }
           >
-            {group.name} ({group.urls.length} pages)
+            <SourceName of={group} /> ({group.urls.length} pages)
             <For each={group.urls}>
               {(url) => (
                 <>
@@ -887,7 +898,7 @@ function Per(props: {
           {" "}
           <span class="sub">
             per{" "}
-            <ExtLink href={src().url} name={sourceCreditName(src(), props.what, props.build)}>
+            <ExtLink href={src().url} name={sourceCreditName(src(), props.what, props.build)} sourceName>
               {src().name}
             </ExtLink>
             <ArchivedCopy href={src().archived} name={sourceCreditName(src(), props.what, props.build)} />
@@ -1257,7 +1268,7 @@ function Specs(props: { build: PublicBuild; subject: string; bag: boolean; perLi
                 {" "}
                 <span class="sub">
                   per{" "}
-                  <ExtLink href={made().source.url} name={madeInLinkName(made(), props.subject)}>
+                  <ExtLink href={made().source.url} name={madeInLinkName(made(), props.subject)} sourceName>
                     {made().source.name}
                   </ExtLink>
                   <ArchivedCopy href={made().source.archived} name={madeInLinkName(made(), props.subject)} />
@@ -1696,18 +1707,15 @@ function CardContents(props: CardProps & { list?: boolean }) {
           const publisher = pitch().source.name;
           // The maker can publish elsewhere too, such as a launch article or a crowdfunding campaign.
           const onProductPage = builds.some((build) => build.productUrl === pitch().source.url);
-          const attribution =
-            publisher === "EVERGOODS" && publisher === model.brand && onProductPage
-              ? "From the EVERGOODS product page"
-              : `From ${publisher}`;
-          const linkName = `${attribution} for the ${name}`;
+          const ownPage = publisher === "EVERGOODS" && publisher === model.brand && onProductPage;
+          const linkName = `From ${ownPage ? "the EVERGOODS product page" : publisher} for the ${name}`;
           return (
             <p class="pitch">
               {curlyQuotes(pitch().text)}{" "}
               <Show when={bag}>
                 <span class="pitch-by">
                   <ExtLink href={pitch().source.url} name={linkName}>
-                    {attribution}
+                    From {ownPage ? "the EVERGOODS product page" : <SourceName of={pitch().source} />}
                   </ExtLink>
                   <ArchivedCopy href={pitch().source.archived} name={linkName} />
                 </span>
