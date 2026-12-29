@@ -1,7 +1,10 @@
 import { createHash } from "node:crypto";
-import type { Fabric, PublicBuild, PublicModel, WeightChart } from "@cj/schema";
+import type { ChartDetails, Fabric, PublicBuild, PublicModel, WeightChart } from "@cj/schema";
 import { chartName } from "../src/chart.ts";
-import { buildFabrics, fabricNames, formatCapacity, formatFabric } from "../src/format.ts";
+import { openingKey } from "../src/drawing-sets.ts";
+import type { DrawingSet } from "../src/drawings.ts";
+import { buildFabrics, fabricNames, formatCapacity, formatFabric, shownFabrics } from "../src/format.ts";
+import { formatPrice } from "../src/listing-view.ts";
 import { formatPounds } from "../src/scripts/units.ts";
 import type { SizedBuild } from "../src/view.ts";
 import { allVersions, estimateOf, isSized, modelSummary, sizedModels, versionName } from "../src/view.ts";
@@ -72,6 +75,64 @@ function otherVolumes(slug: string, builds: readonly SizedBuild[]): [] | [string
   return [words.join(", "), weightGrams, ...[compressesTo, expandsTo].flatMap((v) => v?.litres ?? [])];
 }
 
+/** The versions on sale, lightest first, then the others: the first gets the largest mark. */
+function chartOrder(model: PublicModel): SizedBuild[] {
+  const { current } = modelSummary(model);
+  const last = (b: PublicBuild) => Number(!current.includes(b));
+  return model.builds.filter(isSized).toSorted((a, b) => last(a) - last(b) || a.weightGrams - b.weightGrams);
+}
+
+/** The fabric of each point a version has on the chart: one for each of its fabrics, or the one the whole list shares. */
+const pointFabrics = (build: PublicBuild, oneFabric?: Fabric) => (oneFabric ? [oneFabric] : buildFabrics(build));
+
+/**
+ * What the chart's popup adds to the chart's data, in the same order. `drawings` are the sets the cards show, and
+ * `oneFabric` is the chart's own.
+ */
+export function chartDetails(
+  models: readonly PublicModel[],
+  drawings: Readonly<Record<string, DrawingSet>>,
+  oneFabric?: Fabric,
+): ChartDetails {
+  const makers: string[] = [];
+  const fabricList: string[] = [];
+  const place = (list: string[], value: string) => (list.includes(value) ? list.indexOf(value) : list.push(value) - 1);
+  const bags = sizedModels(models).map((model): ChartDetails["bags"][number] => {
+    const builds = chartOrder(model);
+    const [first] = builds;
+    const others = (b: SizedBuild) => `${b.compressesTo?.litres} ${b.expandsTo?.litres}`;
+    // The chart's data gives a bag's other volumes once, and the popup gives each version's weight for each of them.
+    const wrong = first && builds.find((b) => others(b) !== others(first));
+    if (wrong)
+      throw new Error(
+        `${model.slug}: the weight chart's popup shows every version at the same volumes, so ${wrong.slug} needs the same` +
+          ` expands_to_l and compresses_to_l as ${first.slug}`,
+      );
+    return [
+      place(makers, model.brand),
+      drawings[openingKey(model)]?.front.src ?? null,
+      builds.map((b) => [
+        allVersions(model).length > 1 ? versionName(b) : "",
+        place(fabricList, shownFabrics(b).join(" · ")),
+        b.listPrice ? formatPrice(b.listPrice) : "",
+        pointFabrics(b, oneFabric).length,
+      ]),
+    ];
+  });
+  return { makers, fabrics: fabricList, bags };
+}
+
+/** A file of this text at an address that changes with it, and the digest a script checks it against. */
+function hashedAsset(kind: string, ext: string, text: string) {
+  const hash = createHash("sha256").update(text).digest();
+  const file = `assets/${kind}-${hash.toString("hex").slice(0, 8)}.${ext}`;
+  return { file, text, url: `/${file}`, integrity: `sha256-${hash.toString("base64")}` };
+}
+
+/** The popup's details as the file its script fetches when the chart is first used. */
+export const detailsAsset = (...of: Parameters<typeof chartDetails>) =>
+  hashedAsset("chart-details", "json", JSON.stringify(chartDetails(...of)));
+
 /** The most bags a half-height chart holds. */
 const SHORT_CHART = 13;
 
@@ -82,12 +143,8 @@ const SHORT_CHART = 13;
 export async function weightAssets(models: readonly PublicModel[], scale: ScaleName = "backpacks", oneFabric?: Fabric) {
   const source = sizedModels(models);
   const short = source.length <= SHORT_CHART;
-  // The first point gets the largest mark: the lightest version on sale.
-  const last = (m: PublicModel, b: PublicBuild) => Number(!modelSummary(m).current.includes(b));
   const points = source.map((m): WeightChart["models"][number] => {
-    const builds = m.builds
-      .filter(isSized)
-      .toSorted((a, b) => last(m, a) - last(m, b) || a.weightGrams - b.weightGrams);
+    const builds = chartOrder(m);
     const volumes = otherVolumes(m.slug, builds);
     return [
       m.slug,
@@ -97,7 +154,7 @@ export async function weightAssets(models: readonly PublicModel[], scale: ScaleN
       builds.flatMap((b) => {
         const ownName = allVersions(m).length > 1 ? versionName(b) : "";
         const name = oneFabric ? ownName : b.alsoFabrics && fabricNames(b);
-        return (oneFabric ? [oneFabric] : buildFabrics(b)).map((fabric): WeightChart["models"][number][4][number] => [
+        return pointFabrics(b, oneFabric).map((fabric): WeightChart["models"][number][4][number] => [
           b.capacityLitres,
           b.weightGrams,
           (fabrics as readonly string[]).indexOf(formatFabric(fabric)),
@@ -112,10 +169,9 @@ export async function weightAssets(models: readonly PublicModel[], scale: ScaleN
   const dimensions = chartScale(bags, scale);
   const files = new Map<string, string>();
   function asset(kind: string, ext: string, text: string) {
-    const hash = createHash("sha256").update(text).digest();
-    const file = `assets/${kind}-${hash.toString("hex").slice(0, 8)}.${ext}`;
+    const { file, url, integrity } = hashedAsset(kind, ext, text);
     files.set(file, text);
-    return { url: `/${file}`, integrity: `sha256-${hash.toString("base64")}` };
+    return { url, integrity };
   }
   async function picture(width: number, height: number) {
     const { shapes, packed, plot, screen } = await draw(

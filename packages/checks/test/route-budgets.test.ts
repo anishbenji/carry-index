@@ -823,18 +823,40 @@ it.each(["js", "json"])("caps chart %s on its own", (ext) => {
   ).toEqual([expect.stringContaining(`${ext} exceeds`)]);
 });
 
+/** A chart's details file as the build names it, and the attributes the chart's frame gives it. */
+function detailsFile(text = "[]") {
+  const digest = createHash("sha256").update(text).digest();
+  const file = `assets/chart-details-${digest.toString("hex").slice(0, 8)}.json`;
+  const seal = ` data-seal="sha256-${digest.toString("base64")}"`;
+  return { file, text, attributes: ` data-details="/${file}"${seal}` };
+}
+
 describe("one chart data file a page", () => {
+  const facts = detailsFile();
   const own = "assets/weight-chart-aaaaaaaa.json",
     other = "assets/weight-chart-bbbbbbbb.json";
   const chart = (data = own, rest = "") =>
-    `<div id="vplot" data-src="/assets/weight-chart-12345678.js" data-json="/${data}" data-integrity="x"${rest}></div>`;
+    `<div id="vplot" data-src="/assets/weight-chart-12345678.js" data-json="/${data}" data-integrity="x"${facts.attributes}${rest}></div>`;
   const evaluate = (files: Record<string, string>) => evaluateChartData(join(site(files), SITE));
-  const sound = { "backpacks.html": chart(), "slings.html": chart(other), [own]: "[]", [other]: "[1]" };
+  const sound = {
+    "backpacks.html": chart(),
+    "slings.html": chart(other),
+    [own]: "[]",
+    [other]: "[1]",
+    [facts.file]: facts.text,
+  };
   const belongs = (file: string) => `chart data: /${file} belongs to no chart: FAIL`;
 
   it("passes pages that each name their own, and two pages with the same one", () => {
     expect(evaluate(sound).ok).toBe(true);
-    expect(evaluate({ "backpacks/nylon.html": chart(), "backpacks/x-pac.html": chart(), [own]: "[]" }).ok).toBe(true);
+    expect(
+      evaluate({
+        "backpacks/nylon.html": chart(),
+        "backpacks/x-pac.html": chart(),
+        [own]: "[]",
+        [facts.file]: facts.text,
+      }).ok,
+    ).toBe(true);
     expect(evaluate({ "about.html": "<p>No chart</p>" })).toEqual({ ok: true, lines: [] });
   });
 
@@ -842,6 +864,7 @@ describe("one chart data file a page", () => {
     const sizes = ["[]", "[1]"].map((text) => Math.max(...Object.values(compressed(text))));
     expect(evaluate(sound).lines).toEqual([
       `chart data: 2 file(s), largest ${Math.max(...sizes)} B, limit 14000 B a page, together ${sizes.reduce((sum, size) => sum + size, 0)} B`,
+      `chart details: 1 file(s), largest ${sizes[0]} B, limit 10000 B a page, together ${sizes[0]} B`,
     ]);
   });
 
@@ -887,7 +910,13 @@ describe("one chart data file a page", () => {
     const gate = (html: string, files: Record<string, string>) =>
       evaluateRouteBudgets(
         site(
-          { "backpacks.html": html, "assets/weight-chart-12345678.js": "", [own]: large, ...files },
+          {
+            "backpacks.html": html,
+            "assets/weight-chart-12345678.js": "",
+            [own]: large,
+            [facts.file]: facts.text,
+            ...files,
+          },
           budgetsWith({ html: "40 kB", javascript: { limit: "15 kB", counts: "before-widget-opens" } }),
         ),
       );
@@ -898,6 +927,123 @@ describe("one chart data file a page", () => {
     expect(gate(chart(own, ` data-more="/${other}"`), { [other]: large }).lines).toContainEqual(
       expect.stringContaining("naming 2 data file(s)"),
     );
+  });
+});
+
+describe("the chart's popup and its details file", () => {
+  const script = "assets/weight-chart-12345678.js",
+    data = "assets/weight-chart-aaaaaaaa.json",
+    popup = "assets/popup-12345678.js",
+    { file: details, attributes } = detailsFile();
+  const chart = (rest = attributes) =>
+    `<div id="vplot" data-src="/${script}" data-json="/${data}" data-integrity="x"${rest}></div>`;
+  const onDemand = 'import("./popup-12345678.js")';
+  const sound = { [script]: onDemand, [data]: "[]", [popup]: "go()", [details]: "[]" };
+  const measure = (html: string, files: Record<string, string> = {}, route = "backpacks.html") =>
+    pageScripts(join(site({ ...sound, ...files }), SITE), route, html, "before-widget-opens");
+  const large = Array.from({ length: 1200 }, (_, i) => Math.sin(i)).join();
+
+  it("are not counted when the chart loads them on demand", () => {
+    expect(measure(chart())).toEqual({ size: { gzip: 0, brotli: 0 }, files: [], problems: [] });
+  });
+
+  it.each([
+    ["a script tag", `${chart()}<script src="/${popup}"></script>`, {}],
+    ["a module preload", `<link rel="modulepreload" href="/${popup}">${chart()}`, {}],
+    ["a script preload", `<link rel="preload" as="script" href="/${popup}">${chart()}`, {}],
+    ["an import in the page", `${chart()}<script>import("/${popup}")</script>`, {}],
+    ["another attribute", `${chart()}<p data-x="/${popup}"></p>`, {}],
+    ["a static import in the chart's script", chart(), { [script]: 'import "./popup-12345678.js"' }],
+    ["both kinds of import", chart(), { [script]: `import { a } from "./popup-12345678.js";${onDemand}` }],
+    ["both kinds, by two addresses", chart(), { [script]: `import "/${popup}";${onDemand}` }],
+  ])("the popup is counted in %s", (_, html, files) => {
+    const { files: counted, size } = measure(html, files);
+    expect(counted).toEqual([popup]);
+    expect(size.brotli).toBeGreaterThan(0);
+  });
+
+  it("counts every other script the chart or the popup loads", () => {
+    const second = "assets/popup-87654321.js",
+      other = "assets/helper-12345678.js";
+    expect(measure(chart(), { [script]: `${onDemand};import("./helper-12345678.js")`, [other]: "" }).files).toEqual([
+      other,
+    ]);
+    expect(measure(chart(), { [script]: `${onDemand};import("./popup-87654321.js")`, [second]: "" }).files).toEqual([
+      second,
+    ]);
+    expect(measure(chart(), { [popup]: 'import("./helper-12345678.js")', [other]: "" }).files).toEqual([other]);
+    expect(measure(chart(), { [popup]: 'import "./helper-12345678.js"', [other]: "" }).files).toEqual([other]);
+    expect(
+      measure(`<script src="/${other}"></script>`, { [other]: onDemand.replace("import(", "import ").replace(")", "") })
+        .files,
+    ).toEqual([other, popup]);
+  });
+
+  it.each([
+    ["another element", `${chart("")}<p data-details="/${details}"></p>`],
+    ["another attribute", chart(` data-more="/${details}"`)],
+    ["a second place", `${chart()}<p data-x="/${details}"></p>`],
+    ["a preload", `<link rel="preload" as="fetch" href="/${details}">${chart()}`],
+    ["an import", `${chart()}<script>import("/${details}")</script>`],
+  ])("the details file is counted in %s, and refused", (_, html) => {
+    expect(measure(html).files).toEqual([details]);
+    const { ok, lines } = evaluateChartData(join(site({ ...sound, "backpacks.html": html }), SITE));
+    expect(ok).toBe(false);
+    expect(lines[0]).toMatch(/^chart details: backpacks\.html: names \d details file\(s\)/);
+  });
+
+  it("are counted on a page that may have no chart", () => {
+    expect(measure(chart(), {}, "bags.html").files).toEqual([details, script, data]);
+  });
+
+  it.each([
+    [popup, 5000],
+    [details, 10_000],
+  ])("%s is held to a limit of its own", (file, limit) => {
+    const text =
+      limit === 5000 ? `go([${large}])` : `[${large},${large.replaceAll("0.", "1.").split("").reverse().join("")}]`;
+    expect(measure(chart(), { [file]: text }).problems).toEqual([`${file} exceeds ${limit} B`]);
+  });
+
+  it("fails when either is missing", () => {
+    const { [popup]: _popup, [details]: _details, ...rest } = sound;
+    const { problems } = pageScripts(join(site(rest), SITE), "backpacks.html", chart(), "before-widget-opens");
+    expect(problems).toEqual([`missing weight chart asset ${details}`, `missing weight chart asset ${popup}`]);
+  });
+
+  it.each([
+    ["with no details address or file", "", {}, "names 0 details file(s)"],
+    ["with no details address", "", { [details]: "[]" }, "names 0 details file(s)"],
+    ["with no details file", attributes, {}, `/${details} is missing`],
+    ["with no digest", ` data-details="/${details}"`, { [details]: "[]" }, "data-seal"],
+    ["with an empty digest", ` data-details="/${details}" data-seal=""`, { [details]: "[]" }, "data-seal"],
+    ["with a digest of other bytes", attributes, { [details]: "[1]" }, "data-seal"],
+  ])("fails the size check on a chart %s", (_, rest, files, reason) => {
+    const { [details]: _details, ...others } = sound;
+    const { ok, lines } = evaluateRouteBudgets(
+      site(
+        { ...others, "backpacks.html": chart(rest), ...files },
+        budgetsWith({ html: "40 kB", javascript: { limit: "15 kB", counts: "before-widget-opens" } }),
+      ),
+    );
+    expect(ok).toBe(false);
+    expect(lines).toContainEqual(expect.stringMatching(/^chart details: backpacks\.html: .*: FAIL$/));
+    expect(lines.find((line) => line.startsWith("chart details: backpacks.html"))).toContain(reason);
+  });
+
+  it("refuses a details file no chart names, and reports the largest", () => {
+    const evaluate = (files: Record<string, string>) =>
+      evaluateChartData(join(site({ ...sound, "backpacks.html": chart(), ...files }), SITE));
+    const size = Math.max(...Object.values(compressed("[]")));
+    expect(evaluate({})).toEqual({
+      ok: true,
+      lines: [
+        `chart data: 1 file(s), largest ${size} B, limit 14000 B a page, together ${size} B`,
+        `chart details: 1 file(s), largest ${size} B, limit 10000 B a page, together ${size} B`,
+      ],
+    });
+    const stray = "assets/chart-details-cccccccc.json";
+    expect(evaluate({ [stray]: "[]" }).lines).toContain(`chart details: /${stray} belongs to no chart: FAIL`);
   });
 });
 
