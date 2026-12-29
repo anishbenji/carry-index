@@ -1396,7 +1396,6 @@ function drawingsOf(
   drawingFiles: ReadonlySet<string>,
 ): ShownDrawing[] {
   const own = declared.filter((d) => !d.version && !d.expanded && !d.state);
-  // A state starts with a capital or a figure (`DRAWING_STATE` in the schema), so it is never `expanded` or a version's id.
   const setOf = (d: DrawingRow) => (d.expanded ? "expanded" : (d.state ?? d.version));
   const others = declared.filter((d) => !own.includes(d));
   const sets = new Set(others.map(setOf));
@@ -1410,10 +1409,12 @@ function drawingsOf(
       throw new InputError(`${slug}: a drawing is of one version or of the expanded bag, not both`);
     if (rows.some((d) => d.state && (d.version || d.expanded)))
       throw new InputError(`${slug}: a drawing of a state is not of a version or of the expanded bag too`);
-    if (state && builds.length > 1)
-      throw new InputError(`${slug}: the drawing state ${state} is for a bag with one version`);
+    if (state && builds.length > 1) throw new InputError(`${slug}: a drawing state is for a bag with one version`);
+    // The page names the bag's usual set by its volume, and its size gives every set their scale.
+    if (state && builds.some((b) => b.capacityLitres === null || !b.dimensionsMm))
+      throw new InputError(`${slug}: a drawing state needs the bag's volume and its size`);
     if (state && new Set(rows.map((d) => (d.view === "open" ? d.file : d.view))).size !== rows.length)
-      throw new InputError(`${slug}: the drawing state ${state} has a view twice; each state needs its own caption`);
+      throw new InputError(`${slug}: a drawing state has a view twice`);
     if (version && !builds.some((b) => b.slug === version))
       throw new InputError(`${slug}: a drawing names unknown build ${version}`);
     const set = setDrawings(slug, rows, drawingFiles);
@@ -1426,9 +1427,6 @@ function drawingsOf(
       })),
     );
   }
-  const states = new Set(others.flatMap((d) => d.state ?? []));
-  if (new Set([...states].map((state) => state.toLowerCase())).size !== states.size)
-    throw new InputError(`${slug}: two drawing states have the same caption`);
   if (sets.size && (!own.length || builds.every((b) => sets.has(b.slug))))
     throw new InputError(`${slug}: the bag's own drawings must be true of at least one version`);
   const grown = builds.some((b) => b.expandsTo?.size);

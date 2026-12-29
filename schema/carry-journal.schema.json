@@ -128,9 +128,8 @@
         },
         "state": {
           "$ref": "#/$defs/cardWords",
-          "maxLength": 24,
-          "pattern": "^[A-Z0-9]\\S*( \\S+)*$",
-          "description": "A drawing of the bag in another state, such as 46 L or Backpack: the caption its page gives the set. Only a bag with one version can have one."
+          "pattern": "^([1-9][0-9]{0,2}([.][1-9])? L|Backpack)(?!\\n)$",
+          "description": "A drawing of the bag in another state, by the caption its page gives the set: a volume such as 46 L, or Backpack. Only a bag with one version can have one."
         },
         "shows_variant": {
           "type": [

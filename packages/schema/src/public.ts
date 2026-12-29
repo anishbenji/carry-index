@@ -125,12 +125,13 @@ const rank = z.strictObject({ position: z.int().positive().max(1000), of: z.int(
 
 const shortName = label.regex(/^(?=\S)(?!.*\s$)[^<>@\p{C}]+$/u).optional();
 
-/** Plain wording a card may show (maker phrase, zip term, material or device name): no markup, address or control character. */
 /**
- * The caption of a bag's state. It starts with a capital or a figure, which keeps it apart from a version's id and
- * `expanded` in a drawing set's key.
+ * What a bag's page may call a state of it: a volume, or a word from this list. It is public, so it is never free text.
+ * None can be a version's id or `expanded`, the other names in a drawing set's key.
  */
-const DRAWING_STATE = /^[A-Z0-9]\S*(?: \S+)*$/;
+const DRAWING_STATE = /^(?:[1-9]\d{0,2}(?:\.[1-9])? L|Backpack)$/;
+
+/** Plain wording a card may show (maker phrase, zip term, material or device name): no markup, address or control character. */
 const words = z
   .string()
   .min(1)
@@ -449,7 +450,7 @@ const publicModel = z.strictObject({
           .regex(/^drawings\/[a-z0-9]+(?:-[a-z0-9]+)*\/sketch\/[a-z0-9]+(?:-[a-z0-9]+)*\.svg$/),
         version: slug.optional(),
         expanded: z.literal(true).optional(),
-        state: words.max(24).regex(DRAWING_STATE).optional(),
+        state: z.string().regex(DRAWING_STATE).optional(),
       }),
     )
     // Two sets of seven.

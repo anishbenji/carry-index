@@ -107,9 +107,15 @@ it("stops when a state loses a drawing or its length, and when another set is a 
   const { "example-cinch-36l": length = 0 } = lengths;
   delete lengths["example-cinch-36l"];
   expect(() => load(STATE_BAG)).toThrow(/example-cinch-36l.*STATE_LENGTHS/);
+  for (const wrong of [0, -700, 700.5, Number.POSITIVE_INFINITY]) {
+    lengths["example-cinch-36l"] = wrong;
+    expect(() => load(STATE_BAG), String(wrong)).toThrow(/example-cinch-36l.*STATE_LENGTHS/);
+  }
   lengths["example-cinch-36l"] = length;
-  lengths["example-cinch"] = 400;
-  expect(() => load(STATE_BAG)).toThrow(/example-cinch.*STATE_LENGTHS/);
+  for (const extra of [400, 0, -400]) {
+    lengths["example-cinch"] = extra;
+    expect(() => load(STATE_BAG), String(extra)).toThrow(/example-cinch:.*STATE_LENGTHS/);
+  }
   delete lengths["example-cinch"];
   const centres = { ...BODY_CENTRES, "example-cinch": { front: null, side: null, back: null } } as typeof BODY_CENTRES;
   const rows = STATE_BAG.drawings.filter(({ view, state }) => state || view !== "front");

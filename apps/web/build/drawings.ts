@@ -1088,8 +1088,9 @@ export function loadDrawings(
       listed.some((d) => d.view === CATALOGUE_VIEW[view] && d.file === drawingFile(code, view));
     const absent = absentViews(bodyCentres[code]);
     const lengthMm = stateLengths[code];
-    if (approved.has(slug) && stateKeys.has(slug) !== (lengthMm ?? 0) > 0)
-      throw new Error(`${code}: every state of a bag, and no other set, needs its length in STATE_LENGTHS`);
+    const measured = stateKeys.has(slug) ? Number.isInteger(lengthMm) && Number(lengthMm) > 0 : lengthMm === undefined;
+    if (approved.has(slug) && !measured)
+      throw new Error(`${code}: every state of a bag, and no other set, needs its length in whole mm in STATE_LENGTHS`);
     if (approved.has(slug) && absent.includes("front") && !stateKeys.has(slug))
       throw new Error(`${code}: only a state of a bag may be a ¾ alone`);
     const noSide = absent.includes("side");
