@@ -31,8 +31,9 @@ longest rows. A busy day adds 10 to 40.
    name, made from all their text. Rows are joined only from pages with the same name, each bag once and all of them
    there. Try again opens the filtered list's address, so every page is read afresh.
 7. **On Back and Forward the list follows the address.**
-8. **Limits:** a page may be 36,000 B, down from 39,999 B, and the filters' script for these pages 8,500 B. With made-up
-   bags whose rows are as long as the 40 longest today, the largest page is about 19,900 B at 400 bags, 22,200 B at 1,000
+8. **Limits:** a page may be 39,999 B, like every other list page (36,000 B until ADR-0017's
+   [two-page-limits amendment](0017-two-page-limits.md) of 29 Dec 2026), and the filters' script for
+   these pages 8,500 B. With made-up bags whose rows are as long as the 40 longest today, the largest page is about 19,900 B at 400 bags, 22,200 B at 1,000
    and 29,400 B at 5,000.
 
 ## Consequences
