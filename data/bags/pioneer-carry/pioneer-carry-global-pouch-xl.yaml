@@ -59,7 +59,7 @@ variants:
       kind: product-page
       affiliate_url: null
     fabric:
-      shell: [baby-ballistic-640d]
+      shell: [baby-ballistic-nylon]
       shell_as_written: Baby Ballistic™
     volume_l: {estimate: 2.1}
     weight_g: 150
@@ -78,7 +78,7 @@ variants:
     price: {amount: 89, currency: USD, seller: pioneer-carry}
     warranty: Pioneer Carry covers the original owner’s pouch against manufacturing defects in materials and workmanship for up to 3 years.
     colourways:
-      - {name: Black, shell: baby-ballistic-640d}
+      - {name: Black, shell: baby-ballistic-nylon}
     notes:
       volume_l: Our estimate (2.1 L) from the 25 × 16 × 7 cm outer box using the 0.74 site median share (same method as Global Pouch); not a maker or review figure.
       weight_g: Maker prints no weight; 150 g (5.29 oz) is listed by Pack Hacker for Black Baby Ballistic only (no weighing method stated).

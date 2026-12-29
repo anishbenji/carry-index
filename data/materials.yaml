@@ -3442,3 +3442,23 @@ nomatic-90-polyester-10-nylon:
       method: 'Maker product page: ''Exterior Material: 90% Polyester / 10% Nylon'''
       fields: [name, uhmwpe_role]
       note: Gives the fibre as 90% polyester, 10% nylon.
+baby-ballistic-nylon:
+  name: Baby Ballistic nylon
+  maker: Pioneer Carry
+  family: nylon
+  fibre: nylon
+  construction: High-density nylon in an Oxford weave with a DWR coating; denier not stated
+  uhmwpe_role: none
+  uhmwpe_content:
+    published: false
+    statement: Pioneer lists Baby Ballistic as 100% high-density nylon in an Oxford weave.
+    source: pioneer-carry-materials
+  in_uhmwpe_section:
+    decision: not-applicable
+  checks:
+    - date: '2026-12-29'
+      source: pioneer-carry-materials
+      basis: page
+      method: 'Maker materials page: ''100% high-density nylon. Oxford weave. DWR coated. Satin finish.'', with the Global Pouch XL named as its top pick'
+      fields: [name, uhmwpe_role]
+      note: Gives the fibre as nylon.
