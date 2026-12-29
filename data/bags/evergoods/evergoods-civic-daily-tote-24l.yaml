@@ -1,0 +1,154 @@
+model:
+  id: evergoods-civic-daily-tote-24l
+  brand: evergoods
+  label: "CIVIC Daily Tote 24L"
+  family: "CIVIC Daily Tote"
+  category: tote
+  sub_styles: [work-tote]
+  carry_modes: [shoulder, hand]
+  use: [edc]
+  build_class: structured
+  drawings:
+  - file: drawings/evergoods-civic-daily-tote-24l/sketch/evergoods-civic-daily-tote-24l-sketch-front.svg
+    kind: drawing
+    view: front
+    shows_variant: evergoods-civic-daily-tote-24l-840d-ballistic-nylon
+    credit: Carry Journal
+    permission: own
+  - file: drawings/evergoods-civic-daily-tote-24l/sketch/evergoods-civic-daily-tote-24l-sketch-iso.svg
+    kind: drawing
+    view: three-quarter
+    shows_variant: evergoods-civic-daily-tote-24l-840d-ballistic-nylon
+    credit: Carry Journal
+    permission: own
+  - file: drawings/evergoods-civic-daily-tote-24l/sketch/evergoods-civic-daily-tote-24l-sketch-side.svg
+    kind: drawing
+    view: side
+    shows_variant: evergoods-civic-daily-tote-24l-840d-ballistic-nylon
+    credit: Carry Journal
+    permission: own
+  - file: drawings/evergoods-civic-daily-tote-24l/sketch/evergoods-civic-daily-tote-24l-sketch-back.svg
+    kind: drawing
+    view: back
+    shows_variant: evergoods-civic-daily-tote-24l-840d-ballistic-nylon
+    credit: Carry Journal
+    permission: own
+  - file: drawings/evergoods-civic-daily-tote-24l/sketch/evergoods-civic-daily-tote-24l-sketch-open.svg
+    kind: drawing
+    view: open
+    label: Main compartment
+    shows_variant: evergoods-civic-daily-tote-24l-840d-ballistic-nylon
+    credit: Carry Journal
+    permission: own
+  photos: []
+  reviews:
+  - source: pack-hacker-evergoods-civic-daily-tote-24l
+    covers: "Looks pretty large for a 24-litre tote. The straps slip on the shoulder."
+    used_for: []
+  pitch:
+    text: "A work tote with a padded laptop sleeve built into a flexible divider."
+    basis: ours
+    decided: '2026-12-29'
+    source: evergoods-civic-daily-tote-24l
+variants:
+- id: evergoods-civic-daily-tote-24l-840d-ballistic-nylon
+  name: "CIVIC Daily Tote 24L"
+  page: evergoods-civic-daily-tote-24l
+  link:
+    url: https://evergoods.us/products/civic-daily-tote-24l
+    kind: product-page
+    affiliate_url: null
+  fabric:
+    shell: [evergoods-840d-ballistic-nylon]
+    shell_as_written: "Custom-developed 840D ballistic nylon 6 balanced woven with C0 durable water repellent finish."
+  volume_l: 24
+  weight_g: 1162
+  dims_cm:
+    h: 32.4
+    w: 39.4
+    d: 17.8
+  as_written:
+    weight: "2lbs 9oz | 1162g"
+    volume: "24L"
+    dims: "15.5\"W x 7\"D x 12.75\"H | 39.4W x 17.8D x 32.4H cm"
+  units:
+    weight:
+      metric: { g: 1162, from: maker }
+      imperial: { lb: 2.56, shown: 2 lb 9 oz, from: maker }
+    dims:
+      metric: { cm: [32.4, 39.4, 17.8], from: maker }
+      imperial: { in: [12.75, 15.5, 7], from: maker }
+  laptop:
+    max_in: 16
+  opening: "Magnetic top"
+  price:
+    amount: 199
+    currency: USD
+    seller: evergoods
+  warranty: Lifetime warranty
+  colourways:
+  - name: "Solution Dyed Black"
+    shell: evergoods-840d-ballistic-nylon
+  - name: "OD Green"
+    shell: evergoods-840d-ballistic-nylon
+  notes:
+    fabric: "EVERGOODS says the Black is solution dyed. It does not say how the OD Green is dyed."
+    volume_l: "Pack Hacker's table says 23 L. Its title says 24L."
+  checks:
+  - date: "2026-12-10"
+    source: evergoods-civic-daily-tote-24l
+    basis: page
+    method: "Maker product page, US prices, saved copy of 10 Dec 2026"
+    fields: [name, fabric.shell, volume_l, weight_g, dims_cm, price, colourways, opening, laptop]
+  card:
+    opens: null
+    laptop_access:
+      value: inside_main
+      basis: page
+      source: evergoods-civic-daily-tote-24l
+      read: "2026-12-10"
+      quote: "Flexible floating divider with padded laptop sleeve"
+    laptop_fits:
+      value: { inches: 16, device: MacBook Pro }
+      basis: page
+      source: evergoods-civic-daily-tote-24l
+      read: "2026-12-10"
+      quote: "The internal padded divider accepts laptops sized up to a 16\" MBP."
+    zips:
+    - words: "YKK #8RC"
+      basis: page
+      source: evergoods-civic-daily-tote-24l
+      read: "2026-12-10"
+      quote: "YKK #8RC"
+    max_load: null
+    hip_belt: null
+    load_lifters: null
+    frame_sheet: null
+    bottle_pockets:
+      value: { count: 2, kind: internal }
+      basis: page
+      source: evergoods-civic-daily-tote-24l
+      read: "2026-12-10"
+      quote: "Two collapsible end pockets sized to fit water bottles, umbrellas, etc."
+    hidden_pocket:
+      value: true
+      basis: page
+      source: evergoods-civic-daily-tote-24l
+      read: "2026-12-10"
+      quote: "Zippered opaque security pocket hidden under the main flap."
+    luggage_pass_through:
+      value: true
+      basis: page
+      source: evergoods-civic-daily-tote-24l
+      read: "2026-12-10"
+      quote: "Low-profile integrated luggage pass-through sleeve."
+features:
+- id: evergoods-civic-daily-tote-24l-feature
+  text: "Magnets in the handles hold them together so they stand up when you set the bag down."
+  scope: design
+  status: approved
+  sources:
+  - evergoods-civic-daily-tote-24l
+  applies_to:
+  - evergoods-civic-daily-tote-24l-840d-ballistic-nylon
+claims: []

@@ -2,7 +2,7 @@
 
 Page: `/fabrics/polyester-makers` · written 29 Dec 2026.
 
-## Sources (45, numbered as on the page)
+## Sources (46, numbered as on the page)
 
 1. [ALPAKA — Ark Bifold Cash Wallet](https://alpakagear.com/products/ark-bifold-cash-wallet)
 2. [ALPAKA — Materials](https://alpakagear.com/pages/materials)
@@ -49,3 +49,4 @@ Page: `/fabrics/polyester-makers` · written 29 Dec 2026.
 43. [Troubadour — Apex Backpack 4.0](https://www.troubadourgoods.com/products/apex-backpack)
 44. [Troubadour — Apex Slim Backpack](https://www.troubadourgoods.com/products/apex-slim-backpack)
 45. [Troubadour — Apex Travel Backpack](https://www.troubadourgoods.com/products/apex-travel-backpack)
+46. [ALPAKA — Elements Backpack Pro](https://alpakagear.com/en-de/products/elements-backpack-pro)
