@@ -95,7 +95,7 @@ for (const path of LISTS) {
       const filled = last.locator(carried ? ".af" : ".card-specs");
       await filled.scrollIntoViewIfNeeded();
       const weights = model.builds.map((b) => b.weightGrams).join("|");
-      await expect(filled).toContainText(carried ? "Carry-on weight" : new RegExp(`Weight\\s*(?:${weights}) g`));
+      await expect(filled).toContainText(carried ? "Carry-on weight" : new RegExp(`Weight\\s*(?:${weights})\\sg`));
       const files = asked.flatMap((asset) => /^\/assets\/later-(index|data)-[0-9a-f]+\.json$/.exec(asset)?.[1] ?? []);
       expect(files.sort()).toEqual(["data", "index"]);
       expect(problems).toEqual([]);
