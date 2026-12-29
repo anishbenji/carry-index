@@ -613,7 +613,11 @@ export function staticSite(options: StaticSiteOptions): Plugin {
         combinedCss,
         pages,
         ...(sharing ? { images: sharing.images } : {}),
-        renderBody: (page) => checkSourceNames(renderPage(page, journal.posts[0], sections, fit?.summary), names),
+        renderBody: (page) =>
+          checkSourceNames(
+            renderPage(page, journal.posts[0], sections, fit && { ...fit.summary, own: fit.own }),
+            names,
+          ),
         css,
         ...(homeSheet?.type === "asset" ? { homeCss: text(homeSheet.source) } : {}),
         ...(listingCss === undefined ? {} : { listingCss }),
