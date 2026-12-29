@@ -716,6 +716,7 @@ export function BagPage(props: {
   panels?: readonly DrawingPanelSet[] | undefined;
   references: PublicCatalogue["references"];
   rank?: BagRank | undefined;
+  airlines?: string | undefined;
 }) {
   const section = TYPE_SECTIONS[props.model.category];
   const s = modelSummary(props.model);
@@ -764,7 +765,13 @@ export function BagPage(props: {
         <h2 class="display" id="specH">
           Spec sheet
         </h2>
-        <BagCard model={props.model} drawing={props.drawing} panels={props.panels} rank={props.rank} />
+        <BagCard
+          model={props.model}
+          drawing={props.drawing}
+          panels={props.panels}
+          rank={props.rank}
+          airlines={props.airlines}
+        />
       </section>
       <Show when={n > 1}>
         <div class="builds-sec">

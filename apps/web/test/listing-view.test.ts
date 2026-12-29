@@ -175,7 +175,7 @@ describe("support lines", () => {
       ["210D high-tenacity nylon 6,6", "nylon", "/fabrics/nylon-makers#evergoods", "EVERGOODS"],
       ["Coated Baida Ripstop", "nylon", "/fabrics/nylon-makers#bellroy", "Bellroy"],
       ["Axoflux 400D ripstop nylon", "nylon", "/fabrics/nylon-makers#alpaka", "ALPAKA"],
-      ["Axoflux 600D", "polyester", "/fabrics/polyester", "ALPAKA"],
+      ["Axoflux 600D", "polyester", "/fabrics/polyester-makers#alpaka", "ALPAKA"],
       ["Example Waxed Duck", "canvas", "/fabrics/canvas"],
       ["Axodyne", "Axodyne", "/fabrics/uhmwpe#house"],
       ["Ultradyne 100D", "Ultradyne", "/fabrics/uhmwpe#house"],

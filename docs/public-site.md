@@ -19,8 +19,9 @@ step, no Solid start mode, the stylesheet inlined (ADR-0018), one CSP hash set f
 | `/drawings/<code>/sketch/<code>-sketch-{front,side,back,iso}.svg` | same path | The committed line drawings the cards show (front, side, back and ¾), cleaned and compacted by the build |
 | `/drawings/<code>/sketch/<code>-sketch-{open,open-2,open-3,packed}.svg` | same path | Unscaled drawings on bag pages only. Use one packed view or up to three consecutive open files in the [record format](../README-data.md). |
 | `/fabrics` | `fabrics.html` | The fabric notes hub, "How to read a fabric" (`content/materials/articles/index.md`); its sources are listed on `/sources` |
-| `/fabrics/<id>` | `fabrics/<id>.html` | One fabric (`nylon`, `polyester`, `x-pac`, `ecopak`, `uhmwpe`, `ultra`, `graflyte`, `dcf`, `canvas`) from `content/materials/articles/<id>.md`, with its sources and, from the catalogue, its bags by maker. X-Pac, ULTRA and nylon link to a page of their own for those |
+| `/fabrics/<id>` | `fabrics/<id>.html` | One fabric (`nylon`, `polyester`, `x-pac`, `ecopak`, `uhmwpe`, `ultra`, `graflyte`, `dcf`, `canvas`) from `content/materials/articles/<id>.md`, with its sources and, from the catalogue, its bags by maker. X-Pac, ULTRA, polyester and nylon link to a page of their own for those |
 | `/fabrics/nylon-makers` | `fabrics/nylon-makers.html` | "Nylon by maker": each maker's exact nylons and the bags on them, from the catalogue (`withBags`), with the written notes on some of them and their sources (`articles/nylon-makers.md`). It belongs to the nylon note, which links to each maker's section |
+| `/fabrics/polyester-makers` | `fabrics/polyester-makers.html` | "Polyester by maker": the same for polyester (`articles/polyester-makers.md`) |
 | `/fabrics/x-pac-makers`, `/fabrics/ultra-makers` | `fabrics/<id>-makers.html` | "X-Pac by maker" and "ULTRA by maker": each maker's exact fabrics and the bags on them, made from the catalogue (`withBags` in `build/notes.ts`). Each belongs to its fabric's note, which links to each maker's section. It has no sources and no date of its own |
 | `/fabrics/figures/<name>.svg` | same path | The fabric notes' diagrams, from `content/materials/figures/`, cleaned by the build; only the ones an article places ship |
 | `/fabrics/compare` | `fabrics/compare.html` | Every fabric class side by side (`articles/compare.md`) |
@@ -103,7 +104,8 @@ Pages show only the public surface (`packages/deploy/public-surface.json`). The 
 renders the matching `PublicModel`s as short cards (at most three For and three Against points each, without
 inline sources) and the makers list; each bag page (`BagPage`) renders its `PublicModel` in full with every build, all
 points and sources, the cited references, and the bag’s rank from `listingRanks`. The rank comes from each listed bag’s
-lightest version, with the deciding grams in imperial when tied bags’ pound figures differ.
+lightest version, with the deciding grams in imperial when tied bags’ pound figures differ. The ten lightest and the
+heaviest are told their place; every other bag a share from the nearer end, rounded up to a tenth, or the middle.
 
 1. `packages/pipeline/src/cli/export.ts` reads `data/brands.yaml`, `data/materials.yaml` and every
    `data/bags/<maker>/*.yaml` (`readCatalogue` in `src/catalogue.ts`). Stripping shapes read only the keys a `Bag`
@@ -580,12 +582,13 @@ A sheet with a `parent` in `SHEETS` belongs to that note. It is not in the fabri
 the note it belongs to, its one pager link leads back there, and it needs no series credit, which the note carries.
 
 A bag page links a shell nylon that is the bag's maker's own to the maker's section of `/fabrics/nylon-makers`, and every
-other nylon to `/fabrics/nylon`. The export says which: `shellFabrics[].maker` is set only where the fabric's record in
+other nylon to `/fabrics/nylon`; polyester works the same way with `/fabrics/polyester-makers`. The export says which: `shellFabrics[].maker` is set only where the fabric's record in
 `data/materials.yaml` names one of the bag's makers.
 
 A source on `/fabrics/nylon` keeps the `#src-` id it had when that page listed 82 sources, whatever its number now
-(`keepNylonSourceIds`). The 28 that moved to `/fabrics/nylon-makers` leave their ids unused, so an old link to one opens
+(`keepSourceIds`). The 28 that moved to `/fabrics/nylon-makers` leave their ids unused, so an old link to one opens
 the top of the article. A source added since gets an id above 82, so no old link opens a different source.
+`/fabrics/polyester` does the same for the 85 it had, 45 of which moved to `/fabrics/polyester-makers`.
 The build stops on any other construct; on a link that breaks the public URL rule; on a reference past the last
 source; and on a same-site link with a query or to a page or anchor the site does not build, in an article's prose,
 its sources or its credit. Each link is resolved against the URL of the page it shows on first, as the browser
