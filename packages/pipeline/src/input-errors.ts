@@ -32,6 +32,18 @@ export function readYaml(path: string, text: string): unknown {
 }
 
 /**
+ * A `readYaml` that parses each text once and then hands back the same document, for an export that checks a file
+ * against two schemas: parsing is most of the export's time and grows with every bag. Callers must not change it.
+ */
+export function readYamlOnce(): typeof readYaml {
+  const documents = new Map<string, unknown>();
+  return (path, text) => {
+    if (!documents.has(text)) documents.set(text, readYaml(path, text));
+    return documents.get(text);
+  };
+}
+
+/**
  * A plain name: a field name (`productUrl`, `dims_cm`: a lower-case first letter, no hyphen) or an id (lower-case
  * kebab-case). Only such a path segment is printed (35 r10).
  */
