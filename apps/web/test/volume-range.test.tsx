@@ -56,8 +56,8 @@ it.each([
     const doc = mount(page);
     const line = text(doc.querySelector(".gl-line"));
     expect(line?.startsWith(`${range} · `)).toBe(true);
-    // The rate stays the one for the volume in the record.
-    expect(line).toContain(`${rate} g/L`);
+    // The rate stays the one for the volume in the record, which a range then names.
+    expect(line).toContain(` · ${rate} g/L${range.includes("–") ? " at 35 L" : ""} · `);
     disposers.pop()?.();
   }
 });

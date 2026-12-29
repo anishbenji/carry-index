@@ -1331,7 +1331,12 @@ function Glance(props: { build: PublicBuild; rank?: BagRank | undefined }) {
         {b.gramsPerLitre !== null && (
           <>
             {" "}
-            · <PerLitre v={b.gramsPerLitre} />
+            ·{" "}
+            <Show when={b.compressesTo || b.expandsTo} fallback={<PerLitre v={b.gramsPerLitre} />}>
+              <span class="nb">
+                <PerLitre v={b.gramsPerLitre} /> at {formatCapacity(b.capacityLitres ?? 0)}
+              </span>
+            </Show>
           </>
         )}
         <Show when={b.listPrice}>

@@ -687,3 +687,41 @@ test("Reset filters moves the keyboard to Filter and sort without scrolling, and
     await expect(page).not.toHaveURL(/maker=/);
   }
 });
+
+test("each bag's volume ends at the right edge of its row, beside the name or under it", { tag: "@once" }, async ({
+  page,
+}) => {
+  for (const path of BAGS_PAGES)
+    for (const [width, size] of [
+      [390, "100%"],
+      [320, "200%"],
+    ] as const) {
+      await page.setViewportSize({ width, height: 844 });
+      await gotoReady(page, path);
+      await page.evaluate((fontSize) => Object.assign(document.documentElement.style, { fontSize }), size);
+      const ends = await rows(page).evaluateAll((all) =>
+        all.map((row) => {
+          const text = document.createRange();
+          text.selectNodeContents(row.querySelector(".dir-facts") as HTMLElement);
+          const parts = [...text.getClientRects()].filter((part) => part.width > 1);
+          const last = parts.at(-1) as DOMRect;
+          const right = row.getBoundingClientRect().right;
+          return {
+            bag: row.id,
+            // The furthest right on each line of the figures.
+            gaps: parts.map(
+              ({ bottom }) =>
+                right -
+                Math.max(...parts.filter((part) => Math.abs(part.bottom - bottom) < 1).map((part) => part.right)),
+            ),
+            under: last.top >= (row.querySelector("a")?.getBoundingClientRect().bottom ?? 0),
+          };
+        }),
+      );
+      expect(
+        ends.filter(({ under }) => under).length,
+        `${path} at ${width} px has volumes under a name`,
+      ).toBeGreaterThan(0);
+      expect(ends.filter(({ gaps }) => gaps.some((gap) => Math.abs(gap) > 1))).toEqual([]);
+    }
+});
