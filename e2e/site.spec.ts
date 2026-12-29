@@ -997,7 +997,7 @@ test("every page sends the security headers, with a hash-only CSP", { tag: "@onc
       inline.push(body.slice(at + "<script>".length, end));
     }
     expect(inline, path).toHaveLength(1);
-    const early = /<script data-early="[^"]*">([^<]*)<\/script>/.exec(body)?.[1];
+    const early = /<script data-build="[^"]+" data-early="[^"]*">([^<]*)<\/script>/.exec(body)?.[1];
     expect(early !== undefined, path).toBe(numbered && BAGS_PAGES.includes(path));
     for (const script of [...inline, ...(early ? [early] : [])]) {
       const own = `'sha256-${createHash("sha256").update(script, "utf8").digest("base64")}'`;
