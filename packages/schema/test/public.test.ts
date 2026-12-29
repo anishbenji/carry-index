@@ -698,9 +698,10 @@ describe("the public URL rule (35 r9, P1)", () => {
       "www.ula-equipment.com": { p: "[0-9]{1,12}" },
       "nomadsnation.com": { p: "[0-9]{1,12}" },
       "reworkgear.com": { variant: "[0-9]{1,16}" },
+      "alpakagear.com": { variant: "[0-9]{1,16}" },
       "www.codeofbell.com": { variant: "[0-9]{1,16}" },
       "www.peakdesign.com": {
-        Size: "(?:3|6|10|15|18|20|22|25|30|35|45|50|65|80)L",
+        Size: "(?:2|3|4|6|7|10|15|18|20|22|25|30|35|45|50|65|80)L",
         Color: "Black|Coyote\\+X-Pac%E2%84%A2",
       },
       "bellroy.com": { size: "2\\.5l|3l|4l|5l|6l|7l|13l|20l|22l|26l|28l|30l|38l|40l|55l|14in|16in|standard|compact" },
@@ -716,6 +717,9 @@ describe("the public URL rule (35 r9, P1)", () => {
       `${shop}/city-backpack?Size=15L&Color=Black`,
       `${shop}/city-backpack?Size=22L&Color=Black`,
       `${shop}/outdoor-backpack?Size=18L&Color=Black`,
+      `${shop}/outdoor-sling?Size=2L&Color=Black`,
+      `${shop}/outdoor-sling?Size=4L&Color=Black`,
+      `${shop}/outdoor-sling?Size=7L&Color=Black`,
       `${shop}/outdoor-backpack?Size=25L&Color=Black`,
       `${shop}/outdoor-backpack?Size=45L&Color=Black`,
       `${shop}/travel-backpack?Size=20L&Color=Black`,
@@ -756,6 +760,7 @@ describe("the public URL rule (35 r9, P1)", () => {
       ["an empty colour", `${page}?Size=45L&Color=`],
       ["an unlisted size", `${page}?Size=40L&Color=Black`],
       ["a size between the 3L and the 6L", `${shop}/everyday-sling?Size=5L&Color=Black`],
+      ["a size between the 7L and the 10L", `${shop}/outdoor-sling?Size=8L&Color=Black`],
       ["the 3L with a digit before it", `${shop}/everyday-sling?Size=13L&Color=Black`],
       ["the 6L alone", `${shop}/everyday-sling?Size=6L`],
       ["the 10L with a digit after it", `${shop}/everyday-sling?Size=100L&Color=Black`],
@@ -911,6 +916,7 @@ describe("the public URL rule (35 r9, P1)", () => {
         "https://nomadsnation.com/?p=104640",
         "https://reworkgear.com/products/toshi-pack-20l-v2?variant=55773160177956",
         "https://www.codeofbell.com/products/x-pod-sling-pack?variant=46568146731326",
+        "https://alpakagear.com/products/elements-backpack-pro?variant=46568146731326",
       ]) {
         expect(publicUrl(url)).toBe(url);
       }
@@ -933,6 +939,9 @@ describe("the public URL rule (35 r9, P1)", () => {
         "https://reworkgear.com/products/pack?variant=55773160177956x",
         "https://reworkgear.com/products/pack?variant=",
         "https://reworkgear.com/products/pack?preview_key=1",
+        "https://www.alpakagear.com/products/elements-backpack-pro?variant=46568146731326",
+        "https://alpakagear.com/products/elements-backpack-pro?variant=46568146731326&srsltid=tracking",
+        "https://alpakagear.com/products/elements-backpack-pro?variant=black",
         "https://codeofbell.com/products/x-pod-sling-pack?variant=46568146731326",
         "https://www.codeofbell.com/products/x-pod-sling-pack?variant=46568146731326&srsltid=tracking",
         "https://www.codeofbell.com/products/x-pod-sling-pack?variant=arid",

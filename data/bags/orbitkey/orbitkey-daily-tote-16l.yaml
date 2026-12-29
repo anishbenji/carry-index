@@ -163,4 +163,135 @@ features:
   - pack-hacker-orbitkey-daily-tote-16l
   applies_to:
   - orbitkey-daily-tote-16l
-claims: []
+claims:
+  - id: odt16-pro-1
+    kind: pro
+    text: The top zip comes apart like a jacket zip, so the tote opens wide.
+    voice: reviewers
+    support: two reviews
+    scope: design
+    basis: review
+    sources:
+      - gadgeteer-orbitkey-daily-tote
+      - pack-hacker-orbitkey-daily-tote-16l
+    observed_on:
+      - orbitkey-daily-tote-16l
+    status: approved
+    source_notes:
+      - source: gadgeteer-orbitkey-daily-tote
+        version: null
+        about: Orbitkey supplied the 16L tote, insert and strap.
+      - source: pack-hacker-orbitkey-daily-tote-16l
+        version: null
+        about: Dedicated test of the 16L with the optional strap also tried. Affiliate links.
+    evidence:
+      status: supported
+      note: 'The Gadgeteer compares the separating ends to a jacket zip. Pack Hacker describes the extra width this
+        gives the opening. Reviewed builds: The Gadgeteer, 16L; Pack Hacker, 16L.'
+      checked: "2026-12-29"
+      method: Research agent found the sources; a separate checker re-opened each one and checked the line against it.
+    wording_note: The owner approved this wording on 29 Dec 2026.
+  - id: odt16-pro-2
+    kind: pro
+    text: It stands up even when it’s empty.
+    voice: reviewers
+    support: two reviews
+    scope: design
+    basis: review
+    sources:
+      - nomads-nation-orbitkey-daily-tote
+      - pack-hacker-orbitkey-daily-tote-16l
+    observed_on:
+      - orbitkey-daily-tote-16l
+    status: approved
+    source_notes:
+      - source: nomads-nation-orbitkey-daily-tote
+        version: null
+        about: The author, who founded Fyro, tested both sizes. Only findings shared by the two sizes are used.
+      - source: pack-hacker-orbitkey-daily-tote-16l
+        version: null
+        about: Dedicated test of the 16L with the optional strap also tried. Affiliate links.
+    evidence:
+      status: supported
+      note: 'Nomads Nation reports this on both sizes. Pack Hacker confirms the empty 16 L stands unaided. Reviewed
+        builds: Nomads Nation, 16L and 21L; Pack Hacker, 16L.'
+      checked: "2026-12-29"
+      method: Research agent found the sources; a separate checker re-opened each one and checked the line against it.
+    wording_note: The owner approved this wording on 29 Dec 2026.
+  - id: odt16-con-1
+    kind: con
+    text: The handles sometimes slip off your shoulder.
+    voice: reviewers
+    support: two reviews
+    scope: design
+    basis: review
+    sources:
+      - pack-hacker-orbitkey-daily-tote-16l
+      - nomads-nation-orbitkey-daily-tote
+    observed_on:
+      - orbitkey-daily-tote-16l
+    status: approved
+    source_notes:
+      - source: pack-hacker-orbitkey-daily-tote-16l
+        version: null
+        about: Dedicated test of the 16L with the optional strap also tried. Affiliate links.
+      - source: nomads-nation-orbitkey-daily-tote
+        version: null
+        about: The author, who founded Fyro, tested both sizes. Only findings shared by the two sizes are used.
+    evidence:
+      status: supported
+      note: 'Pack Hacker noticed occasional slipping unless the handles were positioned carefully. Nomads Nation saw
+        slipping on both sizes. Reviewed builds: Pack Hacker, 16L; Nomads Nation, 16L and 21L.'
+      checked: "2026-12-29"
+      method: Research agent found the sources; a separate checker re-opened each one and checked the line against it.
+    wording_note: The owner approved this wording on 29 Dec 2026.
+  - id: odt16-con-2
+    kind: con
+    text: The fabric picks up fluff and pet hair.
+    voice: reviewers
+    support: one review
+    scope: material
+    basis: review
+    sources:
+      - pack-hacker-orbitkey-daily-tote-16l
+    observed_on:
+      - orbitkey-daily-tote-16l
+    status: approved
+    source_notes:
+      - source: pack-hacker-orbitkey-daily-tote-16l
+        version: null
+        about: Dedicated test of the 16L with the optional strap also tried. Affiliate links.
+    evidence:
+      status: supported
+      note: 'Pack Hacker noticed lint and pet hair clinging to the outside of the 16 L tote. Reviewed builds: Pack
+        Hacker, 16L.'
+      checked: "2026-12-29"
+      method: Research agent found the sources; a separate checker re-opened each one and checked the line against it.
+    wording_note: The owner approved this wording on 29 Dec 2026.
+  - id: odt16-con-3
+    kind: con
+    text: The crossbody strap costs extra.
+    voice: reviewers
+    support: two reviews
+    scope: design
+    basis: review
+    sources:
+      - gadgeteer-orbitkey-daily-tote
+      - pack-hacker-orbitkey-daily-tote-16l
+    observed_on:
+      - orbitkey-daily-tote-16l
+    status: approved
+    source_notes:
+      - source: gadgeteer-orbitkey-daily-tote
+        version: null
+        about: Orbitkey supplied the 16L tote, insert and strap.
+      - source: pack-hacker-orbitkey-daily-tote-16l
+        version: null
+        about: Dedicated test of the 16L with the optional strap also tried. Affiliate links.
+    evidence:
+      status: supported
+      note: 'The Gadgeteer and Pack Hacker both identify the strap as a separate purchase. Reviewed builds: The Gadgeteer,
+        16L; Pack Hacker, 16L.'
+      checked: "2026-12-29"
+      method: Research agent found the sources; a separate checker re-opened each one and checked the line against it.
+    wording_note: The owner approved this wording on 29 Dec 2026.

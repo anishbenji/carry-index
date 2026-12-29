@@ -643,6 +643,9 @@ async function checkPainted(page: Page, keys: readonly string[]) {
   }
 }
 
+// One test for every bag's page would pass the 30 s limit on a busy machine. The number is fixed because e2e/once.json
+// lists every title.
+const PAGE_PARTS = 4;
 // 380 px is where the Aer City Pack Pro 2 24L's 3/4 lifted under the old CSS; 320 and 390 the Matador 18L Personal Item Travel Pack's.
 for (const width of [320, 380, 390]) {
   for (const { name, items: keys } of inParts(Object.keys(DRAWINGS))) {
