@@ -13,5 +13,5 @@
 
 - The BAGSMART Blast 38L is now listed as ultralight, beside the new 28L. It was listed as structured.
 - "Nylon by maker" adds Six Moon Designs and tomtoc, BAGSMART's fluor-free CORDURA nylon, Pioneer Carry's Baby Ballistic nylon, and Peak Design's Terra Shell on the Outdoor Slings.
-- The polyester article adds fabrics from tomtoc, BAGSMART and Nomatic.
+- "Polyester by maker" adds fabrics from tomtoc, BAGSMART and Nomatic.
 - Links to ALPAKA's shop open the fabric listed on the page, where one shop page sells the bag in several fabrics.
