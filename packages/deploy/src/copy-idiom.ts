@@ -195,11 +195,20 @@ const WORD = /\p{L}+(?:'\p{L}+)*/gu;
 /** A character that joins a run of letters into a longer token: a digit, an underscore or a hyphen. */
 const JOINER = /[\p{N}_-]/u;
 
+/** A review site the pages cite, whose name repeats a word; only this exact spelling as a whole name may. */
+const DOUBLED_NAME = "Half Half Travel";
+
+/** Whether `DOUBLED_NAME` stands at `at` and ends there as a whole word. */
+function isDoubledName(line: string, at: number): boolean {
+  const after = line.charAt(at + DOUBLED_NAME.length);
+  return line.startsWith(DOUBLED_NAME, at) && !WORD_CHAR.test(after) && !JOINER.test(after);
+}
+
 /**
  * Each word repeated straight after itself with one space between ("not not", "The the"), by one forward scan over the
  * line's words. Only whole words count: a word glued to a digit, underscore or hyphen ("3mm mm", "the 2x x scale",
  * "co-op op") is part of a figure, unit or compound and is skipped, and punctuation between two words breaks the pair
- * ("table, table"), as does a `GAP` ("in <cite> in").
+ * ("table, table"), as does a `GAP` ("in <cite> in"). `DOUBLED_NAME` is let through.
  */
 export function doubledWords(line: string, meter: Meter = { steps: 0 }): IdiomHit[] {
   meter.steps += line.length + 1;
@@ -215,7 +224,8 @@ export function doubledWords(line: string, meter: Meter = { steps: 0 }): IdiomHi
       whole &&
       at === previous.at + previous.word.length + 1 &&
       line.charAt(at - 1) === " " &&
-      previous.word.toLowerCase() === word.toLowerCase()
+      previous.word.toLowerCase() === word.toLowerCase() &&
+      !isDoubledName(line, previous.at)
     ) {
       hits.push({ at: previous.at, rule: DOUBLED_WORD_RULE, phrase: line.slice(previous.at, end) });
     }
