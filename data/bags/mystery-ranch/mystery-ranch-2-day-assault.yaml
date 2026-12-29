@@ -180,4 +180,146 @@ features:
       - mystery-ranch-2-day-assault
     applies_to:
       - mystery-ranch-2-day-assault-500d-cordura
-claims: []
+claims:
+  - id: mr2da-pro-1
+    kind: pro
+    text: A heavy load sits comfortably once you adjust the harness to fit your back.
+    voice: reviewers
+    support: three earlier reviews of the adjustable harness
+    scope: design
+    basis: review
+    sources:
+      - brooks-review-mystery-ranch-2-day-assault
+      - the-perfect-pack-mystery-ranch-2-day-assault
+      - the-armory-life-mystery-ranch-2-day-assault
+    observed_on: []
+    status: approved
+    source_notes:
+      - source: brooks-review-mystery-ranch-2-day-assault
+        version: Earlier 500D CORDURA version
+        about: Earlier production, not verified as current item 113383. Hands-on rucking and trail use. Affiliate
+          links.
+      - source: the-perfect-pack-mystery-ranch-2-day-assault
+        version: Earlier 500D CORDURA version (S/M harness)
+        about: Earlier production, not verified as current item 113383. Free review sample from Mystery Ranch.
+      - source: the-armory-life-mystery-ranch-2-day-assault
+        version: Earlier 500D CORDURA version
+        about: Earlier production, not verified as current item 113383. Bought on Amazon. Range and match use.
+    evidence:
+      status: supported
+      note: Brooks carried a heavy plate. The Perfect Pack found the fitted harness comfortable. The Armory Life
+        carried a heavy load all day. The current item retains the adjustable harness. No assurance about
+        all-day fatigue.
+      checked: "2026-12-29"
+      method: Research agent found the sources; a separate checker re-opened each one and checked the line against it.
+    wording_note: The owner approved this wording on 29 Dec 2026.
+  - id: mr2da-pro-2
+    kind: pro
+    text: The pockets in the lid and along the sides keep small things out of the way.
+    voice: reviewers
+    support: three earlier reviews of the shared pockets
+    scope: design
+    basis: review
+    sources:
+      - brooks-review-mystery-ranch-2-day-assault
+      - the-perfect-pack-mystery-ranch-2-day-assault
+      - the-armory-life-mystery-ranch-2-day-assault
+    observed_on: []
+    status: approved
+    source_notes:
+      - source: brooks-review-mystery-ranch-2-day-assault
+        version: Earlier 500D CORDURA version
+        about: Earlier production, not verified as current item 113383. Hands-on use. Affiliate links.
+      - source: the-perfect-pack-mystery-ranch-2-day-assault
+        version: Earlier 500D CORDURA version
+        about: Earlier production, not verified as current item 113383. Free review sample from Mystery Ranch.
+      - source: the-armory-life-mystery-ranch-2-day-assault
+        version: Earlier 500D CORDURA version
+        about: Earlier production, not verified as current item 113383. Bought on Amazon. Range and match use.
+    evidence:
+      status: supported
+      note: Brooks, The Perfect Pack and The Armory Life identify two lid pockets and four wall pockets. Brooks
+        describes the wall pockets staying out of the way. The current maker retains these pocket types.
+      checked: "2026-12-29"
+      method: Research agent found the sources; a separate checker re-opened each one and checked the line against it.
+    wording_note: The owner approved this wording on 29 Dec 2026.
+  - id: mr2da-con-1
+    kind: con
+    text: With a heavy load, the thin waist belt takes little weight off your shoulders.
+    voice: reviewers
+    support: two earlier reviews of limited support
+    scope: design
+    basis: review
+    sources:
+      - brooks-review-mystery-ranch-2-day-assault
+      - the-perfect-pack-mystery-ranch-2-day-assault
+    observed_on: []
+    status: approved
+    source_notes:
+      - source: brooks-review-mystery-ranch-2-day-assault
+        version: Earlier 500D CORDURA version
+        about: Earlier production, not verified as current item 113383. Hands-on use. Affiliate links.
+      - source: the-perfect-pack-mystery-ranch-2-day-assault
+        version: Earlier 500D CORDURA version
+        about: Earlier production, not verified as current item 113383. Free review sample from Mystery Ranch.
+    evidence:
+      status: supported
+      note: Brooks found little weight transfer through the webbing belt. The Perfect Pack wanted a padded belt for
+        heavy loads. The Armory Life found some benefit. The current webbing belt is shared with the earlier
+        packs.
+      checked: "2026-12-29"
+      method: Research agent found the sources; a separate checker re-opened each one and checked the line against it.
+    wording_note: The owner approved this wording on 29 Dec 2026.
+  - id: mr2da-con-2
+    kind: con
+    text: Tightening the lower straps pulls in the front but leaves the sides loose.
+    voice: reviewers
+    support: one earlier compression test and one review of the strap route
+    scope: design
+    basis: review
+    sources:
+      - brooks-review-mystery-ranch-2-day-assault
+      - the-armory-life-mystery-ranch-2-day-assault
+    observed_on: []
+    status: approved
+    source_notes:
+      - source: brooks-review-mystery-ranch-2-day-assault
+        version: Earlier 500D CORDURA version
+        about: Earlier production, not verified as current item 113383. Hands-on use. Affiliate links.
+      - source: the-armory-life-mystery-ranch-2-day-assault
+        version: Earlier 500D CORDURA version
+        about: Earlier production, not verified as current item 113383. Confirms only the upper strap wraps around the
+          sides.
+    evidence:
+      status: supported
+      note: Brooks found reduced compression because the straps end at the bottle pockets. The Armory Life and
+        current side photo confirm the route.
+      checked: "2026-12-29"
+      method: Research agent found the sources; a separate checker re-opened each one and checked the line against it.
+    wording_note: The owner approved this wording on 29 Dec 2026.
+  - id: mr2da-con-3
+    kind: con
+    text: The ends of the lower straps dangle.
+    voice: reviewers
+    support: two earlier reviews and a current photo
+    scope: design
+    basis: review
+    sources:
+      - brooks-review-mystery-ranch-2-day-assault
+      - the-armory-life-mystery-ranch-2-day-assault
+    observed_on: []
+    status: approved
+    source_notes:
+      - source: brooks-review-mystery-ranch-2-day-assault
+        version: Earlier 500D CORDURA version
+        about: Earlier production, not verified as current item 113383. Hands-on use. Affiliate links.
+      - source: the-armory-life-mystery-ranch-2-day-assault
+        version: Earlier 500D CORDURA version
+        about: Earlier production, not verified as current item 113383. Bought on Amazon. Range and match use.
+    evidence:
+      status: supported
+      note: Brooks and The Armory Life added keepers to earlier packs. A current side photo shows a loose lower
+        tail. This does not establish which accessories ship today.
+      checked: "2026-12-29"
+      method: Research agent found the sources; a separate checker re-opened each one and checked the line against it.
+    wording_note: The owner approved this wording on 29 Dec 2026.

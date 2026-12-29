@@ -176,4 +176,170 @@ features:
       - bagsmart-blast-38l-mesh
     applies_to:
       - bagsmart-blast-38l-mesh
-claims: []
+claims:
+  - id: bsb38-pro-1
+    kind: pro
+    text: With the expansion zip closed, it can fit under a plane seat.
+    voice: reviewers
+    support: one underseat trial and two reviews of the unexpanded fit
+    scope: design
+    basis: review
+    sources:
+      - pack-hacker-bagsmart-blast-mesh
+      - half-half-travel-bagsmart-blast-38l
+      - nomads-nation-bagsmart-blast
+    observed_on:
+      - bagsmart-blast-38l-mesh
+    status: approved
+    source_notes:
+      - source: pack-hacker-bagsmart-blast-mesh
+        version: Blast 38L Mesh (28-38L)
+        about: Two weeks of use. Affiliate links.
+      - source: half-half-travel-bagsmart-blast-38l
+        version: Blast 38L Mesh (28-38L)
+        about: Sponsored review with free sample from Bagsmart. Affiliate links.
+      - source: nomads-nation-bagsmart-blast
+        version: Multiple fixed and expandable versions including Mesh
+        about: Mixed-version review, used alongside an exact expandable Mesh test. Affiliate links. The author founded
+          Fyro.
+    evidence:
+      status: supported
+      note: Pack Hacker actually put the pack under a seat. Half Half Travel and Nomads Nation describe the
+        unexpanded configuration. This establishes a possible fit, without guarantees across aircraft or
+        airline rules.
+      checked: "2026-12-29"
+      method: Research agent found the sources; a separate checker re-opened each one and checked the line against it.
+    wording_note: The owner approved this wording on 29 Dec 2026.
+  - id: bsb38-pro-2
+    kind: pro
+    text: The strap above the mesh pocket helps hold a large bottle in place.
+    voice: reviewers
+    support: one Mesh trial and one multi-version review
+    scope: design
+    basis: review
+    sources:
+      - pack-hacker-bagsmart-blast-mesh
+      - nomads-nation-bagsmart-blast
+    observed_on:
+      - bagsmart-blast-38l-mesh
+    status: approved
+    source_notes:
+      - source: pack-hacker-bagsmart-blast-mesh
+        version: Blast 38L Mesh (28-38L)
+        about: Two weeks of use. Affiliate links.
+      - source: nomads-nation-bagsmart-blast
+        version: Multiple fixed and expandable versions including Mesh
+        about: Mixed-version review, used alongside an exact expandable Mesh test. Affiliate links. The author founded
+          Fyro.
+    evidence:
+      status: supported
+      note: Pack Hacker looped the strap through the handle of a large bottle on the Mesh. Nomads Nation used the
+        strap with a litre bottle in a multi-version test.
+      checked: "2026-12-29"
+      method: Research agent found the sources; a separate checker re-opened each one and checked the line against it.
+    wording_note: The owner approved this wording on 29 Dec 2026.
+  - id: bsb38-pro-3
+    kind: pro
+    text: The side pocket keeps a phone handy and the back pocket fits a passport.
+    voice: reviewers
+    support: one review
+    scope: design
+    basis: review
+    sources:
+      - pack-hacker-bagsmart-blast-mesh
+    observed_on:
+      - bagsmart-blast-38l-mesh
+    status: approved
+    source_notes:
+      - source: pack-hacker-bagsmart-blast-mesh
+        version: Blast 38L Mesh (28-38L)
+        about: Two weeks of use. Affiliate links.
+    evidence:
+      status: supported
+      note: Pack Hacker tried these specific items in the side and rear pockets of the expandable Mesh.
+      checked: "2026-12-29"
+      method: Research agent found the sources; a separate checker re-opened each one and checked the line against it.
+    wording_note: The owner approved this wording on 29 Dec 2026.
+  - id: bsb38-con-1
+    kind: con
+    text: There isn’t much padding under the laptop.
+    voice: reviewers
+    support: one Mesh trial and one multi-version review
+    scope: design
+    basis: review
+    sources:
+      - pack-hacker-bagsmart-blast-mesh
+      - nomads-nation-bagsmart-blast
+    observed_on:
+      - bagsmart-blast-38l-mesh
+    status: approved
+    source_notes:
+      - source: pack-hacker-bagsmart-blast-mesh
+        version: Blast 38L Mesh (28-38L)
+        about: Two weeks of use. Affiliate links.
+      - source: nomads-nation-bagsmart-blast
+        version: Multiple fixed and expandable versions including Mesh
+        about: Mixed-version review, used alongside an exact expandable Mesh test. Affiliate links. The author founded
+          Fyro.
+    evidence:
+      status: supported
+      note: Pack Hacker found the Mesh sleeve sat on the base. Nomads Nation reports minimal padding underneath in
+        its multi-version review.
+      checked: "2026-12-29"
+      method: Research agent found the sources; a separate checker re-opened each one and checked the line against it.
+    wording_note: The owner approved this wording on 29 Dec 2026.
+  - id: bsb38-con-2
+    kind: con
+    text: The mesh pockets sit so low in the laptop compartment that chargers are hard to reach.
+    voice: reviewers
+    support: two reviews
+    scope: design
+    basis: review
+    sources:
+      - pack-hacker-bagsmart-blast-mesh
+      - half-half-travel-bagsmart-blast-38l
+    observed_on:
+      - bagsmart-blast-38l-mesh
+    status: approved
+    source_notes:
+      - source: pack-hacker-bagsmart-blast-mesh
+        version: Blast 38L Mesh (28-38L)
+        about: Two weeks of use. Affiliate links.
+      - source: half-half-travel-bagsmart-blast-38l
+        version: Blast 38L Mesh (28-38L)
+        about: Sponsored review with free sample from Bagsmart. Affiliate links.
+    evidence:
+      status: supported
+      note: Pack Hacker and Half Half Travel both struggled to reach the low pockets on the Mesh. Other storage
+        exists up top.
+      checked: "2026-12-29"
+      method: Research agent found the sources; a separate checker re-opened each one and checked the line against it.
+    wording_note: The owner approved this wording on 29 Dec 2026.
+  - id: bsb38-con-3
+    kind: con
+    text: The shoulder straps feel less comfortable under a heavy load.
+    voice: reviewers
+    support: one Mesh trial and one multi-version review
+    scope: design
+    basis: review
+    sources:
+      - pack-hacker-bagsmart-blast-mesh
+      - nomads-nation-bagsmart-blast
+    observed_on:
+      - bagsmart-blast-38l-mesh
+    status: approved
+    source_notes:
+      - source: pack-hacker-bagsmart-blast-mesh
+        version: Blast 38L Mesh (28-38L)
+        about: Two weeks of use. Affiliate links.
+      - source: nomads-nation-bagsmart-blast
+        version: Multiple fixed and expandable versions including Mesh
+        about: Mixed-version review, used alongside an exact expandable Mesh test. Affiliate links. The author founded
+          Fyro.
+    evidence:
+      status: supported
+      note: Pack Hacker felt a full Mesh pack pull backwards. Nomads Nation favoured lighter loads given the limited
+        padding. Only the first reports backward pull.
+      checked: "2026-12-29"
+      method: Research agent found the sources; a separate checker re-opened each one and checked the line against it.
+    wording_note: The owner approved this wording on 29 Dec 2026.

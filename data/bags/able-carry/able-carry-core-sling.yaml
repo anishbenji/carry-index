@@ -313,4 +313,170 @@ features:
   - able-carry-core-sling-ultra-200x
   - able-carry-core-sling-ripstop
   - able-carry-core-sling-x-pac-vx21
-claims: []
+claims:
+  - id: accs-pro-1
+    kind: pro
+    text: The swivel clips make it easy to pull the sling round to the front.
+    voice: reviewers
+    support: two reviews of movement and one hardware check
+    scope: material
+    basis: review
+    sources:
+      - dream-big-travel-far-able-carry-core-sling
+      - nomads-nation-able-carry-core-sling
+      - pack-hacker-able-carry-core-sling
+    observed_on:
+      - able-carry-core-sling-ripstop
+      - able-carry-core-sling-ultra-200x
+    applies_to:
+      - able-carry-core-sling-ripstop
+      - able-carry-core-sling-ultra-200x
+    status: approved
+    source_notes:
+      - source: dream-big-travel-far-able-carry-core-sling
+        version: null
+        about: Regular sling observations only. The same article also covers the Mini. Affiliate links.
+      - source: nomads-nation-able-carry-core-sling
+        version: Ripstop and ULTRA
+        about: Regular 2.5 L layout in a review covering Ripstop and ULTRA. The outlet runs a bag brand. No VX21 test.
+      - source: pack-hacker-able-carry-core-sling
+        version: Ripstop
+        about: Affiliate links.
+    evidence:
+      status: supported
+      note: Dream Big, Travel Far moved the regular sling round on a commute. Nomads Nation links that movement to
+        the swivels. Pack Hacker confirms the clips on Ripstop.
+      checked: "2026-12-29"
+      method: Research agent found the sources; a separate checker re-opened each one and checked the line against it.
+    wording_note: The owner approved this wording on 29 Dec 2026.
+  - id: accs-pro-2
+    kind: pro
+    text: The stretchy front pocket keeps sunglasses within reach.
+    voice: reviewers
+    support: three reviews of the pocket, one naming sunglasses
+    scope: material
+    basis: review
+    sources:
+      - pack-hacker-able-carry-core-sling
+      - nomads-nation-able-carry-core-sling
+      - monopolis-able-carry-core-sling
+    observed_on:
+      - able-carry-core-sling-ripstop
+      - able-carry-core-sling-ultra-200x
+    applies_to:
+      - able-carry-core-sling-ripstop
+      - able-carry-core-sling-ultra-200x
+    status: approved
+    source_notes:
+      - source: pack-hacker-able-carry-core-sling
+        version: Ripstop
+        about: Affiliate links.
+      - source: nomads-nation-able-carry-core-sling
+        version: Ripstop and ULTRA
+        about: Regular 2.5 L layout in a review covering Ripstop and ULTRA. The outlet runs a bag brand. No VX21 test.
+      - source: monopolis-able-carry-core-sling
+        version: Ripstop and ULTRA
+        about: Japanese blog, read in its machine-translated English version.
+    evidence:
+      status: supported
+      note: Nomads Nation names sunglasses. Pack Hacker used the pocket for quick access but lost space with a full
+        sling. MoNomad found it still stretched well with quite a bit inside.
+      checked: "2026-12-29"
+      method: Research agent found the sources; a separate checker re-opened each one and checked the line against it.
+    wording_note: The owner approved this wording on 29 Dec 2026.
+  - id: accs-pro-3
+    kind: pro
+    text: A passport lies flat against you in the back pocket.
+    voice: reviewers
+    support: two reviews
+    scope: material
+    basis: review
+    sources:
+      - pack-hacker-able-carry-core-sling
+      - nomads-nation-able-carry-core-sling
+    observed_on:
+      - able-carry-core-sling-ripstop
+      - able-carry-core-sling-ultra-200x
+    applies_to:
+      - able-carry-core-sling-ripstop
+      - able-carry-core-sling-ultra-200x
+    status: approved
+    source_notes:
+      - source: pack-hacker-able-carry-core-sling
+        version: Ripstop
+        about: Affiliate links.
+      - source: nomads-nation-able-carry-core-sling
+        version: Ripstop and ULTRA
+        about: Regular 2.5 L layout in a review covering Ripstop and ULTRA. The outlet runs a bag brand. No VX21 test.
+    evidence:
+      status: supported
+      note: Pack Hacker fits a passport in the flat rear pocket. Nomads Nation places it against the body with its
+        own access.
+      checked: "2026-12-29"
+      method: Research agent found the sources; a separate checker re-opened each one and checked the line against it.
+    wording_note: The owner approved this wording on 29 Dec 2026.
+  - id: accs-con-1
+    kind: con
+    text: The strap feels bulky for such a small bag.
+    voice: reviewers
+    support: two reviews and one owner review
+    scope: material
+    basis: review
+    sources:
+      - dream-big-travel-far-able-carry-core-sling
+      - nomads-nation-able-carry-core-sling
+      - mukama-owners-able-carry-core-sling
+    observed_on:
+      - able-carry-core-sling-ultra-200x
+    applies_to:
+      - able-carry-core-sling-ripstop
+      - able-carry-core-sling-ultra-200x
+    status: approved
+    source_notes:
+      - source: dream-big-travel-far-able-carry-core-sling
+        version: null
+        about: Regular sling observations only. The same article also covers the Mini. Affiliate links.
+      - source: nomads-nation-able-carry-core-sling
+        version: Ripstop and ULTRA
+        about: Regular 2.5 L layout in a review covering Ripstop and ULTRA. The outlet runs a bag brand. No VX21 test.
+      - source: mukama-owners-able-carry-core-sling
+        version: null
+        about: One owner on the regular sling listing mentions strap thickness. Fabric unspecified.
+    evidence:
+      status: supported
+      note: Dream Big, Travel Far describes the extra bulk of the regular strap padding. Nomads Nation also objects
+        to the bulk. One owner on Mukama finds it thick. A supportive pad can still be bulky.
+      checked: "2026-12-29"
+      method: Research agent found the sources; a separate checker re-opened each one and checked the line against it.
+    wording_note: The owner approved this wording on 29 Dec 2026.
+  - id: accs-con-2
+    kind: con
+    text: There’s no way to close the stretchy front pocket.
+    voice: reviewers
+    support: two reviews
+    scope: material
+    basis: review
+    sources:
+      - pack-hacker-able-carry-core-sling
+      - nomads-nation-able-carry-core-sling
+    observed_on:
+      - able-carry-core-sling-ripstop
+      - able-carry-core-sling-ultra-200x
+    applies_to:
+      - able-carry-core-sling-ripstop
+      - able-carry-core-sling-ultra-200x
+    status: approved
+    source_notes:
+      - source: pack-hacker-able-carry-core-sling
+        version: Ripstop
+        about: Affiliate links.
+      - source: nomads-nation-able-carry-core-sling
+        version: Ripstop and ULTRA
+        about: Regular 2.5 L layout in a review covering Ripstop and ULTRA. The outlet runs a bag brand. No VX21 test.
+    evidence:
+      status: supported
+      note: Pack Hacker and Nomads Nation describe the open top. Neither saw anything fall out. Nomads Nation found
+        a fuller pocket more secure.
+      checked: "2026-12-29"
+      method: Research agent found the sources; a separate checker re-opened each one and checked the line against it.
+    wording_note: The owner approved this wording on 29 Dec 2026.

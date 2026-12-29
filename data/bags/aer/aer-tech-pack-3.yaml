@@ -346,4 +346,128 @@ features:
     applies_to:
       - aer-tech-pack-3-cordura-1680d
       - aer-tech-pack-3-x-pac-vx42
-claims: []
+claims:
+  - id: atp3-pro-1
+    kind: pro
+    text: There’s room for chargers and cables in the front organiser without a separate pouch.
+    voice: reviewers
+    support: two reviews
+    scope: design
+    basis: review
+    sources:
+      - pack-hacker-aer-tech-pack-3
+      - the-gadgeteer-aer-tech-pack-3
+    observed_on:
+      - aer-tech-pack-3-x-pac-vx42
+      - aer-tech-pack-3-cordura-1680d
+    status: approved
+    source_notes:
+      - source: pack-hacker-aer-tech-pack-3
+        version: X-Pac
+        about: Affiliate links.
+      - source: the-gadgeteer-aer-tech-pack-3
+        version: CORDURA
+        about: Free sample.
+    evidence:
+      status: supported
+      note: The Gadgeteer shows power bricks and accessories in the front panel. Pack Hacker sometimes left a pouch
+        behind, though bulky items fill the space.
+      checked: "2026-12-29"
+      method: Research agent found the sources; a separate checker re-opened each one and checked the line against it.
+    wording_note: The owner approved this wording on 29 Dec 2026.
+  - id: atp3-pro-2
+    kind: pro
+    text: The sleeve keeps the laptop off the bottom when you set the bag down.
+    voice: reviewers
+    support: three reviews
+    scope: design
+    basis: review
+    sources:
+      - pack-hacker-aer-tech-pack-3
+      - nomads-nation-aer-tech-pack-3
+      - the-gadgeteer-aer-tech-pack-3
+    observed_on:
+      - aer-tech-pack-3-x-pac-vx42
+      - aer-tech-pack-3-cordura-1680d
+    status: approved
+    source_notes:
+      - source: pack-hacker-aer-tech-pack-3
+        version: X-Pac
+        about: Affiliate links.
+      - source: nomads-nation-aer-tech-pack-3
+        version: CORDURA
+        about: The outlet runs its own bag brand.
+      - source: the-gadgeteer-aer-tech-pack-3
+        version: CORDURA
+        about: Free sample.
+    evidence:
+      status: supported
+      note: Pack Hacker describes the raised compartment, Nomads Nation a partial false bottom and The Gadgeteer a
+        suspended sleeve. None establishes impact protection.
+      checked: "2026-12-29"
+      method: Research agent found the sources; a separate checker re-opened each one and checked the line against it.
+    wording_note: The owner approved this wording on 29 Dec 2026.
+  - id: atp3-con-1
+    kind: con
+    text: The main zip stops short on one side, so the bag opens at an angle.
+    voice: reviewers
+    support: three reviews
+    scope: design
+    basis: review
+    sources:
+      - pack-hacker-aer-tech-pack-3
+      - nomads-nation-aer-tech-pack-3
+      - the-gadgeteer-aer-tech-pack-3
+    observed_on:
+      - aer-tech-pack-3-x-pac-vx42
+      - aer-tech-pack-3-cordura-1680d
+    status: approved
+    source_notes:
+      - source: pack-hacker-aer-tech-pack-3
+        version: X-Pac
+        about: Affiliate links.
+      - source: nomads-nation-aer-tech-pack-3
+        version: CORDURA
+        about: The outlet runs its own bag brand.
+      - source: the-gadgeteer-aer-tech-pack-3
+        version: CORDURA
+        about: Free sample.
+    evidence:
+      status: supported
+      note: The Gadgeteer shows the shorter run on the bottle side. Pack Hacker and Nomads Nation describe the
+        uneven opening and differ on how awkward it is to pack.
+      checked: "2026-12-29"
+      method: Research agent found the sources; a separate checker re-opened each one and checked the line against it.
+    wording_note: The owner approved this wording on 29 Dec 2026.
+  - id: atp3-con-2
+    kind: con
+    text: Wide bottles are a squeeze in the side pocket.
+    voice: reviewers
+    support: three reviews
+    scope: design
+    basis: review
+    sources:
+      - pack-hacker-aer-tech-pack-3
+      - nomads-nation-aer-tech-pack-3
+      - the-gadgeteer-aer-tech-pack-3
+    observed_on:
+      - aer-tech-pack-3-x-pac-vx42
+      - aer-tech-pack-3-cordura-1680d
+    status: approved
+    source_notes:
+      - source: pack-hacker-aer-tech-pack-3
+        version: X-Pac
+        about: Affiliate links.
+      - source: nomads-nation-aer-tech-pack-3
+        version: CORDURA
+        about: The outlet runs its own bag brand.
+      - source: the-gadgeteer-aer-tech-pack-3
+        version: CORDURA
+        about: Free sample.
+    evidence:
+      status: supported
+      note: Pack Hacker could not fit a wide Nalgene. Nomads Nation just fitted a litre Yeti. The Gadgeteer favoured
+        a narrower bottle. Width matters more here than a stated volume.
+      checked: "2026-12-29"
+      method: Research agent found the sources; a separate checker re-opened each one and checked the line against it.
+    wording_note: The owner approved this wording on 29 Dec 2026.

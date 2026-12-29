@@ -315,4 +315,139 @@ features:
     applies_to:
       - tom-bihn-synapse-25-ballistic-630d
       - tom-bihn-synapse-25-spectron
-claims: []
+claims:
+  - id: tbs25-pro-1
+    kind: pro
+    text: Small, low-profile shoes fit in the bottom pocket even with the pack full.
+    voice: reviewers
+    support: one review
+    scope: material
+    basis: review
+    sources:
+      - veganderlust-tom-bihn-synapse-25
+    observed_on:
+      - tom-bihn-synapse-25-ballistic-630d
+    applies_to:
+      - tom-bihn-synapse-25-ballistic-630d
+    status: approved
+    source_notes:
+      - source: veganderlust-tom-bihn-synapse-25
+        version: 630D ballistic (current)
+        about: Sent free by TOM BIHN. Affiliate links.
+    evidence:
+      status: supported
+      note: Veganderlust fitted EU 37 barefoot shoes with the 630D Ballistic pack full. The shoes were small and
+        low-profile. EU 44 needed spare space. The check does not extend to Spectron.
+      checked: "2026-12-29"
+      method: Research agent found the sources; a separate checker re-opened each one and checked the line against it.
+    wording_note: The owner approved this wording on 29 Dec 2026.
+  - id: tbs25-pro-2
+    kind: pro
+    text: There’s a pocket for a phone up front and room for sunglasses at the side.
+    voice: reviewers
+    support: two reviews, one for each example
+    scope: design
+    basis: review
+    sources:
+      - half-half-travel-tom-bihn-synapse-25
+      - veganderlust-tom-bihn-synapse-25
+    observed_on:
+      - tom-bihn-synapse-25-ballistic-630d
+    status: approved
+    source_notes:
+      - source: half-half-travel-tom-bihn-synapse-25
+        version: null
+        about: A year of travel. Affiliate links.
+      - source: veganderlust-tom-bihn-synapse-25
+        version: 630D ballistic (current)
+        about: Sent free by TOM BIHN. Affiliate links.
+    evidence:
+      status: supported
+      note: Half Half Travel identifies a phone-sized front pocket on the 25 L. Veganderlust names sunglasses for
+        the side pockets. The current pack retains this pocket layout.
+      checked: "2026-12-29"
+      method: Research agent found the sources; a separate checker re-opened each one and checked the line against it.
+    wording_note: The owner approved this wording on 29 Dec 2026.
+  - id: tbs25-con-1
+    kind: con
+    text: The padded laptop sleeve costs extra.
+    voice: reviewers
+    support: three reviews
+    scope: design
+    basis: review
+    sources:
+      - veganderlust-tom-bihn-synapse-25
+      - engadget-tom-bihn-synapse-25
+      - half-half-travel-tom-bihn-synapse-25
+    observed_on:
+      - tom-bihn-synapse-25-ballistic-630d
+    status: approved
+    source_notes:
+      - source: veganderlust-tom-bihn-synapse-25
+        version: 630D ballistic (current)
+        about: Sent free by TOM BIHN. Affiliate links.
+      - source: engadget-tom-bihn-synapse-25
+        version: 2013 version
+        about: Earlier harness. Used only for the separate laptop sleeve purchase, confirmed by the current maker
+          listing.
+      - source: half-half-travel-tom-bihn-synapse-25
+        version: null
+        about: A year of travel. Affiliate links.
+    evidence:
+      status: supported
+      note: Veganderlust describes the optional sleeve, Half Half Travel used a separate case and Engadget
+        identified the extra purchase on the earlier bag. The current maker lists attachment loops and sells
+        the sleeve separately.
+      checked: "2026-12-29"
+      method: Research agent found the sources; a separate checker re-opened each one and checked the line against it.
+    wording_note: The owner approved this wording on 29 Dec 2026.
+  - id: tbs25-con-2
+    kind: con
+    text: Getting to the bottom of the main compartment can mean a fair bit of digging.
+    voice: reviewers
+    support: one review
+    scope: design
+    basis: review
+    sources:
+      - half-half-travel-tom-bihn-synapse-25
+    observed_on: []
+    status: approved
+    source_notes:
+      - source: half-half-travel-tom-bihn-synapse-25
+        version: null
+        about: A year of travel. Affiliate links.
+    evidence:
+      status: supported
+      note: Half Half Travel reports this when travelling with one bag. The current half-zip opening matches that
+        account. Fabric unspecified.
+      checked: "2026-12-29"
+      method: Research agent found the sources; a separate checker re-opened each one and checked the line against it.
+    wording_note: The owner approved this wording on 29 Dec 2026.
+  - id: tbs25-con-3
+    kind: con
+    text: A bottle in the centre pocket cuts into the main packing space.
+    voice: reviewers
+    support: two reviews
+    scope: design
+    basis: review
+    sources:
+      - pack-hacker-tom-bihn-synapse-25
+      - veganderlust-tom-bihn-synapse-25
+    observed_on:
+      - tom-bihn-synapse-25-ballistic-630d
+    status: approved
+    source_notes:
+      - source: pack-hacker-tom-bihn-synapse-25
+        version: 2018, older 525D ballistic
+        about: Three weeks of use. Earlier straps.
+      - source: veganderlust-tom-bihn-synapse-25
+        version: 630D ballistic (current)
+        about: Sent free by TOM BIHN. Affiliate links.
+    evidence:
+      status: supported
+      note: Pack Hacker saw this on an older pack. Veganderlust saw the same effect with a litre bottle on current
+        Ballistic. The centre pocket remains, and the maker’s independent-space claim covers the other
+        pockets.
+      checked: "2026-12-29"
+      method: Research agent found the sources; a separate checker re-opened each one and checked the line against it.
+    wording_note: The owner approved this wording on 29 Dec 2026.

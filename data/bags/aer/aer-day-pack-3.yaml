@@ -341,4 +341,137 @@ features:
     applies_to:
       - aer-day-pack-3-cordura-1680d
       - aer-day-pack-3-x-pac-vx42
-claims: []
+claims:
+  - id: adp3-pro-1
+    kind: pro
+    text: The shoulder padding makes a full pack comfortable to carry.
+    voice: reviewers
+    support: two reviews of loaded comfort, one specifically crediting the strap padding
+    scope: design
+    basis: review
+    sources:
+      - pack-hacker-aer-day-pack-3
+      - nomads-nation-aer-day-pack-3
+    observed_on:
+      - aer-day-pack-3-cordura-1680d
+    status: approved
+    source_notes:
+      - source: pack-hacker-aer-day-pack-3
+        version: CORDURA
+        about: Pack Hacker describes the coated nylon face and grey lining. Affiliate links.
+      - source: nomads-nation-aer-day-pack-3
+        version: CORDURA
+        about: The review describes the coated nylon front and ballistic sides. The author founded Fyro.
+    evidence:
+      status: supported
+      note: Both CORDURA reviews credit the harness under load. Pack Hacker found the full pack comfortable. Nomads
+        Nation credits the thick shoulder padding but warns of a stiff back on smaller frames.
+      checked: "2026-12-29"
+      method: Research agent found the sources; a separate checker re-opened each one and checked the line against it.
+    wording_note: The owner approved this wording on 29 Dec 2026.
+  - id: adp3-pro-2
+    kind: pro
+    text: An e-reader and a travel mouse fit in the front organiser.
+    voice: reviewers
+    support: two reviews
+    scope: design
+    basis: review
+    sources:
+      - pack-hacker-aer-day-pack-3
+      - nomads-nation-aer-day-pack-3
+    observed_on:
+      - aer-day-pack-3-cordura-1680d
+    status: approved
+    source_notes:
+      - source: pack-hacker-aer-day-pack-3
+        version: CORDURA
+        about: Pack Hacker describes the coated nylon face and grey lining. Affiliate links.
+      - source: nomads-nation-aer-day-pack-3
+        version: CORDURA
+        about: The review describes the coated nylon front and ballistic sides. The author founded Fyro.
+    evidence:
+      status: supported
+      note: Pack Hacker identifies separate pockets for a Kindle and a travel mouse. Nomads Nation names both items.
+        The three-row layout is shared.
+      checked: "2026-12-29"
+      method: Research agent found the sources; a separate checker re-opened each one and checked the line against it.
+    wording_note: The owner approved this wording on 29 Dec 2026.
+  - id: adp3-pro-3
+    kind: pro
+    text: There’s a separate sleeve for a tablet in front of the laptop.
+    voice: reviewers
+    support: two reviews
+    scope: design
+    basis: review
+    sources:
+      - alex-kwa-aer-day-pack-3
+      - pack-hacker-aer-day-pack-3
+    observed_on:
+      - aer-day-pack-3-cordura-1680d
+      - aer-day-pack-3-x-pac-vx42
+    status: approved
+    source_notes:
+      - source: alex-kwa-aer-day-pack-3
+        version: X-Pac VX42
+        about: The author explicitly identifies the sample in the introduction. Affiliate links.
+      - source: pack-hacker-aer-day-pack-3
+        version: CORDURA
+        about: Pack Hacker describes the coated nylon face and grey lining. Affiliate links.
+    evidence:
+      status: supported
+      note: Alex Kwa carried both devices on X-Pac. Pack Hacker describes the tablet slot in front of the padded
+        laptop sleeve on CORDURA.
+      checked: "2026-12-29"
+      method: Research agent found the sources; a separate checker re-opened each one and checked the line against it.
+    wording_note: The owner approved this wording on 29 Dec 2026.
+  - id: adp3-con-1
+    kind: con
+    text: With a laptop and tablet packed, there’s little space for anything bulky.
+    voice: reviewers
+    support: two reviews
+    scope: design
+    basis: review
+    sources:
+      - pack-hacker-aer-day-pack-3
+      - alex-kwa-aer-day-pack-3
+    observed_on:
+      - aer-day-pack-3-cordura-1680d
+      - aer-day-pack-3-x-pac-vx42
+    status: approved
+    source_notes:
+      - source: pack-hacker-aer-day-pack-3
+        version: CORDURA
+        about: Pack Hacker describes the coated nylon face and grey lining. Affiliate links.
+      - source: alex-kwa-aer-day-pack-3
+        version: X-Pac VX42
+        about: The author explicitly identifies the sample in the introduction. Affiliate links.
+    evidence:
+      status: supported
+      note: Pack Hacker had little space after adding a hard glasses case and tech pouch to the devices. Alex Kwa
+        found only thin items would fit with the front pocket loaded.
+      checked: "2026-12-29"
+      method: Research agent found the sources; a separate checker re-opened each one and checked the line against it.
+    wording_note: The owner approved this wording on 29 Dec 2026.
+  - id: adp3-con-2
+    kind: con
+    text: A bottle in the side pocket can stop the main zip opening all the way.
+    voice: reviewers
+    support: one review
+    scope: design
+    basis: review
+    sources:
+      - pack-hacker-aer-day-pack-3
+    observed_on:
+      - aer-day-pack-3-cordura-1680d
+    status: approved
+    source_notes:
+      - source: pack-hacker-aer-day-pack-3
+        version: CORDURA
+        about: Pack Hacker describes the coated nylon face and grey lining. Affiliate links.
+    evidence:
+      status: supported
+      note: Pack Hacker had to remove the test bottle on CORDURA to open the main zip fully. Bottle shape and size
+        can change whether it gets in the way.
+      checked: "2026-12-29"
+      method: Research agent found the sources; a separate checker re-opened each one and checked the line against it.
+    wording_note: The owner approved this wording on 29 Dec 2026.

@@ -189,4 +189,121 @@ features:
       - tortuga-expandable-backpack
     applies_to:
       - tortuga-expandable-backpack-630d-recor
-claims: []
+claims:
+  - id: texp-pro-2
+    kind: pro
+    text: When you put the bag down, the soft-lined sleeve keeps the laptop above the base.
+    voice: reviewers
+    support: three reviews
+    scope: design
+    basis: review
+    sources:
+      - pack-hacker-tortuga-expandable
+      - nomads-nation-tortuga-expandable
+      - indie-traveller-tortuga-expandable-backpack
+    observed_on:
+      - tortuga-expandable-backpack-630d-recor
+    status: approved
+    source_notes:
+      - source: pack-hacker-tortuga-expandable
+        version: 630D CORDURA version
+        about: Early sample of the 27–32.5 L design. Two weeks of use. Affiliate links.
+      - source: nomads-nation-tortuga-expandable
+        version: 630D CORDURA version
+        about: Hands-on test. Affiliate links. Author founded Fyro.
+      - source: indie-traveller-tortuga-expandable-backpack
+        version: 630D CORDURA version
+        about: Hands-on test. Affiliate links.
+    evidence:
+      status: supported
+      note: Pack Hacker, Nomads Nation and Indie Traveller describe the raised sleeve. Nomads Nation and Indie
+        Traveller confirm the soft lining. No impact test was reported.
+      checked: "2026-12-29"
+      method: Research agent found the sources; a separate checker re-opened each one and checked the line against it.
+    wording_note: The owner approved this wording on 29 Dec 2026.
+  - id: texp-pro-3
+    kind: pro
+    text: The hip belt takes some of the load off your shoulders.
+    voice: reviewers
+    support: three reviews of support from the harness and hip belt
+    scope: design
+    basis: review
+    sources:
+      - pack-hacker-tortuga-expandable
+      - nomads-nation-tortuga-expandable
+      - indie-traveller-tortuga-expandable-backpack
+    observed_on:
+      - tortuga-expandable-backpack-630d-recor
+    status: approved
+    source_notes:
+      - source: pack-hacker-tortuga-expandable
+        version: 630D CORDURA version
+        about: Early sample of the 27–32.5 L design. Two weeks of use. Affiliate links.
+      - source: nomads-nation-tortuga-expandable
+        version: 630D CORDURA version
+        about: Hands-on test. Affiliate links. Author founded Fyro.
+      - source: indie-traveller-tortuga-expandable-backpack
+        version: 630D CORDURA version
+        about: Hands-on test. Affiliate links.
+    evidence:
+      status: supported
+      note: Pack Hacker, Nomads Nation and Indie Traveller describe load support from the harness and hip belt. The
+        source check supports weight transfer. An owner found a heavy load uncomfortable, so this is not a
+        general comfort claim.
+      checked: "2026-12-29"
+      method: Research agent found the sources; a separate checker re-opened each one and checked the line against it.
+    wording_note: The owner approved this wording on 29 Dec 2026.
+  - id: texp-con-1
+    kind: con
+    text: To open the bag wide, you first have to unclip the straps across the zip.
+    voice: reviewers
+    support: two reviews
+    scope: design
+    basis: review
+    sources:
+      - pack-hacker-tortuga-expandable
+      - nomads-nation-tortuga-expandable
+    observed_on:
+      - tortuga-expandable-backpack-630d-recor
+    status: approved
+    source_notes:
+      - source: pack-hacker-tortuga-expandable
+        version: 630D CORDURA version
+        about: Early sample of the 27–32.5 L design. Two weeks of use. Affiliate links.
+      - source: nomads-nation-tortuga-expandable
+        version: 630D CORDURA version
+        about: Hands-on test. Affiliate links. Author founded Fyro.
+    evidence:
+      status: supported
+      note: Pack Hacker and Nomads Nation describe straps crossing the main zip. Opening the bag partway for a small
+        item can require fewer clips.
+      checked: "2026-12-29"
+      method: Research agent found the sources; a separate checker re-opened each one and checked the line against it.
+    wording_note: The owner approved this wording on 29 Dec 2026.
+  - id: texp-con-2
+    kind: con
+    text: There are no separate pockets for cables and chargers in the laptop compartment.
+    voice: reviewers
+    support: one review of the laptop section and one of the front pockets
+    scope: design
+    basis: review
+    sources:
+      - pack-hacker-tortuga-expandable
+      - nomads-nation-tortuga-expandable
+    observed_on:
+      - tortuga-expandable-backpack-630d-recor
+    status: approved
+    source_notes:
+      - source: pack-hacker-tortuga-expandable
+        version: 630D CORDURA version
+        about: Early sample of the 27–32.5 L design. Two weeks of use. Affiliate links.
+      - source: nomads-nation-tortuga-expandable
+        version: 630D CORDURA version
+        about: Hands-on test. Affiliate links. Author founded Fyro.
+    evidence:
+      status: supported
+      note: Pack Hacker found no dedicated cable or charger slots in the laptop section. Nomads Nation used plain
+        pockets elsewhere for small electronics.
+      checked: "2026-12-29"
+      method: Research agent found the sources; a separate checker re-opened each one and checked the line against it.
+    wording_note: The owner approved this wording on 29 Dec 2026.

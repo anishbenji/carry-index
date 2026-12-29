@@ -307,4 +307,149 @@ features:
   applies_to:
   - allpa-35l-travel-pack-del-dia
   - allpa-35l-travel-pack-840d
-claims: []
+claims:
+  - id: ca35-pro-1
+    kind: pro
+    text: Clothes stay put without packing cubes.
+    voice: reviewers
+    support: two reviews of clothing staying put, one explicitly without cubes
+    scope: design
+    basis: review
+    sources:
+      - pack-hacker-cotopaxi-allpa-35l-travel-pack
+      - cleverhiker-cotopaxi-allpa-35l-travel-pack
+    observed_on:
+      - allpa-35l-travel-pack-840d
+    status: approved
+    source_notes:
+      - source: pack-hacker-cotopaxi-allpa-35l-travel-pack
+        version: 840D nylon
+        about: Pack Hacker tested the updated Rusty colour with the bottle pocket. Only current-version observations
+          used. Affiliate links.
+      - source: cleverhiker-cotopaxi-allpa-35l-travel-pack
+        version: 840D nylon
+        about: The reviewed 35L has the coated nylon exterior and side bottle pocket. The stray 50L duffel caption is
+          excluded.
+    evidence:
+      status: supported
+      note: Pack Hacker found the mesh covers held clothes without cubes. CleverHiker also found the mesh
+        compartments secure.
+      checked: "2026-12-29"
+      method: Research agent found the sources; a separate checker re-opened each one and checked the line against it.
+    wording_note: The owner approved this wording on 29 Dec 2026.
+  - id: ca35-pro-2
+    kind: pro
+    text: A pair of shoes fits alongside several days’ clothes.
+    voice: reviewers
+    support: two reviews
+    scope: design
+    basis: review
+    sources:
+      - outdoorgearlab-cotopaxi-allpa-35l-travel-pack
+      - pack-hacker-cotopaxi-allpa-35l-travel-pack
+    observed_on:
+      - allpa-35l-travel-pack-840d
+    status: approved
+    source_notes:
+      - source: outdoorgearlab-cotopaxi-allpa-35l-travel-pack
+        version: 840D nylon
+        about: GearLab identifies the updated recycled 840D shell and bottle pocket. Test bag purchased. Affiliate
+          links.
+      - source: pack-hacker-cotopaxi-allpa-35l-travel-pack
+        version: 840D nylon
+        about: Pack Hacker tested the updated Rusty colour with the bottle pocket. Only current-version observations
+          used. Affiliate links.
+    evidence:
+      status: supported
+      note: OutdoorGearLab reports spare footwear and four to seven days of clothing. Pack Hacker stacked rolled
+        clothes above shoes.
+      checked: "2026-12-29"
+      method: Research agent found the sources; a separate checker re-opened each one and checked the line against it.
+    wording_note: The owner approved this wording on 29 Dec 2026.
+  - id: ca35-pro-3
+    kind: pro
+    text: On long walks the hip belt takes some weight off your shoulders.
+    voice: reviewers
+    support: three reviews
+    scope: design
+    basis: review
+    sources:
+      - outdoorgearlab-cotopaxi-allpa-35l-travel-pack
+      - cleverhiker-cotopaxi-allpa-35l-travel-pack
+      - pack-hacker-cotopaxi-allpa-35l-travel-pack
+    observed_on:
+      - allpa-35l-travel-pack-840d
+    status: approved
+    source_notes:
+      - source: outdoorgearlab-cotopaxi-allpa-35l-travel-pack
+        version: 840D nylon
+        about: GearLab identifies the updated recycled 840D shell and bottle pocket. Test bag purchased. Affiliate
+          links.
+      - source: cleverhiker-cotopaxi-allpa-35l-travel-pack
+        version: 840D nylon
+        about: The reviewed 35L has the coated nylon exterior and side bottle pocket. The stray 50L duffel caption is
+          excluded.
+      - source: pack-hacker-cotopaxi-allpa-35l-travel-pack
+        version: 840D nylon
+        about: Pack Hacker tested the updated Rusty colour with the bottle pocket. Only current-version observations
+          used. Affiliate links.
+    evidence:
+      status: supported
+      note: OutdoorGearLab and CleverHiker credit the belt on long walks. Pack Hacker found it distributed weight
+        well when it reached the hips, though it can sit high on a long torso.
+      checked: "2026-12-29"
+      method: Research agent found the sources; a separate checker re-opened each one and checked the line against it.
+    wording_note: The owner approved this wording on 29 Dec 2026.
+  - id: ca35-con-1
+    kind: con
+    text: A laptop can slide out if you unzip its pocket with the pack upright.
+    voice: reviewers
+    support: two reviews
+    scope: design
+    basis: review
+    sources:
+      - outdoorgearlab-cotopaxi-allpa-35l-travel-pack
+      - pack-hacker-cotopaxi-allpa-35l-travel-pack
+    observed_on:
+      - allpa-35l-travel-pack-840d
+    status: approved
+    source_notes:
+      - source: outdoorgearlab-cotopaxi-allpa-35l-travel-pack
+        version: 840D nylon
+        about: GearLab identifies the updated recycled 840D shell and bottle pocket. Test bag purchased. Affiliate
+          links.
+      - source: pack-hacker-cotopaxi-allpa-35l-travel-pack
+        version: 840D nylon
+        about: Pack Hacker tested the updated Rusty colour with the bottle pocket. Only current-version observations
+          used. Affiliate links.
+    evidence:
+      status: supported
+      note: OutdoorGearLab warns of the laptop sliding to the ground. Pack Hacker recommends laying the pack on its
+        side before opening the pocket.
+      checked: "2026-12-29"
+      method: Research agent found the sources; a separate checker re-opened each one and checked the line against it.
+    wording_note: The owner approved this wording on 29 Dec 2026.
+  - id: ca35-con-2
+    kind: con
+    text: You can feel the hip belt through the back padding when it’s tucked away.
+    voice: reviewers
+    support: one review
+    scope: design
+    basis: review
+    sources:
+      - pack-hacker-cotopaxi-allpa-35l-travel-pack
+    observed_on:
+      - allpa-35l-travel-pack-840d
+    status: approved
+    source_notes:
+      - source: pack-hacker-cotopaxi-allpa-35l-travel-pack
+        version: 840D nylon
+        about: Pack Hacker tested the updated Rusty colour with the bottle pocket. Only current-version observations
+          used. Affiliate links.
+    evidence:
+      status: supported
+      note: Pack Hacker felt the stowed belt through the back panel on the 840D version without finding it
+        uncomfortable. The claim is about feeling the belt through the padding.
+      checked: "2026-12-29"
+      method: Research agent found the sources; a separate checker re-opened each one and checked the line against it.
+    wording_note: The owner approved this wording on 29 Dec 2026.

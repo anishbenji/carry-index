@@ -167,4 +167,107 @@ features:
   - cleverhiker-thule-aion-40l
   applies_to:
   - thule-aion-travel-backpack-40l-waxed-p600-canvas
-claims: []
+claims:
+  - id: ta40-pro-1
+    kind: pro
+    text: The straps inside keep clothes in place.
+    voice: reviewers
+    support: two reviews
+    scope: design
+    basis: review
+    sources:
+      - cleverhiker-thule-aion-40l
+      - traveltomtom-thule-aion-40l
+    observed_on:
+      - thule-aion-travel-backpack-40l-waxed-p600-canvas
+    status: approved
+    source_notes:
+      - source: cleverhiker-thule-aion-40l
+        version: 40L
+        about: Several months of use.
+      - source: traveltomtom-thule-aion-40l
+        version: 40L
+        about: Gifted. A weekend trip.
+    evidence:
+      status: supported
+      note: CleverHiker and Traveltomtom describe the internal straps holding the load in the 40 L pack. This does
+        not imply the security of a zipped divider.
+      checked: "2026-12-29"
+      method: Research agent found the sources; a separate checker re-opened each one and checked the line against it.
+    wording_note: The owner approved this wording on 29 Dec 2026.
+  - id: ta40-con-1
+    kind: con
+    text: Packed full, it sticks out a long way from your back.
+    voice: reviewers
+    support: two reviews
+    scope: design
+    basis: review
+    sources:
+      - better-trail-thule-aion-40l
+      - cleverhiker-thule-aion-40l
+    observed_on:
+      - thule-aion-travel-backpack-40l-waxed-p600-canvas
+    status: approved
+    source_notes:
+      - source: better-trail-thule-aion-40l
+        version: 40L
+        about: Hands-on review of the 40 L pack.
+      - source: cleverhiker-thule-aion-40l
+        version: 40L
+        about: Several months of use.
+    evidence:
+      status: supported
+      note: Better Trail noticed the depth under load. CleverHiker saw it with a week’s packing. They differed on
+        comfort.
+      checked: "2026-12-29"
+      method: Research agent found the sources; a separate checker re-opened each one and checked the line against it.
+    wording_note: The owner approved this wording on 29 Dec 2026.
+  - id: ta40-con-2
+    kind: con
+    text: The waxed canvas soon shows scuff marks.
+    voice: reviewers
+    support: two reviews
+    scope: material
+    basis: review
+    sources:
+      - cleverhiker-thule-aion-40l
+      - better-trail-thule-aion-40l
+    observed_on:
+      - thule-aion-travel-backpack-40l-waxed-p600-canvas
+    status: approved
+    source_notes:
+      - source: cleverhiker-thule-aion-40l
+        version: 40L
+        about: Several months of use.
+      - source: better-trail-thule-aion-40l
+        version: 40L
+        about: Hands-on review of the 40 L pack.
+    evidence:
+      status: supported
+      note: CleverHiker and Better Trail both saw early scuffs. Only CleverHiker reported grime sticking.
+      checked: "2026-12-29"
+      method: Research agent found the sources; a separate checker re-opened each one and checked the line against it.
+    wording_note: The owner approved this wording on 29 Dec 2026.
+  - id: ta40-con-3
+    kind: con
+    text: The padding round the laptop leaves less room for clothes.
+    voice: reviewers
+    support: one review
+    scope: design
+    basis: review
+    sources:
+      - better-trail-thule-aion-40l
+    observed_on:
+      - thule-aion-travel-backpack-40l-waxed-p600-canvas
+    status: approved
+    source_notes:
+      - source: better-trail-thule-aion-40l
+        version: 40L
+        about: Hands-on review of the 40 L pack.
+    evidence:
+      status: supported
+      note: Better Trail’s organisation section describes the padded laptop area cutting into the rest of the
+        packing space.
+      checked: "2026-12-29"
+      method: Research agent found the sources; a separate checker re-opened each one and checked the line against it.
+    wording_note: The owner approved this wording on 29 Dec 2026.

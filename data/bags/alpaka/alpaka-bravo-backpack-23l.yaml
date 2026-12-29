@@ -210,4 +210,81 @@ features:
       - alpaka-bravo-backpack-23l
     applies_to:
       - alpaka-bravo-backpack-23l-axoflux-400d
-claims: []
+claims:
+  - id: abb23-pro-1
+    kind: pro
+    text: The chest strap keeps the pack steady on a dash for the train.
+    voice: reviewers
+    support: two reviews of stability, one on the run for a train
+    scope: design
+    basis: review
+    sources:
+      - toms-guide-alpaka-bravo-backpack-23l
+      - nomads-nation-alpaka-bravo-backpack-23l
+    observed_on:
+      - alpaka-bravo-backpack-23l-axoflux-400d
+    status: approved
+    source_notes:
+      - source: toms-guide-alpaka-bravo-backpack-23l
+        version: Axoflux 400D version
+        about: 500 miles of commuting. Affiliate links.
+      - source: nomads-nation-alpaka-bravo-backpack-23l
+        version: Axoflux 400D version
+        about: One week of daily use. Affiliate links. Author founded Fyro.
+    evidence:
+      status: supported
+      note: Tom’s Guide tested stability rushing for trains with electronics. Nomads Nation also credits the chest
+        strap with keeping the pack steady.
+      checked: "2026-12-29"
+      method: Research agent found the sources; a separate checker re-opened each one and checked the line against it.
+    wording_note: The owner approved this wording on 29 Dec 2026.
+  - id: abb23-pro-3
+    kind: pro
+    text: The front pocket expands around bulky things without looking lumpy.
+    voice: reviewers
+    support: one review
+    scope: design
+    basis: review
+    sources:
+      - pack-hacker-alpaka-bravo-backpack-23l
+    observed_on:
+      - alpaka-bravo-backpack-23l-axoflux-400d
+    status: approved
+    source_notes:
+      - source: pack-hacker-alpaka-bravo-backpack-23l
+        version: Axoflux 400D version
+        about: Two weeks of use. Affiliate links.
+    evidence:
+      status: supported
+      note: Pack Hacker describes the concealed fold that opens out around a bulky load. No claim about the shape of
+        the whole bag.
+      checked: "2026-12-29"
+      method: Research agent found the sources; a separate checker re-opened each one and checked the line against it.
+    wording_note: The owner approved this wording on 29 Dec 2026.
+  - id: abb23-con-1
+    kind: con
+    text: Bulky gear in the front pocket makes the bottom of the pack harder to reach.
+    voice: reviewers
+    support: two reviews
+    scope: design
+    basis: review
+    sources:
+      - pack-hacker-alpaka-bravo-backpack-23l
+      - nomads-nation-alpaka-bravo-backpack-23l
+    observed_on:
+      - alpaka-bravo-backpack-23l-axoflux-400d
+    status: approved
+    source_notes:
+      - source: pack-hacker-alpaka-bravo-backpack-23l
+        version: Axoflux 400D version
+        about: Two weeks of use. Affiliate links.
+      - source: nomads-nation-alpaka-bravo-backpack-23l
+        version: Axoflux 400D version
+        about: One week of daily use. Affiliate links. Author founded Fyro.
+    evidence:
+      status: supported
+      note: Pack Hacker found a rigid item stopped the front folding down. Nomads Nation found that filling the
+        pocket narrowed the opening and impeded access to the bottom.
+      checked: "2026-12-29"
+      method: Research agent found the sources; a separate checker re-opened each one and checked the line against it.
+    wording_note: The owner approved this wording on 29 Dec 2026.

@@ -310,4 +310,146 @@ features:
     applies_to:
       - aer-tech-sling-3-cordura-1680d
       - aer-tech-sling-3-x-pac-vx42
-claims: []
+claims:
+  - id: ats3-pro-1
+    kind: pro
+    text: You can switch the strap over to wear it on either shoulder.
+    voice: reviewers
+    support: four reviews
+    scope: design
+    basis: review
+    sources:
+      - pack-hacker-aer-tech-sling-3
+      - nomads-nation-aer-tech-sling-3
+      - alex-kwa-aer-tech-sling-3
+      - 9to5toys-aer-tech-sling-3
+    observed_on:
+      - aer-tech-sling-3-cordura-1680d
+      - aer-tech-sling-3-x-pac-vx42
+    status: approved
+    source_notes:
+      - source: pack-hacker-aer-tech-sling-3
+        version: CORDURA
+        about: Affiliate links.
+      - source: nomads-nation-aer-tech-sling-3
+        version: both fabrics
+        about: The outlet runs its own bag brand.
+      - source: alex-kwa-aer-tech-sling-3
+        version: X-Pac
+        about: Daily use.
+      - source: 9to5toys-aer-tech-sling-3
+        version: CORDURA
+        about: A few weeks of use.
+    evidence:
+      status: supported
+      note: Pack Hacker, Nomads Nation, Alex Kwa and 9to5Toys describe switching the buckle ends. The fixed pad
+        still limits positioning.
+      checked: "2026-12-29"
+      method: Research agent found the sources; a separate checker re-opened each one and checked the line against it.
+    wording_note: The owner approved this wording on 29 Dec 2026.
+  - id: ats3-pro-2
+    kind: pro
+    text: The sleeve leaves a small gap under the laptop when you put the sling down.
+    voice: reviewers
+    support: two reviews
+    scope: design
+    basis: review
+    sources:
+      - pack-hacker-aer-tech-sling-3
+      - nomads-nation-aer-tech-sling-3
+    observed_on:
+      - aer-tech-sling-3-cordura-1680d
+      - aer-tech-sling-3-x-pac-vx42
+    status: approved
+    source_notes:
+      - source: pack-hacker-aer-tech-sling-3
+        version: CORDURA
+        about: Affiliate links.
+      - source: nomads-nation-aer-tech-sling-3
+        version: both fabrics
+        about: The outlet runs its own bag brand.
+    evidence:
+      status: supported
+      note: Pack Hacker saw a small gap under the sleeve. Nomads Nation describes a false bottom. Neither tested a
+        hard landing.
+      checked: "2026-12-29"
+      method: Research agent found the sources; a separate checker re-opened each one and checked the line against it.
+    wording_note: The owner approved this wording on 29 Dec 2026.
+  - id: ats3-pro-3
+    kind: pro
+    text: A light layer fits beside the laptop if you don’t carry many accessories.
+    voice: reviewers
+    support: one review
+    scope: material
+    basis: review
+    sources:
+      - pack-hacker-aer-tech-sling-3
+    observed_on:
+      - aer-tech-sling-3-cordura-1680d
+    applies_to:
+      - aer-tech-sling-3-cordura-1680d
+    status: approved
+    source_notes:
+      - source: pack-hacker-aer-tech-sling-3
+        version: CORDURA
+        about: Affiliate links.
+    evidence:
+      status: supported
+      note: Pack Hacker specifies a small tech kit for this load on CORDURA. The other accounts cover different
+        combinations.
+      checked: "2026-12-29"
+      method: Research agent found the sources; a separate checker re-opened each one and checked the line against it.
+    wording_note: The owner approved this wording on 29 Dec 2026.
+  - id: ats3-con-1
+    kind: con
+    text: The shoulder pad doesn’t slide, so it can miss your shoulder even when the strap fits.
+    voice: reviewers
+    support: two reviews
+    scope: design
+    basis: review
+    sources:
+      - pack-hacker-aer-tech-sling-3
+      - alex-kwa-aer-tech-sling-3
+    observed_on:
+      - aer-tech-sling-3-cordura-1680d
+      - aer-tech-sling-3-x-pac-vx42
+    status: approved
+    source_notes:
+      - source: pack-hacker-aer-tech-sling-3
+        version: CORDURA
+        about: Affiliate links.
+      - source: alex-kwa-aer-tech-sling-3
+        version: X-Pac
+        about: Daily use.
+    evidence:
+      status: supported
+      note: Pack Hacker struggled to position the stitched pad. Alex Kwa had to choose between the preferred strap
+        length and the position of the pad.
+      checked: "2026-12-29"
+      method: Research agent found the sources; a separate checker re-opened each one and checked the line against it.
+    wording_note: The owner approved this wording on 29 Dec 2026.
+  - id: ats3-con-2
+    kind: con
+    text: The zip gets harder to pull round the corners when the sling is full.
+    voice: reviewers
+    support: one review
+    scope: material
+    basis: review
+    sources:
+      - alex-kwa-aer-tech-sling-3
+    observed_on:
+      - aer-tech-sling-3-x-pac-vx42
+    applies_to:
+      - aer-tech-sling-3-x-pac-vx42
+    status: approved
+    source_notes:
+      - source: alex-kwa-aer-tech-sling-3
+        version: X-Pac
+        about: Daily use.
+    evidence:
+      status: supported
+      note: Alex Kwa felt extra resistance around the corners of the X-Pac version with a cased tablet and daily
+        gear inside. No snag or equivalent CORDURA result was reported.
+      checked: "2026-12-29"
+      method: Research agent found the sources; a separate checker re-opened each one and checked the line against it.
+    wording_note: The owner approved this wording on 29 Dec 2026.

@@ -331,4 +331,137 @@ features:
     applies_to:
       - aer-slim-pack-2-cordura-1680d
       - aer-slim-pack-2-x-pac-vx42
-claims: []
+claims:
+  - id: asp2-pro-1
+    kind: pro
+    text: Chargers and cables are easy to find in the organiser.
+    voice: reviewers
+    support: two reviews
+    scope: design
+    basis: review
+    sources:
+      - the-gadgeteer-aer-slim-pack-2
+      - pack-hacker-aer-slim-pack-2
+    observed_on:
+      - aer-slim-pack-2-cordura-1680d
+      - aer-slim-pack-2-x-pac-vx42
+    status: approved
+    source_notes:
+      - source: the-gadgeteer-aer-slim-pack-2
+        version: CORDURA
+        about: Free sample.
+      - source: pack-hacker-aer-slim-pack-2
+        version: X-Pac
+        about: Affiliate links.
+    evidence:
+      status: supported
+      note: The Gadgeteer could find office accessories in the organiser without rummaging. Pack Hacker used its
+        mesh and zipped pockets in place of a small tech pouch.
+      checked: "2026-12-29"
+      method: Research agent found the sources; a separate checker re-opened each one and checked the line against it.
+    wording_note: The owner approved this wording on 29 Dec 2026.
+  - id: asp2-pro-2
+    kind: pro
+    text: The shoulder straps are thickly padded.
+    voice: reviewers
+    support: two reviews
+    scope: design
+    basis: review
+    sources:
+      - pack-hacker-aer-slim-pack-2
+      - nomads-nation-aer-slim-pack-2
+    observed_on:
+      - aer-slim-pack-2-x-pac-vx42
+      - aer-slim-pack-2-cordura-1680d
+    status: approved
+    source_notes:
+      - source: pack-hacker-aer-slim-pack-2
+        version: X-Pac
+        about: Affiliate links.
+      - source: nomads-nation-aer-slim-pack-2
+        version: CORDURA
+        about: A week of use. The outlet runs its own bag brand.
+    evidence:
+      status: supported
+      note: Pack Hacker and Nomads Nation describe substantial padding. The X-Pac straps felt rigid to Pack Hacker,
+        so padding alone says little about softness.
+      checked: "2026-12-29"
+      method: Research agent found the sources; a separate checker re-opened each one and checked the line against it.
+    wording_note: The owner approved this wording on 29 Dec 2026.
+  - id: asp2-con-1
+    kind: con
+    text: When the bag’s full, a laptop that fits snugly can be hard to pull out.
+    voice: reviewers
+    support: one review
+    scope: material
+    basis: review
+    sources:
+      - nomads-nation-aer-slim-pack-2
+    observed_on:
+      - aer-slim-pack-2-cordura-1680d
+    applies_to:
+      - aer-slim-pack-2-cordura-1680d
+    status: approved
+    source_notes:
+      - source: nomads-nation-aer-slim-pack-2
+        version: CORDURA
+        about: A week of use. The outlet runs its own bag brand.
+    evidence:
+      status: supported
+      note: Nomads Nation had trouble retrieving a snug 16″ laptop from a full CORDURA pack. Smaller laptops were
+        easier to reach. No corresponding X-Pac fit test.
+      checked: "2026-12-29"
+      method: Research agent found the sources; a separate checker re-opened each one and checked the line against it.
+    wording_note: The owner approved this wording on 29 Dec 2026.
+  - id: asp2-con-2
+    kind: con
+    text: A water bottle has to go inside with the laptop.
+    voice: reviewers
+    support: two reviews
+    scope: design
+    basis: review
+    sources:
+      - the-gadgeteer-aer-slim-pack-2
+      - nomads-nation-aer-slim-pack-2
+    observed_on:
+      - aer-slim-pack-2-cordura-1680d
+    status: approved
+    source_notes:
+      - source: the-gadgeteer-aer-slim-pack-2
+        version: CORDURA
+        about: Free sample.
+      - source: nomads-nation-aer-slim-pack-2
+        version: CORDURA
+        about: A week of use. The outlet runs its own bag brand.
+    evidence:
+      status: supported
+      note: The Gadgeteer carried bottles inside alongside electronics. Nomads Nation confirms the absence of an
+        outside bottle pocket. The bottle and laptop do not share a sleeve.
+      checked: "2026-12-29"
+      method: Research agent found the sources; a separate checker re-opened each one and checked the line against it.
+    wording_note: The owner approved this wording on 29 Dec 2026.
+  - id: asp2-con-3
+    kind: con
+    text: Fill the front and back pockets and there’s little room left in the middle.
+    voice: reviewers
+    support: one review
+    scope: material
+    basis: review
+    sources:
+      - pack-hacker-aer-slim-pack-2
+    observed_on:
+      - aer-slim-pack-2-x-pac-vx42
+    applies_to:
+      - aer-slim-pack-2-x-pac-vx42
+    status: approved
+    source_notes:
+      - source: pack-hacker-aer-slim-pack-2
+        version: X-Pac
+        about: Affiliate links.
+    evidence:
+      status: supported
+      note: Pack Hacker found little space in the middle when the front and back pockets were full, though larger
+        items still fitted. This was X-Pac only.
+      checked: "2026-12-29"
+      method: Research agent found the sources; a separate checker re-opened each one and checked the line against it.
+    wording_note: The owner approved this wording on 29 Dec 2026.
