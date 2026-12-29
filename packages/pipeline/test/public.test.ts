@@ -3517,27 +3517,27 @@ const approved: Record<string, { versions: string[]; comparison?: string }> = {
   },
   "six-moon-designs/six-moon-designs-all-day-carry-v2-35l": {
     versions: [
-      "six-moon-designs-all-day-carry-v2-35l-ultra-200x",
       "six-moon-designs-all-day-carry-v2-35l-robic",
+      "six-moon-designs-all-day-carry-v2-35l-ultra-200x",
       "six-moon-designs-all-day-carry-v2-35l-vx21",
     ],
   },
   "six-moon-designs/six-moon-designs-all-day-carry-v2-45l": {
     versions: [
-      "six-moon-designs-all-day-carry-v2-45l-ultra-200x",
       "six-moon-designs-all-day-carry-v2-45l-robic",
+      "six-moon-designs-all-day-carry-v2-45l-ultra-200x",
       "six-moon-designs-all-day-carry-v2-45l-vx21",
     ],
   },
   "tomtoc/tomtoc-light-t12-accessory-pouch-1l": {
     versions: [
-      "tomtoc-light-t12-accessory-pouch-1l-rpet-600d",
       "tomtoc-light-t12-accessory-pouch-1l-moss-green-ripstop",
       "tomtoc-light-t12-accessory-pouch-1l-pro-nylon",
+      "tomtoc-light-t12-accessory-pouch-1l-rpet-600d",
     ],
   },
   "tomtoc/tomtoc-light-t12-accessory-pouch-1-8l": {
-    versions: ["tomtoc-light-t12-accessory-pouch-1-8l-rpet-600d", "tomtoc-light-t12-accessory-pouch-1-8l-pro-nylon"],
+    versions: ["tomtoc-light-t12-accessory-pouch-1-8l-pro-nylon", "tomtoc-light-t12-accessory-pouch-1-8l-rpet-600d"],
   },
   "tomtoc/tomtoc-terra-a27-portable-pouch": {
     versions: ["tomtoc-terra-a27-portable-pouch-recycled-nylon"],
