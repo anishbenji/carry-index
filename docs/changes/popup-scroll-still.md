@@ -1,3 +1,3 @@
 ### Fixed
 
-- On a weight chart, the popup of a bag picked from the list lines up with the bag's dot wherever the page stops scrolling. It could sit up to 7 px too high.
+- On a weight chart, the popup of a bag picked from the list no longer stays up to 7 px too high after the bag's dot first appears at the bottom edge of the window.

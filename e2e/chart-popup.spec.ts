@@ -36,11 +36,15 @@ async function hover(page: Page, at: readonly [number, number]) {
   await page.mouse.move(...at);
 }
 /** Two boxes of one moment. Read one after the other, a page that still scrolls puts them apart. */
-const together = async (a: Locator, b: Locator) =>
-  a.evaluate(
+const together = async (a: Locator, b: Locator) => {
+  const [first, second] = await a.evaluate(
     (a, b) => [a, b as Element].map((el) => el.getBoundingClientRect().toJSON()) as [DOMRect, DOMRect],
     await b.elementHandle(),
   );
+  // A hidden element has an empty box at 0, 0.
+  if (!first.width || !second.width) throw Error("no dot or no popup");
+  return [first, second] as const;
+};
 const focused = (page: Page) =>
   page.evaluate(() => {
     const el = document.activeElement as HTMLElement | null;
