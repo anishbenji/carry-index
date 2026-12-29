@@ -62,16 +62,17 @@ export default { ...open(config), testIgnore: ["**/evidence/**"], testDir: ${JSO
 
 describe("onceProblems", () => {
   const listing = (
-    ...tests: Array<{ title: string; tags?: string[]; projects?: string[]; line?: number }>
+    ...tests: Array<{ title: string; tags?: string[]; projects?: string[]; line?: number; column?: number }>
   ): Listing => ({
     suites: [
       {
         title: "a.spec.ts",
         file: "a.spec.ts",
-        specs: tests.map(({ title, tags = [], projects = FOUR, line = 1 }) => ({
+        specs: tests.map(({ title, tags = [], projects = FOUR, line = 1, column = 3 }) => ({
           title,
           file: "a.spec.ts",
           line,
+          column,
           tags,
           tests: projects.map((projectName) => ({ projectName })),
         })),
@@ -249,9 +250,9 @@ describe("onceProblems", () => {
     });
 
     it("refuses a part declared elsewhere, though the parts are numbered to include it", () => {
-      expect(problems(part(1, 3), part(2, 3), { ...part(3, 3), line: 9 })).toEqual([
-        "parts from more than one test: a.spec.ts › walk (part N of M), at lines 1, 9",
-      ]);
+      const from = (places: string) => `parts from more than one test: a.spec.ts › walk (part N of M), at ${places}`;
+      expect(problems(part(1, 3), part(2, 3), { ...part(3, 3), line: 9 })).toEqual([from("1:3, 9:3")]);
+      expect(problems(part(1, 3), part(2, 3), { ...part(3, 3), column: 32 })).toEqual([from("1:3, 1:32")]);
     });
 
     it("checks the parts of an untagged test too", () => {

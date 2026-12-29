@@ -3,6 +3,7 @@ interface ListedSpec {
   title: string;
   file: string;
   line: number;
+  column: number;
   tags: string[];
   tests: Array<{ projectName: string }>;
 }
@@ -46,8 +47,8 @@ const listedName = (name: string): string => name.replace(PART, ANY_PART);
 interface ListedTest {
   tags: Set<string>;
   projects: Set<string>;
-  /** Where it is declared: every part of one test comes from one place. */
-  line: number;
+  /** Where it is declared, as line:column: every part of one test comes from one place. */
+  place: string;
   /** Whether two tests of this name run in one project. */
   twice: boolean;
 }
@@ -58,7 +59,8 @@ function testsOf(listing: Listing): Map<string, ListedTest> {
   const walk = (suite: ListedSuite, titles: string[]): void => {
     for (const spec of suite.specs ?? []) {
       const key = [spec.file, ...titles, spec.title].join(" › ");
-      const test = tests.get(key) ?? { tags: new Set(), projects: new Set(), line: spec.line, twice: false };
+      const place = `${spec.line}:${spec.column}`;
+      const test = tests.get(key) ?? { tags: new Set(), projects: new Set(), place, twice: false };
       for (const tag of spec.tags) test.tags.add(tag.replace(/^@/, ""));
       for (const { projectName } of spec.tests) {
         test.twice ||= test.projects.has(projectName);
@@ -126,8 +128,8 @@ export function onceProblems(every: Listing, run: Listing, approved: readonly On
     }
     const tags = tests.map((test) => [...(all.get(test)?.tags ?? [])].join(" "));
     if (new Set(tags).size > 1) problems.push(`parts with different tags: ${name}`);
-    const lines = new Set(tests.map((test) => all.get(test)?.line));
-    if (lines.size > 1) problems.push(`parts from more than one test: ${name}, at lines ${[...lines].join(", ")}`);
+    const places = new Set(tests.map((test) => all.get(test)?.place));
+    if (places.size > 1) problems.push(`parts from more than one test: ${name}, at ${[...places].join(", ")}`);
   }
   for (const [name, { tags, twice }] of all) {
     if (twice) problems.push(`listed twice: ${name}`);
