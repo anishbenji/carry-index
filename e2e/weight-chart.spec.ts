@@ -336,7 +336,10 @@ for (const path of [
     expect(loaded).toEqual([own, await frame.getAttribute("data-details")]);
   });
 
-test("the slings chart names the Type it follows, and Clear filters resets the list", async ({ page, request }) => {
+test("the slings chart names the Type it follows, Clear filters resets the list, and a Type drops a chosen bag it leaves out", async ({
+  page,
+  request,
+}) => {
   const { length: total } = await chartedBags(request, "/slings");
   await gotoReady(page, "/slings?type=crossbody#map");
   const frame = page.locator("#vplot");
@@ -347,8 +350,27 @@ test("the slings chart names the Type it follows, and Clear filters resets the l
   await frame.getByRole("button", { name: "Clear filters" }).click();
   await expect(frame.locator("b")).toHaveText(`All bags · ${total} of ${total}`);
   await expect(frame.locator("[data-dim]")).toHaveCount(0);
-  await expect(page.getByLabel("Type", { exact: true })).toHaveValue("");
+  const type = page.getByLabel("Type", { exact: true });
+  await expect(type).toHaveValue("");
   await expect(page).not.toHaveURL(/type=/);
+
+  // A paged list, with a bag chosen before the filter: `FILTERED` does this only on a list with one page.
+  expect(await paged(request, "/slings")).toBe(true);
+  const other = exportedModels().find((model) => model.category === "sling" && hasVolume(model))?.slug;
+  const pick = frame.locator("select");
+  const hint = await frame.locator("output").textContent();
+  const chosen = (await frame.locator(`[data-m="${other}"]`).getAttribute("data-point")) ?? "";
+  await page.locator("[data-facets-open]").click();
+  await pick.selectOption(chosen);
+  await expect(frame.locator(".hot")).toHaveAttribute("data-m", other ?? "");
+  await type.selectOption("crossbody");
+  await expect(frame.locator("b")).toHaveText(`Crossbodies · ${shown} of ${total}`);
+  await expect(frame.locator("svg.chart")).toHaveAttribute("aria-busy", "false");
+  await expect(frame.locator(`[data-m="${other}"]`)).toHaveAttribute("data-dim");
+  await expect(pick).toHaveValue("-1");
+  await expect(frame.locator(".hot")).toHaveCount(0);
+  await expect(frame.locator("svg.chart")).not.toHaveClass(/active/);
+  await expect(frame.locator("output")).toHaveText(hint ?? "");
 });
 
 for (const kind of ["script", "data"])
@@ -731,7 +753,7 @@ for (const [list, some] of FILTERED.flatMap((list) => [false, true].map((some) =
     }
 
     await plot.getByRole("button", { name: "Clear filters" }).click();
-    await expect(page).not.toHaveURL(/fabric=|volume=/);
+    await expect(page).not.toHaveURL(new RegExp(`${list.key}=|fabric=|volume=`));
     await expect(plot.locator("[data-dim]")).toHaveCount(0);
     await expect(svg).toHaveAttribute("aria-busy", "false");
     await expect(pick.locator("option")).toHaveCount(bags.length + 1);
