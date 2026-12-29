@@ -199,6 +199,40 @@ claims:
   observed_on:
   - patagonia-black-hole-duffel-40l-900d
   status: approved
+- id: pbhd40-pro-1
+  kind: pro
+  text: For a duffel, it’s comfortable to wear on your back.
+  voice: reviewers
+  support: three reviews
+  scope: design
+  basis: review
+  sources:
+    - matador-network-patagonia-black-hole-duffel-40l
+    - one-bag-travels-patagonia-black-hole-duffel-40l
+    - pack-hacker-patagonia-black-hole-duffel-40l
+  observed_on:
+    - patagonia-black-hole-duffel-40l-900d
+  status: approved
+  source_notes:
+    - source: matador-network-patagonia-black-hole-duffel-40l
+      version: earlier version
+      about: One tester’s own 40L, glossy in the photos. Affiliate links.
+    - source: one-bag-travels-patagonia-black-hole-duffel-40l
+      version: earlier version
+      about: 2022 review of the glossy 40L. Affiliate links.
+    - source: pack-hacker-patagonia-black-hole-duffel-40l
+      version: earlier version
+      about: Classic Navy sample tested for three weeks; the article was updated on 27 Feb 2026. Affiliate links.
+  evidence:
+    status: supported
+    note: 'Matador Network says the straps cushioned the shoulders through a travel day. One Bag Travels found the
+      bag decently comfortable at 7.1 kg, but notes there is no back padding and advises against all-day carry. Pack
+      Hacker liked the thin, dense strap foam but found backpack carry middling overall. That is why the point says
+      “for a duffel”. Reviewed builds: Matador Network, Earlier glossy 40L; One Bag Travels, Earlier glossy 40L; Pack
+      Hacker, Earlier 40L.'
+    checked: '2026-12-29'
+    method: Research agent found the sources; a separate checker re-opened each one and checked the line against it.
+  wording_note: The owner approved this wording on 29 Dec 2026.
 - id: pbhd40-pro-2
   kind: pro
   text: The big U-shaped opening makes it easy to pack.
@@ -258,6 +292,30 @@ claims:
       Network found them easy to add and remove. Reviewed builds: Pack Hacker, Earlier 40L; Matador Network, Earlier
       glossy 40L.'
     checked: "2026-12-29"
+    method: Research agent found the sources; a separate checker re-opened each one and checked the line against it.
+  wording_note: The owner approved this wording on 29 Dec 2026.
+- id: pbhd40-con-1
+  kind: con
+  text: With a heavy load, the top handles can press into your back.
+  voice: reviewers
+  support: one review
+  scope: design
+  basis: review
+  sources:
+    - pack-hacker-patagonia-black-hole-duffel-40l
+  observed_on:
+    - patagonia-black-hole-duffel-40l-900d
+  status: approved
+  source_notes:
+    - source: pack-hacker-patagonia-black-hole-duffel-40l
+      version: earlier version
+      about: Classic Navy sample tested for three weeks; the article was updated on 27 Feb 2026. Affiliate links.
+  evidence:
+    status: supported
+    note: 'Pack Hacker describes the fastened handles pressing into the back under a heavy load. Matador Network barely
+      noticed the fastened handles on its glossy 40L. The current bag keeps the same handle placement. Reviewed builds:
+      Pack Hacker, Earlier 40L.'
+    checked: '2026-12-29'
     method: Research agent found the sources; a separate checker re-opened each one and checked the line against it.
   wording_note: The owner approved this wording on 29 Dec 2026.
 - id: pbhd40-con-3

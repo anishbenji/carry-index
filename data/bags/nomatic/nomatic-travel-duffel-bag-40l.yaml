@@ -1,0 +1,267 @@
+model:
+  id: nomatic-travel-duffel-bag-40l
+  brand: nomatic
+  label: Travel Duffel Bag 40L
+  family: Travel Duffel
+  category: duffel
+  sub_styles: [convertible-duffel]
+  carry_modes: [backpack_straps, hand]
+  use: [travel]
+  build_class: structured
+  drawings:
+    - file: drawings/nomatic-travel-duffel-bag-40l/sketch/nomatic-travel-duffel-bag-40l-sketch-front.svg
+      kind: drawing
+      view: front
+      shows_variant: nomatic-travel-duffel-bag-40l-poly-nylon
+      credit: Carry Journal
+      permission: own
+    - file: drawings/nomatic-travel-duffel-bag-40l/sketch/nomatic-travel-duffel-bag-40l-sketch-iso.svg
+      kind: drawing
+      view: three-quarter
+      shows_variant: nomatic-travel-duffel-bag-40l-poly-nylon
+      credit: Carry Journal
+      permission: own
+    - file: drawings/nomatic-travel-duffel-bag-40l/sketch/nomatic-travel-duffel-bag-40l-sketch-side.svg
+      kind: drawing
+      view: side
+      shows_variant: nomatic-travel-duffel-bag-40l-poly-nylon
+      credit: Carry Journal
+      permission: own
+    - file: drawings/nomatic-travel-duffel-bag-40l/sketch/nomatic-travel-duffel-bag-40l-sketch-back.svg
+      kind: drawing
+      view: back
+      shows_variant: nomatic-travel-duffel-bag-40l-poly-nylon
+      credit: Carry Journal
+      permission: own
+    - file: drawings/nomatic-travel-duffel-bag-40l/sketch/nomatic-travel-duffel-bag-40l-sketch-open.svg
+      kind: drawing
+      view: open
+      label: Main compartment
+      shows_variant: nomatic-travel-duffel-bag-40l-poly-nylon
+      credit: Carry Journal
+      permission: own
+  photos: []
+  reviews:
+    - source: one-bag-one-world-nomatic-travel-bag-40l
+      covers: Current v2 40L ($330, 3.42 lb listed, tested a couple weeks). Huge capacity and rigid non-slumping shell; non-breathable back panel runs sweaty; hip belt too large for small waists; straps must be loosened for duffel handles.
+      used_for: []
+    - source: gearbywomen-nomatic-travel-bag-40l
+      covers: 2024 v2 40L (3.4 lb listed, 90% polyester / 10% nylon). Well-organized tech pocket; sweaty back panel in warm weather and minimal bottom cushion under the laptop sleeve.
+      used_for: []
+    - source: nomads-nation-nomatic-travel-bag-40l
+      covers: v2 40L (3.4 lb listed; earlier black-only/unbranded-zip v2 run). Good backpack and duffel individually, but switching modes takes effort, waist straps must be removed for duffel mode, back runs sweaty, and strap dangle is poor.
+      used_for: []
+    - source: dream-big-travel-far-nomatic-40l-travel-bag
+      covers: 40 L with laundry bag, 90/10 shell and listed 3.42 lb weight. Three weeks of use. Same reviewer as GearByWomen. Count once.
+      used_for: []
+  pitch:
+    text: A duffel you can wear on your back, with a separate compartment for shoes.
+    basis: ours
+    decided: '2026-12-29'
+    source: nomatic-travel-duffel-bag-40l
+variants:
+  - id: nomatic-travel-duffel-bag-40l-poly-nylon
+    name: Travel Duffel Bag 40L
+    page: nomatic-travel-duffel-bag-40l
+    link:
+      url: https://www.nomatic.com/products/nomatic-travel-bag
+      kind: product-page
+      affiliate_url: null
+    fabric:
+      shell: [nomatic-90-polyester-10-nylon]
+      shell_as_written: 90% Polyester / 10% Nylon
+    volume_l: 40
+    weight_g: 1551
+    dims_cm: {h: 53.3, w: 35.6, d: 22.9}
+    as_written:
+      weight: 3.42 lbs
+      volume: 40L
+      dims: 21" W x 14" D x 9" H
+    units:
+      weight:
+        metric: {g: 1551, from: converted}
+        imperial: {lb: 3.42, from: maker}
+      dims:
+        metric: {cm: [53.3, 35.6, 22.9], from: converted}
+        imperial: {in: [21, 14, 9], from: maker}
+    opening: Clamshell
+    laptop: {max_in: 16}
+    price: {amount: 329.99, currency: USD, seller: nomatic}
+    warranty: Five years against manufacturing defects, for the original purchaser
+    colourways:
+      - {name: Black, shell: nomatic-90-polyester-10-nylon}
+      - {name: Olive, shell: nomatic-90-polyester-10-nylon}
+      - {name: Navy, shell: nomatic-90-polyester-10-nylon}
+    notes:
+      dims_cm: Upright, as the maker's specification picture marks it (21 in tall, 14 in wide, 9 in deep). Its text gives the same sizes with the bag lying flat.
+      weight_g: Current v2 spec is 3.42 lbs (1551 g; B&H V2 lists 1,551.3 g). Pack Hacker's older crowdfunded v1 review lists 4.45 lb (2 kg) with no weighing method.
+    checks:
+      - date: '2026-12-29'
+        source: nomatic-travel-duffel-bag-40l
+        basis: page
+        method: Maker product page and Shopify JSON feed (US, Nomatic branded)
+        fields: [name, fabric.shell, volume_l, weight_g, dims_cm, laptop, price, colourways, opening]
+      - date: '2026-12-29'
+        source: nomatic-warranty
+        basis: page
+        method: Live maker warranty page
+        fields: [warranty]
+    card:
+      opens:
+        value: clamshell
+        words: Clamshell
+        basis: page
+        source: nomatic-travel-duffel-bag-40l
+        read: '2026-12-29'
+        quote: Spacious, wide-open main compartment for easy packing.
+      laptop_access:
+        value: inside_main
+        basis: page
+        source: bh-nomatic-travel-bag-40l-v2
+        read: '2026-12-29'
+        quote: on lid interior
+      laptop_fits:
+        value: {inches: 16, device: laptop}
+        basis: page
+        source: nomatic-travel-duffel-bag-40l
+        read: '2026-12-29'
+        quote: 16" laptop and tablet sleeve
+      zips: []
+      max_load: null
+      hip_belt:
+        value: included
+        words: Removable
+        basis: page
+        source: nomatic-travel-duffel-bag-40l
+        read: '2026-12-29'
+        quote: 'Included: Removable Waist Straps, Laundry Bag'
+      load_lifters: null
+      frame_sheet: null
+      bottle_pockets:
+        value: {count: 1, kind: internal}
+        basis: page
+        source: nomatic-travel-duffel-bag-40l
+        read: '2026-12-29'
+        quote: Internal water bottle pocket with waterproof lining
+      hidden_pocket: null
+      luggage_pass_through:
+        value: true
+        basis: page
+        source: nomatic-travel-duffel-bag-40l
+        read: '2026-12-29'
+        quote: Luggage handle pass-through
+features:
+  - id: nomatic-travel-duffel-bag-40l-feature
+    text: The laptop and tablet sleeves sit inside the lid.
+    scope: design
+    status: approved
+    sources: [nomatic-travel-duffel-bag-40l]
+    applies_to: [nomatic-travel-duffel-bag-40l-poly-nylon]
+claims:
+  - id: ntdb40-pro-1
+    kind: pro
+    text: It keeps its boxy shape even when it’s empty.
+    voice: reviewers
+    support: two reviews
+    scope: design
+    basis: review
+    sources: [one-bag-one-world-nomatic-travel-bag-40l, dream-big-travel-far-nomatic-40l-travel-bag]
+    observed_on: [nomatic-travel-duffel-bag-40l-poly-nylon]
+    status: approved
+    source_notes:
+      - source: one-bag-one-world-nomatic-travel-bag-40l
+        version: null
+        about: Current 40 L V2. The stated price and weight match this version. Hands-on use over several weeks.
+      - source: dream-big-travel-far-nomatic-40l-travel-bag
+        version: null
+        about: 40 L with laundry bag, 90/10 shell and listed 3.42 lb weight. Three weeks of use. Same reviewer as GearByWomen. Count once.
+    evidence:
+      status: supported
+      note: One Bag, One World showed the empty 40 L holding its shape at 17:21–17:31 in the earlier check. The construction section of Dream Big, Travel Far found the same with the bag packed and empty. Its author also reviews for GearByWomen. Those accounts count once.
+      checked: '2026-12-29'
+      method: Paraphrased from hands-on sources; version and layout checked against the maker’s page. Shared verdicts pass. Video references are from the prior source check. No fresh captions.
+  - id: ntdb40-pro-2
+    kind: pro
+    text: Inside the long side pocket are mesh and fleece-lined pockets for small electronics.
+    voice: reviewers
+    support: one review
+    scope: design
+    basis: review
+    sources: [gearbywomen-nomatic-travel-bag-40l]
+    observed_on: [nomatic-travel-duffel-bag-40l-poly-nylon]
+    status: approved
+    source_notes:
+      - source: gearbywomen-nomatic-travel-bag-40l
+        version: null
+        about: 40 L V2 with the current shell blend and included laundry bag. The review distinguishes the 30 L version.
+    evidence:
+      status: supported
+      note: GearByWomen shows mesh and microfleece pockets on the current 40 L (16:05–16:39). B&H identifies the long side organiser on TRBG40-OLV-02. The retailer confirms location only.
+      checked: '2026-12-29'
+      method: Paraphrased from hands-on sources; version and layout checked against the maker’s page.
+  - id: ntdb40-con-1
+    kind: con
+    text: Very little air gets between the bag and your back when you wear it as a backpack.
+    voice: reviewers
+    support: two independent reviews
+    scope: design
+    basis: review
+    sources:
+      - one-bag-one-world-nomatic-travel-bag-40l
+      - gearbywomen-nomatic-travel-bag-40l
+      - dream-big-travel-far-nomatic-40l-travel-bag
+    observed_on: [nomatic-travel-duffel-bag-40l-poly-nylon]
+    status: approved
+    source_notes:
+      - source: one-bag-one-world-nomatic-travel-bag-40l
+        version: null
+        about: Current 40 L V2. The stated price and weight match this version. Hands-on use over several weeks.
+      - source: gearbywomen-nomatic-travel-bag-40l
+        version: null
+        about: 40 L V2 with the current shell blend and included laundry bag. The review distinguishes the 30 L version.
+      - source: dream-big-travel-far-nomatic-40l-travel-bag
+        version: null
+        about: 40 L with laundry bag, 90/10 shell and listed 3.42 lb weight. Three weeks of use. Same reviewer as GearByWomen. Count once.
+    evidence:
+      status: supported
+      note: One Bag, One World found little airflow at the back (03:56 and 11:50–11:54). GearByWomen describes the same concern in heat (18:08–18:16). The same reviewer’s Dream Big, Travel Far article confirms the airflow problem in the three-week notes. It is not a third test.
+      checked: '2026-12-29'
+      method: Paraphrased from hands-on sources; version and layout checked against the maker’s page. Shared verdicts pass. Video references are from the prior source check. No fresh captions.
+  - id: ntdb40-con-2
+    kind: con
+    text: Switching to duffel carry means loosening the shoulder straps to free up the handles.
+    voice: reviewers
+    support: one review
+    scope: design
+    basis: review
+    sources: [one-bag-one-world-nomatic-travel-bag-40l]
+    observed_on: [nomatic-travel-duffel-bag-40l-poly-nylon]
+    status: approved
+    source_notes:
+      - source: one-bag-one-world-nomatic-travel-bag-40l
+        version: null
+        about: Current 40 L V2. The stated price and weight match this version. Hands-on use over several weeks.
+    evidence:
+      status: supported
+      note: One Bag, One World loosens the fitted shoulder straps to give the handles slack when changing from backpack to duffel (17:59–18:11).
+      checked: '2026-12-29'
+      method: Paraphrased from hands-on sources; version and layout checked against the maker’s page.
+  - id: ntdb40-con-3
+    kind: con
+    text: There’s little cushioning under the laptop when you set the bag down.
+    voice: reviewers
+    support: one review
+    scope: design
+    basis: review
+    sources: [gearbywomen-nomatic-travel-bag-40l]
+    observed_on: [nomatic-travel-duffel-bag-40l-poly-nylon]
+    status: approved
+    source_notes:
+      - source: gearbywomen-nomatic-travel-bag-40l
+        version: null
+        about: 40 L V2 with the current shell blend and included laundry bag. The review distinguishes the 30 L version.
+    evidence:
+      status: supported
+      note: GearByWomen distinguishes the support under the laptop from actual cushioning at 15:25–15:43 on the 40 L V2. No damage or drop test is claimed.
+      checked: '2026-12-29'
+      method: Paraphrased from hands-on sources; version and layout checked against the maker’s page.

@@ -2,7 +2,7 @@
 
 Page: `/fabrics/nylon-makers` · written 26 Dec 2026.
 
-## Sources (75, numbered as on the page)
+## Sources (81, numbered as on the page)
 
 1. [ALPAKA — Materials](https://alpakagear.com/pages/materials)
 2. [ALPAKA — Flight Sling Pro](https://alpakagear.com/en-de/products/flight-sling-pro-2-5l)
@@ -79,3 +79,9 @@ Page: `/fabrics/nylon-makers` · written 26 Dec 2026.
 73. [Peak Design — Outdoor Backpack](https://www.peakdesign.com/products/outdoor-backpack) — page shows the chosen size and colour
 74. [Focus Nordic — Peak Design Outdoor Backpack 18L](https://newsroom.notified.com/focus-nordic---global/posts/pressreleases/new-bags-and-accessories-for-the-outdoors-fro)
 75. [Focus Nordic — Peak Design Outdoor Backpack 25L and 45L](https://newsroom.notified.com/focus-nordic---global/posts/pressreleases/new-versatile-eco-friendly-outdoor-bags-by-pe)
+76. [Six Moon Designs — All Day Carry V2, 35L and 45L](https://www.sixmoondesigns.com/products/all-day-carry-travel-backpack-v2)
+77. [BAGSMART — Faro Light Backpack 0.5](https://www.bagsmart.com/products/faro-light-backpack-0-5)
+78. [tomtoc — Terra-A27 Portable Pouch](https://www.tomtoc.com/products/terra-a27-portable-pouch)
+79. [tomtoc — Light-T12 Electronic Accessory Pouch Pro 1L](https://www.tomtoc.com/products/light-t12-electronic-accessory-pouch-pro-s)
+80. [tomtoc — Light-T12 Electronic Accessory Pouch Pro 1.8L](https://www.tomtoc.com/products/light-t12-electronic-accessory-pouch-pro-m)
+81. [Peak Design — Outdoor Sling](https://www.peakdesign.com/global/products/outdoor-sling) — page shows the chosen size and colour

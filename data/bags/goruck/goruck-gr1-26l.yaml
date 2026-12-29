@@ -161,4 +161,157 @@ features:
   status: approved
   sources: [goruck-gr1-usa, pack-hacker-goruck-gr1]
   applies_to: [gr1-26l]
-claims: []
+claims:
+  - id: gr126-pro-4
+    kind: pro
+    text: There’s extra stitching where the shoulder straps meet the bag.
+    voice: reviewers
+    support: one review of the strap stitching and one of the stitching overall
+    scope: design
+    basis: review
+    sources:
+      - pack-hacker-goruck-gr1
+      - alex-kwa-goruck-gr1-26l
+    observed_on:
+      - gr1-26l
+    status: approved
+    source_notes:
+      - source: pack-hacker-goruck-gr1
+        version: null
+        about: Standard US 26 L with a 1000D body and a 210D back. The current GR1 USA listing names the body fabric
+          only. No claim depends on the back fabric or upper pocket.
+      - source: alex-kwa-goruck-gr1-26l
+        version: earlier version
+        about: Earlier US 26 L in 1000D. Only the body, pocket layout and stitching are relevant.
+    evidence:
+      status: supported
+      note: Pack Hacker, Exterior Components, points out extra stitches where the straps join the standard US 26 L.
+        Alex Kwa, Material, comments on the stitching generally on an earlier US 26 L. Neither tested how much weight
+        the seams could bear.
+      checked: '2026-12-29'
+      method: Research agent found the sources; a separate checker re-opened each one and checked the line against it.
+    wording_note: The owner approved this wording on 29 Dec 2026.
+  - id: gr126-pro-1
+    kind: pro
+    text: The laptop sits clear of the base of the bag.
+    voice: reviewers
+    support: two reviews
+    scope: design
+    basis: review
+    sources:
+      - pack-hacker-goruck-gr1
+      - alex-kwa-goruck-gr1-26l
+    observed_on:
+      - gr1-26l
+    status: approved
+    source_notes:
+      - source: pack-hacker-goruck-gr1
+        version: null
+        about: Standard US 26 L with a 1000D body and a 210D back. The current GR1 USA listing names the body fabric
+          only. No claim depends on the back fabric or upper pocket.
+      - source: alex-kwa-goruck-gr1-26l
+        version: earlier version
+        about: Earlier 26 L with an all-1000D back. Only the main packing space and separate laptop compartment are
+          used.
+    evidence:
+      status: supported
+      note: Pack Hacker, Inside the Pack, and Alex Kwa, Interior, both identify a raised floor in the rear laptop compartment
+        of the 26 L. GORUCK’s GR1 USA page names the reinforced rear compartment. The clearance comes from the reviews,
+        with no drop test implied.
+      checked: '2026-12-29'
+      method: Research agent found the sources; a separate checker re-opened each one and checked the line against it.
+    wording_note: The owner approved this wording on 29 Dec 2026.
+  - id: gr126-pro-2
+    kind: pro
+    text: The open main compartment is easy to divide up with packing cubes and pouches.
+    voice: reviewers
+    support: two reviews
+    scope: design
+    basis: review
+    sources:
+      - pack-hacker-goruck-gr1
+      - alex-kwa-goruck-gr1-26l
+    observed_on:
+      - gr1-26l
+    status: approved
+    source_notes:
+      - source: pack-hacker-goruck-gr1
+        version: null
+        about: Standard US 26 L with a 1000D body and a 210D back. The current GR1 USA listing names the body fabric
+          only. No claim depends on the back fabric or upper pocket.
+      - source: alex-kwa-goruck-gr1-26l
+        version: earlier version
+        about: Earlier 26 L with an all-1000D back. Only the main packing space and separate laptop compartment are
+          used.
+    evidence:
+      status: supported
+      note: Pack Hacker, Inside the Pack, found ample space to arrange pouches. Alex Kwa, Interior, packed a cube, mesh
+        bags and a sling in different parts of the open compartment. GORUCK’s GR1 USA page confirms the flat opening
+        and internal pockets.
+      checked: '2026-12-29'
+      method: Research agent found the sources; a separate checker re-opened each one and checked the line against it.
+    wording_note: The owner approved this wording on 29 Dec 2026.
+  - id: gr126-con-4
+    kind: con
+    text: With a full load, small things can be hard to reach at the bottom of the front pocket.
+    voice: reviewers
+    support: three reviews of access and one of small items at the bottom
+    scope: design
+    basis: review
+    sources:
+      - pack-hacker-goruck-gr1
+      - alex-kwa-goruck-gr1-26l
+      - everyday-marksman-goruck-gr1
+    observed_on:
+      - gr1-26l
+    status: approved
+    source_notes:
+      - source: pack-hacker-goruck-gr1
+        version: null
+        about: Standard US 26 L with a 1000D body and a 210D back. The current GR1 USA listing names the body fabric
+          only. No claim depends on the back fabric or upper pocket.
+      - source: alex-kwa-goruck-gr1-26l
+        version: earlier version
+        about: Earlier US 26 L in 1000D. Only the body, pocket layout and stitching are relevant.
+      - source: everyday-marksman-goruck-gr1
+        version: earlier version
+        about: Owner of US 21 L and 26 L packs with 1000D shells. Only common shell and pocket construction count.
+    evidence:
+      status: supported
+      note: Pack Hacker, Inside The Pack, notes the full-depth slash pocket is tight when packed and small items are
+        difficult to retrieve. Alex Kwa, Interior, and Everyday Marksman, Getting Under the Ruck, also found access
+        tight on packed earlier models. The GR1 USA record retains the same front opening.
+      checked: '2026-12-29'
+      method: Research agent found the sources; a separate checker re-opened each one and checked the line against it.
+    wording_note: The owner approved this wording on 29 Dec 2026.
+  - id: gr126-con-1
+    kind: con
+    text: The shoulder straps can feel stiff at first.
+    voice: reviewers
+    support: two reviews
+    scope: design
+    basis: review
+    sources:
+      - pack-hacker-goruck-gr1
+      - ruck-authority-goruck-gr1-26l
+    observed_on:
+      - gr1-26l
+    status: approved
+    source_notes:
+      - source: pack-hacker-goruck-gr1
+        version: null
+        about: Standard US 26 L with a 1000D body and a 210D back. The current GR1 USA listing names the body fabric
+          only. No claim depends on the back fabric or upper pocket.
+      - source: ruck-authority-goruck-gr1-26l
+        version: Vietnam-made version
+        about: Ranger Green 26 L with a Vietnam label and a pocket under the handle. GORUCK’s GR1 USA page confirms
+          the same open compartment, internal elastic pocket and padded straps.
+    evidence:
+      status: supported
+      note: Pack Hacker, Exterior Components, needed regular use before the straps softened. Ruck Authority, Fit and
+        straps, noticed the same initial stiffness but found it passed quickly. GORUCK’s GR1 USA page confirms padded
+        straps. No fixed break-in time. Ruck Authority received its bag. Another Pack reports no initial discomfort,
+        so stiffness is conditional.
+      checked: '2026-12-29'
+      method: Research agent found the sources; a separate checker re-opened each one and checked the line against it.
+    wording_note: The owner approved this wording on 29 Dec 2026.

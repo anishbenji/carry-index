@@ -315,4 +315,168 @@ features:
     applies_to:
       - tom-bihn-synapse-25-ballistic-630d
       - tom-bihn-synapse-25-spectron
-claims: []
+claims:
+  - id: tbs25-pro-3
+    kind: pro
+    text: It’s very well made and should last for years.
+    voice: reviewers
+    support: five reviews, three of them of bags sent free
+    scope: design
+    basis: review
+    sources:
+      - half-half-travel-tom-bihn-synapse-25
+      - pack-hacker-tom-bihn-synapse-25
+      - veganderlust-tom-bihn-synapse-25
+      - arslan-tom-bihn-synapse-25
+      - carryology-tom-bihn-synapse-25
+    observed_on: &id001
+      - tom-bihn-synapse-25-ballistic-630d
+    status: approved
+    source_notes:
+      - source: half-half-travel-tom-bihn-synapse-25
+        version: null
+        about: A year of travel. Affiliate links.
+      - source: pack-hacker-tom-bihn-synapse-25
+        version: 2018 version
+        about: Three weeks of use. Older 525D ballistic, earlier straps. Affiliate links.
+      - source: veganderlust-tom-bihn-synapse-25
+        version: null
+        about: Sent free by TOM BIHN. Affiliate links.
+      - source: arslan-tom-bihn-synapse-25
+        version: 2017 Guide’s Edition
+        about: Sent free by TOM BIHN before release. The author also owned the standard Synapse 25 for years.
+      - source: carryology-tom-bihn-synapse-25
+        version: 2014 version
+        about: Sent free by TOM BIHN. Older 420D Parapack.
+    evidence:
+      status: supported
+      note: Half Half Travel, Pack Hacker, Veganderlust, Fatih Arslan and Carryology all rate the build highly and expect
+        it to last. Half Half Travel and Arslan had used the bag for years. Four of the reviews are of earlier fabrics
+        or do not name one.
+      checked: '2026-12-29'
+      method: Research agent found the sources; a separate checker re-opened each one and checked the line against it.
+    wording_note: The owner approved this wording on 29 Dec 2026.
+  - id: tbs25-pro-4
+    kind: pro
+    text: There are plenty of outside pockets, and a bottle sits in the middle so the load stays balanced.
+    voice: reviewers
+    support: four reviews, three of them on the balance
+    scope: design
+    basis: review
+    sources:
+      - veganderlust-tom-bihn-synapse-25
+      - pack-hacker-tom-bihn-synapse-25
+      - half-half-travel-tom-bihn-synapse-25
+      - arslan-tom-bihn-synapse-25
+    observed_on: *id001
+    status: approved
+    source_notes:
+      - source: veganderlust-tom-bihn-synapse-25
+        version: null
+        about: Sent free by TOM BIHN. Affiliate links.
+      - source: pack-hacker-tom-bihn-synapse-25
+        version: 2018 version
+        about: Three weeks of use. Older 525D ballistic, earlier straps. Affiliate links.
+      - source: half-half-travel-tom-bihn-synapse-25
+        version: null
+        about: A year of travel. Affiliate links.
+      - source: arslan-tom-bihn-synapse-25
+        version: 2017 Guide’s Edition
+        about: Sent free by TOM BIHN before release. The author also owned the standard Synapse 25 for years.
+    evidence:
+      status: supported
+      note: All four describe the five outside pockets with the bottle pocket in the centre. Veganderlust and Fatih
+        Arslan found the weight balanced. Pack Hacker explains the same placement. TOM BIHN lists the same five pockets
+        for both fabrics.
+      checked: '2026-12-29'
+      method: Research agent found the sources; a separate checker re-opened each one and checked the line against it.
+    wording_note: The owner approved this wording on 29 Dec 2026.
+  - id: tbs25-con-1
+    kind: con
+    text: The padded laptop sleeve costs extra.
+    voice: reviewers
+    support: three reviews
+    scope: design
+    basis: review
+    sources:
+      - veganderlust-tom-bihn-synapse-25
+      - engadget-tom-bihn-synapse-25
+      - half-half-travel-tom-bihn-synapse-25
+    observed_on:
+      - tom-bihn-synapse-25-ballistic-630d
+    status: approved
+    source_notes:
+      - source: veganderlust-tom-bihn-synapse-25
+        version: null
+        about: Sent free by TOM BIHN. Affiliate links.
+      - source: engadget-tom-bihn-synapse-25
+        version: 2013 version
+        about: Earlier harness. Used only for the separate laptop sleeve purchase, confirmed by the current maker listing.
+      - source: half-half-travel-tom-bihn-synapse-25
+        version: null
+        about: A year of travel. Affiliate links.
+    evidence:
+      status: supported
+      note: Veganderlust describes the optional sleeve, Half Half Travel used a separate case and Engadget identified
+        the extra purchase on the earlier bag. The current maker lists attachment loops and sells the sleeve separately.
+      checked: '2026-12-29'
+      method: Research agent found the sources; a separate checker re-opened each one and checked the line against it.
+    wording_note: The owner approved this wording on 29 Dec 2026.
+  - id: tbs25-con-4
+    kind: con
+    text: There’s no frame, so items can poke into your back if you don’t pack it carefully.
+    voice: reviewers
+    support: two reviews on careful packing and one on the missing frame
+    scope: design
+    basis: review
+    sources:
+      - half-half-travel-tom-bihn-synapse-25
+      - arslan-tom-bihn-synapse-25
+      - pack-hacker-tom-bihn-synapse-25
+    observed_on: []
+    status: approved
+    source_notes:
+      - source: half-half-travel-tom-bihn-synapse-25
+        version: null
+        about: A year of travel. Affiliate links.
+      - source: arslan-tom-bihn-synapse-25
+        version: 2017 Guide’s Edition
+        about: Sent free by TOM BIHN before release. The author also owned the standard Synapse 25 for years.
+      - source: pack-hacker-tom-bihn-synapse-25
+        version: 2018 version
+        about: Three weeks of use. Older 525D ballistic, earlier straps. Affiliate links.
+    evidence:
+      status: supported
+      note: Half Half Travel warns that the bag can jab your back unless something flat sits against it. Fatih Arslan,
+        who owned the standard bag, says to pack so that items do not poke out. Pack Hacker recommends the optional
+        frame sheet. The Guide’s Edition had a frame, so only the comments on the standard bag count.
+      checked: '2026-12-29'
+      method: Research agent found the sources; a separate checker re-opened each one and checked the line against it.
+    wording_note: The owner approved this wording on 29 Dec 2026.
+  - id: tbs25-con-3
+    kind: con
+    text: A bottle in the centre pocket cuts into the main packing space.
+    voice: reviewers
+    support: two reviews
+    scope: design
+    basis: review
+    sources:
+      - pack-hacker-tom-bihn-synapse-25
+      - veganderlust-tom-bihn-synapse-25
+    observed_on:
+      - tom-bihn-synapse-25-ballistic-630d
+    status: approved
+    source_notes:
+      - source: pack-hacker-tom-bihn-synapse-25
+        version: 2018 version
+        about: Three weeks of use. Older 525D ballistic, earlier straps. Affiliate links.
+      - source: veganderlust-tom-bihn-synapse-25
+        version: null
+        about: Sent free by TOM BIHN. Affiliate links.
+    evidence:
+      status: supported
+      note: Pack Hacker saw this on an older pack. Veganderlust saw the same effect with a litre bottle on current Ballistic.
+        The centre pocket remains, and the maker’s independent-space claim covers the other pockets.
+      checked: '2026-12-29'
+      method: Research agent found the sources; a separate checker re-opened each one and checked the line against it.
+    wording_note: The owner approved this wording on 29 Dec 2026.

@@ -50,7 +50,7 @@ variants:
   short_name: Axoflux 400D
   page: alpaka-elements-backpack-pro
   link:
-    url: https://alpakagear.com/products/elements-backpack-pro
+    url: https://alpakagear.com/products/elements-backpack-pro?variant=45753305858210
     kind: product-page
     affiliate_url: null
   fabric:
@@ -153,7 +153,7 @@ variants:
   short_name: Axoflux 600D
   page: alpaka-elements-backpack-pro
   link:
-    url: https://alpakagear.com/products/elements-backpack-pro
+    url: https://alpakagear.com/products/elements-backpack-pro?variant=43640245682338
     kind: product-page
     affiliate_url: null
   fabric:
@@ -250,7 +250,7 @@ variants:
   short_name: X-Pac VX42
   page: alpaka-elements-backpack-pro
   link:
-    url: https://alpakagear.com/products/elements-backpack-pro
+    url: https://alpakagear.com/products/elements-backpack-pro?variant=43350427664546
     kind: product-page
     affiliate_url: null
   fabric:
@@ -345,7 +345,7 @@ variants:
   short_name: X-Pac X42
   page: alpaka-elements-backpack-pro
   link:
-    url: https://alpakagear.com/products/elements-backpack-pro
+    url: https://alpakagear.com/products/elements-backpack-pro?variant=45203687375010
     kind: product-page
     affiliate_url: null
   fabric:

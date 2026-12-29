@@ -3305,3 +3305,160 @@ alpaka-axoflux-600d-polyester:
     method: 'Maker product page: "600D recycled polyester in Black or Army Green"'
     fields: [name, uhmwpe_role]
     note: Gives the fibre as recycled polyester.
+robic-200d:
+  name: 200D Robic nylon
+  maker: Hyosung
+  family: nylon
+  fibre: nylon
+  construction: 200D ripstop nylon with a water-resistant coating
+  uhmwpe_role: none
+  uhmwpe_content:
+    published: false
+    statement: Not sold as a UHMWPE fabric.
+  in_uhmwpe_section:
+    decision: not-applicable
+  checks:
+    - date: '2026-12-27'
+      source: six-moon-designs-all-day-carry-v2
+      basis: page
+      method: Maker's product page
+      fields: [name_as_written]
+nylon-recycled:
+  name: 100% recycled nylon
+  maker: Mill not stated
+  family: nylon
+  fibre: 100% recycled nylon
+  uhmwpe_role: none
+  uhmwpe_content:
+    published: false
+    statement: Not sold as a UHMWPE fabric.
+  in_uhmwpe_section:
+    decision: not-applicable
+  checks:
+    - date: '2026-12-29'
+      source: tomtoc-terra-a27-portable-pouch
+      basis: page
+      method: 'Maker product page: ''Made with 100% Recycled Nylon'', ''100% recycled nylon construction'', ''PFAS-free materials'', ''GRS-Certified Design''. Denier not stated.'
+      fields: [name, uhmwpe_role]
+      note: Gives the fibre as 100% recycled nylon.
+polyester-1680d:
+  name: 1680D polyester
+  maker: Mill not stated
+  family: polyester
+  fibre: polyester
+  construction: 1680-denier polyester
+  uhmwpe_role: none
+  uhmwpe_content:
+    published: false
+    statement: Not sold as a UHMWPE fabric.
+  in_uhmwpe_section:
+    decision: not-applicable
+  checks:
+    - date: '2026-12-29'
+      source: tomtoc-navigator-t66-liteway-28l
+      basis: page
+      method: 'Gallery image: ''1680D Abrasion-resistant Polyester'' on base.'
+      fields: [name, uhmwpe_role]
+      note: Gives the fibre as polyester.
+    - date: '2026-12-29'
+      source: tomtoc-navigator-t66-liteway-40l
+      basis: page
+      method: 'Gallery image: ''1680D Abrasion-resistant Polyester'' on base.'
+      fields: [name, uhmwpe_role]
+      note: Gives the fibre as polyester.
+polyester-1680d-recycled:
+  name: 1680D recycled polyester
+  maker: Mill not stated
+  family: polyester
+  fibre: recycled polyester
+  construction: 1680-denier recycled PET
+  uhmwpe_role: none
+  uhmwpe_content:
+    published: false
+    statement: Not sold as a UHMWPE fabric.
+  in_uhmwpe_section:
+    decision: not-applicable
+  checks:
+    - date: '2026-12-29'
+      source: tomtoc-navigator-t67-38l
+      basis: page
+      method: Maker page ('Crafted from recycled 1680D PET fabric', 'PFAS-free construction') and gallery image ('Premium 1680D Reclaimed Polyester').
+      fields: [name, uhmwpe_role]
+      note: Gives the fibre as recycled polyester.
+polyester-300d-oxford:
+  name: 300D Oxford polyester
+  maker: Mill not stated
+  family: polyester
+  fibre: polyester
+  construction: 300D Oxford weave polyester (recycled share unstated)
+  uhmwpe_role: none
+  uhmwpe_content:
+    published: false
+    statement: Not sold as a UHMWPE fabric.
+  in_uhmwpe_section:
+    decision: not-applicable
+  checks:
+    - date: '2026-12-29'
+      source: bagsmart-faro-29l
+      basis: page
+      method: 'Maker product page: ''Exterior: 300D Oxford Polyester'''
+      fields: [name, uhmwpe_role]
+      note: Gives the fibre as polyester.
+bagsmart-cordura-nylon:
+  name: Fluor-free CORDURA nylon
+  maker: CORDURA
+  family: nylon
+  fibre: nylon
+  construction: Fluor-free water-repellent CORDURA nylon; denier not stated
+  uhmwpe_role: none
+  uhmwpe_content:
+    published: false
+    statement: Not sold as a UHMWPE fabric.
+  in_uhmwpe_section:
+    decision: not-applicable
+  checks:
+    - date: '2026-12-29'
+      source: bagsmart-faro-light-backpack-0-5
+      basis: page
+      method: 'Maker product page: ''Exterior: Nylon（Fluor-Free Cordura）'' and ''Water-Repellent CORDURA® Nylon'''
+      fields: [name, uhmwpe_role]
+      note: Gives the fibre as nylon.
+nomatic-90-polyester-10-nylon:
+  name: 90% polyester / 10% nylon
+  maker: Mill not stated
+  family: polyester
+  fibre: 90% polyester, 10% nylon
+  construction: Water-resistant 90% polyester / 10% nylon exterior; denier and coating not stated
+  uhmwpe_role: none
+  uhmwpe_content:
+    published: false
+    statement: Not sold as a UHMWPE fabric.
+  in_uhmwpe_section:
+    decision: not-applicable
+  checks:
+    - date: '2026-12-29'
+      source: nomatic-travel-duffel-bag-40l
+      basis: page
+      method: 'Maker product page: ''Exterior Material: 90% Polyester / 10% Nylon'''
+      fields: [name, uhmwpe_role]
+      note: Gives the fibre as 90% polyester, 10% nylon.
+baby-ballistic-nylon:
+  name: Baby Ballistic nylon
+  maker: Pioneer Carry
+  family: nylon
+  fibre: nylon
+  construction: High-density nylon in an Oxford weave with a DWR coating; denier not stated
+  uhmwpe_role: none
+  uhmwpe_content:
+    published: false
+    statement: Pioneer lists Baby Ballistic as 100% high-density nylon in an Oxford weave.
+    source: pioneer-carry-materials
+  in_uhmwpe_section:
+    decision: not-applicable
+  checks:
+    - date: '2026-12-29'
+      source: pioneer-carry-materials
+      basis: page
+      method: 'Maker materials page: ''100% high-density nylon. Oxford weave. DWR coated. Satin finish.'', with the Global Pouch XL named as its top pick'
+      fields: [name, uhmwpe_role]
+      note: Gives the fibre as nylon.

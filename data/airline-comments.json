@@ -14,14 +14,14 @@
   },
   {
     "airline": "Aer Lingus",
-    "checked": "2026-11-13",
-    "evidence": "1820cac1dc7a4b8150e334a1d18cb253705dcad233fea56e134cb7464fe3f6f6",
+    "checked": "2026-12-29",
+    "evidence": "144a12b8a6f13eb68c68e42da3aab51c31c1e2df3d123c3d601882a54831f27e",
     "co": {
-      "size": "",
+      "size": "costs extra on board on some bookings within Europe",
       "weight": ""
     },
     "pi": {
-      "size": "",
+      "size": "under the seat",
       "weight": ""
     }
   },
@@ -92,8 +92,8 @@
   },
   {
     "airline": "Air Astana",
-    "checked": "2026-11-13",
-    "evidence": "40b523200538c5a7452d8811de7a85fd7661a361fc8ef743b187d5c496fee9de",
+    "checked": "2026-12-29",
+    "evidence": "fda7802f2a872377a0b5abd1f1d118dde7c062d70d65153c179af60a9ddf06d7",
     "co": {
       "size": "Economy",
       "weight": ""
@@ -144,15 +144,15 @@
   },
   {
     "airline": "Air Caraibes",
-    "checked": "2026-11-15",
-    "evidence": "9d2f5f0b9b5112d9705ec4fa1ad6fade674773f0f2b168f6f0732e8c9c7187ba",
+    "checked": "2026-12-29",
+    "evidence": "bc738e04c2912edbdbd6e634bf41ded9e4ab88ae9d150de9599cbb7ed137d3fb",
     "co": {
-      "size": "transatlantic",
-      "weight": ""
+      "size": "transatlantic · regional inter-island limit 45 × 35 × 20 cm",
+      "weight": "transatlantic · regional inter-island 5 kg shared"
     },
     "pi": {
-      "size": "transatlantic",
-      "weight": ""
+      "size": "same size on transatlantic and regional flights",
+      "weight": "transatlantic · regional inter-island 5 kg shared"
     }
   },
   {
@@ -212,11 +212,11 @@
     "checked": "2026-11-02",
     "evidence": "6a1097388635a05de047d5517e9a4ad325e928c4e1a7af3dfda4c5ba927d41a6",
     "co": {
-      "size": "one bag only",
-      "weight": "Xtra Carry-on raises the limit to 12 kg"
+      "size": "one bag only on domestic flights",
+      "weight": "shared by both bags on international flights · domestic Xtra Carry-On allows two bags, 12 kg together"
     },
     "pi": {
-      "size": "one bag only",
+      "size": "one bag only on domestic flights · international flights also allow a 40 × 30 × 10 cm bag under the seat",
       "weight": ""
     }
   },
@@ -742,10 +742,10 @@
   },
   {
     "airline": "Cayman Airways",
-    "checked": "2026-11-15",
-    "evidence": "7a0149ffd470e53f1db1ed9a3659600627a0246f9e51fd0f4d510c4d386b404d",
+    "checked": "2026-12-29",
+    "evidence": "e55ae751be2f709624cc16724a4ac3a7c8ab92f36f303b7a4f979b9f1ff92689",
     "co": {
-      "size": "international jet",
+      "size": "international jet · domestic propeller service allows one 14 × 14 × 10 in bag up to 15 lb",
       "weight": ""
     },
     "pi": {
@@ -781,14 +781,14 @@
   },
   {
     "airline": "China Eastern",
-    "checked": "2026-11-15",
-    "evidence": "68776e8b1a685f192ef6ad80b29b1764a2abe34a7742a4f12e3ae199b029c656",
+    "checked": "2026-12-29",
+    "evidence": "e955e59ba25cea7518e5b1a1dea2a1f3a14aa053a0a220e45334d334e8a9bb26",
     "co": {
       "size": "",
       "weight": "Economy"
     },
     "pi": {
-      "size": "under seat · reference space only",
+      "size": "under the seat · 35 × 32 × 18 cm is the reference space",
       "weight": ""
     }
   },
@@ -1314,8 +1314,8 @@
   },
   {
     "airline": "IndiGo",
-    "checked": "2026-11-15",
-    "evidence": "53c5a42835483c5563c2fab653fc81c70cdcd16627e4d49f07fc465bbfd685da",
+    "checked": "2026-12-29",
+    "evidence": "35b6b0e1ae43363cab4f68f6fba5a0479bbe532083422b8b43d0dea01748b052",
     "co": {
       "size": "",
       "weight": ""
@@ -1340,8 +1340,8 @@
   },
   {
     "airline": "ITA Airways",
-    "checked": "2026-12-20",
-    "evidence": "e22fcf2dcfecba6eb54139d8ae894e0ab835b74c022f392e0fa8e2e4919b5173",
+    "checked": "2026-12-29",
+    "evidence": "746403eab7618ca91263b5a1659109868aa40188a3749cd78156f15eb7488fac",
     "co": {
       "size": "paid on Basic",
       "weight": ""
@@ -1353,8 +1353,8 @@
   },
   {
     "airline": "Japan Airlines",
-    "checked": "2026-11-02",
-    "evidence": "85e1780af1320b19dbe31dd1a6fe5292a0270e9be23f49541bd526e94f361368",
+    "checked": "2026-12-29",
+    "evidence": "61201e13f97a348bdafa4419a62938d5349ee3e443d265489a40c350372cf312",
     "co": {
       "size": "international",
       "weight": ""
@@ -1510,14 +1510,14 @@
   },
   {
     "airline": "Korean Air",
-    "checked": "2026-11-02",
-    "evidence": "b14b2f6916c1674999fd910cff05d6b6ba75347d3d73a2635c36e4de00d9ede2",
+    "checked": "2026-12-29",
+    "evidence": "33388b8c9544fa49cf0c575c5e334338f21173e7cb5ea9009afab0d18d0ee17e",
     "co": {
-      "size": "115 cm total or the side limits",
+      "size": "115 cm total or the side limits · some routes have different limits",
       "weight": "First or Prestige 18 kg for two bags"
     },
     "pi": {
-      "size": "",
+      "size": "under the seat",
       "weight": "First or Prestige 18 kg for two bags"
     }
   },
@@ -1718,15 +1718,15 @@
   },
   {
     "airline": "Norwegian",
-    "checked": "2026-11-10",
-    "evidence": "140b1b2471541f615e80d47ab3b4b7d89cd2df3e0fcdd38de07a622f17e0fd75",
+    "checked": "2026-12-29",
+    "evidence": "a5b6faae8d5cf11c179fa88cca6e54f7ed9af298762eb1d492db4fb2e1d12b85",
     "co": {
-      "size": "LowFare+",
-      "weight": ""
+      "size": "LowFare+ and Flex",
+      "weight": "Flex 15 kg shared"
     },
     "pi": {
-      "size": "",
-      "weight": ""
+      "size": "under the seat on all fares · LowFare allows 10 kg for this item",
+      "weight": "Flex 15 kg shared"
     }
   },
   {
@@ -1836,8 +1836,8 @@
   },
   {
     "airline": "Rex",
-    "checked": "2026-11-15",
-    "evidence": "40510f29683d222e6bded3d8c70f7c2fd5edc5c11bcb5db2dc58a088707c754e",
+    "checked": "2026-12-29",
+    "evidence": "6050a1e0ac0159898d064ed8b9eccc219074dbf7b2332c09f283edda10eb049a",
     "co": {
       "size": "",
       "weight": ""
@@ -1966,10 +1966,10 @@
   },
   {
     "airline": "Saudia",
-    "checked": "2026-11-02",
-    "evidence": "39fd2e58b0339a247b86760161224c748b701e7a32e6230836a2c342a60e539e",
+    "checked": "2026-12-29",
+    "evidence": "d185e5730f7f712f53ca59496d5bed681aa8781bde37c6f9300f894aa7052e7d",
     "co": {
-      "size": "Guest · except from US or Canada",
+      "size": "Economy · flights from the US or Canada to Saudi Arabia allow one item in all classes, up to 16 lb and 45 in",
       "weight": ""
     },
     "pi": {
@@ -2070,8 +2070,8 @@
   },
   {
     "airline": "South African Airways",
-    "checked": "2026-11-15",
-    "evidence": "348cd64593592c125f83d35b91861898fddc92ccf4fa05c4d72fd14e54aec1dc",
+    "checked": "2026-12-29",
+    "evidence": "11eb6df327b077cc4bc9ad6c02cb41970fb52b284523c06763e197b40df194b4",
     "co": {
       "size": "",
       "weight": ""
@@ -2122,8 +2122,8 @@
   },
   {
     "airline": "SriLankan Airlines",
-    "checked": "2026-11-15",
-    "evidence": "fc80cdb31424f56e93a6e746cffd2724148f7f09c2076af970331b6c04497c54",
+    "checked": "2026-12-29",
+    "evidence": "018a030294aae26cbbe397ac2327354ce8ea9988646506d33270336f0d08a457",
     "co": {
       "size": "Economy",
       "weight": ""
@@ -2226,10 +2226,10 @@
   },
   {
     "airline": "Thai Airways",
-    "checked": "2026-11-02",
-    "evidence": "0e970ac3a37610c3d1c9475e9afea7cab1b9d0dbfc31be95827ad497b506b672",
+    "checked": "2026-12-29",
+    "evidence": "8f0e6572d5c1fcdb4aca1311855e495d5982f36a964c4f02ecb03aee2375cb8d",
     "co": {
-      "size": "check total rule",
+      "size": "the three side limits add up to 126 cm, over the 115 cm total",
       "weight": ""
     },
     "pi": {
@@ -2330,10 +2330,10 @@
   },
   {
     "airline": "Turkish Airlines",
-    "checked": "2026-11-02",
+    "checked": "2026-12-29",
     "evidence": "5ebee9ed988eca92e85328586e98b785fc1a6b099fea0d904252867c5979f347",
     "co": {
-      "size": "Economy",
+      "size": "Economy · limits can vary by destination",
       "weight": ""
     },
     "pi": {
@@ -2395,8 +2395,8 @@
   },
   {
     "airline": "Uzbekistan Airways",
-    "checked": "2026-11-15",
-    "evidence": "0015bc9900dad9edefc9370292f7867354e99212a54808d68e2f3a709afc18ed",
+    "checked": "2026-12-29",
+    "evidence": "bbb90327ea9134b3897f63ce4867ffe749055cc1c822ace00f83db1c50f3aada",
     "co": {
       "size": "",
       "weight": ""

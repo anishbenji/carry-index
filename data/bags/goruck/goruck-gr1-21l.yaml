@@ -161,4 +161,108 @@ features:
   status: approved
   sources: [goruck-gr1-usa, everyday-marksman-goruck-gr1]
   applies_to: [gr1-21l]
-claims: []
+claims:
+  - id: gr121-pro-1
+    kind: pro
+    text: With a laptop packed, there’s still room for a spare layer and a water bottle.
+    voice: reviewers
+    support: one review
+    scope: design
+    basis: review
+    sources:
+      - the-brooks-review-goruck-gr1-21l
+    observed_on: []
+    status: approved
+    source_notes:
+      - source: the-brooks-review-goruck-gr1-21l
+        version: earlier version
+        about: Earlier US 21 L with an all-1000D back. The GR1 USA page still lists the same 21 L size. Only the smaller
+          bag’s packing and under-seat fit are used.
+    evidence:
+      status: supported
+      note: The Brooks Review, EDC, describes the 21 L fitting an extra layer, water and snacks along with a laptop.
+        GORUCK’s GR1 USA listing confirms the same 21 L dimensions and separate laptop compartment.
+      checked: '2026-12-29'
+      method: Research agent found the sources; a separate checker re-opened each one and checked the line against it.
+    wording_note: The owner approved this wording on 29 Dec 2026.
+  - id: gr121-pro-2
+    kind: pro
+    text: It can tuck neatly under a plane seat.
+    voice: reviewers
+    support: one review
+    scope: design
+    basis: review
+    sources:
+      - the-brooks-review-goruck-gr1-21l
+    observed_on: []
+    status: approved
+    source_notes:
+      - source: the-brooks-review-goruck-gr1-21l
+        version: earlier version
+        about: Earlier US 21 L with an all-1000D back. The GR1 USA page still lists the same 21 L size. Only the smaller
+          bag’s packing and under-seat fit are used.
+    evidence:
+      status: supported
+      note: The Brooks Review, Travel, found the shorter bag tucked farther under the seat on flights. The GR1 USA page
+        confirms the unchanged 21 L height. No airline approval or universal fit is implied.
+      checked: '2026-12-29'
+      method: Research agent found the sources; a separate checker re-opened each one and checked the line against it.
+    wording_note: The owner approved this wording on 29 Dec 2026.
+  - id: gr121-con-1
+    kind: con
+    text: A full bag leaves little room in the front pocket for anything but flat items like tickets.
+    voice: reviewers
+    support: two reviews
+    scope: design
+    basis: review
+    sources:
+      - the-perfect-pack-goruck-gr1-21l
+      - another-pack-goruck-gr1
+    observed_on: []
+    status: approved
+    source_notes:
+      - source: the-perfect-pack-goruck-gr1-21l
+        version: earlier version
+        about: Earlier Vietnam-made 21 L with an all-1000D back. The GR1 USA 21 L listing retains the slant pocket and
+          the laptop compartment behind the straps.
+      - source: another-pack-goruck-gr1
+        version: earlier version
+        about: Owner of both standard sizes across runs with different back panels and no top pocket. Only the front
+          pocket and laptop access shared by the 21 L are used.
+    evidence:
+      status: supported
+      note: The Perfect Pack, Organization, could still slip in tickets when the main compartment was full. Another
+        Pack, front slash pocket discussion, also found it tight with a full load and best for thin items. GORUCK’s
+        GR1 USA page lists the same slanted pocket for the 21 L.
+      checked: '2026-12-29'
+      method: Research agent found the sources; a separate checker re-opened each one and checked the line against it.
+    wording_note: The owner approved this wording on 29 Dec 2026.
+  - id: gr121-con-2
+    kind: con
+    text: A shoulder strap can get in the way of the laptop zip.
+    voice: reviewers
+    support: two reviews
+    scope: design
+    basis: review
+    sources:
+      - the-perfect-pack-goruck-gr1-21l
+      - another-pack-goruck-gr1
+    observed_on: []
+    status: approved
+    source_notes:
+      - source: the-perfect-pack-goruck-gr1-21l
+        version: earlier version
+        about: Earlier Vietnam-made 21 L with an all-1000D back. The GR1 USA 21 L listing retains the slant pocket and
+          the laptop compartment behind the straps.
+      - source: another-pack-goruck-gr1
+        version: earlier version
+        about: Owner of both standard sizes across runs with different back panels and no top pocket. Only the front
+          pocket and laptop access shared by the 21 L are used.
+    evidence:
+      status: supported
+      note: The Perfect Pack, Organization, found the straps obstructed access. Another Pack, laptop section, had to
+        move the right strap to open the zip. The GR1 USA listing and rear laptop photo (gallery 23) put the compartment
+        against the back behind the straps.
+      checked: '2026-12-29'
+      method: Research agent found the sources; a separate checker re-opened each one and checked the line against it.
+    wording_note: The owner approved this wording on 29 Dec 2026.

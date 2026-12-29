@@ -639,8 +639,8 @@ Each figure renders as `<figure>` with an `<img>` (its `width` and `height`, `de
 large screen may show at once) and a `<figcaption>` (caption, then the note in a `<span>`). Each laminate figure sits
 right after the sentence that introduces its layers, before the numbered list its callouts refer to. A row (a run
 of figure lines) is a `.figs` flex box whose items start at 14rem and share the width, so a row of two laminates or
-the four weaves sits side by side on a desktop and wraps on a phone; no shipped page has a row yet. The files are served from the site's own origin (`img-src 'self'`), never inlined: the content pages' 14 kB
-budget has no room for them.
+the four weaves sits side by side on a desktop and wraps on a phone; no shipped page has a row yet. The files are served from the site's own origin (`img-src 'self'`), never inlined: inline they
+would count toward the page's size limit.
 
 The files are drawn in the light theme's colours. In the dark theme the stylesheet inverts them with the sketches'
 `--sf` (`invert(1) hue-rotate(180deg) brightness(0.9)`), which follows both the system setting and
@@ -650,7 +650,7 @@ sheet in both themes, the extraction changed two things: the orange label text u
 `e2e/figures.spec.ts` checks every text and line colour through the image's computed filter, drawn by the browser.
 
 The six hub figures (denier, the four weaves, the coated woven section) are committed but not placed: with them
-`/fabrics` was 14,137 B at edge compression against its 14,000 B budget.
+`/fabrics` was 14,137 B at edge compression, over the 14,000 B it had then.
 
 ## Build
 
@@ -828,17 +828,15 @@ lists take too) and `--dir` (its own). The section titles and mark colours all o
 fails if `/bags` matches a rule left out. The bag
 sheet carries only what bag pages use (site audit P-8, 30 Nov 2026: a bag page had the whole listing sheet, 199 of its
 283 rules matching nothing there). Because listing rules follow the shared card rules, a rule both use lives in `card.css`,
-and a listing rule that must override a bag rule of the same specificity stays below it. The fabric notes are close to
-their 14 kB budget (12 Dec 2026, `bun run size` with the footer boot snippet: `/fabrics` 13,797 B and
-`/fabrics/ultra` 13,865 B at the larger edge level), so a rule only the listing and bag pages use belongs in `card.css`
-or `listing.css`. `vite.config.ts` turns off Lightning CSS's `light-dark()` fallback (`css.lightningcss`, `exclude`),
+and a listing rule that must override a bag rule of the same specificity stays below it. Every fabric note
+carries its sheet inline, so a rule only the listing and bag pages use belongs in `card.css` or `listing.css`. `vite.config.ts` turns off Lightning CSS's `light-dark()` fallback (`css.lightningcss`, `exclude`),
 which otherwise wrote two unused variables beside every `color-scheme` declaration and one more media rule, about 300
 bytes on every page. `_headers` carries one CSP for bag pages and one for every other page (see "Where each policy applies" below), and
 each one's `style-src` lists exactly the hashes of the sheets its pages are given.
 The shared sheet comes in two forms: the rules only some fabric notes use (the at-a-glance box, figures, code, notes)
 sit in one block marked `@supports (--note-extras: 1)` in `src/notes.css`, and `build/site.ts` strips that block
 (`withoutNoteExtras`) from the sheet of every page that uses none of them (`needsNoteExtras`): the fabric notes hub,
-about, sources and 404 pages, and the bag and listing sheets, so the hub stays under its 14 kB budget.
+about, sources and 404 pages, and the bag and listing sheets.
 Bag pages share the rules for unscaled panels, solo drawings, missing drawings and unverified figures. Only wide
 layouts, photo galleries and multiple versions need the larger optional blocks. Drawings or photos add the fixed
 alignment rules. A gallery adds crop and pane rules. Multi-version bags use the largest version count for their switch type
@@ -1019,14 +1017,11 @@ renders every page and fails on the noun, allowing only the verb phrases it list
 - `bun run size`: every built page against its route type in `packages/deploy/route-budgets.json` (ADR-0017
   amendment of 4 Dec 2026), each page judged on its own in gzip and in Brotli, at the larger of size-limit's levels and
   Cloudflare's edge levels (gzip 8 and 9, Brotli 4 and 11; `packages/checks/src/route-budgets.ts`). The route types:
-  home, item (`/gear/<slug>` for anything that is not a bag, ADR-0056), learn notes, glossary and hubs, journal, and
-  `/sources`, `/about` and the 404 page, each 14 KB of HTML with CSS and 8 KB of JavaScript; bag detail pages
-  (`/bags/<slug>`, `bag` route type, ADR-0017 amendment of 20 Dec 2026), 16 KB of HTML with CSS and 8 KB of JavaScript;
-  `/fabrics/nylon-makers` (`nylon-makers` route type, ADR-0017 amendment of 28 Dec 2026), 18 KB and 8 KB;
-  category listings and collections, 40 KB of HTML with the opening portion in 14 KB (through the start of the cards on
-  `/backpacks` and `/backpacks/uhmwpe`), and 15 KB of JavaScript before a widget opens. A listing or collection passes
-  up to 39,999 B and fails at 40,000 B (ADR-0017 amendment of 20 Dec 2026, dropping the 90% early stop while staying
-  under 40 KB); every other page fails above 100% of its budget. A page's JavaScript is its inline
+  home, bag detail pages (`/bags/<slug>`), item (`/gear/<slug>` for anything that is not a bag, ADR-0056), learn notes,
+  glossary and hubs, journal, and `/sources`, `/about` and the 404 page, each at most 18,000 B of HTML with CSS and 8 KB
+  of JavaScript; the lists, `/bags` included, their comparison tables and collections, at most 39,999 B of HTML with the
+  opening portion in 14 KB (through the start of the cards on `/backpacks` and `/backpacks/uhmwpe`), and 15 KB of
+  JavaScript before a widget opens. Those are the only two page size limits (ADR-0017 amendment of 29 Dec 2026). A page's JavaScript is its inline
   scripts, the scripts it names (a `src`, a script preload, an import in an inline script, a root-relative `.js` path
   in its markup), each resolved against the page's folder, and their static imports, resolved against their own;
   outside listings and collections every module those files can load with `import()` counts too. Only `listing-controls`
@@ -1197,7 +1192,7 @@ settled slides announce. Native `scrollend` settles the viewer where supported; 
 debounce. Unknown photo-note suffixes stop the build rather than disappearing with the version labels. The photo strip clips vertical overflow with its 44 px switch target inside its bounds. Tests
 cover all contrast/saved-theme pairs using clipped page screenshots, checking painted backgrounds before line pixels
 (element screenshots can silently drop Chromium's forced-colour paint). `bun run size` holds every real bag page, photos
-included, to at most 16,000 bytes (raised from 14,000 bytes on 20 Dec 2026; `docs/adr/amendments/0017-bag-page-limit.md`).
+included, to at most 18,000 bytes (`docs/adr/amendments/0017-two-page-limits.md`).
 
 ### Listing drawing columns (D237)
 

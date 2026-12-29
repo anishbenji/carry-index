@@ -208,4 +208,140 @@ features:
       - matador-24l-adventure-pack-nylon-420d-recycled
     status: approved
     checked: Copy approved on 27 Dec 2026.
-claims: []
+claims:
+  - id: m24ap-pro-1
+    kind: pro
+    text: The shoulder straps felt firm but didn’t dig in.
+    voice: reviewers
+    support: one review
+    scope: design
+    basis: review
+    sources:
+      - matador-24l-pack-hacker
+    observed_on:
+      - matador-24l-adventure-pack-nylon-420d-recycled
+    status: approved
+    source_notes:
+      - source: matador-24l-pack-hacker
+        version: possible pre-production sample
+        about: 24 L in recycled 420D nylon. The article questions sample status. Zip snagging is excluded.
+    evidence:
+      status: supported
+      note: Pack Hacker, Fit Notes, describes firm padding that didn’t dig in on the 24 L pack used for walks and commuting.
+        The review raises the possibility of a pre-production sample when discussing other hardware.
+      checked: '2026-12-29'
+      method: Research agent found the sources; a separate checker re-opened each one and checked the line against it.
+    wording_note: The owner approved this wording on 29 Dec 2026.
+  - id: m24ap-pro-2
+    kind: pro
+    text: The laptop sits clear of the base in a thickly padded sleeve.
+    voice: reviewers
+    support: one review
+    scope: design
+    basis: review
+    sources:
+      - matador-24l-pack-hacker
+    observed_on:
+      - matador-24l-adventure-pack-nylon-420d-recycled
+    status: approved
+    source_notes:
+      - source: matador-24l-pack-hacker
+        version: possible pre-production sample
+        about: 24 L in recycled 420D nylon. The article questions sample status. Zip snagging is excluded.
+    evidence:
+      status: supported
+      note: Pack Hacker, Inside The Pack, describes the raised, well-padded sleeve on the recycled 420D pack.
+      checked: '2026-12-29'
+      method: Research agent found the sources; a separate checker re-opened each one and checked the line against it.
+    wording_note: The owner approved this wording on 29 Dec 2026.
+  - id: m24ap-pro-3
+    kind: pro
+    text: The contents stayed dry in a rainstorm.
+    voice: reviewers
+    support: one review
+    scope: design
+    basis: review
+    sources:
+      - outside-matador-24l-adventure-pack
+    observed_on:
+      - matador-24l-adventure-pack-nylon-420d-recycled
+    status: approved
+    source_notes:
+      - source: outside-matador-24l-adventure-pack
+        version: null
+        about: 24 L in recycled nylon used for four months of travel, including a rainstorm.
+    evidence:
+      status: supported
+      note: Outside, The Features That Won Me Over, reports a rainstorm during four months of use of the 24 L pack.
+        The reviewer says the gear stayed dry. The duration and intensity of the storm are unspecified.
+      checked: '2026-12-29'
+      method: Research agent found the sources; a separate checker re-opened each one and checked the line against it.
+    wording_note: The owner approved this wording on 29 Dec 2026.
+  - id: m24ap-con-1
+    kind: con
+    text: On a shorter torso, it can feel big for a daypack.
+    voice: reviewers
+    support: one review
+    scope: design
+    basis: review
+    sources:
+      - matador-24l-pack-hacker
+    observed_on:
+      - matador-24l-adventure-pack-nylon-420d-recycled
+    status: approved
+    source_notes:
+      - source: matador-24l-pack-hacker
+        version: possible pre-production sample
+        about: 24 L in recycled 420D nylon. The article questions sample status. Zip snagging is excluded.
+    evidence:
+      status: supported
+      note: Pack Hacker, Fit Notes, found the 24 L pack felt large on a short torso despite being comfortable.
+      checked: '2026-12-29'
+      method: Research agent found the sources; a separate checker re-opened each one and checked the line against it.
+    wording_note: The owner approved this wording on 29 Dec 2026.
+  - id: m24ap-con-2
+    kind: con
+    text: It was hard to move the chest strap up or down.
+    voice: reviewers
+    support: one review
+    scope: design
+    basis: review
+    sources:
+      - matador-24l-pack-hacker
+    observed_on:
+      - matador-24l-adventure-pack-nylon-420d-recycled
+    status: approved
+    source_notes:
+      - source: matador-24l-pack-hacker
+        version: possible pre-production sample
+        about: 24 L in recycled 420D nylon. The article questions sample status. Zip snagging is excluded.
+    evidence:
+      status: supported
+      note: Pack Hacker, External Components, found the clip tight when moving the strap between three positions. The
+        same review flags a possible pre-production sample when discussing other hardware.
+      checked: '2026-12-29'
+      method: Research agent found the sources; a separate checker re-opened each one and checked the line against it.
+    wording_note: The owner approved this wording on 29 Dec 2026.
+  - id: m24ap-con-3
+    kind: con
+    text: A full pocket in the front organiser can crowd the one on top of it.
+    voice: reviewers
+    support: one review
+    scope: design
+    basis: review
+    sources:
+      - matador-24l-pack-hacker
+    observed_on:
+      - matador-24l-adventure-pack-nylon-420d-recycled
+    status: approved
+    source_notes:
+      - source: matador-24l-pack-hacker
+        version: possible pre-production sample
+        about: 24 L in recycled 420D nylon. The article questions sample status. Zip snagging is excluded.
+    evidence:
+      status: supported
+      note: Pack Hacker, Inside The Pack, describes how the layered pockets in the front organiser compete for space.
+        This finding concerns the pockets inside the organiser.
+      checked: '2026-12-29'
+      method: Research agent found the sources; a separate checker re-opened each one and checked the line against it.
+    wording_note: The owner approved this wording on 29 Dec 2026.
