@@ -103,7 +103,8 @@ Pages show only the public surface (`packages/deploy/public-surface.json`). The 
 renders the matching `PublicModel`s as short cards (at most three For and three Against points each, without
 inline sources) and the makers list; each bag page (`BagPage`) renders its `PublicModel` in full with every build, all
 points and sources, the cited references, and the bag’s rank from `listingRanks`. The rank comes from each listed bag’s
-lightest version, with the deciding grams in imperial when tied bags’ pound figures differ.
+lightest version, with the deciding grams in imperial when tied bags’ pound figures differ. The ten lightest and the
+heaviest are told their place; every other bag a share from the nearer end, rounded up to a tenth, or the middle.
 
 1. `packages/pipeline/src/cli/export.ts` reads `data/brands.yaml`, `data/materials.yaml` and every
    `data/bags/<maker>/*.yaml` (`readCatalogue` in `src/catalogue.ts`). Stripping shapes read only the keys a `Bag`
