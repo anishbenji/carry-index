@@ -1,0 +1,32 @@
+{
+  "black-ember-grip-sling-06-sketch-back.svg": {
+    "raw": "c46679c6ae63695387d2e6c4ccf5521816f953bfd10783ac17b247a6f5b3b12b",
+    "frame": [94, 355, 806, 365],
+    "grid": 1,
+    "file": "9f63f654491999629b2bd36ed85e0f0b52d64aec3b2a2921307742a15b46f56d"
+  },
+  "black-ember-grip-sling-06-sketch-front.svg": {
+    "raw": "949dd62df2bf48085eb54797aef58d2c777dd784bd04d860a1a5ab1e967f62d7",
+    "frame": [120, 523, 813, 388],
+    "grid": 1,
+    "file": "8a15e491a452481769beea1bdafa8e3e552d86a6e033cb414653a2960543154d"
+  },
+  "black-ember-grip-sling-06-sketch-iso.svg": {
+    "raw": "b0f1e9ccb5f1a4aa6a23e76fc1fbf315db2c4d17dc92ef02c66480f84b73d1a0",
+    "frame": [182, 341, 728, 395],
+    "grid": 1,
+    "file": "1cf45bf9240755d11302b29b3db22afd5eba7c02de42fa7cab8078c901cc82da"
+  },
+  "black-ember-grip-sling-06-sketch-open.svg": {
+    "raw": "175911b9f5e8fae0ed341a84e6c0dd4dd866e9d283d03dc00c31b463ac88c29e",
+    "frame": [74, 53, 931, 866],
+    "grid": 1,
+    "file": "415a9905134168b45c1bb075f3770e9f414ea09125fa995edcd17db014bc8eb9"
+  },
+  "black-ember-grip-sling-06-sketch-side.svg": {
+    "raw": "d59b03acd82594c03967722857fc82b10052d47959c03c0833d2c93772bc1332",
+    "frame": [125, 318, 1011, 604],
+    "grid": 1,
+    "file": "12e330d99583a37ec2ccbcc362fcbf9cedeefa9ca7930f198c2a46e9d404b4dc"
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "able-carry-thirteen-daybag-13l-sketch-back.svg": {
+    "raw": "87a00b3d2fdf39b9a10a51462fce7ee7e097d4619089a6997676e9a465666265",
+    "frame": [0, 60, 1743, 2394],
+    "grid": 3,
+    "file": "df88e75730fe0f6ebeeb263069fbd79ab0cffb679f3413a441ceb4c972cba8b6"
+  },
+  "able-carry-thirteen-daybag-13l-sketch-front.svg": {
+    "raw": "a58ae9132b191ac7525767543ed2d6b363f923e4b1d7f7659a92c4a4443b4452",
+    "frame": [0, -17, 1729, 2621],
+    "grid": 3,
+    "file": "e329d16893feb37e30d3f369c8a9cf76372134525c6c4aefeaf3269fb994f902"
+  },
+  "able-carry-thirteen-daybag-13l-sketch-iso.svg": {
+    "raw": "bd9d8bc0fc5d41ab0af8d63aef55576aaf68066fd670e3b3f68bb7f432b77b60",
+    "frame": [0, -20, 2134, 2534],
+    "grid": 3,
+    "file": "90ca27bc093fabf8743a120b4376c7d91b43cf610bc7b0535b5eba5c24b840cd"
+  },
+  "able-carry-thirteen-daybag-13l-sketch-open.svg": {
+    "raw": "7b17263b240279baed3c8e1af4cc0a292a37a641a47d7a4fff9b086c9a501873",
+    "frame": [0, 0, 2136, 2500],
+    "grid": 3,
+    "file": "d92484647ee5e4865cbf6da2801017c9a3494ef4277f426f43760ba7d1427ac7"
+  },
+  "able-carry-thirteen-daybag-13l-sketch-side.svg": {
+    "raw": "415201de66d01248510fc8713f59a19aecfc1baf29f307507018c5114e5a73cb",
+    "frame": [0, -70, 2002, 2600],
+    "grid": 3,
+    "file": "12cabdb4b7e843f9854dc6ae2dd6f82459af99858089d52d5a7a439d3b7a7dd4"
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "able-carry-core-sling-mini-sketch-back.svg": {
+    "raw": "14207e8f49609c6408fcf3637092511c3f9c8823a7d80adc9b5663313de5273b",
+    "frame": [69, 849, 1782, 1038],
+    "grid": 1,
+    "file": "45492aa3834d76ab5ee11df726146206c6ebe047ee96e50c6cd648f4df9a25d0"
+  },
+  "able-carry-core-sling-mini-sketch-front.svg": {
+    "raw": "7c151ecf16946f626b5e36f252548a4276b09550c10f6d266ea778cf4f64e5fd",
+    "frame": [-6, 20, 960, 556],
+    "grid": 1,
+    "file": "cf8dab4a6cd315ee86c41c8a71588fb610f010f8bd86bd994f0498d84edeb851"
+  },
+  "able-carry-core-sling-mini-sketch-iso.svg": {
+    "raw": "e54e8ac406ca37ff82c35b7e74bed0168c3986df12f4798400904e33703060b6",
+    "frame": [165, -20, 1574, 1227],
+    "grid": 1,
+    "file": "ecf9c18ca9cdf63305e9d1282bcb6b8ae0c2a400479a244a2fa9c3779b7a9995"
+  },
+  "able-carry-core-sling-mini-sketch-side.svg": {
+    "raw": "64c42fb711571200da825322162f008a956d58d69d4b60922c1eaf7dde28d988",
+    "frame": [563, 531, 875, 1481],
+    "grid": 1,
+    "file": "7947eaffb29a1ee736141eef2fef62ae72c41c2f1a7c753cb5945e254662c4c7"
+  }
+}

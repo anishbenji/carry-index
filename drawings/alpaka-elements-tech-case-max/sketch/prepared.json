@@ -1,0 +1,26 @@
+{
+  "alpaka-elements-tech-case-max-sketch-back.svg": {
+    "raw": "24cede6560f9b9fbd8ff0c78e6edfc1c745ffe26bdeed1837f7244a056d36a86",
+    "frame": [0, 0, 4086, 2578],
+    "grid": 1,
+    "file": "853fa09ec1d23991bb242214bb29a428cd81572c6ba47c78a2d4efc2c3b6031c"
+  },
+  "alpaka-elements-tech-case-max-sketch-front.svg": {
+    "raw": "db306e675da45fc9e0ca414fad6f997dd8eeb4d92c8996c1d26797f8033646be",
+    "frame": [0, 0, 3820, 2577],
+    "grid": 1,
+    "file": "5a568109b89c7890ff8daa3f0915ef757215c834ac920e6ab9a37dff3298e703"
+  },
+  "alpaka-elements-tech-case-max-sketch-iso.svg": {
+    "raw": "7a30ebfa000dce15e2a65b03fc3064129e5fc5f0dcdfa795f2b106221a6c3fe6",
+    "frame": [0, 0, 2696, 2572],
+    "grid": 1,
+    "file": "b94eba6809b9672dc7dd29a893fe499417e6ccf1b94567679d08e7d19bbfe036"
+  },
+  "alpaka-elements-tech-case-max-sketch-open.svg": {
+    "raw": "b89910e565bb8490d24dcdd87588a637915e93ae681b1fbd6ed7cf220a1eb9fc",
+    "frame": [0, 0, 2645, 2573],
+    "grid": 1,
+    "file": "87b8e0caa14392e8573e8a5d3a3ee729251456bde557b11b67496eb99a8a13ac"
+  }
+}

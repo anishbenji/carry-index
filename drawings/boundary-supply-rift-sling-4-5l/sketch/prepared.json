@@ -1,0 +1,20 @@
+{
+  "boundary-supply-rift-sling-4-5l-sketch-back.svg": {
+    "raw": "54e328b8cad379b2b9a8108deabd81a345cfa66e6dc8e5da580c63791b8b5a1b",
+    "frame": [11, 19, 1004, 546],
+    "grid": 1,
+    "file": "0f0454fa069eaaf3a7dd5cd5ad7771cb11038351596dae3df1c74967adb64cd9"
+  },
+  "boundary-supply-rift-sling-4-5l-sketch-front.svg": {
+    "raw": "a02e1c8c6fba3f3b55daafe32e34495fa02704ab84fc7fc2f46b4c759252c8a8",
+    "frame": [11, 19, 1040, 621],
+    "grid": 1,
+    "file": "9bf874fa31b0768c21b2f85ff833d3aab4ba30046ae54cdf77ab34dd49c5eb64"
+  },
+  "boundary-supply-rift-sling-4-5l-sketch-iso.svg": {
+    "raw": "d82c0ac6c7f284ad14a95eae30f198c3d5ec5776eccd613c5ceb995a37e8e468",
+    "frame": [13, 22, 1233, 750],
+    "grid": 1,
+    "file": "853a93a57c4d494ac89a79bdaa500654c5d7d0b64c7f267a7ca8b2951c2197da"
+  }
+}

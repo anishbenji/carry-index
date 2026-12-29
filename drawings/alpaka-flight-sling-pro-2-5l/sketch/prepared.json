@@ -1,0 +1,32 @@
+{
+  "alpaka-flight-sling-pro-2-5l-sketch-back.svg": {
+    "raw": "2a14f4e2a5d5655e7625b35f394f3f00da0760ea2f2bf7d940e5689c57e52d70",
+    "frame": [0, 0, 3938, 2500],
+    "grid": 3,
+    "file": "0f1252adb96a319e1e1aac9a8fa6462a79ed0df4bf8c64b44445a697d7a6ea3c"
+  },
+  "alpaka-flight-sling-pro-2-5l-sketch-front.svg": {
+    "raw": "245a13adedd9fb49f7230a873667f52c5a097178c875dc1a19f8261e31c75baf",
+    "frame": [0, 0, 3877, 2500],
+    "grid": 3,
+    "file": "9447ef78990ba5d3c50c84e46f576d09df4ed071efa750397c629bb19f52e7b9"
+  },
+  "alpaka-flight-sling-pro-2-5l-sketch-iso.svg": {
+    "raw": "80f45cb7154f6e5d36afdfdf41bdc47a7799891787e99ba28367ed6b679d0112",
+    "frame": [0, 0, 3496, 2500],
+    "grid": 3,
+    "file": "33c3e180d0a45793f86fa1588ba14c0f4509436af084f72908fed40a757b1f16"
+  },
+  "alpaka-flight-sling-pro-2-5l-sketch-open-2.svg": {
+    "raw": "9b3bc8d7058a511bdee33d213fb96ca5ce0eff30c0d9824257e10142f2d5afd8",
+    "frame": [0, 0, 3934, 2500],
+    "grid": 3,
+    "file": "272e5a8c12eaff052c2dc90d5db6d9d5a340b98bda0c36d38515db13b664276a"
+  },
+  "alpaka-flight-sling-pro-2-5l-sketch-open.svg": {
+    "raw": "25b934f2a724f46746dcacd5692984c82a6008d89a572a81527e927dd4a956fc",
+    "frame": [0, 0, 6614, 2500],
+    "grid": 3,
+    "file": "475ab819b4da28346f987e6d0ff094544433b5b117de00b8ee66fa2ae273f6a8"
+  }
+}

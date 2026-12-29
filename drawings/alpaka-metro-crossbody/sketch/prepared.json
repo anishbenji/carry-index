@@ -1,0 +1,20 @@
+{
+  "alpaka-metro-crossbody-sketch-back.svg": {
+    "raw": "a56a00880f8dfafc48cd7dc87dedaad088638c0e0a61be12723b553388734678",
+    "frame": [184, 159, 580, 988],
+    "grid": 1,
+    "file": "79f5b5a622030ef1f841d29509e201c5433632eb145e206492e034122ee2d9b8"
+  },
+  "alpaka-metro-crossbody-sketch-front.svg": {
+    "raw": "267d1d4f6f2a72ae7493ae9176a015b5f20aa41932ae84d28be507c530b46021",
+    "frame": [257, 219, 484, 886],
+    "grid": 1,
+    "file": "2c61e3155995eaa8f43e524a23b1ffb3efa936934c4c6cd062f2e90714887fef"
+  },
+  "alpaka-metro-crossbody-sketch-iso.svg": {
+    "raw": "722396cb25bab7b3eefbbdbf94fc9c2e2a02758c43bafcf8fcd9530539977051",
+    "frame": [47, 1, 910, 1120],
+    "grid": 1,
+    "file": "a371574a63238519add4d9b8342bedb373a4276ec0b5b3c37b05406d37076761"
+  }
+}

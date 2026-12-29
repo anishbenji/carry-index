@@ -1,10 +1,11 @@
 import { spawnSync } from "node:child_process";
-import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { cpSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import type { PublicCatalogue } from "@cj/schema";
 import solid from "@solidjs/vite-plugin";
 import { build } from "vite";
 import { BODY_FINGERPRINTS } from "../../build/drawing-fingerprints.ts";
+import { PREPARED_ROWS, readRows, writeRows } from "../../build/prepared-drawings.ts";
 import { staticSite } from "../../build/static-site.ts";
 import { BODY_BOXES, BODY_CENTRES, BODY_EDGES, DRAWINGS, ISO_BODY_LENGTHS, ISO_SHARES } from "../../src/drawings.ts";
 import viteConfig from "../../vite.config.ts";
@@ -54,9 +55,13 @@ for (let n = originals.length + 1; n <= Number(count); n++) {
   const sketches = `${inputs}drawings/${code}/sketch`;
   const prefix = `${code}-sketch-`;
   mkdirSync(`${inputs}drawings/${copy}/sketch`, { recursive: true });
-  for (const file of existsSync(sketches) ? readdirSync(sketches) : [])
-    if (file.startsWith(prefix))
-      cpSync(`${sketches}/${file}`, `${inputs}drawings/${copy}/sketch/${copy}-sketch-${file.slice(prefix.length)}`);
+  const rows = readRows(code, readFileSync(`${sketches}/${PREPARED_ROWS}`, "utf8"));
+  const copies = Object.entries(rows).map(([file, row]) => {
+    const renamed = `${copy}-sketch-${file.slice(prefix.length)}`;
+    cpSync(`${sketches}/${file}`, `${inputs}drawings/${copy}/sketch/${renamed}`);
+    return [renamed, row] as const;
+  });
+  writeFileSync(`${inputs}drawings/${copy}/sketch/${PREPARED_ROWS}`, writeRows(Object.fromEntries(copies)));
   own(DRAWINGS)[syntheticSlug(n)] = copy;
   const boxes = BODY_BOXES[code];
   if (boxes) own(BODY_BOXES)[copy] = boxes;

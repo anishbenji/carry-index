@@ -1,0 +1,26 @@
+{
+  "bellroy-lite-travel-pack-30l-sketch-back.svg": {
+    "raw": "edaae0158330f14a5290a81e31cda985881f70acfca9ad96db51ea3d6296231c",
+    "frame": [0, 0, 1771, 2573],
+    "grid": 1,
+    "file": "853120d7ee372cf817be47f4a2824ff2a0ccc364a297c9bb62255e2a7777cdb8"
+  },
+  "bellroy-lite-travel-pack-30l-sketch-front.svg": {
+    "raw": "7370593ac5f19ac17d74b44a4405d9706ddb603d2d3b6ee44174f74c00b1152f",
+    "frame": [0, 0, 1763, 2573],
+    "grid": 1,
+    "file": "c14ff9a27ff1c8ae92775f5dd21b29c1ac34c3d039209d51e08cc2d5a05fd1a7"
+  },
+  "bellroy-lite-travel-pack-30l-sketch-iso.svg": {
+    "raw": "fa8577154bd01fc135e0f37d7131f0bc254d059fb4138e3ce92483ab419be3d1",
+    "frame": [0, 0, 1904, 2573],
+    "grid": 1,
+    "file": "a453b149e72315c7de156b2300cb87e788d945deffa3611095fb351c4800d0ae"
+  },
+  "bellroy-lite-travel-pack-30l-sketch-open.svg": {
+    "raw": "385e5cc343b0e1460de6c96d1a93dcf060f987104237733ab1af60d29c649b83",
+    "frame": [0, 0, 3326, 2572],
+    "grid": 1,
+    "file": "90a6a34eb9718c59eeaaa09cdeeb46ce5675479c0eee288cf750e7ca262c6e34"
+  }
+}

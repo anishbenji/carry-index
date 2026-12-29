@@ -1,0 +1,26 @@
+{
+  "tom-bihn-techonaut-45-sketch-back.svg": {
+    "raw": "557451d170cfcc79324c6e8e0afc28b3eb8d231cad268f9c920e65e776fb32d3",
+    "frame": [20, 26, 363, 446],
+    "grid": 1,
+    "file": "dc311d14c273fb3fc2a9ae94d8bece25e70a3b6c9ea5b42b006fd32cfe770e66"
+  },
+  "tom-bihn-techonaut-45-sketch-front.svg": {
+    "raw": "1a99c87ad44f73a0510990d2d944eee265156f8d100a8b06eca0ce8dace05b0a",
+    "frame": [27, 19, 310, 421],
+    "grid": 1,
+    "file": "50653562cbaca13a7200f807cbfa29f59a8b38dadb2d237e3d661e3737a94c67"
+  },
+  "tom-bihn-techonaut-45-sketch-iso.svg": {
+    "raw": "b6fbae0b894d2487e6e14b17810c970d17fa25582123d18723d07d3e160095f1",
+    "frame": [9, 2, 890, 1362],
+    "grid": 1,
+    "file": "5fd8846b42ada77bbf886875103425d46664f69211d0f188da7a72054d985120"
+  },
+  "tom-bihn-techonaut-45-sketch-side.svg": {
+    "raw": "e7bfe45dfe8bc630abca987fd90c33d475c005e8c09480356a85a23cfc1a9417",
+    "frame": [26, 32, 351, 448],
+    "grid": 1,
+    "file": "a814fca824423d20138ccad87bb56ab6548e76df4561585a43ab16df42d91481"
+  }
+}

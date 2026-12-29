@@ -1,0 +1,26 @@
+{
+  "db-weigh-lighter-helmet-bag-32l-sketch-back.svg": {
+    "raw": "eef3307784b42ee6c49f13d485128eaa8dddffb0ea01c2a6e65c3def3ef0ff7a",
+    "frame": [134, 1224, 928, 1054],
+    "grid": 1,
+    "file": "114960a42b89d4a354ea7a5b067101e38a20239c2e3f1e909567ab53a840544e"
+  },
+  "db-weigh-lighter-helmet-bag-32l-sketch-front.svg": {
+    "raw": "8d99d6130d7dc8219f901e4c56cf0112378090429bc9fda9908217351ec7edf5",
+    "frame": [145, 86, 909, 1052],
+    "grid": 1,
+    "file": "9202a7db01ea2971e070ad5af54298e37f7601c4f54d83d7895fa10030434fec"
+  },
+  "db-weigh-lighter-helmet-bag-32l-sketch-iso.svg": {
+    "raw": "a2e731fb5189b1f1f4091ae1447152eef0a7c0d17d0dcb06ba2be525a8506d32",
+    "frame": [1374, 41, 855, 1098],
+    "grid": 1,
+    "file": "d9a4ea4fe7e7dd71e60120f9d8c39ad31852e6a5f54ce7b50fb0247430a135d1"
+  },
+  "db-weigh-lighter-helmet-bag-32l-sketch-open.svg": {
+    "raw": "ed30363f8d1084e67673e7d215179122c8cf41c5f72dbcc0860cc355ebb4bc3a",
+    "frame": [0, 0, 2460, 2500],
+    "grid": 1,
+    "file": "521b4b4cbbe6bed738eaeb90aa0e375305be6fa9078a8199b52f267c8b830dd4"
+  }
+}

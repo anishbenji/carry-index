@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
-import { existsSync, lstatSync, realpathSync } from "node:fs";
-import { join } from "node:path";
+import { existsSync, lstatSync, readFileSync, realpathSync } from "node:fs";
+import { basename, join } from "node:path";
 import type { PublicModel } from "@cj/schema";
 import type { Page } from "@playwright/test";
 import { inputReader } from "../../../packages/deploy/src/repo-read.ts";
@@ -180,17 +180,53 @@ export async function drawCard(page: Page, card: Card): Promise<Uint8Array> {
   return page.screenshot();
 }
 
+const PICTURE = /^[a-z0-9-]+-[0-9a-f]{12}\.png$/;
+/** A card's name, and the name of the picture drawn for it from the raw drawing, before the repository held prepared ones. */
+type EarlierPictures = Readonly<Record<string, string>>;
+export const earlierList = (folder: string) => `${folder}-from-raw.json`;
+
+/** The pictures still named after raw drawings. An import adds none, so the list only gets shorter; empty, it goes. */
+export function earlierPictures(folder: string): EarlierPictures {
+  const file = earlierList(folder);
+  if (!existsSync(file)) return {};
+  const read: unknown = JSON.parse(readFileSync(file, "utf8"));
+  const rows = read && typeof read === "object" && !Array.isArray(read) ? Object.entries(read) : [];
+  if (!rows.length || !rows.flat().every((name) => typeof name === "string" && PICTURE.test(name)))
+    throw new Error(`${basename(file)} is not a list of picture names`);
+  return Object.fromEntries(rows);
+}
+
+/** What drawing these cards again changes among the `present` pictures, and the list of earlier ones it leaves. */
+export function planPictures(present: readonly string[], cards: readonly Card[], earlier: EarlierPictures) {
+  const kept = Object.fromEntries(
+    cards.flatMap(({ name }) => {
+      const picture = earlier[name];
+      return picture && present.includes(picture) ? [[name, picture] as const] : [];
+    }),
+  );
+  const used = new Set(cards.map(({ name }) => kept[name] ?? name));
+  return {
+    missing: cards.filter(({ name }) => !kept[name] && !present.includes(name)),
+    obsolete: present.filter((name) => !used.has(name)),
+    earlier: kept,
+  };
+}
+
 export function sharingImages(folder: string, cards: readonly Card[]) {
   const entries = existsSync(folder) ? walkTree(folder, {}, { maxEntries: 10_000 }) : [];
   const remaining = new Map(entries.map((entry) => [entry.path, entry]));
   const images = new Map<string, SharingImage>();
   const assets = new Map<string, Uint8Array>();
-  const sources: string[] = [];
+  const earlier = earlierPictures(folder);
+  const sources: string[] = Object.keys(earlier).length ? [earlierList(folder)] : [];
+  const stale = Object.keys(earlier).find((name) => !cards.some((card) => card.name === name));
+  if (stale) throw new Error(`${basename(earlierList(folder))} lists ${stale}, which is no page's card, ${redo}`);
   for (const card of cards) {
-    const entry = remaining.get(card.name);
-    if (entry?.kind !== "file") throw new Error(`missing ${card.name}, ${redo}`);
+    const name = earlier[card.name] ?? card.name;
+    const entry = remaining.get(name);
+    if (entry?.kind !== "file") throw new Error(`missing ${name}, ${redo}`);
     const read = readWalkedEntry(entry, 2 * 1024 * 1024);
-    if (!read.ok) throw new Error(`cannot read ${card.name}, ${redo}`);
+    if (!read.ok) throw new Error(`cannot read ${name}, ${redo}`);
     const file = `assets/og-${hash(read.bytes)}.png`;
     const existing = assets.get(file);
     if (existing && Buffer.compare(existing, read.bytes) !== 0)
@@ -198,7 +234,7 @@ export function sharingImages(folder: string, cards: readonly Card[]) {
     assets.set(file, read.bytes);
     images.set(card.page, { file, alt: card.alt });
     sources.push(entry.abs);
-    remaining.delete(card.name);
+    remaining.delete(name);
   }
   if (remaining.size) throw new Error(`unexpected file sharing/${[...remaining.keys()][0]}, ${redo}`);
   return { images, assets, sources };

@@ -1,0 +1,20 @@
+{
+  "osprey-transporter-travel-pack-44-sketch-front.svg": {
+    "raw": "7c8e37a4574d8d57be0cd3716289969e7a9649dcb2fac5bb107c6ac3da7a914f",
+    "frame": [0, 0, 1759, 2500],
+    "grid": 1,
+    "file": "8099c4b857a884e9f989e58439bb4edfa611d41a86ba7b6871ba33d00dc5cba6"
+  },
+  "osprey-transporter-travel-pack-44-sketch-iso.svg": {
+    "raw": "d58c835b3d1ad10d5169fed2f7b6a109e898fd7a21a25b9b0b15ba92a457c21b",
+    "frame": [0, 0, 2116, 2500],
+    "grid": 1,
+    "file": "dc7884ded8cb61ab14f86103e11866604515ed84140fe6d85379b8db83bd44f5"
+  },
+  "osprey-transporter-travel-pack-44-sketch-open.svg": {
+    "raw": "f6618d75675e67239ee3facb9dd380cb526b52e55dddea248e3c263083bff632",
+    "frame": [0, 0, 2454, 2500],
+    "grid": 1,
+    "file": "c2fa03fc1924247425e49adf951981b5bcff4474a60641434bd2651261680f23"
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "alpaka-flow-totepack-sketch-back.svg": {
+    "raw": "9fdfb9cf2964c2bd45e4269b8a9ea7a3517545df258fc103c4d7448be40af234",
+    "frame": [184, 5, 680, 1141],
+    "grid": 1,
+    "file": "4ed87342e232d3206d310f1fb3651d425ae4d53185bbb3a74df95304fb2c2300"
+  },
+  "alpaka-flow-totepack-sketch-front.svg": {
+    "raw": "402c85a302deb737259a0c83ddc6c61f4cd2f47a326654876971021de6d78e74",
+    "frame": [283, 103, 642, 641],
+    "grid": 1,
+    "file": "72ec5b3fe62c0a6c820ba874f57bf16cd6692d1744a0745ffbe127fc40f42b2a"
+  },
+  "alpaka-flow-totepack-sketch-iso.svg": {
+    "raw": "e4404574f25cb541e244222300807bd61d43e5cbed646c938addea529b0b0cf1",
+    "frame": [142, 96, 676, 1006],
+    "grid": 1,
+    "file": "3ea4d3c867f8fc48c5ef9877095c7c5d0a433de036e927d9dcc2f150990838db"
+  }
+}

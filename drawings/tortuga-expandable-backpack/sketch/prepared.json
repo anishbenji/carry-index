@@ -1,0 +1,32 @@
+{
+  "tortuga-expandable-backpack-sketch-back.svg": {
+    "raw": "f0d3b1150017a97edfc2c3261fe024d914ec9f97db8a43295ceb6cb271fd7c92",
+    "frame": [58, 18, 1247, 2023],
+    "grid": 1,
+    "file": "738cbeafe6deb2ce240a570771b480db1d729586977696a46b02fcefa78b46ca"
+  },
+  "tortuga-expandable-backpack-sketch-front.svg": {
+    "raw": "e6e39b18142d91b84688ca4707baff62dca15be395c7d5734f0aa9e2425fcdd7",
+    "frame": [11, 19, 455, 580],
+    "grid": 1,
+    "file": "2d0faf93f6590ccc09ab608098e066aa013c5da0aa3000b6b9939b45c112ca1c"
+  },
+  "tortuga-expandable-backpack-sketch-iso.svg": {
+    "raw": "59c0e6e1d59b05d51ad553b33a90e29d2bb6d5a71fa5a9422e943a37b557cae8",
+    "frame": [131, 43, 1715, 1952],
+    "grid": 1,
+    "file": "37ca0d0b9350a121491d46bc5232c6a433f449ee58f618b1b3347fb8ac87c258"
+  },
+  "tortuga-expandable-backpack-sketch-open.svg": {
+    "raw": "0c426a84138d2301e7e3f32e3e652ec692bd0032a9626cf618207963efed1999",
+    "frame": [201, 85, 814, 639],
+    "grid": 1,
+    "file": "21df5f3454c6c87f9ffd2e01bdf07061960a73d7a6439e79c677a6c351d1f9f5"
+  },
+  "tortuga-expandable-backpack-sketch-side.svg": {
+    "raw": "db74b471fe896d316a7c92dc096bee9e3b0322666af504fbe3ac035241aac450",
+    "frame": [24, 34, 953, 1291],
+    "grid": 1,
+    "file": "3fa6772379e2e423e8b0339f1aa7d7ce1e9e2d37d3765e7776a025afed56bf1a"
+  }
+}

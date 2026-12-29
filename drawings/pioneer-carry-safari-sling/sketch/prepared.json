@@ -1,0 +1,26 @@
+{
+  "pioneer-carry-safari-sling-sketch-back.svg": {
+    "raw": "7eb05a25ca898d034ee0d16e282db3bf51e78919ee1255fc712da1e5eebf4f1f",
+    "frame": [204, -40, 2296, 2320],
+    "grid": 1,
+    "file": "1c7f5b63901628ed613bbfaa4f0b7402dd3a5c2893c9eecf68213477b3fab9d3"
+  },
+  "pioneer-carry-safari-sling-sketch-front.svg": {
+    "raw": "f1cd85f139157e006e6d0a387808da1c6314fc6b533999d9c684254c203c4615",
+    "frame": [172, 796, 2296, 1228],
+    "grid": 1,
+    "file": "089e7e1ca2cc298892f7eee8574532abeb5d51fa070e92616545ad2f1fd1feec"
+  },
+  "pioneer-carry-safari-sling-sketch-iso.svg": {
+    "raw": "d5a6f2dea70e783205ccdc92819cf63f96b1e4c5b818931085b2a24e52e480f3",
+    "frame": [168, 732, 2376, 1284],
+    "grid": 1,
+    "file": "fa76eb0019a4296453c32af8adf81c89ff7e31a1c43ffa22ab332ad7a8918fb1"
+  },
+  "pioneer-carry-safari-sling-sketch-open.svg": {
+    "raw": "3004cf9a55080529b940b55e4ee4c5fb442e1a352846bbf947cf0f2d0f9b25fd",
+    "frame": [124, 1004, 2576, 832],
+    "grid": 1,
+    "file": "4ce5d3137f864ae068ea5475de1ce7130ca032165f31ed3a882ff7082bfc13b4"
+  }
+}

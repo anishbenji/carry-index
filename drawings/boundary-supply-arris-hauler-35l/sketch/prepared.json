@@ -1,0 +1,32 @@
+{
+  "boundary-supply-arris-hauler-35l-sketch-back.svg": {
+    "raw": "f9bb19f3eb92477f36bf3f80ee2b8b0debe47dd2b203b8dc58696dd004137c64",
+    "frame": [402, 138, 1242, 1859],
+    "grid": 1,
+    "file": "b3c88fb30b4d60f3eb94d4caf00b9cb2430e59d067e0053cbe74730b451d30e0"
+  },
+  "boundary-supply-arris-hauler-35l-sketch-front.svg": {
+    "raw": "0b98c863c5a8f836f8d139ac087bc9f123c00a1dd722b692361a642e6b874a39",
+    "frame": [584, 187, 1227, 2011],
+    "grid": 1,
+    "file": "7fd16293e0b9696f771c439861f758ae7bad41f14bc96abd59db87c1ba52a1ac"
+  },
+  "boundary-supply-arris-hauler-35l-sketch-iso.svg": {
+    "raw": "9cca7c5895198d403dd7794b9e81505de4458a073a6ee085392376977c6b5c9f",
+    "frame": [430, 130, 1300, 1782],
+    "grid": 1,
+    "file": "ac7966b3cd5f0c2bdf20130d00c54be18ca8203565b573be5f857385aa5ddd62"
+  },
+  "boundary-supply-arris-hauler-35l-sketch-open.svg": {
+    "raw": "88963737e8377757188f480ac0d00485b4279244d44e897dca3f1d2fffda71a3",
+    "frame": [230, 356, 1612, 1336],
+    "grid": 1,
+    "file": "e1febe1391347bc30441cfd84784ee1641fe31c2ee1a3d72b4ee673037fa3d15"
+  },
+  "boundary-supply-arris-hauler-35l-sketch-side.svg": {
+    "raw": "a08b5fed61d8e6fb3bc9073d263ee011dd97a7206f05d5830d072d831856ba74",
+    "frame": [338, 153, 1251, 1746],
+    "grid": 1,
+    "file": "e904c242b257100e399de544e2d02735125cf364f7454d11e0d7fda33e68940e"
+  }
+}

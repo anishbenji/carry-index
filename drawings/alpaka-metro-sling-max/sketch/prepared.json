@@ -1,0 +1,20 @@
+{
+  "alpaka-metro-sling-max-sketch-back.svg": {
+    "raw": "a1c6fd8988a31ba7065f66dc11648fab69da9b3c9184b9e78279e75957323c21",
+    "frame": [228, 216, 550, 708],
+    "grid": 1,
+    "file": "70fe5e82e6b39a23c089bd673ad57e412706c77d3acb4bef9c056e1b53d0f21a"
+  },
+  "alpaka-metro-sling-max-sketch-front.svg": {
+    "raw": "96a3315ba26e95105cc494a77512e5c0b16aeff878e30b32fc6bc50ef3a8c54a",
+    "frame": [151, 8, 722, 1008],
+    "grid": 1,
+    "file": "6198668210eafde61b6a2f48bf404b4922780a5d3e5713c7df7cd1243169107b"
+  },
+  "alpaka-metro-sling-max-sketch-iso.svg": {
+    "raw": "d21bfcc1c98bd94da7aaaa2f803734fe5a107da60d06f8bc13abe1819d0c2fb2",
+    "frame": [9, 464, 580, 736],
+    "grid": 1,
+    "file": "47e40dfc56dd461d415b5da25a5697ac15b0859c2d56119932f4117a7b90ea6d"
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "able-carry-daily-backpack-20l-sketch-back.svg": {
+    "raw": "5da6c1f662f6534ef0e866f92dd3b7889e05f5e2ad1ef20365897c3ad0b1875f",
+    "frame": [186, 202, 589, 949],
+    "grid": 1,
+    "file": "c0b5b9885bbb93340c9c1261c19ecbdd36f7209d942a82c29fbafdd00a4be175"
+  },
+  "able-carry-daily-backpack-20l-sketch-front.svg": {
+    "raw": "b6f39127afd18b27091c71b7b6a632e28676d4da6f0bd71f8e95aa6fce11a0e6",
+    "frame": [218, 228, 596, 909],
+    "grid": 1,
+    "file": "ec53744ba599a170687f394d48a90c28568eb47d3c732f325bfeaf000715f1bb"
+  },
+  "able-carry-daily-backpack-20l-sketch-iso.svg": {
+    "raw": "98ba31a105443dfc3bbabe9096efc7f6641d5ff864ea41617201a545d8985fe2",
+    "frame": [204, 236, 558, 901],
+    "grid": 1,
+    "file": "dede314569a7172bc6af45ab66b9440dd7aef2143b10d11f0c30f87b9b96c58d"
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "black-ember-citadel-r3-20-sketch-back.svg": {
+    "raw": "6d8a9550c3ea8d372edd5fea7019bf2ed90c7b9a96b34c779e094a429c722071",
+    "frame": [52, 45, 544, 756],
+    "grid": 1,
+    "file": "3550a2974990320a0154fe8f2928075a90253bec3d3166d1c3f5c8c7d1fbec07"
+  },
+  "black-ember-citadel-r3-20-sketch-front.svg": {
+    "raw": "0f177fbc0d108766e7dd2c8f371558dfde195beca37a82b104524272b50f779d",
+    "frame": [51, 47, 510, 760],
+    "grid": 1,
+    "file": "9e616936d13ddfa34649332bc5e8b8ed355042734df98c10d8e9d5a492bf7560"
+  },
+  "black-ember-citadel-r3-20-sketch-iso.svg": {
+    "raw": "b4539a7c3170367090b4a65000b1aba1f5f6e45a33ac749c2ad7af7e2397612b",
+    "frame": [47, 45, 626, 768],
+    "grid": 1,
+    "file": "b7c9a8165cd0dd62e62e59169a53b481212e609200d1f8df02f3e8adb3d63e46"
+  },
+  "black-ember-citadel-r3-20-sketch-open.svg": {
+    "raw": "6d3c76bcc7f2d9a54c28b0897cd98235d7c864b47aed592fe51d5ccafc8f3f66",
+    "frame": [356, 25, 339, 989],
+    "grid": 1,
+    "file": "6f0636b5510d5602c9dfae0a3f4a0556ff988c690a1e02fc91e8ff6fcbb6a5e0"
+  },
+  "black-ember-citadel-r3-20-sketch-side.svg": {
+    "raw": "63ae22b647d100969dd9435d8743cda11df0cb899bc6bab641d2f64b3d1cc2fd",
+    "frame": [47, 46, 626, 760],
+    "grid": 1,
+    "file": "bee35345cb13faf9344530832306a0151ee8e8981fc7a95219bbf5a89dfb9472"
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "six-moon-designs-all-day-carry-v2-35l-sketch-back.svg": {
+    "raw": "87035a7acdae0078e2fb1508e852b4770a9c9e3d5424d3e3913779215e11195a",
+    "frame": [0, 0, 2875, 4470],
+    "grid": 1,
+    "file": "fb14878e2c07a6c04f8f37726dfc2dd93811960b31ea7ae4177fb712857b3067"
+  },
+  "six-moon-designs-all-day-carry-v2-35l-sketch-front.svg": {
+    "raw": "0920e01bc100d7861b973083cbf2069bcdd0b600ac4a83a0005ffe39d4acc7f0",
+    "frame": [0, 0, 3176, 4548],
+    "grid": 1,
+    "file": "a061bb11c58dc0480c009eb8832afc76bba984fa46df5562de82cf2e638659ae"
+  },
+  "six-moon-designs-all-day-carry-v2-35l-sketch-iso.svg": {
+    "raw": "8cba7f1fdc385dcb6e780dcd032ddc953a12005667174188c44083e93214f561",
+    "frame": [0, 0, 2970, 4520],
+    "grid": 1,
+    "file": "ee95018c8bd1ee66aed78ed55f8546dc5e9c48786c16a5fe4d16dcd442e0d7e9"
+  },
+  "six-moon-designs-all-day-carry-v2-35l-sketch-side.svg": {
+    "raw": "7ca4a421c85fe0d4e27de6637c46d9dbc1740e9f4b7d880474a4618c6a8486b7",
+    "frame": [0, 0, 3288, 3848],
+    "grid": 1,
+    "file": "b073f820f40ac50e3c3f1c4b61040bb9372c892d5eee7d0d32d2a767c9522cc9"
+  }
+}

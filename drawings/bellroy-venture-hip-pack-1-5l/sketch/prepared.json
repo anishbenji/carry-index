@@ -1,0 +1,26 @@
+{
+  "bellroy-venture-hip-pack-1-5l-sketch-back.svg": {
+    "raw": "e2af22ff86d2f35892dbe5551224e9f48dd1bfd3856b64481d5ac60bcbfa3678",
+    "frame": [0, 0, 5653, 2596],
+    "grid": 1,
+    "file": "c34730753ceb96102dc01ea06017f101214460360936d609729ba20a477b8783"
+  },
+  "bellroy-venture-hip-pack-1-5l-sketch-front.svg": {
+    "raw": "b509648104e21af26dd0714c67689bef12040c1e142498e620de57fdba0561b3",
+    "frame": [0, 0, 6596, 2577],
+    "grid": 1,
+    "file": "cf33d5165eeadeb204daabac26e4a0c0aab05ba845d3eac387fd1cdf9be4570b"
+  },
+  "bellroy-venture-hip-pack-1-5l-sketch-iso.svg": {
+    "raw": "1d5d97215ed222b508bbf50f06be2d70bbd8f0bd81fd24ef9b7cb6cf8d04091d",
+    "frame": [0, 0, 3021, 2578],
+    "grid": 1,
+    "file": "203635d86c86a6ae1a849bf2f27261e0903d0357afa6011ccf346ff0292ac062"
+  },
+  "bellroy-venture-hip-pack-1-5l-sketch-open.svg": {
+    "raw": "fbe7eee8d1fd72c249e07756b4fc61adc5977b7cb3077359afc33f292b1857f2",
+    "frame": [0, 0, 3671, 2576],
+    "grid": 1,
+    "file": "ec9fd8a9da6fd48538e266c526c2f53c168210343c5bd2c0a8588d93f6f48cb8"
+  }
+}

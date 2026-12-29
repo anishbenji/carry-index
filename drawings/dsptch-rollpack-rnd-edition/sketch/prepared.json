@@ -1,0 +1,26 @@
+{
+  "dsptch-rollpack-rnd-edition-sketch-back.svg": {
+    "raw": "3e70a792ca96e56b16a0ca965e112c22bcc63d63a799c37832000a6702bba8eb",
+    "frame": [414, 198, 1387, 1734],
+    "grid": 1,
+    "file": "70158a5409cbbe51d5add1c15021682de2fe286900b3d580123aa2d9064bdec3"
+  },
+  "dsptch-rollpack-rnd-edition-sketch-front.svg": {
+    "raw": "0ed7990e3b38972281cde268c2d1e120fcf7ac80a5528a0b18c020179c65af92",
+    "frame": [380, 200, 1342, 1730],
+    "grid": 1,
+    "file": "cb2648a5415ed131bf940f1b06a6448da9e98df49c867fef87b83cd3a9334ea7"
+  },
+  "dsptch-rollpack-rnd-edition-sketch-iso.svg": {
+    "raw": "051d5d0fb4a0d6cdd223591fd527c2c51cb09edaef0b5568049d714109de04fd",
+    "frame": [342, 199, 1327, 1733],
+    "grid": 1,
+    "file": "98e864fb10cd76b74aa61f05721a3bd769e7c85e1e7ba6bb0490fb05d4cee77b"
+  },
+  "dsptch-rollpack-rnd-edition-sketch-side.svg": {
+    "raw": "c316c2d2066e9f694924999054c50cf1829a0cfedc1ae8d283c0828ff32bd3f9",
+    "frame": [220, 207, 1451, 1722],
+    "grid": 1,
+    "file": "506e8c12353c36819de7faf59a29e9b7a34cd0fb70db3f92c8906a17ea130e31"
+  }
+}

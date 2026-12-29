@@ -1,0 +1,32 @@
+{
+  "peak-design-everyday-backpack-zip-15l-sketch-back.svg": {
+    "raw": "1ec0a07a2d2a8c59a3925ec71999f89836cf4ecda69d3e2f306550532a56dbe3",
+    "frame": [0, 0, 1887, 2500],
+    "grid": 1,
+    "file": "35818f76a8d0a23b8fe2ab7543ff9ce7b514a7426765bc192019a5ab26cc6e72"
+  },
+  "peak-design-everyday-backpack-zip-15l-sketch-front.svg": {
+    "raw": "f82d6df2b3441049acd263a464ef0f43a0a63646c45176f4ccb06000a3fd2526",
+    "frame": [0, 0, 1616, 2500],
+    "grid": 1,
+    "file": "1b100d6b3f9bc455258600ad64e3c9e73b971915156789337a5a3c2696933fab"
+  },
+  "peak-design-everyday-backpack-zip-15l-sketch-iso.svg": {
+    "raw": "d95257aec0b393a2536508501a635b8664a31c9a118f5ef5c01f32bc6084423d",
+    "frame": [0, 0, 1871, 2500],
+    "grid": 1,
+    "file": "5309964b1afb1390ed7c6789eed478325f8900cd852ef0643b7c7d4177475930"
+  },
+  "peak-design-everyday-backpack-zip-15l-sketch-open.svg": {
+    "raw": "70978ff45a6070e07a1ff2e864bb24c275113821f4dfda696c7619e3adf363ea",
+    "frame": [0, 0, 1692, 2500],
+    "grid": 1,
+    "file": "902cb012d905361f41df232ef57e88c00a4b84420a4b57b4bca377613d5ff91a"
+  },
+  "peak-design-everyday-backpack-zip-15l-sketch-side.svg": {
+    "raw": "0ed560021a836fdc464290566f8b21c064d025401dba0cfeadebe6c9b09b77d6",
+    "frame": [0, 0, 1240, 2500],
+    "grid": 1,
+    "file": "72fdffcbd5fa0a17c5a8114f125a740c48eeb3339c58e868b6cac473eb7afed2"
+  }
+}

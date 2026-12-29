@@ -1,0 +1,26 @@
+{
+  "evergoods-civic-access-pouch-1l-sketch-back.svg": {
+    "raw": "96da1dc65f66f80670510e10327b4147b70f482e9d658e0e87407784068964dd",
+    "frame": [0, 0, 3604, 2500],
+    "grid": 3,
+    "file": "d092b45c3f38280eff6cb6e4d08ab03b5c3045d608ac96c2c64dcb04639f54ec"
+  },
+  "evergoods-civic-access-pouch-1l-sketch-front.svg": {
+    "raw": "fc5eb121d12f0302423fe72e6bde8961aea0bccdc46bdc92244add6b81c90933",
+    "frame": [0, 0, 4528, 2500],
+    "grid": 3,
+    "file": "c6ffb0208c3c04835f74166584765174be7b5139f698cdb4d4f369f6ebdff8e7"
+  },
+  "evergoods-civic-access-pouch-1l-sketch-iso.svg": {
+    "raw": "7abef715eb6974c882d833de043d40f58dfba822f3d8c7467dd8b1ea4de63e86",
+    "frame": [0, 0, 4019, 2500],
+    "grid": 3,
+    "file": "9eef59bf5dfb015ecb76e2ef8f2bbdc7cea3d8d76f6d7c454bc5ca60d397b31e"
+  },
+  "evergoods-civic-access-pouch-1l-sketch-open.svg": {
+    "raw": "d5687e5757a8743a560f9d25b6ee69e319ca72447ae1222f813ef4c45c96e155",
+    "frame": [0, 0, 3401, 2500],
+    "grid": 3,
+    "file": "85e270ff9b8227c63cde5fd2cf6b37eb767d07d885a8ce241a09e0590dd48735"
+  }
+}

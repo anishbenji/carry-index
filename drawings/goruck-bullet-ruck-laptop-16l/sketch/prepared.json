@@ -1,0 +1,26 @@
+{
+  "goruck-bullet-ruck-laptop-16l-sketch-back.svg": {
+    "raw": "b7ca5144d20c78d2c7a19dd26ccace5260789aaf6c347ac8d928a71607eebb06",
+    "frame": [0, 0, 1650, 2500],
+    "grid": 1,
+    "file": "a91eb8209a79a70cd9825869d1b5f70003ca56c9ef30e7fe29deb8e053479886"
+  },
+  "goruck-bullet-ruck-laptop-16l-sketch-front.svg": {
+    "raw": "10b022faab2bffd4a793744ce64a2766325793cc3e2f70f5cccda7194500936b",
+    "frame": [0, 0, 1649, 2500],
+    "grid": 3,
+    "file": "ed40feaf4e995d5a114167635efa6d8af6d03cd46e065edf9fac6e0f8d8a6837"
+  },
+  "goruck-bullet-ruck-laptop-16l-sketch-open.svg": {
+    "raw": "7da2d84ce07c7c8590b547e83f29fadf327c9ba5c270a8d9270f389f6fe7a10a",
+    "frame": [0, 0, 2610, 2500],
+    "grid": 3,
+    "file": "950e77469c3430c2274d98097a858acc1acef18f337102d6abc7841f784b1389"
+  },
+  "goruck-bullet-ruck-laptop-16l-sketch-side.svg": {
+    "raw": "050e258002fb18b5aec566392e8de6b3c1f994110844980e6289b70a9a9e81ab",
+    "frame": [0, 0, 1417, 2500],
+    "grid": 3,
+    "file": "7100c5ed818c5fa47468138d5a3ee09cb2c076bc924a12d752cfd9045ea620fc"
+  }
+}

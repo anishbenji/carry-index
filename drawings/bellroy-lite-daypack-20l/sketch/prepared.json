@@ -1,0 +1,26 @@
+{
+  "bellroy-lite-daypack-20l-sketch-back.svg": {
+    "raw": "56fd1195f54a831f72ae76c401b7c12735bfc448878e33842d5a4144cc66a4f0",
+    "frame": [0, 350, 2990, 4250],
+    "grid": 1,
+    "file": "604792d26be52c32ede73fcab392b1b498b6788c96cac838598ef15ee88c4f5a"
+  },
+  "bellroy-lite-daypack-20l-sketch-front.svg": {
+    "raw": "ba72b31d039b6073d03eb2107f01309d01e1b84637bab39525a0e78a49c81cd7",
+    "frame": [630, 380, 2570, 4230],
+    "grid": 1,
+    "file": "ba78d513eb7a1268c0fbb90fa66742e0b7d30586cff647c09842ca3ead07aaa7"
+  },
+  "bellroy-lite-daypack-20l-sketch-iso.svg": {
+    "raw": "cf54d7274e378bea71a37fb4f049a75d5711be0dbdfc1dc89d46112d5d89fc47",
+    "frame": [918, 99, 2916, 4068],
+    "grid": 1,
+    "file": "5e620a6795fb56d1020191f7025eb71bb5c525d82de4f8f2a6f8ff7f0d87f41e"
+  },
+  "bellroy-lite-daypack-20l-sketch-open.svg": {
+    "raw": "7aab4d24492a43cbd9196f8a3fd717b31d2797af36d903aa833263db2d3c0934",
+    "frame": [1180, 250, 2880, 4280],
+    "grid": 1,
+    "file": "6a0bacefc016b56e14c5d5de5b7e4a40400ac3839f3672524fa21836a10e29eb"
+  }
+}

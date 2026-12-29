@@ -36,7 +36,7 @@ let spy: ReturnType<typeof vi.spyOn> | undefined;
 let real: ReturnType<typeof inputs.loadSite> | undefined;
 // Every build here has the same bags, so the same drawings. They are read and checked but not redrawn for download:
 // nothing here measures a drawing's file, and `drawings.test.ts` checks each one the site serves.
-const drawings = shareDrawings((cleaned) => cleaned);
+const drawings = shareDrawings();
 
 beforeAll(async () => {
   dir = mkdtempSync(join(tmpdir(), "fabrics-budget-"));
