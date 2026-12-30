@@ -293,7 +293,7 @@ Run this the way the tscache director runs: one director thread holds the plan a
 - **What the director may merge** (owner's yes, 7 Dec 2026): only a pull request whose every file is in `apps/web/src`, `apps/web/build`, `apps/web/test`, `e2e`, `content` or `docs`, or is `CHANGELOG.md` in a release. **Every path not named here is the owner's to merge,** and so are, inside those folders, `routes.ts`, `content-routes.ts`, `csp.ts`, `docs/adr`, `docs/brief`, `docs/writing.md`, `docs/units.md`, `docs/bag-types.md`, `docs/deploy*.md`, `docs/changes/README.md` and any instruction file for agents. Each merge needs every CI check and the local check passing on that commit, two independent reviews from different model families, neither by its author, tests that check no less, and the owner's written yes to any choice that is theirs. A budget, check or lint rule that would let through what it used to refuse is always theirs.
 - **Airline pull requests the director may merge** (D551, 19 Dec 2026). Only edits to `data/airlines/airlines.json`, `data/airlines/verified/zz-checker.json`, `data/airlines/verified/zz-manual.json` or `data/airline-comments.json`, plus one new change note. Follow `data/airlines/README.md`. Routine updates skip AI reviews and the director cancels the waiting preview. Each other airline needs the owner's recorded yes in the PR. Both use the reduced CI suite (no browser, Lighthouse, speed, web or checks unit tests). Merge only an up-to-date green PR while no deploy is running.
 - **Content pull requests the director may merge** (owner's yes, 8 Dec 2026). Only a pull request of the content lane (`AGENTS.md`), under the same conditions and with the full local suite, or the short check when it only adds bags or drawings (owner, 22 Dec 2026). Besides the files above it may change only:
-  - `drawings/<set>/sketch/*.svg`, their rows in `drawings/<set>/sketch/prepared.json` (ADR-0062), and `data/bags/**`;
+  - `drawings/<set>/sketch/*.svg`, their rows in `drawings/<set>/sketch/prepared.json` and what was measured in them in `measures.json` beside it (ADR-0062), and `data/bags/**`;
   - the rows a new bag adds to `data/sources.yaml`, `data/brands.yaml` and `data/materials.yaml`, and its line in `data/published-addresses.json`. A change to an existing row waits for the owner;
   - in `packages/pipeline/test/public.test.ts`, the new bag's entry in the list of approved bags (its name and versions). Never the lists of what the export withholds, and no other part of that file.
 
@@ -304,7 +304,7 @@ Run this the way the tscache director runs: one director thread holds the plan a
   - whether a fabric counts for the UHMWPE section;
   - a category, type or sub-style not in `docs/bag-types.md`, or a live bag moved to another;
   - anything that changes which pitch, For, Against, note or maker lines a reader sees, their wording, side or order;
-  - an `ISO_SHARES` or `DRAWN_HEIGHTS` change, or a drawing family's class set with a `reason` (ADR-0061).
+  - any change to `apps/web/src/drawing-decisions.ts` but whole new `DRAWING_FAMILIES` rows without a `reason` (ADR-0061).
 - **Ask first:** a new paid service, a new dependency, any change to the never-public list, any change to a public URL, and anything that touches the old Kit Watch page.
 - **Notify after merge:** a budget change, a schema change, a new MCP tool.
 - **Sources for Solid 2:** the v2 docs and the skills shipped inside the `solid-js` package. Solid 1 patterns and SolidStart are not used.
