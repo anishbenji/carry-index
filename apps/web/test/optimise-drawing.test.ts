@@ -317,8 +317,8 @@ describe("optimiseSet", () => {
       writeFileSync(file, text);
       expect(refused(), text).toBe(`${at}: ${reason}`);
     }
-    writeFileSync(file, " ".repeat(1_000_001));
-    expect(refused(), "too large").toContain(at);
+    writeFileSync(file, '{ "none": ["side", "back"] }'.padEnd(1_000_001));
+    expect(refused(), "too large").toBe(`${at}: it is larger than 1,000,000 bytes`);
 
     rmSync(file);
     symlinkSync(join(outside, "sketch/measures.json"), file);

@@ -2,6 +2,7 @@ import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { join } from "node:path";
 import type { DrawingInputs, DrawingMeasures } from "@cj/schema";
+import { inputReader } from "../../../packages/deploy/src/repo-read.ts";
 import type { DrawingTables } from "../build/drawing-tables.ts";
 import type { PreparedRows } from "../build/prepared-drawings.ts";
 import { measureMark, PREPARED_ROWS, readRows } from "../build/prepared-drawings.ts";
@@ -44,13 +45,21 @@ export const DRAWINGS: Readonly<Record<string, string>> = Object.fromEntries(
   [...RECORDED].map(([key, [first]]) => [key, first?.file.split("/")[1] ?? ""]),
 );
 
-/** What was measured in each folder's drawings. */
-export const MEASURES: Readonly<Record<string, DrawingMeasures>> = Object.fromEntries(
-  Object.values(DRAWINGS).map((code) => [
-    code,
-    JSON.parse(readFileSync(join(REPO, "drawings", code, "sketch/measures.json"), "utf8")),
-  ]),
-);
+/** What was measured in each folder's drawings, read as the build reads it: no links, a size limit. */
+export const MEASURES: Readonly<Record<string, DrawingMeasures>> = (() => {
+  const drawings = inputReader(REPO, "drawings");
+  const read = (code: string): DrawingMeasures => {
+    const path = `${code}/sketch/measures.json`;
+    const text = drawings.read(path);
+    try {
+      return JSON.parse(text);
+    } catch {
+      // The parser's own message repeats some of the file's text.
+      throw new Error(`drawings/${path}: is not valid JSON`);
+    }
+  };
+  return Object.fromEntries(Object.values(DRAWINGS).map((code) => [code, read(code)]));
+})();
 
 export const REAL: DrawingTables = { folders: DRAWINGS, measures: MEASURES };
 
