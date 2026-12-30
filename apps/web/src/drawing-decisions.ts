@@ -10,13 +10,12 @@ export const DRAWING_FAMILIES: readonly {
   readonly reason?: string;
 }[] = [
   {
-    limit: 400,
+    limit: 600,
     bags: [
       // One a line: side by side, the secret scan takes these two names for a key and its value.
       "orbitkey-daily-tote-16l",
       "orbitkey-daily-tote-21l",
     ],
-    reason: "Owner, 26 Dec 2026: the 21L is 1 cm over the limit, and that alone would shrink both.",
   },
   {
     limit: 400,
@@ -77,13 +76,8 @@ export const DRAWN_HEIGHTS: Readonly<Record<string, number>> = {
  * Dec 2026 instead, given as a share of the front's (ADR-0061).
  */
 export const ISO_SHARES: Readonly<Record<string, number>> = {
-  "alpaka-pivot-duffel-28l": 1.191,
-  "bellroy-venture-ready-duffel-40l": 0.887,
   "bellroy-venture-ready-sling-2-5l": 0.754,
-  "bellroy-venture-ready-sling-4l": 0.819,
   "bellroy-venture-sling-10l": 0.757,
-  "peak-design-travel-duffel-35l": 0.891,
-  "peak-design-travel-duffel-50l": 1.166,
   "thule-aion-duffel-35l": 0.821,
 };
 
