@@ -616,7 +616,7 @@ variants:
     - name: Black
   made_in: Vietnam
   as_written:
-    weight: 1,240 g / 2.47 lb (Ctactical), 1.24 kg / 2.73 lb (Chuyên Tactical)
+    weight: 1,240 g / 2.47 lb (ctactical-ct21-lite-robic-nylon-420d-ripstop); 1.24 kg / 2.73 lb (chuyentactical-balo-ct21-lite-robic-nylon-420d-ripstop)
   checks:
     - date: '2026-12-19'
       source: ctactical-ct21-lite-robic-nylon-420d-ripstop
@@ -643,14 +643,23 @@ variants:
       fields:
         - made_in
         - weight_g
+    - date: '2026-12-30'
+      source: ctactical-ct21-lite-robic-nylon-420d-ripstop
+      basis: page
+      method: Maker product page, read in a browser
+      fields: [weight_g]
+    - date: '2026-12-30'
+      source: chuyentactical-balo-ct21-lite-robic-nylon-420d-ripstop
+      basis: page
+      method: Maker's Vietnamese product page
+      fields: [weight_g]
   units:
     weight:
       metric:
         g: 1240
         from: maker
-      imperial:
-        lb: 2.73
-        from: converted
+      imperial: { lb: 2.73, from: maker }
+      maker_prints: { figure: 2.47 lb, source: ctactical-ct21-lite-robic-nylon-420d-ripstop, us_page: true }
     dims:
       metric:
         cm:

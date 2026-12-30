@@ -258,7 +258,7 @@ def text_read_from(variant, text, field, source):
     return '; '.join(part for part, page in parts if page == source)
 
 
-def check_maker_prints(variant, where, errors, warnings):
+def check_maker_prints(variant, where, errors):
     """`maker_prints`, the maker's figure a page shows beside ours: only for one too far from ours, by the export's
     rule, and due wherever the maker's text has one."""
     def noted(field, what, checked, units, figures, close):
@@ -271,9 +271,8 @@ def check_maker_prints(variant, where, errors, warnings):
         if not all(sorted(figure) in printed for figure in figures):
             errors.append(f'{where}: maker_prints: the {what} is not in the text read from its page')
 
-    # A warning until the records that need a note have one, then an error.
     def due(what):
-        warnings.append(f'{where}: the maker prints a {what} too far from the one shown, with no maker_prints')
+        errors.append(f'{where}: the maker prints a {what} too far from the one shown, with no maker_prints')
 
     def weight_close(ounces, grams):
         return abs(ounces * 28.349523125 - grams) <= grams * 0.04 + 1e-9
@@ -572,7 +571,7 @@ def main():
             n_compared += compared
             n_not_compared += not_compared
             if v.get('units'):
-                check_maker_prints(v, f'{label}: {v["id"]}', errors, warnings)
+                check_maker_prints(v, f'{label}: {v["id"]}', errors)
             # units: both systems on file, and each "converted" figure agrees with the figure it was worked out from
             un = v.get('units')
             if not un:
