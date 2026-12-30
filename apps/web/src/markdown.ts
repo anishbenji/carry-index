@@ -20,6 +20,8 @@
  * form one row. The text fields are plain text, shown as written. There is no general image syntax.
  */
 
+import LINK_SETTINGS from "../../../data/link-settings.json" with { type: "json" };
+
 export type Inline =
   | { kind: "text"; text: string }
   | { kind: "code"; text: string }
@@ -330,28 +332,6 @@ function unsafeInUrl(c: string): boolean {
 
 const RELATIVE_BASE = "https://relative.invalid";
 
-/**
- * The query parameters an external link in the notes may keep, per host, with the form each value must have (a
- * regular-expression source): only what the committed research notes cite (29 Nov 2026). The site's own copy of the
- * rule in `packages/schema/src/public-url.ts`, which `apps/web` may not import (it imports types only).
- */
-export const NOTE_QUERY_PARAMS: Readonly<Record<string, Readonly<Record<string, string>>>> = {
-  "www.youtube.com": { v: "[A-Za-z0-9_-]{11}" },
-  "cdn.shopify.com": { v: "[0-9]{1,12}" },
-  "www.hyosungtextile.com": { type: "nylon" },
-  "www.gearpatrol.com": { p: "[0-9]{1,12}" },
-  "www.carryology.com": { p: "[0-9]{1,12}" },
-  "www.heddels.com": { p: "[0-9]{1,12}" },
-  "www.testextextile.com": { p: "[0-9]{1,12}" },
-  "www.pointseast.com": { p: "[0-9]{1,12}" },
-};
-
-/** Other names for a listed host, in lower case: YouTube's bare and mobile hosts share its entry. */
-const NOTE_HOST_ALIASES: Readonly<Record<string, string>> = {
-  "youtube.com": "www.youtube.com",
-  "m.youtube.com": "www.youtube.com",
-};
-
 const DOMAIN_LABEL = /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/;
 /** Names that never reach the public internet. */
 const PRIVATE_SUFFIXES = ["localhost", "invalid", "local", "internal", "home.arpa"];
@@ -376,18 +356,20 @@ function publicHost(host: string): boolean {
   );
 }
 
-/** Whether `query` (after the `?`) is exactly the host's one listed parameter, in its exact case and form. */
-function listedQuery(host: string, query: string): boolean {
-  const params = NOTE_QUERY_PARAMS[NOTE_HOST_ALIASES[host] ?? host] ?? {};
-  const eq = query.indexOf("=");
-  const name = query.slice(0, eq);
-  if (eq <= 0 || !Object.hasOwn(params, name)) return false;
-  return new RegExp(`^(?:${params[name]})$`).test(query.slice(eq + 1));
+/**
+ * Whether `query` (after the `?`) is exactly one known setting (`data/link-settings.json`), in its exact case and form.
+ * The site's own copy of the rule in `packages/schema/src/public-url.ts`, which `apps/web` may not import (it imports
+ * types only).
+ */
+function knownSetting(host: string, query: string): boolean {
+  const own = Object.entries(LINK_SETTINGS.own_rule).find(([site]) => host === site || host.endsWith(`.${site}`))?.[1];
+  const settings = own === undefined ? LINK_SETTINGS.any_site : own.host === host ? [own.setting] : [];
+  return settings.some((setting) => new RegExp(`^(?:${setting})$`).test(query));
 }
 
 /**
  * The public URL rule for a link (35 r12, P1). External: `https://`, a public domain name written in ASCII (any
- * case), no credentials, no port, no fragment, and no query unless it is the host's one `NOTE_QUERY_PARAMS` entry.
+ * case), no credentials, no port, no fragment, and no query unless it is one known setting.
  * Same-site: relative, resolving on the page's own origin, a path with an optional `#anchor` and no query. A target
  * holding a character `unsafeInUrl` names is refused before either check.
  */
@@ -403,7 +385,7 @@ function allowedHref(href: string): boolean {
       if (url.protocol !== "https:" || url.username !== "" || url.password !== "" || url.port !== "") return false;
       if (url.hash !== "" || authority.toLowerCase() !== host || !publicHost(host)) return false;
       const mark = href.indexOf("?");
-      return mark === -1 ? url.search === "" : listedQuery(host, href.slice(mark + 1));
+      return mark === -1 ? url.search === "" : knownSetting(host, href.slice(mark + 1));
     }
     if (href.startsWith("//") || /^[^/?#]*:/.test(href) || href.includes("?")) return false;
     const url = new URL(href, RELATIVE_BASE);

@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import type { Block } from "../src/markdown.ts";
 import { curlyQuotes, parseInline, parseMarkdown } from "../src/markdown.ts";
@@ -397,7 +399,7 @@ describe("parseInline, the public URL rule for external links (35 r12, P1)", () 
     expect(() => parseInline(`[x](${href})`)).toThrow(/link/);
   });
 
-  it("keeps only a listed host's listed parameter, in its exact case and form", () => {
+  it("keeps one known setting on any site, in its exact case and form", () => {
     for (const href of [
       "https://www.youtube.com/watch?v=AbCdEfGhI_-",
       "https://youtube.com/watch?v=AbCdEfGhI_-",
@@ -410,6 +412,11 @@ describe("parseInline, the public URL rule for external links (35 r12, P1)", () 
       "https://www.heddels.com/?p=89",
       "https://www.testextextile.com/?p=1",
       "https://www.pointseast.com/?p=42",
+      "https://a.example/watch?v=AbCdEfGhI_-",
+      "https://a.example/products/pack?variant=55773160177956",
+      "https://a.example/products/pack?country=US",
+      "https://a.example/products/pack?size=2.5l",
+      "https://www.peakdesign.com/products/pack?Size=20L&Color=Coyote+X-Pac%E2%84%A2",
     ]) {
       expect(parseInline(`[x](${href})`), href).toEqual(link(href));
     }
@@ -420,11 +427,58 @@ describe("parseInline, the public URL rule for external links (35 r12, P1)", () 
     ["a wrong-case post id", "https://www.carryology.com/?P=4567"],
     ["a value of the wrong form", "https://www.youtube.com/watch?v=short"],
     ["a second parameter", "https://www.youtube.com/watch?v=AbCdEfGhI_-&t=10"],
-    ["another host's parameter", "https://a.example/watch?v=AbCdEfGhI_-"],
     ["a listed parameter with another value", "https://www.hyosungtextile.com/en/product/view?type=polyester"],
     ["a listed host's other parameter", "https://www.gearpatrol.com/?s=t"],
+    ["a tracking tag", "https://a.example/pack?utm_source=news"],
+    ["an access token", "https://a.example/pack?token=1"],
+    ["a repeated setting", "https://a.example/pack?variant=1&variant=1"],
+    ["an empty query", "https://a.example/pack?"],
+    ["a Peak Design size without its colour", "https://www.peakdesign.com/products/pack?Size=20L"],
+    ["another setting on Peak Design's shop", "https://www.peakdesign.com/products/pack?variant=1"],
+    ["a setting on Peak Design's bare host", "https://peakdesign.com/products/pack?Size=20L&Color=Black"],
+    ["a setting on Peak Design's support host", "https://support.peakdesign.com/pack?p=1"],
+    ["Peak Design's setting on another site", "https://a.example/pack?Size=20L&Color=Black"],
   ])("refuses %s", (_case, href) => {
     expect(() => parseInline(`[x](${href})`)).toThrow(/link/);
+  });
+
+  it("takes the same settings as the export's rule, which the data schema's photo address carries", () => {
+    const file = join(import.meta.dirname, "../../../schema/carry-journal.schema.json");
+    const schema = JSON.parse(readFileSync(file, "utf8"));
+    const exportRule = new RegExp(schema.$defs.photoUrl.pattern);
+    const values = [
+      ...["AbCdEfGhI_-", "AbCdEfGhI_", "1700000000", "17000000001", "1", "0123456789012", "01234567890123456", "", "x"],
+      ...["US", "us", "nylon", "polyester", "4l", "4L", "14in", "2.5l", "2.55l", "100l", "4", "standard", "large"],
+      ...["Black", "20L", "20L&Color=Black", "20L&Color=Coyote+X-Pac%E2%84%A2", "20L&Color=Sage", "4l&size=4l", "4l&"],
+    ];
+    const settings = [
+      "v",
+      "V",
+      "p",
+      "variant",
+      "country",
+      "type",
+      "size",
+      "Size",
+      "Color",
+      "token",
+      "utm_source",
+    ].flatMap((name) => values.map((value) => `${name}=${value}`));
+    const sites = ["a.example", "WWW.YouTube.com", "bellroy.com", "peakdesign.com", "WWW.PeakDesign.com"];
+    const urls = [...sites, "support.peakdesign.com", "www-peakdesign.example.com"].flatMap((site) =>
+      settings.map((setting) => `https://${site}/a/b?${setting}`),
+    );
+    const kept = urls.filter((url) => exportRule.test(url));
+    const inNotes = urls.filter((url) => {
+      try {
+        return parseInline(`[x](${url})`).length > 0;
+      } catch {
+        return false;
+      }
+    });
+    expect(inNotes).toEqual(kept);
+    expect(kept.length).toBeGreaterThan(20);
+    expect(kept.length).toBeLessThan(urls.length / 4);
   });
 
   it("refuses a query on a same-site link, and keeps a path with an anchor", () => {

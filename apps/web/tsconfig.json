@@ -1,13 +1,14 @@
 {
   "extends": "../../tsconfig.base.json",
   "compilerOptions": {
+    "rootDir": "../..",
     "outDir": ".tsbuild/browser",
     "lib": ["es2023", "dom", "dom.iterable"],
     "types": [],
     "jsx": "preserve",
     "jsxImportSource": "@solidjs/web"
   },
-  "include": ["src"],
+  "include": ["src", "../../data/link-settings.json"],
   "references": [
     {
       "path": "../../packages/schema"

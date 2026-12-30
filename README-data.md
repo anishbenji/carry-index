@@ -12,6 +12,7 @@ Sits in `~/code/the-carry-index/`, beside the existing `data/airlines/` and `too
 | `data/brands.yaml` | Makers, with image-permission state |
 | `data/materials.yaml` | Fabrics, with the UHMWPE-section decision per fabric |
 | `data/sources.yaml` | Every page a fact points at |
+| `data/link-settings.json` | What a link may carry after its "?": the settings any site may use, and Peak Design's own |
 | `data/sections/uhmwpe-backpacks.yaml` | The listing page: rule, exclusions, revision |
 | `schema/carry-journal.schema.json` | JSON Schema for all of the above |
 | `tools/validate.py` | Schema check, reference check, per-field provenance, lint rules, report |
