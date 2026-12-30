@@ -30,13 +30,13 @@ test("what the maker prints follows its own version and unit system, and fits at
       await page.getByRole("radio", { name: version, exact: true }).check();
       const text = (shown[version] as Partial<Record<typeof units, string>>)[units];
       await expect(notes).toHaveText(text ? [text] : [], { useInnerText: false });
-      const overflow = await page
-        .locator(".specs:visible > div")
-        .evaluateAll((cells) => cells.some((cell) => cell.scrollWidth > cell.clientWidth + 1));
-      expect(overflow).toBe(false);
-      // The link and its arrow are one line: a balanced pair of lines would otherwise break between them.
       for (const width of [320, 360, 390]) {
         await page.setViewportSize({ width, height: 900 });
+        const overflow = await page
+          .locator(".specs:visible > div")
+          .evaluateAll((cells) => cells.some((cell) => cell.scrollWidth > cell.clientWidth + 1));
+        expect(overflow).toBe(false);
+        // The link and its arrow are one line: a balanced pair of lines would otherwise break between them.
         expect(await notes.locator("a").evaluateAll((links) => links.map((a) => a.getClientRects().length))).toEqual(
           text ? [1] : [],
         );
