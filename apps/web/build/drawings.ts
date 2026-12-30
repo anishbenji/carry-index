@@ -849,10 +849,9 @@ export function viewBoxOf(svg: string): ViewBox {
 }
 
 /**
- * The viewBox of a cleaned drawing trimmed to its ink: every point of its paths, `Q` handles included but `C` and `S`
- * curves only as far as they reach, and half the stroke round them, out to whole units. White and `none` fills are no
- * ink. Throws on anything but upright paths of absolute points, each stroked one with its own stroke width: untrimmed,
- * its width line would stand too low.
+ * The viewBox of a cleaned drawing trimmed to its ink: every point of its paths, its curves as far as they reach, and
+ * half the stroke round them, out to whole units. White and `none` fills are no ink. Throws on anything but upright
+ * paths of absolute points, each stroked one with its own stroke width: untrimmed, its width line would stand too low.
  */
 export function inkFrame(cleaned: string): ViewBox {
   const [left, top, right, bottom] = inkBounds(cleaned);
@@ -867,7 +866,8 @@ function curveEnds(a: number, b: number, c: number, d: number): [number, number]
   const k = -(q + (q < 0 ? -1 : 1) * Math.sqrt(q * q - 4 * p * r)) / 2;
   const turns = [k / p, r / k].filter((t) => t > 0 && t < 1);
   const at = turns.map((t) => (1 - t) ** 3 * a + 3 * (1 - t) ** 2 * t * b + 3 * (1 - t) * t ** 2 * c + t ** 3 * d);
-  return [Math.min(a, d, ...at), Math.max(a, d, ...at)];
+  // Browsers paint a curve's turn a hair past where it is.
+  return [Math.min(a, d, ...at.map((n) => n - 0.1)), Math.max(a, d, ...at.map((n) => n + 0.1))];
 }
 
 /** The left, top, right and bottom of a drawing's ink. Relative steps, as in a prepared drawing, only when asked for. */
@@ -894,28 +894,34 @@ function inkBounds(cleaned: string, relative = false): [number, number, number, 
     // Where a relative step counts from, and where the path goes back to when it closes.
     let [fromX, fromY, startX, startY] = [0, 0, 0, 0];
     let [letter, i, x, y] = ["", 0, 0, 0];
-    // The last handle of a `C` or `S`, which the next `S` mirrors, and the numbers read of the one under way.
-    let [handleX, handleY] = [0, 0];
+    // The last handle of a `C` or `S`, which the next `S` mirrors. A curve is read whole, all the numbers it takes.
+    let [handleX, handleY, takes] = [0, 0, 0];
     const curve: number[] = [];
     for (const [token] of d.matchAll(/[A-Za-z]|-?(?:\d+\.?\d*|\.\d+)/g)) {
       if (token >= "A") {
         if (letter !== "C" && letter !== "S") [handleX, handleY] = [fromX, fromY];
-        [letter, i] = [token, 0];
+        [letter, i, takes] = [token, 0, token === "C" ? 6 : "QqS".includes(token) ? 4 : 0];
         if (token === "z" || token === "Z") [fromX, fromY] = [startX, startY];
         continue;
       }
-      if (letter === "C" || letter === "S") {
-        curve.push(Number(token));
-        if (curve.length < (letter === "C" ? 6 : 4)) continue;
-        if (letter === "S") curve.unshift(2 * fromX - handleX, 2 * fromY - handleY);
-        const [x1 = 0, y1 = 0, x2 = 0, y2 = 0, endX = 0, endY = 0] = curve.splice(0);
+      const isStep = letter >= "a";
+      if (takes) {
+        // Both points of a relative curve count from where the curve starts.
+        curve.push(Number(token) + (isStep ? (curve.length % 2 ? fromY : fromX) : 0));
+        if (curve.length < takes) continue;
+        const points = curve.splice(0);
+        const [[qx = 0, qy = 0], [endX = 0, endY = 0]] = [points, points.slice(-2)];
+        if (letter === "S") points.unshift(2 * fromX - handleX, 2 * fromY - handleY);
+        // A `Q` is the `C` with handles two thirds of the way from its ends to its one.
+        else if (takes === 4)
+          points.unshift(...[fromX + 2 * qx, fromY + 2 * qy, endX + 2 * qx, endY + 2 * qy].map((n) => n / 3));
+        const [x1 = 0, y1 = 0, x2 = 0, y2 = 0] = points;
         const [across, down] = [curveEnds(fromX, x1, x2, endX), curveEnds(fromY, y1, y2, endY)];
         [left, right] = [Math.min(left, across[0] - stroke), Math.max(right, across[1] + stroke)];
         [top, bottom] = [Math.min(top, down[0] - stroke), Math.max(bottom, down[1] + stroke)];
         [handleX, handleY, fromX, fromY] = [x2, y2, endX, endY];
         continue;
       }
-      const isStep = letter >= "a";
       if (i % 2 === 0) {
         x = Number(token) + (isStep ? fromX : 0);
         if (x - stroke < left) left = x - stroke;
@@ -924,8 +930,7 @@ function inkBounds(cleaned: string, relative = false): [number, number, number, 
         y = Number(token) + (isStep ? fromY : 0);
         if (y - stroke < top) top = y - stroke;
         if (y + stroke > bottom) bottom = y + stroke;
-        // Both points of a relative curve count from where the curve starts.
-        if (letter !== "q" || i % 4 === 3) [fromX, fromY] = [x, y];
+        [fromX, fromY] = [x, y];
         if (i === 1 && (letter === "m" || letter === "M")) [startX, startY] = [x, y];
       }
       i++;
