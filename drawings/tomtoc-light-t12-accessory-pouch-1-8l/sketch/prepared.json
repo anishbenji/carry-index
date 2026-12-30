@@ -1,0 +1,32 @@
+{
+  "tomtoc-light-t12-accessory-pouch-1-8l-sketch-back.svg": {
+    "raw": "448bf8769875fbe284590190775812b4bd756b0888a9b3a06953c9b0f9806a17",
+    "frame": [0, 0, 4344, 2682],
+    "grid": 1,
+    "file": "2bc7d7e62967f201d7f862178b905adf117daf77c31656f5241469171eadaa2c"
+  },
+  "tomtoc-light-t12-accessory-pouch-1-8l-sketch-front.svg": {
+    "raw": "c2daf714488284e270830374ee2aa43798c98c21c4f692bc835a807314329cb6",
+    "frame": [0, 0, 4356, 2856],
+    "grid": 1,
+    "file": "52e2bd67db25cba44c375901c21a64e52977f14638ea60794339e82cdefa3b6e"
+  },
+  "tomtoc-light-t12-accessory-pouch-1-8l-sketch-iso.svg": {
+    "raw": "ab9f945b0cada30bbb61c39385924b6fae36be4119c0b0629f97dee1fe497f1b",
+    "frame": [0, 0, 4368, 3840],
+    "grid": 1,
+    "file": "88f41a09cd05141612ec0ff7492d767815b6ba05c1832a25802e8a17fc7aba01"
+  },
+  "tomtoc-light-t12-accessory-pouch-1-8l-sketch-open.svg": {
+    "raw": "f5e5e9bc86b2cdef5d5535cb066993c637af64cb6fcfdec892e6d2ba9bf36bd4",
+    "frame": [0, 0, 4356, 2916],
+    "grid": 1,
+    "file": "3c998bd973b3a73acc06d2d653e15104cbbfe430db3dc50a667e1649d09ed187"
+  },
+  "tomtoc-light-t12-accessory-pouch-1-8l-sketch-side.svg": {
+    "raw": "4aa0c68df57c1505a8f66c2f55985aeb5d88b37732d9f789d7479b0682ee702f",
+    "frame": [0, 0, 2005, 3915],
+    "grid": 1,
+    "file": "77b836e3a57be17256942abc7c5bacbf7472a9d45698a084fbec297a6f87b92c"
+  }
+}

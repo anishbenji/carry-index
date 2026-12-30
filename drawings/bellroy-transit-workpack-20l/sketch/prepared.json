@@ -1,0 +1,32 @@
+{
+  "bellroy-transit-workpack-20l-sketch-back.svg": {
+    "raw": "b4d4b36b2eff426c204026194ce98d5c758e92880c348812ac694ef76f436f84",
+    "frame": [0, 0, 1661, 2573],
+    "grid": 1,
+    "file": "5bd2e1df17ac127c6a5c1647cfae5a14df84082ede7403e7e516724687b2c0f2"
+  },
+  "bellroy-transit-workpack-20l-sketch-front.svg": {
+    "raw": "0698139a4ff953651a4a77c1f7d42ffe8f872ad4ed3097d2ee96108b8001bb3d",
+    "frame": [0, 0, 1582, 2573],
+    "grid": 1,
+    "file": "2cdeae3632983ac8867271c69f9f7fd16567b64bdcaca4bd870350abcd551a1d"
+  },
+  "bellroy-transit-workpack-20l-sketch-iso.svg": {
+    "raw": "55a73f2599f5676d51b4d1ed5350e41300488be8f9e1d5e6760bd6a86d423efd",
+    "frame": [0, 0, 1996, 2573],
+    "grid": 1,
+    "file": "088fa008cbbab952656c444a0a9878c350cbad4af75478b844ad35db761b790d"
+  },
+  "bellroy-transit-workpack-20l-sketch-open.svg": {
+    "raw": "1b42557ed769d1b7371cda7841e4644bf354ceec64db68d91ef6a411dce836a0",
+    "frame": [0, 0, 1232, 2566],
+    "grid": 1,
+    "file": "46cc5cba3cf856a82b0290c159e67e6fd1d7a3bf862e90f3695180eb46bde99d"
+  },
+  "bellroy-transit-workpack-20l-sketch-side.svg": {
+    "raw": "be8c25eb9ffdfd97537002ae6b5d03cbf279331ccfe48186e252b60abfd92ebb",
+    "frame": [0, 0, 1437, 2573],
+    "grid": 1,
+    "file": "54680995055dbbbd1dc8cad1f34ebfb1caa32d1de6de0c73ebe8513b7e6e4f8d"
+  }
+}

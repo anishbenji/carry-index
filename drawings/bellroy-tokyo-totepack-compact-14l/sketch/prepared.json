@@ -1,0 +1,26 @@
+{
+  "bellroy-tokyo-totepack-compact-14l-sketch-back.svg": {
+    "raw": "424f19f6c9269fb099f71570d1902268cedb13bfc36dc1006c4db97410140bb2",
+    "frame": [0, 0, 1876, 2568],
+    "grid": 1,
+    "file": "8bfdc17381a32e999c79123e60f59a9a6e5818b1051230d5c61c687efd2f0b21"
+  },
+  "bellroy-tokyo-totepack-compact-14l-sketch-front.svg": {
+    "raw": "874acb0c0f00b7a379cff16741030534e5da6e2c325853bb496ff0d2fb9ec27d",
+    "frame": [0, 0, 1905, 2568],
+    "grid": 1,
+    "file": "cbd37df64778821f5613fdc09cacdb3d3525940d311246da1203df4839e6038c"
+  },
+  "bellroy-tokyo-totepack-compact-14l-sketch-iso.svg": {
+    "raw": "41b1afad194af7d71a8745a6ab0fc0688809fd509bfd5862b72fb627ea3b6210",
+    "frame": [0, 0, 2024, 2568],
+    "grid": 1,
+    "file": "0dc68b61aa028b3497665b5fd2c36d7ef2d31385bb24eadc03f3811b842b0926"
+  },
+  "bellroy-tokyo-totepack-compact-14l-sketch-open.svg": {
+    "raw": "c82508d7acd66cdbb57c0830703282a07788315e94246b2203b07c1dd0dc1831",
+    "frame": [0, 0, 2504, 2565],
+    "grid": 1,
+    "file": "f2a7bc1631347b90c385f3eeb020de15a8632240827147541cc7aaa3f7e35b07"
+  }
+}

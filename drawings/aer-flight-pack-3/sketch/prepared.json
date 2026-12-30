@@ -1,0 +1,26 @@
+{
+  "aer-flight-pack-3-sketch-back.svg": {
+    "raw": "eacd7d8981b8ad0f3e922dd8d48d9a914395d123039b331ac812eadd1888e549",
+    "frame": [0, 0, 836, 989],
+    "grid": 1,
+    "file": "a461d2a2178fef8687d7ab1e02f267237cec7d539f37a6ea0091cf5ac33893f3"
+  },
+  "aer-flight-pack-3-sketch-front.svg": {
+    "raw": "559c7e2202d9b28639f11230bfaa6c9c924af3417165be10ae91961c3b75b1d5",
+    "frame": [0, 0, 832, 991],
+    "grid": 1,
+    "file": "616f7a67be2f908dd94c2453650cf7b307eee9323c06c9dd5c541bbd41460079"
+  },
+  "aer-flight-pack-3-sketch-iso.svg": {
+    "raw": "4057659cd793aa2f21e959cafba6c9dfc219beddc68a9831bd4de8f296ed2e53",
+    "frame": [0, 0, 815, 994],
+    "grid": 1,
+    "file": "22235f3d39be62aac68d9c6def9844fd9de3940a0abd802144410887cecabed5"
+  },
+  "aer-flight-pack-3-sketch-side.svg": {
+    "raw": "320421b9e3e10ae049fb82def217b3b0b0696f8d0e5887474522750e2853fe31",
+    "frame": [0, 0, 757, 976],
+    "grid": 1,
+    "file": "d2ea316312c76e65693bc0e46180d815b0e52785f1a064a452d37f35e73d4cfb"
+  }
+}

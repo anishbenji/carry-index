@@ -1,0 +1,32 @@
+{
+  "db-weigh-lighter-backpack-25l-sketch-back.svg": {
+    "raw": "64445c45c2a2e1fa74dffa133d34fae8ebbc0272e3ef2a10403b2cb6d7a091ec",
+    "frame": [0, 0, 1580, 2500],
+    "grid": 3,
+    "file": "5bea52bc2c12b2659427b87ea90be7e008e2955a7e50c636b204df2e5d0c1491"
+  },
+  "db-weigh-lighter-backpack-25l-sketch-front.svg": {
+    "raw": "6bda6990b1f34ec5e214a96f0976997ce27d37527e3e67f4a5b64bd736e9a0ac",
+    "frame": [0, 0, 1290, 2500],
+    "grid": 3,
+    "file": "68d1b8cadfb7f7a492a1f95c7a1ad3782d5ef9d37c7ae5a33e1cf1f4677f9884"
+  },
+  "db-weigh-lighter-backpack-25l-sketch-iso.svg": {
+    "raw": "382f3cf9b75cb0feafb94d6a5551306475e716f1b5c9c62d1a1ae7ae8dee5a5e",
+    "frame": [0, 0, 1446, 2500],
+    "grid": 3,
+    "file": "2fd1247ca3e6282bfaa55bc7b60cb553b0ae68021c7d64db622c8c9e683da6dd"
+  },
+  "db-weigh-lighter-backpack-25l-sketch-open.svg": {
+    "raw": "3be56080c2434104d4ffd1251181e1dba43ac57c5def8909749ac6e4455dc7c7",
+    "frame": [0, 0, 2683, 2500],
+    "grid": 3,
+    "file": "d258f4441c9b53304cfe41a4db9963e783bde781b70061c0b19016fb1533b24a"
+  },
+  "db-weigh-lighter-backpack-25l-sketch-side.svg": {
+    "raw": "cc9d8b2707fc6d89a1df39e0295f176e4ca4a213b583ad1cd0e2e68984ed0494",
+    "frame": [0, 0, 1121, 2500],
+    "grid": 3,
+    "file": "8fddc065b62131a4971d8a1336562769e2ca755b5f0d048f2a08350e1735d24e"
+  }
+}

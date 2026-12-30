@@ -1,0 +1,26 @@
+{
+  "tomtoc-terra-a27-portable-pouch-sketch-front.svg": {
+    "raw": "f3fa21838281dc1d50d653aa7796993daa986e1135e99807a82ee090701538fe",
+    "frame": [0, 0, 4344, 2634],
+    "grid": 1,
+    "file": "a734315c1b46926e99c850e0d45d2d6c451ddc245ad9b36e4fd1f6ba6d725498"
+  },
+  "tomtoc-terra-a27-portable-pouch-sketch-iso.svg": {
+    "raw": "42c44a809d22a7b3796c2418ba2acaf535265f104806b4f2047da6ce372040db",
+    "frame": [0, 0, 4356, 2946],
+    "grid": 1,
+    "file": "7acb2f2a3ca653ca5606569de397a058070a623f215556f487cd12987d4ffca7"
+  },
+  "tomtoc-terra-a27-portable-pouch-sketch-open.svg": {
+    "raw": "442996c88fb812fa006ddf598b7057c4e64c915048c1ea3cc706a1d46315b5a6",
+    "frame": [0, 0, 4398, 3798],
+    "grid": 1,
+    "file": "2dcef82f61191f474f7d695399b2e4e212d0686de11104953de2ee5de2c6b371"
+  },
+  "tomtoc-terra-a27-portable-pouch-sketch-side.svg": {
+    "raw": "78a3767342185547a517f825ea143f944e81ceb6b902c2986afd27966a1349b9",
+    "frame": [0, 0, 2583, 4319],
+    "grid": 1,
+    "file": "2ed2965c7bc46bd15c5773fdfc03cdb7357561f69d688f4f31cca30c4027eb83"
+  }
+}

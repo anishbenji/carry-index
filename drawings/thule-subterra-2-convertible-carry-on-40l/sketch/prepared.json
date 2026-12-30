@@ -1,0 +1,26 @@
+{
+  "thule-subterra-2-convertible-carry-on-40l-sketch-back.svg": {
+    "raw": "78ea17d07ede0e2a26feb98c3688f94520b6ca42a823340e8fffd61f2cd2e459",
+    "frame": [0, 0, 1770, 2500],
+    "grid": 1,
+    "file": "51d5d5d7edf5d6683be93dadbbeb145690c2ac152d5a4aa89ac97aa517cc49c6"
+  },
+  "thule-subterra-2-convertible-carry-on-40l-sketch-front.svg": {
+    "raw": "be8de6da56aebbf2ebe7b96f4636b9e5b4cbc4100934f63dfae8499b111e6f23",
+    "frame": [0, 0, 1726, 2500],
+    "grid": 1,
+    "file": "2d89483fe113156590a6851abe0d9d9b8f11e0dafeac01dfa3405684be480b0a"
+  },
+  "thule-subterra-2-convertible-carry-on-40l-sketch-iso.svg": {
+    "raw": "64fed5047636e74c5b38734bf7c105c2589f9a10b13d8c9893d6be73bf570ab3",
+    "frame": [0, 0, 1962, 2500],
+    "grid": 1,
+    "file": "0f9713e4e8b30a72752c733ec9fcf9540a55296b525ad4a45966da74bd6ffaa0"
+  },
+  "thule-subterra-2-convertible-carry-on-40l-sketch-open.svg": {
+    "raw": "6accefd02335e4baed60f0fbf12e1ff99c5b0cb654b4fb6d2209f75fbaee4ae4",
+    "frame": [0, 0, 3625, 2500],
+    "grid": 1,
+    "file": "a6e5be06af572e3837fc18d74635ad9200b9a0d521df9ea4478ae9c6756dba93"
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "bagsmart-blast-28l-sketch-back.svg": {
+    "raw": "5023a53f2e238e95cd7345fe936142736fba2a11a6fbbfd5dbc4ce2a14c3945b",
+    "frame": [0, 0, 3042, 4518],
+    "grid": 1,
+    "file": "84364d882f7ff8933cb27b897ef29ed025a51966f60ab1c1c390adba82317d4b"
+  },
+  "bagsmart-blast-28l-sketch-front.svg": {
+    "raw": "6c26bc900dbaa80b97662012e0796a7049324a910f875585fe762423a477cae6",
+    "frame": [0, 0, 2580, 4450],
+    "grid": 1,
+    "file": "4a91c12cde3f674c53764efd01c3391a8dc172cc828cd08467b39237c42ae6ec"
+  },
+  "bagsmart-blast-28l-sketch-iso.svg": {
+    "raw": "3e861ca50d5b425c4c0d56fa436b93eba7aecbbdd462b0d20914ab28a2cb0112",
+    "frame": [0, 0, 2915, 4350],
+    "grid": 1,
+    "file": "c1586003f193c6868d33d02813f63078858caea14cb28b23db8928773b3cc913"
+  },
+  "bagsmart-blast-28l-sketch-open.svg": {
+    "raw": "86c3f2933ef38b2ae9d38fc778337385012fd47535945dee3ac6d5de706e3851",
+    "frame": [0, 0, 4098, 4530],
+    "grid": 1,
+    "file": "7ec90b3b66ec682ec71d65c799217081a4fcc17ffed24096f56ded9b74b72e0b"
+  },
+  "bagsmart-blast-28l-sketch-side.svg": {
+    "raw": "e416c27a6d55e2c105f660b491fb2486c915713233e2fb262bfa11a583a748df",
+    "frame": [0, 0, 1435, 3995],
+    "grid": 1,
+    "file": "d0a06ff73fe0a8dad0b67758ce9c6fc3dacd2b173180f7dff17be636a5101bc9"
+  }
+}

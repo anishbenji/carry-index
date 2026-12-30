@@ -1,0 +1,26 @@
+{
+  "moment-everything-backpack-17l-sketch-back.svg": {
+    "raw": "d619c8d4e90f12aceb560222bc6355a19076cf7e8a3de6bd11cb93ddc0a31972",
+    "frame": [707, 315, 2071, 2950],
+    "grid": 1,
+    "file": "eca5140c2eae37e5e9b50cd4113d206cfa3e728ad3454ce601897e3000e59537"
+  },
+  "moment-everything-backpack-17l-sketch-front.svg": {
+    "raw": "a04dcf1df4dab110d231db3eaf98d3a680beb24918fcfa3f5c2317c849bea84c",
+    "frame": [625, 173, 2252, 3106],
+    "grid": 1,
+    "file": "c75326aeaa74f95b70474a91bb100d503212f5961e6503394da6b387e9b2a7aa"
+  },
+  "moment-everything-backpack-17l-sketch-iso.svg": {
+    "raw": "f8f5aabec713377a418d91f60120ec56b4806edf33f2513062d0b3d77a47b92a",
+    "frame": [602, 127, 2366, 3141],
+    "grid": 1,
+    "file": "9e1f195a38efef1a982ceda94b778071db4be1e13b31c4d78cf1da0931089af2"
+  },
+  "moment-everything-backpack-17l-sketch-side.svg": {
+    "raw": "7908e4147a16ea8781659dfd3f2c826128ffde0fd31bdc2a2aeb8403a386bf5b",
+    "frame": [632, 144, 2292, 3137],
+    "grid": 1,
+    "file": "882bb5502dbef9cbfd7184518fbc24cdade58fcb27c86d30d0592b8fa444093d"
+  }
+}

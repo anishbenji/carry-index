@@ -1,0 +1,26 @@
+{
+  "bellroy-classic-daypack-21l-sketch-back.svg": {
+    "raw": "d570eeb088befafa77390d7cb818cbf424fed85c6b7a2ccde565adac6102e816",
+    "frame": [0, 0, 1113, 1626],
+    "grid": 1,
+    "file": "7a5f2019a5e4868a8c7a82c40a768e84f70197fe5c802e0889d7c67d222894f2"
+  },
+  "bellroy-classic-daypack-21l-sketch-front.svg": {
+    "raw": "7d3b5c689530129cc42143efe13fa9a2a38550498a1663f1f08989aca0698b95",
+    "frame": [0, 0, 1127, 1623],
+    "grid": 1,
+    "file": "17530672934896a945a40a04b3657dc88ef2ca3ab6f83887d61b42c9594b8ab9"
+  },
+  "bellroy-classic-daypack-21l-sketch-iso.svg": {
+    "raw": "1d1f9facd801a59bb182ad52c2324de13699032fbb70526be6a309ad5a0811b6",
+    "frame": [0, 0, 1233, 1630],
+    "grid": 1,
+    "file": "28ada625feb50a9713d0bc0d42c1eb353041a7742f88e87db6b0b8937f4f8929"
+  },
+  "bellroy-classic-daypack-21l-sketch-open.svg": {
+    "raw": "ac53e7a072f8163dc0e92429d353ee60ee697005ad562c44af5c50ad172997b4",
+    "frame": [0, 0, 1249, 1633],
+    "grid": 1,
+    "file": "582e17e470ea3e02630d68fa5d8c7b867075ff9ca279b5e580534d86ffde3904"
+  }
+}

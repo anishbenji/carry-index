@@ -1,0 +1,32 @@
+{
+  "aer-city-sling-3-sketch-back.svg": {
+    "raw": "ea66eae5f78f375607c830a6d2e1a16cf30091a016dbe69d0bca6f55737d2be2",
+    "frame": [0, 0, 7155, 2500],
+    "grid": 1,
+    "file": "f32d252d449de300e75778c04df73c1f3c0c362eabeb4038dbfa7b9edaeca07c"
+  },
+  "aer-city-sling-3-sketch-front.svg": {
+    "raw": "8e10fc1387cf1bae8e01dd49d6797085bef7e2c0e32d1790c87cfa367b1d723a",
+    "frame": [0, 0, 6726, 2500],
+    "grid": 1,
+    "file": "a9e7e12a781347c29a0ad48a7e778c99f9664a0f264dfc9ee94d045f01e1c74f"
+  },
+  "aer-city-sling-3-sketch-iso.svg": {
+    "raw": "de56c35f15180e281dafa8f7740b75d486f39ae99b54a5391ac5d0ec417aeacb",
+    "frame": [0, 0, 5991, 2500],
+    "grid": 1,
+    "file": "37170cffecc37d2059f6ba174f10dcccda451def86f37aec087dae6224fa0f43"
+  },
+  "aer-city-sling-3-sketch-open-2.svg": {
+    "raw": "1fed4fd85c05190b21a39e61e9393cb5069fce2a788ef61d4e3884abfc77304d",
+    "frame": [0, 0, 7320, 2500],
+    "grid": 1,
+    "file": "9c6703e28fb27c3a23e0c5d34f6a1fec035e789baf77979f3424ccb122229370"
+  },
+  "aer-city-sling-3-sketch-open.svg": {
+    "raw": "9ddb9b7ba8c9c235a16d5baf9506342ed7eba1d81f76140658b1360716b1958b",
+    "frame": [0, 0, 6083, 2500],
+    "grid": 1,
+    "file": "b57d5863b2e1e9845819f0099ca3c2f6414a8645043b18553aedb65d4f8ff779"
+  }
+}

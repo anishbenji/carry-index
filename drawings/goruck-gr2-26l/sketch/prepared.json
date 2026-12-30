@@ -1,0 +1,38 @@
+{
+  "goruck-gr2-26l-sketch-back.svg": {
+    "raw": "d1df4824c292a126be7d0f4456a99343050bd6de553ec8a85c7525b767c10074",
+    "frame": [0, 0, 1998, 2575],
+    "grid": 1,
+    "file": "04bcdb75b11c4d8bb89dfab84cd548276e20edb3a3ac63ce9bc649a5a7d4de96"
+  },
+  "goruck-gr2-26l-sketch-front.svg": {
+    "raw": "3883827c779893fc321ac4ddf7a1a6b5e6dc0e32a115a5f2d753d37e4a222890",
+    "frame": [0, 0, 1842, 2500],
+    "grid": 3,
+    "file": "541b12de1d9e5e8918927e9f4a23007c916c633edd9762f6661fbfeff3bb1cd8"
+  },
+  "goruck-gr2-26l-sketch-iso.svg": {
+    "raw": "b7d5849b8e845add4852153cb5ad340d629eb2093bffae787e7ea1770c9ca148",
+    "frame": [0, 0, 2038, 2500],
+    "grid": 3,
+    "file": "96475185fe4547e9148b8d1b1193231419436d41e0113889a24b0f2b8c8a12a6"
+  },
+  "goruck-gr2-26l-sketch-open-2.svg": {
+    "raw": "2736ea3c1f9dd2df6e6440d31cb9216dd76edb57e21325cc02993097207bd774",
+    "frame": [0, 0, 2945, 2500],
+    "grid": 3,
+    "file": "d972f01541b136f2a9d8f0c5abcc911b37861ce2906104ba9b08eb065f9431f5"
+  },
+  "goruck-gr2-26l-sketch-open.svg": {
+    "raw": "418f77982ce5c77b3bc6cce462e2622e5a9132a19d2b00b5de1aba28f8820862",
+    "frame": [0, 0, 3214, 2500],
+    "grid": 3,
+    "file": "7581bd5aa36461ace43e7938d547d4846241c087317aa4ea0ba95b0b61d11210"
+  },
+  "goruck-gr2-26l-sketch-side.svg": {
+    "raw": "d89c9e4af2eb05642edd280c5716347743e26a6108f5ae780b609c1c3880c8ce",
+    "frame": [0, 0, 2015, 2500],
+    "grid": 3,
+    "file": "38e979db072d7fdefc712511dfca24308a83fcdb6db8099650d12ed351f89c97"
+  }
+}

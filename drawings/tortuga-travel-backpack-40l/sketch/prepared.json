@@ -1,0 +1,32 @@
+{
+  "tortuga-travel-backpack-40l-sketch-back.svg": {
+    "raw": "b76fded39efeb2aaedbf2ab51d48a042cd3d9b8a9e3ee2720e9d516a338fb362",
+    "frame": [0, 0, 1621, 2500],
+    "grid": 1,
+    "file": "b0b3ea4b5e8a52de264a3b4a71dccb2801ac7eb6613839f1cdb8717765ea79d2"
+  },
+  "tortuga-travel-backpack-40l-sketch-front.svg": {
+    "raw": "8253e309e42af37e70bc9a7e275cc375b24c70e6eb1de816ce60a331adc4bd22",
+    "frame": [0, 0, 1586, 2500],
+    "grid": 1,
+    "file": "201f39aad85ccee545bfe679638a2f23ef8c2ffeba9dedb23b833c418ae0baa1"
+  },
+  "tortuga-travel-backpack-40l-sketch-iso.svg": {
+    "raw": "2abd442599e880d0815eed77371fd47f0e873b5d4195c864c7bc7f9d868259be",
+    "frame": [0, 0, 2112, 2500],
+    "grid": 1,
+    "file": "ece96c54793d806a936916ca35221bd1055ed5781eb559064230227979f6b90d"
+  },
+  "tortuga-travel-backpack-40l-sketch-open.svg": {
+    "raw": "0b9a552b0ea0b7dd19386b508af5116c1db4e7ab40c325ec0ab884b729010b81",
+    "frame": [0, 0, 3156, 2500],
+    "grid": 1,
+    "file": "95d585d2016eec39641667996a480368891b5d0e46c7ae36c80f715fbfe68f6f"
+  },
+  "tortuga-travel-backpack-40l-sketch-side.svg": {
+    "raw": "654ff6bf799536199b4e1d568d683819be926264a6b3b06cc62ed6a1dbbf1221",
+    "frame": [0, 0, 2374, 2500],
+    "grid": 1,
+    "file": "057c17caf33495da96d3e465103c63268b08c2b26b6ea26b472baeabcdf0dff5"
+  }
+}

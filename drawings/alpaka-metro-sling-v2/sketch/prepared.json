@@ -1,0 +1,26 @@
+{
+  "alpaka-metro-sling-v2-sketch-back.svg": {
+    "raw": "4fd8353fe21772ad6414e8c475201bc8fce1d91fef8590bfea93728df067650d",
+    "frame": [243, 271, 514, 679],
+    "grid": 1,
+    "file": "c319d45a92c61859049830e67434a7fdb740a005b6a358db440938d7871ee5a7"
+  },
+  "alpaka-metro-sling-v2-sketch-front.svg": {
+    "raw": "126a5d2726194c615b4677ddefba789504133f9866bdca423ba14df5449ece45",
+    "frame": [253, 266, 531, 706],
+    "grid": 1,
+    "file": "0a6001de6fb0bcb318626f888cb3f3629f2ed5d499cb5ca9ae3efdae3f3e4272"
+  },
+  "alpaka-metro-sling-v2-sketch-iso.svg": {
+    "raw": "8c475ff2f658541434f5acb0bd54e8cba7bbc237f1dbc063f84cd06168d29e7a",
+    "frame": [319, 191, 490, 887],
+    "grid": 1,
+    "file": "9cde5f1747ba7195c9371b0af7b5e58255b589ef37b5bf34cda35c13810bce13"
+  },
+  "alpaka-metro-sling-v2-sketch-open.svg": {
+    "raw": "737ae5fdda9fcee40c7a7c40fa123a52c0c602c04e00a3dbfebd6dc8629170af",
+    "frame": [57, 475, 533, 725],
+    "grid": 1,
+    "file": "1081015cfea139f145ff819af7d8b51bba454af9ad09a1db8ae01a8073dc4536"
+  }
+}

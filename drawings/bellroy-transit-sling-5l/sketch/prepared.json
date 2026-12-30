@@ -1,0 +1,26 @@
+{
+  "bellroy-transit-sling-5l-sketch-back.svg": {
+    "raw": "9af0b2f05a8ae1115841e4fa3a345b438ab8f4aeb053b42ced881911dfeb2279",
+    "frame": [0, 0, 4491, 2579],
+    "grid": 1,
+    "file": "63009fc598971dd13f34df480b6bb999ce3acb85f1cc6528ec3b1ec33050171c"
+  },
+  "bellroy-transit-sling-5l-sketch-front.svg": {
+    "raw": "19c71e44798bb53d56815bd31fa969e3dcfa6f9be470371c9b2446bfc7171e30",
+    "frame": [0, 0, 4200, 2577],
+    "grid": 1,
+    "file": "bd96ededa524d3720d763a1afdb16e434f3772d77791740a709559d7f051f52c"
+  },
+  "bellroy-transit-sling-5l-sketch-iso.svg": {
+    "raw": "0fe126dcfbc65a82dce1b61576e0a3c3eb2572bed074904ecca29b77555d3b83",
+    "frame": [0, 0, 2700, 2573],
+    "grid": 1,
+    "file": "6fdad5b031183878b5dfeff7ec4af5bcb862522ce0ae885f0e1b5cb5f252451c"
+  },
+  "bellroy-transit-sling-5l-sketch-open.svg": {
+    "raw": "76f2c5fd77b8943863d05457b0d6a5a21b7097f093d29d9db683b52134bb5b75",
+    "frame": [0, 0, 2649, 2567],
+    "grid": 1,
+    "file": "73b420ab2663834cb8f58ce7d6e085d4ec960012d51cf5063ee47f76a7200f08"
+  }
+}

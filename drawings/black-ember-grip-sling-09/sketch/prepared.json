@@ -1,0 +1,20 @@
+{
+  "black-ember-grip-sling-09-sketch-front.svg": {
+    "raw": "8d4f7059ea2e97defd04a49ad1519201c0b9f582e580ea02bbeb3a8878f09c5d",
+    "frame": [89, 423, 889, 500],
+    "grid": 1,
+    "file": "77dc5abd94c72ecc0e73d76c094d5fe6b103bb6ca3e52cb6226238f42f0017a9"
+  },
+  "black-ember-grip-sling-09-sketch-iso.svg": {
+    "raw": "c73a36f4bf84c2d164854f967363e35ef3e780863b0bc2b246512f02fc33177a",
+    "frame": [202, 317, 742, 538],
+    "grid": 1,
+    "file": "1404ca82fe5bbab15b3b886c841f061e5441a5635418f156caf180a94b2bac72"
+  },
+  "black-ember-grip-sling-09-sketch-side.svg": {
+    "raw": "5014408d1bd0427bdaab43d96ba1795dae4d01a710f0ff96efe966b2c525477f",
+    "frame": [59, 211, 1098, 731],
+    "grid": 1,
+    "file": "acc85629316b5fe15e8ed2b91f5c48e63b9c1d7171150e815f411147e2b1b7b9"
+  }
+}

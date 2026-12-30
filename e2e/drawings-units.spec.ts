@@ -1,41 +1,22 @@
 import { readFileSync } from "node:fs";
+import { basename } from "node:path";
 import { fileURLToPath } from "node:url";
 import type { Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
-import {
-  cleanDrawing,
-  compactDrawing,
-  gridDrawing,
-  inkFrame,
-  reframe,
-  viewBoxOf,
-  viewBoxSize,
-} from "../apps/web/build/drawings.ts";
-import { DRAWINGS, drawingFile, EXTRA_VIEWS, VIEWS } from "../apps/web/src/drawings.ts";
+import { cleanDrawing, compactDrawing, gridDrawing, inRawFrame, viewBoxOf } from "../apps/web/build/drawings.ts";
+import type { PreparedRow } from "../apps/web/build/prepared-drawings.ts";
+import { PREPARED_ROWS, readRows } from "../apps/web/build/prepared-drawings.ts";
+import { DRAWINGS } from "../apps/web/src/drawings.ts";
 import { UNITS_KEY } from "../apps/web/src/scripts/prefs.ts";
 import { formatImperial, parseUnit } from "../apps/web/src/scripts/units.ts";
-import { recordedViews } from "./drawing-catalogue.ts";
+import { comparePairs, nudged, TILE, tilesFor } from "../tools/drawings/paint.ts";
+import { approvedViews } from "./drawing-catalogue.ts";
 import { inParts } from "./parts.ts";
 
 const REPO = fileURLToPath(new URL("../", import.meta.url));
 const LISTING = "/backpacks/uhmwpe";
 const BAG = "/bags/aer-travel-pack-4-28l";
 const MULTI_BAG = "/bags/ula-dragonfly-30l";
-const COMPACTED_TODAY = new Set([
-  "cicada",
-  "cpp2",
-  "ct15l",
-  "ct15p",
-  "ct21l",
-  "ct21p",
-  "ctb26",
-  "dfly",
-  "edx",
-  "slite",
-  "tp4",
-  "wlh30",
-]);
-
 async function countLabelWrites(page: Page): Promise<void> {
   await page.addInitScript(() => {
     const w = window as Window & { __cjLabelWrites?: number };
@@ -147,81 +128,6 @@ test("in imperial every capacity on the listing and a bag page reads in litres",
   await page.evaluate((key) => localStorage.removeItem(key), UNITS_KEY);
 });
 
-const nudged = (svg: string, x: number, y = x): string =>
-  svg.replace(/(<svg\b[^>]*>)/, `$1<g transform="translate(${x} ${y})">`).replace(/<\/svg>\s*$/, "</g></svg>");
-
-// Cap canvases at 2000x2000 (4 Mpx) while tiling at 2x scale so pixel-diff bounds stay valid.
-const TILE = 2000;
-
-function tilesFor(width: number, height: number) {
-  const full = { width: Math.ceil(width * 2), height: Math.ceil(height * 2) };
-  const tiles: Array<{ x: number; y: number; width: number; height: number }> = [];
-  for (let y = 0; y < full.height; y += TILE) {
-    for (let x = 0; x < full.width; x += TILE) {
-      tiles.push({ x, y, width: Math.min(TILE, full.width - x), height: Math.min(TILE, full.height - y) });
-    }
-  }
-  return { full, tiles };
-}
-
-async function comparePairs(page: Page, svgs: string[], pairs: Array<[number, number]>, width: number, height: number) {
-  const { full, tiles } = tilesFor(width, height);
-  return page.evaluate(
-    async ({ svgs, pairs, full, tiles }) => {
-      const images: HTMLImageElement[] = [];
-      for (const svg of svgs) {
-        const url = URL.createObjectURL(new Blob([svg], { type: "image/svg+xml" }));
-        const img = new Image();
-        img.src = url;
-        await img.decode();
-        URL.revokeObjectURL(url);
-        images.push(img);
-      }
-      const canvases = images.map(() => document.createElement("canvas"));
-      let canvas = { width: 0, height: 0 };
-      let inked = 0;
-      const diffs = pairs.map(() => ({ pixels: 0, worst: 0 }));
-      for (const tile of tiles) {
-        const data = images.map((img, n) => {
-          const c = canvases[n] as HTMLCanvasElement;
-          c.width = tile.width;
-          c.height = tile.height;
-          canvas = { width: Math.max(canvas.width, c.width), height: Math.max(canvas.height, c.height) };
-          const ctx = c.getContext("2d");
-          if (!ctx) throw new Error("no 2d context");
-          ctx.drawImage(img, -tile.x, -tile.y, full.width, full.height);
-          const raw = ctx.getImageData(0, 0, tile.width, tile.height).data;
-          return new Uint32Array(raw.buffer, raw.byteOffset, raw.byteLength >>> 2);
-        });
-        const base = data[0] ?? new Uint32Array();
-        for (let i = 0; i < base.length; i++) if (base[i] !== 0) inked++;
-        for (let p = 0; p < pairs.length; p++) {
-          const [aIdx, bIdx] = pairs[p] as [number, number];
-          const a = data[aIdx] as Uint32Array;
-          const b = data[bIdx] as Uint32Array;
-          const total = diffs[p] as { pixels: number; worst: number };
-          for (let i = 0; i < a.length; i++) {
-            const av = a[i] as number;
-            const bv = b[i] as number;
-            if (av === bv) continue;
-            total.pixels++;
-            let d = Math.abs((av & 255) - (bv & 255));
-            const g = Math.abs(((av >>> 8) & 255) - ((bv >>> 8) & 255));
-            if (g > d) d = g;
-            const r = Math.abs(((av >>> 16) & 255) - ((bv >>> 16) & 255));
-            if (r > d) d = r;
-            const al = Math.abs((av >>> 24) - (bv >>> 24));
-            if (al > d) d = al;
-            if (d > total.worst) total.worst = d;
-          }
-        }
-      }
-      return { canvas, inked, diffs };
-    },
-    { svgs, pairs, full, tiles },
-  );
-}
-
 async function compareRasters(page: Page, svgs: string[], width: number, height: number) {
   const { canvas, inked, diffs } = await comparePairs(
     page,
@@ -299,91 +205,52 @@ test("the grid's rounding bound allows a long 45° line and still fails an added
   expect(moved.served.worst).toBeGreaterThan(moved.limit.worst);
 });
 
-// Chromium single-precision SVG paths drift up to 0.003 units; compare against a 0.003-unit control and 32/255 delta.
+/** A served drawing as a page shows it, cut off at its own frame less `narrower` units, in its place in its raw frame. */
+function cutAtItsFrame(served: string, { frame, grid }: PreparedRow, narrower = 0): string {
+  const [x, y, whole, height] = viewBoxOf(served);
+  const width = whole - narrower * grid;
+  const own = served
+    .replace(/ viewBox="[^"]*"/, ` viewBox="${x} ${y} ${width} ${height}"`)
+    .replace("<svg", `<svg x="${x}" y="${y}" width="${width}" height="${height}"`);
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${frame.map((n) => n * grid).join(" ")}">${own}</svg>`;
+}
+
+// Importing a drawing paints it beside its raw one (`tools/drawings/paint.ts`); this paints what the site serves.
 for (const { name, items: sets } of inParts(Object.entries(DRAWINGS)))
-  test(`the served drawings draw what the build's grid draws, closer than a 0.003 px move, and the committed drawings within the grid's rounding ${name}`, {
+  test(`the served drawings are the committed ones, and a browser paints all of each inside its own frame ${name}`, {
     tag: "@once",
   }, async ({ page, request }) => {
     test.setTimeout(120_000);
-    const WORST_LEVELS = 32;
     await page.setContent("<!doctype html><title>compare</title>");
     expect(sets.length).toBeGreaterThan(0);
     for (const [slug, code] of sets) {
-      for (const view of [...VIEWS, ...EXTRA_VIEWS]) {
-        if (!recordedViews(slug).includes(view)) continue;
-        const file = drawingFile(code, view);
-        const before = cleanDrawing(readFileSync(`${REPO}${file}`, "utf8"));
-        const response = await request.get(`/${file}`);
+      const rows = readRows(code, readFileSync(`${REPO}drawings/${code}/sketch/${PREPARED_ROWS}`, "utf8"));
+      for (const path of approvedViews(slug)) {
+        const file = path.slice(1);
+        const response = await request.get(path);
         expect(response.status(), file).toBe(200);
         const served = await response.text();
-        expect(() => cleanDrawing(served), file).not.toThrow();
+        expect(served, file).toBe(readFileSync(`${REPO}${file}`, "utf8"));
         expect(cleanDrawing(served), file).toBe(served);
-        // Compared in the committed frame; drawings.test.ts checks that the trimmed one holds all of the ink.
-        const after = reframe(served, inkFrame(before), viewBoxOf(before));
-        expect(after.length, file).toBeLessThanOrEqual(before.length);
-        if (COMPACTED_TODAY.has(code)) expect(after.length, file).toBeLessThan(before.length);
-        const { width, height } = viewBoxSize(before);
-        const gridded = viewBoxSize(after).width !== width;
-        const source = gridded ? gridDrawing(before) : before;
-        const unit = gridded ? 3 : 1;
-        const svgs = gridded
-          ? [
-              source,
-              after,
-              nudged(source, 0.003 * unit),
-              nudged(source, 0.5 * unit),
-              before,
-              nudged(before, 1 / 6, 1 / 6),
-              nudged(before, 1 / 6, -1 / 6),
-            ]
-          : [source, after, nudged(source, 0.003 * unit), nudged(source, 0.5 * unit)];
-        const pairs: Array<[number, number]> = gridded
-          ? [
-              [0, 1],
-              [0, 2],
-              [0, 3],
-              [4, 1],
-              [4, 5],
-              [4, 6],
-            ]
-          : [
-              [0, 1],
-              [0, 2],
-              [0, 3],
-            ];
-        const pass = await comparePairs(page, svgs, pairs, width, height);
-        const result = {
-          canvas: pass.canvas,
-          inked: pass.inked,
-          served: pass.diffs[0],
-          tiny: pass.diffs[1],
-          visible: pass.diffs[2],
-        };
-        if (gridded) {
-          const downRight = pass.diffs[4] ?? { pixels: 0, worst: 0 };
-          const upRight = pass.diffs[5] ?? { pixels: 0, worst: 0 };
-          const rounding = {
-            served: pass.diffs[3] ?? { pixels: 0, worst: 0 },
-            downRight,
-            upRight,
-            limit: {
-              pixels: Math.max(downRight.pixels, upRight.pixels),
-              worst: Math.max(downRight.worst, upRight.worst),
-            },
-          };
-          const moved = `${file} on the grid: ${JSON.stringify(rounding)}`;
-          test.info().annotations.push({ type: "grid pixels", description: moved });
-          expect(rounding.served.pixels, moved).toBeLessThan(rounding.limit.pixels);
-          expect(rounding.served.worst, moved).toBeLessThanOrEqual(rounding.limit.worst);
-        }
-        const summary = `${file}: ${JSON.stringify(result)}`;
-        test.info().annotations.push({ type: "pixels", description: summary });
-        expect(result.inked, summary).toBeGreaterThan(1000);
-        expect(result.served?.pixels, summary).toBeLessThanOrEqual(result.tiny?.pixels ?? 0);
-        const worst = Math.max(WORST_LEVELS, result.tiny?.worst ?? 0);
-        expect(result.served?.worst, summary).toBeLessThanOrEqual(worst);
-        expect(result.visible?.worst, summary).toBeGreaterThan(worst);
-        expect(result.visible?.pixels, summary).toBeGreaterThan(result.tiny?.pixels ?? 0);
+        const row = rows[basename(file)];
+        if (!row) throw new Error(`${file} has no row`);
+        const [, , width, height] = row.frame;
+        const { inked, diffs } = await comparePairs(
+          page,
+          [inRawFrame(served, row), cutAtItsFrame(served, row), cutAtItsFrame(served, row, 2)],
+          [
+            [0, 1],
+            [0, 2],
+          ],
+          width,
+          height,
+        );
+        const [own, narrower] = diffs;
+        expect(inked, file).toBeGreaterThan(1000);
+        // Ink cut off turns pixels from black to white; an edge smoothed another way changes them by less than a third.
+        expect(own?.worst, file).toBeLessThan(128);
+        // The frame ends within two units of the ink, so one that much narrower must fail.
+        expect(narrower?.worst, file).toBeGreaterThan(128);
       }
     }
   });

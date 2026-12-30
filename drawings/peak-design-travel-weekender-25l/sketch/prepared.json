@@ -1,0 +1,32 @@
+{
+  "peak-design-travel-weekender-25l-sketch-back.svg": {
+    "raw": "b6e3cc0f763f9211a1ee8ac2b631d7174f8471726554a90c95f596d118fb72d8",
+    "frame": [0, -35, 2851, 2536],
+    "grid": 1,
+    "file": "683107c66f10025c843af984cfb6e6acd402002bfff1ac927650b96b3907a8db"
+  },
+  "peak-design-travel-weekender-25l-sketch-front.svg": {
+    "raw": "954af697b52a9e35830fa679bcdae9e84d19ddfb1cf3513694b6fa3ec7fd2ea4",
+    "frame": [0, 0, 2822, 2500],
+    "grid": 1,
+    "file": "acf6e3389734b3030f35982d600dfc0c7dffe26378198e120b217d1b926bc1d0"
+  },
+  "peak-design-travel-weekender-25l-sketch-iso.svg": {
+    "raw": "46070ac1d9e802753b4f2c1317b8bf92e8e94a527b2ffcf1f7a4c1806b8120c3",
+    "frame": [0, 0, 2705, 2500],
+    "grid": 1,
+    "file": "077289f7045b87173b5cc8caf8f292f342962b9c8d55bf7c6ef54c496ff7abde"
+  },
+  "peak-design-travel-weekender-25l-sketch-open.svg": {
+    "raw": "b305c2cfd7aa5072e0daaf7aca4c183cb175ea469c5f9cc548656ea10234cd19",
+    "frame": [0, 0, 2892, 2500],
+    "grid": 1,
+    "file": "56f53c85adda600f74ca0de462417ca52023b57c810c3d4e6850eb7e718cf861"
+  },
+  "peak-design-travel-weekender-25l-sketch-side.svg": {
+    "raw": "06da58c7a2a50eff8c505b2b7da9d5d5d0ccbde8f004cdadd6d906fe9ac44a8d",
+    "frame": [0, 0, 2171, 2500],
+    "grid": 1,
+    "file": "4932e41dbd4ec627e7a8347dfd933ba68dd8d24e57463f2b59e619c3c32c4bae"
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "bellroy-venture-sling-9l-sketch-back.svg": {
+    "raw": "de7ab2724eb8fd43b7e73ae19f45f0a8b92eba82f4c43c0a8c2bb939411766e8",
+    "frame": [0, 0, 5946, 2600],
+    "grid": 1,
+    "file": "39a2134381c721f28a3e1c5d4604bf3e5944a5a9806c4de45e26e117186d6d85"
+  },
+  "bellroy-venture-sling-9l-sketch-front.svg": {
+    "raw": "717b5b65e9820dea70205d51346fbcc2894391f4093ae4e261a94ccb96ac4042",
+    "frame": [0, 0, 6239, 2593],
+    "grid": 1,
+    "file": "c4c95724850b61aad189ad5e34d4d44a832b1c3fc7d63d41143ef3b0098b61b9"
+  },
+  "bellroy-venture-sling-9l-sketch-iso.svg": {
+    "raw": "afe943a26c340863e397a9f2ead6be1c68749b3058e5eb34867a8150cdd26108",
+    "frame": [0, 0, 2078, 2578],
+    "grid": 1,
+    "file": "d55d5c7af1ee8a99999e23b293d99e6b990e302d4fceb3a51216a2704f9173bb"
+  },
+  "bellroy-venture-sling-9l-sketch-open.svg": {
+    "raw": "fb69acbc6bdc2a2fd3c09556be54ca7749ea5d0981d4b746b2f4ca0e80e16bda",
+    "frame": [0, 0, 4825, 2585],
+    "grid": 1,
+    "file": "91bb2f917c62de7176e23846ca6a007ac66d59663caa074431f7263958da34ab"
+  }
+}

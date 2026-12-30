@@ -1,0 +1,26 @@
+{
+  "thule-subterra-2-travel-backpack-26l-sketch-back.svg": {
+    "raw": "cdeaf0fe141e94702e304d349c59ebb7cbe0f216591b70ad97cad9af67b7066c",
+    "frame": [0, 0, 1634, 2500],
+    "grid": 1,
+    "file": "b80976b47a7990e5d1d7c3939bf07fe9b4eb2c7dbfc23e787a94a4aa6c8aec6b"
+  },
+  "thule-subterra-2-travel-backpack-26l-sketch-front.svg": {
+    "raw": "02a3f13625e3d201b5c4ae7f3628eef19ab07a7d64d2a66bacf60c25900d3779",
+    "frame": [0, 0, 1755, 2500],
+    "grid": 1,
+    "file": "9a514584ac0bd1f4999b64c7f726783853ee162abdf475136e88cd7007246134"
+  },
+  "thule-subterra-2-travel-backpack-26l-sketch-iso.svg": {
+    "raw": "0d65d3a7da2ba874ad8ae949dcb113d311d67bbe511207c040be2666e1d68d3d",
+    "frame": [0, 0, 2004, 2500],
+    "grid": 1,
+    "file": "909cdc42cb1b711ecbe146390c68ea82e75f4a9bdcd1699f521214784538b90b"
+  },
+  "thule-subterra-2-travel-backpack-26l-sketch-open.svg": {
+    "raw": "38bf2b08cd0ad470d832fdf4243984d3f0585a1b0589db4f36b174d2a2c6162f",
+    "frame": [0, 0, 1596, 2500],
+    "grid": 1,
+    "file": "d681be205d69ce5c0de442158861480c7f53134d5e6b551b7846e7d31754cd1a"
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "matador-30l-packable-duffel-sketch-back.svg": {
+    "raw": "38b92e7a0c6e5f70496ebd82e4160dc382b81f41187cc31dd7620b6154c98498",
+    "frame": [24, 0, 1172, 655],
+    "grid": 1,
+    "file": "3b8345a2dc703e939af305a04bbf27083a5b9e8b26d41e634ecc2dbba8ede9cb"
+  },
+  "matador-30l-packable-duffel-sketch-front.svg": {
+    "raw": "2dcb6675d4d75dbbc163b51e5f0d365c1be222ad51e76d4edad1071739498321",
+    "frame": [11, 43, 741, 443],
+    "grid": 1,
+    "file": "ceb90a019d7c246ec7ccd59bff03c17ba604f4c2676d84ec0496618c2431c72c"
+  },
+  "matador-30l-packable-duffel-sketch-iso.svg": {
+    "raw": "c49f5d9a4e81074d3fe6e4b14220e807a1bbcdba24fd33c761ab1a90f4d5df27",
+    "frame": [146, 171, 673, 441],
+    "grid": 1,
+    "file": "e6ecb8824457135faa9c479b9f4844ebf99dc53704996998d7e6ee1d54ef2f1c"
+  },
+  "matador-30l-packable-duffel-sketch-open.svg": {
+    "raw": "c3e275bfd3a344f706656648da80a7fc79dc4a6290aa08596c9f1e7f693ce89d",
+    "frame": [17, 14, 797, 700],
+    "grid": 1,
+    "file": "2132614212b0af9b0cbd272ce16522095bedb0fea93a69aed9e3e03706bd7705"
+  }
+}

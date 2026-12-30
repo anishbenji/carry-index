@@ -7,6 +7,7 @@ import type { Block } from "../src/markdown.ts";
 import type { Article } from "../src/notes.tsx";
 import type { StaticPage } from "../src/render.tsx";
 import { CATALOGUE } from "./fixtures.ts";
+import { prepareFixtures } from "./prepare-fixtures.ts";
 
 const app = fileURLToPath(new URL("../", import.meta.url));
 const HEADERS = "/*\n  Content-Security-Policy: default-src 'none'\n";
@@ -150,6 +151,7 @@ describe("a refused drawing view (35 r8, P1)", () => {
           '<svg viewBox="0 0 10 20"><path d="M0 0L10 0L10 20L0 20Z"/></svg>',
         );
       }
+      prepareFixtures(root);
       const approved = [
         { view: "front", file: drawingFile(code, "front") },
         { view: "side", file: drawingFile(code, "side") },

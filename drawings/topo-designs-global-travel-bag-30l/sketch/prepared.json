@@ -1,0 +1,32 @@
+{
+  "topo-designs-global-travel-bag-30l-sketch-back.svg": {
+    "raw": "da76ad7550cbb609ca26bebd4d44cc0fae6c723a2287d3e5a15d15994030aad7",
+    "frame": [0, 0, 2795, 3950],
+    "grid": 1,
+    "file": "67fcec24bd175d16488de1c66a943d63252f143ed3db4dfb301e976765564328"
+  },
+  "topo-designs-global-travel-bag-30l-sketch-front.svg": {
+    "raw": "78539bfaf4e32e91550dab813672dad4615f7fdafa30debbdceeb3895e087dd6",
+    "frame": [0, 0, 3390, 4626],
+    "grid": 1,
+    "file": "c95906653c0882d14dde9c320ddcfb3b0ad5daf3791c528435185fbba0940d0c"
+  },
+  "topo-designs-global-travel-bag-30l-sketch-iso.svg": {
+    "raw": "a13eed8f140d304e55401c394102b1ea10e1e6c44757f50685829d84edd081f2",
+    "frame": [0, 0, 2685, 4085],
+    "grid": 1,
+    "file": "2f69f0e4730e4acf1332f8d1f32b92dc75ef2e087c739e4b25f5bbd076b6da2a"
+  },
+  "topo-designs-global-travel-bag-30l-sketch-open.svg": {
+    "raw": "f3b7e6463a91fef8c2a4a683da60b95323239edcd077dea67df57bb16c7985ab",
+    "frame": [0, 0, 2792, 4048],
+    "grid": 1,
+    "file": "e08da87b7c4b07552605a4bf8f0201918171ea9fe8b4b957bebb3c616fba9126"
+  },
+  "topo-designs-global-travel-bag-30l-sketch-side.svg": {
+    "raw": "f66de577aaf321997c2711a091d26fe65585120974ce0f0bf8f9031d5f7bfb92",
+    "frame": [0, 0, 2070, 4280],
+    "grid": 1,
+    "file": "c17f099883014f7072e146acb3e10947ae0278f515d802f460080223b22af5a2"
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "tom-bihn-aeronaut-30-sketch-back.svg": {
+    "raw": "a059e2a00a0a42be55c2f64a8572ae07aa0c74ffb8fc2c874a3ec5bfcb1162a5",
+    "frame": [0, 0, 1224, 933],
+    "grid": 1,
+    "file": "37305975d222373694ef29951104821142a68f993e011ec06d72b20764e9d3d9"
+  },
+  "tom-bihn-aeronaut-30-sketch-front.svg": {
+    "raw": "4763347e4a8aa7323e48e64c4be33d0fd0431f4002637b27a283208a36f89fd3",
+    "frame": [15, 13, 1843, 1275],
+    "grid": 1,
+    "file": "91d929c795c480c04022b6be9881326a712337c70368c159ecf73a3f77f16272"
+  },
+  "tom-bihn-aeronaut-30-sketch-iso.svg": {
+    "raw": "c01a29f521dda1ff5618a311381f9fcfba8bab29ee79c01ee5d622640f879b0c",
+    "frame": [8, 2, 707, 624],
+    "grid": 1,
+    "file": "63a528b58b49921eae33941019c147ed287b8b81de95bb714455c2edc7887934"
+  },
+  "tom-bihn-aeronaut-30-sketch-side.svg": {
+    "raw": "33f4b308a004d8c23ec8d3f9e580b42e82339f79c667c6e3d1010526611fe8a8",
+    "frame": [1, 2, 371, 622],
+    "grid": 1,
+    "file": "3befaef78291dbb8b2570751aff0de8b29d953c7251fb0099528ce4c983ff32f"
+  }
+}

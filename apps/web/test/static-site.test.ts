@@ -67,7 +67,7 @@ const repo = fileURLToPath(new URL("../../../", import.meta.url));
 const REAL_EXPORT = `${repo}packages/pipeline/src/cli/export.ts`;
 // The drawings are read and checked but not redrawn for download, which took half this file's setup: `drawings.test.ts`
 // loads every mapped bag the site's way and checks each file it serves and the hash in its address.
-const sharedDrawings = shareDrawings((cleaned) => cleaned);
+const sharedDrawings = shareDrawings();
 // Most tests below read this one build of the real site. Its export, drawings and pages together get the 30 s that a
 // test which builds the site itself has, so it runs before any test can do part of that work.
 beforeAll(async () => void (await siteOf()), 30_000);

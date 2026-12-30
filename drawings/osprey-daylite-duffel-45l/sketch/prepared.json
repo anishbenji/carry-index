@@ -1,0 +1,26 @@
+{
+  "osprey-daylite-duffel-45l-sketch-back.svg": {
+    "raw": "9a4464303a46cc296dcdc10513592c6ff8f40889adb4e599797343b11d2d0b39",
+    "frame": [0, 0, 3344, 2577],
+    "grid": 1,
+    "file": "d4e12d6487950c6e243677bb6d99681c603407569c1b89aae70b2a91289a6823"
+  },
+  "osprey-daylite-duffel-45l-sketch-front.svg": {
+    "raw": "5d67ec3a348b83c194dea040501723d684357f0169d9092e42398833181e27de",
+    "frame": [0, 0, 3513, 2579],
+    "grid": 1,
+    "file": "8de6fa456dfab04bdee4aa93649b0c98021f6356ed47ca26caff2377355e1e44"
+  },
+  "osprey-daylite-duffel-45l-sketch-iso.svg": {
+    "raw": "85398d402972226c244733c9f9c5300d4334dafdf2db94a04db3174c4ab4a4ba",
+    "frame": [0, 0, 3279, 2572],
+    "grid": 1,
+    "file": "de1ae4e11338470f4db849d6a4892421c863388292056f3646f1d2171287b7a3"
+  },
+  "osprey-daylite-duffel-45l-sketch-open.svg": {
+    "raw": "e7a17e92bc18f31252e453f70592a76054dbe6454ee35e0805302231772fdb2d",
+    "frame": [0, 0, 2375, 2564],
+    "grid": 1,
+    "file": "3db6fe597c900690dbf548e92eb57a71ba3605984b9515f98450f5182cbffbdc"
+  }
+}

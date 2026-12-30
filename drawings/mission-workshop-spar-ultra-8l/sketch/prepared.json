@@ -1,0 +1,26 @@
+{
+  "mission-workshop-spar-ultra-8l-sketch-back.svg": {
+    "raw": "87025ba23809a7dbde2cc21a0459760fff3644c4def3b1366619f6fcf9287741",
+    "frame": [35, 27, 900, 1305],
+    "grid": 1,
+    "file": "30423d2c0bdb9bbe2ba4bd8a122a53ed5aecdaaaf1d9e77bc22bc67c798d6302"
+  },
+  "mission-workshop-spar-ultra-8l-sketch-front.svg": {
+    "raw": "094f7aeecef3fa46b4dddd89a2298438fc6e1c48cb7e56b22c5a380ec8e24e1a",
+    "frame": [39, 33, 686, 1017],
+    "grid": 1,
+    "file": "9e767c9f3c300af9e9488c1a9b8f79e80baef30566f710138373fa40df9a5773"
+  },
+  "mission-workshop-spar-ultra-8l-sketch-iso.svg": {
+    "raw": "54ca744947e6da57d2b558ba067a4714e40ad3388c29c3d7c44cbcda36f3608c",
+    "frame": [27, 30, 1261, 1112],
+    "grid": 1,
+    "file": "728bf0498f7d6ee3cde21ceaecbc6a85544f1fbb512f1cc36c646b8f5c2bd958"
+  },
+  "mission-workshop-spar-ultra-8l-sketch-side.svg": {
+    "raw": "a939aa923f260012ed896b718a9b9e8e05df8568e7a7e559aa0a85ff1cd514d3",
+    "frame": [34, 24, 904, 1485],
+    "grid": 1,
+    "file": "0f78cc24e3bd2dcc6dc021ae10b300bdf23efa5c94dde9eb695a39f8c8bf1a6c"
+  }
+}

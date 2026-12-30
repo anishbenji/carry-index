@@ -1,0 +1,26 @@
+{
+  "rework-outbound-travel-pack-30l-sketch-back.svg": {
+    "raw": "0a5d6a87cece89562936bbfea766824a9a1fef082bfc8f3f531f34462a28d04f",
+    "frame": [26, 16, 642, 983],
+    "grid": 1,
+    "file": "70c5bd53acaee22bbf99d286026a5c641713a54f8d4dfb20660c96593aac554c"
+  },
+  "rework-outbound-travel-pack-30l-sketch-front.svg": {
+    "raw": "09d8e701d469ab2003d96b8db9434e16899ba171449e6d2d9b6b4cfddcc9ccdf",
+    "frame": [15, 19, 666, 980],
+    "grid": 1,
+    "file": "0b3f751a713e89ad39a730f2118ce433302d10596ed85c8066476a4ccba8e551"
+  },
+  "rework-outbound-travel-pack-30l-sketch-iso.svg": {
+    "raw": "bf0913045bcc17b57a6742a83c6f307f5de2fcb517094e3b0e4e6acfe13298a5",
+    "frame": [20, 11, 643, 815],
+    "grid": 1,
+    "file": "9940bff404a9e374997d6aaea76c886f66f67d12291c0348284c76389f0a0601"
+  },
+  "rework-outbound-travel-pack-30l-sketch-side.svg": {
+    "raw": "019ba4c07e880457a95033ee47968f01c8d5e01718a45191b9eb21741973d404",
+    "frame": [18, 2, 648, 890],
+    "grid": 1,
+    "file": "7d1abed5b670d0fad288ee04a4348d4a7f141a220d7bf3119307f090779b2f9a"
+  }
+}

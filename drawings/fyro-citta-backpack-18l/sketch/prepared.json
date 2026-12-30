@@ -1,0 +1,32 @@
+{
+  "fyro-citta-backpack-18l-sketch-back.svg": {
+    "raw": "923e2ce220bb69036e9692244c096bc88325fc4a94f853535c03a21fa3e1c5d2",
+    "frame": [369, 49, 488, 726],
+    "grid": 1,
+    "file": "20e564f7282a36e8d6481914a5d9b421fa0bfe262f008130d43c3893d64ac37a"
+  },
+  "fyro-citta-backpack-18l-sketch-front.svg": {
+    "raw": "bfa2d8f6dfbaf03039ec88cc156a678c1c46060a541021bbb72415be1d68e654",
+    "frame": [421, 152, 391, 534],
+    "grid": 1,
+    "file": "f7ebb6243abc4100b4d555f129d5f2a8bbcddeb9e661673ec74f807077a9ee15"
+  },
+  "fyro-citta-backpack-18l-sketch-iso.svg": {
+    "raw": "b7f79d75900f3b6c8cc2e751218f1098b2609f3c2a790cded3a39774b9005937",
+    "frame": [110, 118, 514, 629],
+    "grid": 1,
+    "file": "730746afec5e97e317946e2cd92f1e8eb330ca92f68f265b301731e0692949ad"
+  },
+  "fyro-citta-backpack-18l-sketch-open.svg": {
+    "raw": "c79bda2f3285c24cd77c8292b7248f55a721be3624596a0e2f086d37bc35dce0",
+    "frame": [-584, 252, 402, 949],
+    "grid": 1,
+    "file": "e65ffe452d7610c93bbaa07f664ac1fbd2727beff13b0fdcda1e61dd06a08c91"
+  },
+  "fyro-citta-backpack-18l-sketch-side.svg": {
+    "raw": "1fb957eb77189b77fdfb6beef3fe622406bc5c54e9de444f53c153d3156ea7dc",
+    "frame": [360, -822, 368, 568],
+    "grid": 1,
+    "file": "e39effef273a18edacead9aef4bfab5cd0664b6b976aa08d1f2dc3209eef624a"
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "bellroy-classic-tote-16l-sketch-back.svg": {
+    "raw": "b018c4dc18a33f6975416ead3bc66e4ec0e0222686505a26f09f345595f20217",
+    "frame": [0, 0, 1620, 1578],
+    "grid": 1,
+    "file": "7d4e9d9c758c56734e163148eaa5def018802bc0ad6df5ae231cbbbcfc95da52"
+  },
+  "bellroy-classic-tote-16l-sketch-front.svg": {
+    "raw": "e9ed921d84e1c0703b8f3c23542772b93618449cfb0800b924d0a1d306fb5f1f",
+    "frame": [0, 0, 1620, 1548],
+    "grid": 1,
+    "file": "4ef765fd9fda7a3031f19ae591ac1db8597ec11f782d310afc3d3d63c6741e16"
+  },
+  "bellroy-classic-tote-16l-sketch-iso.svg": {
+    "raw": "4e8a781e9951b8dd6936c09c6055070f655bd501f2fa739f62aa6fa48bc7b4c4",
+    "frame": [0, 0, 1472, 1634],
+    "grid": 1,
+    "file": "c0c7644aae49cb54ba92e315e4079d98704b2044695a27e7e28e2eef3e0fb607"
+  },
+  "bellroy-classic-tote-16l-sketch-open.svg": {
+    "raw": "7e7197e1e55d969b7003f304811429295d1154a3e3004a2a9df3baff49e0ced0",
+    "frame": [0, 0, 1631, 1442],
+    "grid": 1,
+    "file": "651839a340ddf5be5a9b744dd0d5fbcd94a65952a62c50985e697e41489fc295"
+  }
+}

@@ -1,0 +1,1 @@
+No change to the site. Each drawing is now made ready for the site once, when it is imported, instead of in every build, and the site publishes that file as it is. The open view of the Cotopaxi Allpa 42L is written a little more exactly, a difference too small to see.

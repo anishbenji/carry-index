@@ -1,0 +1,32 @@
+{
+  "aer-travel-sling-2-sketch-back.svg": {
+    "raw": "2b4e35ae312f5b5b00339291055f5fa2ba229294c7ab2f54942a6368dcaf50c6",
+    "frame": [0, 0, 3685, 2500],
+    "grid": 3,
+    "file": "6534321f64556e7ae864c9f637fa1cc838e523e52319818465f145acc8f2d9f7"
+  },
+  "aer-travel-sling-2-sketch-front.svg": {
+    "raw": "d273b4e0c9f3cbe44a4e61b97ad07c07c59b7b537dfc1b78c0941a1181637024",
+    "frame": [0, 0, 3993, 2500],
+    "grid": 3,
+    "file": "10945685bd731e44741a5b92683dc84698eb81e426ec3ed4d6854e339608657b"
+  },
+  "aer-travel-sling-2-sketch-iso.svg": {
+    "raw": "888bea40ecbf4b4f99b8d94b417e42814cab157bb4f8881994e3d32a23e11b01",
+    "frame": [0, 0, 3468, 2500],
+    "grid": 1,
+    "file": "f40954577233d36bb69d1cb8c181a5597a179739d61999233c4ea8b438406907"
+  },
+  "aer-travel-sling-2-sketch-open-2.svg": {
+    "raw": "0e2d0e908afe8e5ac33663bbb624312ef305892bca8886480a7ed29d74b69609",
+    "frame": [0, 0, 3093, 2500],
+    "grid": 3,
+    "file": "5df9e5469560f083024f7fdf3786f8908667d79e801fdcc127c763bf4e40cff7"
+  },
+  "aer-travel-sling-2-sketch-open.svg": {
+    "raw": "35c92fb1dd69a5626f08745808539bae0555643024b54c3871524825d1465c66",
+    "frame": [0, 0, 3163, 2500],
+    "grid": 3,
+    "file": "31cc6309dc25805a68aad45f50fb312458fb85ffb962de976f7c303bb620c264"
+  }
+}

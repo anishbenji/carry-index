@@ -1,0 +1,20 @@
+{
+  "tom-bihn-pilot-sketch-back.svg": {
+    "raw": "85deced2ef4092ae3c7e0b8e3ab147a706725f413f8e7347c08bc49041665788",
+    "frame": [44, 37, 935, 572],
+    "grid": 1,
+    "file": "d46d373489fb091615671b3f4abb52bd2e80d35a454facca99e085198dad8a8f"
+  },
+  "tom-bihn-pilot-sketch-front.svg": {
+    "raw": "a1391f753e26cac35602edad69eae1ae9658817a5ca561b79f36b6b49309534c",
+    "frame": [389, 118, 1354, 1130],
+    "grid": 1,
+    "file": "bcb8725f875b5c307013fa951cb3962e08d4644fbf6c35954dad7daf8bf0ea1b"
+  },
+  "tom-bihn-pilot-sketch-iso.svg": {
+    "raw": "66b7d81147527c60e86e5bf11b6d97e7fdc247b1a8279163894ab09d5326fec4",
+    "frame": [224, 64, 1542, 1237],
+    "grid": 1,
+    "file": "57586dd5c05c945031ccbb7eb2a41c77d9b19b77b0f3b6140a3b424ccdca16de"
+  }
+}

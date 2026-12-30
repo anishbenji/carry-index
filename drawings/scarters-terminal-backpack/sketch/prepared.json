@@ -1,0 +1,32 @@
+{
+  "scarters-terminal-backpack-sketch-back.svg": {
+    "raw": "463ef9d373cdc99cab755a7e9dc58ce6eec374337c1a7e1d82dae3467fca8e0f",
+    "frame": [162, 1364, 874, 1090],
+    "grid": 3,
+    "file": "a2b5385b8ae056b9cb4eefbdd05952f2697a4b0e0e52799e6e1377baf02fb472"
+  },
+  "scarters-terminal-backpack-sketch-front.svg": {
+    "raw": "bafe1d25dc10d03916317bd4839d75a8bc8f2ebc34320bda3f48f799d3e93d42",
+    "frame": [198, 74, 804, 1086],
+    "grid": 3,
+    "file": "78be3f9fb1d0536c49eeef3e31a94185b8d34dd72382b3b9c2fad864db8f798a"
+  },
+  "scarters-terminal-backpack-sketch-iso.svg": {
+    "raw": "be9260e7a062472a8dde9bdd91267ae13ad944ef15e95595ae44ae48a5898808",
+    "frame": [1448, 90, 707, 1069],
+    "grid": 3,
+    "file": "7185014887a9ba2b6a51013097402188bf8db7024fee6cc22f6851b9008a257e"
+  },
+  "scarters-terminal-backpack-sketch-open.svg": {
+    "raw": "cda7543cf0cbba04d7185c04644f12c128e8a09dae32deb27d69be6c70c3dc99",
+    "frame": [0, 0, 1020, 1920],
+    "grid": 1,
+    "file": "2fd57a93e50fca60a72ff3daeecc10422d9de4ffc260a6ca15b0cff0b8199915"
+  },
+  "scarters-terminal-backpack-sketch-side.svg": {
+    "raw": "ef3db04e6b61bfd077c3e74dc14fadef52b7912cccde826144005a08b88fc18b",
+    "frame": [1483, 1357, 632, 1087],
+    "grid": 3,
+    "file": "951f30543c1e5c9a280cb0815755efb22ff7e0bdf7ec2ca92875bf8880010a76"
+  }
+}
