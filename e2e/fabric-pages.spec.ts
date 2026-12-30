@@ -9,6 +9,7 @@ import { cardPages, gotoReady, listCount, watch } from "./ready.ts";
 const PAGES = [
   ["/backpacks/uhmwpe", "uhmwpe", "UHMWPE backpacks"],
   ["/backpacks/nylon", "nylon", "Nylon backpacks"],
+  ["/backpacks/polyester", "polyester", "Polyester backpacks"],
   ["/backpacks/x-pac", "x-pac", "X-Pac backpacks"],
   ["/backpacks/canvas", "canvas", "Canvas backpacks"],
   ["/backpacks/ecopak", "ecopak", "ECOPAK backpacks"],

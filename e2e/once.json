@@ -4033,6 +4033,13 @@
   },
   {
     "file": "weight-chart.spec.ts",
+    "title": "the chart on /backpacks/polyester loads its own data file and no other, only as it comes near",
+    "tag": "once",
+    "reason": "Which data files load, and when, was the same in all four setups; width and theme change only how the chart is drawn.",
+    "proof": "Run 30 Dec 2026 on 32 polyester backpacks: loading the chart at once failed desktop-light with the chart's file already asked for, and asking for a second file with the data failed it with /assets/other-chart.json; untagged, each failed all four setups."
+  },
+  {
+    "file": "weight-chart.spec.ts",
     "title": "the chart on /backpacks/x-pac loads its own data file and no other, only as it comes near",
     "tag": "once",
     "reason": "Which data files load, and when, was the same in all four setups; width and theme change only how the chart is drawn.",
@@ -4366,6 +4373,13 @@
     "tag": "once",
     "reason": "Compares the order of the bags, which no width or theme changes.",
     "proof": "Run 27 Dec 2026: with a bag that expands sorted by the text of its range it failed desktop-light."
+  },
+  {
+    "file": "volume-sort.spec.ts",
+    "title": "/backpacks/polyester sorts by the volume in the record, both ways",
+    "tag": "once",
+    "reason": "Compares the order of the bags, which no width or theme changes.",
+    "proof": "Run 30 Dec 2026: with a bag that expands sorted by its largest size, three expanding travel backpacks came out of place and it failed desktop-light; untagged, it failed all four setups."
   },
   {
     "file": "volume-sort.spec.ts",

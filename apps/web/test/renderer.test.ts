@@ -44,7 +44,7 @@ describe("the rendered pages", () => {
 });
 
 describe("a fabric without a bag", () => {
-  it("has no page, and every bag page is still built", () => {
+  it("has no page while the fabric of the bags has one, and every bag page is still built", () => {
     const { render } = compiled;
     const catalogue = {
       ...CATALOGUE,
@@ -60,7 +60,9 @@ describe("a fabric without a bag", () => {
       css: "p{}",
       headers: HEADERS,
     });
-    expect([...site.files.keys()].filter((file) => file.startsWith("backpacks/"))).toEqual([]);
+    expect([...site.files.keys()].filter((file) => file.startsWith("backpacks/"))).toEqual([
+      "backpacks/polyester.html",
+    ]);
     for (const model of CATALOGUE.models) expect(site.files.has(`bags/${model.slug}.html`), model.slug).toBe(true);
   });
 });

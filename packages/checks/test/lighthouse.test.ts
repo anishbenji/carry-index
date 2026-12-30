@@ -1932,6 +1932,7 @@ describe("liveBuildProblems", () => {
       `${LIVE}/backpacks`,
       `${LIVE}/backpacks/uhmwpe`,
       `${LIVE}/backpacks/nylon`,
+      `${LIVE}/backpacks/polyester`,
       `${LIVE}/backpacks/x-pac`,
       `${LIVE}/backpacks/canvas`,
       `${LIVE}/backpacks/ecopak`,

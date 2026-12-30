@@ -67,7 +67,7 @@ test("sitemap.xml lists home, the listing, every public bag page and every conte
   const backpacks = models.filter((model) => model.category === "backpack" && model.builds.length > 0);
   const members = (list: readonly PublicModel[]) =>
     JSON.stringify(list.flatMap((model) => model.builds.map((build) => `${model.slug} ${build.slug}`)).sort());
-  const fabrics = ["uhmwpe", "nylon", "x-pac", "canvas", "ecopak"].map((fabric) => {
+  const fabrics = ["uhmwpe", "nylon", "polyester", "x-pac", "canvas", "ecopak"].map((fabric) => {
     const list = backpacks.map((model) => ({
       ...model,
       builds: model.builds.filter(
