@@ -410,6 +410,8 @@ export function figuresText(
 export const FABRIC_TEXTS: Readonly<Record<Exclude<FabricPage["id"], "uhmwpe">, string>> = {
   nylon:
     "Bags use nylon 6 or nylon 6,6, in weaves such as packcloth, ripstop and ballistic. CORDURA is a brand of yarn found in several of them. Many bag nylons have a coating on the back to keep water out.",
+  polyester:
+    "Bag polyester is PET, the same polymer as drink bottles and the films inside many laminates. In normal air it takes up 0.4–0.8% water, against 4.0–4.5% for nylon 6,6. It stretches 12–18% before breaking, against 15–28% for nylon, and resists UV better. At the same denier, a polyester yarn is about 9% thinner because the fibre is denser. tomtoc describes its 840D fabric as recycled polyester with GRS certification.",
   "x-pac":
     "Standard X-Pac grades from Dimension-Polyant are a woven face, diagonal X-PLY yarns and a waterproof film pressed into one sheet. VX grades add a polyester taffeta backer, which X-Pac says helps hold stitches.",
   canvas:
@@ -500,7 +502,7 @@ export const FAMILIES: readonly {
   {
     name: "Polyester",
     ...noteLink("polyester", "#types"),
-    text: "Bag polyester is PET, the same polymer as drink bottles and the films inside many laminates. In normal air it takes up 0.4–0.8% water, against 4.0–4.5% for nylon 6,6. It stretches 12–18% before breaking, against 15–28% for nylon, and resists UV better. At the same denier, a polyester yarn is about 9% thinner because the fibre is denser. tomtoc describes its 840D fabric as recycled polyester with GRS certification.",
+    text: FABRIC_TEXTS.polyester,
     fabric: "polyester",
     styles: [],
     families: ["polyester"],

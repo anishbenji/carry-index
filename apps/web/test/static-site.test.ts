@@ -310,6 +310,7 @@ it("pins the owner's volume breaks on the real catalogue", async () => {
     "backpacks/canvas.html": null,
     "backpacks/ecopak.html": null,
     "backpacks/nylon.html": null,
+    "backpacks/polyester.html": null,
     "backpacks/uhmwpe.html": [47, 65],
     "backpacks/x-pac.html": null,
     "duffels.html": [82, 95],
@@ -1016,6 +1017,20 @@ describe("staticSite", () => {
     expect(unmatched).toEqual([]);
   });
 
+  it("links every type's list in the footer of every page, after Bags", async () => {
+    const { sources } = await siteOf();
+    const pages = [...sources].filter(([file]) => file.endsWith(".html"));
+    const lists = pages.flatMap(([file, html]) => (/^[^/]+$/.test(file) && html.includes('id="packs"') ? [file] : []));
+    expect(lists.length).toBeGreaterThan(0);
+    const wanted = ["/bags", "/backpacks", "/slings", "/pouches", "/totes", "/duffels"];
+    expect(new Set(lists.map((file) => `/${file.slice(0, -5)}`))).toEqual(new Set(wanted.slice(1)));
+    for (const [file, html] of pages) {
+      const nav = /<nav aria-label="Footer">(.*?)<\/nav>/s.exec(html)?.[1] ?? "";
+      const links = [...nav.matchAll(/href="([^"]+)"/g)].map(([, href]) => href);
+      expect(links.slice(0, wanted.length), file).toEqual(wanted);
+    }
+  }, 30_000);
+
   it("links the live slings at /slings from the home page and every footer, and each type's heading on /bags to its list", async () => {
     const { sources } = await siteOf();
     const parse = (file: string) => new new Window().DOMParser().parseFromString(sources.get(file) ?? "", "text/html");
@@ -1062,7 +1077,7 @@ describe("staticSite", () => {
     [["tote"], "totes", "Totes", "Totes and totepacks"],
     [["duffel", "weekender"], "duffels", "Duffels", "Duffels and weekenders"],
   ])(
-    "lists exactly the live bags of types %s at /%s, reached from /bags, the home page and the sitemap but not a footer",
+    "lists exactly the live bags of types %s at /%s, reached from /bags, the home page, the sitemap and every footer",
     async (types, list, name, title) => {
       const { sources } = await siteOf();
       const parse = (file: string) =>
@@ -1086,7 +1101,7 @@ describe("staticSite", () => {
       expect(sources.get("sitemap.xml")).toContain(`<loc>https://carryjournal.com/${list}</loc>`);
       expect(sources.get("_redirects")).not.toMatch(new RegExp(`^/${list}`, "m"));
       for (const file of ["index.html", "bags.html", "slings.html", "totes.html", "duffels.html"])
-        expect(parse(file).querySelector(`footer a[href="/${list}"]`), file).toBeNull();
+        expect(parse(file).querySelector(`footer a[href="/${list}"]`), file).not.toBeNull();
       const count = parse("index.html").querySelector(`.counts a[href="/${list}"]`);
       expect(count?.textContent).toBe(`${live.length} ${name}`);
     },
@@ -1254,19 +1269,27 @@ describe("staticSite", () => {
         }
       }
     }
-    for (const [id, name] of [
-      ["ultra", "ULTRA"],
-      ["polyester", "polyester"],
-    ]) {
+    for (const [id, text, hrefs] of [
+      ["ultra", "See every bag in ULTRA.", ["/bags?fabric=ultra"]],
+      [
+        "polyester",
+        "See polyester backpacks or every bag in polyester.",
+        ["/backpacks/polyester", "/bags?fabric=polyester"],
+      ],
+    ] as const) {
       for (const page of [id, `${id}-makers`]) {
         const line = parse(`fabrics/${page}.html`).querySelector("h2#fabric-bags + p");
-        expect(line?.textContent, page).toBe(`See every bag in ${name}.`);
-        expect(line?.querySelector("a")?.getAttribute("href"), page).toBe(`/bags?fabric=${id}`);
+        expect(line?.textContent, page).toBe(text);
+        expect(
+          [...(line?.querySelectorAll("a") ?? [])].map((a) => a.getAttribute("href")),
+          page,
+        ).toEqual(hrefs);
       }
     }
     const pages: Record<string, string> = {
       uhmwpe: "UHMWPE",
       nylon: "nylon",
+      polyester: "polyester",
       "x-pac": "X-Pac",
       canvas: "canvas",
       ecopak: "ECOPAK",
@@ -1285,8 +1308,7 @@ describe("staticSite", () => {
     ]) {
       const doc = parse(`fabrics/${id}.html`);
       const name = pages[id];
-      const listsBags =
-        id === "graflyte" || id === "polyester" || id === "ultra" || (id === "dcf" && dcfBags) || name !== undefined;
+      const listsBags = id === "graflyte" || id === "ultra" || (id === "dcf" && dcfBags) || name !== undefined;
       expect(doc.querySelector("h2#fabric-bags") !== null, id).toBe(listsBags);
       expect(doc.querySelector('nav.toc a[href="#fabric-bags"]') !== null, id).toBe(listsBags);
       const said = [...doc.querySelectorAll("h2#fabric-bags + p")].filter(
@@ -1597,6 +1619,7 @@ describe("staticSite", () => {
           "backpacks.html",
           "backpacks/uhmwpe.html",
           "backpacks/nylon.html",
+          "backpacks/polyester.html",
           "backpacks/x-pac.html",
           "backpacks/canvas.html",
           "backpacks/ecopak.html",

@@ -88,6 +88,7 @@ test.each(["pass", "header", "noindex", "stale", "fragment", "query", "location"
       "/backpacks",
       "/backpacks/uhmwpe",
       "/backpacks/nylon",
+      "/backpacks/polyester",
       "/backpacks/x-pac",
       "/backpacks/canvas",
       "/backpacks/ecopak",
@@ -156,7 +157,7 @@ test.each([
     const body = '<main id="backpacks"></main>';
     for (const path of ["index", "bags", "bags/page/2", "backpacks", "bags/aer-city-pack-2", "fabrics/ultra"])
       writeTree(site.root, { [`${path}.html`]: body });
-    for (const id of ["uhmwpe", "nylon", "x-pac", "canvas", "ecopak"])
+    for (const id of ["uhmwpe", "nylon", "polyester", "x-pac", "canvas", "ecopak"])
       writeTree(site.root, { [`backpacks/${id}.html`]: body });
     const run = smoke(
       site.root,
@@ -241,6 +242,7 @@ test.each([
       "backpacks",
       "backpacks/uhmwpe",
       "backpacks/nylon",
+      "backpacks/polyester",
       "backpacks/x-pac",
       "backpacks/canvas",
       "backpacks/ecopak",
