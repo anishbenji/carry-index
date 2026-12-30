@@ -135,6 +135,16 @@ variants:
         fields:
           - weight_g
           - dims_cm
+      - date: '2026-12-30'
+        source: topo-designs-rover-pack-mini-10l
+        basis: page
+        method: Maker product page, read in a browser
+        fields: [weight_g]
+      - date: '2026-12-30'
+        source: topo-designs-rover-pack-mini-10l-eu
+        basis: page
+        method: Maker's European product page, read in a browser
+        fields: [weight_g, dims_cm]
     card:
       opens:
         value: top

@@ -102,6 +102,11 @@ variants:
     basis: page
     method: Review specification table
     fields: [made_in]
+  - date: '2026-12-30'
+    source: evergoods-civic-half-zip
+    basis: page
+    method: Maker product page, read by the owner
+    fields: [dims_cm]
   card:
     opens:
       value: clamshell_partial

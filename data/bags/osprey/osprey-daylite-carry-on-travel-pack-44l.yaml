@@ -100,6 +100,11 @@ variants:
     method: "Stock on Osprey's US product page."
     fields: [colourways]
     note: "All three colours were out of stock on 27 Dec 2026."
+  - date: '2026-12-30'
+    source: osprey-daylite-carry-on-travel-pack-44l
+    basis: page
+    method: Maker product page, read in a browser
+    fields: [weight_g]
   card:
     opens:
       value: clamshell_flat

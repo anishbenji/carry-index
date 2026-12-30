@@ -89,6 +89,11 @@ variants:
         method: Maker warranty terms
         fields:
           - warranty
+      - date: '2026-12-30'
+        source: black-ember-tkx
+        basis: page
+        method: Maker product page, read in a browser
+        fields: [weight_g]
     units:
       weight:
         metric:

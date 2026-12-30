@@ -643,6 +643,16 @@ variants:
       fields:
         - made_in
         - weight_g
+    - date: '2026-12-30'
+      source: ctactical-ct21-lite-robic-nylon-420d-ripstop
+      basis: page
+      method: Maker product page, read in a browser
+      fields: [weight_g]
+    - date: '2026-12-30'
+      source: chuyentactical-balo-ct21-lite-robic-nylon-420d-ripstop
+      basis: page
+      method: Maker's Vietnamese product page
+      fields: [weight_g]
   units:
     weight:
       metric:

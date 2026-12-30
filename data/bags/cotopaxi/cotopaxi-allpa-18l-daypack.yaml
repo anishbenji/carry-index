@@ -168,6 +168,11 @@ variants:
     method: Maker product page and warranty policy
     fields:
     - warranty
+  - date: '2026-12-30'
+    source: rei-cotopaxi-allpa-18l-daypack
+    basis: page
+    method: REI's product page, read in a browser
+    fields: [weight_g]
   card:
     opens:
       value: front_panel

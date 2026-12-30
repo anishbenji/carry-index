@@ -114,6 +114,11 @@ variants:
         method: Brand-wide warranty page
         fields:
           - warranty
+      - date: '2026-12-30'
+        source: codeofbell-x-pak-sport
+        basis: page
+        method: Maker product page, read in a browser
+        fields: [weight_g]
     units:
       weight:
         metric:

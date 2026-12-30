@@ -384,6 +384,11 @@ variants:
     - made_in
     note: The page describes ALPAKA’s production as a whole. The 30 Nov 2026 owner ruling applies to ALPAKA bags until an
       exception is found.
+  - date: '2026-12-30'
+    source: alpaka-flight-pouch-pro-ultradyne
+    basis: page
+    method: Maker product page, read in a browser
+    fields: [weight_g]
   units:
     weight:
       metric:

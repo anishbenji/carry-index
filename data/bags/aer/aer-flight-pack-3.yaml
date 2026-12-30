@@ -122,6 +122,11 @@ variants:
         method: Brand-wide warranty page
         fields:
           - warranty
+      - date: '2026-12-30'
+        source: aer-flight-pack-3-uk
+        basis: page
+        method: Maker product page, read in a browser
+        fields: [weight_g]
     units:
       weight:
         metric: { g: 1500, from: maker }
@@ -249,6 +254,11 @@ variants:
         method: Brand-wide warranty page
         fields:
           - warranty
+      - date: '2026-12-30'
+        source: aer-flight-pack-3-x-pac-uk
+        basis: page
+        method: Maker product page, read in a browser
+        fields: [weight_g]
     units:
       weight:
         metric: { g: 1500, from: maker }

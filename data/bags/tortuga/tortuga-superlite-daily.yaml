@@ -273,6 +273,11 @@ variants:
     fields:
     - warranty
     note: 'Tortuga''s warranty page covers its products in general; nothing Daily-specific is published. The product page shows a "Worldwide Warranty" badge (3 Dec 2026), and the Kickstarter FAQ says the Superlite is covered by it.'
+  - date: '2026-12-30'
+    source: tortuga-superlite-daily
+    basis: page
+    method: Maker product page, read in a browser
+    fields: [weight_g]
   units:
     weight:
       metric: { g: 700, from: maker }

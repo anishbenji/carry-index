@@ -107,6 +107,11 @@ variants:
     basis: page
     method: Maker warranty page
     fields: [warranty]
+  - date: '2026-12-30'
+    source: peak-design-outdoor-backpack-18l
+    basis: page
+    method: Maker product page, read in a browser
+    fields: [weight_g]
   card:
     opens:
       value: clamshell

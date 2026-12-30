@@ -114,6 +114,16 @@ variants:
         basis: page
         method: Maker's European product page, for the metric figures
         fields: [weight_g, dims_cm, opening]
+      - date: '2026-12-30'
+        source: topo-designs-global-travel-bag-30l
+        basis: page
+        method: Maker product page, read in a browser
+        fields: [weight_g]
+      - date: '2026-12-30'
+        source: topo-designs-global-travel-bag-30l-eu
+        basis: page
+        method: Maker's European product page
+        fields: [weight_g]
     card:
       opens:
         value: clamshell

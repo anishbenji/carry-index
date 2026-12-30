@@ -97,6 +97,11 @@ variants:
     basis: page
     method: Brand-wide production page.
     fields: [made_in]
+  - date: '2026-12-30'
+    source: alpaka-elements-tech-case-max
+    basis: page
+    method: Maker product page, read in a browser
+    fields: [weight_g]
   card:
     opens: null
     laptop_access: null
