@@ -1896,7 +1896,7 @@ export const BODY_BOXES: Readonly<Record<string, BodyBoxes>> = {
     back: [10, 536, [11, 19, 1004, 546]],
   },
   "fyro-citta-backpack-18l": {
-    front: [10, 524, [421, 152, 391, 534]],
+    front: [8, 517, [416, 155, 400, 525]],
     side: [12, 557, [360, -822, 368, 568]],
     back: [49, 607, [369, 49, 488, 726]],
   },
@@ -2687,7 +2687,7 @@ export const BODY_CENTRES: Readonly<
   "black-ember-tkx": { front: [155, 469], side: null, back: null },
   "boundary-supply-arris-hauler-35l": { front: [619, 1227], side: [809, 1251], back: [628, 1242] },
   "boundary-supply-rift-sling-4-5l": { front: [512, 1040], side: null, back: [502, 1004] },
-  "fyro-citta-backpack-18l": { front: [196, 391], side: [148, 368], back: [242, 488] },
+  "fyro-citta-backpack-18l": { front: [201, 400], side: [148, 368], back: [242, 488] },
   "moment-everything-backpack-17l": { front: [1170, 2252], side: [691, 2292], back: [1030, 2071] },
   "moment-everything-travel-pack-28l": { front: [275, 554], side: [182, 407], back: [284, 559] },
   "mystery-ranch-2-day-assault": { front: [550, 1101], side: [414, 1266], back: [550, 1100] },
