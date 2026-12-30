@@ -5,9 +5,9 @@ import type { Page } from "@playwright/test";
 import { loadDrawings } from "../apps/web/build/drawings.ts";
 import { loadRenderer } from "../apps/web/build/static-site.ts";
 import { buildSwitchCss } from "../apps/web/src/build-switch.ts";
-import { DRAWINGS } from "../apps/web/src/drawings.ts";
 import { photoRules } from "../apps/web/src/photos.ts";
 import { modelSummary } from "../apps/web/src/view.ts";
+import { DRAWINGS, REAL } from "../apps/web/test/drawing-tables.ts";
 import { CATALOGUE } from "../apps/web/test/fixtures.ts";
 import { PHOTO } from "../apps/web/test/photo-fixture.ts";
 import type { PublicModel } from "../packages/schema/src/public.ts";
@@ -87,7 +87,7 @@ export async function syntheticGallery(
     })),
   };
   const { render } = await loadRenderer(`${REPO}apps/web/`);
-  const drawing = loadDrawings(REPO, [model]).sets[model.slug];
+  const drawing = loadDrawings(REPO, [model], REAL).sets[model.slug];
   if (drawing && options.extra) {
     const view = options.extra;
     const file = `/drawings/synthetic/sketch/synthetic-sketch-${view}.svg`;

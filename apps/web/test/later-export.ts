@@ -1,10 +1,12 @@
 // The made-up catalogue of fixtures.ts with two-version backpacks added, enough to reach past /backpacks' full cards.
 import { writeFileSync } from "node:fs";
 import { CARDS_IN_HTML } from "../build/later-cards.ts";
+import { REAL_INPUTS } from "./drawing-tables.ts";
 import { CATALOGUE } from "./fixtures.ts";
 
-const [out = "", inputs = ""] = process.argv.slice(2);
+const [out = "", inputs = "", drawings = ""] = process.argv.slice(2);
 if (inputs) writeFileSync(inputs, "[]");
+if (drawings) writeFileSync(drawings, JSON.stringify(REAL_INPUTS));
 const catalogue = structuredClone(CATALOGUE);
 const backpacks = catalogue.models.filter(({ category, builds }) => category === "backpack" && builds.length > 0);
 const from = backpacks[0];

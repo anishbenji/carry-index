@@ -1,5 +1,15 @@
-import type { Bag, PublicBuild, PublicCatalogue, PublicClaim, PublicModel, ReferenceRef, SourceRef } from "@cj/schema";
-import { exchangeRatesSchema, publicCatalogueSchema } from "@cj/schema";
+import type {
+  Bag,
+  DrawingInputs,
+  DrawingMeasures,
+  PublicBuild,
+  PublicCatalogue,
+  PublicClaim,
+  PublicModel,
+  ReferenceRef,
+  SourceRef,
+} from "@cj/schema";
+import { drawingMeasuresSchema, exchangeRatesSchema, publicCatalogueSchema } from "@cj/schema";
 import { z } from "zod";
 import { inputReader } from "../../deploy/src/repo-read.ts";
 import { claimVersionsSchema } from "../../schema/src/claim-versions.ts";
@@ -1544,9 +1554,14 @@ function collabOf(
 
 /**
  * The full public export from the text of `data/` (see `PublicInput`). `onWithheld` hears of each ownership sentence
- * left out. Fails on the first problem, naming the file and field.
+ * left out, and `onDeclared` of every bag's drawings as its record has them, before any is left out. Fails on the first
+ * problem, naming the file and field.
  */
-export function publicExportFrom(input: PublicInput, onWithheld: (w: Withheld) => void = () => {}): PublicCatalogue {
+export function publicExportFrom(
+  input: PublicInput,
+  onWithheld: (w: Withheld) => void = () => {},
+  onDeclared: (declared: DrawingInputs["declared"]) => void = () => {},
+): PublicCatalogue {
   const read = readYamlOnce();
   const base = exportFrom(input, read);
   const caps = exportCaps.safeParse(base);
@@ -1575,6 +1590,18 @@ export function publicExportFrom(input: PublicInput, onWithheld: (w: Withheld) =
     files.set(data.model.id, { path, data });
     for (const page of data.variants.flatMap(variantPages)) ctx.versionPages.add(page);
   }
+  onDeclared(
+    [...files.values()].map(({ data: { model } }) => ({
+      slug: model.id,
+      drawings: (model.drawings ?? []).map(({ view, file, version, expanded, state }) => ({
+        view,
+        file,
+        ...(version && { version }),
+        ...(expanded && { expanded }),
+        ...(state && { state }),
+      })),
+    })),
+  );
 
   const slugs = new Set<string>();
   for (const bag of base.models.flatMap((m) => m.builds)) {
@@ -1692,35 +1719,46 @@ const DRAWING_SET = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 /** The local reference folders under `drawings/` whose names look like a set's (AGENTS.md: never committed). */
 const REFERENCE_FOLDERS: ReadonlySet<string> = new Set(["gemini-inputs", "svg-inputs"]);
 
+/** Beside a set's drawings: what a person measured in them. */
+const MEASURES = "measures.json";
+
 /**
- * The drawing files on disk under `root/drawings/<set>/sketch/`, listed through the guarded reader (35 r9). A link
- * directly in `drawings/` stops the export; folders whose names are not a set's (hidden ones, and the local
- * `raw source images/`, `gemini-inputs/` and `svg-inputs/`) are never opened.
+ * The drawing files on disk under `root/drawings/<set>/sketch/`, listed through the guarded reader (35 r9), and what each
+ * set's `measures.json` holds, checked, with the real paths of those read. A link directly in `drawings/` stops the
+ * export; folders whose names are not a set's (hidden ones, and the local `raw source images/`, `gemini-inputs/` and
+ * `svg-inputs/`) are never opened.
  */
-function drawingFiles(root: string): Set<string> {
+function drawingsOnDisk(root: string) {
   const found = new Set<string>();
+  const measures: Record<string, DrawingMeasures> = {};
   const drawings = inputReader(root, "drawings");
   for (const set of drawings.list("")) {
     if (set.kind !== "dir" || !DRAWING_SET.test(set.name) || REFERENCE_FOLDERS.has(set.name)) continue;
     const sketch = drawings.list(set.name).find((entry) => entry.name === "sketch");
     if (sketch?.kind !== "dir") continue;
     for (const { name, kind } of drawings.list(`${set.name}/sketch`)) {
-      if (kind === "file" && name.endsWith(".svg")) found.add(`drawings/${set.name}/sketch/${name}`);
+      const path = `${set.name}/sketch/${name}`;
+      if (kind === "file" && name.endsWith(".svg")) found.add(`drawings/${path}`);
+      if (name === MEASURES)
+        measures[set.name] = parseFile(drawingMeasuresSchema, `drawings/${path}`, drawings.read(path));
     }
   }
-  return found;
+  return { found, measures, read: drawings.files };
 }
 
 /**
  * Reads `root/data` (and the drawing files under `root/drawings`) into the full public export, every file through
- * the guarded reader (35 r9). `files`, when given, receives the real path of every data file read, for the build graph.
+ * the guarded reader (35 r9). `files`, when given, receives the real path of every data file read, for the build
+ * graph, and `drawn` what the site build needs of the drawings.
  */
 export function readPublicExport(
   root: string,
   onWithheld?: (w: Withheld) => void,
   files?: (paths: readonly string[]) => void,
+  drawn?: (inputs: DrawingInputs) => void,
 ): PublicCatalogue {
   const data = dataReader(root);
+  const { found, measures, read } = drawingsOnDisk(root);
   const input = {
     ...readInput(root, data),
     section: data.read(SECTION_PATH.slice("data/".length)),
@@ -1728,8 +1766,8 @@ export function readPublicExport(
     ...(data.list("").some((entry) => entry.name === "exchange-rates.yaml") && {
       rates: data.read("exchange-rates.yaml"),
     }),
-    drawings: drawingFiles(root),
+    drawings: found,
   };
   files?.(data.files);
-  return publicExportFrom(input, onWithheld);
+  return publicExportFrom(input, onWithheld, (declared) => drawn?.({ declared, measures, files: read }));
 }

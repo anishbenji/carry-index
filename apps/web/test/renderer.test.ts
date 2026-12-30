@@ -142,7 +142,8 @@ describe("a refused drawing view (35 r8, P1)", () => {
     const { tmpdir } = await import("node:os");
     const { join } = await import("node:path");
     const { loadDrawings } = await import("../build/drawings.ts");
-    const { DRAWINGS, drawingFile } = await import("../src/drawings.ts");
+    const { drawingFile } = await import("../src/drawings.ts");
+    const { DRAWINGS, filled } = await import("./drawing-tables.ts");
     const [[slug, code] = ["", ""]] = Object.entries(DRAWINGS);
     const root = mkdtempSync(join(tmpdir(), "cj-refused-view-"));
     try {
@@ -163,9 +164,7 @@ describe("a refused drawing view (35 r8, P1)", () => {
       if (!template) throw new Error("fixture: the catalogue needs a second model");
       const model = { ...template, slug, drawings: [...approved] };
       const catalogue = { ...CATALOGUE, models: [model], listing: [model] };
-      const middles = { front: [5, 10], side: [5, 10], back: [5, 10] } as const;
-      const centres = Object.fromEntries(Object.values(DRAWINGS).map((mapped) => [mapped, middles]));
-      const { sets, files } = loadDrawings(`${root}/`, catalogue.models, {}, centres);
+      const { sets, files } = loadDrawings(`${root}/`, catalogue.models, filled(root));
       const { render } = compiled;
       const site = assembleSite({
         testWithoutBagSheet: true,

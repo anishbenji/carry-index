@@ -3,7 +3,7 @@ import { tmpdir } from "node:os";
 import { basename, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { isDeepStrictEqual } from "node:util";
-import type { PublicBuild } from "@cj/schema";
+import type { DrawingInputs, PublicBuild } from "@cj/schema";
 import { publicCatalogueSchema } from "@cj/schema";
 import { describe, expect, it } from "vitest";
 import { parse as parseYaml } from "yaml";
@@ -2743,6 +2743,55 @@ describe("readPublicExport reads data/ and drawings/ only through the guarded re
     const { root, done } = synthetic();
     try {
       expect(readPublicExport(root).models.map((m) => m.slug)).toEqual(["example-pack-30l"]);
+    } finally {
+      done();
+    }
+  });
+
+  const MARKED = { of: "0a1b2c3d", top: 2, bottom: 18, middle: 5 };
+  const MEASURED = { front: MARKED, side: MARKED, back: MARKED };
+  const measuresFile = (root: string) => join(root, "drawings/example/sketch/measures.json");
+
+  it("hands the build every drawing a record names, one missing or not approved too, and the measures it read", () => {
+    const { root, done } = synthetic();
+    try {
+      writeFileSync(measuresFile(root), JSON.stringify(MEASURED));
+      let handed: DrawingInputs | undefined;
+      const catalogue = readPublicExport(root, undefined, undefined, (inputs) => {
+        handed = inputs;
+      });
+      const named = (views: string[]) => views.map((view) => `drawings/example/sketch/example-sketch-${view}.svg`);
+      expect(catalogue.models[0]?.drawings.map(({ file }) => file)).toEqual(named(["front"]));
+      expect(handed?.declared.map(({ slug, drawings }) => [slug, drawings.map(({ file }) => file)])).toEqual([
+        ["example-pack-30l", named(["front", "iso", "back", "side"])],
+      ]);
+      expect(handed?.measures).toEqual({ example: MEASURED });
+      expect(handed?.files.map((path) => path.split("/drawings/")[1])).toEqual(["example/sketch/measures.json"]);
+    } finally {
+      done();
+    }
+  });
+
+  it("refuses measures with an unknown field, a field given twice or a view missing, and a link, naming the file", () => {
+    const { root, done } = synthetic();
+    const file = "drawings/example/sketch/measures.json";
+    try {
+      for (const [text, reason] of [
+        [JSON.stringify({ ...MEASURED, note: "CJ-CANARY" }), /^/],
+        [JSON.stringify(MEASURED).replace('"top":2', '"top":2,"top":3'), /^/],
+        [JSON.stringify({ front: MARKED, back: MARKED }), /side/],
+        ["{", /^/],
+      ] as const) {
+        writeFileSync(measuresFile(root), text);
+        const message = errorOf2(() => readPublicExport(root));
+        expect(message, text).toContain(`${file}: `);
+        expect(message, text).toMatch(reason);
+        expect(message).not.toContain("CJ-CANARY");
+      }
+      rmSync(measuresFile(root));
+      writeFileSync(join(root, "elsewhere.json"), JSON.stringify(MEASURED));
+      symlinkSync(join(root, "elsewhere.json"), measuresFile(root));
+      expect(errorOf2(() => readPublicExport(root))).toBe(`${file}: it is a link`);
     } finally {
       done();
     }

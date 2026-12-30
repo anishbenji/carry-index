@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { DRAWINGS } from "../apps/web/src/drawings.ts";
+import { DRAWINGS } from "../apps/web/test/drawing-tables.ts";
 import { viewsInRow } from "./drawing-row.ts";
 import { setPath, showSet } from "./drawing-set-page.ts";
 import { inParts } from "./parts.ts";

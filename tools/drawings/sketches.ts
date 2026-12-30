@@ -1,7 +1,9 @@
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { MAX_DRAWING_BYTES } from "../../apps/web/build/drawings.ts";
-import { absentViews, BODY_CENTRES, EXTRA_VIEWS, OPEN_VIEWS, VIEWS } from "../../apps/web/src/drawings.ts";
+import type { View } from "../../apps/web/src/drawings.ts";
+import { EXTRA_VIEWS, OPEN_VIEWS, VIEWS } from "../../apps/web/src/drawings.ts";
+import { absentViewsSchema } from "../../packages/schema/src/index.ts";
 import type { Fit } from "./optimise.ts";
 import { fitDrawing, TOLERANCES } from "./optimise.ts";
 
@@ -15,8 +17,28 @@ export const sketchName = (set: string, view: string): string => `${set}-sketch$
 export const UNSCALED_VIEWS = ["packed", ...OPEN_VIEWS] as const;
 type UnscaledView = (typeof UNSCALED_VIEWS)[number];
 
+/**
+ * The views a set leaves out on purpose: `none` in its `measures.json` under `repo`. That is all these tools read of the
+ * file, as a new set has it before its drawings are prepared and measured.
+ */
+export function absentViews(repo: string, set: string): View[] {
+  const file = join(repo, "drawings", set, "sketch/measures.json");
+  if (!existsSync(file)) return [];
+  const { none } = JSON.parse(readFileSync(file, "utf8")) as { none?: unknown };
+  if (none === undefined) return [];
+  const views = absentViewsSchema.safeParse(none);
+  if (!views.success) throw new Error(`drawings/${set}/sketch/measures.json: none is not a list of views to leave out`);
+  return views.data;
+}
+
 /** A redraw must preserve even a missing approved file. */
-export function sketchViews(set: string, folder: string, out: string, approved: readonly UnscaledView[]) {
+export function sketchViews(
+  set: string,
+  folder: string,
+  out: string,
+  approved: readonly UnscaledView[],
+  absent: readonly View[],
+) {
   const extras = UNSCALED_VIEWS.filter((view) => {
     const name = sketchName(set, view);
     if (existsSync(join(folder, name))) return true;
@@ -37,11 +59,10 @@ export function sketchViews(set: string, folder: string, out: string, approved: 
     for (const view of OPEN_VIEWS.slice(0, extras.length)) {
       if (!extras.includes(view)) throw new Error(`${sketchName(set, view)}: not in ${folder}`);
     }
-  const absent = absentViews(BODY_CENTRES[set]);
   for (const view of absent) {
     const name = sketchName(set, view);
     if (existsSync(join(folder, name)) || existsSync(join(out, name)))
-      throw new Error(`${name}: conflicts with ${view}: null in BODY_CENTRES`);
+      throw new Error(`${name}: conflicts with "none" in measures.json`);
   }
   return [...SERVED_VIEWS.filter((view) => !absent.includes(view)), ...extras];
 }
@@ -81,8 +102,9 @@ export function optimiseSet(
   out: string,
   limitOf: (name: string) => number,
   approved: readonly UnscaledView[] = [],
+  absent: readonly View[] = [],
 ): { fits: boolean; report: string[] } {
-  const views = sketchViews(set, folder, out, approved);
+  const views = sketchViews(set, folder, out, approved, absent);
   for (const name of [...views, ...UNSERVED_VIEWS].map((view) => sketchName(set, view))) {
     if (isSameFile(join(folder, name), join(out, name)))
       throw new Error(`${name}: ${out} holds the signed-off file itself`);

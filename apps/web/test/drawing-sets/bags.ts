@@ -22,7 +22,7 @@ const inches = ([height, width, depth]: Size) => ({
 const [, single] = CATALOGUE.models as [PublicModel, PublicModel];
 const [plain] = single.builds as [PublicBuild];
 
-/** Each drawing set, by its key in `DRAWINGS`: its folder, the size it is drawn at and, when not all, its views. */
+/** Each drawing set, by its key (`setKey`): its folder, the size it is drawn at and, when not all, its views. */
 export const SETS: Readonly<Record<string, { code: string; size: Size; views?: readonly (typeof VIEWS)[number][] }>> = {
   "example-edition-pouch": { code: "example-pouch", size: [150, 220, 50] },
   "example-edition-pouch#example-edition-pouch-white": { code: "example-pouch-white", size: [150, 220, 50] },

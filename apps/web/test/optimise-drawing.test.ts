@@ -12,9 +12,15 @@ import {
   simplifyPathData,
   TOLERANCES,
 } from "../../../tools/drawings/optimise.ts";
-import { optimiseSet, readSketch, SERVED_VIEWS, setArguments, sketchName } from "../../../tools/drawings/sketches.ts";
+import {
+  absentViews,
+  optimiseSet,
+  readSketch,
+  SERVED_VIEWS,
+  setArguments,
+  sketchName,
+} from "../../../tools/drawings/sketches.ts";
 import { compactDrawing, viewBoxOf } from "../build/drawings.ts";
-import { BODY_CENTRES } from "../src/drawings.ts";
 
 const REPO = new URL("../../../", import.meta.url).pathname;
 
@@ -246,33 +252,39 @@ describe("optimiseSet", () => {
 
   it("imports just three views only for an explicitly absent side", () => {
     const side = sketchName("abc", "side");
+    const three = () => optimiseSet("abc", folder, out, () => 10000, [], ["side"]);
     rmSync(join(folder, side));
     rmSync(join(out, side));
     expect(() => optimiseSet("abc", folder, out, () => 10000)).toThrow(/sketch-side/);
-    Object.assign(BODY_CENTRES, { abc: { front: [50, 100], side: null, back: [50, 100] } });
-    try {
-      expect(optimiseSet("abc", folder, out, () => 10000).fits).toBe(true);
-      expect(new Set(readdirSync(out))).toEqual(new Set(VIEWS.filter((name) => name !== side)));
-      writeFileSync(join(folder, side), view);
-      expect(() => optimiseSet("abc", folder, out, () => 10000)).toThrow(/conflicts/);
-    } finally {
-      Reflect.deleteProperty(BODY_CENTRES, "abc");
-    }
+    expect(three().fits).toBe(true);
+    expect(new Set(readdirSync(out))).toEqual(new Set(VIEWS.filter((name) => name !== side)));
+    writeFileSync(join(folder, side), view);
+    expect(three).toThrow(/conflicts/);
   });
 
   it("imports a front and ¾ alone only for an explicitly absent side and back", () => {
     const [side, back] = [sketchName("abc", "side"), sketchName("abc", "back")];
+    const pair = () => optimiseSet("abc", folder, out, () => 10000, [], ["side", "back"]);
     for (const name of [side, back]) for (const at of [folder, out]) rmSync(join(at, name));
-    Object.assign(BODY_CENTRES, { abc: { front: [50, 100], side: null, back: [50, 100] } });
-    try {
-      expect(() => optimiseSet("abc", folder, out, () => 10000)).toThrow(/sketch-back/);
-      Object.assign(BODY_CENTRES, { abc: { front: [50, 100], side: null, back: null } });
-      expect(optimiseSet("abc", folder, out, () => 10000).fits).toBe(true);
-      expect(new Set(readdirSync(out))).toEqual(new Set(["front", "iso"].map((view) => sketchName("abc", view))));
-      writeFileSync(join(folder, back), view);
-      expect(() => optimiseSet("abc", folder, out, () => 10000)).toThrow(/sketch-back.*conflicts/);
-    } finally {
-      Reflect.deleteProperty(BODY_CENTRES, "abc");
+    expect(() => optimiseSet("abc", folder, out, () => 10000, [], ["side"])).toThrow(/sketch-back/);
+    expect(pair().fits).toBe(true);
+    expect(new Set(readdirSync(out))).toEqual(new Set(["front", "iso"].map((view) => sketchName("abc", view))));
+    writeFileSync(join(folder, back), view);
+    expect(pair).toThrow(/sketch-back.*conflicts/);
+  });
+
+  it("reads the views left out from the set's measures.json, and stops on a list it does not know", () => {
+    const write = (measures: object) =>
+      writeFileSync(join(root, "drawings/abc/sketch/measures.json"), JSON.stringify(measures));
+    expect(absentViews(root, "abc"), "a new set").toEqual([]);
+    mkdirSync(join(root, "drawings/abc/sketch"), { recursive: true });
+    write({ front: { of: "00000000" } });
+    expect(absentViews(root, "abc"), "every view drawn, though not all measured yet").toEqual([]);
+    write({ none: ["side", "back"] });
+    expect(absentViews(root, "abc")).toEqual(["side", "back"]);
+    for (const none of ["side", ["back"], ["top"]]) {
+      write({ none });
+      expect(() => absentViews(root, "abc"), JSON.stringify(none)).toThrow("drawings/abc/sketch/measures.json: none");
     }
   });
 
