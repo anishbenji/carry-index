@@ -129,7 +129,17 @@ const build = {
   converted: { weight: false, dimensions: true },
   imperialWeight: { pounds: 1.79, asPrinted: "28.6 oz", converted: false },
   weightFrom: "other-source",
+  makerPrintsWeight: {
+    figure: "30 oz",
+    usPage: true,
+    source: { name: "Example Maker", url: "https://maker.example.com/us/p", checked: "2026-12-07", archived },
+  },
   dimensionsInches: { height: 18, width: 11, depth: 5, converted: false },
+  makerPrintsSize: {
+    figure: "20 × 11 × 5 in",
+    usPage: true,
+    source: { name: "Example Maker", url: "https://maker.example.com/us/p", checked: "2026-12-07", archived },
+  },
   gramsPerLitre: 27.1,
   rank: {
     weight: { position: 1, of: 1, line: "The only version listed" },

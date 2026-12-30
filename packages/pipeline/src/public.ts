@@ -74,15 +74,20 @@ const from = z.enum(["maker", "converted"]);
 // A weight may also be a review's or a shop's, where neither the maker nor we took it.
 const weightFrom = z.enum(["maker", "other-source", "converted"]);
 const triple = z.tuple([z.number().positive(), z.number().positive(), z.number().positive()]);
+const notePage = { source: idSchema, us_page: z.literal(true).optional() };
 const unitsShape = z.object({
   weight: z
     .object({
+      maker_prints: z.object({ figure: z.string(), ...notePage }).optional(),
       metric: z.object({ g: z.number().positive().optional(), from: weightFrom }),
       imperial: z.object({ lb: z.number().positive(), shown: z.string().optional(), from: weightFrom }).optional(),
     })
     .optional(),
   dims: z
     .object({
+      maker_prints: z
+        .union([z.strictObject({ in: triple, ...notePage }), z.strictObject({ cm: triple, ...notePage })])
+        .optional(),
       metric: z.object({ cm: triple.optional(), from }),
       imperial: z.object({ in: triple, from }).optional(),
     })
@@ -534,7 +539,7 @@ const OUNCES_AS_PRINTED = /^(?:(\d{1,3}) lb )?(\d{1,4}(?:\.\d{1,2})?) oz$/;
 
 const round = (value: number, places: number): number => Math.round(value * 10 ** places) / 10 ** places;
 const decimals = (value: number, places: number): boolean => Math.abs(value - round(value, places)) < 1e-9;
-const near = (value: number, target: number): boolean => Math.abs(value - target) <= target * IMPERIAL_TOLERANCE;
+const near = (value: number, target: number): boolean => Math.abs(value - target) <= target * IMPERIAL_TOLERANCE + 1e-9;
 /** On a small bag, a maker's rounding to whole centimetres alone passes 4%: 2.5 in (6.35 cm) printed as 7 cm. */
 const nearSide = (inches: number, cm: number): boolean =>
   near(inches * MM_PER_INCH, cm * 10) || (Number.isInteger(cm) && Math.abs(inches * MM_PER_INCH - cm * 10) < 10);
@@ -662,6 +667,56 @@ function dimensionsInchesOf(
   }
   const [height, width, depth] = imperial.in;
   return { height, width, depth, converted: imperial.from === "converted" };
+}
+
+/**
+ * What the maker prints beside our own figure (docs/units.md, "A maker's figure too far from ours"), in the one system
+ * where the two differ. Stops the build when the two are close, or when the page is not one of the maker's that this
+ * version's checks read for that figure.
+ */
+function makerPrintsOf(
+  ctx: Context,
+  variant: Variant,
+  mm: { height: number; width: number; depth: number } | null,
+  where: string,
+): Pick<PublicBuild, "makerPrintsWeight" | "makerPrintsSize"> {
+  const page = ({ source, us_page }: { source: string; us_page?: true | undefined }, field: string, at: string) => {
+    const read = (variant.checks ?? []).filter(
+      (c) => c.source === source && c.basis === "page" && c.fields.includes(field),
+    );
+    const ref = ctx.ref(source, at);
+    const checked = read
+      .map((c) => c.date)
+      .sort()
+      .at(-1);
+    if (checked === undefined || !ref.kind.startsWith("maker-"))
+      throw new InputError(`${at}.source is not a page of the maker's that ${field} was read from`);
+    return {
+      ...(us_page && { usPage: us_page }),
+      source: { name: ref.name, url: ref.url, checked, ...copyOf(ref.archived) },
+    };
+  };
+  const { weight, dims } = variant.units ?? {};
+  const [noted, size] = [weight?.maker_prints, dims?.maker_prints];
+  const found: Pick<PublicBuild, "makerPrintsWeight" | "makerPrintsSize"> = {};
+  if (noted) {
+    const at = `${where}: units.weight.maker_prints`;
+    const ounces = OUNCES_AS_PRINTED.exec(noted.figure);
+    const pounds = ounces ? Number(ounces[1] ?? 0) + Number(ounces[2]) / 16 : Number.parseFloat(noted.figure);
+    if (near(pounds * GRAMS_PER_POUND, variant.weight_g as number))
+      throw new InputError(`${at} is close to the figure shown`);
+    found.makerPrintsWeight = { figure: noted.figure, ...page(noted, "weight_g", at) };
+  }
+  if (size) {
+    const at = `${where}: units.dims.maker_prints`;
+    const cm = "cm" in size ? size.cm : mm && [mm.height / 10, mm.width / 10, mm.depth / 10];
+    const inches = "in" in size ? size.in : dims?.imperial?.in;
+    if (!cm || !inches || cm.every((side, i) => nearSide(inches[i] as number, side)))
+      throw new InputError(`${at} is close to the figure shown`);
+    const figure = "in" in size ? `${size.in.join(" × ")} in` : `${cm.join(" × ")} cm`;
+    found.makerPrintsSize = { figure, ...page(size, "dims_cm", at) };
+  }
+  return found;
 }
 
 /** A whole number of millimetres from centimetres, or an error naming the field when it is not one. */
@@ -1179,6 +1234,7 @@ function buildOf(
     imperialWeight: imperialWeightOf(variant, bag.weightGrams, where),
     ...weightFromOf(variant, where),
     dimensionsInches: dimensionsInchesOf(variant, dimensionsMm, where),
+    ...makerPrintsOf(ctx, variant, dimensionsMm, where),
     // A rate worked out from an estimate would read as precise and could rank first, so there is none.
     gramsPerLitre: bag.capacityLitres === null || estimated ? null : gramsPerLitre(bag.weightGrams, bag.capacityLitres),
     rank: null,

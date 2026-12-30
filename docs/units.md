@@ -108,6 +108,42 @@ above says (pounds to two decimals, grams to the whole gram, inches and centimet
 maker's own figure, its ounces where it prints them, so 27.4 oz is 777 g, never 776 g from its 1.71 lb), when the
 maker's ounces are not its pounds, when both systems are marked converted, or when a build has `units.dims` but no `dims_cm`.
 
+### A maker's figure too far from ours
+
+Where a maker's two figures are more than 4% of the metric one apart, the page shows the metric one with our conversion,
+and says beside it what the maker prints ([amended ADR-0052](adr/amendments/0052-makers-figure.md)). Where another
+source supports the maker's inches, the page keeps the inches and the note gives its centimetres. A side printed in
+whole centimetres and less than 1 cm from its inches is rounding and gets no note.
+
+```yaml
+units:
+  weight:
+    metric:   {g: 250, from: maker}
+    imperial: {lb: 0.55, from: converted}
+    maker_prints: {figure: 0.6 lb, source: example-pouch}
+  dims:
+    metric:   {cm: [24, 53, 36], from: maker}
+    imperial: {in: [9.4, 20.9, 14.2], from: converted}
+    maker_prints: {in: [9, 21, 14], source: example-pouch}   # height, width, depth; or cm
+```
+
+The note reads "its page prints 0.6 lb", in that unit system only, in the Weight or size row of bag pages and list cards.
+On a bag page "its page" is a link. `us_page: true` makes it "its US page", for a figure on the maker's US page beside
+one from another of its pages.
+
+The export stops when the figure is within the limit, and when its source is not a page of the maker's named by one of
+the version's checks for `weight_g` or `dims_cm`. `tools/validate.py` applies the same limit, and warns where
+`as_written` holds a figure that needs a note and has none.
+
+It also stops unless `as_written` holds the noted figure, a size as all three sides together, in the text read from the
+note's source. Where a version's checks name several pages for the figure, the text has a part for each, divided by
+semicolons, and every part ends with its source id in brackets:
+
+```yaml
+as_written:
+  weight: 42 oz (example-pack-us); 1.41 kg (example-pack-eu)
+```
+
 ### Volume not stated
 
 When the maker publishes no volume, the version says so. The figure is never worked out from the dimensions.
@@ -282,6 +318,8 @@ Conversion factors are exact: 1 lb = 453.59237 g, 1 oz = 1/16 lb, 1 in = 25.4 mm
 - `apps/web/test/units-rules.test.tsx`: rule 1 (the maker's pounds, ounces and inches in `data-i`, on cards, tables
   and a bag page), rule 2 (each conversion note in its own system, on the cards and in the tables), rule 4 (sourced lines unchanged in imperial),
   rule 6 and the rounding table (pounds, card weights, inches, differences between builds).
+- The note of what a maker prints: `apps/web/test/maker-prints.test.tsx`, `packages/pipeline/test/public.test.ts` and
+  `tools/test_validate_maker_prints.py`; the last two share one file of limit cases.
 - Rule 3: `apps/web/test/scripts-r6.test.tsx` (a units switch keeps the table's rows and turns the arrow round).
 - Rule 5: `apps/web/test/scripts-units.test.ts`, `apps/web/test/scripts-v29-pages.test.tsx` and
   `apps/web/test/scripts-boot.test.ts`; on built pages, `bun run size` (run after the build, as CI does) reads every

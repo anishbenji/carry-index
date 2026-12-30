@@ -1,0 +1,1 @@
+No change to the site. Where a maker's pounds and grams, or inches and centimetres, disagree by more than 4%, a bag's page can now say what the maker prints beside our figure and link to that page. The records that need it follow.
