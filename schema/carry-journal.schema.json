@@ -1584,6 +1584,17 @@
                       "description": "maker: the maker prints a figure in this system. other-source: neither the maker nor we took the weight; the review or shop its weight source names gives it. converted: worked out by us from the other system."
                     }
                   }
+                },
+                "maker_prints": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["figure", "source"],
+                  "description": "A weight the maker prints too far from the one shown (docs/units.md).",
+                  "properties": {
+                    "figure": { "type": "string", "pattern": "^(?:\\d{1,3}(?:\\.\\d{1,3})? lb|(?:\\d{1,3} lb )?\\d{1,4}(?:\\.\\d{1,2})? oz)$" },
+                    "source": { "$ref": "#/$defs/id" },
+                    "us_page": { "const": true, "description": "The page is the maker's US one, and the figure shown is from another." }
+                  }
                 }
               }
             },
@@ -1645,6 +1656,19 @@
                       ],
                       "description": "maker: the maker prints a figure in this system. converted: worked out by us from the other system."
                     }
+                  }
+                },
+                "maker_prints": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["source"],
+                  "oneOf": [{ "required": ["in"] }, { "required": ["cm"] }],
+                  "description": "A size the maker prints too far from the one shown (docs/units.md). Height, width, depth.",
+                  "properties": {
+                    "in": { "type": "array", "items": { "type": "number", "exclusiveMinimum": 0 }, "minItems": 3, "maxItems": 3 },
+                    "cm": { "type": "array", "items": { "type": "number", "exclusiveMinimum": 0 }, "minItems": 3, "maxItems": 3 },
+                    "source": { "$ref": "#/$defs/id" },
+                    "us_page": { "const": true, "description": "The page is the maker's US one, and the figure shown is from another." }
                   }
                 }
               }

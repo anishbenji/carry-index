@@ -216,16 +216,75 @@ PRINTED_UNITS = {
 }
 
 
-def printed_figures(text, units):
-    """Every number the text gives in these units, alone or in a group that shares one ("50 x 30 x 20 cm", "25–30 L")."""
+def printed_groups(text, units):
+    """The numbers the text gives in these units, in its order, those that share a unit together ("50 x 30 x 20 cm", "25–30 L")."""
     if re.search(r'\d\s+\d+/\d|[¼½¾]', text):
-        return set()  # No record has a fraction; reading half of one would fail a correct figure.
+        return []  # No record has a fraction; reading half of one would fail a correct figure.
     text = re.sub(rf'(?<![\d.,])(\d+)\s*lbs?\b\.?,?\s*({NUMBER})\s*oz\b',
                   lambda m: f'{int(m[1]) * 16 + float(m[2])} oz', text, flags=re.I)
-    return {round(float(n.replace(',', '')) * size, 4) for unit, size in units.items()
-            for group in re.findall(
-                rf'((?:{NUMBER}\s*[HWDL]?\s*(?:[x×/–-]|to)\s*)*{NUMBER})\s*[HWDL]?\s*{unit}', text, re.I)
-            for n in re.findall(NUMBER, group)}
+    groups = [(m.start(), [round(float(n.replace(',', '')) * size, 4) for n in re.findall(NUMBER, m[1])])
+              for unit, size in units.items()
+              for m in re.finditer(
+                  rf'((?:{NUMBER}\s*[HWDL]?\s*(?:[x×/–-]|to)\s*)*{NUMBER})\s*[HWDL]?\s*{unit}', text, re.I)]
+    return [group for _, group in sorted(groups)]
+
+
+def printed_figures(text, units):
+    return {n for group in printed_groups(text, units) for n in group}
+
+
+def check_maker_prints(variant, where, errors, warnings):
+    """`maker_prints`, the maker's figure a page shows beside ours: only for one too far from ours, by the export's
+    rule, and due wherever the maker's text has one."""
+    def noted(field, what, units, ours, close):
+        note = variant['units'][field]['maker_prints']
+        if close:
+            errors.append(f'{where}: maker_prints: the {what} is close to the figure shown')
+        printed = printed_figures(variant.get('as_written', {}).get(field, ''), units)
+        if printed and not ours <= printed:
+            errors.append(f'{where}: maker_prints: the {what} is not in the maker\'s text')
+
+    # A warning until the records that need a note have one, then an error.
+    def due(what):
+        warnings.append(f'{where}: the maker prints a {what} too far from the one shown, with no maker_prints')
+
+    def weight_close(ounces, grams):
+        return abs(ounces * 28.349523125 - grams) <= grams * 0.04
+
+    grams, weight = variant.get('weight_g'), variant['units']['weight']
+    text = variant.get('as_written', {}).get('weight', '')
+    imperial = PRINTED_UNITS['weight', 'imperial']
+    if 'maker_prints' in weight:
+        ours = printed_figures(weight['maker_prints']['figure'], imperial)
+        noted('weight', 'weight', imperial, ours, all(weight_close(n, grams) for n in ours))
+    elif 'other-source' not in (weight['metric']['from'], weight['imperial']['from']):
+        ounces = [n for group in printed_groups(text, imperial) for n in group]
+        metric = [n for group in printed_groups(text, PRINTED_UNITS['weight', 'metric']) for n in group]
+        # A text can list several versions or pages: its figures pair up in order, or one of them is this version's.
+        if (any(not weight_close(a, b) for a, b in zip(ounces, metric)) if len(ounces) == len(metric)
+                else ounces and not any(weight_close(n, grams) for n in ounces)):
+            due('weight')
+
+    dims = variant['units'].get('dims')
+    if not dims:
+        return
+    def size_close(cm, inches):
+        return all(sides_agree(a, b) for a, b in zip(cm, inches))
+
+    cm, inches = dims['metric']['cm'], dims['imperial']['in']
+    if 'maker_prints' in dims:
+        note = dims['maker_prints']
+        system, close = (('imperial', size_close(cm, note['in'])) if 'in' in note
+                         else ('metric', size_close(note['cm'], inches)))
+        noted('dims', 'size', PRINTED_UNITS['dims', system], set(note.get('in') or note['cm']), close)
+        return
+    text = variant.get('as_written', {}).get('dims', '')
+    for system, agrees in (('metric', lambda size: size_close(size, sorted(inches))),
+                           ('imperial', lambda size: size_close(sorted(cm), size))):
+        # Sorted, as a maker may print the width first.
+        sizes = [sorted(group) for group in printed_groups(text, PRINTED_UNITS['dims', system]) if len(group) == 3]
+        if dims[system]['from'] == 'converted' and sizes and not any(agrees(size) for size in sizes):
+            due('size')
 
 
 def check_as_written(variant, where, errors):
@@ -479,6 +538,8 @@ def main():
             compared, not_compared = check_as_written(v, f'{label}: {v["id"]}', errors)
             n_compared += compared
             n_not_compared += not_compared
+            if v.get('units'):
+                check_maker_prints(v, f'{label}: {v["id"]}', errors, warnings)
             # units: both systems on file, and each "converted" figure agrees with the figure it was worked out from
             un = v.get('units')
             if not un:

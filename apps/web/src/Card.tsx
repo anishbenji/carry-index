@@ -27,7 +27,7 @@ import type { DrawingPanelSet } from "./drawing-sets.ts";
 import { drawingPanels } from "./drawing-sets.ts";
 import type { Drawing, DrawingSet } from "./drawings.ts";
 import { shiftClass } from "./drawings.ts";
-import { ESTIMATE, fabricGrade, formatCapacity, formatFabric, formatGrams, shownBase, shownFabrics } from "./format.ts";
+import { ESTIMATE, fabricGrade, formatCapacity, formatFabric, formatGrams, NNBSP, shownBase, shownFabrics } from "./format.ts";
 import {
   bagFabricPath,
   CLASS_NAMES,
@@ -988,6 +988,36 @@ function WeightConversion(props: { build: PublicBuild }) {
   );
 }
 
+/**
+ * What the maker prints where the figure shown beside it is ours and too far from it, in that unit system only. A bag
+ * page links to the page that prints it; a list shows no source links.
+ */
+function MakerPrints(props: { note: PublicBuild["makerPrintsWeight"]; what: string; build: string; credit: boolean }) {
+  return (
+    <Show when={props.note}>
+      {(note) => {
+        const page = note().usPage ? "its US page" : "its page";
+        const name = `${page}, ${sourceCreditName(note().source, `printed ${props.what}`, props.build)}`;
+        return (
+          <>
+            {" "}
+            <span class={note().figure.endsWith("cm") ? "sub u-m" : "sub u-i"}>
+              {props.credit ? (
+                <ExtLink href={note().source.url} name={name}>
+                  {page}
+                </ExtLink>
+              ) : (
+                page
+              )}
+              {` prints ${note().figure.replace(/ (?=[a-z]+$)/, NNBSP)}`}
+            </span>
+          </>
+        );
+      }}
+    </Show>
+  );
+}
+
 function LengthRange(props: { label: string; range: NonNullable<PublicBuild["waistFit"]>; build: string }) {
   return (
     <div>
@@ -1057,6 +1087,7 @@ function Specs(props: { build: PublicBuild; subject: string; bag: boolean; perLi
           {/* Rule 2: a figure we worked out is marked converted in the unit system that shows it. The note follows the
               source line, so the two never read as "the maker's pounds per <source>" (copy-check, idiom-maker-inches). */}
           <WeightConversion build={b} />
+          <MakerPrints note={b.makerPrintsWeight} what="weight" build={props.subject} credit={props.bag} />
         </dd>
       </div>
       {b.gramsPerLitre !== null && (
@@ -1101,6 +1132,7 @@ function Specs(props: { build: PublicBuild; subject: string; bag: boolean; perLi
                 {" "}
                 <span class="sub u-i">converted from the maker’s centimetres</span>
               </Show>
+              <MakerPrints note={b.makerPrintsSize} what="size" build={props.subject} credit={props.bag} />
             </dd>
           </div>
         )}

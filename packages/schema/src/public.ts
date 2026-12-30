@@ -111,6 +111,17 @@ const weightFrom = z.literal("other-source").optional();
 /** A size in inches, positive and under 100 in. */
 const inches = z.number().positive().max(100);
 
+/** What the maker prints in one unit system where the figure shown there is too far from it, with the page that does. */
+const makerPrints = (figure: RegExp) =>
+  z
+    .strictObject({
+      figure: z.string().max(40).regex(figure),
+      /** The page is the maker's US one, and the figure shown is from another. */
+      usPage: z.literal(true).optional(),
+      source: checkedSource,
+    })
+    .optional();
+
 /** A length range the maker prints in both systems, with its source. */
 const lengthRange = z.strictObject({
   minMm: wholeMm,
@@ -291,11 +302,15 @@ const publicBuild = bagSchema.extend({
   /** The weight in pounds: the maker's own imperial figure where it prints one, else ours (docs/units.md). */
   imperialWeight,
   weightFrom,
+  /** The weight the maker prints, "0.6 lb", where our pounds are too far from it. */
+  makerPrintsWeight: makerPrints(/^(?:\d{1,3}(?:\.\d{1,3})? lb|(?:\d{1,3} lb )?\d{1,4}(?:\.\d{1,2})? oz)$/),
   /**
    * The size in inches, height by width by depth: the maker's own figures as printed where it prints inches, else
    * ours to one decimal (`converted`). Null where the size is not on file.
    */
   dimensionsInches: z.strictObject({ height: inches, width: inches, depth: inches, converted: z.boolean() }).nullable(),
+  /** The size the maker prints, "9 × 21 × 14 in", where ours is too far from it in that unit system. */
+  makerPrintsSize: makerPrints(/^\d{1,3}(?:\.\d{1,3})?(?: × \d{1,3}(?:\.\d{1,3})?){2} (?:cm|in)$/),
   /** Weight over capacity, to one decimal; null where the capacity is. */
   gramsPerLitre: z.number().positive().max(100_000).nullable(),
   rank: z.strictObject({ weight: rank, gramsPerLitre: rank }).nullable(),
