@@ -64,7 +64,7 @@ export function photoRules(models: readonly PublicModel[], switchSize = 1): stri
  * Rules for a bag with several drawing sets. Without photos the drawing panels are alone in the phone's strip, and a
  * version with one panel gives it the whole width. The choice of size for the airline check lines up with the check, and
  * goes when the list it reads did not load, as the bands under the list do (bag.css). The bag in another state has no
- * height lines, so its rows keep no room for them.
+ * size lines, so its rows keep no room for them beside a view or under a ¾.
  */
 export function panelRules(model: PublicModel): string {
   return (
@@ -72,7 +72,9 @@ export function panelRules(model: PublicModel): string {
     (model.builds.some((build) => build.expandsTo?.size)
       ? ".bsw.bands{padding-inline:0}.bands:has(+.af:not(:empty)):not(:has(+.af canvas)){display:none}"
       : "") +
-    (model.drawings.some(({ state }) => state) ? ".state .dviews{padding-inline:.375rem}" : "")
+    (model.drawings.some(({ state }) => state)
+      ? ".state .dviews{padding-inline:.375rem}.state .vw+.view-iso .im{margin-bottom:0}"
+      : "")
   );
 }
 

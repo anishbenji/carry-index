@@ -794,12 +794,31 @@ describe("drawingAddress", () => {
 const frameless = (svg: string) =>
   svg.replace(/^<svg\b[^>]*>/, (root) => root.replace(/\s(?:viewBox|width|height)="[^"]*"/g, ""));
 
+/** A path's points, with 100 on each `C` and `S` curve in place of its handles. */
+function pointsOn(d: string): number[] {
+  let [x, y, handleX, handleY] = [0, 0, 0, 0];
+  return absolutePoints(d).flatMap(({ cmd, pts }) => {
+    const [endX = x, endY = y] = pts.slice(-2);
+    const handles = cmd === "S" ? [2 * x - handleX, 2 * y - handleY, ...pts] : pts;
+    const [x1 = 0, y1 = 0, x2 = 0, y2 = 0] = handles;
+    const curve = cmd === "C" || cmd === "S";
+    const on = (t: number, [a, b, c, e]: readonly [number, number, number, number]) =>
+      (1 - t) ** 3 * a + 3 * (1 - t) ** 2 * t * b + 3 * (1 - t) * t ** 2 * c + t ** 3 * e;
+    const drawn = curve
+      ? Array.from({ length: 101 }, (_, k) => [on(k / 100, [x, x1, x2, endX]), on(k / 100, [y, y1, y2, endY])]).flat()
+      : pts;
+    [handleX, handleY] = curve ? [x2, y2] : [endX, endY];
+    [x, y] = [endX, endY];
+    return drawn;
+  });
+}
+
 /** How far inside `frame` the ink of `svg` ends on each side: its paths' points and half their strokes. */
 function margins(svg: string, [x, y, width, height]: ViewBox): number[] {
   const inked = [...svg.matchAll(/<path\b([^>]*)>/g)].flatMap(([, attributes = ""]) => {
     const half = Number(/\sstroke-width="([^"]*)"/.exec(attributes)?.[1] ?? 0) / 2;
     if (!half && /\sfill="(?:none|#fff(?:fff)?)"/i.test(attributes)) return [];
-    const points = absolutePoints(/\sd="([^"]*)"/.exec(attributes)?.[1] ?? "").flatMap(({ pts }) => pts);
+    const points = pointsOn(/\sd="([^"]*)"/.exec(attributes)?.[1] ?? "");
     return points.map((n, i) => ({ n, half, down: i % 2 === 1 }));
   });
   const edge = (down: boolean, side: 1 | -1) =>
@@ -813,7 +832,13 @@ describe("inkFrame: the frame a page draws a drawing in", () => {
   it("ends at the ink, half its strokes included, out to whole units", () => {
     expect(inkFrame(svg('<path d="M10 20L30 20L30 60Z"/>'))).toEqual([10, 20, 20, 40]);
     expect(inkFrame(svg('<path stroke-width="5" d="M10 20L30.2 60"/>'))).toEqual([7, 17, 26, 46]);
-    expect(inkFrame(svg('<path d="M-4,20 C-9 10 30 10 30 60Z"/>', "-10 0 100 200"))).toEqual([-9, 10, 39, 50]);
+    // A curve ends short of its handles.
+    expect(inkFrame(svg('<path d="M-4,20 C-9 10 30 10 30 60Z"/>', "-10 0 100 200"))).toEqual([-5, 14, 35, 46]);
+    expect(inkFrame(svg('<path stroke-width="4" d="M50 20C90 20 90 60 50 60S10 100 50 100"/>'))).toEqual([
+      18, 18, 64, 84,
+    ]);
+    expect(inkFrame(svg('<path d="M50 20S90 60 50 60"/>'))).toEqual([50, 20, 18, 40]);
+    expect(inkFrame(svg('<path d="M10 20C20 30 30 40 40 50L10 50"/>'))).toEqual([10, 20, 30, 30]);
   });
 
   it("counts no white ground and no unpainted path, and counts white drawn with a stroke", () => {

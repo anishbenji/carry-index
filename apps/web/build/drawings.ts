@@ -849,14 +849,25 @@ export function viewBoxOf(svg: string): ViewBox {
 }
 
 /**
- * The viewBox of a cleaned drawing trimmed to its ink: every point of its paths, curve handles included, and half the
- * stroke round them, out to whole units. White and `none` fills are no ink. Throws on anything but upright paths of
- * absolute points, each stroked one with its own stroke width: untrimmed, its width line would stand too low.
+ * The viewBox of a cleaned drawing trimmed to its ink: every point of its paths, `Q` handles included but `C` and `S`
+ * curves only as far as they reach, and half the stroke round them, out to whole units. White and `none` fills are no
+ * ink. Throws on anything but upright paths of absolute points, each stroked one with its own stroke width: untrimmed,
+ * its width line would stand too low.
  */
 export function inkFrame(cleaned: string): ViewBox {
   const [left, top, right, bottom] = inkBounds(cleaned);
   const [x, y] = [Math.floor(left), Math.floor(top)];
   return [x, y, Math.ceil(right) - x, Math.ceil(bottom) - y];
+}
+
+/** The least and the most one coordinate of a cubic curve reaches, from its start `a`, handles `b` and `c`, and end `d`. */
+function curveEnds(a: number, b: number, c: number, d: number): [number, number] {
+  // The curve turns where its slope, p·t² + q·t + r, is 0; this form of the roots also holds when p is 0.
+  const [p, q, r] = [d - 3 * c + 3 * b - a, 2 * (c - 2 * b + a), b - a];
+  const k = -(q + (q < 0 ? -1 : 1) * Math.sqrt(q * q - 4 * p * r)) / 2;
+  const turns = [k / p, r / k].filter((t) => t > 0 && t < 1);
+  const at = turns.map((t) => (1 - t) ** 3 * a + 3 * (1 - t) ** 2 * t * b + 3 * (1 - t) * t ** 2 * c + t ** 3 * d);
+  return [Math.min(a, d, ...at), Math.max(a, d, ...at)];
 }
 
 /** The left, top, right and bottom of a drawing's ink. Relative steps, as in a prepared drawing, only when asked for. */
@@ -883,10 +894,25 @@ function inkBounds(cleaned: string, relative = false): [number, number, number, 
     // Where a relative step counts from, and where the path goes back to when it closes.
     let [fromX, fromY, startX, startY] = [0, 0, 0, 0];
     let [letter, i, x, y] = ["", 0, 0, 0];
+    // The last handle of a `C` or `S`, which the next `S` mirrors, and the numbers read of the one under way.
+    let [handleX, handleY] = [0, 0];
+    const curve: number[] = [];
     for (const [token] of d.matchAll(/[A-Za-z]|-?(?:\d+\.?\d*|\.\d+)/g)) {
       if (token >= "A") {
+        if (letter !== "C" && letter !== "S") [handleX, handleY] = [fromX, fromY];
         [letter, i] = [token, 0];
         if (token === "z" || token === "Z") [fromX, fromY] = [startX, startY];
+        continue;
+      }
+      if (letter === "C" || letter === "S") {
+        curve.push(Number(token));
+        if (curve.length < (letter === "C" ? 6 : 4)) continue;
+        if (letter === "S") curve.unshift(2 * fromX - handleX, 2 * fromY - handleY);
+        const [x1 = 0, y1 = 0, x2 = 0, y2 = 0, endX = 0, endY = 0] = curve.splice(0);
+        const [across, down] = [curveEnds(fromX, x1, x2, endX), curveEnds(fromY, y1, y2, endY)];
+        [left, right] = [Math.min(left, across[0] - stroke), Math.max(right, across[1] + stroke)];
+        [top, bottom] = [Math.min(top, down[0] - stroke), Math.max(bottom, down[1] + stroke)];
+        [handleX, handleY, fromX, fromY] = [x2, y2, endX, endY];
         continue;
       }
       const isStep = letter >= "a";
