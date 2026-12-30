@@ -325,6 +325,7 @@ claims:
     - codeofbell-x-pod-ii-x-pac
     - codeofbell-x-pod-ii-ecopak
   status: approved
+  wording_note: The owner approved this wording on 30 Dec 2026.
   source_notes:
     - source: pack-hacker-codeofbell-x-pod-ii
       version: null
@@ -351,6 +352,7 @@ claims:
   applies_to:
     - codeofbell-x-pod-ii-ecopak
   status: approved
+  wording_note: The owner approved this wording on 30 Dec 2026.
   source_notes:
     - source: pack-hacker-video-codeofbell-x-pod-ii
       version: null
@@ -374,6 +376,7 @@ claims:
     - codeofbell-x-pod-ii-x-pac
     - codeofbell-x-pod-ii-ecopak
   status: approved
+  wording_note: The owner approved this wording on 30 Dec 2026.
   source_notes:
     - source: landman-edc-video-codeofbell-x-pod-ii
       version: null
@@ -399,6 +402,7 @@ claims:
     - codeofbell-x-pod-ii-x-pac
     - codeofbell-x-pod-ii-ecopak
   status: approved
+  wording_note: The owner approved this wording on 30 Dec 2026.
   source_notes:
     - source: pack-hacker-codeofbell-x-pod-ii
       version: null

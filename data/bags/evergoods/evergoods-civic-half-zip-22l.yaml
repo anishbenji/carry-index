@@ -193,6 +193,7 @@ claims:
     observed_on:
       - civic-half-zip-22l
     status: approved
+    wording_note: The owner approved this wording on 30 Dec 2026.
     source_notes:
       - source: ecs-edc-video-evergoods-civic-half-zip-22l
         version: null
@@ -222,6 +223,7 @@ claims:
     observed_on:
       - civic-half-zip-22l
     status: approved
+    wording_note: The owner approved this wording on 30 Dec 2026.
     source_notes:
       - source: pack-hacker-civic-half-zip-22l
         version: null
@@ -250,6 +252,7 @@ claims:
     observed_on:
       - civic-half-zip-22l
     status: approved
+    wording_note: The owner approved this wording on 30 Dec 2026.
     source_notes:
       - source: pack-hacker-civic-half-zip-22l
         version: null
@@ -275,6 +278,7 @@ claims:
     observed_on:
       - civic-half-zip-22l
     status: approved
+    wording_note: The owner approved this wording on 30 Dec 2026.
     source_notes:
       - source: ecs-edc-video-evergoods-civic-half-zip-22l
         version: null
@@ -300,6 +304,7 @@ claims:
     observed_on:
       - civic-half-zip-22l
     status: approved
+    wording_note: The owner approved this wording on 30 Dec 2026.
     source_notes:
       - source: danny-packs-video-evergoods-civic-half-zip-22l
         version: null

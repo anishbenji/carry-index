@@ -281,6 +281,7 @@ claims:
     applies_to:
       - gr2-26l
     status: approved
+    wording_note: The owner approved this wording on 30 Dec 2026.
     source_notes:
       - source: nomads-nation-goruck-gr2-26l
         version: null
@@ -309,6 +310,7 @@ claims:
     observed_on:
       - gr2-26l
     status: approved
+    wording_note: The owner approved this wording on 30 Dec 2026.
     source_notes:
       - source: danny-packs-video-goruck-gr2-26l
         version: null
@@ -334,6 +336,7 @@ claims:
     observed_on:
       - gr2-26l
     status: approved
+    wording_note: The owner approved this wording on 30 Dec 2026.
     source_notes:
       - source: the-brooks-review-goruck-gr2-26l
         version: "500D version"
@@ -360,6 +363,7 @@ claims:
     observed_on:
       - gr2-26l
     status: approved
+    wording_note: The owner approved this wording on 30 Dec 2026.
     source_notes:
       - source: nomads-nation-goruck-gr2-26l
         version: null
@@ -388,6 +392,7 @@ claims:
     observed_on:
       - gr2-26l
     status: approved
+    wording_note: The owner approved this wording on 30 Dec 2026.
     source_notes:
       - source: nomads-nation-goruck-gr2-26l
         version: null
