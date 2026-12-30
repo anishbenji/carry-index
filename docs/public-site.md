@@ -117,9 +117,9 @@ heaviest are told their place; every other bag a share from the nearer end, roun
    `uhmwpe`; otherwise the material's family). Builds marked `record: comparison` are left out, as README-data
    says they are listed nowhere.
 2. It applies the section rule in `data/sections/uhmwpe-backpacks.yaml` for the exported ranks (G2): a build is listed
-   when its model's category is the rule's and every shell material has `in_uhmwpe_section.decision: in`. The rule
+   when its model's category is the rule's and UHMWPE is the fibre of one of its shell materials. The rule
    text is matched as written, so a changed rule stops the build until the code applies it. Bag pages keep every
-   build. The decision only filters; no page shows it, so the public surface is unchanged. The UHMWPE page uses the backpack fabric filter.
+   build. The UHMWPE page uses the backpack fabric filter.
    An empty selection still builds every bag page.
 3. `src/public.ts` (`readPublicExport`) adds, from `data/` only: per build, the list price and currency,
    the exchange rate (currency units per US dollar) and its date for non-USD prices, the product URL, height, width and depth in whole millimetres (from `dims_cm`; a value that is not whole millimetres
