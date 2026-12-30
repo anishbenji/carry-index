@@ -135,6 +135,7 @@ in [`docs/spike/results.md`](../spike/results.md). Each amendment now applies to
 | Record | Decision | Status |
 |---|---|---|
 | [0052](0052-units.md) | Units: volume, laptop size and prices are never switched; the rules live in `docs/units.md`; chart reference values are round in the unit shown | Accepted (owner, 2026-11-13 and 2026-11-30); recorded 2026-11-30 |
+| [Amends 0052](amendments/0052-makers-figure.md) | Where a maker's two figures are too far apart, the page also says what the maker prints | Accepted (owner, 2026-12-30) |
 
 ## Accepted by the owner, 4 Dec 2026 (the restructure)
 

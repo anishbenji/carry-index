@@ -1532,6 +1532,102 @@ describe("publicExportFrom: imperial figures (docs/units.md, rules 1 and 2)", ()
     else expect(build).toThrow(/example-pack-30l-light.*units\.dims\.imperial\.in is far from dims_cm/);
   });
 
+  describe("a maker's figure too far from ours (maker_prints)", () => {
+    const LIMITS = JSON.parse(readFileSync(new URL("fixtures/maker-prints.json", import.meta.url), "utf8")) as {
+      weights: { case: string; grams: number; figure: string; far: boolean }[];
+      sizes: { case: string; cm: [number, number, number]; in: [number, number, number]; far: boolean }[];
+    };
+    const PAGE = "maker-pack-30l-light";
+    const at = (model: string, sources?: string) =>
+      light(input(sources === undefined ? {} : { sources }, [model, SECOND]));
+    const withWeight = (figure: string, grams = 812, source = PAGE, more = "") => {
+      const pounds = Math.round((grams / 453.59237) * 100) / 100;
+      const text = MODEL.replace("  weight_g: 812\n", `  weight_g: ${grams}\n`).replace(
+        "        g: 812\n        from: maker\n      imperial:\n        lb: 1.79\n        shown: 28.6 oz\n        from: maker\n",
+        `        g: ${grams}\n        from: maker\n      imperial:\n        lb: ${pounds}\n        from: converted\n      maker_prints: { figure: ${figure}, source: ${source}${more} }\n`,
+      );
+      expect(text).toContain("maker_prints");
+      return text;
+    };
+    const withSize = (cm: readonly number[], inches: readonly number[], ours: "cm" | "in", note: readonly number[]) => {
+      const text = MODEL.replace(
+        "    h: 45.7\n    w: 27.9\n    d: 12.7\n",
+        `    h: ${cm[0]}\n    w: ${cm[1]}\n    d: ${cm[2]}\n`,
+      ).replace(
+        "cm: [45.7, 27.9, 12.7]\n        from: converted\n      imperial:\n        in: [18, 11, 5]\n        from: maker\n",
+        `cm: [${cm.join(", ")}]\n        from: ${ours === "cm" ? "converted" : "maker"}\n      imperial:\n        in: [${inches.join(", ")}]\n        from: ${ours === "in" ? "converted" : "maker"}\n      maker_prints: { ${ours}: [${note.join(", ")}], source: ${PAGE} }\n`,
+      );
+      expect(text).toContain("maker_prints");
+      return text;
+    };
+    const inches = (cm: readonly number[]) => cm.map((side) => Math.round((side / 2.54) * 10) / 10);
+    const centimetres = (sides: readonly number[]) => sides.map((side) => Math.round(side * 25.4) / 10);
+    const SOURCE = {
+      name: "Example Maker",
+      url: "https://maker.example/products/pack-30l-light",
+      checked: "2026-11-13",
+    };
+
+    it.each(LIMITS.weights)("holds a weight to 4% of the grams: $case", ({ grams, figure, far }) => {
+      const build = () => at(withWeight(figure, grams))?.makerPrintsWeight;
+      if (far) expect(build()).toEqual({ figure, source: SOURCE });
+      else expect(build).toThrow(/example-pack-30l-light: units\.weight\.maker_prints is close to the figure shown/);
+    });
+
+    it.each(LIMITS.sizes)("holds a size to the limit in either unit system: $case", ({ cm, in: printed, far }) => {
+      const close = /example-pack-30l-light: units\.dims\.maker_prints is close to the figure shown/;
+      const imperial = () => at(withSize(cm, inches(cm), "in", printed))?.makerPrintsSize;
+      const metric = () => at(withSize(centimetres(printed), printed, "cm", cm))?.makerPrintsSize;
+      if (far) {
+        expect(imperial()).toEqual({ figure: `${printed.join(" × ")} in`, source: SOURCE });
+        expect(metric()).toEqual({ figure: `${cm.join(" × ")} cm`, source: SOURCE });
+      } else {
+        expect(imperial).toThrow(close);
+        expect(metric).toThrow(close);
+      }
+    });
+
+    it("marks a US page, and carries no note where a record has none", () => {
+      expect(at(withWeight("1.9 lb", 812, PAGE, ", us_page: true"))?.makerPrintsWeight).toEqual({
+        figure: "1.9 lb",
+        usPage: true,
+        source: SOURCE,
+      });
+      expect(light()).not.toHaveProperty("makerPrintsWeight");
+      expect(light()).not.toHaveProperty("makerPrintsSize");
+    });
+
+    it("still refuses a wrong conversion beside a note", () => {
+      const wrong = withWeight("1.9 lb").replace("lb: 1.79", "lb: 1.9");
+      expect(() => at(wrong)).toThrow(/units\.weight\.imperial\.lb is not weight_g converted to two decimals/);
+    });
+
+    it.each([
+      ["a page not read for the weight", "maker-about"],
+      ["a page this version has no check of", "maker-uk-pack-30l-light"],
+      ["a review", "example-review"],
+    ])("stops the build on a note from %s", (_case, source) => {
+      const model = withWeight("1.9 lb", 812, source).replace(
+        "  units:\n",
+        "  - date: '2026-11-13'\n    source: example-review\n    basis: page\n    fields: [weight_g]\n  units:\n",
+      );
+      expect(() => at(model)).toThrow(/units\.weight\.maker_prints\.source is not a page of the maker's/);
+    });
+
+    it("stops the build on a size note in both units, or in neither", () => {
+      const model = withSize([45.7, 27.9, 12.7], [18, 11, 5], "in", [20, 11, 5]);
+      for (const sides of ["in: [20, 11, 5], cm: [45.7, 27.9, 15]", ""]) {
+        const wrong = model.replace("maker_prints: { in: [20, 11, 5],", `maker_prints: { ${sides}${sides && ","}`);
+        expect(() => at(wrong)).toThrow(/dims\.maker_prints/);
+      }
+    });
+
+    it("stops the build on a note with no source, or in other words", () => {
+      expect(() => at(withWeight("1.9 lb").replace(`, source: ${PAGE} }`, " }"))).toThrow(/maker_prints\.source/);
+      expect(() => at(withWeight("about 1.9 lb"))).toThrow(/makerPrintsWeight/);
+    });
+  });
+
   it.each<[string, [string, string], RegExp]>([
     ["a metric weight in units that is not weight_g", ["g: 812", "g: 813"], /example-pack-30l-light.*units\.weight/],
     ["a maker's pounds far from the grams", ["lb: 1.79", "lb: 17.9"], /example-pack-30l-light.*units\.weight/],
