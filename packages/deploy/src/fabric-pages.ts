@@ -6,6 +6,7 @@
 export const FABRIC_PAGES = [
   { id: "uhmwpe", name: "UHMWPE" },
   { id: "nylon", name: "nylon" },
+  { id: "polyester", name: "polyester" },
   { id: "x-pac", name: "X-Pac" },
   { id: "canvas", name: "canvas" },
   { id: "ecopak", name: "ECOPAK" },

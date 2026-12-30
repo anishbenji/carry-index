@@ -10,22 +10,14 @@ export interface TypeGroup {
   title: string;
   /** The interactive chart's axes and guides (`src/weight/draw.ts`). */
   scale: "slings";
-  /** Linked in every footer. The home page counts every list, and each is reached from its heading on `/bags`. */
-  footer?: true;
 }
 export const TYPE_GROUPS: readonly TypeGroup[] = [
   {
     types: ["sling", "crossbody", "hip-pack"],
     title: "Slings, crossbodies and hip packs",
     scale: "slings",
-    footer: true,
   },
-  {
-    types: ["pouch"],
-    title: "Pouches",
-    scale: "slings",
-    footer: true,
-  },
+  { types: ["pouch"], title: "Pouches", scale: "slings" },
   { types: ["tote"], title: "Totes and totepacks", scale: "slings" },
   { types: ["duffel", "weekender"], title: "Duffels and weekenders", scale: "slings" },
 ];

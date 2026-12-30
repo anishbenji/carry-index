@@ -184,4 +184,5 @@ in [`docs/spike/results.md`](../spike/results.md). Each amendment now applies to
 | [Amends 0060](amendments/0060-weekenders.md) | Weekenders are listed on `/duffels` with a Type choice; their drawings may be 75 px high; a half-height graph holds up to 13 bags | Accepted when the owner merges the pull request that carries it |
 | [Amends 0060](amendments/0060-volume-bars.md) | Weight charts show each volume of a bag that changes size, joined by a level bar | Accepted when the owner merges the pull request that carries it |
 | [Amends 0056](amendments/0056-volume-range.md) | A bag that changes size shows its whole volume range, and the volume filter finds it anywhere in that range | Accepted when the owner merges the pull request that carries it |
+| [Amends 0056 and 0060](amendments/0056-polyester-and-footer.md) | `/backpacks/polyester` lists the backpacks in polyester; the footer links every type's list | Accepted when the owner merges the pull request that carries it |
 | [Amends 0046](amendments/0046-undated-airlines.md) | Airlines with no check date get the same verdicts and counts as dated ones | Accepted (owner, 2026-12-21) |

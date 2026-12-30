@@ -795,7 +795,7 @@ it("separates only the lazy weight chart pair on /backpacks, a fabric's page and
   expect(measure(frame, "totes.html").files).toEqual([]);
   expect(measure(frame, "duffels.html").files).toEqual([]);
   expect(measure(frame, "backpacks/uhmwpe.html").files).toEqual([]);
-  for (const route of ["bags.html", "backpacks/polyester.html"])
+  for (const route of ["bags.html", "backpacks/dcf.html"])
     expect(measure(frame, route).files, route).toEqual([js, data]);
 });
 it.each(["js", "json"])("caps chart %s on its own", (ext) => {
@@ -881,7 +881,7 @@ describe("one chart data file a page", () => {
   });
 
   it("fails a chart on any other page", () => {
-    for (const page of ["bags.html", "backpacks/page/2.html", "backpacks/polyester.html"])
+    for (const page of ["bags.html", "backpacks/page/2.html", "backpacks/dcf.html"])
       expect(evaluate({ ...sound, [page]: chart() }).lines, page).toContainEqual(
         expect.stringMatching(/may have a chart: FAIL$/),
       );

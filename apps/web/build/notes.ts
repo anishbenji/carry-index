@@ -535,9 +535,8 @@ export function checkLinks(articles: readonly Article[], pages: readonly string[
  */
 const MAKER_PAGES: readonly string[] = ["nylon", "x-pac", "ultra", "polyester"];
 
-/** A fabric's name inside a sentence. Polyester has no backpack page to take it from (D675). */
-const nameInText = ({ id, label }: Sheet): string =>
-  FABRIC_PAGES.find((page) => page.id === id)?.name ?? (id === "polyester" ? "polyester" : label);
+/** A fabric's name inside a sentence. */
+const nameInText = ({ id, label }: Sheet): string => FABRIC_PAGES.find((page) => page.id === id)?.name ?? label;
 
 const text = (value: string): Inline => ({ kind: "text", text: value });
 
