@@ -1356,6 +1356,16 @@ describe("publicExportFrom: imperial figures (docs/units.md, rules 1 and 2)", ()
       expect(builds?.find((b) => b.slug === "example-pack-30l-heavy")?.weightSource?.name).toBe("Example Reviews");
     });
 
+    it("credits a shop newer than an older check of the version's own product page", () => {
+      const shop = "example-shop:\n  url: https://shop.example.com/pack\n  kind: retailer\n  publisher: Example Shop\n";
+      const text = other(MODEL, CHECK + REVIEW.replace("example-review", "example-shop")).replace(
+        "- id: example-pack-30l-heavy\n",
+        "$&  page: maker-pack-30l-heavy\n",
+      );
+      const builds = exported(input({ sources: SOURCES + shop }, [text, SECOND])).models[0]?.builds;
+      expect(builds?.find((b) => b.slug === "example-pack-30l-heavy")?.weightSource?.name).toBe("Example Shop");
+    });
+
     it.each([
       ["no public check", ""],
       ["the maker's page as its newest check", REVIEW.replace("11-16", "11-14") + CHECK],
