@@ -1012,9 +1012,11 @@ function MakerPrints(props: { note: PublicBuild["makerPrintsWeight"]; what: stri
             {" "}
             <span class={note().figure.endsWith("cm") ? "sub u-m" : "sub u-i"}>
               {props.credit ? (
-                <ExtLink href={note().source.url} name={name}>
-                  {page}
-                </ExtLink>
+                <span class="nb">
+                  <ExtLink href={note().source.url} name={name}>
+                    {page}
+                  </ExtLink>
+                </span>
               ) : (
                 page
               )}
