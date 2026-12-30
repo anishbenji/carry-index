@@ -792,6 +792,21 @@ class Context {
   }
 
   /**
+   * The check a figure links to. Where a maker's or a shop's page is the newest reading, the version's own product
+   * page is linked instead if it was read for the figure too: readers get the brand's main site, not a regional store.
+   * A figure whose note already links that page, as printing something too far from ours, keeps its newest reading.
+   */
+  creditFor(variant: Variant, field: string, where: string): { date: string; ref: ReferenceRef } | undefined {
+    const newest = this.checkFor(variant, field, where);
+    if (newest?.ref.kind !== "maker-page" && newest?.ref.kind !== "retailer") return newest;
+    const { weight, dims } = variant.units ?? {};
+    const noted = { weight_g: weight?.maker_prints, dims_cm: dims?.maker_prints }[field];
+    if (noted?.source === variant.page) return newest;
+    const own = (variant.checks ?? []).filter((check) => check.source === variant.page && check.basis === "page");
+    return this.checkFor({ ...variant, checks: own }, field, where) ?? newest;
+  }
+
+  /**
    * The list price's check: the newest check covering `price` of any source, the owner's own bag included (on one
    * date the later entry wins). The price is published only when that check read the maker's or a retailer's own
    * page (`basis: page`, source kind `maker-page` or `retailer`); otherwise undefined, and the price is withheld, so
@@ -1097,7 +1112,7 @@ function buildOf(
   // follows the stricter rule in `listPriceCheck`: withheld unless its newest check is a maker or retailer page.
   const sourced = (field: string, present: boolean) => {
     if (!present) return undefined;
-    const check = ctx.checkFor(variant, field, where);
+    const check = ctx.creditFor(variant, field, where);
     if (!check) ctx.withheld({ file: file.path, field: `variants[${variant.id}].${field}`, reason: "no-source" });
     return check;
   };
@@ -1117,6 +1132,7 @@ function buildOf(
         `${where}: volume_l: ${estimated ? "an estimate" : NOT_STATED} needs a check of the maker's page as its newest`,
       );
   }
+  // The newest check, not `creditFor`: a maker's page has no credit line here, so a shop's name would just vanish.
   const sized = unpublished ? undefined : ctx.checkFor(variant, "volume_l", where);
   const capacitySource = sized && !sized.ref.kind.startsWith("maker-") ? checked(sized) : null;
   // Only a limited release is shown, and only with a public source for it; regular and pre-launch are not exported.

@@ -1574,6 +1574,18 @@ describe("publicExportFrom: imperial figures (docs/units.md, rules 1 and 2)", ()
       else expect(build).toThrow(/example-pack-30l-light: units\.weight\.maker_prints is close to the figure shown/);
     });
 
+    it("keeps the regional page's credit where the note already links the product page", () => {
+      const regional = "maker-uk-pack-30l-light";
+      const model = withWeight("2 lb", 812)
+        .replace("- id: example-pack-30l-light\n", `$&  page: ${PAGE}\n`)
+        .replace(
+          FIRST_CHECK,
+          `$&  - date: '2026-11-18'\n    source: ${regional}\n    basis: page\n    fields: [weight_g, dims_cm]\n`,
+        );
+      expect(at(model)?.weightSource?.name).toBe("Example Maker UK");
+      expect(at(model)?.dimensionsSource?.name).toBe("Example Maker");
+    });
+
     it.each(LIMITS.sizes)("holds a size to the limit in either unit system: $case", ({ cm, in: printed, far }) => {
       const close = /example-pack-30l-light: units\.dims\.maker_prints is close to the figure shown/;
       const imperial = () => at(withSize(cm, inches(cm), "in", printed))?.makerPrintsSize;
@@ -2232,6 +2244,39 @@ describe("publicExportFrom: which check a source comes from (round 2, I1)", () =
       "  - date: '2026-11-13'\n    source: maker-uk-pack-30l-light\n    basis: page\n    fields: [weight_g]\n",
     );
     expect(lightOf(text)?.weightSource?.url).toBe("https://maker.example/uk/products/pack-30l-light");
+  });
+
+  describe("on a version with its own product page (`page`)", () => {
+    const SHOP = "example-shop:\n  url: https://shop.example.com/pack\n  kind: retailer\n  publisher: Example Shop\n";
+    const OWN = { name: "Example Maker", url: "https://maker.example/products/pack-30l-light", checked: "2026-11-13" };
+    const paged = (text: string) => {
+      const found = text.replace("- id: example-pack-30l-light\n", "$&  page: maker-pack-30l-light\n");
+      expect(found).not.toBe(text);
+      return exported(input({ sources: SOURCES + SHOP }, [found])).models[0]?.builds[0];
+    };
+    const later = (source: string, field: string) =>
+      withChecks(`  - date: '2026-11-18'\n    source: ${source}\n    basis: page\n    fields: [${field}]\n`);
+
+    it.each(["maker-uk-pack-30l-light", "example-shop"])("links that page, not %s read later", (source) => {
+      expect(paged(later(source, "weight_g"))?.weightSource).toEqual(OWN);
+    });
+
+    it("changes the link and its date only: the figure stays", () => {
+      const text = later("maker-uk-pack-30l-light", "weight_g");
+      expect({ ...paged(text), weightSource: null }).toEqual({ ...lightOf(text), weightSource: null });
+    });
+
+    it("keeps the regional page where the product page was not read for the figure", () => {
+      expect(paged(later("maker-uk-pack-30l-light", "made_in"))?.madeIn?.source.name).toBe("Example Maker UK");
+    });
+
+    it("keeps a review that is the newest reading", () => {
+      expect(paged(later("example-review", "weight_g"))?.weightSource?.name).toBe("Example Reviews");
+    });
+
+    it("keeps a shop's credit for a volume, as a maker's page has no credit line there", () => {
+      expect(paged(later("example-shop", "volume_l"))?.capacitySource?.name).toBe("Example Shop");
+    });
   });
 
   it("takes made-in from the latest covering check, skipping the owner's own bag even when it is later", () => {

@@ -253,8 +253,8 @@ variants:
     source: cotopaxi-allpa-28l-travel-pack
     basis: page
     method: US product page, Specs + Care and Features; regular price. The weight is its pounds figure
-    fields: [name, volume_l, weight_g, dims_cm, fabric.shell, fabric.lining, laptop, opening, price, colourways]
-    note: 'The page prints 2 lb 8 oz (1.02 kg), two figures that do not agree: 2 lb 8 oz is 1,134 g. The pounds figure is used (D738).'
+    fields: [name, volume_l, dims_cm, fabric.shell, fabric.lining, laptop, opening, price, colourways]
+    note: 'The page prints 2 lb 8 oz (1.02 kg), two figures that do not agree: 2 lb 8 oz is 1,134 g. The pounds figure is used, credited to REI, which prints it alone (D738).'
   - date: '2026-12-23'
     source: cotopaxi-allpa-28l-travel-pack-other-colours
     basis: page

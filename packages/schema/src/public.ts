@@ -57,7 +57,7 @@ const ARCHIVED_PATTERN = new RegExp(
  */
 const archivedUrl = z.string().max(2048).regex(ARCHIVED_PATTERN).check(urlCheck());
 /**
- * The page a figure was read from and the date of that check: the latest-dated check covering the field. `archived`,
+ * A page a figure was read from and the date of that check (docs/units.md says which page). `archived`,
  * left out when there is none, is the page's saved copy.
  */
 const checkedSource = z.strictObject({
