@@ -136,6 +136,12 @@ const rank = z.strictObject({ position: z.int().positive().max(1000), of: z.int(
 
 const shortName = label.regex(/^(?=\S)(?!.*\s$)[^<>@\p{C}]+$/u).optional();
 
+/**
+ * What a bag's page may call a state of it: a volume, or a word from this list. It is public, so it is never free text.
+ * None can be a version's id or `expanded`, the other names in a drawing set's key.
+ */
+const DRAWING_STATE = /^(?:[1-9]\d{0,2}(?:\.[1-9])? L|Backpack)$/;
+
 /** Plain wording a card may show (maker phrase, zip term, material or device name): no markup, address or control character. */
 const words = z
   .string()
@@ -444,7 +450,8 @@ const publicModel = z.strictObject({
   /**
    * The site's own line drawings (`permission: own`) that exist, including up to three labelled interiors a set. A bag
    * has one set, true of every version. `version` marks the rows of a second set, true of that version only, and
-   * `expanded` the rows of the bag at the size it expands to.
+   * `expanded` the rows of the bag at the size it expands to. `state` marks those of the bag in another state, such as
+   * worn as a backpack, and is the caption its page gives them; no list draws one.
    */
   drawings: z
     .array(
@@ -458,6 +465,7 @@ const publicModel = z.strictObject({
           .regex(/^drawings\/[a-z0-9]+(?:-[a-z0-9]+)*\/sketch\/[a-z0-9]+(?:-[a-z0-9]+)*\.svg$/),
         version: slug.optional(),
         expanded: z.literal(true).optional(),
+        state: z.string().regex(DRAWING_STATE).optional(),
       }),
     )
     // Two sets of seven.

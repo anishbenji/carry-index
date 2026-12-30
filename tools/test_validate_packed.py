@@ -100,10 +100,25 @@ class PackedFiguresTest(unittest.TestCase):
                 (rows(), grown, 1), (rows() + rows(expanded=True), ids, 1),
                 (rows(every) + rows('front', expanded=True), grown, 1), (rows() + rows(expanded=True), grown, 1),
                 *[(rows(v) + rows(v, expanded=True), grown, 1) for v in (every.replace(lost, '') for lost in every.split())],
-                (rows(every) + rows(every, expanded=True), grown + ids[1:], 1)]:
+                (rows(every) + rows(every, expanded=True), grown + ids[1:], 1),
+                (rows() + rows('three-quarter', state='46 L') + rows(state='Backpack'), ids[:1], 0),
+                (rows(state='Backpack'), ids[:1], 1), (rows() + rows(state='Backpack'), ids, 1),
+                (rows() + rows(state='Backpack') * 2, ids[:1], 1),
+                (rows() + rows('front', state='Backpack', version='a'), ids[:1], 1)]:
             errors = []
             validate.check_drawings({'drawings': drawings}, 'x', errors, variants)
             self.assertEqual(len(errors), refused, errors)
+        for caption in ['Backpack', '46 L', '4.5 L']:
+            self.assertTrue(media.is_valid(dict(rows('front')[0], state=caption)), caption)
+        for caption in ['', 'expanded', 'BACKPACK', 'Backpack ', 'Backpack\n', 'Order EX-1042', 'Example Person', '46',
+                        '046 L', '0 L', '1042 L', '46L']:
+            row = dict(rows('front')[0], state=caption)
+            self.assertFalse(media.is_valid(row), caption)
+            errors = []
+            validate.check_drawings({'drawings': rows() + [row, row]}, 'x', errors, ids[:1])
+            self.assertTrue(errors)
+            if caption:
+                self.assertNotIn(caption, ' '.join(errors))
 
     def test_incomplete_or_nonpositive(self):
         for fields in [{'packed': {'dims_in': SIZE['dims_in']}}, {'packed': {'weight_with_cord_g': 0}},

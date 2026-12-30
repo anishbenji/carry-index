@@ -14,9 +14,13 @@ import {
 import type { PreparedRow } from "../../apps/web/build/prepared-drawings.ts";
 import { digest, PREPARED_ROWS, writeRows } from "../../apps/web/build/prepared-drawings.ts";
 import { rawProblem } from "./against-raw.ts";
+import { cutAtItsFrame } from "./paint.ts";
 
-/** What a raw drawing and its prepared one, both in the raw frame, draw differently; nothing when they pass. */
-export type Paint = (raw: string, shown: string) => Promise<string[]>;
+/**
+ * What a raw drawing and its prepared one, both in the raw frame, draw differently, and what the prepared one loses when
+ * `cut` at its own frame; nothing when they pass.
+ */
+export type Paint = (raw: string, shown: string, cut: string) => Promise<string[]>;
 
 /** A raw drawing as the site serves it, its numbers compared with the raw ones, and its row. */
 export function prepareDrawing(raw: string): { text: string; row: PreparedRow } {
@@ -67,7 +71,7 @@ export async function prepareSet(repo: string, store: string, set: string, paint
     try {
       const raw = readText(join(store, set), name);
       const { text, row } = prepareDrawing(raw);
-      const problems = await paint(raw, inRawFrame(text, row));
+      const problems = await paint(raw, inRawFrame(text, row), cutAtItsFrame(text, row));
       if (problems.length) throw new Error(problems.join("; "));
       texts.set(name, text);
       rows[name] = row;

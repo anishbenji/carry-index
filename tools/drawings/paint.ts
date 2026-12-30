@@ -1,5 +1,6 @@
 import type { Page } from "@playwright/test";
-import { gridDrawing, viewBoxSize } from "../../apps/web/build/drawings.ts";
+import { gridDrawing, viewBoxOf, viewBoxSize } from "../../apps/web/build/drawings.ts";
+import type { PreparedRow } from "../../apps/web/build/prepared-drawings.ts";
 
 /** The drawing moved by `x` and `y` of its units: what a comparison must still tell from the drawing itself. */
 export const nudged = (svg: string, x: number, y = x): string =>
@@ -89,42 +90,57 @@ export async function comparePairs(
   );
 }
 
+/** A prepared drawing as a page shows it, cut off at its own frame less `narrower` units, in its place in its raw frame. */
+export function cutAtItsFrame(text: string, { frame, grid }: PreparedRow, narrower = 0): string {
+  const [x, y, whole, height] = viewBoxOf(text);
+  const width = whole - narrower * grid;
+  const own = text
+    .replace(/ viewBox="[^"]*"/, ` viewBox="${x} ${y} ${width} ${height}"`)
+    .replace("<svg", `<svg x="${x}" y="${y}" width="${width}" height="${height}"`);
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${frame.map((n) => n * grid).join(" ")}">${own}</svg>`;
+}
+
 /** How far one pixel may differ, of 255, where the smallest move differs by less: a browser's own rounding. */
 const WORST_LEVELS = 32;
+/** Ink cut off takes a pixel from black to nothing; a cut only smooths the edges it leaves another way, by under a third. */
+const CUT_LEVELS = 128;
 
 /**
  * Paints a raw drawing and its prepared one, both in the raw frame. The prepared one must draw what the raw one draws on
  * the same grid, closer than a move of 0.003 raw px, and must differ from the raw one by less than the grid's own
- * rounding can. `problems` names what it fails; `notes` holds the figures.
+ * rounding can. `cut` is the prepared one cut off at its own frame, and must lose no ink. `problems` names what it fails; `notes` holds the figures.
  */
 export async function paintDifference(
   page: Page,
   raw: string,
   shown: string,
+  cut: string,
 ): Promise<{ problems: string[]; notes: Record<string, string> }> {
   const { width, height } = viewBoxSize(raw);
   const gridded = viewBoxSize(shown).width !== width;
   const source = gridded ? gridDrawing(raw) : raw;
   const unit = gridded ? 3 : 1;
-  const svgs = [source, shown, nudged(source, 0.003 * unit), nudged(source, 0.5 * unit)];
+  const svgs = [source, shown, nudged(source, 0.003 * unit), nudged(source, 0.5 * unit), cut];
   const pairs: Array<[number, number]> = [
     [0, 1],
     [0, 2],
     [0, 3],
+    [1, 4],
   ];
   if (gridded) {
     svgs.push(raw, nudged(raw, 1 / 6, 1 / 6), nudged(raw, 1 / 6, -1 / 6));
-    pairs.push([4, 1], [4, 5], [4, 6]);
+    pairs.push([5, 1], [5, 6], [5, 7]);
   }
   const { inked, diffs } = await comparePairs(page, svgs, pairs, width, height);
-  const [same, tiny, visible, rounded, downRight, upRight] = diffs as [
+  const [same, tiny, visible, lost, rounded, downRight, upRight] = diffs as [
+    Difference,
     Difference,
     Difference,
     Difference,
     ...Difference[],
   ];
   const problems: string[] = [];
-  const notes: Record<string, string> = { pixels: JSON.stringify({ inked, same, tiny, visible }) };
+  const notes: Record<string, string> = { pixels: JSON.stringify({ inked, same, tiny, visible, lost }) };
   if (rounded && downRight && upRight) {
     const limit = {
       pixels: Math.max(downRight.pixels, upRight.pixels),
@@ -137,6 +153,7 @@ export async function paintDifference(
   const worst = Math.max(WORST_LEVELS, tiny.worst);
   if (same.pixels > tiny.pixels || same.worst > worst)
     problems.push(`it does not draw what the raw drawing draws (${notes.pixels})`);
+  if (lost.worst >= CUT_LEVELS) problems.push(`its frame cuts off ink (${JSON.stringify(lost)})`);
   // Nothing passes on a blank painting, or on one too coarse to show a move. Where even the smallest move turns a pixel
   // from white to black no move can turn one further, so there the count alone must show it.
   if (inked <= 1000 || visible.pixels <= tiny.pixels || (worst < 255 && visible.worst <= worst))
