@@ -288,6 +288,46 @@ describe("optimiseSet", () => {
     }
   });
 
+  it("refuses a measures.json that is a link, is too large or is malformed, without repeating its text", () => {
+    const set = join(root, "drawings/abc");
+    const file = join(set, "sketch/measures.json");
+    const outside = join(root, "outside");
+    const refused = () => {
+      try {
+        absentViews(root, "abc");
+      } catch (error) {
+        return (error as Error).message;
+      }
+      return "accepted";
+    };
+    mkdirSync(join(set, "sketch"), { recursive: true });
+    mkdirSync(join(outside, "sketch"), { recursive: true });
+    writeFileSync(join(outside, "sketch/measures.json"), JSON.stringify({ none: ["side", "back"] }));
+
+    const at = "drawings/abc/sketch/measures.json";
+    for (const [text, reason] of [
+      ['{ "none": private-words }', "is not valid JSON"],
+      ["", "is not valid JSON"],
+      ["[]", "is not an object"],
+      ["null", "is not an object"],
+      ['"private-words"', "is not an object"],
+      ['{ "none": ["private-words"] }', "none is not a list of views to leave out"],
+      ['{ "none": null }', "none is not a list of views to leave out"],
+    ] as const) {
+      writeFileSync(file, text);
+      expect(refused(), text).toBe(`${at}: ${reason}`);
+    }
+    writeFileSync(file, " ".repeat(1_000_001));
+    expect(refused(), "too large").toContain(at);
+
+    rmSync(file);
+    symlinkSync(join(outside, "sketch/measures.json"), file);
+    expect(refused(), "a linked file").toMatch(/^drawings\/abc\/sketch\/measures\.json: .*link/);
+    rmSync(set, { recursive: true });
+    symlinkSync(outside, set);
+    expect(refused(), "a linked folder").toMatch(/^drawings\/abc.*link/);
+  });
+
   it("imports numbered interiors together and refuses gaps and a fourth drawing", () => {
     const add = (suffix: string) => writeFileSync(join(folder, sketchName("abc", suffix)), view);
     add("open");
