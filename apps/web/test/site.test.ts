@@ -1278,14 +1278,12 @@ describe("assembleSite, the bag pages' sheet", () => {
     const view = { src: "/drawings/sample.svg", width: 1, height: 2 };
     const wide = { ...view, height: 1 };
     const normal = { front: view, side: view };
-    const tilt = { angle: 5, base: 0.5, middle: 0, span: 0.5 };
-    const upright = [
+    const shapes = [
       normal,
       { front: wide, side: wide },
       { ...normal, packed: view },
       { front: wide, side: wide, packed: view },
     ];
-    const shapes = [...upright, ...upright.map((set) => ({ ...set, front: { ...set.front, tilt } }))];
     const sheets = (counts: number[]) => {
       const models: PublicModel[] = [];
       const drawings: Record<string, (typeof shapes)[number]> = {};
@@ -1341,9 +1339,9 @@ describe("assembleSite, the bag pages' sheet", () => {
     const sample = sheets([1, 3, 20]);
     const full = sheets(Array.from({ length: 20 }, (_, i) => i + 1));
     expect(full).toEqual(sample);
-    // No drawing, or upright or at an angle, with photos or without: each for one version, up to six and more than six,
+    // No drawing, or drawn without photos or with them: each for one version, up to six and more than six,
     // and those two again where references switch too. A wide bag adds none.
-    expect(full.size).toBe(5 * (1 + 2 * 2));
+    expect(full.size).toBe(3 * (1 + 2 * 2));
     const other = Array.from({ length: 20 }, (_, i) => hash(String(i)));
     const line = (styles: string[], scripts: string[]) =>
       `  Content-Security-Policy: ${cspPolicy({ styles, scripts, selfScripts: true, selfFonts: true })}`.length;

@@ -66,7 +66,7 @@ export async function viewsInRow(draw: Locator): Promise<RowView[]> {
       const bar = caption?.getBoundingClientRect().top ?? Number.NaN;
       const labels = [...view.querySelectorAll(LABELS)].filter(seen);
       const widths = [...view.querySelectorAll(".dw span svg")].filter(seen);
-      const heights = [...view.querySelectorAll(".im:not(.tilted) > .dh > span")].filter(seen);
+      const heights = [...view.querySelectorAll(".im > .dh > span")].filter(seen);
       const dw = view.querySelector(":scope > .dw");
       const beside = images
         .filter((img) => !img.getAttribute("src")?.includes("-sketch-iso."))

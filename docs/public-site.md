@@ -577,11 +577,7 @@ depth line is as long as the size it states at that same scale, and is centred o
 its `middle` in `measures.json` (13 Dec 2026). Side pockets count as body; handles, straps, buckles, zip pulls, bungee cords
 and hip belts do not, and a side view's body runs from the back panel's padding to the front panel. A front, side or
 back view with no figures stops the build, so a new view must be measured. Where the drawn body is wider or narrower than its stated size, the line shows the difference.
-A bag drawn at an angle has its long edge's `angle` beside its front's and back's figures, in degrees clockwise from
-level. Its top, bottom and middle are then measured with the drawing turned level about the viewBox's middle, so its scale
-comes from the bag's own height. `tiltedLines` in `src/drawing-scale.ts` places the lines: the width line along the bag, the
-height line square to it past its lower end, both at the drawing's scale. A list and a bag page fit the lines' room with
-the view (`viewWidth`). `e2e/true-length-lines.spec.ts` checks both kinds of line. The second of a pair moves to a row
+`e2e/true-length-lines.spec.ts` checks these lines. The second of a pair moves to a row
 of its own where the two do not fit side by side (`viewRows`). `e2e/photos.spec.ts` fails when a live bag's page leaves
 under 3 px beside either end of any width or depth line. `e2e/drawings-scale.spec.ts` checks the rendered result: each
 card and bag page draws exactly the boxed views the build gives that model (from the catalogue export, read by the
@@ -893,9 +889,9 @@ The files' policy stays the same from release to release, so an answer cached at
 still matches. Outside `/bags/`, a mistyped address that ends in one of those extensions gets the 404 page with its styles and script
 blocked. A file under `/bags/` would get the bag pages' policy; there are none.
 
-A bag page has no drawing, or its drawings are narrow or wide, upright or at an angle, with photos or without. Each of
-those has a sheet for one version, for several, and for several whose references switch too. That is
-`3 × (1 + 2 × 2 × 2)`, 27 kinds of bag sheet, however many bags there are. The number of versions, the crops and
+A bag page has no drawing, or has drawings with photos or without. Each of those has a sheet for one version, for up to
+six and for more than six, and those last two again where references switch too. That is `3 × (1 + 2 × 2)`, 15 kinds of
+bag sheet, however many bags there are. The number of versions, the crops and
 the panes add none: their rules are written for the largest count and change nothing on a page that has fewer.
 
 On 24 Dec 2026 the `/*` line is 1,165 characters (14 stylesheets, 3 scripts), so 15 more hashes fit. The `/bags/*` line

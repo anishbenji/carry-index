@@ -436,7 +436,7 @@
   .vw + .view-iso {
     margin-inline-start: min(8px, 0.5rem);
   }
-  .drawing-strip .vw + .view-back:not(:has(.tilted)) {
+  .drawing-strip .vw + .vw.view-back {
     margin-inline-start: min(22px, 1.375rem);
   }
   .drawing-strip :is(.vw img, svg) {
@@ -524,7 +524,7 @@
       padding-inline: var(--left) var(--right);
       scroll-snap-align: start;
     }
-    .drawing-strip :is(.view-front, .view-back):not(:has(.tilted)) {
+    .drawing-strip .vw:is(.view-front, .view-back) {
       --left: 1.6875rem;
     }
     .drawing-strip .vw.view-iso {

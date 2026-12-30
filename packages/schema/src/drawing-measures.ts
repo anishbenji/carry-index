@@ -28,12 +28,6 @@ const of = z.string().regex(/^[0-9a-f]{8}$/);
 const body = z.strictObject({ of, top: z.number(), bottom: z.number(), middle: z.number() });
 
 /**
- * The angle of the long edge of a bag drawn at an angle, in degrees clockwise from level. Everything else of the view is
- * then measured with the drawing turned level about its frame's middle.
- */
-const angle = z.number().optional();
-
-/**
  * What a person measured in one drawing set: `drawings/<set>/sketch/measures.json`. A redraw, or the same drawing in
  * another frame, must be measured again.
  */
@@ -42,7 +36,6 @@ export const drawingMeasuresSchema = z
     none: absentViewsSchema.optional(),
     front: body
       .extend({
-        angle,
         /** The body's edges, only and always for a bag wider than tall, whose width its drawing is scaled by. */
         left: z.number().optional(),
         right: z.number().optional(),
@@ -50,7 +43,7 @@ export const drawingMeasuresSchema = z
       .refine(({ left, right }) => (left === undefined) === (right === undefined))
       .optional(),
     side: body.optional(),
-    back: body.extend({ angle }).optional(),
+    back: body.optional(),
     /**
      * A ¾ is drawn in perspective, so its body has no place here. `length` is that of the body along its own long side,
      * straps and handles left out: only for a bag whose straps or handles stand differently in the front and the ¾. That

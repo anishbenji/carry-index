@@ -13,9 +13,7 @@ describe("drawingMeasuresSchema", () => {
   it("takes a front, a side and a back, each optional figure, and a set that leaves views out on purpose", () => {
     expect(passes(whole)).toBe(true);
     expect(passes({ front: body, side: body }), "a back not drawn yet").toBe(true);
-    expect(passes({ ...whole, front: { ...body, left: 1, right: 9, angle: -40 }, back: { ...body, angle: 40 } })).toBe(
-      true,
-    );
+    expect(passes({ ...whole, front: { ...body, left: 1, right: 9 } })).toBe(true);
     expect(passes({ ...whole, iso: { of, length: 21 } })).toBe(true);
     expect(passes({ none: ["side"], front: body, back: body })).toBe(true);
     expect(passes({ none: ["side", "back"], front: body, iso: { of, length: 21 } })).toBe(true);
@@ -44,10 +42,10 @@ describe("drawingMeasuresSchema", () => {
       expect(refusedAt({ ...whole, side: { ...body, of: wrong } }), wrong).toEqual(["side.of"]);
   });
 
-  it("refuses one edge without the other, and edges or an angle on a view that has none", () => {
+  it("refuses one edge without the other, and edges on a view that has none", () => {
     for (const edge of [{ left: 1 }, { right: 9 }])
       expect(refusedAt({ ...whole, front: { ...body, ...edge } })).toEqual(["front"]);
-    expect(refusedAt({ ...whole, side: { ...body, angle: 40 } })).toEqual(["side"]);
+    expect(refusedAt({ ...whole, side: { ...body, left: 1, right: 9 } })).toEqual(["side"]);
     expect(refusedAt({ ...whole, back: { ...body, left: 1, right: 9 } })).toEqual(["back"]);
   });
 
