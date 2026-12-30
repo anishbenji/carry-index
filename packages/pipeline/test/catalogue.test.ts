@@ -331,36 +331,23 @@ describe("readCatalogue on a file that is not valid YAML (N13)", () => {
 });
 
 describe("exportFrom: the section listing (G2)", () => {
-  const SECTION_MATERIALS = `
-test-uhmwpe-a:
-  name: Test UHMWPE A
-  fibre: UHMWPE
-  in_uhmwpe_section:
-    decision: in
-test-uhmwpe-b:
-  name: Test UHMWPE B
-  fibre: UHMWPE
-  in_uhmwpe_section:
-    decision: out
-test-nylon:
-  name: Test nylon
-  family: nylon
-`;
   const SECTION = `
 id: uhmwpe-backpacks
 title: Synthetic section
 rule:
   category: backpack
-  shell_material: in_uhmwpe_section.decision == in
+  shell_material: any fibre == UHMWPE
 `;
+  const LIGHT_IN_NYLON = MODEL.replace("[test-uhmwpe-a, test-uhmwpe-b]", "[test-nylon]");
+  const NYLON = SECOND.replace("[test-uhmwpe-b]", "[test-nylon]");
   const input = {
     brands: BRANDS,
-    materials: SECTION_MATERIALS,
+    materials: MATERIALS,
     section: SECTION,
-    models: files(MODEL, SECOND),
+    models: files(LIGHT_IN_NYLON, NYLON),
   };
 
-  it("lists only builds whose shell materials are all in the section, and keeps every build for the bag pages", () => {
+  it("lists only builds with a UHMWPE shell fabric, and keeps every build for the bag pages", () => {
     const { models, listing } = exportFrom(input);
     expect(models.map((m) => [m.slug, m.builds.map((b) => b.slug)])).toEqual([
       ["example-pack-30l", ["example-pack-30l-light", "example-pack-30l-heavy"]],
@@ -371,12 +358,24 @@ rule:
     ]);
   });
 
+  it("lists a build whose shell is UHMWPE and another fabric", () => {
+    const mixed = SECOND.replace(
+      "    shell: [test-uhmwpe-b]\n",
+      "    shell: [test-nylon, test-uhmwpe-b]\n    listed_as: [nylon, uhmwpe]\n",
+    );
+    const { listing } = exportFrom({ ...input, models: files(mixed) });
+    expect(listing.map((m) => m.slug)).toEqual(["another-bag-20l"]);
+  });
+
   it("lists a build by its shell materials alone, whatever its second listed fabric is", () => {
     const second = (text: string, shell: string, secondary: string) =>
       text.replace(`    shell: [${shell}]\n`, `    shell: [${shell}]\n    secondary: [${secondary}]\n`);
     const { listing } = exportFrom({
       ...input,
-      models: files(second(MODEL, "test-uhmwpe-a", "test-nylon"), second(SECOND, "test-uhmwpe-b", "test-uhmwpe-a")),
+      models: files(
+        second(LIGHT_IN_NYLON, "test-uhmwpe-a", "test-nylon"),
+        second(NYLON, "test-nylon", "test-uhmwpe-a"),
+      ),
     });
     expect(listing.map((m) => [m.slug, m.builds.map((b) => b.slug)])).toEqual([
       ["example-pack-30l", ["example-pack-30l-heavy"]],
@@ -388,7 +387,7 @@ rule:
       text.replace(`    shell: [${shell}]\n`, `    shell: [${shell}]\n    base_material: ${material}\n`);
     const { listing } = exportFrom({
       ...input,
-      models: files(base(MODEL, "test-uhmwpe-a", "test-nylon"), base(SECOND, "test-uhmwpe-b", "test-uhmwpe-a")),
+      models: files(base(LIGHT_IN_NYLON, "test-uhmwpe-a", "test-nylon"), base(NYLON, "test-nylon", "test-uhmwpe-a")),
     });
     expect(listing.map((m) => [m.slug, m.builds.map((b) => b.slug)])).toEqual([
       ["example-pack-30l", ["example-pack-30l-heavy"]],
@@ -404,7 +403,7 @@ rule:
   });
 
   it("throws naming the section file when its rule is not the one this build applies", () => {
-    const other = SECTION.replace("decision == in", "decision != out");
+    const other = SECTION.replace("any fibre", "every fibre");
     expect(() => exportFrom({ ...input, section: other })).toThrow(/data\/sections\/uhmwpe-backpacks\.yaml/);
   });
 });

@@ -2669,8 +2669,7 @@
           "maker",
           "family",
           "uhmwpe_role",
-          "uhmwpe_content",
-          "in_uhmwpe_section"
+          "uhmwpe_content"
         ],
         "additionalProperties": false,
         "properties": {
@@ -2715,33 +2714,6 @@
               },
               "source": {
                 "type": "string"
-              }
-            }
-          },
-          "in_uhmwpe_section": {
-            "type": "object",
-            "required": [
-              "decision"
-            ],
-            "additionalProperties": false,
-            "properties": {
-              "decision": {
-                "enum": [
-                  "in",
-                  "out",
-                  "undecided",
-                  "not-applicable"
-                ]
-              },
-              "reasons": {
-                "type": "string"
-              },
-              "decided": {
-                "type": "string"
-              },
-              "draft": {
-                "type": "object",
-                "description": "Drafted reasons against the three tests, awaiting Anish's decision."
               }
             }
           },

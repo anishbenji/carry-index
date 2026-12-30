@@ -10,7 +10,7 @@ Sits in `~/code/the-carry-index/`, beside the existing `data/airlines/` and `too
 |---|---|
 | `data/bags/<brand>/<model>.yaml` | One file per bag: the model (with its review list and sourcing line), its builds (specs, link out, check log), maker features, pros and cons, lines now computed, and the old page's strings under `legacy` |
 | `data/brands.yaml` | Makers, with image-permission state |
-| `data/materials.yaml` | Fabrics, with the UHMWPE-section decision per fabric |
+| `data/materials.yaml` | Fabrics |
 | `data/sources.yaml` | Every page a fact points at |
 | `data/sections/uhmwpe-backpacks.yaml` | The listing page: rule, exclusions, revision |
 | `schema/carry-journal.schema.json` | JSON Schema for all of the above |
@@ -57,7 +57,7 @@ uv run --no-project --python 3.12 --with-requirements tools/validate-requirement
 - **Old page.** `legacy.claims` keeps every old line, what the source search found, and what happened to it.
 - **Lines added by a later search.** A line can carry `added_in`, the name of the research pass that added it (first use: `reviews-2026-11-17`). Such a line is `status: draft` until Anish has read it. The page shows a draft only when the build script names its pass (`build_v28.py` shows `reviews-2026-11-17`), and never marks it as a draft. A line whose sources cover more than the listed build names the other builds in `from_build.label` ("Also from ...", "Mostly from ...").
 - **Support.** `support` is the count of independent publishers with confirmed evidence, in words: "one review", "one owner review", "two reviews", "one review and one owner review", "three reviews agree", "four reviewers and owners agree". A maker's page cited only as a spec check is not counted; owner reviews on one store count once.
-- **What the pages are.** The section file has `approach_note`, one or two plain sentences. It, the selection rule (`rule.tests`, `rule.disqualifier`) and `exclusions` are kept as the section's record and not published; only `scope_note`, without its first-person sentences, is exported.
+- **What the pages are.** The section file has `approach_note`, one or two plain sentences. It, the selection rule and `exclusions` are kept as the section's record and not published; only `scope_note`, without its first-person sentences, is exported.
 
 ## How provenance works
 
