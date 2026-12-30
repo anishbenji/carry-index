@@ -137,23 +137,38 @@ drawn 192 px long on lists.
   the schema's short list. The bag needs a published volume and size. The set may be a three-quarter view alone. Its length is in `STATE_LENGTHS`: the maker's, or measured against the
   published size, with a comment that says which. It is drawn at the opening set's scale, so the two compare by eye. It shows only on the bag's own page, after the other sets, with no size printed.
 
-**Measuring.** `drawings/<set>/sketch/measures.json` records where the body sits in each front, side and back view: its `top`, `bottom` and `middle`. The
-front of a bag wider than tall also has `left` and `right`, and a bag drawn tilted has its `angle`. Side pockets count as body. Handles, straps, buckles,
+**Measuring.** `drawings/<set>/sketch/measures.json` records where the body sits in each front, side and back view, in the raw drawing's units from the top left
+corner of its frame: its `top`, `bottom` and `middle`. The front of a bag wider than tall also has `left` and `right`, and a bag drawn tilted has its `angle`. Side pockets count as body. Handles, straps, buckles,
 zip pulls, cords and hip belts don't. `packages/schema/src/drawing-measures.ts` says what each figure is. The file is written by hand and isn't published.
 Each view's `of` marks the raw drawing and frame that were measured; `prepare-cli.ts` prints it. After a redraw or a new frame, the build stops until the
-view is measured again. The width, depth and height lines are as long as the sizes they state.
+view is measured again. It also stops on a drawn front, side or back with no figures, a body upside down or outside its frame, a set without a
+`measures.json`, and one in a folder no record names. The width, depth and height lines are as long as the sizes they state.
 
 **Files.** Each bag has a set in `drawings/<set>/sketch/`. The bag's record names its drawings, and so says which set is its own. A set in two folders, or a
-folder two sets name, stops the build. Front is needed, except in a state; a missing side, or side and back, is declared before the
-drawing tools run (`"none": ["side"]` in `measures.json`). Raw drawings stay in the private store. The site holds only the prepared files, and serves them
+folder two sets name, stops the build. Raw drawings stay in the private store. The site holds only the prepared files, and serves them
 unchanged:
 
-1. `bun tools/drawings/optimise-cli.ts <set> <store> <signed-off folder>` makes a signed-off set small enough and puts it in the store. Compare the two
-   with `compare-cli.ts`, then commit and push the set there first.
-2. `bun tools/drawings/prepare-cli.ts --store <store> <set>` writes the final files, compares each with its raw one and records both in
+1. If the set leaves out a view on purpose, start `measures.json` with `none`, from the table below. The tools read it.
+2. `bun tools/drawings/optimise-cli.ts <set> <store> <signed-off folder>` makes a signed-off set small enough and puts it in the store.
+3. `bun tools/drawings/compare-cli.ts <set> <store> <signed-off folder> <sheet.png> [<replaced folder>]` draws both side by side on one sheet. Keep the sheet
+   outside the repository. For a redraw, `drawings/<set>/sketch` as the last folder adds today's drawings, so run this before step 4 replaces them.
+   Then commit the set in the store. The next steps read that local copy, so they can go on at once. **The store is pushed before the pull request
+   merges:** the merge check compares with the pushed copy.
+4. `bun tools/drawings/prepare-cli.ts --store <store> <set>` writes the final files, compares each with its raw one and records both in
    `prepared.json`. It refuses a drawing that looks different or is cut off, and prints each view's `of`.
-3. Measure the views and write `measures.json`.
-4. The build stops on a file that isn't the recorded one.
+5. Measure the views and write or complete `measures.json`.
+6. The build stops on a file that isn't the recorded one.
+
+| `none` | Drawings needed | Measured |
+|---|---|---|
+| not given | front, side, back, three-quarter | front, side, back |
+| `["side"]` | front, back, three-quarter | front, back |
+| `["side", "back"]` | front, three-quarter | front |
+| `["side", "back", "iso"]` | front | front |
+| `["front", "side", "back"]`, only for a state | three-quarter | nothing |
+
+No other list is allowed, so the back is left out only with the side. A view in `none` can't also be in the import folder, approved or measured. To add it later,
+take it out of `none`, import it, have it approved and measure it. A set may also have up to three open views, each with a label.
 
 A drawing may use only the shapes and attributes on the tools' list: no styles, scripts, outside links, comments or white shapes. The limits
 are 28.5 kB for a front or side and 65 kB for a back or angled view. **A drawing over its limit is redrawn; the limit
