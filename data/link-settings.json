@@ -1,0 +1,17 @@
+{
+  "host": "(?=[^/?]{1,253}(?:[/?]|$))(?:(?![xX][nN]--)[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?\\.)+[A-Za-z]{2,63}",
+  "any_site": [
+    "v=(?:[A-Za-z0-9_-]{11}|[0-9]{10})",
+    "p=[0-9]{1,12}",
+    "variant=[0-9]{1,16}",
+    "country=US",
+    "type=nylon",
+    "size=(?:[0-9]{1,2}(?:\\.[0-9])?(?:l|in)|standard|compact)"
+  ],
+  "own_rule": {
+    "peakdesign.com": {
+      "host": "www.peakdesign.com",
+      "setting": "Size=[0-9]{1,2}L&Color=(?:Black|Coyote\\+X-Pac%E2%84%A2)"
+    }
+  }
+}

@@ -1,8 +1,10 @@
 import { describe, expect, expectTypeOf, it } from "vitest";
+import LINK_SETTINGS from "../../../data/link-settings.json" with { type: "json" };
 import { claimVersionsSchema } from "../src/claim-versions.ts";
 import type { CatalogueExport, PublicBuild, PublicCatalogue, PublicModel } from "../src/index.ts";
 import { publicCatalogueSchema } from "../src/index.ts";
-import { PUBLIC_QUERY_PARAMS, PUBLIC_URL_PATTERN, publicUrl } from "../src/public-url.ts";
+import { PUBLIC_URL_PATTERN, publicUrl } from "../src/public-url.ts";
+import LINK_ADDRESSES from "./fixtures/link-addresses.json" with { type: "json" };
 
 declare const URL: new (input: string) => { readonly hostname: string; readonly href: string };
 
@@ -515,7 +517,6 @@ describe("the public URL rule (35 r9, P1)", () => {
     ["an empty fragment", "https://maker.example/p#"],
     ["a signed query", "https://cdn.example/preview.pdf?X-Amz-Signature=abc123&X-Amz-Credential=key"],
     ["a token on an allow-listed host", "https://www.youtube.com/watch?v=Y4BG-XaDKCo&token=abc"],
-    ["an allow-listed name on another host", "https://maker.example/?p=1"],
     ["an allow-listed name with a bad value", "https://www.youtube.com/watch?v=not-eleven"],
     ["an empty query", "https://maker.example/p?"],
     ["a port", "https://maker.example:8443/p"],
@@ -667,45 +668,141 @@ describe("the public URL rule (35 r9, P1)", () => {
       "https://www.youtube.com/watch?v=Y4BG-XaDKCo&",
       "https://maker.example/p?&",
     ]) {
-      expect(() => publicUrl(url), url).toThrow(/^a published URL may keep only its host's listed query parameter$/);
+      expect(() => publicUrl(url), url).toThrow(/^a published URL's query must follow the link settings rule$/);
       expect(PUBLIC_URL_PATTERN.test(url), url).toBe(false);
     }
   });
 
-  it("holds each listed value form whole, so an alternation in one cannot escape its anchors (35 r18, P3)", () => {
-    for (const params of Object.values(PUBLIC_QUERY_PARAMS)) {
-      const forms = Object.entries(params).map(([name, form]) => `${name}=(?:${form})`);
-      expect(PUBLIC_URL_PATTERN.source).toContain(`\\?${forms.join("&")}`);
-    }
-    const table = PUBLIC_QUERY_PARAMS as Record<string, Record<string, string>>;
-    table["alternation.example"] = { id: "[0-9]{2}|x" };
-    try {
-      expect(publicUrl("https://alternation.example/?id=12")).toBe("https://alternation.example/?id=12");
-      expect(publicUrl("https://alternation.example/?id=x")).toBe("https://alternation.example/?id=x");
-      for (const url of ["https://alternation.example/?id=12abc", "https://alternation.example/?id=abcx"]) {
-        expect(() => publicUrl(url), url).toThrow(/^a published URL may keep only its host's listed query parameter$/);
+  it("matches every setting whole, so an alternation in one cannot escape its anchors (35 r18, P3)", () => {
+    const { any_site, own_rule } = LINK_SETTINGS;
+    const samples = [
+      ...any_site.map((form) => ({ form, host: "maker.example.com" })),
+      ...Object.values(own_rule).map(({ host, setting }) => ({ form: setting, host })),
+    ].flatMap(({ form, host }) => {
+      const found = LINK_ADDRESSES.accepted
+        .filter((url) => url.toLowerCase().startsWith(`https://${host}/p?`))
+        .map((url) => url.slice(url.indexOf("?") + 1))
+        .filter((setting) => new RegExp(`^(?:${form})$`).test(setting));
+      expect(found, `an address with ${form}`).not.toEqual([]);
+      return found.map((setting) => ({ host, setting }));
+    });
+    for (const { host, setting } of samples) {
+      const at = (query: string) => `https://${host}/p?${query}`;
+      expect(publicUrl(at(setting))).toBe(at(setting));
+      for (const url of [at(`!${setting}`), at(`${setting}!`), at(`&${setting}`), at(`${setting}&`)]) {
+        expect(() => publicUrl(url), url).toThrow(/^a published URL's query must follow the link settings rule$/);
+        expect(PUBLIC_URL_PATTERN.test(url), url).toBe(false);
       }
-    } finally {
-      delete table["alternation.example"];
+    }
+    // The settings stay in one group after the "?", and so does Peak Design's own.
+    for (const forms of [any_site.join("|"), ...Object.values(own_rule).map((rule) => rule.setting)]) {
+      expect(PUBLIC_URL_PATTERN.source).toContain(`\\?(?:${forms})`);
     }
   });
 
-  it("starts from the parameters existing sources need, and no others", () => {
-    expect(PUBLIC_QUERY_PARAMS).toEqual({
-      "www.youtube.com": { v: "[A-Za-z0-9_-]{11}" },
-      "www.stokedfortravel.com": { p: "[0-9]{1,12}" },
-      "brooksreview.net": { p: "[0-9]{1,12}" },
-      "www.ula-equipment.com": { p: "[0-9]{1,12}" },
-      "nomadsnation.com": { p: "[0-9]{1,12}" },
-      "reworkgear.com": { variant: "[0-9]{1,16}" },
-      "alpakagear.com": { variant: "[0-9]{1,16}" },
-      "www.codeofbell.com": { variant: "[0-9]{1,16}" },
-      "www.peakdesign.com": {
-        Size: "(?:2|3|4|6|7|10|15|18|20|22|25|30|35|45|50|65|80)L",
-        Color: "Black|Coyote\\+X-Pac%E2%84%A2",
+  // The notes' reader (apps/web/test/markdown.test.ts) and the data schema (tools/test_validate_links.py) run the same file.
+  it.each([
+    ["accepts", LINK_ADDRESSES.accepted, true],
+    ["refuses", LINK_ADDRESSES.refused, false],
+  ])("%s the addresses every reader of a link does, as a link and inside a saved copy", (_verb, urls, accepted) => {
+    const archived = publicCatalogueSchema.shape.references.shape.reviews.element.shape.archived.unwrap();
+    const wrong = urls.filter(
+      (url) =>
+        parse(withUrl(url)).success !== accepted ||
+        archived.safeParse(`https://web.archive.org/web/20261201093000/${url}`).success !== accepted,
+    );
+    expect(wrong).toEqual([]);
+  });
+
+  it("knows these settings and one shop's own, and no others", () => {
+    expect(LINK_SETTINGS).toEqual({
+      host: "(?=[^/?]{1,253}(?:[/?]|$))(?:(?![xX][nN]--)[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?\\.)+[A-Za-z]{2,63}",
+      any_site: [
+        "v=(?:[A-Za-z0-9_-]{11}|[0-9]{10})",
+        "p=[0-9]{1,12}",
+        "variant=[0-9]{1,16}",
+        "country=US",
+        "type=nylon",
+        "size=(?:[0-9]{1,2}(?:\\.[0-9])?(?:l|in)|standard|compact)",
+      ],
+      own_rule: {
+        "peakdesign.com": {
+          host: "www.peakdesign.com",
+          setting: "Size=[0-9]{1,2}L&Color=(?:Black|Coyote\\+X-Pac%E2%84%A2)",
+        },
       },
-      "bellroy.com": { size: "2\\.5l|3l|4l|5l|6l|7l|13l|20l|22l|26l|28l|30l|38l|40l|55l|14in|16in|standard|compact" },
-      "en.heimplanet.com": { country: "US" },
+    });
+  });
+
+  describe("a known setting on any site", () => {
+    it.each([
+      // A post, a version, a size or a country on a site no list named.
+      "https://maker.example/?p=1",
+      "https://maker.example/products/pack?variant=55773160177956",
+      "https://www.alpakagear.com/products/elements-backpack-pro?variant=46568146731326",
+      "https://codeofbell.com/products/x-pod-sling-pack?variant=46568146731326",
+      "https://www.bellroy.com/products/venture-ready-sling?size=4l",
+      "https://maker.example.com/products/pack?size=4l",
+      "https://bellroy.com.example.com/products/pack?size=4l",
+      "https://www.heimplanet.com/products/pack?country=US",
+      "https://maker.example.com/products/pack?country=US",
+      "https://en.heimplanet.com.example.com/products/pack?country=US",
+      // A setting its shop does not use.
+      "https://en.heimplanet.com/products/taschen-transit-line-travel-pack-28-black?variant=1",
+      // Pages that are not products.
+      "https://bellroy.com?size=4l",
+      "https://bellroy.com/our-materials?size=4l",
+      "https://bellroy.com/products/?size=4l",
+      "https://bellroy.com/products/venture-ready-sling/reviews?size=4l",
+      "https://bellroy.com/products/../account?size=4l",
+      "https://bellroy.com/x/products/venture-ready-sling?size=4l",
+      "https://en.heimplanet.com/?country=US",
+      "https://en.heimplanet.com/pages/materials?country=US",
+      "https://en.heimplanet.com/products/?country=US",
+      "https://en.heimplanet.com/products/taschen-transit-line-travel-pack-28-black/reviews?country=US",
+      "https://en.heimplanet.com/products/../account?country=US",
+      // Sizes no list named.
+      "https://bellroy.com/products/venture-ready-sling?size=9l",
+      "https://bellroy.com/products/venture-ready-pack?size=21l",
+      "https://bellroy.com/products/venture-ready-pack?size=16l",
+      "https://bellroy.com/products/venture-ready-sling?size=8l",
+      "https://bellroy.com/products/venture-ready-sling?size=3.5l",
+      "https://bellroy.com/products/venture-ready-sling?size=15l",
+      "https://www.peakdesign.com/global/products/travel-backpack?Size=40L&Color=Black",
+      "https://www.peakdesign.com/global/products/everyday-sling?Size=5L&Color=Black",
+      "https://www.peakdesign.com/global/products/outdoor-sling?Size=8L&Color=Black",
+      "https://www.peakdesign.com/global/products/everyday-sling?Size=13L&Color=Black",
+      "https://www.peakdesign.com/global/products/city-backpack?Size=17L&Color=Black",
+      "https://www.peakdesign.com/global/products/outdoor-backpack?Size=24L&Color=Black",
+      // The notes' settings, on a bag's link.
+      "https://cdn.shopify.com/s/files/1/a.pdf?v=1700000000",
+      "https://www.hyosungtextile.com/en/product/view?type=nylon",
+    ])("publishes %s as written", (url) => {
+      expect(publicUrl(url)).toBe(url);
+      expect(publicUrl(`${url}#reviews`)).toBe(url);
+      expect(parse(withBuild({ productUrl: url })).success).toBe(true);
+    });
+
+    it.each([
+      ["two known settings", "https://maker.example.com/p?variant=1&size=4l"],
+      ["a tracking tag", "https://maker.example.com/p?utm_source=news"],
+      ["a tracking tag after a known setting", "https://maker.example.com/p?variant=1&utm_source=news"],
+      ["an unknown setting", "https://maker.example.com/p?color=black"],
+      ["an access token", "https://maker.example.com/p?token=1"],
+      ["a size with two decimals", "https://maker.example.com/p?size=2.55l"],
+      ["a size of three digits", "https://maker.example.com/p?size=100l"],
+      ["a size without its unit", "https://maker.example.com/p?size=20"],
+      ["another type", "https://maker.example.com/p?type=polyester"],
+      ["an encoded value", "https://maker.example.com/p?size=%34l"],
+      ["a host with a trailing dot", "https://maker.example.com./p?size=4l"],
+      ["a port", "https://maker.example.com:8443/p?size=4l"],
+      ["a known setting on Peak Design's shop", "https://www.peakdesign.com/products/pack?variant=1"],
+      ["a known setting on Peak Design's bare host", "https://peakdesign.com/products/pack?size=20l"],
+      ["a known setting on Peak Design's support host", "https://Support.PeakDesign.com/hc?p=1"],
+      ["a known setting on Peak Design's shop with a trailing dot", "https://www.peakdesign.com./p?variant=1"],
+    ])("refuses %s", (_name, url) => {
+      expect(() => publicUrl(url)).toThrow(/^a published URL's query must follow the link settings rule$/);
+      expect(parse(withBuild({ productUrl: url })).success).toBe(false);
     });
   });
 
@@ -758,18 +855,12 @@ describe("the public URL rule (35 r9, P1)", () => {
       ["the second colour cut short", `${page}?Size=45L&Color=Coyote+X-Pac`],
       ["the second colour with its sign unencoded", `${page}?Size=45L&Color=Coyote+X-Pac\u2122`],
       ["an empty colour", `${page}?Size=45L&Color=`],
-      ["an unlisted size", `${page}?Size=40L&Color=Black`],
-      ["a size between the 3L and the 6L", `${shop}/everyday-sling?Size=5L&Color=Black`],
-      ["a size between the 7L and the 10L", `${shop}/outdoor-sling?Size=8L&Color=Black`],
-      ["the 3L with a digit before it", `${shop}/everyday-sling?Size=13L&Color=Black`],
       ["the 6L alone", `${shop}/everyday-sling?Size=6L`],
       ["the 10L with a digit after it", `${shop}/everyday-sling?Size=100L&Color=Black`],
       ["a size without its unit", `${page}?Size=45&Color=Black`],
       ["the 15L with its unit in lower case", `${shop}/city-backpack?Size=15l&Color=Black`],
-      ["a size between the 15L and the 22L", `${shop}/city-backpack?Size=17L&Color=Black`],
       ["the 22L with a digit after it", `${shop}/city-backpack?Size=220L&Color=Black`],
       ["the 22L alone, which opens the 15L", `${shop}/city-backpack?Size=22L`],
-      ["a size between the 22L and the 25L", `${shop}/outdoor-backpack?Size=24L&Color=Black`],
       ["the names in another case", `${page}?size=45L&color=Black`],
       ["the shop's bare host", "https://peakdesign.com/global/products/travel-backpack?Size=45L&Color=Black"],
       ["the maker's support host", "https://support.peakdesign.com/products/travel-backpack?Size=45L&Color=Black"],
@@ -777,7 +868,7 @@ describe("the public URL rule (35 r9, P1)", () => {
       ["a host that starts like the shop's", "https://www.peakdesign.com.example.com/p?Size=45L&Color=Black"],
       ["a host that ends like the shop's", "https://www-peakdesign.example.com/p?Size=45L&Color=Black"],
     ])("refuses %s", (_name, url) => {
-      expect(() => publicUrl(url)).toThrow(/^a published URL may keep only its host's listed query parameter$/);
+      expect(() => publicUrl(url)).toThrow(/^a published URL's query must follow the link settings rule$/);
       expect(parse(withBuild({ productUrl: url })).success).toBe(false);
     });
 
@@ -790,7 +881,7 @@ describe("the public URL rule (35 r9, P1)", () => {
         expect(PUBLIC_URL_PATTERN.test(url), url).toBe(false);
       }
       const port = `https://${host}:8443${path}?${query}`;
-      expect(() => publicUrl(port)).toThrow(/^a published URL may keep only its host's listed query parameter$/);
+      expect(() => publicUrl(port)).toThrow(/^a published URL's query must follow the link settings rule$/);
       expect(PUBLIC_URL_PATTERN.test(port)).toBe(false);
       expect(PUBLIC_URL_PATTERN.test(`${page}?${query}#reviews`)).toBe(false);
       expect(publicUrl(`${page}?${query}#reviews`)).toBe(`${page}?${query}`);
@@ -839,13 +930,7 @@ describe("the public URL rule (35 r9, P1)", () => {
       ["a repeated size", `${sling}?size=4l&size=4l`],
       ["an empty pair", `${sling}?size=4l&`],
       ["an empty size", `${sling}?size=`],
-      ["an unlisted size", `${sling}?size=9l`],
       ["a listed size with more after it", `${sling}?size=4lx`],
-      ["a size between the 20l and the 22l", `${pack}?size=21l`],
-      ["the 6l with a digit before it", `${pack}?size=16l`],
-      ["a size between the 7l and the 13l", `${sling}?size=8l`],
-      ["the 3l with a decimal", `${sling}?size=3.5l`],
-      ["the 5l with a digit before it", `${sling}?size=15l`],
       ["a named size in another case", `${pouch}?size=Standard`],
       ["a named size with more after it", `${pouch}?size=compact-plus`],
       ["a named size that is not listed", `${pouch}?size=large`],
@@ -853,18 +938,9 @@ describe("the public URL rule (35 r9, P1)", () => {
       ["another character for the point", `${sling}?size=2x5l`],
       ["the size in another case", `${sling}?size=4L`],
       ["the name in another case", `${sling}?Size=4l`],
-      ["the home page", "https://bellroy.com?size=4l"],
-      ["a page that is not a product", "https://bellroy.com/our-materials?size=4l"],
-      ["the product list", "https://bellroy.com/products/?size=4l"],
-      ["a path below a product", `${sling}/reviews?size=4l`],
-      ["a path that climbs out of the products", "https://bellroy.com/products/../account?size=4l"],
-      ["a product path further down", "https://bellroy.com/x/products/venture-ready-sling?size=4l"],
-      ["the www host", "https://www.bellroy.com/products/venture-ready-sling?size=4l"],
-      ["another maker's host", "https://maker.example.com/products/pack?size=4l"],
-      ["a host that starts like the shop's", "https://bellroy.com.example.com/products/pack?size=4l"],
       ["a port", "https://bellroy.com:8443/products/venture-ready-sling?size=4l"],
     ])("refuses %s", (_name, url) => {
-      expect(() => publicUrl(url)).toThrow(/^a published URL may keep only its host's listed query parameter$/);
+      expect(() => publicUrl(url)).toThrow(/^a published URL's query must follow the link settings rule$/);
       expect(parse(withBuild({ productUrl: url })).success).toBe(false);
     });
   });
@@ -892,17 +968,8 @@ describe("the public URL rule (35 r9, P1)", () => {
       ["a second parameter after it", `${pack}?country=US&variant=1`],
       ["a second parameter before it", `${pack}?variant=1&country=US`],
       ["the country twice", `${pack}?country=US&country=US`],
-      ["another parameter", `${pack}?variant=1`],
-      ["the home page", "https://en.heimplanet.com/?country=US"],
-      ["a page that is not a product", "https://en.heimplanet.com/pages/materials?country=US"],
-      ["the product list", `${shop}/?country=US`],
-      ["a path below a product", `${pack}/reviews?country=US`],
-      ["a path that climbs out of the products", `${shop}/../account?country=US`],
-      ["the shop's other host", "https://www.heimplanet.com/products/pack?country=US"],
-      ["another maker's host", "https://maker.example.com/products/pack?country=US"],
-      ["a host that starts like the shop's", "https://en.heimplanet.com.example.com/products/pack?country=US"],
     ])("refuses %s", (_name, url) => {
-      expect(() => publicUrl(url)).toThrow(/^a published URL may keep only its host's listed query parameter$/);
+      expect(() => publicUrl(url)).toThrow(/^a published URL's query must follow the link settings rule$/);
       expect(parse(withBuild({ productUrl: url })).success).toBe(false);
     });
   });
@@ -932,22 +999,18 @@ describe("the public URL rule (35 r9, P1)", () => {
         "https://www.youtube.com/watch?t=30&v=Y4BG-XaDKCo",
         "https://www.youtube.com/watch?v=Y4BG-XaDKCo&si=share-token",
         "https://www.youtube.com/watch?v=too-short",
-        "https://maker.example/?p=1",
-        "https://maker.example/products/pack?variant=55773160177956",
         "https://reworkgear.com/products/pack?variant=55773160177956&srsltid=tracking",
         "https://reworkgear.com/products/pack?variant=55773160177956&variant=55773160177956",
         "https://reworkgear.com/products/pack?variant=55773160177956x",
         "https://reworkgear.com/products/pack?variant=",
         "https://reworkgear.com/products/pack?preview_key=1",
-        "https://www.alpakagear.com/products/elements-backpack-pro?variant=46568146731326",
         "https://alpakagear.com/products/elements-backpack-pro?variant=46568146731326&srsltid=tracking",
         "https://alpakagear.com/products/elements-backpack-pro?variant=black",
-        "https://codeofbell.com/products/x-pod-sling-pack?variant=46568146731326",
         "https://www.codeofbell.com/products/x-pod-sling-pack?variant=46568146731326&srsltid=tracking",
         "https://www.codeofbell.com/products/x-pod-sling-pack?variant=arid",
         "https://www.codeofbell.com/products/x-pod-sling-pack?preview_key=1",
       ]) {
-        expect(() => publicUrl(url), url).toThrow(/^a published URL may keep only its host's listed query parameter$/);
+        expect(() => publicUrl(url), url).toThrow(/^a published URL's query must follow the link settings rule$/);
       }
     });
 
