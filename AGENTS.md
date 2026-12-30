@@ -99,8 +99,9 @@ Two flows, each with its own director:
   gets the owner's approval, and hands over a committed `data/…` branch with a note. It never pushes, opens a pull
   request or merges.
 - **The software director** owns everything else, and ships that branch. It never changes the approved files under
-  `data/`, `content/` and `drawings/`; it may add the bag's drawing rows, its entry in the approved bags list and the
-  change note, and update the reviewed list of overlapping chart marks (`overlappingPairs`).
+  `data/`, `content/` and `drawings/`; it may add the bag's `measures.json`, any row it needs in
+  `apps/web/src/drawing-decisions.ts`, its entry in the approved bags list and the change note, and update the reviewed
+  list of overlapping chart marks (`overlappingPairs`).
   A problem caused by content goes back to the content director, and so does a wrong claim on the live site.
 - **Journal posts** come finished from the writing thread. The software director copies the text word for word into
   `content/journal/` and adds the front matter and the addresses.

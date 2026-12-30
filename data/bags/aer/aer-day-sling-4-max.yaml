@@ -41,7 +41,77 @@ model:
     shows_variant: null
     credit: Carry Journal
     permission: own
-  photos: []
+  photos:
+  - file: "carry-journal/aer-day-sling-4-max-ultra-front"
+    caption: "Front"
+    versions: ["aer-day-sling-4-max-ultra-400x"]
+    alt: "Front of a black sling, with a curved top handle, a zipped front pocket and a flat loop on each side"
+    credit_text: "Carry Journal, edited"
+    view: "front"
+    edits: "Background and a prop removed, base edge smoothed and colours corrected"
+    widths: [640,1600]
+    trim: {"left":12,"right":12}
+    sha256: {"avif":"1e7d913ec23b6f9134d1eb53e62cffcafce98005245742463de8cd4f802f54e1","webp":"cd8fcc950c1ef984f8f2ebfb27d254be6775d8a1182d0f797b3489c998110a55","avif_large":"2a1bfcef0040c92988a6fe9839f6f34b5761c3cfc72b92c0332241e7889158cd","webp_large":"60f94f965706470cd86c40c704582c1efb54ef4dd043ef25bfa70052d0bcb31d"}
+  - file: "carry-journal/aer-day-sling-4-max-ultra-three-quarter"
+    caption: "Three-quarter"
+    versions: ["aer-day-sling-4-max-ultra-400x"]
+    alt: "Three-quarter view of the sling, showing its creased fabric, coated zips and long zip pulls"
+    credit_text: "Carry Journal, edited"
+    view: "three-quarter"
+    edits: "Background, a prop and a loose strap removed, base edge smoothed and colours corrected"
+    widths: [640,1600]
+    trim: {"left":12,"right":12}
+    sha256: {"avif":"4e52e7ea0d5b490fd379652c51e1003df7c05553d63a73583a3570a5431edc81","webp":"e60b1e73895680fcd986879912f86558bde2d28ae249985bce88a04316ba6283","avif_large":"e55a869ff57beee5b4fac53eb6baa6dab417b3c97a1e695d25e27926d16d9131","webp_large":"4f509c3b5825eafcacf4a6b616ccc9bbfa00619b1352db608e82680fc8660b51"}
+  - file: "carry-journal/aer-day-sling-4-max-ultra-side"
+    caption: "Side"
+    versions: ["aer-day-sling-4-max-ultra-400x"]
+    alt: "Side of the sling, with a flat loop at the front, a webbing band across the side and the shoulder strap behind"
+    credit_text: "Carry Journal, edited"
+    view: "side"
+    edits: "Background removed, base edge straightened and colours corrected"
+    widths: [640,1600]
+    trim: {"left":91,"right":92}
+    sha256: {"avif":"4ae336f1f2673a3b846269b545acd9608faff45e0c6bf7ea262807e3ca4439e8","webp":"a456d23628fd41f148ebc5db3375a7f0ac8dcd8c11bd4e43849ddabf2950ccf8","avif_large":"6d54eb15c73f1f645dbf912ad269d9d56f34848c9b116eefaf3053e0ff00536a","webp_large":"d573590f484ef2611f905431a9c606784c7182170f42a526ee5f05bc4f4db1ff"}
+  - file: "carry-journal/aer-day-sling-4-max-ultra-back"
+    caption: "Back"
+    versions: ["aer-day-sling-4-max-ultra-400x"]
+    alt: "Back of the sling, with a zipped pocket across the top and the shoulder strap folded behind each corner"
+    credit_text: "Carry Journal, edited"
+    view: "back"
+    edits: "Background removed, photo levelled and colours corrected"
+    widths: [640,1600]
+    trim: {"left":12,"right":12}
+    sha256: {"avif":"f124dce43975a2b7208f99567b6459e90fe8091f3372c1e5e0c3ed2a6b789eeb","webp":"de69b66e710f70b580e2320efb37f1c8e7c69e8f9c3fe7da95cd341dca4bdf10","avif_large":"5d2f27595761be52466ebe9d36579a0fada344f318c0ad0e743bb0c73e46388e","webp_large":"367ff0b7b002a739fbeca6572384b655683abf8cff0589716ff1919c551cb662"}
+  - file: "carry-journal/aer-day-sling-4-max-ultra-main-open"
+    caption: "Main compartment"
+    versions: ["aer-day-sling-4-max-ultra-400x"]
+    alt: "Main compartment with its front folded down, showing the grey lining, slip pockets and a zipped pocket"
+    credit_text: "Carry Journal, edited"
+    view: "detail"
+    edits: "Background removed and colours corrected"
+    widths: [640,1600]
+    trim: {"left":12,"right":12}
+    sha256: {"avif":"9aefcf6dd6eda9add9ee1ac76378ad08e376f39c0305f7d418cea759df5d290c","webp":"b14c98c7096e346e75a2b2e5c14cde484adb2bc279a62e951114c58a0d12a6a2","avif_large":"ee5aecb1c9fe8535a23b33705a58456067cc4a96162d0d7f020fe353d8533cfb","webp_large":"e9015c6161a3b3d296d36c76b9e45e32f6326a71619f33efb0130dde25e84f54"}
+  - file: "carry-journal/aer-day-sling-4-max-ultra-front-pocket-open"
+    caption: "Front pocket"
+    versions: ["aer-day-sling-4-max-ultra-400x"]
+    alt: "Front pocket unzipped from above, with a lime green lining, a divider and a key clip on a strap"
+    credit_text: "Carry Journal, edited"
+    view: "detail"
+    edits: "Background removed, a small mark retouched and colours corrected"
+    widths: [640,1600]
+    trim: {"left":12,"right":12}
+    sha256: {"avif":"f86245848b33ee03fee74d6deeb01cf702cca68c1b715310a8a2a967914fb75e","webp":"9fa7884ca636928af64a76e46d241509e6cd738b8c15f237de51deaa98b1d6dd","avif_large":"a3106d2cb0204f75bd3e2d022014d94becc1285153559131aad41405d26ca56b","webp_large":"d455a81443f211860b68642ea3a0a47b9e276f5a3d54dd0dedc51a3b99c225ea"}
+  - file: "carry-journal/aer-day-sling-4-max-ultra-detail-zips"
+    caption: "Fabric and zip pulls"
+    versions: ["aer-day-sling-4-max-ultra-400x"]
+    alt: "Close-up of the woven black fabric and two metal zip sliders with Aer pulls"
+    credit_text: "Carry Journal, edited"
+    view: "detail"
+    edits: "Cropped and colours corrected"
+    widths: [640,1120]
+    trim: {"left":0,"right":0}
+    sha256: {"avif":"4b9657f438bc3a55e6020fd4ea2e925bb367e2d3408cd72bd099c41132aa5f4d","webp":"5c5bf0818906a0e3aba99b043a20a10e00802c46054e9a0d773dc573bfad87b2","avif_large":"d48db1c8f40af76dce9d5ca581039dceda47594c85510ea406253e622564f475","webp_large":"752531e4f0a92a470304b696bb967f67a99e67a75d7b6ba5e9494fcedd14adf0"}
   reviews: []
   pitch:
     text: "A roomy sling that works as a travel bag and as a larger everyday carry."

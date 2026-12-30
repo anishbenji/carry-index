@@ -89,6 +89,11 @@ variants:
         method: Maker warranty terms
         fields:
           - warranty
+      - date: '2026-12-30'
+        source: black-ember-tkx
+        basis: page
+        method: Maker product page, read in a browser
+        fields: [weight_g]
     units:
       weight:
         metric:
@@ -97,6 +102,7 @@ variants:
         imperial:
           lb: 0.55
           from: converted
+        maker_prints: { figure: 8 oz, source: black-ember-tkx }
       dims:
         metric:
           cm:

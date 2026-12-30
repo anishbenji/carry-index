@@ -3,6 +3,7 @@ import { join } from "node:path";
 import { MAX_DRAWING_BYTES } from "../../apps/web/build/drawings.ts";
 import type { View } from "../../apps/web/src/drawings.ts";
 import { EXTRA_VIEWS, OPEN_VIEWS, VIEWS } from "../../apps/web/src/drawings.ts";
+import { inputReader, RepoInputError } from "../../packages/deploy/src/repo-read.ts";
 import { absentViewsSchema } from "../../packages/schema/src/drawing-measures.ts";
 import type { Fit } from "./optimise.ts";
 import { fitDrawing, TOLERANCES } from "./optimise.ts";
@@ -22,12 +23,26 @@ type UnscaledView = (typeof UNSCALED_VIEWS)[number];
  * file, as a new set has it before its drawings are prepared and measured.
  */
 export function absentViews(repo: string, set: string): View[] {
-  const file = join(repo, "drawings", set, "sketch/measures.json");
-  if (!existsSync(file)) return [];
-  const { none } = JSON.parse(readFileSync(file, "utf8")) as { none?: unknown };
-  if (none === undefined) return [];
-  const views = absentViewsSchema.safeParse(none);
-  if (!views.success) throw new Error(`drawings/${set}/sketch/measures.json: none is not a list of views to leave out`);
+  const path = `${set}/sketch/measures.json`;
+  let text: string;
+  try {
+    text = inputReader(repo, "drawings").read(path);
+  } catch (error) {
+    if (error instanceof RepoInputError && error.code === "missing") return [];
+    throw error;
+  }
+  // A parser's own message repeats some of the file's text, so none is passed on.
+  const refuse = (reason: string) => new Error(`drawings/${path}: ${reason}`);
+  let measures: unknown;
+  try {
+    measures = JSON.parse(text);
+  } catch {
+    throw refuse("is not valid JSON");
+  }
+  if (typeof measures !== "object" || measures === null || Array.isArray(measures)) throw refuse("is not an object");
+  if (!("none" in measures)) return [];
+  const views = absentViewsSchema.safeParse(measures.none);
+  if (!views.success) throw refuse("none is not a list of views to leave out");
   return views.data;
 }
 

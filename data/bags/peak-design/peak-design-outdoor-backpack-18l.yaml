@@ -75,6 +75,7 @@ variants:
     weight:
       metric: { g: 1000, from: maker }
       imperial: { lb: 2.20, from: converted }
+      maker_prints: { figure: 2.1 lb, source: peak-design-outdoor-backpack-18l }
     dims:
       metric: { cm: [47.6, 27.5, 15.5], from: maker }
       imperial: { in: [18.74, 10.83, 6.1], from: maker }
@@ -106,6 +107,11 @@ variants:
     basis: page
     method: Maker warranty page
     fields: [warranty]
+  - date: '2026-12-30'
+    source: peak-design-outdoor-backpack-18l
+    basis: page
+    method: Maker product page, read in a browser
+    fields: [weight_g]
   card:
     opens:
       value: clamshell

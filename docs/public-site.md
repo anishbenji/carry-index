@@ -440,8 +440,9 @@ model normally needs an approved front and side. For a signed-off set with no si
 and optionally up to three labelled open drawings. To add the side later, take it out of `none`, import and approve its
 file, and measure it. For the three-view set, measure front and back. Depth remains in H × W × D. For a signed-off set with
 neither a side nor a back, write `"none": ["side", "back"]` before running the drawing tools, import and approve front and
-three-quarter, and measure the front alone. The back can be left out only with the side, and a set with neither in `none`
-measures both. A view in `none` that is approved, measured or in the import folder stops the build or the tools. A missing required file
+three-quarter, and measure the front alone. The back can be left out only with the side. With only the
+side in `none` the back must be measured; with nothing in `none` the side must be, and the back once it is drawn. A view
+in `none` that is approved, measured or in the import folder stops the build or the tools. A missing required file
 stops the build even if the export dropped it, and the export itself stops on an approved back whose file is missing when
 the record approves no side. Every file the build and the catalogue pipeline read
 from `data/`, `content/` and `drawings/` goes through one guarded reader (`packages/deploy/src/repo-read.ts`): a
