@@ -1,0 +1,26 @@
+{
+  "piorama-adjustable-bag-a10-backpack-sketch-back.svg": {
+    "raw": "3d276afa3ea098e014247601cf22d07ef6b792851a2361612e804f4e6c29425b",
+    "frame": [-31, -31, 607, 1044],
+    "grid": 1,
+    "file": "ff021d37faa0cb4a173a5be3536bf139f5176b29b4b6b1a50a6ccb1b1029e2a5"
+  },
+  "piorama-adjustable-bag-a10-backpack-sketch-front.svg": {
+    "raw": "d75288a9516448908e24600550690cce73d858d6bf24ee5e54aa7b25ffd9ac78",
+    "frame": [-32, -32, 582, 972],
+    "grid": 1,
+    "file": "105722c427106d796a21f0a59b99f14afb6edbbbcfa813a858aa7c70561f7cfa"
+  },
+  "piorama-adjustable-bag-a10-backpack-sketch-iso.svg": {
+    "raw": "4d49f95bd56d48c32660c5a4bddd6ac6a70be6f0f0e6384aa5e6dd4a5fb255de",
+    "frame": [-31, -31, 737, 959],
+    "grid": 1,
+    "file": "a76e2b4a6da4429442bec54e6fdaaaa2a1737169ccd08fec59239d60ff4ca5e4"
+  },
+  "piorama-adjustable-bag-a10-backpack-sketch-side.svg": {
+    "raw": "18751d873c5c2e6cafe5e9a518a90ec4f3943b4bbd6c451c3aa3e778a9384def",
+    "frame": [-32, -32, 777, 964],
+    "grid": 1,
+    "file": "e2e9a7b932e988d314d2922803247693016a9765fc675a16ff7a0ca94c42ef85"
+  }
+}
