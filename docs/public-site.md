@@ -386,7 +386,7 @@ fabric family notes) is in `src/pages.tsx`.
   same way, except in the comparison. At a glance, `/bags` and the sharing picture give one range (`volumeRange`), and
   `data-vol` holds it for the filter, after the volume that sorts.
 - A bag has one drawing set, unless rows of `drawings` name a `version` (a set true of that one only) or are `expanded`
-  (the bag at the size it expands to). `DRAWINGS` lists such a set as `<slug>#<version>` or `<slug>#expanded`
+  (the bag at the size it expands to). The build knows such a set as `<slug>#<version>` or `<slug>#expanded`
   (`src/drawing-sets.ts`), and the build stops when one of a bag's several sets loses a drawing. The bag page draws each
   set, named in its caption: the version switch and the full-size viewer show the chosen version's, both sizes of an
   expanding bag always show, at one scale (`pageScale`), and the airline check asks which size. A `state` ("Backpack",
@@ -430,17 +430,19 @@ fabric family notes) is in `src/pages.tsx`.
 
 ## Drawings
 
-`src/drawings.ts` maps each model slug to its drawing set under `drawings/` (git-tracked files only). At build start
+A bag's record names its drawings, and the folder they are in is its drawing set (`build/drawing-tables.ts`; git-tracked files
+only). A set whose drawings are in two folders, or a folder two sets name, stops the build. At build start
 `build/drawings.ts` reads only the views the validated catalogue approves for each model (`models[].drawings`, the
 site's own drawings): the front and side views, and the back and ¾ (`iso`) views where approved. A view the catalogue
 does not list, a refused one included, is never read, emitted or shown on a card, even with its file on disk, and a
-model normally needs an approved front and side. For a signed-off set with no side, write `side: null` in its
-`BODY_CENTRES` row **before** running the drawing tools. Import and approve front, back and three-quarter (`iso`)
-and optionally up to three labelled open drawings. To add the side later, replace the null with its measured centre, add its
-body box, and import and approve its file. For the three-view set, measure front and back in `BODY_BOXES`. Depth remains in H × W × D. For a signed-off set with neither a side nor a back, write `side: null, back: null` before
-running the drawing tools, import and approve front and three-quarter, and measure the front alone in `BODY_BOXES`.
-`back: null` is only for a set with `side: null`, and every row with `side: null` states its back, measured or null. A
-view declared null that is approved, boxed or in the import folder stops the build or the tools. A missing required file
+model normally needs an approved front and side. For a signed-off set with no side, write `"none": ["side"]` in its
+`measures.json` **before** running the drawing tools. Import and approve front, back and three-quarter (`iso`)
+and optionally up to three labelled open drawings. To add the side later, take it out of `none`, import and approve its
+file, and measure it. For the three-view set, measure front and back. Depth remains in H × W × D. For a signed-off set with
+neither a side nor a back, write `"none": ["side", "back"]` before running the drawing tools, import and approve front and
+three-quarter, and measure the front alone. The back can be left out only with the side. With only the
+side in `none` the back must be measured; with nothing in `none` the side must be, and the back once it is drawn. A view
+in `none` that is approved, measured or in the import folder stops the build or the tools. A missing required file
 stops the build even if the export dropped it, and the export itself stops on an approved back whose file is missing when
 the record approves no side. Every file the build and the catalogue pipeline read
 from `data/`, `content/` and `drawings/` goes through one guarded reader (`packages/deploy/src/repo-read.ts`): a
@@ -521,25 +523,25 @@ carries it, that the security headers are unchanged, and that the deploy gate's 
 A bag's published height is the height of its body, without the handle (D325), so every view is drawn taller than that
 height by what its drawing holds above and below the body. The drawings frame the bag differently (a grab handle on top, straps
 hanging below the base), so the bag's body can take a different share of each view's height and stand at a different
-height. `BODY_BOXES` in `src/drawings.ts` records, in each drawing's own units, where the body sits in every front,
-side and back view, with the whole viewBox (all four numbers) each was measured on. Each view then gets a factor,
+height. `drawings/<set>/sketch/measures.json` records, in the raw drawing's units from the top left corner of its frame,
+where the body sits in every front, side and back view: its `top`, `bottom` and `middle`. `packages/schema/src/drawing-measures.ts`
+says what each figure is, and the export checks every file with it; the files are not published. Each view then gets a factor,
 1 / (its body's share of its height), stored on the view as `scale`, by which the body's height is multiplied: the
-bodies of a set's front, side and back are all drawn equally tall. Each approved view's box is checked as its drawing loads. A box upside
-down or outside its viewBox, or on a ¾ view, stops the build; so does a box measured on another viewBox (any of the
-four numbers differs, so artwork moved inside a frame of unchanged height counts), with the error "remeasure this
-body box", so a redrawn view must be measured again. A redraw inside the same viewBox stops it too:
-`build/drawing-fingerprints.ts` holds the fingerprint of each drawing its box and middle were measured on, and the error
-gives the new one to write once both have been read again. So does a code in the table that `DRAWINGS` does not map. A
-view the catalogue refuses is never loaded, so its box does nothing. The ¾ views are never measured (drawn in
-perspective).
+bodies of a set's front, side and back are all drawn equally tall. Each approved view's figures are checked as its drawing
+loads: a body upside down or outside its frame stops the build. Each view's `of` marks the raw drawing and frame it was measured on
+(`measureMark`; the import tool prints it). A redraw changes it, one inside the same frame too, and so does a change of
+any of the frame's four numbers: the build then stops until the view is measured again, and the error gives the new mark
+to write. A `measures.json` in a folder no bag's record names, or a set without one, stops the build as well. A view the
+catalogue refuses is never loaded, so its figures do nothing. The ¾ views have no body here (drawn in perspective).
+What was decided, not measured, is in `src/drawing-decisions.ts`.
 
 **Four scales** ([ADR-0061](adr/0061-drawing-classes.md)). A bag's longest published side, in any of its versions, puts
 it in the 30, 40, 60 or 80 cm class (`drawingClass`), whose limit is drawn 192 px long on a list. `drawnSize` in
 `src/drawing-scale.ts` is the one place that sizes a set. The front's body has the bag's longer published side at that
-scale: its height, or for a bag wider than tall its width, for which `BODY_EDGES` holds the body's left and right edges
-in the front view. The ¾'s longest inked side is as long as the front's, or an owner-approved share of it
-(`ISO_SHARES`). Where a bag's straps stand differently in the two views, `ISO_BODY_LENGTHS` holds its body's length in
-the ¾, and that body is as long as the front's body instead; the build stops on such a row for a bag with no front, no
+scale: its height, or for a bag wider than tall its width, for which `measures.json` also holds the body's `left` and
+`right` edges in the front view. The ¾'s longest inked side is as long as the front's, or an owner-approved share of it
+(`ISO_SHARES`). Where a bag's straps stand differently in the two views, `measures.json` holds its body's `length` in
+the ¾, and that body is as long as the front's body instead; the build stops on such a length for a bag with no front, no
 ¾ or no known body length in its front. A bag page draws the same at up to 1.4 times, less where a view would not fit (`pageScale`).
 `DRAWING_FAMILIES` keeps the sizes of one product in one class, and `DRAWN_HEIGHTS` names a bag drawn at another height
 than its published one. The build stops on a bag over 80 cm, on a view over 305 px wide on a list, and on a body more
@@ -572,12 +574,10 @@ The card's height line is as long as
 the published height whatever the front view's factor: a hidden `<svg>` strut of that height sets it. It stands on
 the body's base on the front and the back alike. Each width and
 depth line is as long as the size it states at that same scale, and is centred on the bag's body, not on the image:
-`BODY_CENTRES` in `src/drawings.ts` records the body's middle in each front, side and back view, and the drawing's
-width it was measured on (13 Dec 2026). Side pockets count as body; handles, straps, buckles, zip pulls, bungee cords
+its `middle` in `measures.json` (13 Dec 2026). Side pockets count as body; handles, straps, buckles, zip pulls, bungee cords
 and hip belts do not, and a side view's body runs from the back panel's padding to the front panel. A front, side or
-back view with no middle, or a drawing of another width, stops the build, so a new or redrawn view must have it
-measured. Where the drawn body is wider or narrower than its stated size, the line shows the difference.
-A bag drawn at an angle has its long edge's angle as the fourth number of its `BODY_BOXES` row, in degrees clockwise from
+back view with no figures stops the build, so a new view must be measured. Where the drawn body is wider or narrower than its stated size, the line shows the difference.
+A bag drawn at an angle has its long edge's `angle` beside its front's and back's figures, in degrees clockwise from
 level. Its top, bottom and middle are then measured with the drawing turned level about the viewBox's middle, so its scale
 comes from the bag's own height. `tiltedLines` in `src/drawing-scale.ts` places the lines: the width line along the bag, the
 height line square to it past its lower end, both at the drawing's scale. A list and a bag page fit the lines' room with

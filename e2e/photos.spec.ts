@@ -2,8 +2,8 @@ import AxeBuilder from "@axe-core/playwright";
 import type { Locator, Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
 import type { View } from "../apps/web/src/drawings.ts";
-import { BODY_BOXES, DRAWINGS } from "../apps/web/src/drawings.ts";
 import { curlyQuotes } from "../apps/web/src/markdown.ts";
+import { DRAWINGS, MEASURES } from "../apps/web/test/drawing-tables.ts";
 import {
   approvedViews,
   bagOfSet,
@@ -298,10 +298,10 @@ for (const { widths, name, items: bags } of LABEL_WIDTHS.flatMap((widths) =>
         else expect(new Set(lengths).size, `${context}: every height line one length`).toBe(1);
         for (const { view, ruler, height, overlaps } of views) {
           expect.soft(overlaps, `${context} ${view}: labels off the drawings`).toEqual([]);
-          const body = BODY_BOXES[code]?.[view as "front" | "side" | "back"];
+          const body = MEASURES[code]?.[view as "front" | "side" | "back"];
           if (!ruler || !body) continue;
           const { whole, trim } = drawingFrames(code, view as View);
-          const base = ((body[1] - (trim[1] - whole[1])) / trim[3]) * height;
+          const base = ((body.bottom - (trim[1] - whole[1])) / trim[3]) * height;
           expect.soft(Math.abs(ruler.foot - base), `${context} ${view}: height line's foot`).toBeLessThanOrEqual(1);
         }
       }

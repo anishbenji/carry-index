@@ -24,6 +24,7 @@ function staticSiteRepo(files: Record<string, string>): TempDir {
       "mkdirSync(dirname(process.argv[2]), { recursive: true });",
       'writeFileSync(process.argv[2], \'{"models":[],"listing":[]}\');',
       "writeFileSync(process.argv[3], '[]');",
+      'writeFileSync(process.argv[4], \'{"declared":[],"measures":{},"files":[]}\');',
       "",
     ].join("\n"),
     "apps/web/headers.txt": "/*\n  Content-Security-Policy: default-src 'none'\n",

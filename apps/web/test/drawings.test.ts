@@ -3,15 +3,13 @@
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { existsSync, mkdtempSync, readdirSync, readFileSync, readSync, rmSync } from "node:fs";
-import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import type { PublicCatalogue } from "@cj/schema";
+import type { DrawingMeasures, PublicCatalogue } from "@cj/schema";
 import { beforeAll, describe, expect, it } from "vitest";
 import { inputReader } from "../../../packages/deploy/src/repo-read.ts";
 import { absolutePoints } from "../../../tools/drawings/against-raw.ts";
 import { imageSource, sheetDrawings } from "../../../tools/drawings/compare-cli.ts";
-import { BODY_FINGERPRINTS } from "../build/drawing-fingerprints.ts";
 import {
   cleanDrawing,
   cleanFigure,
@@ -31,21 +29,15 @@ import {
   viewBoxSize,
 } from "../build/drawings.ts";
 import type { PreparedRow, PreparedRows } from "../build/prepared-drawings.ts";
-import { digest, readRows, writeRows } from "../build/prepared-drawings.ts";
+import { digest, measureMark, readRows, writeRows } from "../build/prepared-drawings.ts";
 import { edgeBytes } from "../build/site.ts";
+import { DRAWING_FAMILIES, DRAWN_HEIGHTS } from "../src/drawing-decisions.ts";
 import { drawingViews, viewHang, viewSize } from "../src/drawing-scale.ts";
 import { setKey } from "../src/drawing-sets.ts";
-import type { BodyBox, BodyBoxes, BodyEdges, DrawingSet, View, ViewBox } from "../src/drawings.ts";
+import type { DrawingSet, View, ViewBox } from "../src/drawings.ts";
 import {
-  BODY_BOXES,
-  BODY_CENTRES,
-  BODY_EDGES,
   bodyTilt,
-  checkBodyBox,
-  checkBodyCentre,
-  DRAWING_FAMILIES,
-  DRAWINGS,
-  DRAWN_HEIGHTS,
+  checkBody,
   drawingClass,
   drawingFile,
   EXTRA_VIEWS,
@@ -55,6 +47,7 @@ import {
   VIEWS,
 } from "../src/drawings.ts";
 import { drawingKeys } from "./drawing-keys.ts";
+import { changed, DRAWINGS, filled, MEASURES, REAL, RECORDED } from "./drawing-tables.ts";
 import { prepareFixtures } from "./prepare-fixtures.ts";
 
 const REPO = new URL("../../../", import.meta.url).pathname;
@@ -82,37 +75,21 @@ function committedRow(file: string): PreparedRow {
 /** The raw drawing's frame, which a view's body is measured in. */
 const committedViewBox = (code: string, view: View): ViewBox => committedRow(drawingFile(code, view)).frame;
 
-function committedBox<V extends View>(code: string, view: V): NonNullable<BodyBoxes[V]> {
-  const box = BODY_BOXES[code]?.[view];
-  if (!box) throw new Error(`${code} has no ${view} body box`);
-  return box;
+function committedBody<V extends View>(code: string, view: V): NonNullable<DrawingMeasures[V]> {
+  const body = MEASURES[code]?.[view];
+  if (!body) throw new Error(`${code} has no ${view} measures`);
+  return body;
 }
+/** The real tables with other values in some sets. */
+const real = (changes: Parameters<typeof changed>[1]) => ({ ...REAL, measures: changed(MEASURES, changes) });
 
 const vb = (height: number): ViewBox => [0, 0, 100, height];
 
 const CATALOGUE_VIEW = { front: "front", side: "side", back: "back", iso: "three-quarter" } as const;
 
-const referenceFor = (code: string) => (BODY_CENTRES[code]?.side === null ? "front" : "side");
-// Read the records independently: the catalogue export drops missing files.
-const { parse } = createRequire(join(REPO, "packages/pipeline/package.json"))("yaml") as {
-  parse(text: string): { model: { id: string; drawings?: DrawingRecord[] } };
-};
-type DrawingRecord = { file: string; view: string; version?: string; expanded?: true; state?: string };
-const declared = new Map<string, { file: string; view: string }[]>();
-for (const path of readdirSync(join(REPO, "data/bags"), { recursive: true, encoding: "utf8" })) {
-  if (!path.endsWith(".yaml")) continue;
-  const { model } = parse(readFileSync(join(REPO, "data/bags", path), "utf8"));
-  // A bag's own set, then one for each version its rows name.
-  const rows = model.drawings ?? [];
-  for (const key of new Set([model.id, ...rows.map((row) => setKey(model.id, row))])) {
-    const code = DRAWINGS[key];
-    if (code)
-      declared.set(
-        code,
-        rows.filter((row) => setKey(model.id, row) === key),
-      );
-  }
-}
+const referenceFor = (code: string) => (MEASURES[code]?.none?.includes("side") ? "front" : "side");
+// From the records themselves: the catalogue export drops missing files.
+const declared = new Map([...RECORDED].map(([key, rows]) => [DRAWINGS[key], rows]));
 function expectedViews(code: string) {
   const drawings = declared.get(code);
   if (!drawings) throw new Error(`No drawing record for ${code}`);
@@ -121,10 +98,6 @@ function expectedViews(code: string) {
 
 /** Ink out to every edge, so its trimmed frame is its whole frame. */
 const SVG = '<svg viewBox="0 0 10 20"><path d="M0 0L10 0L10 20L0 20Z"/></svg>';
-
-const SYNTHETIC_CENTRES = Object.fromEntries(
-  Object.values(DRAWINGS).map((code) => [code, { front: [5, 10], side: [5, 10], back: [5, 10] }] as const),
-);
 
 function approvals(repo: string, refuse: ReadonlySet<string> = new Set()) {
   return Object.entries(DRAWINGS).map(([key, code]) => {
@@ -157,7 +130,7 @@ const isState = (key: string) => /#[A-Z0-9]/.test(key);
 let committed: Loaded | undefined;
 /** Every committed set with its figures. Its drawings are read and checked but not served, so its addresses are not the site's. */
 const loadCommitted = () => {
-  committed ??= loadDrawings(REPO, approvals(REPO), BODY_BOXES, BODY_CENTRES);
+  committed ??= loadDrawings(REPO, approvals(REPO), REAL);
   return committed;
 };
 const committedSets = () => loadCommitted().sets;
@@ -913,7 +886,7 @@ describe("loadDrawings", () => {
     "loads the declared views of mapped bag $slug from the repository, cleaned, with their sizes",
     ({ slug, mapped }) => {
       const models = catalogue.models.filter((model) => model.slug === slug);
-      const { files, pictures, ...loaded } = loadDrawings(REPO, models);
+      const { files, pictures, ...loaded } = loadDrawings(REPO, models, REAL);
       const sets = everySet(loaded);
       expect(Object.keys(sets)).toEqual(mapped.map(([key]) => key));
       expect(Object.keys(loaded.states)).toEqual(Object.keys(sets).filter(isState));
@@ -1005,7 +978,8 @@ describe("loadDrawings", () => {
         .filter(({ dimensionsMm: size }) => size && size.width > size.height)
         .flatMap((build) => DRAWINGS[setKey(slug, drawings.find(({ version }) => version === build.slug) ?? {})] ?? []),
     );
-    expect(Object.keys(BODY_EDGES).sort(byName)).toEqual([...new Set(sets)].sort(byName));
+    const edged = Object.keys(MEASURES).filter((code) => MEASURES[code]?.front?.left !== undefined);
+    expect(edged.sort(byName)).toEqual([...new Set(sets)].sort(byName));
   });
 
   it("draws every bag wider than tall within 12 % of its published proportions, but the ones named", () => {
@@ -1062,12 +1036,11 @@ describe("loadDrawings", () => {
         if (drawings.some(({ expanded }) => expanded))
           sizes.push([setKey(slug, { expanded: true }), build.expandsTo?.size?.mm ?? null]);
         return sizes.flatMap(([key, size]) => {
-          const code = DRAWINGS[key] ?? "";
-          const [edges, box] = [BODY_EDGES[code], BODY_BOXES[code]?.front];
-          if (!edges || !box || !size) return [];
+          const { left, right, top = 0, bottom = 0 } = MEASURES[DRAWINGS[key] ?? ""]?.front ?? {};
+          if (left === undefined || right === undefined || !size) return [];
           // The height line is as long as the height the bag is drawn at, published or not.
           const tall = DRAWN_HEIGHTS[slug] ?? size.height;
-          const ratio = (((edges[1] - edges[0]) / (box[1] - box[0])) * tall) / size.width;
+          const ratio = (((right - left) / (bottom - top)) * tall) / size.width;
           return Math.max(ratio, 1 / ratio) > 1.12 ? [[key, build.slug]] : [];
         });
       }),
@@ -1102,19 +1075,22 @@ describe("drawing classes", () => {
     // Its set has its own name.
     const slug = "aer-go-sling-2";
     const code = slug;
-    const [left, right] = BODY_EDGES[code] as BodyEdges;
-    const load = (edges: typeof BODY_EDGES, size = { height: 130, width: 240 }) => {
+    const { left = 0, right = 0 } = committedBody(code, "front");
+    const none = { left: undefined, right: undefined };
+    const load = (edges: object, size = { height: 130, width: 240 }) => {
       const models = approvals(REPO)
         .filter((model) => model.slug === slug)
         .map((model) => ({ ...model, builds: [{ dimensionsMm: size }] }));
-      return () => loadDrawings(REPO, models, undefined, undefined, undefined, edges);
+      return () => loadDrawings(REPO, models, real({ [code]: { front: edges } }));
     };
     const front = drawingFile(code, "front");
-    expect(load({ [code]: [left, right] })).not.toThrow();
-    expect(load({})).toThrow(`${front}: a bag wider than tall needs its body's left and right edges in BODY_EDGES`);
-    expect(load({}, { height: 100, width: 90 })).not.toThrow();
-    expect(load({ [code]: [left, right + (right - left) * 0.03] })).toThrow(/is not its body centre/);
-    expect(load({ [code]: [left, right] }, { height: 130, width: 810 })).toThrow(`${front}: its longest side, 810 mm`);
+    expect(load({ left, right })).not.toThrow();
+    expect(load(none)).toThrow(
+      `${front}: a bag wider than tall needs its body's left and right edges in its measures.json`,
+    );
+    expect(load(none, { height: 100, width: 90 })).not.toThrow();
+    expect(load({ left, right: right + (right - left) * 0.03 })).toThrow(/is not its body's/);
+    expect(load({ left, right }, { height: 130, width: 810 })).toThrow(`${front}: its longest side, 810 mm`);
   });
 });
 
@@ -1173,7 +1149,7 @@ describe("loadDrawings without the extra views", () => {
         }
       }
       prepareFixtures(repo);
-      const { files, pictures, ...loaded } = loadDrawings(repo, approvals(`${repo}/`), {}, SYNTHETIC_CENTRES);
+      const { files, pictures, ...loaded } = loadDrawings(repo, approvals(`${repo}/`), filled(repo));
       const sets = everySet(loaded);
       expect(files.size).toBe(Object.keys(DRAWINGS).length * 2);
       expect([...pictures.keys()]).toEqual(Object.keys(DRAWINGS).map((key) => sets[key]?.front?.src));
@@ -1181,7 +1157,7 @@ describe("loadDrawings without the extra views", () => {
       const [code] = Object.values(DRAWINGS);
       const approved = approvals(`${repo}/`);
       rmSync(join(repo, drawingFile(code ?? "", "side")));
-      expect(() => loadDrawings(repo, approved, {}, SYNTHETIC_CENTRES)).toThrow(/side/);
+      expect(() => loadDrawings(repo, approved, filled(repo))).toThrow(/side/);
     } finally {
       rmSync(repo, { recursive: true, force: true });
     }
@@ -1209,15 +1185,15 @@ describe("loadDrawings reads only the catalogue's approved drawings (35 r8, P1)"
     try {
       const { rmSync, writeFileSync } = await import("node:fs");
       const approved = approvals(repo).filter((m) => m.slug === slug);
-      const centres = { ...SYNTHETIC_CENTRES, [code]: { front: [5, 10], side: null, back: [5, 10] } } as const;
-      expect(() => loadDrawings(repo, approved, {}, centres)).toThrow(/conflicts/);
+      const noSide = (bodies: object = {}) => filled(repo, { [code]: { none: ["side"], ...bodies } });
+      expect(() => loadDrawings(repo, approved, noSide())).toThrow(/conflicts/);
       rmSync(repo + drawingFile(code, "side"));
       prepareFixtures(repo);
-      expect(() => loadDrawings(repo, [{ slug, drawings: [] }], {}, SYNTHETIC_CENTRES)).toThrow(/sketch-side/);
+      expect(() => loadDrawings(repo, [{ slug, drawings: [] }], filled(repo))).toThrow(/sketch-side/);
       const three = approvals(repo).filter((m) => m.slug === slug);
-      expect(() => loadDrawings(repo, three, {}, SYNTHETIC_CENTRES)).toThrow(/sketch-side/);
-      const boxes = { [code]: { front: [2, 18, [0, 0, 10, 20]], back: [5, 15, [0, 0, 10, 20]] } } as const;
-      const { sets, files } = loadDrawings(repo, three, boxes, centres);
+      expect(() => loadDrawings(repo, three, filled(repo))).toThrow(/sketch-side/);
+      const bodies = { front: { top: 2, bottom: 18 }, back: { top: 5, bottom: 15 } };
+      const { sets, files } = loadDrawings(repo, three, noSide(bodies));
       expect(files.size).toBe(3);
       expect(sets[slug]?.side).toBeUndefined();
       expect(sets[slug]?.front).toMatchObject({ scale: 1.25, below: 2 });
@@ -1225,12 +1201,7 @@ describe("loadDrawings reads only the catalogue's approved drawings (35 r8, P1)"
       expect(sets[slug]?.iso?.scale).toBe(1);
       writeFileSync(repo + drawingFile(code, "side"), SVG);
       prepareFixtures(repo);
-      const restored = loadDrawings(
-        repo,
-        approved,
-        { [code]: { ...boxes[code], side: [0, 20, [0, 0, 10, 20]] } },
-        SYNTHETIC_CENTRES,
-      );
+      const restored = loadDrawings(repo, approved, filled(repo, { [code]: bodies }));
       expect(restored.files.size).toBe(4);
       expect(restored.sets[slug]?.side?.src).toBe(servedAddress(restored.files, drawingFile(code, "side")));
       expect(restored.sets[slug]?.side?.scale).toBe(1);
@@ -1243,8 +1214,7 @@ describe("loadDrawings reads only the catalogue's approved drawings (35 r8, P1)"
         loadDrawings(
           repo,
           approvals(repo).filter((m) => m.slug === slug),
-          {},
-          centres,
+          noSide(),
         ),
       ).toThrow(/sketch-iso/);
     } finally {
@@ -1264,9 +1234,7 @@ describe("loadDrawings reads only the catalogue's approved drawings (35 r8, P1)"
       const row = listed[`${code}-sketch-back.svg`] as PreparedRow;
       writeFileSync(rows, writeRows({ ...listed, [`${code}-sketch-back.svg`]: { ...row, file: digest(white) } }));
       writeFileSync(repo + file, white);
-      expect(() => loadDrawings(repo, approved, {}, SYNTHETIC_CENTRES)).toThrow(
-        `${file}: not a plain drawing: fill="#fff"`,
-      );
+      expect(() => loadDrawings(repo, approved, filled(repo))).toThrow(`${file}: not a plain drawing: fill="#fff"`);
     } finally {
       done();
     }
@@ -1276,21 +1244,20 @@ describe("loadDrawings reads only the catalogue's approved drawings (35 r8, P1)"
     const { repo, done } = await fullRepo();
     try {
       const { rmSync } = await import("node:fs");
-      const row = (back: readonly [number, number] | null) =>
-        ({ ...SYNTHETIC_CENTRES, [code]: { front: [5, 10], side: null, back } }) as const;
-      const boxes = { [code]: { front: [2, 18, [0, 0, 10, 20]] } } as const;
+      const without = (...none: View[]) => filled(repo, { [code]: { none, front: { top: 2, bottom: 18 } } });
       const views = (...names: View[]) => [
         { slug, drawings: names.map((view) => ({ view: CATALOGUE_VIEW[view], file: drawingFile(code, view) })) },
       ];
       const pair = views("front", "iso");
       rmSync(repo + drawingFile(code, "side"));
       prepareFixtures(repo);
-      expect(() => loadDrawings(repo, views("front", "back", "iso"), boxes, row(null))).toThrow(/back view conflicts/);
+      const three = views("front", "back", "iso");
+      expect(() => loadDrawings(repo, three, without("side", "back"))).toThrow(/back view conflicts/);
       rmSync(repo + drawingFile(code, "back"));
       prepareFixtures(repo);
-      expect(() => loadDrawings(repo, pair, boxes, row([5, 10]))).toThrow(/sketch-back/);
-      expect(() => loadDrawings(repo, pair, boxes, SYNTHETIC_CENTRES)).toThrow(/sketch-side/);
-      const { sets, files, pictures } = loadDrawings(repo, pair, boxes, row(null));
+      expect(() => loadDrawings(repo, pair, without("side"))).toThrow(/sketch-back/);
+      expect(() => loadDrawings(repo, pair, without())).toThrow(/sketch-side/);
+      const { sets, files, pictures } = loadDrawings(repo, pair, without("side", "back"));
       const [front, iso] = [drawingFile(code, "front"), drawingFile(code, "iso")];
       expect(new Set(files.keys())).toEqual(new Set([front, iso]));
       // The body is 16 of the frame's 20 units, so the front is drawn 20 / 16 of the published height.
@@ -1300,9 +1267,9 @@ describe("loadDrawings reads only the catalogue's approved drawings (35 r8, P1)"
       });
       expect([...pictures.keys()]).toEqual([servedAddress(files, iso)]);
       rmSync(repo + iso);
-      expect(() => loadDrawings(repo, views("front"), boxes, row(null))).toThrow(/sketch-iso/);
+      expect(() => loadDrawings(repo, views("front"), without("side", "back"))).toThrow(/sketch-iso/);
       rmSync(repo + front);
-      expect(() => loadDrawings(repo, views(), boxes, row(null))).toThrow(/sketch-front/);
+      expect(() => loadDrawings(repo, views(), without("side", "back"))).toThrow(/sketch-front/);
     } finally {
       done();
     }
@@ -1311,14 +1278,14 @@ describe("loadDrawings reads only the catalogue's approved drawings (35 r8, P1)"
   it("accepts a front alone only for a set that declares its side, back and ¾ absent", async () => {
     const { repo, done } = await fullRepo();
     try {
-      const row = { ...SYNTHETIC_CENTRES, [code]: { front: [5, 10], side: null, back: null, iso: null } } as const;
-      const boxes = { [code]: { front: [2, 18, [0, 0, 10, 20]] } } as const;
+      const none = ["side", "back", "iso"];
+      const alone = filled(repo, { [code]: { none, front: { top: 2, bottom: 18 } } });
       const views = (...names: View[]) => [
         { slug, drawings: names.map((view) => ({ view: CATALOGUE_VIEW[view], file: drawingFile(code, view) })) },
       ];
-      expect(() => loadDrawings(repo, views("front", "iso"), boxes, row)).toThrow(/iso view conflicts/);
+      expect(() => loadDrawings(repo, views("front", "iso"), alone)).toThrow(/iso view conflicts/);
       const front = drawingFile(code, "front");
-      const { sets, files, pictures } = loadDrawings(repo, views("front"), boxes, row);
+      const { sets, files, pictures } = loadDrawings(repo, views("front"), alone);
       expect([...files.keys()]).toEqual([front]);
       expect(sets[slug]).toEqual({
         front: { src: servedAddress(files, front), width: 10, height: 20, scale: 1.25, below: 2, middle: 5 },
@@ -1338,9 +1305,9 @@ describe("loadDrawings reads only the catalogue's approved drawings (35 r8, P1)"
       const models = approvals(repo)
         .filter((m) => m.slug === slug)
         .map((m) => ({ ...m, builds: [{ dimensionsMm: { height: 100, width: 200 } }] }));
-      const centres = { ...SYNTHETIC_CENTRES, [code]: { front: [6, 10], side: null, back: [5, 10] } } as const;
-      const boxes = { [code]: { front: [8, 12, [0, 0, 10, 20], 45], back: [4, 14, [0, 0, 10, 20]] } } as const;
-      const set = loadDrawings(repo, models, boxes, centres).sets[slug];
+      const front = { top: 8, bottom: 12, middle: 6, left: 3, right: 9, angle: 45 };
+      const tables = () => filled(repo, { [code]: { none: ["side"], front, back: { top: 4, bottom: 14 } } });
+      const set = loadDrawings(repo, models, tables()).sets[slug];
       expect(set?.front.tilt).toEqual({ angle: 45, base: expect.closeTo(0.1, 10), middle: 0.05, span: 2 });
       expect(set?.front.scale).toBe(5);
       expect(set?.back).toMatchObject({ scale: 2 });
@@ -1351,7 +1318,7 @@ describe("loadDrawings reads only the catalogue's approved drawings (35 r8, P1)"
         SVG.replace(/ d="[^"]*"/, ' d="M0.0 8.0L8.0 8.0L8.0 20.0L0.0 20.0Z"'),
       );
       prepareFixtures(repo);
-      const trimmed = loadDrawings(repo, models, boxes, centres).sets[slug]?.front;
+      const trimmed = loadDrawings(repo, models, tables()).sets[slug]?.front;
       expect([trimmed?.width, trimmed?.height, trimmed?.scale]).toEqual([8, 12, 3]);
       const [middle, right] = [Math.SQRT1_2, 0.05 * 20];
       expect(trimmed?.tilt).toEqual({
@@ -1385,10 +1352,9 @@ describe("loadDrawings reads only the catalogue's approved drawings (35 r8, P1)"
                 drawings: [...model.drawings, { view, file: path, ...(view === "open" ? { label: "Pocket" } : {}) }],
               },
             ],
-            {},
-            SYNTHETIC_CENTRES,
+            filled(repo),
           );
-        const without = loadDrawings(repo, [model], {}, SYNTHETIC_CENTRES);
+        const without = loadDrawings(repo, [model], filled(repo));
         expect(without.files.has(file)).toBe(false);
         const wrong = drawingFile("other", view);
         expect(() => load(wrong)).toThrow(`${slug}: expected ${file}, got ${wrong}`);
@@ -1405,8 +1371,7 @@ describe("loadDrawings reads only the catalogue's approved drawings (35 r8, P1)"
                 ],
               },
             ],
-            {},
-            SYNTHETIC_CENTRES,
+            filled(repo),
           ),
         ).toThrow(/unscaled/);
         const { sets, files, pictures } = load(file);
@@ -1435,7 +1400,7 @@ describe("loadDrawings reads only the catalogue's approved drawings (35 r8, P1)"
       for (const { file } of rows) writeFileSync(repo + file, SVG);
       prepareFixtures(repo);
       const load = (extras: typeof rows) =>
-        loadDrawings(repo, [{ slug, drawings: [...model.drawings, ...extras] }], {}, SYNTHETIC_CENTRES);
+        loadDrawings(repo, [{ slug, drawings: [...model.drawings, ...extras] }], filled(repo));
       const { sets, files } = load(rows);
       expect(sets[slug]?.open?.map(({ src, label }) => [src, label])).toEqual(
         rows.map(({ file, label }) => [servedAddress(files, file), label]),
@@ -1453,7 +1418,7 @@ describe("loadDrawings reads only the catalogue's approved drawings (35 r8, P1)"
   it("assembles every mapped bag's set from its own files when the build loads them all in one call", async () => {
     const { repo, done } = await fullRepo();
     try {
-      const { files, ...loaded } = loadDrawings(repo, approvals(repo), {}, SYNTHETIC_CENTRES);
+      const { files, ...loaded } = loadDrawings(repo, approvals(repo), filled(repo));
       const sets = everySet(loaded);
       expect(new Set(Object.keys(sets))).toEqual(new Set(Object.keys(DRAWINGS)));
       for (const [mapped, mappedCode] of Object.entries(DRAWINGS)) {
@@ -1471,12 +1436,7 @@ describe("loadDrawings reads only the catalogue's approved drawings (35 r8, P1)"
   it("never reads, emits or hands a card a refused back view, even though its file is on disk", async () => {
     const { repo, done } = await fullRepo();
     try {
-      const { sets, files, sources } = loadDrawings(
-        repo,
-        approvals(repo, new Set([`${slug} back`])),
-        {},
-        SYNTHETIC_CENTRES,
-      );
+      const { sets, files, sources } = loadDrawings(repo, approvals(repo, new Set([`${slug} back`])), filled(repo));
       const back = drawingFile(code, "back");
       expect(files.has(back)).toBe(false);
       expect(sources).not.toContain(`${repo}${back}`);
@@ -1491,7 +1451,7 @@ describe("loadDrawings reads only the catalogue's approved drawings (35 r8, P1)"
   it("serves each drawing exactly as it is committed", async () => {
     const { repo, done } = await fullRepo();
     try {
-      const { files } = loadDrawings(repo, approvals(repo), {}, SYNTHETIC_CENTRES);
+      const { files } = loadDrawings(repo, approvals(repo), filled(repo));
       for (const [file, text] of files) expect(text, file).toBe(readFileSync(repo + file, "utf8"));
     } finally {
       done();
@@ -1502,7 +1462,7 @@ describe("loadDrawings reads only the catalogue's approved drawings (35 r8, P1)"
     const { repo, done } = await fullRepo();
     try {
       const { renameSync, rmSync, writeFileSync } = await import("node:fs");
-      const load = () => loadDrawings(repo, approvals(repo), {}, SYNTHETIC_CENTRES);
+      const load = () => loadDrawings(repo, approvals(repo), filled(repo));
       const [back, packed] = [drawingFile(code, "back"), drawingFile(code, "packed")];
       const rows = `${repo}drawings/${code}/sketch/prepared.json`;
       const prepared = readFileSync(repo + back, "utf8");
@@ -1518,7 +1478,7 @@ describe("loadDrawings reads only the catalogue's approved drawings (35 r8, P1)"
 
       const approved = approvals(repo);
       renameSync(repo + back, `${repo}back.svg`);
-      expect(() => loadDrawings(repo, approved, {}, SYNTHETIC_CENTRES), "a row left behind").toThrow(
+      expect(() => loadDrawings(repo, approved, filled(repo)), "a row left behind").toThrow(
         `${code}-sketch-back.svg: it has a row in prepared.json but no file`,
       );
       renameSync(`${repo}back.svg`, repo + back);
@@ -1533,7 +1493,7 @@ describe("loadDrawings reads only the catalogue's approved drawings (35 r8, P1)"
   it("gives a model with a refused front or side view no drawing set and emits none of its files", async () => {
     const { repo, done } = await fullRepo();
     try {
-      const { sets, files } = loadDrawings(repo, approvals(repo, new Set([`${slug} side`])), {}, SYNTHETIC_CENTRES);
+      const { sets, files } = loadDrawings(repo, approvals(repo, new Set([`${slug} side`])), filled(repo));
       expect(sets[slug]).toBeUndefined();
       expect([...files.keys()].filter((file) => file.startsWith(`drawings/${code}/`))).toEqual([]);
     } finally {
@@ -1547,8 +1507,7 @@ describe("loadDrawings reads only the catalogue's approved drawings (35 r8, P1)"
       const { sets, files } = loadDrawings(
         repo,
         approvals(repo).filter((model) => model.slug !== slug),
-        {},
-        SYNTHETIC_CENTRES,
+        filled(repo),
       );
       expect(sets[slug]).toBeUndefined();
       expect([...files.keys()].filter((file) => file.startsWith(`drawings/${code}/`))).toEqual([]);
@@ -1636,7 +1595,7 @@ describe("readSvgFile: regular files only, never more than the cap (35 r8, P2)",
           ],
         },
       ];
-      expect(() => loadDrawings(`${dir}/`, models, {}, SYNTHETIC_CENTRES)).toThrow(
+      expect(() => loadDrawings(`${dir}/`, models, filled(dir))).toThrow(
         new RegExp(`${drawingFile(code, "side")}: not a plain drawing: it is larger than 1,000,000 bytes`),
       );
     } finally {
@@ -1666,7 +1625,9 @@ describe("loadDrawings reads through the guarded reader (35 r9, P1)", () => {
           drawings: (["front", "side"] as const).map((view) => ({ view, file: drawingFile(code, view) })),
         },
       ];
-      expect(() => loadDrawings(`${root}/`, models)).toThrow(new RegExp(`^drawings/${code}/sketch: it is a link$`));
+      expect(() => loadDrawings(`${root}/`, models, filled(root))).toThrow(
+        new RegExp(`^drawings/${code}/sketch: it is a link$`),
+      );
     } finally {
       rmSync(root, { recursive: true, force: true });
       rmSync(elsewhere, { recursive: true, force: true });
@@ -2011,92 +1972,86 @@ describe("cleanFigure", () => {
   });
 });
 
-describe("checkBodyBox: a body's box fits the drawing it was measured on", () => {
-  it("accepts one that does, and a view or a set without one", () => {
-    const v100 = vb(100);
-    expect(() => checkBodyBox({ front: [0, 100, v100] }, "front", v100)).not.toThrow();
-    expect(() => checkBodyBox({ side: [10, 90, v100] }, "back", v100)).not.toThrow();
-    expect(() => checkBodyBox(undefined, "front", v100)).not.toThrow();
+describe("checkBody: a view's body fits the drawing it was measured on", () => {
+  const body = { top: 10, bottom: 90, middle: 50 };
+
+  it("accepts one that does", () => {
+    expect(() => checkBody({ ...body, top: 0, bottom: 100 }, "front", vb(100))).not.toThrow();
+    expect(() => checkBody(body, "back", vb(100))).not.toThrow();
   });
 
-  it("refuses a box outside its viewBox, upside down or measured on another drawing, naming the view", () => {
-    const [v100, v110] = [vb(100), vb(110)];
-    expect(() => checkBodyBox({ front: [10, 120, v100] }, "front", v100)).toThrow(/front.*within 0-100/);
-    expect(() => checkBodyBox({ back: [60, 40, v100] }, "back", v100)).toThrow(/back.*top first/);
-    expect(() => checkBodyBox({ side: [-1, 90, v100] }, "side", v100)).toThrow(/side.*within 0-100/);
-    expect(() => checkBodyBox({ side: [10, 90, v100] }, "side", v110)).toThrow(/side.*remeasure this body box/);
+  it("refuses one outside its frame or upside down, naming the view", () => {
+    expect(() => checkBody({ ...body, bottom: 120 }, "front", vb(100))).toThrow(/front.*within 0-100/);
+    expect(() => checkBody({ ...body, top: 60, bottom: 40 }, "back", vb(100))).toThrow(/back.*top first/);
+    expect(() => checkBody({ ...body, top: -1 }, "side", vb(100))).toThrow(/side.*within 0-100/);
   });
 
-  it("refuses a box whose viewBox differs from the drawing's in any of its four numbers, not only its height", () => {
-    const measured: ViewBox = [200, 100, 600, 900];
-    const boxes = { front: [10, 890, measured] } as const;
-    expect(() => checkBodyBox(boxes, "front", measured)).not.toThrow();
-    for (const changed of [
-      [200, 110, 600, 900],
-      [190, 100, 600, 900],
-      [200, 100, 610, 900],
-    ] as const) {
-      expect(() => checkBodyBox(boxes, "front", changed), changed.join(" ")).toThrow(
-        /the front view's body box was measured on the viewBox 200 100 600 900, not .*: remeasure this body box/,
-      );
-    }
+  it("refuses a middle outside the drawing", () => {
+    for (const middle of [0, 100])
+      expect(() => checkBody({ ...body, middle }, "side", vb(200))).toThrow(/side view's body middle .* within 0-100/);
   });
 
-  it("never measures a ¾ view: a box on one stops the build", () => {
-    expect(() => checkBodyBox({ iso: [10, 90, vb(100)] }, "iso", vb(100))).toThrow(/¾/);
-    for (const [code, set] of Object.entries(BODY_BOXES)) expect(set.iso, code).toBeUndefined();
+  it("has every front, side and back view inside the committed drawing", () => {
+    for (const code of Object.values(DRAWINGS))
+      for (const view of expectedViews(code))
+        if (view !== "iso")
+          expect(
+            () => checkBody(committedBody(code, view), view, committedViewBox(code, view)),
+            `${code} ${view}`,
+          ).not.toThrow();
   });
 
-  it("records boxes only for mapped drawing sets, each with its reference box", () => {
-    const codes = new Set(Object.values(DRAWINGS));
-    for (const [code, boxes] of Object.entries(BODY_BOXES)) {
-      expect(codes.has(code), code).toBe(true);
-      expect(boxes[referenceFor(code)], code).toBeDefined();
-      const { side, back } = BODY_CENTRES[code] ?? {};
-      if (side === null && back === null) expect(Object.keys(boxes), code).toEqual(["front"]);
-      else expect(Object.keys(boxes).length, code).toBeGreaterThan(1);
+  it("has measures only for the drawing sets the records name, each with its reference view", () => {
+    const measured = readdirSync(`${REPO}drawings`).filter((code) =>
+      existsSync(`${REPO}drawings/${code}/sketch/measures.json`),
+    );
+    expect(measured.sort()).toEqual(Object.values(DRAWINGS).sort());
+    for (const code of measured) {
+      const { none = [], iso, ...bodies } = MEASURES[code] ?? {};
+      // Only a state may be a ¾ alone, with no body to measure.
+      if (none.includes("front")) continue;
+      expect(bodies[referenceFor(code)], code).toBeDefined();
+      if (none.includes("side") && none.includes("back")) expect(Object.keys(bodies), code).toEqual(["front"]);
+      else expect(Object.keys(bodies).length, code).toBeGreaterThan(1);
     }
   });
 });
 
-describe("loadDrawings: body boxes", () => {
-  it("stops on a body box measured on another drawing, naming the file", () => {
-    const side = committedBox("ct21p", "side");
-    const committed = committedBox("ct21p", "front");
-    const [minX, minY, width, height] = committed[2];
-    const front = [committed[0], committed[1], [minX, minY, width, height - 1]] as const;
-    expect(() => loadDrawings(REPO, only("ct21p"), { ct21p: { side, front } })).toThrow(
-      /ct21p-sketch-front\.svg: .*remeasure this body box/,
-    );
-  });
-
-  it("stops on a body box whose drawing's viewBox moved without changing its height (36 r2, P2)", () => {
-    const front = committedBox("ct21l", "front");
-    const [minX, minY, width, height] = front[2];
-    const moved = { ...BODY_BOXES.ct21l, front: [front[0], front[1], [minX, minY - 10, width, height]] as const };
-    expect(() => loadDrawings(REPO, only("ct21l"), { ...BODY_BOXES, ct21l: moved })).toThrow(
-      /ct21l-sketch-front\.svg: the front view's body box was measured on the viewBox .*: remeasure this body box/,
-    );
-  });
-
-  it("records with every box the full viewBox of the committed drawing it was measured on", () => {
-    for (const [code, boxes] of Object.entries(BODY_BOXES)) {
-      for (const [view, box] of Object.entries(boxes) as [View, (typeof boxes)[View]][]) {
-        expect(box?.[2], `${code} ${view}`).toEqual(committedViewBox(code, view));
-      }
+describe("loadDrawings: the drawing that was measured", () => {
+  it("records with every measured view the mark of the committed drawing, and measures every body drawn", () => {
+    for (const code of Object.values(DRAWINGS)) {
+      const { none: _, ...views } = MEASURES[code] ?? {};
+      for (const [view, { of }] of Object.entries(views) as [View, { of: string }][])
+        expect(of, `${code} ${view}`).toBe(measureMark(committedRow(drawingFile(code, view))));
+      expect(new Set(Object.keys(views).filter((view) => view !== "iso")), code).toEqual(
+        new Set(expectedViews(code).filter((view) => view !== "iso")),
+      );
     }
   });
 
-  it("checks a side box when its drawing loads, though no other approved view has a box (36 r2, P3)", () => {
-    const side = committedBox("ct21p", "side");
-    expect(() => loadDrawings(REPO, only("ct21p"), { ct21p: { side: [-5, side[1], side[2]] } })).toThrow(
-      /ct21p-sketch-side\.svg: the side view's body box/,
+  it.each(["front", "side", "back", "iso"] as const)(
+    "stops on a %s measured on a drawing since redrawn in the same frame, or in another frame",
+    (view) => {
+      const file = drawingFile("ct21p", view);
+      const { raw, frame } = committedRow(file);
+      const length = view === "iso" ? { length: Math.round(frame[3] / 2) } : {};
+      const load = (of: string) => () =>
+        loadDrawings(REPO, only("ct21p"), real({ ct21p: { [view]: { of, ...length } } }));
+      const mark = measureMark({ raw, frame });
+      expect(load(mark)).not.toThrow();
+      const stop = `${file}: the drawing is not the one that was measured: measure it again, then write ${mark} for its ${view} view in measures.json`;
+      expect(load(measureMark({ raw: digest(raw), frame })), "redrawn").toThrow(stop);
+      for (const place of [0, 1, 2, 3]) {
+        const other = frame.map((n, i) => (i === place ? n + 1 : n)) as [...ViewBox];
+        expect(load(measureMark({ raw, frame: other })), `frame ${other.join(" ")}`).toThrow(stop);
+      }
+    },
+  );
+
+  it("checks a side's body when its drawing loads (36 r2, P3)", () => {
+    expect(() => loadDrawings(REPO, only("ct21p"), real({ ct21p: { side: { top: -5 } } }))).toThrow(
+      /ct21p-sketch-side\.svg: the side view's body \[-5, /,
     );
-    const [minX, minY, width] = side[2];
-    expect(() =>
-      loadDrawings(REPO, only("ct21p"), { ct21p: { side: [side[0], side[1], [minX, minY, width, 900]] } }),
-    ).toThrow(/ct21p-sketch-side\.svg: .*remeasure this body box/);
-    expect(() => loadDrawings(REPO, only("ct21p"), { ct21p: { side } })).not.toThrow();
   });
 
   it("draws the body of every front, side and back exactly as tall as its height line", () => {
@@ -2107,7 +2062,7 @@ describe("loadDrawings: body boxes", () => {
       for (const view of ["front", "side", "back"] as const) {
         const drawing = set[view];
         if (!drawing) continue;
-        const [top, bottom] = committedBox(code, view);
+        const { top, bottom } = committedBody(code, view);
         expect((drawing.scale ?? 1) * ((bottom - top) / drawing.height), `${code} ${view}`).toBeCloseTo(1, 10);
       }
     }
@@ -2115,129 +2070,106 @@ describe("loadDrawings: body boxes", () => {
 });
 
 describe("a bag drawn at an angle", () => {
-  const box: BodyBox = [40, 60, vb(100), 40];
+  const level = { top: 40, bottom: 60, middle: 55 };
+  const body = { ...level, angle: 40 };
 
   it("keeps its body's place and turn, with the longest published width over the height", () => {
     const sizes = [{ height: 200, width: 300 }, null, { height: 200, width: 500 }];
-    const tilt = bodyTilt(box, [55, 100], sizes);
+    const tilt = bodyTilt(body, vb(100), sizes);
     expect(tilt).toEqual({ angle: 40, base: expect.closeTo(0.1, 10), middle: 0.05, span: 2.5 });
-    expect(bodyTilt([40, 60, vb(100)], [55, 100], sizes)).toBeUndefined();
-    expect(bodyTilt(box, [55, 100], [null])).toBeUndefined();
+    expect(bodyTilt(level, vb(100), sizes)).toBeUndefined();
+    expect(bodyTilt(body, vb(100), [null])).toBeUndefined();
   });
 
   it.each([0, 90, -120, Number.NaN])("refuses %d degrees", (angle) => {
-    expect(() => checkBodyBox({ front: [40, 60, vb(100), angle] }, "front", vb(100))).toThrow(/degrees/);
+    expect(() => checkBody({ ...level, angle }, "front", vb(100))).toThrow(/degrees/);
   });
 
   it("adds the lines' rules only to a sheet that draws one", () => {
     const level = { src: "/a.svg", width: 10, height: 10 };
-    const tilt = bodyTilt(box, [55, 100], [{ height: 200, width: 300 }]);
+    const tilt = bodyTilt(body, vb(100), [{ height: 200, width: 300 }]);
     if (!tilt) throw new Error("not tilted");
     expect(tiltedCss([undefined, { front: level, side: level }])).toBe("");
     expect(tiltedCss([{ front: level, back: { ...level, tilt }, iso: level }])).toContain(".tilt-line");
   });
 });
 
-describe("checkBodyCentre", () => {
-  it("has a middle for every front, side and back view, measured on the committed drawing", () => {
-    for (const code of Object.values(DRAWINGS)) {
-      for (const view of expectedViews(code).filter((view) => view !== "iso")) {
-        const width = committedViewBox(code, view)[2];
-        expect(() => checkBodyCentre(BODY_CENTRES[code], view, width), `${code} ${view}`).not.toThrow();
-      }
-    }
-  });
-
-  it("stops on a view without a middle, one measured at another width and one outside the drawing", () => {
-    expect(() => checkBodyCentre(undefined, "front", 100)).toThrow(/front view has no body centre/);
-    expect(() => checkBodyCentre({ back: [50, 100] }, "back", 101)).toThrow(/remeasure/);
-    expect(() => checkBodyCentre({ side: [100, 100] }, "side", 100)).toThrow(/within 0-100/);
-  });
-});
-
-describe("loadDrawings: the body tables must match the drawings", () => {
+describe("loadDrawings: the measures must match the drawings", () => {
   it("draws nothing of a view the catalogue refuses, and the others the same without it", () => {
     const refused = only("ct21p", approvals(REPO, new Set(["ctactical-ct21-plus back"])));
     const { back: _, ...others } = committedSets()["ctactical-ct21-plus"] as DrawingSet;
-    const { sets } = loadDrawings(REPO, refused);
+    const { sets } = loadDrawings(REPO, refused, REAL);
     expect(sets["ctactical-ct21-plus"]).toEqual(others);
   });
 
-  it("stops on a code in the table that is not a mapped drawing set", () => {
-    expect(() => loadDrawings(REPO, approvals(REPO), { ...BODY_BOXES, nope: { side: [1, 2, [0, 0, 3, 3]] } })).toThrow(
-      /BODY_BOXES.*nope.*DRAWINGS/,
+  it("stops on measures of a set no bag's record names", () => {
+    expect(() => loadDrawings(REPO, approvals(REPO), real({ nope: { ...MEASURES.ct21p } }))).toThrow(
+      "drawings/nope/sketch/measures.json: no bag's record names this set",
     );
   });
 
   it("gives a ¾ its approved share, and stops on one for a set that is not mapped or that is not above 0", () => {
     const models = only("mmtm");
-    const load = (shares: Record<string, number>) => () =>
-      loadDrawings(REPO, models, undefined, undefined, undefined, undefined, shares);
+    const load = (shares: Record<string, number>) => () => loadDrawings(REPO, models, REAL, shares);
     const iso = (shares: Record<string, number>) => load(shares)().sets[models[0]?.slug ?? ""]?.iso;
     expect(iso({ mmtm: 0.7 })?.share).toBe(0.7);
     expect(iso({})).not.toHaveProperty("share");
-    expect(load({ nope: 0.7 })).toThrow(/ISO_SHARES.*nope.*DRAWINGS/);
+    expect(load({ nope: 0.7 })).toThrow('ISO_SHARES lists "nope", a set no bag\'s record names');
     for (const bad of [0, -1, Number.NaN, Number.POSITIVE_INFINITY])
       expect(load({ mmtm: bad })).toThrow(/ISO_SHARES row for mmtm/);
   });
 
-  it("gives a ¾ its body's length, and stops on a row that cannot match it to the front's body", () => {
+  it("gives a ¾ its body's length, and stops on one that cannot match it to the front's body", () => {
     const models = only("mmtm");
     const slug = models[0]?.slug ?? "";
+    const of = measureMark(committedRow(drawingFile("mmtm", "iso")));
     const load =
-      (bodies: Record<string, number>, change: object = {}, shares: Record<string, number> = {}) =>
+      (length?: number, change: object = {}, shares: Record<string, number> = {}) =>
       () =>
         loadDrawings(
           REPO,
           models.map((model) => ({ ...model, ...change })),
-          undefined,
-          undefined,
-          undefined,
-          undefined,
+          real({ mmtm: { iso: length === undefined ? undefined : { of, length } } }),
           shares,
-          bodies,
         ).sets[slug]?.iso;
-    const { width = 0, height = 0 } = load({})() ?? {};
+    const { width = 0, height = 0 } = load()() ?? {};
     const length = Math.round(height / 2);
-    expect(load({ mmtm: length })()?.body).toBe(length);
-    expect(load({})()).not.toHaveProperty("body");
-    expect(load({ nope: length })).toThrow(/ISO_BODY_LENGTHS.*nope.*DRAWINGS/);
-    for (const bad of [0, -1, Number.NaN, Number.POSITIVE_INFINITY])
-      expect(load({ mmtm: bad })).toThrow(/ISO_BODY_LENGTHS row for mmtm/);
-    expect(load({ mmtm: Math.ceil(Math.hypot(width, height)) + 1 })).toThrow(/is longer than the drawing/);
-    expect(load({ mmtm: length }, {}, { mmtm: 0.7 })).toThrow(/ISO_BODY_LENGTHS and ISO_SHARES/);
+    expect(load(length)()?.body).toBe(length);
+    expect(load()()).not.toHaveProperty("body");
+    expect(load(Math.ceil(Math.hypot(width, height)) + 1)).toThrow(/is longer than the drawing/);
+    expect(load(length, {}, { mmtm: 0.7 })).toThrow("mmtm has a ¾ length and a row in ISO_SHARES: keep one");
     for (const view of ["front", "iso"] as const) {
       const drawings = models[0]?.drawings.filter((d) => d.view !== CATALOGUE_VIEW[view]);
-      expect(load({ mmtm: length }, { drawings }), view).toThrow(`${drawingFile("mmtm", view)}: a bag in ISO_BODY_`);
+      expect(load(length, { drawings }), view).toThrow(`${drawingFile("mmtm", view)}: a bag with a ¾ length needs`);
     }
-    // The Momentum has no BODY_EDGES row: its height sizes it, so only a version wider than tall or with no size stops.
+    // The Momentum's edges are not measured: its height sizes it, so only a version wider than tall or with no size stops.
     const sized = (dimensionsMm: { height: number; width: number } | null) => ({ builds: [{ dimensionsMm }] });
-    expect(load({ mmtm: length }, sized({ height: 500, width: 300 }))()?.body).toBe(length);
+    expect(load(length, sized({ height: 500, width: 300 }))()?.body).toBe(length);
     for (const size of [{ height: 300, width: 500 }, null])
-      expect(load({ mmtm: length }, sized(size))).toThrow(/needs its body.* in BODY_EDGES/);
+      expect(load(length, sized(size))).toThrow(/needs its body.* in .*measures\.json/);
   });
 
-  it("stops on a front, side or back that has no body box to size it by", () => {
-    const { mmtm, ...rest } = BODY_BOXES;
-    const load = (boxes: typeof BODY_BOXES) => () =>
-      loadDrawings(REPO, only("mmtm"), boxes, BODY_CENTRES, BODY_FINGERPRINTS, {});
-    expect(load(BODY_BOXES)).not.toThrow();
-    for (const view of ["front", "side", "back"] as const) {
-      const { [view]: _, ...others } = mmtm as BodyBoxes;
-      expect(load({ ...rest, mmtm: others }), view).toThrow(`the ${view} view has no body box in BODY_BOXES`);
-    }
+  it("stops on a front, side or back that was never measured, so has nothing to size it by", () => {
+    const load = (changes: Parameters<typeof real>[0]) => () => loadDrawings(REPO, only("mmtm"), real(changes));
+    expect(load({})).not.toThrow();
+    for (const view of ["front", "side", "back"] as const)
+      expect(load({ mmtm: { [view]: undefined } }), view).toThrow(
+        `${drawingFile("mmtm", view)}: the ${view} view has no measures in measures.json`,
+      );
   });
 
-  it("stops on a drawing set whose body middles were never measured", () => {
-    const { mmtm, ...rest } = BODY_CENTRES;
-    expect(() => loadDrawings(REPO, approvals(REPO), BODY_BOXES, rest)).toThrow(/"mmtm".*BODY_CENTRES/);
+  it("stops on a drawing set that was never measured", () => {
+    const { mmtm: _, ...measures } = MEASURES;
+    expect(() => loadDrawings(REPO, approvals(REPO), { ...REAL, measures })).toThrow(
+      "drawings/mmtm/sketch/measures.json: there is no such file",
+    );
   });
 
-  it("checks the body middles of a set that has no body boxes", () => {
-    const { mmtm, ...rest } = BODY_CENTRES;
-    if (!mmtm?.front) throw new Error("the Momentum has no body middles");
-    const wrong = { ...rest, mmtm: { ...mmtm, front: [mmtm.front[0], mmtm.front[1] + 1] as const } };
-    expect(() => loadDrawings(REPO, only("mmtm"), {}, wrong)).toThrow(/mmtm-sketch-front\.svg/);
+  it("checks a view's body middle when its drawing loads", () => {
+    const [, , width] = committedViewBox("mmtm", "front");
+    expect(() => loadDrawings(REPO, only("mmtm"), real({ mmtm: { front: { middle: width } } }))).toThrow(
+      /mmtm-sketch-front\.svg: the front view's body middle/,
+    );
   });
 });
 
@@ -2251,46 +2183,19 @@ describe("loadDrawings: base alignment", () => {
         const file = drawingFile(code, view);
         const { frame: whole, grid } = committedRow(file);
         const trim = viewBoxOf(readFileSync(`${REPO}${file}`, "utf8")).map((n) => n / grid) as [...ViewBox];
-        const box = view === "iso" ? undefined : BODY_BOXES[code]?.[view];
-        if (!box || box[3] !== undefined) {
+        const body = view === "iso" ? undefined : committedBody(code, view);
+        if (!body || "angle" in body) {
           expect(drawing.below, `${code} ${view}`).toBeUndefined();
           continue;
         }
         const foot = trim[1] + trim[3] - whole[1];
-        expect(drawing.below, `${code} ${view}`).toBeCloseTo(Math.max(0, foot - box[1]), 10);
-        // At any height the px under the base are that share of the drawing, so the base stands where the box says.
-        const px = 170 / (box[1] - box[0]);
+        expect(drawing.below, `${code} ${view}`).toBeCloseTo(Math.max(0, foot - body.bottom), 10);
+        // At any height the px under the base are that share of the drawing, so the base stands where it was measured.
+        const px = 170 / (body.bottom - body.top);
         expect(viewSize(drawing, 170).height, `${code} ${view}`).toBe(Math.round(trim[3] * px));
-        expect(Math.abs(viewHang(drawing, 170) - (foot - box[1]) * px), `${code} ${view}`).toBeLessThan(1);
+        expect(Math.abs(viewHang(drawing, 170) - (foot - body.bottom) * px), `${code} ${view}`).toBeLessThan(1);
       }
     }
-  });
-});
-
-describe("BODY_FINGERPRINTS", () => {
-  const [slug, code] = ["ctactical-ct21-plus", "ct21p"];
-
-  it("names every committed front, side and back the site measures a body on, and no other", () => {
-    const named = Object.entries(BODY_FINGERPRINTS).map(([set, views]) => [set, new Set(Object.keys(views ?? {}))]);
-    const measured = Object.values(DRAWINGS).map((set) => [
-      set,
-      new Set(expectedViews(set).filter((view) => view !== "iso" && BODY_BOXES[set]?.[view as "front"])),
-    ]);
-    expect(Object.fromEntries(named)).toEqual(Object.fromEntries(measured));
-  });
-
-  it("stops the build on a body redrawn inside the same frame, naming the file and what to do", () => {
-    const load = (front: string) =>
-      loadDrawings(REPO, only(code), BODY_BOXES, BODY_CENTRES, {
-        ...BODY_FINGERPRINTS,
-        [code]: { ...BODY_FINGERPRINTS[code], front },
-      });
-    // The body was measured on the raw drawing, whose hash the row holds.
-    const measured = committedRow(drawingFile(code, "front")).raw.slice(0, 8);
-    expect(load(measured).sets[slug]).toBeDefined();
-    expect(() => load("0a1b2c3d")).toThrow(
-      new RegExp(`ct21p-sketch-front\\.svg: .*BODY_BOXES.*write ${measured} for its front view`),
-    );
   });
 });
 

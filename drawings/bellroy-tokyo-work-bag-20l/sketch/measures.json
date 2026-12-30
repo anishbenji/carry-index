@@ -1,0 +1,6 @@
+{
+  "none": ["side"],
+  "front": { "of": "34994285", "top": 1338.6, "bottom": 2522.7, "middle": 855.1, "left": 69, "right": 1646 },
+  "back": { "of": "522b442f", "top": 1328.1, "bottom": 2528.4, "middle": 863.8 },
+  "iso": { "of": "b10379e1", "length": 2757 }
+}

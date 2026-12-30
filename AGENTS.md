@@ -99,8 +99,9 @@ Two flows, each with its own director:
   gets the owner's approval, and hands over a committed `data/…` branch with a note. It never pushes, opens a pull
   request or merges.
 - **The software director** owns everything else, and ships that branch. It never changes the approved files under
-  `data/`, `content/` and `drawings/`; it may add the bag's drawing rows, its entry in the approved bags list and the
-  change note, and update the reviewed list of overlapping chart marks (`overlappingPairs`).
+  `data/`, `content/` and `drawings/`; it may add the bag's `measures.json`, any row it needs in
+  `apps/web/src/drawing-decisions.ts`, its entry in the approved bags list and the change note, and update the reviewed
+  list of overlapping chart marks (`overlappingPairs`).
   A problem caused by content goes back to the content director, and so does a wrong claim on the live site.
 - **Journal posts** come finished from the writing thread. The software director copies the text word for word into
   `content/journal/` and adds the front matter and the addresses.
@@ -113,15 +114,15 @@ its size limit is blocked; the limit never moves.
 unchanged, and a row for each in `drawings/<set>/sketch/prepared.json`. Raw drawings are in the raw store, a
 private repository: push a new one there before its pull request opens here. Never edit a drawing or a row by
 hand; run `tools/drawings/prepare-cli.ts --store <checkout of the raw store> <set>` after any change to a raw drawing.
+What a person measures in a set's drawings goes in `measures.json` beside them, by hand, with the `of` that tool prints.
 
 **The light content lane.** Content runs in its own lane, in parallel with site development. It never waits on that work
 and never rides along with it.
 
 - Separate branches and pull requests: content is never mixed into a feature, refactor or restructure, or the other
   way round.
-- Content is: files under `drawings/<set>/sketch/`, `prepared.json` included; the set's rows in `apps/web/src/drawings.ts` (`DRAWINGS`,
-  `BODY_BOXES`, `BODY_CENTRES`, `BODY_EDGES`, `ISO_BODY_LENGTHS`, `DRAWING_FAMILIES`; an `ISO_SHARES` or `DRAWN_HEIGHTS` row, or a family's
-  `reason`, needs the owner's OK) and in `apps/web/build/drawing-fingerprints.ts`; bag files
+- Content is: files under `drawings/<set>/sketch/`, `prepared.json` and `measures.json` included; a new `DRAWING_FAMILIES` row in
+  `apps/web/src/drawing-decisions.ts` (any other change to that file, a family's `reason` included, needs the owner's OK); bag files
   in `data/bags/`, new or changed, and their catalogue approval; the sharing image
   `apps/web/build/sharing/bags-<slug>-<hash>.png` of each bag the pull request adds or changes, and the entries this takes
   off `apps/web/build/sharing-from-raw.json`; `data/sections/`;
@@ -147,7 +148,7 @@ and never rides along with it.
 - The full local check suite still runs and must pass. A pull request that only adds bags or drawings, with the rows and
   test lists they need, uses the short one instead: types, lint, build, data, privacy wall and security (owner, 22 Dec
   2026). Every GitHub check must pass in both cases. Review covers what changed for readers: before and after renders
-  of each view and of the bag's sharing image, sizes and ink difference, and body boxes, with any `ISO_SHARES`, `DRAWN_HEIGHTS` or `DRAWING_FAMILIES` change flagged for the owner. Each
+  of each view and of the bag's sharing image, sizes and ink difference, and the figures in `measures.json`, with any change to `drawing-decisions.ts` flagged for the owner. Each
   claim and figure is checked against its source link, and reader copy against `docs/writing.md`, by a reviewer from
   another model family than its author. The content director arranges that check before handover, and it counts while the
   content files are unchanged; both reviewers of the final commit still check everything else. There is no design or

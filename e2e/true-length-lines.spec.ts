@@ -2,10 +2,9 @@ import type { Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
 import { isBackpack } from "../apps/web/build/later-cards.ts";
 import { openingKey } from "../apps/web/src/drawing-sets.ts";
-import type { View } from "../apps/web/src/drawings.ts";
-import { BODY_CENTRES, DRAWINGS } from "../apps/web/src/drawings.ts";
 import { formatCm } from "../apps/web/src/listing-view.ts";
 import { modelSummary } from "../apps/web/src/view.ts";
+import { DRAWINGS, MEASURES } from "../apps/web/test/drawing-tables.ts";
 import {
   bagOfSet,
   drawingFrames,
@@ -33,10 +32,11 @@ test.beforeAll(() => {
     Object.entries(DRAWINGS).map(([slug, code]) => [
       slug,
       Object.fromEntries(
-        Object.entries(BODY_CENTRES[code] ?? {}).flatMap(([view, centre]) => {
-          if (!centre) return [];
-          const { whole, trim } = drawingFrames(code, view as View);
-          return [[view, (centre[0] - (trim[0] - whole[0])) / trim[2]]];
+        (["front", "side", "back"] as const).flatMap((view) => {
+          const body = MEASURES[code]?.[view];
+          if (!body) return [];
+          const { whole, trim } = drawingFrames(code, view);
+          return [[view, (body.middle - (trim[0] - whole[0])) / trim[2]]];
         }),
       ),
     ]),

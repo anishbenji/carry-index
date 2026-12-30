@@ -3,8 +3,8 @@ import { fileURLToPath } from "node:url";
 import type { Page } from "@playwright/test";
 import { loadRenderer } from "../apps/web/build/static-site.ts";
 import type { DrawingSet } from "../apps/web/src/drawings.ts";
-import { DRAWINGS } from "../apps/web/src/drawings.ts";
 import { FABRIC_PAGES } from "../apps/web/src/routes.ts";
+import { DRAWINGS } from "../apps/web/test/drawing-tables.ts";
 import { CATALOGUE } from "../apps/web/test/fixtures.ts";
 
 function pack(slug: string, brand: string, litres: number, grams: number, price: number, pounds?: number) {

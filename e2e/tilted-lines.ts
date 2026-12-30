@@ -1,17 +1,16 @@
-import { BODY_BOXES, BODY_CENTRES, DRAWINGS } from "../apps/web/src/drawings.ts";
 import { modelSummary } from "../apps/web/src/view.ts";
+import { DRAWINGS, MEASURES } from "../apps/web/test/drawing-tables.ts";
 import type { PublicBuild, PublicModel } from "../packages/schema/src/public.ts";
 import { bagOfSet, drawingFrames, setPanel, sizeDrawn } from "./drawing-catalogue.ts";
 import type { TiltedBody } from "./tilted-fixture.ts";
 
-/** The bodies of the live bags drawn at an angle, by their set in `DRAWINGS`: their lines run along the bag, so `tiltedLines` reads them. */
+/** The bodies of the live bags drawn at an angle, by their set: their lines run along the bag, so `tiltedLines` reads them. */
 export const TILTED: Record<string, Record<string, TiltedBody>> = {};
 for (const [key, code] of Object.entries(DRAWINGS))
   for (const view of ["front", "back"] as const) {
-    const box = BODY_BOXES[code]?.[view];
-    const centre = BODY_CENTRES[code]?.[view];
-    if (box?.[3] === undefined || !centre) continue;
-    TILTED[key] = { ...TILTED[key], [view]: { box, centre, frames: drawingFrames(code, view) } };
+    const body = MEASURES[code]?.[view];
+    if (body?.angle === undefined) continue;
+    TILTED[key] = { ...TILTED[key], [view]: { body, frames: drawingFrames(code, view) } };
   }
 
 // A converted label can round to a whole centimetre. The line still uses the exact millimetres.
@@ -76,11 +75,11 @@ export async function tiltedLines({ bodies, sizes }: { bodies: typeof TILTED; si
     const view = /-sketch-(\w+)\.svg/.exec(image.getAttribute("src") ?? "")?.[1] ?? "";
     const slug = panel.closest("[data-model]")?.getAttribute("data-model") ?? location.pathname.split("/").pop() ?? "";
     const mm = sizes[slug]?.mm;
-    const body = bodies[slug]?.[view];
-    if (!mm || !body) throw Error(`Missing measurements for ${slug} ${view}`);
-    const [top, bottom, frame, angle = Number.NaN] = body.box;
-    const { whole, trim } = body.frames ?? { whole: frame, trim: frame };
-    const [, , , height] = whole;
+    const measured = bodies[slug]?.[view];
+    if (!mm || !measured) throw Error(`Missing measurements for ${slug} ${view}`);
+    const { top, bottom, middle, angle = Number.NaN } = measured.body;
+    const { whole, trim } = measured.frames;
+    const [, , across, height] = whole;
     const painted = image.getBoundingClientRect();
     const scale = painted.height / trim[3];
     // The body was measured turned about the middle of its committed frame, wherever that is in the trimmed one.
@@ -93,7 +92,7 @@ export async function tiltedLines({ bodies, sizes }: { bodies: typeof TILTED; si
       const [dx, dy] = [x - centre[0], y - centre[1]];
       const [cos, sin] = [Math.cos(angle / degrees), Math.sin(angle / degrees)];
       return {
-        along: dx * cos + dy * sin - (body.centre[0] - body.centre[1] / 2) * scale,
+        along: dx * cos + dy * sin - (middle - across / 2) * scale,
         down: dy * cos - dx * sin - ((top + bottom) / 2 - height / 2) * scale,
       };
     };

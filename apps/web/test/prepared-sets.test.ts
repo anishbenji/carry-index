@@ -6,7 +6,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { expect, it } from "vitest";
 import { checkTracked } from "../../../tools/drawings/prepare.ts";
-import { DRAWINGS } from "../src/drawings.ts";
+import { DRAWINGS } from "./drawing-tables.ts";
 import { prepareFixtures } from "./prepare-fixtures.ts";
 
 const RAW = '<svg viewBox="0 0 10 20"><path d="M0 0L10 0L10 20L0 20Z"/></svg>';

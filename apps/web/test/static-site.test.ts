@@ -27,9 +27,10 @@ import { bagStylesheet, buildSwitchCss, hasScopedSources, maxBuilds } from "../s
 import { cardHrefs } from "../src/Card.tsx";
 import { pagePath } from "../src/content-routes.ts";
 import { combinedListings, directoryPages, directorySections, TYPE_SECTIONS } from "../src/directory.ts";
+import { DRAWN_HEIGHTS } from "../src/drawing-decisions.ts";
 import { drawingViews, viewHang } from "../src/drawing-scale.ts";
 import { openingKey } from "../src/drawing-sets.ts";
-import { DRAWINGS, DRAWN_HEIGHTS, tiltedCss } from "../src/drawings.ts";
+import { tiltedCss } from "../src/drawings.ts";
 import { approvals, approvedDrawing } from "../src/HomePage.tsx";
 import {
   bagFabricPath,
@@ -53,6 +54,7 @@ import type { Shape } from "../src/weight/draw.ts";
 import { draw, records } from "../src/weight/draw.ts";
 import { crossedCaptions, fewestNames, guidesFor } from "./density-guides.ts";
 import { drawingKeys } from "./drawing-keys.ts";
+import { DRAWINGS, REAL } from "./drawing-tables.ts";
 import { CATALOGUE } from "./fixtures.ts";
 import { nounUses, wordingReport } from "./noun-uses.ts";
 import { shareDrawings } from "./share-drawings.ts";
@@ -537,7 +539,7 @@ it.each(["V1", "V2"])(
  */
 function expectFabricListHead(inlined: string, source: string, builds: number): number {
   const catalogue = realCatalogue();
-  const sets = loadDrawings(repo, catalogue.models).sets;
+  const sets = loadDrawings(repo, catalogue.models, REAL).sets;
   const short = FABRIC_PAGES.map(({ id }) => fabricIn(catalogue, id)).filter((list) => list.length <= CARDS_IN_HTML);
   const tilted = tiltedCss(short.flat().map((model) => sets[openingKey(model)]));
   expect(tilted).not.toContain("data-model");
@@ -1855,7 +1857,7 @@ describe("staticSite", () => {
       names: ["styles-bag.css"],
     };
     await generate({ [sheet.fileName]: sheet, [bagSheet.fileName]: bagSheet, [listingSheet.fileName]: listingSheet });
-    const { sets, files } = loadDrawings(repo, realCatalogue().models);
+    const { sets, files } = loadDrawings(repo, realCatalogue().models, REAL);
     expect(new Set(emitted.filter((file) => /^drawings\/.+-sketch-/.test(file)))).toEqual(new Set(files.keys()));
     const bagPages = [...sources].filter(([file]) => isBagPage(file)).map(([, html]) => html);
     const bagBuilds = Math.max(...bagPages.map(switchBuilds));
@@ -2236,7 +2238,7 @@ describe("staticSite", () => {
    */
   function cardHeights(sources: ReadonlyMap<string, string>, { models } = realCatalogue()): string[] {
     const seen = new Set<string>();
-    const sets = Object.values(loadDrawings(repo, models).sets);
+    const sets = Object.values(loadDrawings(repo, models, REAL).sets);
     const drawn = new Map(sets.flatMap((set) => drawingViews(set).map(([, drawing]) => [drawing.src, drawing])));
     const setOf = new Map(sets.map((set) => [set.front.src, set]));
     for (const [file, html] of sources) {

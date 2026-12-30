@@ -6,11 +6,12 @@ import { join } from "node:path";
 import type { PublicModel } from "@cj/schema";
 import { afterAll, beforeAll, expect, it } from "vitest";
 import { loadDrawings } from "../../build/drawings.ts";
-import { BODY_CENTRES, STATE_LENGTHS } from "../../src/drawings.ts";
-import { ONE_SET_BAGS, SET_BAGS, STATE_BAG } from "./bags.ts";
-import { writeDrawings } from "./inputs.ts";
+import { changed } from "../drawing-tables.ts";
+import { LENGTHS, ONE_SET_BAGS, SET_BAGS, STATE_BAG } from "./bags.ts";
+import { madeUpTables, writeDrawings } from "./inputs.ts";
 
 const [pack, , pouch] = SET_BAGS as [PublicModel, PublicModel, PublicModel];
+const tables = madeUpTables();
 let dir = "";
 beforeAll(() => {
   dir = `${mkdtempSync(join(tmpdir(), "cj-drawing-sets-loader-"))}/`;
@@ -19,8 +20,8 @@ beforeAll(() => {
 afterAll(() => rmSync(dir, { recursive: true, force: true }));
 
 type Rows = PublicModel["drawings"];
-const load = (model: PublicModel, drawings: (rows: Rows) => Rows = (rows) => rows) =>
-  loadDrawings(dir, [{ ...model, drawings: drawings(model.drawings) }], {}, BODY_CENTRES);
+const load = (model: PublicModel, drawings: (rows: Rows) => Rows = (rows) => rows, lengths = LENGTHS) =>
+  loadDrawings(dir, [{ ...model, drawings: drawings(model.drawings) }], tables, {}, lengths);
 
 it("loads every set of a bag that has several", () => {
   expect(Object.keys(load(pouch).sets)).toEqual([
@@ -54,10 +55,12 @@ it("puts a bag that expands in the class of the size its page opens on", () => {
 
 it("stops on a view too wide for a list only at the size a list draws", () => {
   // A body of 60 units in a frame of 440 or 620 makes the front far wider than a phone's row.
-  const wide = (code: string, height: number) => () =>
-    loadDrawings(dir, [pack], { [code]: { front: [200, 260, [0, 0, 310, height]] } }, BODY_CENTRES);
-  expect(wide("example-roll", 440)).toThrow(/example-roll-sketch-front.*px wide on a list, over the 305 px/);
-  expect(wide("example-roll-open", 620)).not.toThrow();
+  const wide = (code: string) => () => {
+    const measures = changed(tables.measures, { [code]: { front: { top: 200, bottom: 260 } } });
+    return loadDrawings(dir, [pack], { ...tables, measures }, {}, LENGTHS);
+  };
+  expect(wide("example-roll")).toThrow(/example-roll-sketch-front.*px wide on a list, over the 305 px/);
+  expect(wide("example-roll-open")).not.toThrow();
 });
 
 it("stops when one of a bag's several sets loses a drawing", () => {
@@ -103,23 +106,16 @@ it("stops when a state loses a drawing or its length, and when another set is a 
   expect(() => load(STATE_BAG, (rows) => rows.filter(({ file }) => file !== front))).toThrow(
     /needs each of them whole/,
   );
-  const lengths = STATE_LENGTHS as Record<string, number>;
-  const { "example-cinch-36l": length = 0 } = lengths;
-  delete lengths["example-cinch-36l"];
-  expect(() => load(STATE_BAG)).toThrow(/example-cinch-36l.*STATE_LENGTHS/);
-  for (const wrong of [0, -700, 700.5, Number.POSITIVE_INFINITY]) {
-    lengths["example-cinch-36l"] = wrong;
-    expect(() => load(STATE_BAG), String(wrong)).toThrow(/example-cinch-36l.*STATE_LENGTHS/);
-  }
-  lengths["example-cinch-36l"] = length;
-  for (const extra of [400, 0, -400]) {
-    lengths["example-cinch"] = extra;
-    expect(() => load(STATE_BAG), String(extra)).toThrow(/example-cinch:.*STATE_LENGTHS/);
-  }
-  delete lengths["example-cinch"];
-  const centres = { ...BODY_CENTRES, "example-cinch": { front: null, side: null, back: null } } as typeof BODY_CENTRES;
+  const { "example-cinch-36l": _, ...others } = LENGTHS;
+  const long = (lengths: typeof LENGTHS) => () => load(STATE_BAG, undefined, lengths);
+  expect(long(others)).toThrow(/example-cinch-36l.*STATE_LENGTHS/);
+  for (const wrong of [0, -700, 700.5, Number.POSITIVE_INFINITY])
+    expect(long({ ...others, "example-cinch-36l": wrong }), String(wrong)).toThrow(/example-cinch-36l.*STATE_LENGTHS/);
+  for (const extra of [400, 0, -400])
+    expect(long({ ...LENGTHS, "example-cinch": extra }), String(extra)).toThrow(/example-cinch:.*STATE_LENGTHS/);
+  const measures = changed(tables.measures, { "example-cinch": { none: ["front", "side", "back"] } });
   const rows = STATE_BAG.drawings.filter(({ view, state }) => state || view !== "front");
-  expect(() => loadDrawings(dir, [{ ...STATE_BAG, drawings: rows }], {}, centres)).toThrow(
+  expect(() => loadDrawings(dir, [{ ...STATE_BAG, drawings: rows }], { ...tables, measures }, {}, LENGTHS)).toThrow(
     /example-cinch.*only a state/,
   );
 });

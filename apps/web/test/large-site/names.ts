@@ -19,3 +19,6 @@ export const copied = (published: readonly PublicModel[], n: number, count: numb
 };
 export const syntheticSlug = (n: number): string => `synthetic-pack-${n}`;
 export const syntheticCode = (n: number): string => `syn${n}`;
+/** The folder of a bag's drawings; undefined for one with none. */
+export const folderOf = ({ drawings }: Pick<PublicModel, "drawings">): string | undefined =>
+  drawings[0]?.file.split("/")[1];

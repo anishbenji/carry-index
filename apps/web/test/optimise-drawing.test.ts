@@ -12,9 +12,15 @@ import {
   simplifyPathData,
   TOLERANCES,
 } from "../../../tools/drawings/optimise.ts";
-import { optimiseSet, readSketch, SERVED_VIEWS, setArguments, sketchName } from "../../../tools/drawings/sketches.ts";
+import {
+  absentViews,
+  optimiseSet,
+  readSketch,
+  SERVED_VIEWS,
+  setArguments,
+  sketchName,
+} from "../../../tools/drawings/sketches.ts";
 import { compactDrawing, viewBoxOf } from "../build/drawings.ts";
-import { BODY_CENTRES } from "../src/drawings.ts";
 
 const REPO = new URL("../../../", import.meta.url).pathname;
 
@@ -246,34 +252,80 @@ describe("optimiseSet", () => {
 
   it("imports just three views only for an explicitly absent side", () => {
     const side = sketchName("abc", "side");
+    const three = () => optimiseSet("abc", folder, out, () => 10000, [], ["side"]);
     rmSync(join(folder, side));
     rmSync(join(out, side));
     expect(() => optimiseSet("abc", folder, out, () => 10000)).toThrow(/sketch-side/);
-    Object.assign(BODY_CENTRES, { abc: { front: [50, 100], side: null, back: [50, 100] } });
-    try {
-      expect(optimiseSet("abc", folder, out, () => 10000).fits).toBe(true);
-      expect(new Set(readdirSync(out))).toEqual(new Set(VIEWS.filter((name) => name !== side)));
-      writeFileSync(join(folder, side), view);
-      expect(() => optimiseSet("abc", folder, out, () => 10000)).toThrow(/conflicts/);
-    } finally {
-      Reflect.deleteProperty(BODY_CENTRES, "abc");
-    }
+    expect(three().fits).toBe(true);
+    expect(new Set(readdirSync(out))).toEqual(new Set(VIEWS.filter((name) => name !== side)));
+    writeFileSync(join(folder, side), view);
+    expect(three).toThrow(/conflicts/);
   });
 
   it("imports a front and ¾ alone only for an explicitly absent side and back", () => {
     const [side, back] = [sketchName("abc", "side"), sketchName("abc", "back")];
+    const pair = () => optimiseSet("abc", folder, out, () => 10000, [], ["side", "back"]);
     for (const name of [side, back]) for (const at of [folder, out]) rmSync(join(at, name));
-    Object.assign(BODY_CENTRES, { abc: { front: [50, 100], side: null, back: [50, 100] } });
-    try {
-      expect(() => optimiseSet("abc", folder, out, () => 10000)).toThrow(/sketch-back/);
-      Object.assign(BODY_CENTRES, { abc: { front: [50, 100], side: null, back: null } });
-      expect(optimiseSet("abc", folder, out, () => 10000).fits).toBe(true);
-      expect(new Set(readdirSync(out))).toEqual(new Set(["front", "iso"].map((view) => sketchName("abc", view))));
-      writeFileSync(join(folder, back), view);
-      expect(() => optimiseSet("abc", folder, out, () => 10000)).toThrow(/sketch-back.*conflicts/);
-    } finally {
-      Reflect.deleteProperty(BODY_CENTRES, "abc");
+    expect(() => optimiseSet("abc", folder, out, () => 10000, [], ["side"])).toThrow(/sketch-back/);
+    expect(pair().fits).toBe(true);
+    expect(new Set(readdirSync(out))).toEqual(new Set(["front", "iso"].map((view) => sketchName("abc", view))));
+    writeFileSync(join(folder, back), view);
+    expect(pair).toThrow(/sketch-back.*conflicts/);
+  });
+
+  it("reads the views left out from the set's measures.json, and stops on a list it does not know", () => {
+    const write = (measures: object) =>
+      writeFileSync(join(root, "drawings/abc/sketch/measures.json"), JSON.stringify(measures));
+    expect(absentViews(root, "abc"), "a new set").toEqual([]);
+    mkdirSync(join(root, "drawings/abc/sketch"), { recursive: true });
+    write({ front: { of: "00000000" } });
+    expect(absentViews(root, "abc"), "every view drawn, though not all measured yet").toEqual([]);
+    write({ none: ["side", "back"] });
+    expect(absentViews(root, "abc")).toEqual(["side", "back"]);
+    for (const none of ["side", ["back"], ["top"]]) {
+      write({ none });
+      expect(() => absentViews(root, "abc"), JSON.stringify(none)).toThrow("drawings/abc/sketch/measures.json: none");
     }
+  });
+
+  it("refuses a measures.json that is a link, is too large or is malformed, without repeating its text", () => {
+    const set = join(root, "drawings/abc");
+    const file = join(set, "sketch/measures.json");
+    const outside = join(root, "outside");
+    const refused = () => {
+      try {
+        absentViews(root, "abc");
+      } catch (error) {
+        return (error as Error).message;
+      }
+      return "accepted";
+    };
+    mkdirSync(join(set, "sketch"), { recursive: true });
+    mkdirSync(join(outside, "sketch"), { recursive: true });
+    writeFileSync(join(outside, "sketch/measures.json"), JSON.stringify({ none: ["side", "back"] }));
+
+    const at = "drawings/abc/sketch/measures.json";
+    for (const [text, reason] of [
+      ['{ "none": private-words }', "is not valid JSON"],
+      ["", "is not valid JSON"],
+      ["[]", "is not an object"],
+      ["null", "is not an object"],
+      ['"private-words"', "is not an object"],
+      ['{ "none": ["private-words"] }', "none is not a list of views to leave out"],
+      ['{ "none": null }', "none is not a list of views to leave out"],
+    ] as const) {
+      writeFileSync(file, text);
+      expect(refused(), text).toBe(`${at}: ${reason}`);
+    }
+    writeFileSync(file, '{ "none": ["side", "back"] }'.padEnd(1_000_001));
+    expect(refused(), "too large").toBe(`${at}: it is larger than 1,000,000 bytes`);
+
+    rmSync(file);
+    symlinkSync(join(outside, "sketch/measures.json"), file);
+    expect(refused(), "a linked file").toMatch(/^drawings\/abc\/sketch\/measures\.json: .*link/);
+    rmSync(set, { recursive: true });
+    symlinkSync(outside, set);
+    expect(refused(), "a linked folder").toMatch(/^drawings\/abc.*link/);
   });
 
   it("imports numbered interiors together and refuses gaps and a fourth drawing", () => {

@@ -7,12 +7,14 @@ import { loadDrawings, viewBoxOf } from "../apps/web/build/drawings.ts";
 import { isBackpack } from "../apps/web/build/later-cards.ts";
 import { PREPARED_ROWS, readRows } from "../apps/web/build/prepared-drawings.ts";
 import { combinedListings } from "../apps/web/src/directory.ts";
+import { DRAWN_HEIGHTS } from "../apps/web/src/drawing-decisions.ts";
 import { drawingViews, pageScale } from "../apps/web/src/drawing-scale.ts";
 import type { DrawingPanelSet } from "../apps/web/src/drawing-sets.ts";
 import { openingKey, pagePanels, setKey } from "../apps/web/src/drawing-sets.ts";
 import type { Drawing, PageSet, View, ViewBox } from "../apps/web/src/drawings.ts";
-import { DRAWN_HEIGHTS, drawingFile } from "../apps/web/src/drawings.ts";
+import { drawingFile } from "../apps/web/src/drawings.ts";
 import { FABRIC_PAGES, listPath } from "../apps/web/src/routes.ts";
+import { REAL } from "../apps/web/test/drawing-tables.ts";
 import type { PublicModel } from "../packages/schema/src/public.ts";
 
 export const CATALOGUE_ENV = "CJ_E2E_CATALOGUE";
@@ -90,7 +92,7 @@ export function backpacksByWeight(family?: string, heaviestFirst = false): strin
   return bags.map(({ id }) => id);
 }
 
-/** The bag a set in `DRAWINGS` belongs to: its key is the bag's slug, or that, `#` and what the set is of (`setKey`). */
+/** The bag a set belongs to: its key is the bag's slug, or that, `#` and what the set is of (`setKey`). */
 export function bagOfSet(key: string): PublicModel {
   const slug = key.replace(/#.*/, "");
   const model = exportedModels().find((each) => each.slug === slug);
@@ -133,7 +135,7 @@ export function setsShown(key: string): string[] {
 /** The drawings on a bag's listing card, which shows one set. */
 export const cardDrawings = (slug: string): PublicModel["drawings"] => setDrawings(openingKey(bagOfSet(slug)));
 
-/** The file paths of a drawing set's approved front, side, back and ¾. A bag's slug names its own set, as in `DRAWINGS`. */
+/** The file paths of a drawing set's approved front, side, back and ¾. A bag's slug names its own set. */
 export function approvedViews(key: string): string[] {
   const drawings = setDrawings(key);
   return ["front", "side", "back", "three-quarter"].flatMap((view) =>
@@ -149,7 +151,7 @@ export const recordedViews = (key: string): string[] =>
 export function exportedDrawingSets(): Readonly<Record<string, PageSet>> {
   const models = exportedModels();
   if (cachedSets === undefined) {
-    const { sets, states } = loadDrawings(REPO, [...models]);
+    const { sets, states } = loadDrawings(REPO, [...models], REAL);
     cachedSets = { ...sets, ...states };
   }
   return cachedSets;

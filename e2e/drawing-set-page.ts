@@ -2,7 +2,7 @@ import type { Locator, Page } from "@playwright/test";
 import { expect } from "@playwright/test";
 import { bagOfSet, firstView, setDrawings, setPanel, setsShown } from "./drawing-catalogue.ts";
 
-/** The page of the bag a set in `DRAWINGS` belongs to. */
+/** The page of the bag a set belongs to. */
 export const setPath = (key: string): string => `/bags/${bagOfSet(key).slug}`;
 
 /**

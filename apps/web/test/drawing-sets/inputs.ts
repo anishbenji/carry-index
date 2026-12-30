@@ -1,36 +1,59 @@
 import { mkdirSync, writeFileSync } from "node:fs";
-import { BODY_FINGERPRINTS } from "../../build/drawing-fingerprints.ts";
-import { cleanDrawing, fingerprint } from "../../build/drawings.ts";
-import { BODY_BOXES, BODY_CENTRES, BODY_EDGES, DRAWINGS, STATE_LENGTHS } from "../../src/drawings.ts";
+import type { DrawingInputs, DrawingMeasures } from "@cj/schema";
+import type { DrawingTables } from "../../build/drawing-tables.ts";
+import { viewBoxOf } from "../../build/drawings.ts";
+import { digest, measureMark } from "../../build/prepared-drawings.ts";
+import { REAL_INPUTS } from "../drawing-tables.ts";
 import { prepareFixtures } from "../prepare-fixtures.ts";
-import { LENGTHS, SETS, sketch, VIEWS } from "./bags.ts";
+import { SETS, sketch, VIEWS } from "./bags.ts";
 
-/** Writes the made-up bags' drawings under `dir`, and lists their sets in the drawing tables. */
+/** Writes the made-up bags' drawings under `dir`. */
 export function writeDrawings(dir: string): void {
-  Object.assign(STATE_LENGTHS, LENGTHS);
-  for (const [key, { code, size, views = VIEWS }] of Object.entries(SETS)) {
+  for (const [key, { code, views = VIEWS }] of Object.entries(SETS)) {
     mkdirSync(`${dir}drawings/${code}/sketch`, { recursive: true });
     for (const view of views.map((view) => (view === "three-quarter" ? "iso" : view)))
       writeFileSync(`${dir}drawings/${code}/sketch/${code}-sketch-${view}.svg`, sketch(key, view));
-    (DRAWINGS as Record<string, string>)[key] = code;
-    // Each body fills its frame (`sketch`).
-    const measured = (["front", "side", "back"] as const)
-      .filter((view) => views.includes(view))
-      .map((view) => {
-        const drawn = sketch(key, view);
-        const [, width, height] = (/viewBox="0 0 (\d+) (\d+)"/.exec(drawn) ?? []).map(Number) as [0, number, number];
-        return { view, width, height, print: fingerprint(cleanDrawing(drawn)) };
-      });
-    const byView = <T>(row: (body: (typeof measured)[number]) => T) =>
-      Object.fromEntries(measured.map((body) => [body.view, row(body)]));
-    (BODY_BOXES as Record<string, object>)[code] = byView(({ width, height }) => [0, height, [0, 0, width, height]]);
-    (BODY_FINGERPRINTS as Record<string, object>)[code] = byView(({ print }) => print);
-    (BODY_CENTRES as Record<string, object>)[code] = {
-      ...{ front: null, side: null, back: null },
-      ...byView(({ width }) => [width / 2, width]),
-      ...(!views.includes("three-quarter") && { iso: null }),
-    };
-    if (size[1] > size[0] && views.includes("front")) (BODY_EDGES as Record<string, object>)[code] = [0, size[1]];
   }
   prepareFixtures(dir);
+}
+
+/** What was measured in one bag's drawings: each body fills its frame (`sketch`). */
+function measuresOf(key: string, { size, views = VIEWS }: (typeof SETS)[string]): DrawingMeasures {
+  const body = (view: "front" | "side" | "back") => {
+    if (!views.includes(view)) return undefined;
+    const drawn = sketch(key, view);
+    const frame = viewBoxOf(drawn);
+    return { of: measureMark({ raw: digest(drawn), frame }), top: 0, bottom: frame[3], middle: frame[2] / 2 };
+  };
+  const [front, side, back] = [body("front"), body("side"), body("back")];
+  const none = [
+    ...(["front", "side", "back"] as const).filter((view) => !views.includes(view)),
+    ...(views.includes("three-quarter") ? [] : (["iso"] as const)),
+  ];
+  return {
+    ...(none.length && { none }),
+    ...(front && { front: { ...front, ...(size[1] > size[0] && { left: 0, right: size[1] }) } }),
+    ...(side && { side }),
+    ...(back && { back }),
+  };
+}
+
+/** The tables of every made-up bag, for the loader alone. */
+export const madeUpTables = (): DrawingTables => ({
+  folders: Object.fromEntries(Object.entries(SETS).map(([key, { code }]) => [key, code])),
+  measures: Object.fromEntries(Object.entries(SETS).map(([key, row]) => [row.code, measuresOf(key, row)])),
+});
+
+/** What the export would hand the build for `bags`, beside the real ones, which the decision tables name. */
+export function madeUpInputs(bags: DrawingInputs["declared"]): DrawingInputs {
+  const { measures } = madeUpTables();
+  const named = new Set(bags.flatMap(({ drawings }) => drawings.map(({ file }) => file.split("/")[1])));
+  return {
+    ...REAL_INPUTS,
+    declared: [...REAL_INPUTS.declared, ...bags.map(({ slug, drawings }) => ({ slug, drawings }))],
+    measures: {
+      ...REAL_INPUTS.measures,
+      ...Object.fromEntries(Object.entries(measures).filter(([code]) => named.has(code))),
+    },
+  };
 }
