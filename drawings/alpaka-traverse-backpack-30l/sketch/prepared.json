@@ -1,0 +1,26 @@
+{
+  "alpaka-traverse-backpack-30l-sketch-back.svg": {
+    "raw": "3308879d1649eb5dc8edd5ef541d3a3c9c7b8b8ae4ae3ff648646a7a50848a17",
+    "frame": [0, 0, 1876, 2500],
+    "grid": 1,
+    "file": "50d8e59dfa07100b6afc9ef32c75b52f2dc546057d6f80e711b4303c22cc018e"
+  },
+  "alpaka-traverse-backpack-30l-sketch-front.svg": {
+    "raw": "db312ebb42df7c477c6251dcf888e831bad28d21e5818367502fa7c2e5665073",
+    "frame": [0, 0, 1707, 2500],
+    "grid": 1,
+    "file": "4e24496e6849540d3da43476a395fe611c40495f403c26b9a9bc167755ebed61"
+  },
+  "alpaka-traverse-backpack-30l-sketch-iso.svg": {
+    "raw": "169d12f29b059332c218bc2c650dc4d190f06cb3a2e5fee3a5493b79cb5cc966",
+    "frame": [0, 0, 2346, 2500],
+    "grid": 1,
+    "file": "58146a7b9717257d425232a70080e4b080c0f2b09b22b5d2784e2c784de90dd8"
+  },
+  "alpaka-traverse-backpack-30l-sketch-side.svg": {
+    "raw": "1504a35292cb76ee37e7a466e27909420064478af9b6b0810f640e895601f2de",
+    "frame": [0, 0, 2327, 2500],
+    "grid": 1,
+    "file": "6908aebc18d8e4d01bad268a5664514b30d4e2d2f706f7b7d380376a9314b624"
+  }
+}

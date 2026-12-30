@@ -1,0 +1,32 @@
+{
+  "aer-travel-kit-3-small-sketch-back.svg": {
+    "raw": "f7572dc20fab5e478a516c37e47c574058f58176def4fbeaf615b45c8f4d97f9",
+    "frame": [0, 0, 4760, 2578],
+    "grid": 1,
+    "file": "4a66eff8949bd37e288aa7f4da61697e475763f6f62eced5c70ff07760c763aa"
+  },
+  "aer-travel-kit-3-small-sketch-front.svg": {
+    "raw": "45865307942759e88ec79039171a23b65154a327210e2e38f713b8ab2ea468ac",
+    "frame": [0, 0, 4759, 2578],
+    "grid": 1,
+    "file": "2f32f48a851c450acce41e6ddc0f5b10f538bc99a404ed43cac6717e9d2606f2"
+  },
+  "aer-travel-kit-3-small-sketch-iso.svg": {
+    "raw": "cd4cb77173d1d15326aa91937b32d1668e266392f488da06ba813b23ccd987cb",
+    "frame": [0, 0, 3718, 2573],
+    "grid": 1,
+    "file": "20e38182fcfc3a8f5d84bd3f902bdb49719a484ed6bf2248e4fa8ddaddb97118"
+  },
+  "aer-travel-kit-3-small-sketch-open.svg": {
+    "raw": "2dced45de98e57f8a61b7e1e5590aea67a64eb7f8f61ca8f73f73780e49bcb26",
+    "frame": [0, 0, 1828, 2574],
+    "grid": 1,
+    "file": "e4febdbe9aba5eb33ac52b5d17df06776da091cd0d4e696ab0f17fa7d77eca8a"
+  },
+  "aer-travel-kit-3-small-sketch-side.svg": {
+    "raw": "6b48888a8fc7a760cd54656cdece746f80ba59eb1aac956065be9bbbc03319cb",
+    "frame": [0, 0, 1887, 2576],
+    "grid": 1,
+    "file": "721787c5b6858205510d4839a76561a507a9d5c939b53505a064dddc8399dc42"
+  }
+}

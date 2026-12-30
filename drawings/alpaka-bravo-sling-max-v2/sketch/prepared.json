@@ -1,0 +1,26 @@
+{
+  "alpaka-bravo-sling-max-v2-sketch-back.svg": {
+    "raw": "2561c38c17a5f4434f357391b7ef4e1ea21d310dd79e6e05e2528a7153cb426a",
+    "frame": [0, 0, 742, 532],
+    "grid": 1,
+    "file": "d0041ee419dc6de92a682e8de7b4222258092269aeeae7f96e75204263564516"
+  },
+  "alpaka-bravo-sling-max-v2-sketch-front.svg": {
+    "raw": "0e45fbf8747d452c3fc58f73d9a746f017e586cbed2d155d15b4ebed6ddaa02b",
+    "frame": [0, 0, 796, 564],
+    "grid": 1,
+    "file": "df0265d3a935038dd90fabf2443c2e920437c10475c98cfc39160078da128bbf"
+  },
+  "alpaka-bravo-sling-max-v2-sketch-iso.svg": {
+    "raw": "43d901874288a86e458388862b7d0dfdae5eeac278977b214f992693fe4de64e",
+    "frame": [0, 0, 960, 887],
+    "grid": 1,
+    "file": "a42e8be321984519d07cc8d6e2337f014068eee51e56a519cf4d94f80cbfa4de"
+  },
+  "alpaka-bravo-sling-max-v2-sketch-side.svg": {
+    "raw": "08ca87e5423efc9a01cef98ec8e8d44f79fa43a6ebbff069b5756b9945b34849",
+    "frame": [0, 0, 370, 566],
+    "grid": 1,
+    "file": "700fe53c55448f135cb9ac181f34b204ff916e5973ae4743edc01318c04e6e7f"
+  }
+}

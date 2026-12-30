@@ -1,0 +1,32 @@
+{
+  "bellroy-venture-grab-pack-27l-sketch-back.svg": {
+    "raw": "4cb7e14ff0383afe7600b6a1510d4d98aaaf6c32483dfff1793b0eeb6c21a63a",
+    "frame": [0, 0, 1565, 2573],
+    "grid": 1,
+    "file": "058131febb8670c9f713451a251b6d3230b277bef9a8e3c5a05183280bd79b8e"
+  },
+  "bellroy-venture-grab-pack-27l-sketch-front.svg": {
+    "raw": "016e2652544cc779d5b00735034600c5cd31a9ddeaf0fd1c4f3127c82b375230",
+    "frame": [0, 0, 1560, 2573],
+    "grid": 1,
+    "file": "feb457af2efbe54394cb7d7f00e9c01752d471c817ee15cfb52ad5748ec5af67"
+  },
+  "bellroy-venture-grab-pack-27l-sketch-iso.svg": {
+    "raw": "f47b169d0a00f5a2f1a5aa33fe2fcee9b9b8224d2a94af5cf64f1c62a62d92ed",
+    "frame": [0, 0, 1869, 2573],
+    "grid": 1,
+    "file": "c81447e1a9bc5522d788e804f7398aadff0139e3f9dd08c52c3f567d2c7fa6fe"
+  },
+  "bellroy-venture-grab-pack-27l-sketch-open.svg": {
+    "raw": "f8b70fbd40cb1fb6e3ece6b04d9f39c8cc85c99694f1d2dfb8f67712313ecda2",
+    "frame": [0, 0, 3128, 2570],
+    "grid": 1,
+    "file": "e78dd5ab4e7905d6dc0e34598de68a287db4742a0ae78a913615676d0a19edf5"
+  },
+  "bellroy-venture-grab-pack-27l-sketch-side.svg": {
+    "raw": "254491eb20f2e19d544b7476d0b5276d836d5e2ef3f04cdf29e13be7bd80742a",
+    "frame": [0, 0, 1759, 2573],
+    "grid": 1,
+    "file": "537d749b7a71f8679d24f233dbbf52f9f6aeca8c036a2d28049ea3c70b7e829f"
+  }
+}

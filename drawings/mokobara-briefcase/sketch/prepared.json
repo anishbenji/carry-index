@@ -1,0 +1,26 @@
+{
+  "mokobara-briefcase-sketch-back.svg": {
+    "raw": "425d18a78a2e370b961a758d740ce9fb3b237e36cb11fbf2eec5a6bac8712038",
+    "frame": [37, 18, 759, 693],
+    "grid": 3,
+    "file": "d1f211340a5408bd36b417c2c868de9830f22f5ac2e1ed0423d19311126936fb"
+  },
+  "mokobara-briefcase-sketch-front.svg": {
+    "raw": "e866c451d02215c95647a0b763b50eb76d6eb8c35db67f0637f696335a2447d8",
+    "frame": [18, 18, 772, 704],
+    "grid": 3,
+    "file": "836c073a807209c32613e49f38470a66e35618558d5b1ad6386c605265fa9138"
+  },
+  "mokobara-briefcase-sketch-iso.svg": {
+    "raw": "530f74d9401913cd54cc44db0fd89a00ca86882b8651677a00dc99cae0359003",
+    "frame": [188, 282, 609, 653],
+    "grid": 1,
+    "file": "514493b08cf56cd3501d38ffec5eeb189d4b5fed8fcb52084bce10bbee173616"
+  },
+  "mokobara-briefcase-sketch-side.svg": {
+    "raw": "e3de7bcbe846062bf658e8edd01ce2ca55acd1a16dc25b62de5c378562a64bbc",
+    "frame": [20, 17, 311, 782],
+    "grid": 1,
+    "file": "13aec711cc04fa05d7fc9f45258abdb54dbf2ec34d5fdaa022cf0e03de4a7b7a"
+  }
+}

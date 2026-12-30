@@ -1,0 +1,26 @@
+{
+  "pioneer-carry-commuter-zip-wallet-sketch-back.svg": {
+    "raw": "05822e4f713a5eae0c24bbea349b302db5f13494ac441b38a2825ebfad0f0762",
+    "frame": [-3, 51, 4530, 2883],
+    "grid": 1,
+    "file": "3114694c99ea2b3d21cfca0e5cf4894f57f7486c3e0131e23ade58b3f5a4afa9"
+  },
+  "pioneer-carry-commuter-zip-wallet-sketch-front.svg": {
+    "raw": "a1faa7c1a41643055e38a774952afe91ab234b50608b64542d83a3f9b07cfb23",
+    "frame": [-3, 51, 4530, 2883],
+    "grid": 1,
+    "file": "d6c0c9a55b234db7c3201e72cc6ab03e570c8690732417ee9b7338f6385fd972"
+  },
+  "pioneer-carry-commuter-zip-wallet-sketch-iso.svg": {
+    "raw": "9f6fdb98e1baf1b0a75241532ac355f5a6b6c75f42f4b3a323f83644cdd4a4fd",
+    "frame": [336, 225, 2220, 1620],
+    "grid": 1,
+    "file": "52d5095589bc603d0814796b315134262df8738535eadbde1d850e03f1277ea7"
+  },
+  "pioneer-carry-commuter-zip-wallet-sketch-open.svg": {
+    "raw": "d8fea831f70eeeb3f70b1d96bdc24d9b11bf909a7a46111db79106a82a7fc619",
+    "frame": [132, 318, 3339, 2178],
+    "grid": 1,
+    "file": "df97548ecf6fde6b80064665b487c340283793e612b3a53e618e6951f1cfcd6c"
+  }
+}

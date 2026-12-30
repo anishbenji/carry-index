@@ -2,6 +2,7 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { BODY_FINGERPRINTS } from "../../build/drawing-fingerprints.ts";
 import { cleanDrawing, fingerprint } from "../../build/drawings.ts";
 import { BODY_BOXES, BODY_CENTRES, BODY_EDGES, DRAWINGS, STATE_LENGTHS } from "../../src/drawings.ts";
+import { prepareFixtures } from "../prepare-fixtures.ts";
 import { LENGTHS, SETS, sketch, VIEWS } from "./bags.ts";
 
 /** Writes the made-up bags' drawings under `dir`, and lists their sets in the drawing tables. */
@@ -31,4 +32,5 @@ export function writeDrawings(dir: string): void {
     };
     if (size[1] > size[0] && views.includes("front")) (BODY_EDGES as Record<string, object>)[code] = [0, size[1]];
   }
+  prepareFixtures(dir);
 }

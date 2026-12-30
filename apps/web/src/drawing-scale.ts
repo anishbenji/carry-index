@@ -10,6 +10,8 @@ export const LIST_VIEW_WIDTH = 305;
 /** The same two in a bag page's 375 px panel: less 2rem beside its views, and a pair's 0.75rem gap. */
 export const PAGE_PAIR_WIDTH = 331;
 export const PAGE_VIEW_WIDTH = 343;
+/** That pair in a bag's other state, whose rows have no height line to keep 1.25rem more for (`panelRules`). */
+export const PAGE_STATE_PAIR_WIDTH = 351;
 /** What a ¾, and a back beside a front, keep from the view before them, over the row's own gap (listing.css). */
 const DRAWING_ISO_GAP = 8;
 const RULE_ROOM = 22;

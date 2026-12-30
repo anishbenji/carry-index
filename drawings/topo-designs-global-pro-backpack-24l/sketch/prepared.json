@@ -1,0 +1,26 @@
+{
+  "topo-designs-global-pro-backpack-24l-sketch-back.svg": {
+    "raw": "b7fc14e6ab7426ac89c5a75ef741a06fbb9a6eafea214eed484599ecf86056d2",
+    "frame": [241, 114, 538, 820],
+    "grid": 1,
+    "file": "51e69d37e6ce753eedc43075128103b8dffab16eef09de6e83bd9b27245d82b1"
+  },
+  "topo-designs-global-pro-backpack-24l-sketch-front.svg": {
+    "raw": "34b61567a8361d17ee581d6fd299ff4658514db18bea74a9522debba10497c52",
+    "frame": [244, 118, 544, 817],
+    "grid": 1,
+    "file": "5b6ab7aa9dcca6755d7146ecb215c49bffe0e83945cc211b67f6ef33879bd8ad"
+  },
+  "topo-designs-global-pro-backpack-24l-sketch-iso.svg": {
+    "raw": "41f4814c2c316e86188134f2313d0b1fbd7eb8c04a4365b59d059c9fba851457",
+    "frame": [245, 108, 544, 836],
+    "grid": 1,
+    "file": "69c446fd246a38b3e02e02d4a630c340248ecdbaf8c0d2d938627383ca096cca"
+  },
+  "topo-designs-global-pro-backpack-24l-sketch-side.svg": {
+    "raw": "19e2bdaf5b00f8cb955ce5d38dc296c1b34b45fe27eae668ae0971f858287c41",
+    "frame": [325, 55, 482, 898],
+    "grid": 1,
+    "file": "1b9a8fa71d43171a05cc4905a073c80f87bab6d6ea05de66a756491dd24df4c0"
+  }
+}

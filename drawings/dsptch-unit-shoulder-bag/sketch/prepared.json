@@ -1,0 +1,20 @@
+{
+  "dsptch-unit-shoulder-bag-sketch-back.svg": {
+    "raw": "408fb35e7a488dc30c14717b7b31407c105fc96a70c42104d028d78d0f77e9d8",
+    "frame": [0, 0, 1994, 2500],
+    "grid": 3,
+    "file": "a1b7f83d8b7e90238b9745cc0b73184bd951bb0a5b407bf662e1c0ba468d9aab"
+  },
+  "dsptch-unit-shoulder-bag-sketch-front.svg": {
+    "raw": "763aa6ea0e062e7399c607528fabedb992583d85d2db227b779da9f608c80732",
+    "frame": [0, 0, 2906, 2500],
+    "grid": 3,
+    "file": "9f6b84fecb3b3defc70c0bacaaec7108c5753040c2723802e1a38be6a771a317"
+  },
+  "dsptch-unit-shoulder-bag-sketch-iso.svg": {
+    "raw": "c64fdc967d6472959ad4d28d5fb047a70bbb6674acbab408cb7925e04997e989",
+    "frame": [0, 0, 2030, 2500],
+    "grid": 3,
+    "file": "75e12ad9b50e20a72542b4cf3fadb2066856c050baef050d7dd6782806723b8d"
+  }
+}

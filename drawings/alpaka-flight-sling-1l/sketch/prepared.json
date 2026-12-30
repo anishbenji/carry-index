@@ -1,0 +1,32 @@
+{
+  "alpaka-flight-sling-1l-sketch-back.svg": {
+    "raw": "3ef96dbdbf90e1237f364582e38fa39d59437f8f6bde73900495ad88618987e9",
+    "frame": [0, 0, 3854, 2500],
+    "grid": 3,
+    "file": "8c91b66057834c06406ad0867896ad6576b56e66ccd13bb228b49063103ebf9d"
+  },
+  "alpaka-flight-sling-1l-sketch-front.svg": {
+    "raw": "ad64a84a6b383eaff4555f240d856e3c41232bd2c20e882fd37c4f0c2ce0c246",
+    "frame": [0, 0, 3819, 2500],
+    "grid": 3,
+    "file": "f40bf9aecedbaae3154105716b6c8d115d42148a5edea1a12284af3a4cbd367f"
+  },
+  "alpaka-flight-sling-1l-sketch-iso.svg": {
+    "raw": "802b19495c1e134778281125e0b4ba1c0601242c6b9b2ee769d4693e3b5558fa",
+    "frame": [0, 0, 3002, 2500],
+    "grid": 3,
+    "file": "1384736578a6a5b47104618ff2e86359bd559629043474f0553852819978bee3"
+  },
+  "alpaka-flight-sling-1l-sketch-open-2.svg": {
+    "raw": "6c53c9da0525e2d578d0d5345b6c84efca1d67585751b5c5e3fdcf7e5b7f9112",
+    "frame": [0, 0, 3312, 2500],
+    "grid": 3,
+    "file": "eae71c0278a30f88ee2cb1af4b3a0f291e83e97b57eea5fcb621375c4b5ddc53"
+  },
+  "alpaka-flight-sling-1l-sketch-open.svg": {
+    "raw": "72f24450b17176468624888e287704537dc972afbd3b3b51e63a00332514813c",
+    "frame": [0, 0, 3439, 2500],
+    "grid": 3,
+    "file": "88744cada1ae75ab5ab44fe7d13f4d7b3e00810fa01a10b33448524541fd9672"
+  }
+}

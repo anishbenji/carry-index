@@ -14,6 +14,7 @@ import {
   drawnSize,
   lineOver,
   PAGE_PAIR_WIDTH,
+  PAGE_STATE_PAIR_WIDTH,
   pageScale,
   rowWidth,
   stackRows,
@@ -50,7 +51,17 @@ import {
   sourceVersion,
 } from "./listing-view.ts";
 import { curlyQuotes } from "./markdown.ts";
-import { ByUnits, ExpandsTo, Length, Litres, PerLitre, PerLitreRange, Weight } from "./measures.tsx";
+import {
+  ByUnits,
+  CompressesTo,
+  ExpandsTo,
+  Length,
+  Litres,
+  PerLitre,
+  PerLitreRange,
+  VolumeSpread,
+  Weight,
+} from "./measures.tsx";
 import { photoClass, photoGroups, photoSizes } from "./photos.ts";
 import { bagPath, versionId, versionPath } from "./routes.ts";
 import {
@@ -62,7 +73,16 @@ import {
   formatWeightDifference,
 } from "./scripts/units.ts";
 import type { BagRank, Range } from "./view.ts";
-import { allVersions, buildStatus, litresOf, modelSummary, statusScope, valuesOf, versionName } from "./view.ts";
+import {
+  allVersions,
+  buildStatus,
+  litresOf,
+  modelSummary,
+  statusScope,
+  valuesOf,
+  versionName,
+  volumeRange,
+} from "./view.ts";
 
 /**
  * One card per model, on the listing and on the bag's own page (v29's card anatomy, items 1 to 7): the header with the
@@ -76,7 +96,8 @@ import { allVersions, buildStatus, litresOf, modelSummary, statusScope, valuesOf
 /**
  * An outbound link: `https:` only, `rel="noopener"`, marked as external by CSS (the shared sheet marks every outbound
  * link; `.ext` adds the listing's link colour), with a name that stands alone. `cite` marks its text as a quoted
- * citation title (`data-cite`), which the copy-check leaves alone. `labelledBy` names it by the text of other
+ * citation title (`data-cite`), which the copy-check leaves alone; `sourceName` marks it as a source's name, as
+ * `SourceName` does. `labelledBy` names it by the text of other
  * elements on the page (`aria-labelledby`) in place of `name`. `href` is written last: a page repeats these links by the
  * hundred, and with the parts that seldom change side by side the largest bag page is about 270 bytes smaller.
  */
@@ -85,6 +106,7 @@ export function ExtLink(props: {
   name?: string | undefined;
   numbered?: boolean;
   cite?: boolean;
+  sourceName?: boolean;
   id?: string | undefined;
   labelledBy?: string | undefined;
   children: JSX.Element;
@@ -96,12 +118,21 @@ export function ExtLink(props: {
       aria-label={props.labelledBy === undefined ? props.name : undefined}
       aria-labelledby={props.labelledBy}
       data-cite={props.cite === true ? "" : undefined}
+      data-name={props.sourceName === true ? "" : undefined}
       rel="noopener"
       href={externalHref(props.href)}
     >
       {props.children}
     </a>
   );
+}
+
+/**
+ * A source's name from our records, outside a link of its own. `data-name` lets the copy check pass a name whose words
+ * repeat ("Half Half Travel"); the build refuses the mark on any other text (`build/source-names.ts`).
+ */
+function SourceName(props: { of: { name: string } }) {
+  return <span data-name="">{props.of.name}</span>;
 }
 
 /**
@@ -167,6 +198,7 @@ export function cardHrefs(model: PublicModel): string[] {
     const shown = [b.weightSource, b.dimensionsMm && b.dimensionsSource, ...facts.opening.sources];
     const extras = [
       b.capacitySource,
+      b.compressesTo?.source,
       b.expandsTo?.source,
       b.expandsTo?.size?.source,
       b.packedSize?.source,
@@ -241,7 +273,7 @@ function Sources(props: {
             when={group.urls.length > 1}
             fallback={
               <>
-                <ExtLink href={group.urls[0] as string} name={name(group.name, group.urls[0] as string)}>
+                <ExtLink href={group.urls[0] as string} name={name(group.name, group.urls[0] as string)} sourceName>
                   {group.name}
                 </ExtLink>
                 <ArchivedCopy href={copy(group.urls[0] as string)} name={name(group.name, group.urls[0] as string)} />
@@ -249,7 +281,7 @@ function Sources(props: {
               </>
             }
           >
-            {group.name} ({group.urls.length} pages)
+            <SourceName of={group} /> ({group.urls.length} pages)
             <For each={group.urls}>
               {(url) => (
                 <>
@@ -679,7 +711,8 @@ function DrawingPanel(props: {
   const labelled = drawnBuilds(set, props.builds);
   const size = set ? drawnSize(set, dims, page?.times) : { linePx: 0, bodyPx: 0, isoPx: 0, rowIsoPx: 0 };
   const { bodyPx, pxPerMm } = size;
-  const most = page ? PAGE_PAIR_WIDTH : DRAWING_PAIR_WIDTH;
+  const state = set?.lengthMm !== undefined;
+  const most = state ? PAGE_STATE_PAIR_WIDTH : page ? PAGE_PAIR_WIDTH : DRAWING_PAIR_WIDTH;
   const order = drawingViews(set).map(([key]) => key);
   const rows = viewRows(set, size, most, props.builds);
   const stacked = rows.every((row) => row.length === 1);
@@ -789,7 +822,10 @@ function DrawingPanel(props: {
   const extras = page ? (set?.open ?? (set?.packed ? [{ ...set.packed, label: "Packed" }] : [])) : [];
   const alone = extras.length > 0 && !page?.slides;
   const panel = (
-    <figure class={alone ? undefined : page ? "draw" : "draw listing-draw"} data-bp={page?.shownFor}>
+    <figure
+      class={alone ? undefined : page ? `draw${state ? " state" : ""}` : "draw listing-draw"}
+      data-bp={page?.shownFor}
+    >
       <Show when={set} fallback={<p class="no-draw">No drawing yet.</p>}>
         {page ? (
           <div class="drawing-strip">
@@ -867,7 +903,7 @@ function Per(props: {
           {" "}
           <span class="sub">
             per{" "}
-            <ExtLink href={src().url} name={sourceCreditName(src(), props.what, props.build)}>
+            <ExtLink href={src().url} name={sourceCreditName(src(), props.what, props.build)} sourceName>
               {src().name}
             </ExtLink>
             <ArchivedCopy href={src().archived} name={sourceCreditName(src(), props.what, props.build)} />
@@ -999,6 +1035,14 @@ function Specs(props: { build: PublicBuild; subject: string; bag: boolean; perLi
           {b.capacityEstimated && props.bag && <span class="sub"> {ESTIMATE.source}</span>}
           <Show when={b.capacitySource}>
             {(source) => <Per source={source()} what="volume" build={props.subject} credit={props.bag} />}
+          </Show>
+          <Show when={b.compressesTo}>
+            {(smaller) => (
+              <>
+                <CompressesTo l={smaller().litres} />
+                <Per source={smaller().source} what="compressed volume" build={props.subject} credit={props.bag} />
+              </>
+            )}
           </Show>
           <Show when={b.expandsTo}>
             {(larger) => (
@@ -1229,7 +1273,7 @@ function Specs(props: { build: PublicBuild; subject: string; bag: boolean; perLi
                 {" "}
                 <span class="sub">
                   per{" "}
-                  <ExtLink href={made().source.url} name={madeInLinkName(made(), props.subject)}>
+                  <ExtLink href={made().source.url} name={madeInLinkName(made(), props.subject)} sourceName>
                     {made().source.name}
                   </ExtLink>
                   <ArchivedCopy href={made().source.archived} name={madeInLinkName(made(), props.subject)} />
@@ -1291,17 +1335,24 @@ function Glance(props: { build: PublicBuild; rank?: BagRank | undefined }) {
     <div class="ataglance">
       <h4>At a glance</h4>
       <p class="gl-line">
-        {b.capacityLitres !== null && (
-          <>
-            <Litres l={b.capacityLitres} estimated={b.capacityEstimated} /> ·{" "}
-          </>
-        )}
+        <Show when={volumeRange([b])}>
+          {(range) => (
+            <>
+              <VolumeSpread range={range()} estimated={b.capacityEstimated} /> ·{" "}
+            </>
+          )}
+        </Show>
         <Weight repeat g={b.weightGrams} imperial={formatCardWeight(b.imperialWeight)} />
         <Unverified when={b.weightSource === null} />
         {b.gramsPerLitre !== null && (
           <>
             {" "}
-            · <PerLitre v={b.gramsPerLitre} />
+            ·{" "}
+            <Show when={b.compressesTo || b.expandsTo} fallback={<PerLitre v={b.gramsPerLitre} />}>
+              <span class="nb">
+                <PerLitre v={b.gramsPerLitre} /> at {formatCapacity(b.capacityLitres ?? 0)}
+              </span>
+            </Show>
           </>
         )}
         <Show when={b.listPrice}>
@@ -1658,21 +1709,14 @@ function CardContents(props: CardProps & { list?: boolean }) {
       <CardHead model={model} bag={bag} />
       <Show when={model.pitch}>
         {(pitch) => {
-          const publisher = pitch().source.name;
-          // The maker can publish elsewhere too, such as a launch article or a crowdfunding campaign.
-          const onProductPage = builds.some((build) => build.productUrl === pitch().source.url);
-          const attribution =
-            publisher === "EVERGOODS" && publisher === model.brand && onProductPage
-              ? "From the EVERGOODS product page"
-              : `From ${publisher}`;
-          const linkName = `${attribution} for the ${name}`;
+          const linkName = `From ${pitch().source.name} for the ${name}`;
           return (
             <p class="pitch">
               {curlyQuotes(pitch().text)}{" "}
               <Show when={bag}>
                 <span class="pitch-by">
                   <ExtLink href={pitch().source.url} name={linkName}>
-                    {attribution}
+                    From <SourceName of={pitch().source} />
                   </ExtLink>
                   <ArchivedCopy href={pitch().source.archived} name={linkName} />
                 </span>

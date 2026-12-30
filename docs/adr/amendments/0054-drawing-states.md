@@ -8,8 +8,9 @@
 
 1. A bag with one version may also be drawn in other states, such as worn as a backpack or at a volume between its
    smallest and its largest. Each row of such a set carries the same `state`, which is the caption its page shows.
-2. A caption is at most 24 characters, starts with a capital or a figure, and is used once in a bag. A row with a `state`
-   has no `version` and is not `expanded`.
+2. A caption is public, so it is never free text: it is a volume ("46 L") or a word from a short list in the schema, which
+   holds "Backpack". A new word needs a change to the schema. A row with a `state` has no `version` and is not `expanded`.
+   The bag needs a published volume and size, which name its usual set and give every set their scale.
 3. A state may be a three-quarter view alone. Every other set needs its front.
 4. Only the bag's own page draws a state, after the bag's other sets and at their scale. Lists, cards, the comparison
    table, the sharing image, the airline check and every figure stay as they were.

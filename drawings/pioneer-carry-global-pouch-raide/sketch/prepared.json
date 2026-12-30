@@ -1,0 +1,26 @@
+{
+  "pioneer-carry-global-pouch-raide-sketch-front.svg": {
+    "raw": "5ab3a4a4bec47c0eac6419f92a8c1430da80cdc94eaf056a488cc04c2c0e4765",
+    "frame": [0, 0, 3690, 2576],
+    "grid": 1,
+    "file": "d228a39b758f37a05a394ddb888a502591ba8e3c3ff24f8093855c6ad02a6171"
+  },
+  "pioneer-carry-global-pouch-raide-sketch-iso.svg": {
+    "raw": "a922377de8d734d7daace7b4db651625a6454933b60b46fe030d29e1b7d0074a",
+    "frame": [0, 0, 2576, 2576],
+    "grid": 1,
+    "file": "1c72b2250bef3a2c632c4c0be3332a4eda27bc0937fdb52337b54e70e90018c6"
+  },
+  "pioneer-carry-global-pouch-raide-sketch-open.svg": {
+    "raw": "d2b181952e20c06965059f1315e0ec96cedbadbff2f4e19b72220e91abf3056a",
+    "frame": [0, 0, 1712, 2576],
+    "grid": 1,
+    "file": "18650112c2dfe1bff978df8deb13c8e67679b3af6f4ddbb11daa88c5a1b0cd59"
+  },
+  "pioneer-carry-global-pouch-raide-sketch-side.svg": {
+    "raw": "e96c24f1aaff338becd58e6863c14cb7bded3d285a9497c725f67ed881f38356",
+    "frame": [0, 0, 1585, 2576],
+    "grid": 1,
+    "file": "0bb9737ef4c64fd8f7baf0d83b2f0b127f0b21f201b1e2084ffe2bcb7ecdc251"
+  }
+}

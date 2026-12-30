@@ -1,0 +1,32 @@
+{
+  "evergoods-civic-daily-tote-24l-sketch-back.svg": {
+    "raw": "bc6f8bcdb60f1b85d7746dd5711ca6b00276a817698ffd3b380d62048a4418b3",
+    "frame": [0, 0, 3636, 4320],
+    "grid": 1,
+    "file": "3e03e6dddc495c88506f1c40069e33e16ef586a69456a4b4cba3239974390cd9"
+  },
+  "evergoods-civic-daily-tote-24l-sketch-front.svg": {
+    "raw": "8cd0693dec312e854c73dcbc7cb0a1571351cca56bdf22083d252cf7b61f15ad",
+    "frame": [0, 0, 2280, 2904],
+    "grid": 1,
+    "file": "67ac429a27b1ea247c68defbc822deb5978f983fd5ec924c56fdc5adb6fce5f6"
+  },
+  "evergoods-civic-daily-tote-24l-sketch-iso.svg": {
+    "raw": "15827eddfc8b42813ad4d7173dc447a9b6dbceaf11eb609b7670a1727f2ae71b",
+    "frame": [0, 0, 2880, 4110],
+    "grid": 1,
+    "file": "c13538294c2744b148c561b7e06186da5046bb5588e30b2882633d8be3d3bd3d"
+  },
+  "evergoods-civic-daily-tote-24l-sketch-open.svg": {
+    "raw": "3faf1d9e1a877b3db2f02ea445c9d6c66cccb3e6bdbb2fa1b4e53283e586ed11",
+    "frame": [0, 0, 5168, 4336],
+    "grid": 1,
+    "file": "d17a04391f4124c57a4b4d39dd3fd74392178b2189b5d8c7686f4b7c0f939a99"
+  },
+  "evergoods-civic-daily-tote-24l-sketch-side.svg": {
+    "raw": "f6c8e327f72a7a2e5ef1d3598708d26eead238d5e767dfaebda793d3c42f37fc",
+    "frame": [0, 0, 1560, 4071],
+    "grid": 1,
+    "file": "42329ec55e80e54799e8cb5dd3cdff40cf8dea4805d57eb8b15d61ca282752bc"
+  }
+}

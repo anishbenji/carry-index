@@ -1,13 +1,14 @@
 /**
- * Compares an optimised drawing set, as the site serves it, with its signed-off original, in Chromium:
+ * Compares an optimised drawing set in the private store, as the site will serve it, with its signed-off original, in
+ * Chromium:
  *
- *   bun tools/drawings/compare-cli.ts <set> <signed-off sketch folder> <sheet.png> [<folder of the replaced set>]
+ *   bun tools/drawings/compare-cli.ts <set> <store> <signed-off sketch folder> <sheet.png> [<folder of the replaced set>]
  *
  * Prints each served view's ink difference at twice the card size and writes a contact sheet: the replaced drawing
  * (where given), the signed-off one and the one served, at card size and at twice that.
  */
 import { join } from "node:path";
-import { cleanDrawing, servedDrawing, viewBoxSize } from "../../apps/web/build/drawings.ts";
+import { cleanDrawing, cleanForViewing, servedDrawing, viewBoxSize } from "../../apps/web/build/drawings.ts";
 import { drawingFile } from "../../apps/web/src/drawings.ts";
 import { REPO_ROOT } from "../../packages/checks/src/cli/root.ts";
 import { approvedUnscaledFiles } from "../../packages/pipeline/src/public.ts";
@@ -27,11 +28,12 @@ const CARD_HEIGHT = 200;
  */
 const FLAG_ABOVE = 0.05;
 
-const usage = "compare-cli.ts <set> <signed-off sketch folder> <sheet.png> [<folder of the replaced set>]";
+const usage = "compare-cli.ts <set> <store> <signed-off sketch folder> <sheet.png> [<folder of the replaced set>]";
 
 /**
  * The drawings shown on one row of the comparison sheet: the replaced drawing (where given) and the new drawing as
- * the site serves them, beside the signed-off original.
+ * the site serves them, beside the signed-off original. The replaced one may hold white: it may be there to show that
+ * fault mended.
  */
 export function sheetDrawings(
   signedOff: string,
@@ -39,15 +41,15 @@ export function sheetDrawings(
   replaced?: string,
 ): { replaced: string | undefined; "signed off": string; served: string } {
   return {
-    replaced: replaced === undefined ? undefined : servedDrawing(cleanDrawing(replaced)),
-    "signed off": signedOff,
+    replaced: replaced === undefined ? undefined : servedDrawing(cleanForViewing(replaced)),
+    "signed off": cleanDrawing(signedOff),
     served: servedDrawing(cleanDrawing(committed)),
   };
 }
 
 /** A drawing as an image source, with the size attributes a canvas needs to draw an SVG without guessing. */
 export function imageSource(svg: string): { src: string; width: number; height: number } {
-  const text = cleanDrawing(svg);
+  const text = cleanForViewing(svg);
   const { width, height } = viewBoxSize(text);
   const sized = text.replace(/<svg\b([^>]*)>/, (_, attributes: string) => {
     const others = attributes.replace(/\s(?:width|height)="[^"]*"/g, "");
@@ -57,12 +59,12 @@ export function imageSource(svg: string): { src: string; width: number; height: 
 }
 
 if (import.meta.main) {
-  const { set, folder, rest } = setArguments(process.argv.slice(2), usage);
-  const [sheet, replacedFolder] = rest;
-  if (!sheet) throw new Error(`usage: bun tools/drawings/${usage}`);
+  const { set, folder: store, rest } = setArguments(process.argv.slice(2), usage);
+  const [folder, sheet, replacedFolder] = rest;
+  if (!folder || !sheet) throw new Error(`usage: bun tools/drawings/${usage}`);
   const approved = approvedUnscaledFiles(REPO_ROOT);
 
-  const out = join(REPO_ROOT, "drawings", set, "sketch");
+  const out = join(store, set);
   const views = sketchViews(
     set,
     folder,

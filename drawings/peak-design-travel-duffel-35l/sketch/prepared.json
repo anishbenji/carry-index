@@ -1,0 +1,32 @@
+{
+  "peak-design-travel-duffel-35l-sketch-back.svg": {
+    "raw": "37898da160d865957c8b529c55ce4983589aa514744a91c51c9ffca3eaa5f067",
+    "frame": [0, 0, 3340, 2500],
+    "grid": 3,
+    "file": "c3f8d9d81cf08940c332413ab3dff7aa6cb7047e1d679f012b26b05bda063584"
+  },
+  "peak-design-travel-duffel-35l-sketch-front.svg": {
+    "raw": "a412e62103f8ea018baca36390f02685529b9a6f875cd4f11c50e9c078967fa4",
+    "frame": [0, 0, 3670, 2500],
+    "grid": 3,
+    "file": "b3295275a699a76d02a18fdb34676f640b7a0ac4b485c8bf8eb3acebd64d6f15"
+  },
+  "peak-design-travel-duffel-35l-sketch-iso.svg": {
+    "raw": "0f5fe2be617109be88d33cb7572f2b272c5d2037c2d22be2e4c3ab34deac7153",
+    "frame": [0, 0, 3856, 2500],
+    "grid": 3,
+    "file": "c81e214afe837acb72128ec117342742b3801b3df5bb01b87bfed23880b574e1"
+  },
+  "peak-design-travel-duffel-35l-sketch-open.svg": {
+    "raw": "d13ca51338a40bc351c17ddcd7a342cdf692043efec6ee4045a8a52758ac712b",
+    "frame": [0, 0, 3116, 2500],
+    "grid": 3,
+    "file": "aa4ed335f40c83f626d64e8023fdf61e16f2f6ef06a4d29df6acccd4dc934af6"
+  },
+  "peak-design-travel-duffel-35l-sketch-side.svg": {
+    "raw": "1fa87723bab9267734b28ef45d5ac28197ede758bc8254cf4d4bc3a1629127b6",
+    "frame": [0, 0, 2277, 2500],
+    "grid": 3,
+    "file": "cacad815d00ea641cbd5f4c372b60252f3be546eeec982410bfefb5f36738bb4"
+  }
+}

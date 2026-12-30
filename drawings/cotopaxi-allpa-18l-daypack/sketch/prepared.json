@@ -1,0 +1,32 @@
+{
+  "cotopaxi-allpa-18l-daypack-sketch-back.svg": {
+    "raw": "57b15a99fb40cea28047839503b351fff9dd61a1ce556909945bb80c2d6c8bd3",
+    "frame": [0, 0, 1571, 2500],
+    "grid": 1,
+    "file": "2aa51604b4362083dd0e000818f17bd1a4b1d42a23b2f93c3c7e01defe36d83d"
+  },
+  "cotopaxi-allpa-18l-daypack-sketch-front.svg": {
+    "raw": "8754f47006e4895ae696c82feffccbc74fa24cdd834214ea70a8af4e536ff292",
+    "frame": [0, 0, 1486, 2500],
+    "grid": 1,
+    "file": "1ab4769bb69464cfeb64ce6faee890286368727f87f40f786af6a4cf14de0a03"
+  },
+  "cotopaxi-allpa-18l-daypack-sketch-iso.svg": {
+    "raw": "2fb4eef2063fd336ae843a9c1da2ea1a4043d6dcb79fed226a13165cece1e9bd",
+    "frame": [0, 0, 1539, 2500],
+    "grid": 1,
+    "file": "025bde3945ebd06e2bb7511a35029208679cf8fa91f73e0cf5f73205c021a623"
+  },
+  "cotopaxi-allpa-18l-daypack-sketch-open.svg": {
+    "raw": "907172e5ff06f60a67d6106c40eaa47111677610d9995c12e76e601c87a5cb4b",
+    "frame": [0, 0, 1755, 2500],
+    "grid": 1,
+    "file": "35f3c51220242f39d84f826baa61849da9f82612d2c1f1c3d7ea504c31adf499"
+  },
+  "cotopaxi-allpa-18l-daypack-sketch-side.svg": {
+    "raw": "a5d9d3061ce872fc6ebbc37b98a0592de2f2181ab4aee98450b51466e65b1f65",
+    "frame": [0, 0, 1299, 2500],
+    "grid": 1,
+    "file": "f9c19687bcd8679a28f57a76fb8359d2daf1b7f4033df140378c60eb1fdb418f"
+  }
+}

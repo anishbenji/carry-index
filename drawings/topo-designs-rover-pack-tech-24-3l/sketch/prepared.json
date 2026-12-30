@@ -1,0 +1,20 @@
+{
+  "topo-designs-rover-pack-tech-24-3l-sketch-back.svg": {
+    "raw": "205c9bfcc61fb197b324dbe9fed04dfce5692ae9d2c3a09ef3f9276148795c61",
+    "frame": [385, 112, 1276, 1700],
+    "grid": 1,
+    "file": "3c66d8e83ea045ba639a4ebf19fb9681bbb479ad45281fafdf21f6514b4b920c"
+  },
+  "topo-designs-rover-pack-tech-24-3l-sketch-front.svg": {
+    "raw": "c27dd4769b4aab4403529f11602d7d72eac4ac7964d07722b43be9ae2c3e2b6b",
+    "frame": [511, 234, 1015, 1546],
+    "grid": 1,
+    "file": "a903289c8f99dcff8a5743af31e546ffb012cc0a49950f7b135ccf9186d7f14b"
+  },
+  "topo-designs-rover-pack-tech-24-3l-sketch-iso.svg": {
+    "raw": "218ea53a15c588ec24ffd127633374e23a2e90bc584117093ae82b7c5d2e16ea",
+    "frame": [538, 244, 960, 1575],
+    "grid": 1,
+    "file": "ad077b3acf09b5f4ee1893462b96c55a63314fd7f89200d40317f290eea9985e"
+  }
+}

@@ -15,7 +15,7 @@ export async function backpackCards(page: Page, path = "/backpacks") {
           Math.min(
             ...[card, ...card.querySelectorAll("[data-vol]")]
               .filter((el) => el.hasAttribute("data-vol"))
-              .map((el) => Number(el.getAttribute("data-vol"))),
+              .map((el) => Number.parseFloat(el.getAttribute("data-vol") ?? "")),
           ),
         ),
         back: src("back"),

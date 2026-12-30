@@ -130,12 +130,10 @@ def check_drawings(model, label, errors, variants=()):
     states = [key for key in sets if isinstance(key, tuple)]
     if states and len(ids) > 1:
         errors.append(f'{label}: a drawing state is for a bag with one version')
-    if len({state.lower() for _, state in states}) < len(states):
-        errors.append(f'{label}: two drawing states have the same caption')
     for key in states:
         views = [d.get('view') for d in sets[key] if d.get('view') != 'open']
         if len(set(views)) < len(views):
-            errors.append(f'{label}: the drawing state {key[1]} has a view twice; each state needs its own caption')
+            errors.append(f'{label}: a drawing state has a view twice')
     drawn = set(sets) - {None, EXPANDED, *states}
     if drawn - ids:
         errors.append(f'{label}: a drawing\'s version must be a build of this bag')

@@ -1,0 +1,26 @@
+{
+  "waterfield-shinjuku-sling-sketch-back.svg": {
+    "raw": "40a11b4c13026123173285c8e993c71cba13037077571ac87d5450977fce1acd",
+    "frame": [93, 53, 1391, 1070],
+    "grid": 1,
+    "file": "4a2511a4031da22226ec3529360f728fd5863313a880a8179a9215861c3e6b6a"
+  },
+  "waterfield-shinjuku-sling-sketch-front.svg": {
+    "raw": "0645ea563af4f0d361fe84b5b875227c663da0842bce664f9ca766686cd69537",
+    "frame": [161, 358, 872, 450],
+    "grid": 1,
+    "file": "e161b7a01026650958b509dc45db7e61ca5d85722798aa799a461ae552124dbb"
+  },
+  "waterfield-shinjuku-sling-sketch-iso.svg": {
+    "raw": "2f44664e62d31c4a1d7eb83fb783047652e8e36bdb14a93bfc73c84de1002bb0",
+    "frame": [179, 347, 700, 466],
+    "grid": 1,
+    "file": "1b170af3de5776be897bdbb330e729504de3ed052d30514269558444b86768f2"
+  },
+  "waterfield-shinjuku-sling-sketch-open.svg": {
+    "raw": "d78372230de56818fdfccaf301a07efdda666a51d459a06782a6de07c9bd4734",
+    "frame": [-157, -81, 987, 942],
+    "grid": 1,
+    "file": "8889bded264e46e7362629d644e17c56816af6950e9136bd2e0202d8dc8ae75f"
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "thule-aion-duffel-35l-sketch-back.svg": {
+    "raw": "6d105fcafc03908f439ac9a8a7a455ed87d4b724ba84205e670fdeddc2e82476",
+    "frame": [0, 0, 3162, 2500],
+    "grid": 1,
+    "file": "b21098bcba6971d923f4f968a70ff3cb133ff4cbabbc9b84e7649457bd200bd5"
+  },
+  "thule-aion-duffel-35l-sketch-front.svg": {
+    "raw": "00b129804a4e80003809121a9124a64624259d4f48e8a2d003fb9701e1fbe570",
+    "frame": [0, 0, 2935, 2500],
+    "grid": 1,
+    "file": "aceec83aafaaa25d9fc25878aed69139c908bbc50372c8c5a1049afd447c47c4"
+  },
+  "thule-aion-duffel-35l-sketch-iso.svg": {
+    "raw": "99254858565d788a49b1de90b5f03674892d6502ab27f705fdfd5e60e9b3be0f",
+    "frame": [0, 0, 2374, 2500],
+    "grid": 1,
+    "file": "122fbd96dded8e67e3cd3c9ca7e6194d76c229bc7211643a93ef119c88e74191"
+  },
+  "thule-aion-duffel-35l-sketch-open.svg": {
+    "raw": "aeef2491e1be00e52d718e2ab89e3fb7a63409ac970690bfc49a3e2875d43eae",
+    "frame": [0, 0, 2553, 2500],
+    "grid": 1,
+    "file": "e613783b285ebd152cdef87434c9d56447b97f39102ef63b1b0b377381733be6"
+  }
+}

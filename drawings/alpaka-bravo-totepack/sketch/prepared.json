@@ -1,0 +1,32 @@
+{
+  "alpaka-bravo-totepack-sketch-back.svg": {
+    "raw": "792028586fa3de37e3fa86dbd0ea528467aaac620ae97b4a748f0d16d693286f",
+    "frame": [0, 0, 940, 1330],
+    "grid": 1,
+    "file": "a53acb447c3153136a8e696a102ffe835770fee596729c297f877932fbc2907b"
+  },
+  "alpaka-bravo-totepack-sketch-front.svg": {
+    "raw": "15172fd390da22df4445079dd98c45ead24f4b427ac2621abc5ab72df8ff7be6",
+    "frame": [0, 0, 900, 1360],
+    "grid": 1,
+    "file": "c0260fd091199da255ed824e0731bef6967b144be10e4928aac126fad89515c3"
+  },
+  "alpaka-bravo-totepack-sketch-iso.svg": {
+    "raw": "db912480827fda2988ec19d0fe9a517a7532ce4ed6b4f8fc39ba7f404837584d",
+    "frame": [0, 0, 770, 940],
+    "grid": 1,
+    "file": "ece3a153a43b1834c6d98a7006b95066501313282c190e4a6ed4efbf330e4529"
+  },
+  "alpaka-bravo-totepack-sketch-open.svg": {
+    "raw": "1490c1b6d2e7df6051b57d5e67c4ac34a35b2e61c0e06dc06a3ae2b5000bbceb",
+    "frame": [0, 0, 660, 710],
+    "grid": 1,
+    "file": "127e579a47ec97b11c106b9822aba85eca2c3a57c1db95d70bbc1d5e41b96fb1"
+  },
+  "alpaka-bravo-totepack-sketch-side.svg": {
+    "raw": "64af345233ea554ca260b554a57b74b6b941cc65ef4d1ce47f55e3cc7c2a109e",
+    "frame": [0, 0, 560, 1350],
+    "grid": 1,
+    "file": "e38dcff78753a7aba6d461b6c73944f93b99d05ae59fad955a1e0c9e132a2e35"
+  }
+}

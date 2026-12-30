@@ -1,0 +1,32 @@
+{
+  "peak-design-travel-backpack-30l-sketch-back.svg": {
+    "raw": "2eb509aee769a27090f1ec2b65a480426c1c52003b27a6a4d6f356739803d3bd",
+    "frame": [0, 0, 1678, 2500],
+    "grid": 3,
+    "file": "775172560b7a35e5ffc4473442c03b7d4d55a2c420cc95f755d74150cd545aac"
+  },
+  "peak-design-travel-backpack-30l-sketch-front.svg": {
+    "raw": "aace0c7ffa8ba4988111b4b8f0b2fb7abd56d0575afea2cdf9fc705404d8507c",
+    "frame": [0, 0, 1637, 2500],
+    "grid": 3,
+    "file": "8b5168e095b61859b177a3a356570ab9ed01276cb97c75ad0a084f2060d454d6"
+  },
+  "peak-design-travel-backpack-30l-sketch-iso.svg": {
+    "raw": "9d46bf93ad06dce8c2564543e0af468ae15891510202f14e595a711ab6a7906d",
+    "frame": [0, 0, 1571, 2500],
+    "grid": 3,
+    "file": "be5d028db4f57923800d5973f4b3e885b5cf2f12bfc5ffc0e9b4bdac81d69d2e"
+  },
+  "peak-design-travel-backpack-30l-sketch-open.svg": {
+    "raw": "be9e7ccb5716c78b77a80b1213e98b262648916ec34f083b63a77ea2aa8cd785",
+    "frame": [0, 0, 1604, 2500],
+    "grid": 3,
+    "file": "084a0c1fe83697bdca4fd5e84f79719baa0dc495b2377a8051f36779a726d4be"
+  },
+  "peak-design-travel-backpack-30l-sketch-side.svg": {
+    "raw": "cdfae8068650d9425f361e340c888a3220941849d7aeb403fc86e0839736eab9",
+    "frame": [0, 0, 1769, 2500],
+    "grid": 3,
+    "file": "cab6050f76059f669da275eca1fc904d581a091e3bad532631f5b4acd28823f4"
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "cotopaxi-allpa-28l-travel-pack-sketch-back.svg": {
+    "raw": "068e8f8fff2a17dd5e8488c4f8aa1221abd688c37047266776010da59b7916fa",
+    "frame": [0, 104, 1601, 2292],
+    "grid": 3,
+    "file": "fa87156c0791b99ef62a59288bcfad133d8a07c41104d55437847b77c1ef351c"
+  },
+  "cotopaxi-allpa-28l-travel-pack-sketch-front.svg": {
+    "raw": "8ff191503cf9981da9e0c954faeab49bbaa77f48cf568b2506efacfad3d24a5e",
+    "frame": [0, 104, 1388, 2292],
+    "grid": 3,
+    "file": "6b35934822cbac6eb3e5759ca0ad86a57dad6937fee134f457a760f21f2673f7"
+  },
+  "cotopaxi-allpa-28l-travel-pack-sketch-iso.svg": {
+    "raw": "0a414bf685010ee1cb93f1f554e91b69fa5e2f0de5796090335e7bd1f269adef",
+    "frame": [0, -20, 1725, 2540],
+    "grid": 3,
+    "file": "8475fabc262c952557e1e239d824ab060e679bc9e206cea85473e07195125138"
+  },
+  "cotopaxi-allpa-28l-travel-pack-sketch-open.svg": {
+    "raw": "4b840d184cf4a09d87c438f90e94e837bac78c4a464d94d195f8bd7110befe78",
+    "frame": [0, 0, 2833, 2500],
+    "grid": 3,
+    "file": "f4c4bfb6a4faad82fef5d7cb0910daec0031d9df46373ff02f92f3e4a16a7eb0"
+  },
+  "cotopaxi-allpa-28l-travel-pack-sketch-side.svg": {
+    "raw": "a3e8d0ebb4996d31e2332f91ff389278d8b25470e7712072d96f6c9856e0ea67",
+    "frame": [0, 104, 1980, 2292],
+    "grid": 3,
+    "file": "6613dadc132f792b21fe9e265507a89aa3455287d844ade0c2e62037b2ea08a8"
+  }
+}

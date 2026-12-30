@@ -1,0 +1,32 @@
+{
+  "bellroy-lite-sling-mini-4l-sketch-back.svg": {
+    "raw": "83ec78a8aa3b9aad5a01fb191e3df257e1a48a7d111c7a5417104a093d0ab699",
+    "frame": [300, 1752, 5856, 3390],
+    "grid": 1,
+    "file": "e098f2bbe3d7c56f8042c40aa3f64e91934d649efb894f38a38c0ec835dfda41"
+  },
+  "bellroy-lite-sling-mini-4l-sketch-front.svg": {
+    "raw": "87a5e7dec054fa447dc43fd784b5dc05b4140bc68e3c29589d14d89f352bf89a",
+    "frame": [282, 120, 5442, 2718],
+    "grid": 1,
+    "file": "6cce23343bd7969cf078d3cf4bbe980239c8e56c34fff63fd2d9d037fb3bd5d2"
+  },
+  "bellroy-lite-sling-mini-4l-sketch-iso.svg": {
+    "raw": "1bc210cb4ca4eb116ecd4e5397efec77f0509ec490c8aa047df839bbe821e1e9",
+    "frame": [216, 324, 5148, 3384],
+    "grid": 1,
+    "file": "b7ff515ece2b403d2dbfc433b2f3aeeda0856df678b7e695150936063f90aa66"
+  },
+  "bellroy-lite-sling-mini-4l-sketch-open.svg": {
+    "raw": "87151e305309265ee42b20901faf7dc7268864f5566a355197c2d8e154eeff57",
+    "frame": [48, -84, 5352, 5244],
+    "grid": 1,
+    "file": "8d3e2f3c0d14304fb00f20e03a4ef6e968a4988cd178fd6d56bcbe7fec13bd03"
+  },
+  "bellroy-lite-sling-mini-4l-sketch-side.svg": {
+    "raw": "13546ed97637511267acdad0bd21223534e303e0a5d38f68c5f5f157688f78d0",
+    "frame": [1260, -1056, 4956, 5478],
+    "grid": 1,
+    "file": "45af189debd4f620bc6c82844b1fddaa981de1223bd79857d531bc917597c9d0"
+  }
+}

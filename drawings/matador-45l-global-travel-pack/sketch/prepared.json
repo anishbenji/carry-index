@@ -1,0 +1,26 @@
+{
+  "matador-45l-global-travel-pack-sketch-back.svg": {
+    "raw": "ca0871a471186c660ad0f0fad41131379fb682283ca33e33710a1f66a1cc5b57",
+    "frame": [0, 0, 3144, 4600],
+    "grid": 1,
+    "file": "7923c6f5eabb7f5646e793e2cd7b225e440a4ac54a197c86fe667fd71859057a"
+  },
+  "matador-45l-global-travel-pack-sketch-front.svg": {
+    "raw": "119d70a6416b7e41bef2b7f409c792aa9bd990e903bd5d771fea555f820ef122",
+    "frame": [0, 0, 2548, 3840],
+    "grid": 1,
+    "file": "3e91681692a3fcd9def1aa179f6062d8f00314a683d16178bcfc136cf011336b"
+  },
+  "matador-45l-global-travel-pack-sketch-iso.svg": {
+    "raw": "c18a6969582429e606dcb6b2505bc9f2249ee806415ccf487d4c95724128e34e",
+    "frame": [0, 0, 3006, 3951],
+    "grid": 1,
+    "file": "6ede397ccb075663044b57ced1532b7c73e7a3647fa5a1a632bbaa296c4052fe"
+  },
+  "matador-45l-global-travel-pack-sketch-open.svg": {
+    "raw": "c742d84bc4387d68c5380c5378ed2ca675a76da90b96679735b94a9ffc299d61",
+    "frame": [0, 0, 3970, 2980],
+    "grid": 1,
+    "file": "130490cabc299718d25fa53066486b8e5516a884e85f92a127506f5d7b18d8f4"
+  }
+}

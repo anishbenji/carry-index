@@ -4,6 +4,7 @@ import { expect, test } from "@playwright/test";
 import { CARDS_IN_HTML } from "../apps/web/src/routes.ts";
 import { modelsByLightest } from "../apps/web/src/view.ts";
 import { bagsPageOf } from "./bags-pages.ts";
+import { inBand } from "./charted-bags.ts";
 import { exportedModels } from "./drawing-catalogue.ts";
 import { filteredByLightest } from "./filtered-order.ts";
 import { cardPages, gotoReady, paged, splitPages, watch } from "./ready.ts";
@@ -141,14 +142,14 @@ for (const {
     const filter = `volume=${from}-${below - 1}`;
     await gotoReady(page, `/${list}?${filter}`);
     const matches = exportedModels()
-      .filter((m) => m.builds.some(({ capacityLitres: l }) => l !== null && l >= from && l < below))
+      .filter((m) => m.builds.some((b) => inBand(b, from, below)))
       .map(({ slug }) => slug);
-    const inBand = live(...types).filter((slug) => matches.includes(slug));
-    expect(inBand.length).toBeGreaterThan(0);
+    const matching = live(...types).filter((slug) => matches.includes(slug));
+    expect(matching.length).toBeGreaterThan(0);
     // A numbered list applies them at once.
     if (!(await paged(page.request, `/${list}`)))
       await page.getByRole("button", { name: "Apply shared filters and sort" }).click();
-    await expectFiltered(page, list, filter, inBand);
+    await expectFiltered(page, list, filter, matching);
     // A split list's comparison table has a page of its own.
     const split = await splitPages(page.request, `/${list}`);
     for (const address of split.length ? split : [`/${list}`]) {

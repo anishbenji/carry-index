@@ -90,6 +90,9 @@ post links to. The slings, pouches, totes and duffels lists each have their own 
 first type). Other cards, and posts that link to no bag, use `apps/web/build/bag-site-paper.svg`.
 A title whose text does not fit is set smaller (80, then 64 px); if it still does not fit, the script stops with the page's name.
 A picture whose compressed bytes spell an email address by chance is compressed again with the same pixels.
+Pictures drawn before [ADR-0062](adr/0062-prepared-drawings.md) keep their files, which were drawn from raw drawings:
+`apps/web/build/sharing-from-raw.json` gives each such card's name and its picture's. When the card changes, the script
+draws a new picture and takes the entry off the list. Never add one by hand.
 
 The script and build share the page list in `build/load-site.ts` and the card definitions in `build/sharing.ts`.
 The first 12 hex digits of the card HTML's SHA-256, including its font, drawing and layout, follow the page name
@@ -380,7 +383,9 @@ fabric family notes) is in `src/pages.tsx`.
 - A version that expands says "expands to 65 L" (`expandsTo`) under its volume, on its card, in its bag page's spec
   sheet, where the figure has its own source link, and in the Versions table. Where one line gives a bag's volume for
   all its versions (the comparison table's row, which shows "to 65 L" and is read out in full, the bag page's summary line), it says so only when every version on sale
-  has the same volume and the same larger size (`bagExpandsTo` in `src/view.ts`).
+  has the same volume and the same larger size (`bagExpandsTo` in `src/view.ts`). A size it compresses to is said the
+  same way, except in the comparison. At a glance, `/bags` and the sharing picture give one range (`volumeRange`), and
+  `data-vol` holds it for the filter, after the volume that sorts.
 - A bag has one drawing set, unless rows of `drawings` name a `version` (a set true of that one only) or are `expanded`
   (the bag at the size it expands to). `DRAWINGS` lists such a set as `<slug>#<version>` or `<slug>#expanded`
   (`src/drawing-sets.ts`), and the build stops when one of a bag's several sets loses a drawing. The bag page draws each
@@ -388,7 +393,8 @@ fabric family notes) is in `src/pages.tsx`.
   expanding bag always show, at one scale (`pageScale`), and the airline check asks which size. A `state` ("Backpack",
   "46 L") on rows of a bag with one version is one more set, `<slug>#<state>`, that only the bag's own page draws
   (`pagePanels`): after the others, at their scale, to the length in `STATE_LENGTHS`, with the state as its caption and no
-  size printed. A state may be a ¾ alone. A card and the
+  size printed. A state may be a ¾ alone. With no height line to keep room for, its rows are padded alike on both sides
+  (`panelRules`), so a wider pair fits (`PAGE_STATE_PAIR_WIDTH`). A card and the
   sharing image draw the set of the version the bag opens on, at its smaller size. A card keeps that drawing, its
   caption and the sizes of a version it is true of when a version with a set of its own is chosen.
 - Every page, the fabric notes, glossary, about and sources pages included, has the one v29 header: the wordmark, a
@@ -458,27 +464,48 @@ and join on a group), each with a value rule (numbers, colours, keywords, `matri
 SVG namespace, references only as a literal `#id` or `url(#id)`, each to an id the same file defines). Anything else stops the build with the line and column: another
 element or attribute, any `style`, comments, CDATA, processing instructions, a DOCTYPE, character or entity
 references, non-ASCII or control characters, single-quoted values, text outside a `<title>`. It reads the viewBox so
-each `<img>` has its size (no layout shift). A drawing made only of filled paths of `M`, lines and `Z` (most of them),
-with a viewBox in whole numbers, is then redrawn on a grid of a third of a viewBox unit (`gridDrawing`): the viewBox and the coordinates are multiplied
+each `<img>` has its size (no layout shift).
+
+**Prepared at import** ([ADR-0062](adr/0062-prepared-drawings.md)). The committed drawing is the file the site serves,
+byte for byte. The raw drawing it was made from is in the raw store, a private repository, at
+`<set>/<same file name>`. `tools/drawings/prepare-cli.ts --store <its checkout> <set>…` prepares a set's drawings,
+compares each with its raw one (`tools/drawings/against-raw.ts`: every point within 0.05 of a unit, or 1/3 on the grid,
+the same line widths, nothing else changed, no longer than it), paints the two in Chromium, and writes the files with `drawings/<set>/sketch/prepared.json`: for each
+file name, the raw drawing's SHA-256 (`raw`) and viewBox (`frame`), the grid (1 or 3) and the prepared file's SHA-256
+(`file`). The rows are not published. The build stops, naming the file, on a drawing without a row, a row without a
+drawing, or a file that is not the one in its row or is not fully prepared (`checkPrepared`). The import runs the same
+check before it writes a set. One of its limits: ink may lie at most 2 units outside the raw frame, or 4 over the top
+edge of two approved Matador 30L Packable Duffel views (`TOP_PASS`). With `--all` it
+prepares every set; in a clean checkout git then shows any committed file that is not what an import writes. Preparing
+takes the three steps below.
+
+*The grid.* A drawing made only of filled paths of `M`, lines and `Z` (most of them),
+with a viewBox in whole numbers, is redrawn on a grid of a third of a viewBox unit (`gridDrawing`): the viewBox and the coordinates are multiplied
 by 3 and the coordinates rounded to whole numbers, and repeated and in-line points are dropped.
 Rounding may flatten a filled outline only to a line, only if the outline is closed and another filled outline survives in the same path.
 The viewBox must then cover at least 580,000 square units, and the flattened outlines together may cover at most 0.30 square units per drawing.
-The build serves the gridded form only when it is smaller to download (compressed as the edge does) than the ungridded
-relative form, which takes about a fifth off the files together. The committed files, the body boxes and the `<img>` sizes keep the drawing's own units.
-Last, the build rewrites the `d` value of each `path` element the tokenizer found
+The gridded form is kept only when it is smaller to download (compressed as the edge does) than the ungridded
+relative form, which takes about a fifth off the files together. The body boxes and the `<img>` sizes keep the raw drawing's units.
+
+*Short paths.* The `d` value of each `path` element the tokenizer found is rewritten
 in relative commands (`m`, `l`, `q`, `z`) at the same precision, which halves the files; path data using any
 other command, finer numbers, a misplaced comma or a separator other than SVG path whitespace, or that the relative
 form would not shorten, ships unchanged. Browsers add relative steps up in 32-bit floats, so in a drawing with a stroke, where the
-tip of a sharp corner can jump by most of a pixel, a point that would drift by more than 0.0001 of a unit is written absolute. Signed-off drawings come at 0.01 precision, so they are optimised before
-they are committed (`tools/drawings/optimise-cli.ts`): rounded to tenths and simplified by the smallest tolerance from
-0.3 to 0.6 viewBox units that meets the per-file limits `bun run size` applies. `apps/web/test/drawings.test.ts` recovers every absolute point from the
-relative form (exact in decimal) and checks that every point of a drawing lies within 1/3 of a unit of its served
-outline and every served point within 1/3 of a unit of the drawing, and `e2e/drawings-units.spec.ts` checks in Chromium, drawing at 2x in tiles of at most
-2,000 x 2,000 px (4 Mpx) whatever the viewBox, that each served drawing differs from the one it was written from (the grid's, or the committed one) by less than a
+tip of a sharp corner can jump by most of a pixel, a point that would drift by more than 0.0001 of a unit is written absolute; in any other drawing, by more than 0.01.
+
+*The frame* is trimmed to the ink (see "One gap under every drawing").
+
+Signed-off drawings come at 0.01 precision, so they are optimised before
+they are prepared (`tools/drawings/optimise-cli.ts`): rounded to tenths and simplified by the smallest tolerance from
+0.3 to 0.6 viewBox units that meets the per-file limits `bun run size` applies. The painted comparison (`tools/drawings/paint.ts`) draws at 2x in tiles of at most
+2,000 x 2,000 px (4 Mpx) whatever the viewBox. A prepared drawing must differ from the one it was written from (the grid's, or the raw one) by less than a
 0.003 px move of it does (single-precision rounding of the relative steps), and a drawing on the grid from the
-committed one by less than the larger of both diagonal moves of a sixth of a unit each way does, in pixels changed and in the largest change (the grid's rounding). The listing's cards load every approved view lazily. A bag page's sketch
+raw one by less than the larger of both diagonal moves of a sixth of a unit each way does, in pixels changed and in the largest change (the grid's rounding).
+`e2e/prepared-drawings.spec.ts` tests that comparison on small drawings.
+
+The listing's cards load every approved view lazily. A bag page's sketch
 is its largest element on a phone (LCP), so its first two views load at once, and the front, the one a phone shows
-first, gets `fetchpriority="high"` and is decoded with the page. The cleaned files ship at their repository paths, which
+first, gets `fetchpriority="high"` and is decoded with the page. The files ship at their repository paths, which
 the gate's drawing row accepts. In dark mode the sketches are inverted with a CSS filter on the `<img>` (an HTML
 element, so WebKit applies it).
 A redrawn drawing keeps its path, so every address a page uses ends in `?v=` and the first six hex characters of the
@@ -525,10 +552,10 @@ imperial readers, named by the caption. They count up from the line the bodies s
 `Grid` in `Card.tsx` writes one square's size and place as an `<svg>`, as the CSP allows no inline style, and `card.css`
 repeats it. Open and packed drawings, and bags with no published size, have none.
 
-**One gap under every drawing.** The committed files keep whatever white space they were drawn with, so the build serves
-each one in a frame trimmed to its ink: `inkFrame` reads the ink's bounds off the paths and `reframe` writes them into the
-served root's `viewBox`, and nothing else in the file changes. Ink it cannot measure (a transform, an arc, a stroke
-without its own width) stops the build with the file's name and what was found. A sharing image is still drawn from the committed frame.
+**One gap under every drawing.** Raw drawings keep whatever white space they were drawn with, so preparing trims
+each frame to its ink: `inkFrame` reads the ink's bounds off the paths and `reframe` writes them into the
+root's `viewBox`, and nothing else in the file changes. Ink it cannot measure (a transform, an arc, a stroke
+without its own width) stops the import with the file's name and what was found. A sharing image is drawn in the raw frame, from the drawing's row.
 A view's `<img>` then ends where its ink does, and the width line stands 10 px below the lowest ink of its row on every
 page (`.dw` in `card.css`). The bodies of a row stand on one line, with straps hanging under it: `below` on each view is
 how far its ink ends under its body's base, and a view that hangs less than its row's lowest gets a spacer `<svg>` of the
@@ -537,7 +564,7 @@ one row, so each has a second spacer for that. Rows that each start with a level
 their height lines start level, by a spacer beside the row (`stackRows`).
 
 **Line weight.** Draw every view so that its lines, outline and detail together, average about 0.6 px wide at the size a
-list shows it, and never under 0.5 px. `tools/drawings/line-weight-cli.ts` measures a committed view's average and thickens
+list shows it, and never under 0.5 px. `tools/drawings/line-weight-cli.ts` measures a raw view's average, in the private store, and thickens
 its lines to the one asked for: it widens strokes, and puts a stroke round lines drawn as filled
 outlines, whose points it rounds to whole units so that the served file stays small.
 

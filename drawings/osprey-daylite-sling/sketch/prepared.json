@@ -1,0 +1,20 @@
+{
+  "osprey-daylite-sling-sketch-back.svg": {
+    "raw": "65e5fd686429317b008c40af93948b38f9da66c961dd560c9f75cf72ae07fd58",
+    "frame": [0, 0, 1461, 2573],
+    "grid": 1,
+    "file": "c12a881b3e86b5b243b94bc59331e44adde9f656c0ae7e6dd6478223860b637e"
+  },
+  "osprey-daylite-sling-sketch-front.svg": {
+    "raw": "660da9c110b53870f91b1f8a72734ccf10cd9c40f3fbf17a88eb267d244ef6ca",
+    "frame": [0, 0, 1183, 2573],
+    "grid": 1,
+    "file": "ce1deec2741f1ab539889c82c33b07f1e0d7bf809281f8e45e423b75356cae57"
+  },
+  "osprey-daylite-sling-sketch-iso.svg": {
+    "raw": "9be9bc97bcce07ec76c9291f33e789135492c3c6fbcbefebf75ce7437326b9d0",
+    "frame": [0, 0, 1499, 2573],
+    "grid": 1,
+    "file": "608eba909edbfd443ff38b4ac80e77fe24a7d40c9d4b0f1ceb519cc5a9adb4aa"
+  }
+}

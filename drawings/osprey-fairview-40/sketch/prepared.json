@@ -1,0 +1,20 @@
+{
+  "osprey-fairview-40-sketch-front.svg": {
+    "raw": "8683e24987f4ef2bf293e4cdde89e1f68af5f1e7de44072d86639d5217264212",
+    "frame": [0, 0, 1734, 2500],
+    "grid": 1,
+    "file": "1954bdb024b1fa6419b40cf0c333f2adeebf894f4de93fb83ce1899c147a48bf"
+  },
+  "osprey-fairview-40-sketch-iso.svg": {
+    "raw": "cb997e4df604af274a8cbbd6903042e2f45cae0db1612c3c65b66749726f2486",
+    "frame": [0, 0, 2033, 2500],
+    "grid": 1,
+    "file": "6e7f0459babdc5259ec4e8d960c4c121304e161d419ac202b221f63b4c7abeda"
+  },
+  "osprey-fairview-40-sketch-open.svg": {
+    "raw": "79f8a699e0ee51b93eb41398e903bfe3928c4e6ba3fed88e13f714cdc8b331b4",
+    "frame": [0, 0, 1797, 2500],
+    "grid": 1,
+    "file": "e268f3fc131b258a6f9b7efe3f6cd2368c9573d731942ad3fc6e66897c55514c"
+  }
+}

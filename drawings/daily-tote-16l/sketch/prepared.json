@@ -1,0 +1,26 @@
+{
+  "daily-tote-16l-sketch-back.svg": {
+    "raw": "6c99d51c81cdc1bc91456a53d4aed2f62b0a1813c7dd0071f0ca7a99d170fbb9",
+    "frame": [0, 0, 2102, 2500],
+    "grid": 1,
+    "file": "7416da20655173fd98ef18deb7a2963690d0e76470c03d1e646f271dcd78962c"
+  },
+  "daily-tote-16l-sketch-front.svg": {
+    "raw": "c6132ebee441b67262a076f5fc837da2f700d564d009dd474bd4fb1b0d8f2a4f",
+    "frame": [0, 0, 1940, 2500],
+    "grid": 1,
+    "file": "82552f56812dd94b8d8bc1396762cec2fd0a8918bb1fe642f0d1588a63826dfe"
+  },
+  "daily-tote-16l-sketch-iso.svg": {
+    "raw": "5abbb855ff6c762c653d3b16f60aab83f7d8e5bd914a3fceb24d2962ef3705e9",
+    "frame": [0, 0, 1749, 2500],
+    "grid": 1,
+    "file": "7296e61fcd38e4e5ecc5590fb6a3c2e93d3f5c0dd326f0e128fcd9d61badabd3"
+  },
+  "daily-tote-16l-sketch-open.svg": {
+    "raw": "1f4850d28f0a30b8c5e6d0ee0624ca89daea0335b82db164aa3963bf3124a37c",
+    "frame": [0, 0, 1710, 2500],
+    "grid": 1,
+    "file": "a30c2a88c1f53d98fe7ae233fbbf9b1c72930cf4e24ff58d3d8928962772ee18"
+  }
+}

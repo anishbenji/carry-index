@@ -1,0 +1,26 @@
+{
+  "aer-simple-pouch-sketch-back.svg": {
+    "raw": "146ca9ceadabbd6b75d1b2ab76be4b239805ffa751002e2097d41bbca67161e4",
+    "frame": [9, 27, 429, 304],
+    "grid": 1,
+    "file": "daae1918f3e9fd27dbbc1179f84dde90a3c263058c4f3bc1adfef056214da7c3"
+  },
+  "aer-simple-pouch-sketch-front.svg": {
+    "raw": "d5dfec52fb8ed4862e3293f3d0312e28b70664988074f3bbb99e4084c35e3cf8",
+    "frame": [21, 29, 433, 303],
+    "grid": 1,
+    "file": "e7c3356c7721fcc1fd8ed2b96e8dd10a25b9ad5746f0e9794b500392364b0250"
+  },
+  "aer-simple-pouch-sketch-iso.svg": {
+    "raw": "5c3a5deef5964d439491f3d81a8dcd5e386a9ba8cfcb6794d58568c48ae4e8b5",
+    "frame": [28, -7, 975, 765],
+    "grid": 1,
+    "file": "fa5c773a2a437e11c11df95fb8d50b516963f418a2d41319f85ccb44439997c3"
+  },
+  "aer-simple-pouch-sketch-side.svg": {
+    "raw": "80643946926b5b4093756768c72d3e5c78057047721ade5599016a281660a077",
+    "frame": [54, 46, 68, 321],
+    "grid": 1,
+    "file": "81e98dd461d316ad9165b83e1fe9c7117ff37f7131a119657100c5f3bb17225d"
+  }
+}

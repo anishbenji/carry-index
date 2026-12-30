@@ -1,0 +1,26 @@
+{
+  "osprey-transporter-roll-top-pack-30l-sketch-back.svg": {
+    "raw": "97d6aa8660294bf91bfb7c379a8f0bda9286a23660f381525b084238ab3efd3a",
+    "frame": [63, 60, 775, 921],
+    "grid": 1,
+    "file": "8783991997dd30db1b1b9dce05c7b792f8c1af907f6d243cf723f27bd0aa7d3e"
+  },
+  "osprey-transporter-roll-top-pack-30l-sketch-front.svg": {
+    "raw": "a9e77e670243b2bf659f11fdac614cd03b31273c249e0a05466f2e64068cef81",
+    "frame": [66, 60, 659, 930],
+    "grid": 1,
+    "file": "17ec7656c4a21ce8a9dc6d0d0b8cdae742804b1b58af4e9196778ecf4014b87a"
+  },
+  "osprey-transporter-roll-top-pack-30l-sketch-iso.svg": {
+    "raw": "5751dbf4f153df73aa6170d2bcf9dff4cc6f9d94739dcc0ffa89f4696d7819e6",
+    "frame": [64, 61, 726, 899],
+    "grid": 1,
+    "file": "0624da7f5a2e8e971c7e45a12db4ed09c0c7208a1f5d9800ffa04d07a754c35c"
+  },
+  "osprey-transporter-roll-top-pack-30l-sketch-open.svg": {
+    "raw": "f68a3bc7e7f8cda5c59e4043257a56d92cdbc752bb3b2c7ee273cb861cdd805e",
+    "frame": [62, 56, 979, 1165],
+    "grid": 1,
+    "file": "87ec028e1cfd5248096c6c70698f3bd7c4cf0ef664afe2c18a37c3a4a45f21ec"
+  }
+}

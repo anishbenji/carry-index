@@ -1,0 +1,26 @@
+{
+  "orbitkey-urban-sling-mini-2l-sketch-back.svg": {
+    "raw": "552adb163904a389a55ed36e238f458d6a54bf1efe0400e2ce0f0e27f4bde2a7",
+    "frame": [165, 235, 716, 405],
+    "grid": 1,
+    "file": "669f89b42fd26dae54ceca5796d67c78c7fbb8f6750fee197bc5659d2ac0a74a"
+  },
+  "orbitkey-urban-sling-mini-2l-sketch-front.svg": {
+    "raw": "3103980262fec43e715a877deb3389300d4cd251f59286dbc40e7e0a29ab7ad3",
+    "frame": [98, 147, 938, 510],
+    "grid": 1,
+    "file": "99bcee677ac1e7245410247d2249924c35a7e0b6a9a52dbaf7a111474d1cc786"
+  },
+  "orbitkey-urban-sling-mini-2l-sketch-iso.svg": {
+    "raw": "c7312e2d0fff4be88a72dc336f8ce69a86c8156a7c098763d1f6f86b34fee8ea",
+    "frame": [256, 237, 546, 366],
+    "grid": 1,
+    "file": "c4f562636413692b3776724d8066cdaadce79d45700cd4c565e1fafe01dd310a"
+  },
+  "orbitkey-urban-sling-mini-2l-sketch-side.svg": {
+    "raw": "c592e3dec7f4b8ac9ceb724f6893d19fde1abcca6e564a59a522b0441cc69087",
+    "frame": [377, 342, 1246, 1300],
+    "grid": 1,
+    "file": "9897b8d49e6018af9b91528414c59d7117b41df793d0cafc07f0c007925bcf69"
+  }
+}

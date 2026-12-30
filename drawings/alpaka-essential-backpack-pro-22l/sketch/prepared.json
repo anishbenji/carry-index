@@ -1,0 +1,32 @@
+{
+  "alpaka-essential-backpack-pro-22l-sketch-back.svg": {
+    "raw": "2ba96183fab3f57e869414a780e75fbe738a4fd75d79cf7ff7b0cf217680ba08",
+    "frame": [0, 0, 3864, 4392],
+    "grid": 1,
+    "file": "5a32c4ea9414a96e4f99aa8aa26086cd6583e35f7da454a5341e61d6da6a1a9a"
+  },
+  "alpaka-essential-backpack-pro-22l-sketch-front.svg": {
+    "raw": "d1bfaf10ffe959cd99b685beb53e504da2ff571c568260d1c75bc70125b8df80",
+    "frame": [0, 0, 2940, 4428],
+    "grid": 1,
+    "file": "afb5d76b60d3f7e415e47906d82ee169399533745e3c82a7119009a829c519ab"
+  },
+  "alpaka-essential-backpack-pro-22l-sketch-iso.svg": {
+    "raw": "50c687cf2739b5cda4a07d5f05406a4c62cd5a19f06d6b6bd4b0fe965c8cef0c",
+    "frame": [0, 0, 4062, 4278],
+    "grid": 1,
+    "file": "e45eb657e22153686d8d5dce2c8e289ed7866a49cc9b25f599441b43d7665ed8"
+  },
+  "alpaka-essential-backpack-pro-22l-sketch-open.svg": {
+    "raw": "dfbc2e9973ee4b798f257f58a6b33586c2c41325ecd730f43fdf7295ee0728ee",
+    "frame": [0, 0, 3175, 4225],
+    "grid": 1,
+    "file": "49d05239faf2e6407c6bc3e178a93e4eed9ec7793a648a98421e20b77da04f1e"
+  },
+  "alpaka-essential-backpack-pro-22l-sketch-side.svg": {
+    "raw": "7fc5b82f16e0f855087e64e5f84f8094c049e52f0be161e8d673ac2fb62b319d",
+    "frame": [0, 0, 2515, 4405],
+    "grid": 1,
+    "file": "3380a195bf2207e715518a75b24c71bd93ea2020aba14f461da24ebfef896f9e"
+  }
+}

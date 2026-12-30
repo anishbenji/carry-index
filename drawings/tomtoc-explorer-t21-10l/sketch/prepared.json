@@ -1,0 +1,26 @@
+{
+  "tomtoc-explorer-t21-10l-sketch-back.svg": {
+    "raw": "d16719b57fc21c6d95ca9e9ea15ca263eb3bba320e1cb8accfca500a99584329",
+    "frame": [20, 274, 1042, 573],
+    "grid": 1,
+    "file": "a86f5e00759a31f362fe721d3385e4636b3daaadc0c900bcd35ed5fcb086a2dd"
+  },
+  "tomtoc-explorer-t21-10l-sketch-front.svg": {
+    "raw": "38618b6c20852972b63f73f92eb3b8524c652f7317e8fac464f4b390bafec465",
+    "frame": [56, 387, 1508, 820],
+    "grid": 1,
+    "file": "fb162dd19c9ee78aeddf7a1daaa8602535708ef5ae10a5ffab6252d94871f6f3"
+  },
+  "tomtoc-explorer-t21-10l-sketch-iso.svg": {
+    "raw": "772e7e00522dcb99c880d3aeaccb14f0b4b3fc4814198ea76ade524bd869f9b8",
+    "frame": [120, 343, 1332, 951],
+    "grid": 1,
+    "file": "0cbb687553e5be82aadf88d28e494ae6b0570a9221069fca396e48cae8969a7d"
+  },
+  "tomtoc-explorer-t21-10l-sketch-open.svg": {
+    "raw": "4331bb552a5e14f73def77ef96dbb92aa946319461744a313da50aebd5a86997",
+    "frame": [8, 24, 351, 360],
+    "grid": 1,
+    "file": "83272a1cae69999f3dd2f449e05e1564ba9c18b3612b4855a59b34f7b02be89d"
+  }
+}

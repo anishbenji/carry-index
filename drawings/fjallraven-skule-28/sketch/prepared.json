@@ -1,0 +1,26 @@
+{
+  "fjallraven-skule-28-sketch-back.svg": {
+    "raw": "5bd821a5cd1932fd9cb1d7c36b3847f64b8dcebbccaabc87159cc8db10ad294d",
+    "frame": [334, -32, 814, 1563],
+    "grid": 1,
+    "file": "69fac71fc43ee6a8ab366385e64aafcb7e8d6c356f54b367edbc7cf252e3ae9b"
+  },
+  "fjallraven-skule-28-sketch-front.svg": {
+    "raw": "f03b0e6b3a0c17e8d07adcbfd9b821c6ef15f29ef0f32fed8e95848dd738cd7d",
+    "frame": [288, -31, 922, 1562],
+    "grid": 1,
+    "file": "81a99bc45454175689bf92b5ca348f7eb7f794dbf4a875985c13a8526a2cd320"
+  },
+  "fjallraven-skule-28-sketch-iso.svg": {
+    "raw": "0db4f85bd7d9c81242f2bd34106424b430345ad005e02fc4b6ef3b1720eeeb79",
+    "frame": [195, -32, 1107, 1563],
+    "grid": 1,
+    "file": "41ef6091dd03231b934521e17365e2c86c7dc25db4c042f79b0225ac7d0b44de"
+  },
+  "fjallraven-skule-28-sketch-side.svg": {
+    "raw": "0d9b000e0be731b3f04b7c50ebacd0c6e5fe99ea9ffcb3cdae42783a5f1267f4",
+    "frame": [-23, -25, 1263, 1555],
+    "grid": 1,
+    "file": "8e471cc13d58641acc2d0562fa5427f3f7cfee64123d57fb39aec6ac135481f8"
+  }
+}

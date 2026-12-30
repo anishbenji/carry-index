@@ -1,0 +1,26 @@
+{
+  "aer-simple-tote-sketch-back.svg": {
+    "raw": "6a78bf6293aaaabc01b16364f2cb2d4f1f82720d932067750998d3132ea666bc",
+    "frame": [319, 99, 560, 980],
+    "grid": 1,
+    "file": "a76802a459f105c5c55f08bc8010c2b4033275a93adbc587cd84aed362b38f8a"
+  },
+  "aer-simple-tote-sketch-front.svg": {
+    "raw": "47ec812164e9c88ffaeacbe1375d24ecf67c1de5bdbc21d5bd024749431846ec",
+    "frame": [314, 99, 565, 980],
+    "grid": 1,
+    "file": "a9acdd4e6ef65742890751f094ed4de4244e6db669d09911eec31db6cfa6e941"
+  },
+  "aer-simple-tote-sketch-iso.svg": {
+    "raw": "29d8b897d45610734bb8b4a0f6f2051ee1ad883245fde3606999996126a56c7c",
+    "frame": [357, 98, 477, 1004],
+    "grid": 1,
+    "file": "084a06f3982e88149a3350dfe4f5fdb9fafe63eb73d0a120c8dbdf842fc69077"
+  },
+  "aer-simple-tote-sketch-side.svg": {
+    "raw": "6ebbc0fa59ab41abd2fcc32c32896e8d3fd04dab23ce6714d55b49e3d8b6f13b",
+    "frame": [447, 96, 265, 985],
+    "grid": 1,
+    "file": "f7876af2046d179d389eb39d62d6054791579c3b0404576cb97353989998c38f"
+  }
+}

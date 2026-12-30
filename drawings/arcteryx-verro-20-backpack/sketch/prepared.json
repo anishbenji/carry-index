@@ -1,0 +1,26 @@
+{
+  "arcteryx-verro-20-backpack-sketch-back.svg": {
+    "raw": "9a29d66c798e92cb9dd816cfd1c99d6ba9e04f49e6cd51df14aea70823476dab",
+    "frame": [481, 62, 539, 1426],
+    "grid": 1,
+    "file": "d212e18c22dd6f0a5768e8d5d869835d5e81636cfb8489d4b21a334f2ec04de0"
+  },
+  "arcteryx-verro-20-backpack-sketch-front.svg": {
+    "raw": "c8f493b0bd8d444323f00e139e817631a5462fc6a085b6967dd3d0becef4bfd0",
+    "frame": [289, 337, 927, 1288],
+    "grid": 1,
+    "file": "b47db48f63dd1e1f827fc311effd2d8f50dc615fa5f03f277d76f82f3597df39"
+  },
+  "arcteryx-verro-20-backpack-sketch-iso.svg": {
+    "raw": "7efada452ea5a4cbf5a9870bf189b266f0d8848828ed5e30afe88c744614ae01",
+    "frame": [248, 335, 997, 1274],
+    "grid": 1,
+    "file": "cc133426497739274ce62807c6648e2dc10599837312bc0f4379c58bec0985d3"
+  },
+  "arcteryx-verro-20-backpack-sketch-side.svg": {
+    "raw": "890dec0f10df6f326ffb47bc0d9f276232b1ae5f6cce03209009b54c063d91a3",
+    "frame": [507, 65, 485, 1216],
+    "grid": 1,
+    "file": "c897144a7a4a789e1a71d91d91c5d998793966100fa08d31348da0df397e4379"
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "waterfield-traverse-sling-sketch-back.svg": {
+    "raw": "e5f200f061f724b44a7e424e118f60924cb2ba3da059703ccbeb1d58b6e62762",
+    "frame": [31, 198, 980, 602],
+    "grid": 1,
+    "file": "c6911a3f73a4981d093b0e0c0fd81a9ee9c7daac3cc4c67bf0e9383d500848d4"
+  },
+  "waterfield-traverse-sling-sketch-front.svg": {
+    "raw": "be32ea52de53335085b071c92d83cdc6d8943836fb812f44bb86957eeea6f965",
+    "frame": [38, 299, 996, 462],
+    "grid": 1,
+    "file": "4ece89cd17c1bc115de5bb0374a114c7617787fa8d0cc4209972bb2efdfff480"
+  },
+  "waterfield-traverse-sling-sketch-iso.svg": {
+    "raw": "84d9cfd22684f028c937322fc33f019b10618a8d2534afbcb298c3d87fa035a2",
+    "frame": [175, 294, 687, 487],
+    "grid": 1,
+    "file": "2573f86b18c386fc2e06bfcda52f5a06539dbf9d7fa978dcffac94e3054527ad"
+  }
+}

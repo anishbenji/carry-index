@@ -1,0 +1,26 @@
+{
+  "heimplanet-transit-line-travel-pack-28l-sketch-back.svg": {
+    "raw": "70ef5aa539be876169a7445c9f793464e6816f01c4e0338616d1a742cb669904",
+    "frame": [680, 82, 2746, 3446],
+    "grid": 1,
+    "file": "37fc10a8fe708f92322dac47f5c28dc35280e42c491a7af8270759719d77f2d8"
+  },
+  "heimplanet-transit-line-travel-pack-28l-sketch-front.svg": {
+    "raw": "313c1cb0d385a605b50bae71f4b6cd77624905656fda41e897d685abe3f3b533",
+    "frame": [842, 422, 2244, 3218],
+    "grid": 1,
+    "file": "b4766315843a706dc6c668c1f4fba3f90792cad74435ed8d228f8f609703b81d"
+  },
+  "heimplanet-transit-line-travel-pack-28l-sketch-iso.svg": {
+    "raw": "167b353ab60955ede76b6392406c978e147a35124eb5e846df95d1c3b351f56f",
+    "frame": [698, 82, 2966, 3510],
+    "grid": 1,
+    "file": "329f68fa94a953e80ff72c29d38d9fa7519a9bc76e8cd10189ccdfd2cdd79aff"
+  },
+  "heimplanet-transit-line-travel-pack-28l-sketch-side.svg": {
+    "raw": "f3f54fa41f42b1dc8c439b37797a8e0f1aa00aea4a719e89be63e610c2d8bb60",
+    "frame": [700, 86, 2504, 3438],
+    "grid": 1,
+    "file": "6cfac912e4c927601d134e8494e7c92865a2c80a2f4f3ae60797b8d79b1a3480"
+  }
+}

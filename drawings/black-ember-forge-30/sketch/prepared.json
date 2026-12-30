@@ -1,0 +1,26 @@
+{
+  "black-ember-forge-30-sketch-back.svg": {
+    "raw": "4ec87bb37ba52b2574bc4e70f49962179c37df11db5c4b2f2acdb050ce4720c6",
+    "frame": [113, 101, 882, 1037],
+    "grid": 1,
+    "file": "742411c6def3c0b4036e438bdb1ec30c5cc38bbe6995158737499505b9ca0d3e"
+  },
+  "black-ember-forge-30-sketch-front.svg": {
+    "raw": "e1086d53b8c58b3b234d925fd05dc4ed27fa608d20e81cb3a0d708f8c654f69f",
+    "frame": [230, 84, 863, 1066],
+    "grid": 1,
+    "file": "de35236c7df1fd05b7f8c2545373b7173efe695bab7d73d51a188845c86d6fa6"
+  },
+  "black-ember-forge-30-sketch-iso.svg": {
+    "raw": "77b038104cd2c0113dbe1a9f4f4e8fe0ed5e36d6800af3060dba93d4118caf06",
+    "frame": [222, 145, 646, 825],
+    "grid": 1,
+    "file": "69fdbe3d254c81aeb01bf77573c3920d971bf246c082909d68b21998f9cab6d1"
+  },
+  "black-ember-forge-30-sketch-side.svg": {
+    "raw": "2454601816b59d51b98a36df40ebc3bc981850b524573ba3ca7387740907708f",
+    "frame": [187, 113, 830, 1064],
+    "grid": 1,
+    "file": "0b94f1863e5fe3df7d1f9bb3a9d3ddaaaddd0cecd38b696a78ba107c93d8fa5c"
+  }
+}

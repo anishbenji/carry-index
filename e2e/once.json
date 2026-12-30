@@ -182,6 +182,13 @@
     "proof": "Run 25 Dec 2026: with focus on the first maker's button after a reset it failed desktop-light and phone-light."
   },
   {
+    "file": "bags.spec.ts",
+    "title": "each bag's volume ends at the right edge of its row, beside the name or under it",
+    "tag": "once",
+    "reason": "Sets its own widths and text sizes; the rows are laid out the same in light and dark.",
+    "proof": "Run 29 Dec 2026 on the build of def8ffafe: failed desktop-light, volumes under a name 181 px and more short of the edge."
+  },
+  {
     "file": "card-drawings.spec.ts",
     "title": "a sketch without dimensions has four unobstructed views and no rules on /backpacks",
     "tag": "light",
@@ -1426,13 +1433,6 @@
     "tag": "once",
     "reason": "Non-layout offscreen-canvas math: tests roundingDifference on synthetic SVGs; no page CSS/theme.",
     "proof": "Expected: loosen roundingDifference bound so moved corner passes -> fails desktop-light."
-  },
-  {
-    "file": "drawings-units.spec.ts",
-    "title": "the served drawings draw what the build's grid draws, closer than a 0.003 px move, and the committed drawings within the grid's rounding (part N of M)",
-    "tag": "once",
-    "reason": "Paints each served file alone, at a fixed scale, on a blank page. The build's drawing check, run on the served file, refuses anything that could depend on the theme or screen.",
-    "proof": "Run 13 Dec 2026, be943741: a dark-mode rule in a `<style>`, and a `style = \"color-scheme…\"` on each path, each added where the build writes the files, failed 3 of 3 in desktop light; with no break it passed 3 of 3."
   },
   {
     "file": "figures.spec.ts",
@@ -4338,5 +4338,96 @@
     "tag": "once",
     "reason": "Opens its own touch page at 320 px; dark changes colour only.",
     "proof": "Run 27 Dec 2026: with the chart script of f66325e87, which counted each tap from its own place on the screen, desktop-light failed, six taps on the pile chose one bag of three."
+  },
+  {
+    "file": "volume-sort.spec.ts",
+    "title": "/bags sorts by the volume in the record, both ways",
+    "tag": "once",
+    "reason": "Compares the order of the bags, which no width or theme changes.",
+    "proof": "Run 27 Dec 2026: with largest first sorted as smallest first it failed desktop-light."
+  },
+  {
+    "file": "volume-sort.spec.ts",
+    "title": "/backpacks sorts by the volume in the record, both ways",
+    "tag": "once",
+    "reason": "Compares the order of the bags, which no width or theme changes.",
+    "proof": "Run 27 Dec 2026: with a bag that expands sorted by the text of its range it failed desktop-light."
+  },
+  {
+    "file": "volume-sort.spec.ts",
+    "title": "/backpacks/uhmwpe sorts by the volume in the record, both ways",
+    "tag": "once",
+    "reason": "Compares the order of the bags, which no width or theme changes.",
+    "proof": "Run 27 Dec 2026: with largest first sorted as smallest first it failed desktop-light."
+  },
+  {
+    "file": "volume-sort.spec.ts",
+    "title": "/backpacks/nylon sorts by the volume in the record, both ways",
+    "tag": "once",
+    "reason": "Compares the order of the bags, which no width or theme changes.",
+    "proof": "Run 27 Dec 2026: with a bag that expands sorted by the text of its range it failed desktop-light."
+  },
+  {
+    "file": "volume-sort.spec.ts",
+    "title": "/backpacks/x-pac sorts by the volume in the record, both ways",
+    "tag": "once",
+    "reason": "Compares the order of the bags, which no width or theme changes.",
+    "proof": "Run 27 Dec 2026: with a bag that expands sorted by the text of its range it failed desktop-light."
+  },
+  {
+    "file": "volume-sort.spec.ts",
+    "title": "/backpacks/canvas sorts by the volume in the record, both ways",
+    "tag": "once",
+    "reason": "Compares the order of the bags, which no width or theme changes.",
+    "proof": "Run 27 Dec 2026: with a bag that expands sorted by the text of its range it failed desktop-light."
+  },
+  {
+    "file": "volume-sort.spec.ts",
+    "title": "/backpacks/ecopak sorts by the volume in the record, both ways",
+    "tag": "once",
+    "reason": "Compares the order of the bags, which no width or theme changes.",
+    "proof": "Run 27 Dec 2026: with largest first sorted as smallest first it failed desktop-light."
+  },
+  {
+    "file": "volume-sort.spec.ts",
+    "title": "/slings sorts by the volume in the record, both ways",
+    "tag": "once",
+    "reason": "Compares the order of the bags, which no width or theme changes.",
+    "proof": "Run 27 Dec 2026: with largest first sorted as smallest first it failed desktop-light."
+  },
+  {
+    "file": "volume-sort.spec.ts",
+    "title": "/pouches sorts by the volume in the record, both ways",
+    "tag": "once",
+    "reason": "Compares the order of the bags, which no width or theme changes.",
+    "proof": "Run 27 Dec 2026: with largest first sorted as smallest first it failed desktop-light."
+  },
+  {
+    "file": "volume-sort.spec.ts",
+    "title": "/totes sorts by the volume in the record, both ways",
+    "tag": "once",
+    "reason": "Compares the order of the bags, which no width or theme changes.",
+    "proof": "Run 27 Dec 2026: with a bag that expands sorted by the text of its range it failed desktop-light."
+  },
+  {
+    "file": "volume-sort.spec.ts",
+    "title": "/duffels sorts by the volume in the record, both ways",
+    "tag": "once",
+    "reason": "Compares the order of the bags, which no width or theme changes.",
+    "proof": "Run 27 Dec 2026: with largest first sorted as smallest first it failed desktop-light."
+  },
+  {
+    "file": "drawings-units.spec.ts",
+    "title": "the served drawings are the committed ones, and a browser paints all of each inside its own frame (part N of M)",
+    "tag": "once",
+    "reason": "Paints each served file alone, at a fixed scale, on a blank page. The build's drawing check, run on the served file, refuses anything that could depend on the theme or screen.",
+    "proof": "Expected: a dark-mode rule in a `<style>` added where the build writes the files -> the served bytes differ from the committed ones and fail desktop-light."
+  },
+  {
+    "file": "prepared-drawings.spec.ts",
+    "title": "the import tool's painted comparison passes a prepared drawing and fails a damaged one",
+    "tag": "once",
+    "reason": "Paints two small drawings of its own on a blank page; loads no page of the site.",
+    "proof": "Run 28 Dec 2026: with paintDifference returning no problems, desktop-light failed on the added block."
   }
 ]
