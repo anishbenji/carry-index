@@ -476,7 +476,7 @@ describe("evaluateLiveSizes", () => {
       });
     const heard: string[] = [];
     const run = evaluateLiveSizes(many, built, ORIGIN, fetch, (line) => heard.push(line), fakeClock());
-    expect(LIVE_CONCURRENCY).toBe(64);
+    expect(LIVE_CONCURRENCY).toBe(96);
     expect(open).toHaveLength(LIVE_CONCURRENCY);
     while (open.length > 0) {
       open.pop()?.();
