@@ -603,9 +603,12 @@ export function staticSite(options: StaticSiteOptions): Plugin {
           page.plot = { ...own.frame, script: `/${script}`, details };
         }
       const renderPage = render;
-      const sections = pages.flatMap(({ page }) =>
-        page.kind === "backpacks" && page.group?.footer && !page.fallback ? [TYPE_SECTIONS[page.group.types[0]]] : [],
-      );
+      const sections = [
+        TYPE_SECTIONS.backpack,
+        ...pages.flatMap(({ page }) =>
+          page.kind === "backpacks" && page.group && !page.fallback ? [TYPE_SECTIONS[page.group.types[0]]] : [],
+        ),
+      ];
       const lists = backpacksPageChecks();
       const names = sourceNames(catalogue);
       const site = assembleSite({

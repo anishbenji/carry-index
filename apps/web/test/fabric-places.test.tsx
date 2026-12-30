@@ -32,7 +32,6 @@ const LEFT_OUT: Readonly<Record<string, Readonly<Record<string, string>>>> = {
   home: { uhmwpe: "its fabrics, ULTRA, DCF and Graflyte, are listed instead (D411)" },
   "bag page link": { uhmwpe: "no fabric is just UHMWPE; ULTRA, DCF, Graflyte and Axodyne each link to their own part" },
   "backpack page": {
-    polyester: "no page for now (D675)",
     ultra: "no page for now (D675); its bags are on the UHMWPE page",
     graflyte: "no page for now (D675); its bags are on the UHMWPE page",
     dcf: "not one of the approved pages (D675); its bags are on the UHMWPE page",
