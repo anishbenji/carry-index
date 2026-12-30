@@ -3,13 +3,12 @@ import { basename } from "node:path";
 import { fileURLToPath } from "node:url";
 import type { Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
-import { cleanDrawing, compactDrawing, gridDrawing, inRawFrame, viewBoxOf } from "../apps/web/build/drawings.ts";
-import type { PreparedRow } from "../apps/web/build/prepared-drawings.ts";
+import { cleanDrawing, compactDrawing, gridDrawing, inRawFrame } from "../apps/web/build/drawings.ts";
 import { PREPARED_ROWS, readRows } from "../apps/web/build/prepared-drawings.ts";
 import { DRAWINGS } from "../apps/web/src/drawings.ts";
 import { UNITS_KEY } from "../apps/web/src/scripts/prefs.ts";
 import { formatImperial, parseUnit } from "../apps/web/src/scripts/units.ts";
-import { comparePairs, nudged, TILE, tilesFor } from "../tools/drawings/paint.ts";
+import { comparePairs, cutAtItsFrame, nudged, TILE, tilesFor } from "../tools/drawings/paint.ts";
 import { approvedViews } from "./drawing-catalogue.ts";
 import { inParts } from "./parts.ts";
 
@@ -204,16 +203,6 @@ test("the grid's rounding bound allows a long 45° line and still fails an added
   const moved = await roundingDifference(page, before, compactDrawing(gridDrawing(shifted)), 100, 100);
   expect(moved.served.worst).toBeGreaterThan(moved.limit.worst);
 });
-
-/** A served drawing as a page shows it, cut off at its own frame less `narrower` units, in its place in its raw frame. */
-function cutAtItsFrame(served: string, { frame, grid }: PreparedRow, narrower = 0): string {
-  const [x, y, whole, height] = viewBoxOf(served);
-  const width = whole - narrower * grid;
-  const own = served
-    .replace(/ viewBox="[^"]*"/, ` viewBox="${x} ${y} ${width} ${height}"`)
-    .replace("<svg", `<svg x="${x}" y="${y}" width="${width}" height="${height}"`);
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${frame.map((n) => n * grid).join(" ")}">${own}</svg>`;
-}
 
 // Importing a drawing paints it beside its raw one (`tools/drawings/paint.ts`); this paints what the site serves.
 for (const { name, items: sets } of inParts(Object.entries(DRAWINGS)))
