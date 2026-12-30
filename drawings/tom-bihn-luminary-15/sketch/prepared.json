@@ -1,0 +1,26 @@
+{
+  "tom-bihn-luminary-15-sketch-back.svg": {
+    "raw": "14605a16bbdd4a13ec43087e1100600295c160dbf83bcdf735e2949332719a93",
+    "frame": [0, 0, 4077, 4884],
+    "grid": 1,
+    "file": "6236aa07c10dccecbfaf3b8398378bcae327293e7b37be8ebec7ee79ea289199"
+  },
+  "tom-bihn-luminary-15-sketch-front.svg": {
+    "raw": "3a2d84ba822625dd8ded1408939d46e9a1e4345dbe099072a43b153f55eae2a9",
+    "frame": [0, 0, 2610, 3918],
+    "grid": 1,
+    "file": "2558981bd5bb39b85eac86b06065fc2e0945be33bdd50df34d7a27de432c5547"
+  },
+  "tom-bihn-luminary-15-sketch-open.svg": {
+    "raw": "2df9e278a01ac29c7523865cbe4cad13b668b112752ba0eaf3c1629ed94ce769",
+    "frame": [0, 0, 2658, 3984],
+    "grid": 1,
+    "file": "7c1f1c83c5cc0ba709fe4834051056720aea64bcbdfd653572d7294b7e928fa0"
+  },
+  "tom-bihn-luminary-15-sketch-side.svg": {
+    "raw": "d61469d9d3d81791f7e396f96056ed9f75234945435264fe4af80d50ec3d9697",
+    "frame": [0, 0, 2250, 4344],
+    "grid": 1,
+    "file": "3c7fc6361caf703d52a366c2c111072dc2f3093440e21f59859f914eb8071f59"
+  }
+}

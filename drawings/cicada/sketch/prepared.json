@@ -1,0 +1,32 @@
+{
+  "cicada-sketch-back.svg": {
+    "raw": "194aa2f9b0fee877fe1ab2f81b436103b71f726c6495b27973708e68c16f9c45",
+    "frame": [43, 1196, 850, 1073],
+    "grid": 3,
+    "file": "cb95f3f1706756dc2bf95dd1e8d96094129fab28cebc0c4b0e3343fd4f7134f4"
+  },
+  "cicada-sketch-front.svg": {
+    "raw": "7b9707dfdc0abee876a31be1f37f14fcf46f2f64f09d414de3e57708e82bf74d",
+    "frame": [43, 108, 722, 934],
+    "grid": 3,
+    "file": "002a861a5139b218ba2eb4cf0d4487717e611e1831e4ac63a8c39535959cede6"
+  },
+  "cicada-sketch-iso.svg": {
+    "raw": "29a0ffeb468684e1f85e02646162de795e01eb1d1e482d0cc4ab02d6dc051d4c",
+    "frame": [1038, 36, 698, 1073],
+    "grid": 3,
+    "file": "cfd3a8f2064f3d33d138aa08499ac670b610885a904b756e8c0dd9e0b9c33def"
+  },
+  "cicada-sketch-open.svg": {
+    "raw": "2cd86f79a6512d0452b473b35ce07faec15007a29d10e3429f26cb6a1d1a5213",
+    "frame": [0, 0, 1517, 2500],
+    "grid": 1,
+    "file": "5b08537b3dbee3390f73e31baa00f7ee96354f65c04fc676d6b583032bfcb7ca"
+  },
+  "cicada-sketch-side.svg": {
+    "raw": "0557e7bc91413dcea115cc6f9b579474ca3c520661e13132fe797d0f01f1b564",
+    "frame": [980, 1234, 782, 1032],
+    "grid": 3,
+    "file": "981bd3347cb9b246f9fb836650d1d06b61d3b395532de72643d741a9619ad32c"
+  }
+}

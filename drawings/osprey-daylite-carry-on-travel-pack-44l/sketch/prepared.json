@@ -1,0 +1,26 @@
+{
+  "osprey-daylite-carry-on-travel-pack-44l-sketch-front.svg": {
+    "raw": "75ef462b186bfc36b9b55064a77f7374d16fabbe62bad914b1920561c1058fd4",
+    "frame": [0, 0, 1862, 2573],
+    "grid": 1,
+    "file": "8078fdd46f0b3ae88bb8c6e93242611ed52352c18afc2e30aca3113a7331ffc1"
+  },
+  "osprey-daylite-carry-on-travel-pack-44l-sketch-iso.svg": {
+    "raw": "11c06ab0f4685ef2bbc86d69a46e0e47600dd39cac00ac5bf3cef274f3de27d4",
+    "frame": [0, 0, 2159, 2573],
+    "grid": 1,
+    "file": "1658124c810254d63d823ce0f8e71f96ccb0a0a58b324cb0354cd370b7ee618b"
+  },
+  "osprey-daylite-carry-on-travel-pack-44l-sketch-open.svg": {
+    "raw": "0b15ec514eaa8e65b00d7c68dbb77784451adf7889825791881349f0739aae81",
+    "frame": [0, 0, 2548, 2566],
+    "grid": 1,
+    "file": "4e5433ab9b9fbc92778e84159009b6636ba21aca8691ae8ac3d96c43316655b4"
+  },
+  "osprey-daylite-carry-on-travel-pack-44l-sketch-side.svg": {
+    "raw": "39e6cca53b4834e7e76b9d5b083d8bd37860df49f9f7af284f2c9845d95776eb",
+    "frame": [0, 0, 2061, 2573],
+    "grid": 1,
+    "file": "2cb94b55bcd7dcc123051be5190a7ecdbe25bb0d2e93804f00b7a502a03bbcbc"
+  }
+}

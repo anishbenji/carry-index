@@ -1,0 +1,32 @@
+{
+  "tomtoc-techpack-t73-x-pac-28l-sketch-back.svg": {
+    "raw": "c72705928da152fdccd20ffa0f8ede139a300a7dc536ee29cd32b6063f02c830",
+    "frame": [1, 1, 485, 519],
+    "grid": 1,
+    "file": "b3ab47528b805552d391e1f4f9708dfd2aa1f5fbe48f3cc12e4db81faeca5334"
+  },
+  "tomtoc-techpack-t73-x-pac-28l-sketch-front.svg": {
+    "raw": "8de91599625a6d900ad89a4c25ee33b5646fb9ad0bfcab98f1bba537c78f6003",
+    "frame": [9, -2, 394, 523],
+    "grid": 1,
+    "file": "b60fe0e466304553f1e3df7d8b335efa4ad50e559c68aca226520cf21930dc05"
+  },
+  "tomtoc-techpack-t73-x-pac-28l-sketch-iso.svg": {
+    "raw": "8337ae3ca80ed80c1e31cdf37094c18d9fbd91fca7fa98c3c32788dbdc702a42",
+    "frame": [6, 1, 403, 523],
+    "grid": 1,
+    "file": "ab8081f477b4edf60d8a1c84c0913c1021a1fe11e392296e58e4a16388fc82de"
+  },
+  "tomtoc-techpack-t73-x-pac-28l-sketch-open.svg": {
+    "raw": "e2b0614c420273df3f5965eab8915335738165842e89cdbda6964c4c7597ba25",
+    "frame": [1, -1, 600, 697],
+    "grid": 1,
+    "file": "c5845793a6ae430f2015fe84581ba242852596a86c35ca4954547111a0f0b36c"
+  },
+  "tomtoc-techpack-t73-x-pac-28l-sketch-side.svg": {
+    "raw": "f71808b42157ed96b13524784895827dac3669328e62b6710106221ae60d920c",
+    "frame": [2, 1, 323, 515],
+    "grid": 1,
+    "file": "73c4427aa9da160d9e664c87215aec01be60005802732f6619f4d2fe20716527"
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "alpaka-bravo-brief-16-sketch-back.svg": {
+    "raw": "f990f8eeb45987e7f955cb3b81ade8c87a6517833a3dd88c249b6a5066cc2207",
+    "frame": [167, 265, 783, 727],
+    "grid": 1,
+    "file": "e0c1fa4a784a6222bc6ee2245588725e98b676b7c6303c993bd5eaa21caaf4c0"
+  },
+  "alpaka-bravo-brief-16-sketch-front.svg": {
+    "raw": "f33124d3b464669b8c9fa12878bf9cae8a4dcde6b6e792fde2e49f0b9f771dba",
+    "frame": [237, 281, 574, 539],
+    "grid": 1,
+    "file": "dfc9d75214fc1f99e1e0656558413022f8c59502fbc5e61924dfafaae43a3306"
+  },
+  "alpaka-bravo-brief-16-sketch-iso.svg": {
+    "raw": "2ffbb4d6f2880a55ad54bbf9c78b9ca359916e14ef1a6cee4cd11cb67742a671",
+    "frame": [127, 175, 774, 813],
+    "grid": 1,
+    "file": "e0a50b3d997840958d044946d8f218fe670a60a9fc6f183bc3dd9b6916f49007"
+  }
+}

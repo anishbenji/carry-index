@@ -1,0 +1,26 @@
+{
+  "waterfield-tech-folio-backpack-sketch-back.svg": {
+    "raw": "f4ba0b417d881db1b5815b11b756095957fbc56bb8b39d61d4514aece865e720",
+    "frame": [189, 47, 690, 803],
+    "grid": 1,
+    "file": "d7ebfc5fecb7caba47cbbb5c02531a12a0875391c014223e1040332997c23cf3"
+  },
+  "waterfield-tech-folio-backpack-sketch-front.svg": {
+    "raw": "49b71950c5a3a841f2dd3508ba6df0dc24f0bbfb9c8a7917d89327d4c78aa750",
+    "frame": [129, 39, 773, 790],
+    "grid": 1,
+    "file": "3dd2391fdc81ef23a2ff12b59e949765744b9c06b711ba2163f232b0b26018a2"
+  },
+  "waterfield-tech-folio-backpack-sketch-iso.svg": {
+    "raw": "0a8e029e057240f373d8f4a31c2837e920a6f81bcf2ff0a89e7b17633b01b62a",
+    "frame": [81, 61, 787, 774],
+    "grid": 1,
+    "file": "b8fa67dd332084e4218cb1e61047ef0a2a16b5b3fe60a7dcf72a3b0024929d5e"
+  },
+  "waterfield-tech-folio-backpack-sketch-side.svg": {
+    "raw": "7bd4106937a7f50659cefbf122b47da919aa04bc2d5dfa7c224a73c1e259fc8e",
+    "frame": [299, 31, 657, 814],
+    "grid": 1,
+    "file": "079c3fad741569badd09decc0a9e0ce7db75070bc8b73c066099f23b7d34fd51"
+  }
+}

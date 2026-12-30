@@ -1,0 +1,32 @@
+{
+  "bellroy-lite-sling-7l-sketch-back.svg": {
+    "raw": "6d7a46812d2f7850bc12baa2482250407d1ca8774d901730f1c6361a6e265f48",
+    "frame": [290, 390, 5470, 2340],
+    "grid": 1,
+    "file": "f3499063af1a1dbb472c323171d9dbf4b77aa71d6f8c8435c22e477ac0c73d27"
+  },
+  "bellroy-lite-sling-7l-sketch-front.svg": {
+    "raw": "a060d1b7b427cdea9e8c418641feedd675e482badf9ae6268041646759a82257",
+    "frame": [315, 66, 5355, 2601],
+    "grid": 1,
+    "file": "8f040a486d50f08d89b0f677db2bddbabf34cc6f3485048946a503458d6a4582"
+  },
+  "bellroy-lite-sling-7l-sketch-iso.svg": {
+    "raw": "a2afe907874b44d663ce78858471004d61e3868d30fe7c8424f9a949b793d89f",
+    "frame": [95, 670, 6125, 3250],
+    "grid": 1,
+    "file": "74b581c1e10f6aa434c391d9cbd5f3f88e73dafe62606d3b2fd72059a64e3700"
+  },
+  "bellroy-lite-sling-7l-sketch-open.svg": {
+    "raw": "433151dc510955d8eb5a2ffc6211118906814d57b28ef308f3997517ab427f22",
+    "frame": [21, 21, 5705, 5698],
+    "grid": 1,
+    "file": "66d52e1bc941a8516e4516601a27f7c44d28de109560fa4be4da292b2e0ca802"
+  },
+  "bellroy-lite-sling-7l-sketch-side.svg": {
+    "raw": "838f54a56076d50c3786ad7e556c957e4598d47d4a04afe6445c3d8ea8cdf7fd",
+    "frame": [1197, 1267, 3220, 5712],
+    "grid": 1,
+    "file": "df875fa0dd9e63555f79f10dca3921122ed55e265571194ee94e497e5fca9736"
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "patagonia-black-hole-duffel-100l-sketch-back.svg": {
+    "raw": "a38075818f439c616364dc539f575d2c537093d3c2460eb67cb4ae69ab2bd71f",
+    "frame": [0, 0, 2500, 1254],
+    "grid": 1,
+    "file": "4658154d6fb85f7333afb93efdcea88d0aceaf45c73a5c79d6008bc239875eaf"
+  },
+  "patagonia-black-hole-duffel-100l-sketch-front.svg": {
+    "raw": "a97a216c714d81ea0b1dde1e0c4da3b7a75919e1dffc008a6fbc92f6f9ed6c1a",
+    "frame": [0, 0, 2500, 1376],
+    "grid": 1,
+    "file": "930ff24d693607319d516f4e173bb9a8136237b4124e58842c5438ce2f6903c7"
+  },
+  "patagonia-black-hole-duffel-100l-sketch-iso.svg": {
+    "raw": "ca925a699f7fedb4f9cdf1786c916d730b166517a5abcfab082da628a0e9f91d",
+    "frame": [0, 0, 2500, 1474],
+    "grid": 1,
+    "file": "116fc774a3b72a20dad4b27ce52e5d3579113de94e13062713877841a5e431ab"
+  }
+}

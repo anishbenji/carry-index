@@ -1,0 +1,26 @@
+{
+  "tortuga-daypack-pro-sketch-back.svg": {
+    "raw": "9a56a91afa9aae87b8a287527bfe909929f714a3246904012040bac2f4d78b3e",
+    "frame": [150, 42, 3540, 4050],
+    "grid": 1,
+    "file": "1202738e403329a153eece07f4694469c1f950eaca48434e1f9aba25ada9767a"
+  },
+  "tortuga-daypack-pro-sketch-front.svg": {
+    "raw": "6af0429bdb9e6f1cd1ab1ec8b725139c8614b639c5168cf900ff16431e53279c",
+    "frame": [-27, 21, 3612, 5340],
+    "grid": 1,
+    "file": "6c026c9c0bc2a550195bfe3cd28beb60dd45e10518c4119cca013039c363a053"
+  },
+  "tortuga-daypack-pro-sketch-iso.svg": {
+    "raw": "ec493e9fe4450af495b2bedffa27b17e336f692594705ff0f94ea88328a6dd62",
+    "frame": [36, 114, 4119, 5064],
+    "grid": 1,
+    "file": "ac93c54ef4d0dfd4cbed0e31df7da8d3d376d08e04eff19e1cfa42202b59b8af"
+  },
+  "tortuga-daypack-pro-sketch-side.svg": {
+    "raw": "0c7868794f8f1d31d566a446d625766eff9807974bf36b048a708257abbfc5d5",
+    "frame": [72, 84, 3822, 5148],
+    "grid": 1,
+    "file": "ac45226dfb6b9f990f378663f1e12ff934a866f99141687c09945a8b0604c24a"
+  }
+}

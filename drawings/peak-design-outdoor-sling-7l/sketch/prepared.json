@@ -1,0 +1,26 @@
+{
+  "peak-design-outdoor-sling-7l-sketch-back.svg": {
+    "raw": "4b1b7cbd3a790c9925e5a0d7b3f24bd32708c509d5fc3ee6112e14694ecba617",
+    "frame": [0, 0, 4725, 2470],
+    "grid": 1,
+    "file": "c78621c347e1e109a0719c5a3cb4310417be14f34f3106c03615a54ec6176945"
+  },
+  "peak-design-outdoor-sling-7l-sketch-front.svg": {
+    "raw": "bdfee241af2bb50c0da2ac486677dc606ae421db2afc9b8a1a13f4eb8a41b507",
+    "frame": [0, 0, 4365, 2880],
+    "grid": 1,
+    "file": "80184689546d14f4dd85a6a897ebe93737426ebcf04f3e7fadff6a47a3e3c6c5"
+  },
+  "peak-design-outdoor-sling-7l-sketch-iso.svg": {
+    "raw": "a2805cedefa74a2d2b1f18929cad781a164b2330ac35299c0be64b3298305550",
+    "frame": [0, 0, 4625, 2670],
+    "grid": 1,
+    "file": "cec6324426c4dc5a7f1830d1847eedc1d3156db52d4a1d65daecdbea851b1e59"
+  },
+  "peak-design-outdoor-sling-7l-sketch-open.svg": {
+    "raw": "f26811680fd92656e7f1d5422810885d0ecdf8e695c059b05c5d44ddfd22fef0",
+    "frame": [0, 0, 4548, 3416],
+    "grid": 1,
+    "file": "ef6c4086bb2752345a2804c184eca32233460dc6b710f3719e12c0e00c71fdd3"
+  }
+}

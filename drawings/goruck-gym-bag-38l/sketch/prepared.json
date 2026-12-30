@@ -1,0 +1,26 @@
+{
+  "goruck-gym-bag-38l-sketch-front.svg": {
+    "raw": "e5c235771a773faf6a0e2b7786e3dbdb0c92f5c023622b6c4e18dfccb474b821",
+    "frame": [0, 0, 4680, 2500],
+    "grid": 3,
+    "file": "e62fa12abe2ca7babb9d825e0d1e906a4b2a3963d8cd5488d5cc6ac8a8c5dca3"
+  },
+  "goruck-gym-bag-38l-sketch-iso.svg": {
+    "raw": "96be79468713aee84133954315140a3e5594e9c45319a44687797859ec379e84",
+    "frame": [0, 0, 4788, 2500],
+    "grid": 1,
+    "file": "305317316d022cea382f4634b908fd15144dae7643856cd23fbd49fc9e1d0825"
+  },
+  "goruck-gym-bag-38l-sketch-open.svg": {
+    "raw": "270892d6de5208567b27e6203966d9209fa131c39b0cb57b2ea623135c4fcd31",
+    "frame": [0, 0, 4809, 2500],
+    "grid": 3,
+    "file": "e7f2e9ae9261a3d9786f27e9140e47c8812557ba7d09c3752de848b5129a1cd1"
+  },
+  "goruck-gym-bag-38l-sketch-side.svg": {
+    "raw": "8dc4bf19ec74cf0b862b180d8a475782171ecaafe8305564324f289a675c0815",
+    "frame": [0, 0, 2542, 2500],
+    "grid": 3,
+    "file": "46c936eeef3413f80abd54690fb28a8c4d3c78565254ac5ca2f16f461611ea69"
+  }
+}

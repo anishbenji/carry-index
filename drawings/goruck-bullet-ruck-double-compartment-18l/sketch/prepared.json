@@ -1,0 +1,38 @@
+{
+  "goruck-bullet-ruck-double-compartment-18l-sketch-back.svg": {
+    "raw": "bfd74bae92bb673d24d596b6d89079ed6fe4a8f464b89a4829cde64acc1c1e28",
+    "frame": [0, 0, 1803, 2530],
+    "grid": 1,
+    "file": "be3fa52b3dce31f1868f353fac023b59ad655c69fd24ae27eeaea46dbd74580d"
+  },
+  "goruck-bullet-ruck-double-compartment-18l-sketch-front.svg": {
+    "raw": "6d0288a37cef9f8e735fcd7091c952b2a074a61b86002ee7dce4fdec4c5469ba",
+    "frame": [0, 0, 1656, 2500],
+    "grid": 3,
+    "file": "fc2340e5898bf77ab532c1ab509bfaa8b648c0b30b23d894e08c320303f1f5a7"
+  },
+  "goruck-bullet-ruck-double-compartment-18l-sketch-iso.svg": {
+    "raw": "dbaa0292e46358192b6367edfbfcfc0b80751fc9ad4124f21a62620b2712b733",
+    "frame": [0, 0, 1929, 2500],
+    "grid": 3,
+    "file": "b2869645349637716fc87f1ae490beb6ea6a337384b0a3d2bc594266dc809542"
+  },
+  "goruck-bullet-ruck-double-compartment-18l-sketch-open-2.svg": {
+    "raw": "3bc07bfb7e1f0713e331b5254273360ddd3df17f736b5491c8d2e89417a1751b",
+    "frame": [0, 0, 1898, 2500],
+    "grid": 3,
+    "file": "91f5f04336b09d9c63f6e5c10bfd8f00c95b6288643266b23f8ebca1f528b959"
+  },
+  "goruck-bullet-ruck-double-compartment-18l-sketch-open.svg": {
+    "raw": "4e17e804e90b6ce710a7f28d21311c6baf33626bd6b910ee32560f2245c8cd4c",
+    "frame": [0, 0, 2860, 2500],
+    "grid": 3,
+    "file": "e005c6ac1d693a63f87326b8b4c123083d7c00556ee59ebafcf5a9cd63df4d85"
+  },
+  "goruck-bullet-ruck-double-compartment-18l-sketch-side.svg": {
+    "raw": "5eefab78ad23582a4a9b73a56bb019e72d625f1ec1440c7949c464dfbf41b356",
+    "frame": [0, 0, 1631, 2500],
+    "grid": 3,
+    "file": "d1f0fa332c15742b66c1d9fb38e54480c0388e99dd0e9eb31cc5801684e99add"
+  }
+}

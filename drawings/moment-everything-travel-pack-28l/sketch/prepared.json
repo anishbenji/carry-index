@@ -1,0 +1,26 @@
+{
+  "moment-everything-travel-pack-28l-sketch-back.svg": {
+    "raw": "2555491595c94c233b53751ebae8aab9e07f239b64fd3451b6512e9e87213068",
+    "frame": [193, 44, 559, 836],
+    "grid": 1,
+    "file": "8259d206f0893044326a27aa79108b9268a4385e41704318f7ce2144fbe6411f"
+  },
+  "moment-everything-travel-pack-28l-sketch-front.svg": {
+    "raw": "414e8813b60600ed25754916518df49f1492fe5fee8620bd010ce81c377be183",
+    "frame": [217, 62, 554, 820],
+    "grid": 1,
+    "file": "4ff688cfb92c12d37833b9ba58b270f88f18a732882a1f355f3de2b654c4a58c"
+  },
+  "moment-everything-travel-pack-28l-sketch-iso.svg": {
+    "raw": "33d901a84240fe3f8a481a5188ca0a548e626d52c40053f508a8c71c95ef0a99",
+    "frame": [133, 66, 492, 655],
+    "grid": 1,
+    "file": "f3a61438263a596af9c8b82d467575367e0781a6904c9e1d4e6437c41e2cfe1e"
+  },
+  "moment-everything-travel-pack-28l-sketch-side.svg": {
+    "raw": "20023b639d1c6678cfa52222e18549700deee3b8ee852f2dd33b370ce6bef2fb",
+    "frame": [4, 104, 407, 722],
+    "grid": 1,
+    "file": "0205507995fc5276e223feb612c3ddbb9e4b2c9a6106308ac1411acbff363f49"
+  }
+}

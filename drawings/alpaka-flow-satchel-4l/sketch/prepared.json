@@ -1,0 +1,20 @@
+{
+  "alpaka-flow-satchel-4l-sketch-back.svg": {
+    "raw": "046db7aecaf130553ab32196278b213b0c7da354e3fe52b7f9af29f9dbc1f7cb",
+    "frame": [104, 282, 798, 638],
+    "grid": 1,
+    "file": "9a4fb40440edab60819096ae45aa070dd8e3bcb672b4fb2c26a16f18d50379b9"
+  },
+  "alpaka-flow-satchel-4l-sketch-front.svg": {
+    "raw": "16ad51350ef7a419c29e0ae19f38972d41947320dc808f5ebe2ebf3263d2a1b8",
+    "frame": [317, 283, 548, 262],
+    "grid": 1,
+    "file": "05a31eb711b4a5d855ecf225cb74d59f192d9ddecac8304a10715587f23fdb06"
+  },
+  "alpaka-flow-satchel-4l-sketch-iso.svg": {
+    "raw": "1894995252eaf41f8e78b2ea03fadcaebf4b1edd2c7ab477f689b1e6154af0e0",
+    "frame": [148, 21, 708, 1152],
+    "grid": 1,
+    "file": "58e91b83937edd389480485c71fde102a6e1f699a1eb4aad3d22566c31a130ba"
+  }
+}

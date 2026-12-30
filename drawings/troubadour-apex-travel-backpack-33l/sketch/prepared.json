@@ -1,0 +1,32 @@
+{
+  "troubadour-apex-travel-backpack-33l-sketch-back.svg": {
+    "raw": "249172c700b3f329f20395a17223b65f3a926a837a15d9d318530d5694863c43",
+    "frame": [0, -26, 1674, 2527],
+    "grid": 1,
+    "file": "4af9195fe0a4a3c43000d009da8ffd24b31298b10d7a6283d7255125288346a7"
+  },
+  "troubadour-apex-travel-backpack-33l-sketch-front.svg": {
+    "raw": "70ccbf04f4fdae5fbb62f93778e4f96e93693d7d70f6c615e30ae92f5ea4cb9a",
+    "frame": [0, 44, 1745, 2452],
+    "grid": 1,
+    "file": "eb7cc254b6a7915b580f67f6035c5c597c875c0a0f6e926b9a4e59495ebee146"
+  },
+  "troubadour-apex-travel-backpack-33l-sketch-iso.svg": {
+    "raw": "dc1a95872cd911bc08d23e793bcb63fe9b39b78d48929a4cc2460a19d186b93d",
+    "frame": [0, 0, 1542, 2500],
+    "grid": 1,
+    "file": "132c6a7434993d4988988b28fff029ef2b980f22165be9732b4675e64fab2042"
+  },
+  "troubadour-apex-travel-backpack-33l-sketch-open.svg": {
+    "raw": "d30c54b9a9b531df46a2dc88815a0837f0091776d5d7fb871bf5b3ad9b772bf7",
+    "frame": [0, 0, 1257, 2500],
+    "grid": 1,
+    "file": "58cf1d6286b4cec653c438381ce996790f9ba4ef5b9e5614e66f10ab4fe65663"
+  },
+  "troubadour-apex-travel-backpack-33l-sketch-side.svg": {
+    "raw": "4ad276c76d539a4e0685371a799469d77a379cb2b3aba15e8019d985d0ad10e2",
+    "frame": [0, 0, 1647, 2500],
+    "grid": 1,
+    "file": "4941bb3a493b36682c2f1484d4fd0dbef33e7ba7f21eeb139f878554ea15eb06"
+  }
+}

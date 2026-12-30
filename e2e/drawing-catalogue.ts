@@ -1,10 +1,11 @@
 import { execFileSync } from "node:child_process";
 import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { basename, dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { cleanDrawing, inkFrame, loadDrawings, viewBoxOf } from "../apps/web/build/drawings.ts";
+import { loadDrawings, viewBoxOf } from "../apps/web/build/drawings.ts";
 import { isBackpack } from "../apps/web/build/later-cards.ts";
+import { PREPARED_ROWS, readRows } from "../apps/web/build/prepared-drawings.ts";
 import { combinedListings } from "../apps/web/src/directory.ts";
 import { drawingViews, pageScale } from "../apps/web/src/drawing-scale.ts";
 import type { DrawingPanelSet } from "../apps/web/src/drawing-sets.ts";
@@ -163,10 +164,14 @@ export function drawingAt(slug: string, src: string | null | undefined): Drawing
   return drawing;
 }
 
-/** A committed view's frame, which its body's figures are measured in, and that frame trimmed to its ink, as served. */
+/** A view's raw frame, which its body's figures are measured in, and that frame trimmed to its ink, as served. */
 export function drawingFrames(code: string, view: View): { whole: ViewBox; trim: ViewBox } {
-  const cleaned = cleanDrawing(readFileSync(join(REPO, drawingFile(code, view)), "utf8"));
-  return { whole: viewBoxOf(cleaned), trim: inkFrame(cleaned) };
+  const file = join(REPO, drawingFile(code, view));
+  const row = readRows(code, readFileSync(join(dirname(file), PREPARED_ROWS), "utf8"))[basename(file)];
+  if (!row) throw new Error(`${file} has no row`);
+  const [x, y, width, height] = viewBoxOf(readFileSync(file, "utf8"));
+  const { frame, grid } = row;
+  return { whole: frame, trim: [x / grid, y / grid, width / grid, height / grid] };
 }
 
 /**

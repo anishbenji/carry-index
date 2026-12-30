@@ -20,7 +20,7 @@ afterAll(() => rmSync(dir, { recursive: true, force: true }));
 
 type Rows = PublicModel["drawings"];
 const load = (model: PublicModel, drawings: (rows: Rows) => Rows = (rows) => rows) =>
-  loadDrawings(dir, [{ ...model, drawings: drawings(model.drawings) }], {}, BODY_CENTRES, (text) => text);
+  loadDrawings(dir, [{ ...model, drawings: drawings(model.drawings) }], {}, BODY_CENTRES);
 
 it("loads every set of a bag that has several", () => {
   expect(Object.keys(load(pouch).sets)).toEqual([
@@ -55,7 +55,7 @@ it("puts a bag that expands in the class of the size its page opens on", () => {
 it("stops on a view too wide for a list only at the size a list draws", () => {
   // A body of 60 units in a frame of 440 or 620 makes the front far wider than a phone's row.
   const wide = (code: string, height: number) => () =>
-    loadDrawings(dir, [pack], { [code]: { front: [200, 260, [0, 0, 310, height]] } }, BODY_CENTRES, (text) => text);
+    loadDrawings(dir, [pack], { [code]: { front: [200, 260, [0, 0, 310, height]] } }, BODY_CENTRES);
   expect(wide("example-roll", 440)).toThrow(/example-roll-sketch-front.*px wide on a list, over the 305 px/);
   expect(wide("example-roll-open", 620)).not.toThrow();
 });
@@ -119,7 +119,7 @@ it("stops when a state loses a drawing or its length, and when another set is a 
   delete lengths["example-cinch"];
   const centres = { ...BODY_CENTRES, "example-cinch": { front: null, side: null, back: null } } as typeof BODY_CENTRES;
   const rows = STATE_BAG.drawings.filter(({ view, state }) => state || view !== "front");
-  expect(() => loadDrawings(dir, [{ ...STATE_BAG, drawings: rows }], {}, centres, (text) => text)).toThrow(
+  expect(() => loadDrawings(dir, [{ ...STATE_BAG, drawings: rows }], {}, centres)).toThrow(
     /example-cinch.*only a state/,
   );
 });

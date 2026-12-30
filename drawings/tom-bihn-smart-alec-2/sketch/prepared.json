@@ -1,0 +1,26 @@
+{
+  "tom-bihn-smart-alec-2-sketch-back.svg": {
+    "raw": "59427eccf0d550ff7eefb7d0d0c9630647715c2edfb40899166f9a65e1c2b6d2",
+    "frame": [9, 14, 899, 1317],
+    "grid": 1,
+    "file": "6c86c03bda368d17c6f6a91a1b134c06329795f65df3eca5b2290c06132af9da"
+  },
+  "tom-bihn-smart-alec-2-sketch-front.svg": {
+    "raw": "85d4576716db805c89ed1b357e2841405807a6a7a934e9279996a72c86935fa7",
+    "frame": [9, 13, 891, 1252],
+    "grid": 1,
+    "file": "ccbee47f753d96362776cb56d6f773b5ff9285efc5ba765527993166a8ab2fba"
+  },
+  "tom-bihn-smart-alec-2-sketch-iso.svg": {
+    "raw": "7b14060a20f8302a40147d7032520abc9a3f97a90fb9dde225bdfffe933f06ef",
+    "frame": [7, 9, 892, 1316],
+    "grid": 1,
+    "file": "146b5446298de52cd7827908cda20350c987277de8b832a0399dabfc37b2d28a"
+  },
+  "tom-bihn-smart-alec-2-sketch-open.svg": {
+    "raw": "24e8afa49f311faf76f100880a7df17e23298363e6a367df9a6bb2b644eb7e0b",
+    "frame": [7, 10, 996, 1305],
+    "grid": 1,
+    "file": "3d0437b790e29817ce1430dbf7b4745bc02527d17bfb8e7ece51d4523249a649"
+  }
+}

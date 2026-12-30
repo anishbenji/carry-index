@@ -1,0 +1,26 @@
+{
+  "thule-aion-sling-2l-sketch-back.svg": {
+    "raw": "00a4da9a208a84abdb58ecf88c1585bf52ebf45bd85ef9eaa8517a0f4a9a082f",
+    "frame": [0, 0, 4094, 2500],
+    "grid": 1,
+    "file": "a787cfe0a5312a84b4d47c7a2ee5fe5e16f0388f2edca63e2669510c6398afc1"
+  },
+  "thule-aion-sling-2l-sketch-front.svg": {
+    "raw": "7e5d7b14e4db6b25b0b33a3b85a4ba76b8ade858878f9128f1ab840dd7371c87",
+    "frame": [0, 0, 4013, 2500],
+    "grid": 1,
+    "file": "8ce64e9f4aa2a02ed6cf4174ba44278d7b4d2b06c1b4339b6f0693d381e8de03"
+  },
+  "thule-aion-sling-2l-sketch-iso.svg": {
+    "raw": "2f9fa2e3df8d2dfee8311fd6d32db35c54ddd82f92fcc7c526161675cec6012c",
+    "frame": [0, 0, 3471, 2500],
+    "grid": 1,
+    "file": "dfe298ca8ac4ac60572cfc43ea3fcda3b24b9178be4c05b6680b67a79eae25a9"
+  },
+  "thule-aion-sling-2l-sketch-open.svg": {
+    "raw": "7f2cdb1b78a3d8ebd830c4fc9548d840b5f613635ed7151537d98afb193c7db3",
+    "frame": [0, 0, 5492, 2500],
+    "grid": 1,
+    "file": "64985f590643ede05db9b8f75dcbfd26756220f46ef56a0860e7cdf4488ff1be"
+  }
+}

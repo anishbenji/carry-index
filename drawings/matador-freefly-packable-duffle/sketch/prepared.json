@@ -1,0 +1,26 @@
+{
+  "matador-freefly-packable-duffle-sketch-back.svg": {
+    "raw": "2511d9acaa99dc3e68de18597eb5ec5e192b4108c4c29e1dfccd608dc6111f57",
+    "frame": [43, 1137, 1112, 874],
+    "grid": 1,
+    "file": "ab3c1b15cad01e6240febde070454397003e77ee88e10e60d973138d8cdca575"
+  },
+  "matador-freefly-packable-duffle-sketch-front.svg": {
+    "raw": "43917919ad7bc5a9035fd78dcaa10fa39e0ae004d877d9d94b29ee60da9ba043",
+    "frame": [45, 106, 1111, 930],
+    "grid": 1,
+    "file": "85e2f0c98072fcadcf501901899d6245af95e44ef7eeb63c16fde4d69d9bf878"
+  },
+  "matador-freefly-packable-duffle-sketch-iso.svg": {
+    "raw": "3ac5f1128f7698575da96b46e87be3d69911baa4fabd519d3d8509905f687b40",
+    "frame": [1225, 197, 1159, 768],
+    "grid": 1,
+    "file": "d2177346aac4f6dba06beb2710755f0ea12b66e0b8d06d18b3261ef42c0fb37b"
+  },
+  "matador-freefly-packable-duffle-sketch-side.svg": {
+    "raw": "6843d7aa90aacf39fbf0abd05cb6bb05e8ba42ee951448dbd47edf84041f9738",
+    "frame": [1535, 1138, 523, 858],
+    "grid": 1,
+    "file": "211c68c1c2fd08a72635fe4310e77e3229ac8468903b05e54c7d3b0dbacc08b5"
+  }
+}

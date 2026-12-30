@@ -1,0 +1,26 @@
+{
+  "aer-gym-tote-2-sketch-back.svg": {
+    "raw": "3a8745fc115e20370aee2a5543a0ab2adaf480c742bede386cb0979c63a4fe74",
+    "frame": [226, 92, 746, 1015],
+    "grid": 1,
+    "file": "efcd7a9fdb7aa926623987cc3cc1157b224c1a6b45fc100e502193c520f2ca6c"
+  },
+  "aer-gym-tote-2-sketch-front.svg": {
+    "raw": "7817f01a422d443def7b7ae2e9fea5a44e08762005f4c809dd06e5baf3876c6a",
+    "frame": [231, 98, 737, 1005],
+    "grid": 1,
+    "file": "ab13f02bf6e870c9fba0939cb6eeb58a62d6bba93d1dfcd136bd91e3b04f49c0"
+  },
+  "aer-gym-tote-2-sketch-iso.svg": {
+    "raw": "b292e23d6ce2edf616cd9d41286f3cf75ac6b0411c2a3a145fa69983b04eb909",
+    "frame": [202, 75, 495, 771],
+    "grid": 1,
+    "file": "cdd830347baaf4626c398e9b3bd88c5eccb24ca7d80e030a749d80913ed44b9b"
+  },
+  "aer-gym-tote-2-sketch-side.svg": {
+    "raw": "cbcd6784c20509ead0675ed6169ae98e1b717647e3d61b1cc1335a3097a9266f",
+    "frame": [410, 111, 355, 990],
+    "grid": 1,
+    "file": "9cff949f6e00de720eb8dab3029d3c4a6c6ace60803c68592d45eecf73675587"
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "able-carry-daybreaker-2-sketch-back.svg": {
+    "raw": "1d4e764d2f3d152ca8c305dcac8542a7b25864fded3a6ae164a60e601f453ad3",
+    "frame": [0, 0, 778, 1120],
+    "grid": 3,
+    "file": "291db900c2b0598b86a0fe71be09b327097636de84c8f022d47793bcc3ac040a"
+  },
+  "able-carry-daybreaker-2-sketch-front.svg": {
+    "raw": "f2b4d00de47e040ed6c614c07c254cc1bc6ecbf0baedd48fb775a05be9fb4809",
+    "frame": [0, 0, 612, 1032],
+    "grid": 3,
+    "file": "1e020b2e95ce435bbd154ab51054367bde8516eb48d7a3e2e010e68f16e39c9a"
+  },
+  "able-carry-daybreaker-2-sketch-iso.svg": {
+    "raw": "c6c9bf38a4f407c4fadba33b85c3ab6028b1178dda33b65a236963ad7f37ee27",
+    "frame": [0, 0, 654, 1032],
+    "grid": 3,
+    "file": "89b969f8477805c29fa96ff8dab4b86a2ce5ec08c51f8031c2a18a61a1a5448f"
+  },
+  "able-carry-daybreaker-2-sketch-open.svg": {
+    "raw": "d9b1e6423722fc1c0b5c48f8816dccc6aa67584bbe184a9986fd7e27ec43f6f3",
+    "frame": [0, 0, 2351, 2566],
+    "grid": 1,
+    "file": "472111f45d141eefe472ae2e4ffefb77618bd44e189548b4cd1d28763432255f"
+  },
+  "able-carry-daybreaker-2-sketch-side.svg": {
+    "raw": "9c01f844347fad14267860b7f20ab9b3a07b10698e5cc00e52c88a4af5a5be50",
+    "frame": [0, 0, 500, 1122],
+    "grid": 1,
+    "file": "c7bfb2cdd83396a9477b8215f9be054b8276213471038ffafa1d65a87d9068d9"
+  }
+}

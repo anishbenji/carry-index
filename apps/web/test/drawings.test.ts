@@ -9,6 +9,7 @@ import { join } from "node:path";
 import type { PublicCatalogue } from "@cj/schema";
 import { beforeAll, describe, expect, it } from "vitest";
 import { inputReader } from "../../../packages/deploy/src/repo-read.ts";
+import { absolutePoints } from "../../../tools/drawings/against-raw.ts";
 import { imageSource, sheetDrawings } from "../../../tools/drawings/compare-cli.ts";
 import { BODY_FINGERPRINTS } from "../build/drawing-fingerprints.ts";
 import {
@@ -16,7 +17,6 @@ import {
   cleanFigure,
   compactDrawing,
   drawingAddress,
-  fingerprint,
   gridDrawing,
   inkFrame,
   isAllowListedName,
@@ -30,6 +30,8 @@ import {
   viewBoxOf,
   viewBoxSize,
 } from "../build/drawings.ts";
+import type { PreparedRow, PreparedRows } from "../build/prepared-drawings.ts";
+import { digest, readRows, writeRows } from "../build/prepared-drawings.ts";
 import { edgeBytes } from "../build/site.ts";
 import { drawingViews, viewHang, viewSize } from "../src/drawing-scale.ts";
 import { setKey } from "../src/drawing-sets.ts";
@@ -53,6 +55,7 @@ import {
   VIEWS,
 } from "../src/drawings.ts";
 import { drawingKeys } from "./drawing-keys.ts";
+import { prepareFixtures } from "./prepare-fixtures.ts";
 
 const REPO = new URL("../../../", import.meta.url).pathname;
 const byName = (a: string, b: string) => a.localeCompare(b);
@@ -66,13 +69,18 @@ function cleanedSketch(file: string, svg = readFileSync(`${REPO}${file}`, "utf8"
   }
 }
 
-const viewBoxes = new Map<string, ViewBox>();
-function committedViewBox(code: string, view: View): ViewBox {
-  const file = drawingFile(code, view);
-  const box = viewBoxes.get(file) ?? viewBoxOf(cleanedSketch(file));
-  viewBoxes.set(file, box);
-  return box;
+const rowsBySet = new Map<string, PreparedRows>();
+/** What the import recorded of a committed drawing: the frame of its raw drawing, and its grid. */
+function committedRow(file: string): PreparedRow {
+  const [set = "", , name = ""] = file.split("/").slice(1);
+  const rows = rowsBySet.get(set) ?? readRows(set, readFileSync(`${REPO}drawings/${set}/sketch/prepared.json`, "utf8"));
+  rowsBySet.set(set, rows);
+  const row = rows[name];
+  if (!row) throw new Error(`${file} has no row`);
+  return row;
 }
+/** The raw drawing's frame, which a view's body is measured in. */
+const committedViewBox = (code: string, view: View): ViewBox => committedRow(drawingFile(code, view)).frame;
 
 function committedBox<V extends View>(code: string, view: V): NonNullable<BodyBoxes[V]> {
   const box = BODY_BOXES[code]?.[view];
@@ -149,78 +157,12 @@ const isState = (key: string) => /#[A-Z0-9]/.test(key);
 let committed: Loaded | undefined;
 /** Every committed set with its figures. Its drawings are read and checked but not served, so its addresses are not the site's. */
 const loadCommitted = () => {
-  committed ??= loadDrawings(REPO, approvals(REPO), BODY_BOXES, BODY_CENTRES, (text) => text);
+  committed ??= loadDrawings(REPO, approvals(REPO), BODY_BOXES, BODY_CENTRES);
   return committed;
 };
 const committedSets = () => loadCommitted().sets;
 // Four tests read these sets; no one of them should pay for reading every drawing inside its own time limit.
 beforeAll(() => void committedSets());
-
-const COMPACTED_TODAY = new Set([
-  "cicada",
-  "cpp2",
-  "ct15l",
-  "ct15p",
-  "ct21l",
-  "ct21p",
-  "ctb26",
-  "dfly",
-  "edx",
-  "slite",
-  "tp4",
-  "wlh30",
-]);
-
-// Independent of the build's converter, so the two cannot share a mistake.
-function absolutePoints(d: string, add = (a: number, b: number) => a + b): Array<{ cmd: string; pts: number[] }> {
-  const tokens = d.match(/[MLQCSZmlqcsz]|[-+]?(?:\d+\.?\d*|\.\d+)/g) ?? [];
-  const out: Array<{ cmd: string; pts: number[] }> = [];
-  let x = 0;
-  let y = 0;
-  let startX = 0;
-  let startY = 0;
-  let cmd = "";
-  let i = 0;
-  while (i < tokens.length) {
-    const token = tokens[i] ?? "";
-    if (/[A-Za-z]/.test(token)) {
-      cmd = token;
-      i++;
-      if (cmd === "Z" || cmd === "z") {
-        out.push({ cmd: "Z", pts: [] });
-        x = startX;
-        y = startY;
-        continue;
-      }
-    } else if (cmd === "M") cmd = "L";
-    else if (cmd === "m") cmd = "l";
-    const rel = cmd === cmd.toLowerCase();
-    const count = { Q: 4, S: 4, C: 6 }[cmd.toUpperCase()] ?? 2;
-    const args = tokens.slice(i, i + count).map(Number);
-    i += count;
-    const pts = args.map((v, k) => (rel ? add(k % 2 === 0 ? x : y, v) : v));
-    out.push({ cmd: cmd.toUpperCase(), pts });
-    x = pts[count - 2] ?? x;
-    y = pts[count - 1] ?? y;
-    if (cmd === "M" || cmd === "m") {
-      startX = x;
-      startY = y;
-    }
-  }
-  return out;
-}
-
-// Four tests read the forms of every committed drawing, so each drawing is redrawn once for all of them.
-const forms = new Map<string, { before: string; after: string; ungridded: string }>();
-const formsOf = (file: string) => {
-  let form = forms.get(file);
-  if (!form) {
-    const before = cleanedSketch(file);
-    form = { before, after: servedDrawing(before), ungridded: compactDrawing(before) };
-    forms.set(file, form);
-  }
-  return form;
-};
 
 const pathData = (svg: string): string[] => [...svg.matchAll(/<path\b[^>]*\sd="([^"]*)"/g)].map((m) => m[1] ?? "");
 
@@ -588,50 +530,16 @@ describe("relativePathData", () => {
 });
 
 describe("compactDrawing", () => {
-  const committed = Object.values(DRAWINGS).flatMap((code) =>
-    expectedViews(code).map((view) => ({ code, view, file: drawingFile(code, view) })),
-  );
-
-  it.each(committed)(
-    "changes only the path data of the committed drawing $code $view, recovering each absolute point within 0.05",
-    ({ code, file }) => {
-      const { before, ungridded: after } = formsOf(file);
-      const strip = (svg: string) => svg.replace(/(<path\b[^>]*\sd=")[^"]*"/g, '$1"');
-      expect(strip(after), file).toBe(strip(before));
-      const [inputs, outputs] = [pathData(before), pathData(after)];
-      expect(outputs.length, file).toBe(inputs.length);
-      for (const [k, d] of inputs.entries()) {
-        if (/[^MLQZmlqz\d\s,.eE+-]/.test(d)) {
-          expect(outputs[k], `${file} path ${k}`).toBe(d);
-          continue;
-        }
-        const want = absolutePoints(d);
-        const got = absolutePoints(outputs[k] ?? "");
-        expect(got.map((c) => c.cmd).join(""), file).toBe(want.map((c) => c.cmd).join(""));
-        const worst = Math.max(
-          0,
-          ...want.flatMap((c, n) => c.pts.map((v, m) => Math.abs(v - (got[n]?.pts[m] ?? NaN)))),
-        );
-        expect(worst, `${file} path ${k}`).toBeLessThanOrEqual(0.05);
-      }
-      expect(after.length, file).toBeLessThanOrEqual(before.length);
-      if (COMPACTED_TODAY.has(code)) expect(after.length, file).toBeLessThan(before.length * 0.7);
-    },
-  );
-
-  it("still covers every drawing set it covered when compaction was added", () => {
-    expect([...COMPACTED_TODAY].filter((code) => !Object.values(DRAWINGS).includes(code))).toEqual([]);
-  });
-
   // `gridDrawing` leaves a fractional frame off the grid, and only the slow browser comparison sees what that costs.
   it("has a whole-number frame on every committed drawing", () => {
     const fractional = committedSketches().filter(
-      (file) => !viewBoxOf(readFileSync(`${REPO}${file}`, "utf8")).every(Number.isInteger),
+      (file) =>
+        ![...viewBoxOf(readFileSync(`${REPO}${file}`, "utf8")), ...committedRow(file).frame].every(Number.isInteger),
     );
     expect(fractional).toEqual([]);
   });
 
-  it("keeps a stroked path where the source draws it when a browser adds its steps up in 32-bit floats", () => {
+  it("keeps a path where the source draws it when a browser adds its steps up in 32-bit floats", () => {
     const { fround } = Math;
     const points = Array.from(
       { length: 400 },
@@ -655,6 +563,9 @@ describe("compactDrawing", () => {
       expect(strays(d, 'fill="#111"')).toBeGreaterThan(0.001);
       expect(strays(d, 'fill="none" stroke="#111"')).toBeLessThanOrEqual(0.0001);
     }
+    // A long filled path may drift no further than a hundredth of a unit: without a limit this one ends 0.3 away.
+    const long = `M${Array.from({ length: 3000 }, (_, i) => `${(2100.1 + i * 0.1).toFixed(1)} ${2000 + (i % 2)}`).join(" ")}Z`;
+    expect(strays(long, 'fill="#111"')).toBeLessThanOrEqual(0.01);
   });
 
   it("rewrites only the d attribute of the path elements the tokenizer finds, never text elsewhere", () => {
@@ -680,34 +591,6 @@ describe("compactDrawing", () => {
     }
   });
 });
-
-function outlines(d: string): Array<Array<[number, number]>> {
-  const out: Array<Array<[number, number]>> = [];
-  for (const { cmd, pts } of absolutePoints(d)) {
-    if (cmd === "M") out.push([]);
-    const outline = out.at(-1);
-    if (cmd === "Z") outline?.push([...(outline[0] as [number, number])]);
-    else outline?.push([pts[0] ?? Number.NaN, pts[1] ?? Number.NaN]);
-  }
-  return out;
-}
-
-function toSegment(p: [number, number], a: [number, number], b: [number, number]): number {
-  const [dx, dy] = [b[0] - a[0], b[1] - a[1]];
-  const length = dx * dx + dy * dy;
-  const t = length === 0 ? 0 : Math.max(0, Math.min(1, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / length));
-  return Math.hypot(p[0] - a[0] - t * dx, p[1] - a[1] - t * dy);
-}
-
-function strayPoint(points: Array<[number, number]>, outline: Array<[number, number]>): [number, number] | undefined {
-  let at = 0;
-  return points.find((p) => {
-    const away = () =>
-      toSegment(p, outline[at] as [number, number], outline[at + 1] ?? (outline[at] as [number, number]));
-    while (at < outline.length - 1 && away() > 1 / 3) at++;
-    return away() > 1 / 3;
-  });
-}
 
 describe("gridDrawing", () => {
   const plain = (d: string, viewBox = "0 0 100 100") =>
@@ -820,24 +703,6 @@ describe("gridDrawing", () => {
   const committed = Object.values(DRAWINGS).flatMap((code) =>
     expectedViews(code).map((view) => ({ code, view, file: drawingFile(code, view) })),
   );
-  it.each(committed)("keeps the shape of $code $view as served: every point within 1/3 of a unit", ({ file }) => {
-    const { before, after, ungridded } = formsOf(file);
-    if (after === ungridded) {
-      expect(after).toBe(ungridded);
-      return;
-    }
-    expect(viewBoxOf(after)).toEqual(viewBoxOf(before).map((n) => n * 3));
-    const [inputs, outputs] = [pathData(before).flatMap(outlines), pathData(after).flatMap(outlines)];
-    expect(outputs.length, file).toBe(inputs.length);
-    for (const [k, input] of inputs.entries()) {
-      const output = (outputs[k] ?? []).map(([x, y]): [number, number] => [x / 3, y / 3]);
-      const missed = strayPoint(input, output) ?? strayPoint(output, input);
-      if (missed) expect.fail(`${file} outline ${k}: the point ${missed} is more than 1/3 of a unit away`);
-      const end = output.at(-1) as [number, number];
-      expect(Math.hypot(end[0] - (input.at(-1)?.[0] ?? 0), end[1] - (input.at(-1)?.[1] ?? 0))).toBeLessThan(1 / 3);
-    }
-  });
-
   it("allows tiny outlines to flatten to lines within one drawing-wide area limit", () => {
     const fullSize = (d: string) => plain(d, "0 0 580 1000");
     const body = "M0 0 50 0 50 50Z";
@@ -874,18 +739,18 @@ describe("gridDrawing", () => {
   });
 
   it("serves the Civic Travel Bag front on the smaller grid while protecting other collapsing outlines", () => {
-    const before = cleanDrawing(readFileSync(`${REPO}${drawingFile("ctb26", "front")}`, "utf8"));
-    const after = servedDrawing(before);
-    expect(viewBoxOf(after)).toEqual(viewBoxOf(before).map((n) => n * 3));
-    expect(edgeBytes(after)).toBeLessThan(0.75 * edgeBytes(compactDrawing(before)));
+    const file = drawingFile("ctb26", "front");
+    expect(committedRow(file).grid).toBe(3);
+    // What its raw drawing took off the grid.
+    expect(edgeBytes(readFileSync(`${REPO}${file}`, "utf8"))).toBeLessThan(0.75 * 4986);
     const other = plain("M2089.6 1905 2089.5 1904.2 2089.6 1903.7 2089.8 1904.7Z", "1349 1674 907 1390");
     expect(gridDrawing(other)).toBe(other);
   });
 
   // The grid is for filled outlines: a drawing with a stroke keeps its own lines, so it is not one the grid can redraw.
-  const filled = committed.filter(({ file }) => !/\bstroke="(?!none")/.test(formsOf(file).before));
-  it("redraws most of the committed drawings made of filled outlines, so the test above checks the grid", () => {
-    const redrawn = filled.filter(({ file }) => formsOf(file).after !== formsOf(file).ungridded);
+  const filled = committed.filter(({ file }) => !/\bstroke="(?!none")/.test(readFileSync(`${REPO}${file}`, "utf8")));
+  it("redraws most of the committed drawings made of filled outlines", () => {
+    const redrawn = filled.filter(({ file }) => committedRow(file).grid === 3);
     expect(redrawn.length).toBeGreaterThan(filled.length * 0.8);
   });
 });
@@ -981,11 +846,11 @@ describe("inkFrame: the frame a page draws a drawing in", () => {
       expect(() => inkFrame(svg(content)), content).toThrow(`cannot trim its frame to its ink: found ${found}`);
   });
 
-  it("trims every committed drawing", () => {
+  it("trims every committed drawing", { timeout: 60_000 }, () => {
     for (const file of committedSketches()) {
-      const cleaned = cleanedSketch(file);
-      const [whole, frame] = [viewBoxOf(cleaned), inkFrame(cleaned)];
-      expect(frame[2] * frame[3], file).toBeLessThan(whole[2] * whole[3]);
+      const { frame: whole, grid } = committedRow(file);
+      const committed = viewBoxOf(readFileSync(`${REPO}${file}`, "utf8")).map((n) => n / grid) as [...ViewBox];
+      expect(committed[2] * committed[3], file).toBeLessThan(whole[2] * whole[3]);
     }
   });
 });
@@ -1046,19 +911,18 @@ describe("loadDrawings", () => {
         expect(name).toMatch(/^drawings\/[a-z0-9-]+\/sketch\/[a-z0-9-]+\.svg$/);
         expect(text.startsWith("<svg")).toBe(true);
         expect(text).not.toMatch(/<metadata|c2pa/);
-        const { before, after } = formsOf(name);
-        expect(frameless(text), name).toBe(frameless(after));
-        const [frame, grid] = [viewBoxOf(text), viewBoxOf(after)[2] / viewBoxOf(before)[2]];
+        expect(text, name).toBe(readFileSync(`${REPO}${name}`, "utf8"));
+        const [frame, { grid }] = [viewBoxOf(text), committedRow(name)];
         for (const margin of margins(text, frame)) {
           expect(margin / grid, name).toBeGreaterThan(-0.5);
           expect(margin / grid, name).toBeLessThan(1.5);
         }
       }
-      // A sharing card is drawn from the whole committed frame.
-      expect([...pictures.values()]).toEqual(
-        mapped.map(
-          ([, code]) => formsOf(drawingFile(code, expectedViews(code).includes("iso") ? "iso" : "front")).before,
-        ),
+      // A sharing card is drawn in the raw drawing's whole frame.
+      const shown = mapped.map(([, code]) => drawingFile(code, expectedViews(code).includes("iso") ? "iso" : "front"));
+      expect([...pictures.values()].map(frameless)).toEqual(shown.map((file) => frameless(files.get(file) ?? "")));
+      expect([...pictures.values()].map(viewBoxOf)).toEqual(
+        shown.map((file) => committedRow(file).frame.map((n) => n * committedRow(file).grid)),
       );
     },
   );
@@ -1211,7 +1075,7 @@ describe("drawing classes", () => {
       const models = approvals(REPO)
         .filter((model) => model.slug === slug)
         .map((model) => ({ ...model, builds: [{ dimensionsMm: size }] }));
-      return () => loadDrawings(REPO, models, undefined, undefined, undefined, undefined, edges);
+      return () => loadDrawings(REPO, models, undefined, undefined, undefined, edges);
     };
     const front = drawingFile(code, "front");
     expect(load({ [code]: [left, right] })).not.toThrow();
@@ -1276,6 +1140,7 @@ describe("loadDrawings without the extra views", () => {
           writeFileSync(join(repo, drawingFile(code, view)), SVG);
         }
       }
+      prepareFixtures(repo);
       const { files, pictures, ...loaded } = loadDrawings(repo, approvals(`${repo}/`), {}, SYNTHETIC_CENTRES);
       const sets = everySet(loaded);
       expect(files.size).toBe(Object.keys(DRAWINGS).length * 2);
@@ -1302,6 +1167,7 @@ describe("loadDrawings reads only the catalogue's approved drawings (35 r8, P1)"
       for (const view of ["front", "side", "back", "iso"] as const)
         writeFileSync(join(root, drawingFile(code, view)), SVG);
     }
+    prepareFixtures(root);
     return { repo: `${root}/`, done: () => rmSync(root, { recursive: true, force: true }) };
   }
   const [[slug, code] = ["", ""]] = Object.entries(DRAWINGS);
@@ -1314,6 +1180,7 @@ describe("loadDrawings reads only the catalogue's approved drawings (35 r8, P1)"
       const centres = { ...SYNTHETIC_CENTRES, [code]: { front: [5, 10], side: null, back: [5, 10] } } as const;
       expect(() => loadDrawings(repo, approved, {}, centres)).toThrow(/conflicts/);
       rmSync(repo + drawingFile(code, "side"));
+      prepareFixtures(repo);
       expect(() => loadDrawings(repo, [{ slug, drawings: [] }], {}, SYNTHETIC_CENTRES)).toThrow(/sketch-side/);
       const three = approvals(repo).filter((m) => m.slug === slug);
       expect(() => loadDrawings(repo, three, {}, SYNTHETIC_CENTRES)).toThrow(/sketch-side/);
@@ -1325,6 +1192,7 @@ describe("loadDrawings reads only the catalogue's approved drawings (35 r8, P1)"
       expect(sets[slug]?.back).toMatchObject({ scale: 2, below: 5 });
       expect(sets[slug]?.iso?.scale).toBe(1);
       writeFileSync(repo + drawingFile(code, "side"), SVG);
+      prepareFixtures(repo);
       const restored = loadDrawings(
         repo,
         approved,
@@ -1337,6 +1205,7 @@ describe("loadDrawings reads only the catalogue's approved drawings (35 r8, P1)"
       expect(restored.sets[slug]?.front.scale).toBe(sets[slug]?.front.scale);
       expect(restored.sets[slug]?.back?.scale).toBe(sets[slug]?.back?.scale);
       rmSync(repo + drawingFile(code, "side"));
+      prepareFixtures(repo);
       rmSync(repo + drawingFile(code, "iso"));
       expect(() =>
         loadDrawings(
@@ -1357,7 +1226,12 @@ describe("loadDrawings reads only the catalogue's approved drawings (35 r8, P1)"
       const { writeFileSync } = await import("node:fs");
       const file = drawingFile(code, "back");
       const approved = approvals(repo).filter((m) => m.slug === slug);
-      writeFileSync(repo + file, SVG.replace("</svg>", '<path fill="#fff" d="M0 0L1 1Z"/></svg>'));
+      const rows = `${repo}drawings/${code}/sketch/prepared.json`;
+      const white = SVG.replace("</svg>", '<path fill="#fff" d="M0 0L1 1Z"/></svg>');
+      const listed = readRows(code, readFileSync(rows, "utf8"));
+      const row = listed[`${code}-sketch-back.svg`] as PreparedRow;
+      writeFileSync(rows, writeRows({ ...listed, [`${code}-sketch-back.svg`]: { ...row, file: digest(white) } }));
+      writeFileSync(repo + file, white);
       expect(() => loadDrawings(repo, approved, {}, SYNTHETIC_CENTRES)).toThrow(
         `${file}: not a plain drawing: fill="#fff"`,
       );
@@ -1378,8 +1252,10 @@ describe("loadDrawings reads only the catalogue's approved drawings (35 r8, P1)"
       ];
       const pair = views("front", "iso");
       rmSync(repo + drawingFile(code, "side"));
+      prepareFixtures(repo);
       expect(() => loadDrawings(repo, views("front", "back", "iso"), boxes, row(null))).toThrow(/back view conflicts/);
       rmSync(repo + drawingFile(code, "back"));
+      prepareFixtures(repo);
       expect(() => loadDrawings(repo, pair, boxes, row([5, 10]))).toThrow(/sketch-back/);
       expect(() => loadDrawings(repo, pair, boxes, SYNTHETIC_CENTRES)).toThrow(/sketch-side/);
       const { sets, files, pictures } = loadDrawings(repo, pair, boxes, row(null));
@@ -1426,6 +1302,7 @@ describe("loadDrawings reads only the catalogue's approved drawings (35 r8, P1)"
     try {
       const { rmSync, writeFileSync } = await import("node:fs");
       rmSync(repo + drawingFile(code, "side"));
+      prepareFixtures(repo);
       const models = approvals(repo)
         .filter((m) => m.slug === slug)
         .map((m) => ({ ...m, builds: [{ dimensionsMm: { height: 100, width: 200 } }] }));
@@ -1437,7 +1314,11 @@ describe("loadDrawings reads only the catalogue's approved drawings (35 r8, P1)"
       expect(set?.back).toMatchObject({ scale: 2 });
       expect(set?.back?.tilt).toBeUndefined();
       // A trimmed frame moves the point its lines turn about, and not the place they mark: 1 unit left and 4 down here.
-      writeFileSync(repo + drawingFile(code, "front"), SVG.replace(/ d="[^"]*"/, ' d="M0 8L8 8L8 20L0 20Z"'));
+      writeFileSync(
+        repo + drawingFile(code, "front"),
+        SVG.replace(/ d="[^"]*"/, ' d="M0.0 8.0L8.0 8.0L8.0 20.0L0.0 20.0Z"'),
+      );
+      prepareFixtures(repo);
       const trimmed = loadDrawings(repo, models, boxes, centres).sets[slug]?.front;
       expect([trimmed?.width, trimmed?.height, trimmed?.scale]).toEqual([8, 12, 3]);
       const [middle, right] = [Math.SQRT1_2, 0.05 * 20];
@@ -1460,6 +1341,7 @@ describe("loadDrawings reads only the catalogue's approved drawings (35 r8, P1)"
         const file = drawingFile(code, view);
         const { writeFileSync } = await import("node:fs");
         writeFileSync(repo + file, SVG);
+        prepareFixtures(repo);
         const [model] = approvals(repo);
         if (!model) throw new Error("missing fixture");
         const load = (path: string) =>
@@ -1519,6 +1401,7 @@ describe("loadDrawings reads only the catalogue's approved drawings (35 r8, P1)"
       const third = open(drawingFile(code, "open-3"), "Card slots");
       const rows = [second, first, third];
       for (const { file } of rows) writeFileSync(repo + file, SVG);
+      prepareFixtures(repo);
       const load = (extras: typeof rows) =>
         loadDrawings(repo, [{ slug, drawings: [...model.drawings, ...extras] }], {}, SYNTHETIC_CENTRES);
       const { sets, files } = load(rows);
@@ -1573,15 +1456,43 @@ describe("loadDrawings reads only the catalogue's approved drawings (35 r8, P1)"
     }
   });
 
-  it("stops on a drawing whose ink it cannot measure, naming the file and what it found", async () => {
+  it("serves each drawing exactly as it is committed", async () => {
     const { repo, done } = await fullRepo();
     try {
-      const { writeFileSync } = await import("node:fs");
-      const file = drawingFile(code, "iso");
-      writeFileSync(repo + file, SVG.replace(/<path.*\/>/, '<g transform="translate(1 1)">$&</g>'));
-      expect(() => loadDrawings(repo, approvals(repo), {}, SYNTHETIC_CENTRES)).toThrow(
-        `${file}: cannot trim its frame to its ink: found transform="translate(1 1)"`,
+      const { files } = loadDrawings(repo, approvals(repo), {}, SYNTHETIC_CENTRES);
+      for (const [file, text] of files) expect(text, file).toBe(readFileSync(repo + file, "utf8"));
+    } finally {
+      done();
+    }
+  });
+
+  it("stops on a set whose drawings are not the ones the import tool wrote, naming the file", async () => {
+    const { repo, done } = await fullRepo();
+    try {
+      const { renameSync, rmSync, writeFileSync } = await import("node:fs");
+      const load = () => loadDrawings(repo, approvals(repo), {}, SYNTHETIC_CENTRES);
+      const [back, packed] = [drawingFile(code, "back"), drawingFile(code, "packed")];
+      const rows = `${repo}drawings/${code}/sketch/prepared.json`;
+      const prepared = readFileSync(repo + back, "utf8");
+
+      writeFileSync(repo + back, SVG);
+      expect(load, "a raw drawing in place of its prepared one").toThrow(`${back}: it is not the file in its row`);
+      writeFileSync(repo + back, prepared);
+      expect(load).not.toThrow();
+
+      writeFileSync(repo + packed, prepared);
+      expect(load, "a drawing no page shows").toThrow(`${code}-sketch-packed.svg: it has no row`);
+      rmSync(repo + packed);
+
+      const approved = approvals(repo);
+      renameSync(repo + back, `${repo}back.svg`);
+      expect(() => loadDrawings(repo, approved, {}, SYNTHETIC_CENTRES), "a row left behind").toThrow(
+        `${code}-sketch-back.svg: it has a row in prepared.json but no file`,
       );
+      renameSync(`${repo}back.svg`, repo + back);
+
+      rmSync(rows);
+      expect(load, "a set without rows").toThrow(/-sketch-\w+\.svg: it has no row/);
     } finally {
       done();
     }
@@ -1676,13 +1587,13 @@ describe("readSvgFile: regular files only, never more than the cap (35 r8, P2)",
   });
 
   it("refuses an approved drawing over the cap in loadDrawings, naming the file", async () => {
-    const { closeSync, mkdirSync, openSync, truncateSync, writeFileSync } = await import("node:fs");
+    const { mkdirSync, truncateSync, writeFileSync } = await import("node:fs");
     const { dir, done } = await tempFile();
     try {
       const [[slug, code] = ["", ""]] = Object.entries(DRAWINGS);
       mkdirSync(`${dir}/drawings/${code}/sketch`, { recursive: true });
-      writeFileSync(`${dir}/${drawingFile(code, "front")}`, SVG);
-      closeSync(openSync(`${dir}/${drawingFile(code, "side")}`, "w"));
+      for (const view of ["front", "side"] as const) writeFileSync(`${dir}/${drawingFile(code, view)}`, SVG);
+      prepareFixtures(dir);
       truncateSync(`${dir}/${drawingFile(code, "side")}`, 64 * 1024 * 1024);
       const models = [
         {
@@ -1723,9 +1634,7 @@ describe("loadDrawings reads through the guarded reader (35 r9, P1)", () => {
           drawings: (["front", "side"] as const).map((view) => ({ view, file: drawingFile(code, view) })),
         },
       ];
-      expect(() => loadDrawings(`${root}/`, models)).toThrow(
-        new RegExp(`^${drawingFile(code, "front")}: not a plain drawing: it is a link$`),
-      );
+      expect(() => loadDrawings(`${root}/`, models)).toThrow(new RegExp(`^drawings/${code}/sketch: it is a link$`));
     } finally {
       rmSync(root, { recursive: true, force: true });
       rmSync(elsewhere, { recursive: true, force: true });
@@ -2218,7 +2127,7 @@ describe("loadDrawings: the body tables must match the drawings", () => {
   it("draws nothing of a view the catalogue refuses, and the others the same without it", () => {
     const refused = only("ct21p", approvals(REPO, new Set(["ctactical-ct21-plus back"])));
     const { back: _, ...others } = committedSets()["ctactical-ct21-plus"] as DrawingSet;
-    const { sets } = loadDrawings(REPO, refused, BODY_BOXES, BODY_CENTRES, (text) => text);
+    const { sets } = loadDrawings(REPO, refused);
     expect(sets["ctactical-ct21-plus"]).toEqual(others);
   });
 
@@ -2230,9 +2139,8 @@ describe("loadDrawings: the body tables must match the drawings", () => {
 
   it("gives a ¾ its approved share, and stops on one for a set that is not mapped or that is not above 0", () => {
     const models = only("mmtm");
-    const args = [BODY_BOXES, BODY_CENTRES, (text: string) => text] as const;
     const load = (shares: Record<string, number>) => () =>
-      loadDrawings(REPO, models, ...args, undefined, undefined, shares);
+      loadDrawings(REPO, models, undefined, undefined, undefined, undefined, shares);
     const iso = (shares: Record<string, number>) => load(shares)().sets[models[0]?.slug ?? ""]?.iso;
     expect(iso({ mmtm: 0.7 })?.share).toBe(0.7);
     expect(iso({})).not.toHaveProperty("share");
@@ -2250,9 +2158,8 @@ describe("loadDrawings: the body tables must match the drawings", () => {
         loadDrawings(
           REPO,
           models.map((model) => ({ ...model, ...change })),
-          BODY_BOXES,
-          BODY_CENTRES,
-          (text) => text,
+          undefined,
+          undefined,
           undefined,
           undefined,
           shares,
@@ -2281,7 +2188,7 @@ describe("loadDrawings: the body tables must match the drawings", () => {
   it("stops on a front, side or back that has no body box to size it by", () => {
     const { mmtm, ...rest } = BODY_BOXES;
     const load = (boxes: typeof BODY_BOXES) => () =>
-      loadDrawings(REPO, only("mmtm"), boxes, BODY_CENTRES, (text) => text, BODY_FINGERPRINTS, {});
+      loadDrawings(REPO, only("mmtm"), boxes, BODY_CENTRES, BODY_FINGERPRINTS, {});
     expect(load(BODY_BOXES)).not.toThrow();
     for (const view of ["front", "side", "back"] as const) {
       const { [view]: _, ...others } = mmtm as BodyBoxes;
@@ -2309,13 +2216,14 @@ describe("loadDrawings: base alignment", () => {
       for (const view of ["front", "side", "back", "iso"] as const) {
         const drawing = sets[slug]?.[view];
         if (!drawing) continue;
-        const { before } = formsOf(drawingFile(code, view));
+        const file = drawingFile(code, view);
+        const { frame: whole, grid } = committedRow(file);
+        const trim = viewBoxOf(readFileSync(`${REPO}${file}`, "utf8")).map((n) => n / grid) as [...ViewBox];
         const box = view === "iso" ? undefined : BODY_BOXES[code]?.[view];
         if (!box || box[3] !== undefined) {
           expect(drawing.below, `${code} ${view}`).toBeUndefined();
           continue;
         }
-        const [whole, trim] = [viewBoxOf(before), inkFrame(before)];
         const foot = trim[1] + trim[3] - whole[1];
         expect(drawing.below, `${code} ${view}`).toBeCloseTo(Math.max(0, foot - box[1]), 10);
         // At any height the px under the base are that share of the drawing, so the base stands where the box says.
@@ -2341,17 +2249,15 @@ describe("BODY_FINGERPRINTS", () => {
 
   it("stops the build on a body redrawn inside the same frame, naming the file and what to do", () => {
     const load = (front: string) =>
-      loadDrawings(REPO, only(code), BODY_BOXES, BODY_CENTRES, (text) => text, {
+      loadDrawings(REPO, only(code), BODY_BOXES, BODY_CENTRES, {
         ...BODY_FINGERPRINTS,
         [code]: { ...BODY_FINGERPRINTS[code], front },
       });
-    const { before } = formsOf(drawingFile(code, "front"));
-    const redrawn = before.replace(/ d="M(\d)/, (_, digit: string) => ` d="M${(Number(digit) + 1) % 10}`);
-    expect(redrawn).not.toBe(before);
-    expect(viewBoxOf(redrawn)).toEqual(viewBoxOf(before));
-    expect(load(fingerprint(before)).sets[slug]).toBeDefined();
-    expect(() => load(fingerprint(redrawn))).toThrow(
-      new RegExp(`ct21p-sketch-front\\.svg: .*BODY_BOXES.*write ${fingerprint(before)} for its front view`),
+    // The body was measured on the raw drawing, whose hash the row holds.
+    const measured = committedRow(drawingFile(code, "front")).raw.slice(0, 8);
+    expect(load(measured).sets[slug]).toBeDefined();
+    expect(() => load("0a1b2c3d")).toThrow(
+      new RegExp(`ct21p-sketch-front\\.svg: .*BODY_BOXES.*write ${measured} for its front view`),
     );
   });
 });

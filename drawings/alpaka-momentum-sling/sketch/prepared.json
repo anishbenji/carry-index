@@ -1,0 +1,26 @@
+{
+  "alpaka-momentum-sling-sketch-back.svg": {
+    "raw": "79f2a5ba225947c311e6f58e24a8b3d7945c653ae45b2fa4b6df399cffd35463",
+    "frame": [185, 351, 660, 305],
+    "grid": 3,
+    "file": "ad2321a627163dec880ef37920b5073e7f70565cc0b350f30cdb1932f784ee3d"
+  },
+  "alpaka-momentum-sling-sketch-front.svg": {
+    "raw": "8fa4cac41be63d45219b5aadb1714d1b23dcda7bbfb6588f50705949cc0f2027",
+    "frame": [182, 350, 638, 302],
+    "grid": 1,
+    "file": "d2ec554357ded7a727b49fe02b855e54aa2da999bba9a8772230ed3ea68cac2a"
+  },
+  "alpaka-momentum-sling-sketch-iso.svg": {
+    "raw": "67ee98d8f6a5184c8d681433ece8f34c7fe7575c67db51f32b93e1b214199488",
+    "frame": [55, 292, 891, 598],
+    "grid": 1,
+    "file": "313f61fd81d3084143cc7dbe5c7e939953cbcb57da875d0db896895401eb4c90"
+  },
+  "alpaka-momentum-sling-sketch-side.svg": {
+    "raw": "be066e239d41d6e1dc6c481c75b6aed9cab7b02ac6fe7a7bbc47682e0e905311",
+    "frame": [342, 282, 303, 511],
+    "grid": 3,
+    "file": "e6a3c854513605ff8a72ee8b763fb0969029bb4eeff034cf1a2f0dff33d5a027"
+  }
+}

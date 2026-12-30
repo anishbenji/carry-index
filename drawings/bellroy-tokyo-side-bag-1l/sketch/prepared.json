@@ -1,0 +1,26 @@
+{
+  "bellroy-tokyo-side-bag-1l-sketch-back.svg": {
+    "raw": "b7979b94f684720d32b60ff851ca7e16a75d30959033497d55abf6e479cb1b9a",
+    "frame": [0, 0, 1079, 2565],
+    "grid": 1,
+    "file": "edd5eebcb7964df0d61f02e0d4bf45ed76753c5084f1aa56b6be801548ac2fca"
+  },
+  "bellroy-tokyo-side-bag-1l-sketch-front.svg": {
+    "raw": "09ab39efa1bc149ee3a9a65465add0a73d2a4197acdf80e9168473e98c1cdd09",
+    "frame": [0, 0, 1081, 2565],
+    "grid": 1,
+    "file": "b6cf8afd7608addd67c4d78a49700a1fdd443076174b8be7635333a38c33ac0b"
+  },
+  "bellroy-tokyo-side-bag-1l-sketch-iso.svg": {
+    "raw": "825170548a315c63a48c8d97224186b4b7c909495bed69db03571e697fbbe9c6",
+    "frame": [0, 0, 4888, 2565],
+    "grid": 1,
+    "file": "2e062cc2ad2eec2740ed6cf79c22c5817a5925db592c08622499e525985cfb2c"
+  },
+  "bellroy-tokyo-side-bag-1l-sketch-open.svg": {
+    "raw": "0674e633cde2dd2973f667d66ff4cbd3dfde1937a0eed96e986243954eadcc0c",
+    "frame": [0, 0, 2373, 2564],
+    "grid": 1,
+    "file": "ff8e87598ed282d803bb80e23b44392c92b4514946b5b6a50c5a28e70dd5a467"
+  }
+}

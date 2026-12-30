@@ -1,0 +1,32 @@
+{
+  "mystery-ranch-rip-ruck-32-sketch-back.svg": {
+    "raw": "58e282482d6ebf97dfb89dd4991d6efc246819a1253ef7e071f10c611691fb4f",
+    "frame": [209, -31, 1078, 1535],
+    "grid": 1,
+    "file": "2ed1c1e72490d277e94d2a5f4eeeb020f2ec2e42900338dc17aba81a2e6b5396"
+  },
+  "mystery-ranch-rip-ruck-32-sketch-front.svg": {
+    "raw": "065dfdbdf4ea4d9a0ed87acc6d964f53a772d2ddc0277f7d3595a7124fe3843d",
+    "frame": [208, -34, 1184, 1667],
+    "grid": 1,
+    "file": "fc299208d9f4055f7872963be9a2bf98b5e7ff5077c96769ea8fba86b55f7f28"
+  },
+  "mystery-ranch-rip-ruck-32-sketch-iso.svg": {
+    "raw": "ab31b17d9727591a43d3fe456401d155013361fd6f8c8e76c326ec36c1281142",
+    "frame": [101, -36, 1286, 1671],
+    "grid": 1,
+    "file": "f6230b4a823ab2dcec337026c64ad97b3573ac9d9ea87c2eb548dbda5cc31b68"
+  },
+  "mystery-ranch-rip-ruck-32-sketch-open.svg": {
+    "raw": "16b28fbe1b90a9d0e243530f1e7c2904f8e0e27c1cd371ab36f54454f4b70845",
+    "frame": [183, 44, 706, 958],
+    "grid": 1,
+    "file": "d7cf8c681274b7729947d913dd4e51fb4c53cfaf517b686ac0d0fc327ce86b3e"
+  },
+  "mystery-ranch-rip-ruck-32-sketch-side.svg": {
+    "raw": "01faaad82746e039ca24f707361dfd630745fabda77dded8e7dc637fff4693f5",
+    "frame": [78, -34, 1337, 1632],
+    "grid": 1,
+    "file": "b2d284e6c9c8208240d295ca1e6340c5b8250d7aa152d8f4b9983518d181d913"
+  }
+}

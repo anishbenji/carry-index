@@ -1,0 +1,26 @@
+{
+  "peak-design-everyday-messenger-13l-sketch-back.svg": {
+    "raw": "4cc98e4c55812662875059f8fd1d1886c9e2abc73c45b71e23a3ff84c3b71d33",
+    "frame": [0, 0, 3539, 2500],
+    "grid": 1,
+    "file": "3ca5ec977925a3ee265d24acd0c9201e37c80c91424a473d915e0b3317f751fa"
+  },
+  "peak-design-everyday-messenger-13l-sketch-front.svg": {
+    "raw": "f27fa023e9d9b435117b2e1bde0086211396939ba80749a8549fc15e1afc73e5",
+    "frame": [0, 0, 3374, 2500],
+    "grid": 1,
+    "file": "82ec70625e70a48ccdb07ca4f1723ba23ab581d3fd1f23338b7198af0afc382c"
+  },
+  "peak-design-everyday-messenger-13l-sketch-open.svg": {
+    "raw": "cf8ec7c2fb187697e4da2c7eeb289b5c799699497ed7656dd7fc3b0c10394c84",
+    "frame": [0, 0, 1922, 2500],
+    "grid": 1,
+    "file": "ea0bd95f01b02d803027f5b4ab260d6596e677117def477dfd7b9fe19579e796"
+  },
+  "peak-design-everyday-messenger-13l-sketch-side.svg": {
+    "raw": "173a7d8dc461098e2861638120ef8999840a52d78a1ab4a23b77916ac7349ca7",
+    "frame": [0, 0, 2348, 2500],
+    "grid": 1,
+    "file": "e424f1a6cdd7682bc758271bd78363323e9ba1955185e26192c797e7c0142322"
+  }
+}

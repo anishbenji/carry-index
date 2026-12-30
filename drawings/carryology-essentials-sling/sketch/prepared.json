@@ -1,0 +1,26 @@
+{
+  "carryology-essentials-sling-sketch-back.svg": {
+    "raw": "389a0c1308b4571d55ed4529bde968393b775a3fba6b258b02b599f7651cac2f",
+    "frame": [0, 0, 1514, 770],
+    "grid": 3,
+    "file": "c2e8d13fa715fbe2c56e9d0046ab15d06184ee222bd09572245a36a0ef19bcee"
+  },
+  "carryology-essentials-sling-sketch-front.svg": {
+    "raw": "f5219daf3989969fc80dd05b40c9b48d0052e6b50fb146b224d99dd56b74fd78",
+    "frame": [0, 0, 1552, 776],
+    "grid": 3,
+    "file": "d1c4db4330ac2ed0e7e3188d7123c0b4bb42d319a74c426d70a6f5ee1666ea8e"
+  },
+  "carryology-essentials-sling-sketch-iso.svg": {
+    "raw": "1478939ea336825a9e341f281c9d4494158ff37408f8e3dcf2cab6714989dcbc",
+    "frame": [0, 0, 1440, 872],
+    "grid": 3,
+    "file": "4d953068536c69887818891037ccef646fe48c19efd1ec51225bbbd976c53e08"
+  },
+  "carryology-essentials-sling-sketch-side.svg": {
+    "raw": "096ceb015c47a73c48edf9aba6cd779d0efe1ce1656fe9c39d511145b77342db",
+    "frame": [0, 0, 864, 1152],
+    "grid": 3,
+    "file": "8fdadc7bc3d0f21e88cedaec74ad98072d6576e0b041a0661bbd7f649ee3d350"
+  }
+}

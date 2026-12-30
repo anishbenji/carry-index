@@ -1,0 +1,32 @@
+{
+  "bellroy-classic-messenger-6l-sketch-back.svg": {
+    "raw": "c5b9cef8dece79d119ca919007992edbc5559032f08cb268da6343582ba82018",
+    "frame": [0, 0, 2223, 2566],
+    "grid": 1,
+    "file": "23048a10c79a3c0f8dd75668a2249acef9fb08b5b0cf74c25b4ac02fc525da7a"
+  },
+  "bellroy-classic-messenger-6l-sketch-front.svg": {
+    "raw": "89770f8c7e64e3b7d5ae7b3a4d1145deb60cc90c729693db58e0eb7c0170684c",
+    "frame": [0, 0, 2249, 2566],
+    "grid": 1,
+    "file": "fb9de0f68858c93d27fcb4493b975a8e801be5871d9a3a2d6713b342af873d5e"
+  },
+  "bellroy-classic-messenger-6l-sketch-iso.svg": {
+    "raw": "6c7a6e4fae22a49950a11b663fe459ffececd896d8fa7e8642f56483a6071b8b",
+    "frame": [0, 0, 3365, 2572],
+    "grid": 1,
+    "file": "3ab3f1b5097090a642675ed841210e222eb3f85fb920c0800a7d463f6464ea39"
+  },
+  "bellroy-classic-messenger-6l-sketch-open.svg": {
+    "raw": "17ab2d93f76bc22121ddb110355882a9a9476925d2a7bdf3f425453ae8ecf33d",
+    "frame": [0, 0, 3985, 2578],
+    "grid": 1,
+    "file": "e881a5333c0ff73b5e63e78e4bfa14925f481bd94d6d1e68ca60a4cc92b6e6bd"
+  },
+  "bellroy-classic-messenger-6l-sketch-side.svg": {
+    "raw": "baf0f0f00cb1ae033d5814d050b3acac6673697ef18cbc7e759426ff50ba32aa",
+    "frame": [0, 0, 1972, 2573],
+    "grid": 1,
+    "file": "1bd4d66ded40bea3603debe9fac2fe7db72e0ed951f59bc4bffa1289f6f3e690"
+  }
+}

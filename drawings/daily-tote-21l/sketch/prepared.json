@@ -1,0 +1,14 @@
+{
+  "daily-tote-21l-sketch-front.svg": {
+    "raw": "6d7c49633a762ce753acec8859a896a86ce79fe2a957c1c277e283c13c2c6f55",
+    "frame": [0, 0, 2121, 2500],
+    "grid": 1,
+    "file": "41a3476cf8835deebc149ba059ef0aa45873f1baab36d8ba1d9efb085e732170"
+  },
+  "daily-tote-21l-sketch-open.svg": {
+    "raw": "c32145250e584787e50cd56dc614d94c9a40d4484c9e574900cf9a9fb91505b6",
+    "frame": [0, 0, 1821, 2500],
+    "grid": 1,
+    "file": "9a69cdf7be632069d691a1cf13d7ee1b659f7408f02d17b7286e6b0e8a02d8a8"
+  }
+}

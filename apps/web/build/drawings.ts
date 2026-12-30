@@ -25,6 +25,8 @@ import {
   VIEWS,
 } from "../src/drawings.ts";
 import { BODY_FINGERPRINTS } from "./drawing-fingerprints.ts";
+import type { PreparedRow, PreparedRows } from "./prepared-drawings.ts";
+import { digest, PREPARED_ROWS, readRows } from "./prepared-drawings.ts";
 import { lighterAtEdge } from "./site.ts";
 
 /** A drawing file larger than this stops the build before it is read (the largest committed sketch is 235 kB). */
@@ -695,10 +697,12 @@ export function rewritePaths(
  * coordinates of 1,024 to 2,048 to about this precision, so a smaller limit would gain next to nothing.
  */
 const STROKE_DRIFT = 0.0001;
+/** The same for a filled path: a few thousand short steps can otherwise carry an edge a visible part of a pixel. */
+const FILL_DRIFT = 0.01;
 
 /** The drawing with each path rewritten by `relativePathData`; a drawing the allow-list refuses throws. */
 export function compactDrawing(svg: string): string {
-  const drift = /\sstroke="/.test(svg) ? STROKE_DRIFT : undefined;
+  const drift = /\sstroke="/.test(svg) ? STROKE_DRIFT : FILL_DRIFT;
   return rewritePaths(svg, (d) => relativePathData(d, drift)) ?? svg;
 }
 
@@ -850,6 +854,13 @@ export function viewBoxOf(svg: string): ViewBox {
  * absolute points, each stroked one with its own stroke width: untrimmed, its width line would stand too low.
  */
 export function inkFrame(cleaned: string): ViewBox {
+  const [left, top, right, bottom] = inkBounds(cleaned);
+  const [x, y] = [Math.floor(left), Math.floor(top)];
+  return [x, y, Math.ceil(right) - x, Math.ceil(bottom) - y];
+}
+
+/** The left, top, right and bottom of a drawing's ink. Relative steps, as in a prepared drawing, only when asked for. */
+function inkBounds(cleaned: string, relative = false): [number, number, number, number] {
   const refuse = (found: string): never => {
     throw new Error(`cannot trim its frame to its ink: found ${found}`);
   };
@@ -859,10 +870,7 @@ export function inkFrame(cleaned: string): ViewBox {
     );
   if (unread) refuse(unread[0].trim());
   const inherited = /<(?:svg|g)\b[^>]*\sstroke="(?!none")/.test(cleaned) ? "a group's" : "none";
-  const [xs, ys] = [
-    [Infinity, -Infinity],
-    [Infinity, -Infinity],
-  ];
+  let [left, top, right, bottom] = [Infinity, Infinity, -Infinity, -Infinity];
   for (const [, attributes = ""] of cleaned.matchAll(/<path\b([^>]*)>/g)) {
     const value = (name: string) => new RegExp(`\\s${name}="([^"]*)"`).exec(attributes)?.[1];
     if (value("stroke-width") === undefined && (value("stroke") ?? inherited) !== "none")
@@ -870,17 +878,93 @@ export function inkFrame(cleaned: string): ViewBox {
     const stroke = Number(value("stroke-width") ?? 0) / 2;
     if (!stroke && /^(?:none|#fff(?:fff)?)$/i.test(value("fill") ?? "")) continue;
     const d = value("d") ?? "";
-    const command = /[^MLCQSTZ\d\s.,-]/.exec(d);
+    const command = (relative ? /[^MLCQSTZmlqz\d\s.,-]/ : /[^MLCQSTZ\d\s.,-]/).exec(d);
     if (command) refuse(`the path command ${command[0]}`);
-    [...d.matchAll(/-?(?:\d+\.?\d*|\.\d+)/g)].forEach(([n], i) => {
-      const range = i % 2 ? ys : xs;
-      range[0] = Math.min(range[0] as number, Number(n) - stroke);
-      range[1] = Math.max(range[1] as number, Number(n) + stroke);
-    });
+    // Where a relative step counts from, and where the path goes back to when it closes.
+    let [fromX, fromY, startX, startY] = [0, 0, 0, 0];
+    let [letter, i, x, y] = ["", 0, 0, 0];
+    for (const [token] of d.matchAll(/[A-Za-z]|-?(?:\d+\.?\d*|\.\d+)/g)) {
+      if (token >= "A") {
+        [letter, i] = [token, 0];
+        if (token === "z" || token === "Z") [fromX, fromY] = [startX, startY];
+        continue;
+      }
+      const isStep = letter >= "a";
+      if (i % 2 === 0) {
+        x = Number(token) + (isStep ? fromX : 0);
+        if (x - stroke < left) left = x - stroke;
+        if (x + stroke > right) right = x + stroke;
+      } else {
+        y = Number(token) + (isStep ? fromY : 0);
+        if (y - stroke < top) top = y - stroke;
+        if (y + stroke > bottom) bottom = y + stroke;
+        // Both points of a relative curve count from where the curve starts.
+        if (letter !== "q" || i % 4 === 3) [fromX, fromY] = [x, y];
+        if (i === 1 && (letter === "m" || letter === "M")) [startX, startY] = [x, y];
+      }
+      i++;
+    }
   }
-  const [x, y] = [Math.floor(xs[0] as number), Math.floor(ys[0] as number)];
-  const frame = [x, y, Math.ceil(xs[1] as number) - x, Math.ceil(ys[1] as number) - y] as const;
-  return Number.isFinite(x) && frame[2] > 0 && frame[3] > 0 ? frame : refuse("no ink");
+  return Number.isFinite(left) && right > left && bottom > top ? [left, top, right, bottom] : refuse("no ink");
+}
+
+/** How far a trimmed frame may pass the raw one: a stroke that touches the raw edge goes over it, out to a whole unit. */
+const FRAME_PASS = 2;
+/** Approved drawings whose own frame cuts a stroke at the top, by file name, and how far theirs may pass it there. */
+const TOP_PASS: Readonly<Record<string, number>> = {
+  "matador-30l-packable-duffel-sketch-front.svg": 4,
+  "matador-30l-packable-duffel-sketch-iso.svg": 4,
+};
+/** Raw units the grid's rounding can put ink outside its frame, and that rounding and whole units can leave inside it. */
+const [INK_OUTSIDE, INK_INSIDE] = [0.2, 1.2];
+
+/**
+ * Throws, saying why, unless a drawing's file is one the import tool wrote for its row. What it cannot see is whether the
+ * raw drawing is the approved one, or was damaged since: only preparing it again shows that (`prepare-cli.ts`).
+ */
+export function checkPrepared(text: string, { frame, grid, file }: PreparedRow, name: string): void {
+  if (digest(text) !== file) throw new Error("it is not the file in its row: prepare it again from its raw drawing");
+  if (cleanDrawing(text) !== text) throw new Error("it is not cleaned");
+  if (compactDrawing(text) !== text) throw new Error("its paths are not shortened: it is not prepared");
+  const trim = viewBoxOf(text).map((n) => n / grid) as [number, number, number, number];
+  if (!trim.every(Number.isInteger)) throw new Error(`its frame is not on a grid of ${grid}`);
+  const over = [frame[0] - trim[0], trim[0] + trim[2] - frame[0] - frame[2], trim[1] + trim[3] - frame[1] - frame[3]];
+  const above = frame[1] - trim[1];
+  if (above > (TOP_PASS[name] ?? FRAME_PASS) || over.some((units) => units > FRAME_PASS))
+    throw new Error("its frame passes the raw frame in its row");
+  const [left, top, right, bottom] = inkBounds(text, true).map((n) => n / grid) as [number, number, number, number];
+  const gaps = [left - trim[0], top - trim[1], trim[0] + trim[2] - right, trim[1] + trim[3] - bottom];
+  if (gaps.some((gap) => gap < -INK_OUTSIDE || gap > INK_INSIDE)) throw new Error("its frame does not fit its ink");
+}
+
+/**
+ * The rows of a set's `prepared.json`, whose text is `rows`. Throws, naming the file, on a drawing among `names` without a
+ * row and on a row without a drawing.
+ */
+function rowsFor(set: string, names: readonly string[], rows: string | undefined): PreparedRows {
+  const read = rows === undefined ? {} : readRows(set, rows);
+  const bare = names.find((name) => !read[name]);
+  if (bare)
+    throw new Error(`${bare}: it has no row in ${PREPARED_ROWS}: prepare it with tools/drawings/prepare-cli.ts`);
+  const gone = Object.keys(read).find((name) => !names.includes(name));
+  if (gone) throw new Error(`${gone}: it has a row in ${PREPARED_ROWS} but no file`);
+  return read;
+}
+
+/** Checks all of a set's drawings, by file name, against their rows, and returns the rows. Throws, naming the file. */
+export function checkPreparedSet(
+  set: string,
+  texts: ReadonlyMap<string, string>,
+  rows: string | undefined,
+): PreparedRows {
+  const read = rowsFor(set, [...texts.keys()], rows);
+  for (const [name, text] of texts)
+    try {
+      checkPrepared(text, read[name] as PreparedRow, name);
+    } catch (error) {
+      throw new Error(`${name}: ${error instanceof Error ? error.message : error}`);
+    }
+  return read;
 }
 
 /** `served`, a drawing whose cleaned file's frame is `whole`, in the frame `trimmed`; nothing else of it changes. */
@@ -892,6 +976,10 @@ export function reframe(served: string, whole: ViewBox, trimmed: ViewBox): strin
       .replace(/(\sviewBox=")[^"]*/, `$1${trimmed.map((n) => n * grid).join(" ")}`),
   );
 }
+
+/** A prepared drawing with its raw frame put back, which trimming took off. */
+export const inRawFrame = (text: string, { frame, grid }: PreparedRow): string =>
+  text.replace(/(\sviewBox=")[^"]*/, `$1${frame.map((n) => n * grid).join(" ")}`);
 
 /** What `BODY_FINGERPRINTS` holds of a cleaned drawing: any redraw changes it, one inside the same frame too. */
 export const fingerprint = (cleaned: string): string => createHash("sha256").update(cleaned).digest("hex").slice(0, 8);
@@ -1020,15 +1108,14 @@ function trimmedDrawing(
  * included, is never read, emitted or handed to a card, even when its file is on disk; a model without
  * approval for all its required views gets no set and no files (35 r8). Each view is sized by its body's box in
  * `bodyBoxes` (`BODY_BOXES` unless a test passes others). Throws, naming the file, on an approved drawing that is missing
- * or unusable, or whose body box does not fit it. `serve` makes the text to emit from a cleaned drawing; nothing else in
- * a set depends on it but the hash in each address, so a test of the figures alone may skip that slow step.
+ * or unusable, or whose body box does not fit it. The files are emitted as they are committed: the import tool prepared
+ * them (`tools/drawings/prepare.ts`), and one it did not write stops the build.
  */
 export function loadDrawings(
   repo: string,
   catalogue: readonly DrawnModel[],
   bodyBoxes: Readonly<Record<string, BodyBoxes>> = BODY_BOXES,
   bodyCentres: typeof BODY_CENTRES = BODY_CENTRES,
-  serve: (cleaned: string) => string = servedDrawing,
   fingerprints: typeof BODY_FINGERPRINTS | undefined = bodyBoxes === BODY_BOXES ? BODY_FINGERPRINTS : undefined,
   bodyEdges: typeof BODY_EDGES | undefined = bodyBoxes === BODY_BOXES ? BODY_EDGES : undefined,
   isoShares: typeof ISO_SHARES = ISO_SHARES,
@@ -1040,7 +1127,7 @@ export function loadDrawings(
   states: Record<string, PageSet>;
   files: Map<string, string>;
   sources: string[];
-  /** Each bag's sharing drawing, its three-quarter view or else its front, before the download grid rounds its paths. */
+  /** Each bag's sharing drawing, its three-quarter view or else its front, in its raw frame. */
   pictures: Map<string, string>;
 } {
   const models = catalogue.flatMap((bag) => drawnSets(bag).map((model) => ({ ...model, bag })));
@@ -1134,6 +1221,14 @@ export function loadDrawings(
     if (refused && whole.has(slug))
       throw new Error(`${drawingFile(code, refused)}: a bag with several drawing sets needs each of them whole`);
     if (refused) continue;
+    const sketches = drawings.list(`${code}/sketch`).flatMap(({ kind, name }) => (kind === "file" ? name : []));
+    const rows = rowsFor(
+      code,
+      sketches.filter((name) => name.endsWith(".svg")),
+      sketches.includes(PREPARED_ROWS)
+        ? drawings.read(`${code}/sketch/${PREPARED_ROWS}`, MAX_DRAWING_BYTES)
+        : undefined,
+    );
     const set: Partial<DrawingSet> = {};
     const published = sizes.get(slug) ?? [];
     const approvedViews = ([...VIEWS, ...EXTRA_VIEWS, "packed"] as const)
@@ -1144,23 +1239,23 @@ export function loadDrawings(
       const { view, file } = item;
       let text: string;
       try {
-        const cleaned = cleanDrawing(readSvgFile(drawings, file.slice("drawings/".length), "drawing"));
-        const viewBox = viewBoxOf(cleaned);
-        const trim = inkFrame(cleaned);
-        text = reframe(serve(cleaned), viewBox, trim);
+        text = readSvgFile(drawings, file.slice("drawings/".length), "drawing");
+        const name = file.slice(`drawings/${code}/sketch/`.length);
+        const row = rows[name] as PreparedRow;
+        checkPrepared(text, row, name);
+        const viewBox = row.frame;
+        const [left, top, width, height] = viewBoxOf(text);
+        const trim: ViewBox = [left / row.grid, top / row.grid, width / row.grid, height / row.grid];
+        // As `fingerprint` gives it for the raw drawing, which the body was measured on.
+        const print = row.raw.slice(0, 8);
         const measured = view === "front" || view === "side" || view === "back" ? view : undefined;
         // A view is sized by its body, so one that was never measured has no size.
         if (fingerprints && measured && !bodyBoxes[code]?.[measured])
           throw new Error(`the ${view} view has no body box in BODY_BOXES`);
-        if (
-          fingerprints &&
-          measured &&
-          bodyBoxes[code]?.[measured] &&
-          fingerprints[code]?.[measured] !== fingerprint(cleaned)
-        )
+        if (fingerprints && measured && bodyBoxes[code]?.[measured] && fingerprints[code]?.[measured] !== print)
           throw new Error(
             "the drawing is not the one its body was measured on: read its box and middle again (BODY_BOXES, " +
-              `BODY_CENTRES), then write ${fingerprint(cleaned)} for its ${view} view in BODY_FINGERPRINTS`,
+              `BODY_CENTRES), then write ${print} for its ${view} view in BODY_FINGERPRINTS`,
           );
         const src = drawingAddress(file, text);
         if (view === "open") {
@@ -1174,7 +1269,7 @@ export function loadDrawings(
           const [box, centre] = [bodyBoxes[code]?.[view], bodyCentres[code]?.[view]];
           const tilt = view === "front" || view === "back" ? bodyTilt(box, centre, published) : undefined;
           set[view] = trimmedDrawing(src, viewBox, trim, { box, centre, ...(tilt && { tilt }) });
-          if (view === (isApproved("iso") ? "iso" : "front")) pictures.set(src, cleaned);
+          if (view === (isApproved("iso") ? "iso" : "front")) pictures.set(src, inRawFrame(text, row));
         }
       } catch (error) {
         // The file and the reason only: no cause chain in a public build log (35 r9).

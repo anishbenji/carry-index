@@ -1,0 +1,26 @@
+{
+  "bagsmart-faro-light-backpack-0-5-sketch-back.svg": {
+    "raw": "49f2fc8b9d44835caa80ae445d8c55686d481b01830803c5eaef8c372e859ca1",
+    "frame": [0, 0, 2664, 4464],
+    "grid": 1,
+    "file": "e1169c687f44df3f2a9bec12def7ba8100ecbdbdcf38db33c9c5904227710cf8"
+  },
+  "bagsmart-faro-light-backpack-0-5-sketch-front.svg": {
+    "raw": "2118c64569af5929470c4c449ea9d902c6ca30aafe4bee85d3f2ead55d576814",
+    "frame": [0, 0, 2796, 4506],
+    "grid": 1,
+    "file": "ed4afa2a47c83fe51942a3fc7d4c0861b7f30afc34346ed3ad17fcce568642f0"
+  },
+  "bagsmart-faro-light-backpack-0-5-sketch-iso.svg": {
+    "raw": "5f4651af635a779fc91b0da435e82473337935ca35fad97b249a3def2de641dd",
+    "frame": [0, 0, 2982, 4506],
+    "grid": 1,
+    "file": "581750e999ac7de48769286a320c723bd58915a75b73230a34b88cb97a70c8f2"
+  },
+  "bagsmart-faro-light-backpack-0-5-sketch-open.svg": {
+    "raw": "75c939445ddceb0c120801bd64b7ce13fd036de7f26fdd9534a278ebe068e69b",
+    "frame": [0, 0, 4392, 4446],
+    "grid": 1,
+    "file": "6e63934dd59c366cac70b450e6a54c23a9da3db0cb97c079ecedf8086ad2fefe"
+  }
+}

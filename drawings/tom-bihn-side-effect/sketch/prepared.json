@@ -1,0 +1,20 @@
+{
+  "tom-bihn-side-effect-sketch-back.svg": {
+    "raw": "93ccfe21f443c37733c0cf199701b9cba66277e171e0f307c44c0003ce557bce",
+    "frame": [35, 66, 939, 507],
+    "grid": 1,
+    "file": "441d4a5a4153161de80d58c6b58f7749382fb521fdc52415381fc5eaff38d45a"
+  },
+  "tom-bihn-side-effect-sketch-front.svg": {
+    "raw": "800e02eff73fef1b52462376f889be46b071d6c89dcbffa28ca15780d568f170",
+    "frame": [52, 180, 2003, 1065],
+    "grid": 1,
+    "file": "edc735b78d396184565d7adaf60c4e4a55a3896f84b686f912bd9711fc9b46f8"
+  },
+  "tom-bihn-side-effect-sketch-iso.svg": {
+    "raw": "2a966739147ec1300e140952402bbdb72423730f44ccf85ed4db60d1bceab134",
+    "frame": [359, 151, 1519, 1089],
+    "grid": 1,
+    "file": "7fc4b394e23f27a86248e86aa39b28c29922351c5343a917b4ec2cb4e8536aeb"
+  }
+}

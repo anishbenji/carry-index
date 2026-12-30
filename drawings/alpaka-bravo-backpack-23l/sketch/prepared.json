@@ -1,0 +1,32 @@
+{
+  "alpaka-bravo-backpack-23l-sketch-back.svg": {
+    "raw": "add12de3c020a420b57f92891e7e1a7abfd66adf57edb4218664b98b0812b962",
+    "frame": [0, 0, 700, 966],
+    "grid": 1,
+    "file": "ae0fab0e2384070191d987d48fb462afef122db12b582f3a38d24f166bbe0e68"
+  },
+  "alpaka-bravo-backpack-23l-sketch-front.svg": {
+    "raw": "1c83b04a2814cdb18df9b6dcc9dcd140f31a61dfb8d2a7c5e30ca717b4d71d4c",
+    "frame": [0, 0, 640, 920],
+    "grid": 1,
+    "file": "11d6ec54a6ccc9ccf2619d058000577155c2be916b6e9efd7061bd3219cc4661"
+  },
+  "alpaka-bravo-backpack-23l-sketch-iso.svg": {
+    "raw": "7e657e4c14d902a8e2123d8474cb6d1c57d61c0c069718cde22bba4f777c3482",
+    "frame": [0, 0, 770, 890],
+    "grid": 1,
+    "file": "bd4b4b69b1e242476a37a1c76f8a199f1ad1e8de9ccc3bc17f620156bb4de711"
+  },
+  "alpaka-bravo-backpack-23l-sketch-open.svg": {
+    "raw": "50ccce24d3125b5e626d064dc7e6db57080d50975cce8c27f5ace9cfcc6fe175",
+    "frame": [0, 0, 712, 896],
+    "grid": 1,
+    "file": "53bffcb4efe1897a2e67ee31f77633cb97c7d597400ffdf83c866537849ab7a5"
+  },
+  "alpaka-bravo-backpack-23l-sketch-side.svg": {
+    "raw": "7f1bdf032fa90f947818898236b8b5237b852826c7c7be5db2015327ab80f193",
+    "frame": [0, 0, 790, 980],
+    "grid": 1,
+    "file": "14e5d21323d09b6234589ad5903ec9e8a7a5156556de91f13e599e16ee61aac6"
+  }
+}

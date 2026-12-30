@@ -172,6 +172,7 @@ in [`docs/spike/results.md`](../spike/results.md). Each amendment now applies to
 | [0060](0060-combined-types.md) | Slings and crossbodies share `/slings`. Amends 0056 | Accepted when the owner merges the pull request that carries it |
 | [0061](0061-drawing-classes.md) | Four drawing scales, set by a bag's longest side, over squares true to scale. Amends 0060 | Accepted when the owner merges the pull request that carries it |
 | [Amends 0061](amendments/0061-opening-size.md) | A bag that expands is classed by the size its page opens on; its expanded drawing keeps that scale | Accepted when the owner merges the pull request that carries it |
+| [0062](0062-prepared-drawings.md) | The site serves the committed drawing unchanged; raw drawings are kept in a private repository | Accepted when the owner merges the pull request that carries it |
 | [Amends 0056](amendments/0056-fabric-pages.md) | Fabric backpack pages come from one table, and every list has 20 bags a page | Draft, owner approved |
 | [Amends 0060](amendments/0060-numbered-pages.md) | A combined list of more than 20 bags has numbered pages of 20 and a comparison page | Proposed |
 | [Amends 0060](amendments/0060-pouches.md) | `/pouches` lists pouches from the first live pouch | Accepted when the owner merges the pull request that carries it |

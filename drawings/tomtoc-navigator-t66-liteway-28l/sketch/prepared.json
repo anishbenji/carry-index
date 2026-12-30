@@ -1,0 +1,20 @@
+{
+  "tomtoc-navigator-t66-liteway-28l-sketch-back.svg": {
+    "raw": "b45b987681de18c00a7e5d671dc9c865d4109a4ec0c5b28397393ecee6e1a615",
+    "frame": [0, 0, 3045, 4240],
+    "grid": 1,
+    "file": "70896b49a26b33f57e43495c9648cfdd4b3fa3caddd5330287119af7bd9b1a99"
+  },
+  "tomtoc-navigator-t66-liteway-28l-sketch-front.svg": {
+    "raw": "deaacdbeb899bf0cd96cc5c1b84fbbd8f1682c05f5ffda8022cdc9bfa2ba2896",
+    "frame": [0, 0, 3190, 4040],
+    "grid": 1,
+    "file": "d02793062418224ea714635848b4eb860d7d7281ead624a0acaf8ba92883518e"
+  },
+  "tomtoc-navigator-t66-liteway-28l-sketch-iso.svg": {
+    "raw": "fbde94e2f5e8db41652b75b1328b0f3dc02028053fa1b9a1e220e3d0fea37388",
+    "frame": [0, 0, 3245, 4385],
+    "grid": 1,
+    "file": "3d0b40321af0ad1af6e9db6831da953a090498471b6af77c0e20ae6bc6314615"
+  }
+}

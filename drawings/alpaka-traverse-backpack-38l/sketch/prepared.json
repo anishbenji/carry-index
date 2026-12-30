@@ -1,0 +1,20 @@
+{
+  "alpaka-traverse-backpack-38l-sketch-front.svg": {
+    "raw": "edfc88f7d481cb8ae78e6df0ad31e52895564af0b777fdc224f081999eb2c145",
+    "frame": [0, 0, 1829, 2500],
+    "grid": 1,
+    "file": "9806b67e893aff384dec58fe12a6b25cd03a194e616bfbeef5fe6659f79a0ab1"
+  },
+  "alpaka-traverse-backpack-38l-sketch-iso.svg": {
+    "raw": "ab15b1b25ae0b26b965d33728cbac38b6cdd4286014ba311572645d430ab8ed7",
+    "frame": [0, 0, 2075, 2500],
+    "grid": 1,
+    "file": "377a51af990dd023e5c98fc5a8523603894c7d0d263e3f9c3334c611bcbfcccf"
+  },
+  "alpaka-traverse-backpack-38l-sketch-open.svg": {
+    "raw": "1b12222d1c037e208d59b739d62da8b401a2d4646913942523a753bde2990a5a",
+    "frame": [0, 0, 1794, 2500],
+    "grid": 1,
+    "file": "47d4fab1c7afed66f89fa35788e29eea8ae31c1cc979e3ea1dd27b7248e94259"
+  }
+}

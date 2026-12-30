@@ -1,0 +1,32 @@
+{
+  "alpaka-pivot-tote-28l-sketch-back.svg": {
+    "raw": "10ab77483eb6a5be072281fbc7d184192dcd17b90992836fc102028d464a5dec",
+    "frame": [0, 0, 897, 1062],
+    "grid": 3,
+    "file": "e1373c83d668ca6c5b411633f120f02f2c5ce28b349e3e85fa6ad7f3763c8a87"
+  },
+  "alpaka-pivot-tote-28l-sketch-front.svg": {
+    "raw": "ebb8bc0f8f3b17fbc2a94a8890e6a02351c17c5a6f86209eec15373c958377bb",
+    "frame": [0, 0, 892, 1050],
+    "grid": 3,
+    "file": "b4be62e96a161143837f69d2f27c2057fd636bb3582f049f9e482f913a33c33b"
+  },
+  "alpaka-pivot-tote-28l-sketch-iso.svg": {
+    "raw": "5e98b7c20b6e22fc78da2ecdbdec486d5ec22b53ae23d3718b0fecee4d187875",
+    "frame": [0, 0, 796, 1439],
+    "grid": 3,
+    "file": "679f5a8988abbf6211293eb208b569931fda4e94ad03aa9fef94b69b70f92acf"
+  },
+  "alpaka-pivot-tote-28l-sketch-packed.svg": {
+    "raw": "25bb244062d0c0248bb3a0a7ce49256fe5d55dc64aaace4215c65a3e6df0da52",
+    "frame": [0, 0, 1608, 1710],
+    "grid": 3,
+    "file": "81e89ff90dc1ae8250037e8db1b79d2d00c354d6ebba0c9ed01306eacad483bd"
+  },
+  "alpaka-pivot-tote-28l-sketch-side.svg": {
+    "raw": "35743b1fb6e2537be22f20ce9de17dc8855193a8734ed9d65bb8cf400e57e849",
+    "frame": [0, 0, 718, 1044],
+    "grid": 3,
+    "file": "bf369fbca8f3a14c1a0cbb0ac39b5ae6cc22f637c059bf4c502ccccd014d7660"
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "levo36-sketch-back.svg": {
+    "raw": "8dbec17d8e4af3feff78905edf5a00257531fb544e59eedb6ee6f8abf465e11a",
+    "frame": [665, 699, 470, 603],
+    "grid": 3,
+    "file": "a5072cf167346c253e46d88918ba1ece219dcce9432c9e13c65e52529ffa5d37"
+  },
+  "levo36-sketch-front.svg": {
+    "raw": "ee023864ad4fee37ca4134005454fe93836772e8675e84a586a3104b90d675c9",
+    "frame": [683, 48, 455, 630],
+    "grid": 3,
+    "file": "2677212ba1c11f80833e26d4a3d7f0259bec5e09679d5494dac599ebb3091d66"
+  },
+  "levo36-sketch-iso.svg": {
+    "raw": "505244ca5e5ac4aae7f0b12dcc0399f5921a1b0750400dc3aa614aa44749d4e5",
+    "frame": [1235, 47, 498, 625],
+    "grid": 3,
+    "file": "0d3ff3386b92d7b727f4e6de554f6b7933b8f948dc03dddeeed3dc6b870fab78"
+  },
+  "levo36-sketch-open.svg": {
+    "raw": "4c40b31af2a91a6118fb357863ec3fae15d26593e5f3ea2420ea5a24e12ef3e9",
+    "frame": [0, 0, 1209, 2500],
+    "grid": 1,
+    "file": "b5986a26a5899fdb764587cdefc47c5dd1d26a63865a92c7b6246216d6f2946c"
+  },
+  "levo36-sketch-side.svg": {
+    "raw": "2fd4912c8243311190766c8f95deb78b868341f22122da0edb448a647f170ee8",
+    "frame": [1328, 699, 420, 613],
+    "grid": 3,
+    "file": "498b7b405dfcfd9050913345a5526da845b071bed3dc8bf4fd3f803be25ad654"
+  }
+}

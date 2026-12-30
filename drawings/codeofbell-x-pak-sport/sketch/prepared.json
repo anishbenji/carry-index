@@ -1,0 +1,32 @@
+{
+  "codeofbell-x-pak-sport-sketch-back.svg": {
+    "raw": "ca3a3c64c93192cd35e28f31d83b01400116fb8796cc24bf6162db838e8cdb15",
+    "frame": [0, 0, 432, 817],
+    "grid": 1,
+    "file": "df81e84f94b5c42f6ad4fa617860f6b988b4eb451475e655623d659c20a622ef"
+  },
+  "codeofbell-x-pak-sport-sketch-front.svg": {
+    "raw": "6f04d8dfbece6ffc8f72bf618d4a3383bddf7663fca3129061c6ce3df167a6ae",
+    "frame": [0, 0, 395, 723],
+    "grid": 1,
+    "file": "86bbca571a89df661124f11ef6184278e07b4058cf16015d66d31ea518e54b7b"
+  },
+  "codeofbell-x-pak-sport-sketch-iso.svg": {
+    "raw": "485a94ac670566a260f7f2a3fe09c7b8eeba7ce965b6c61188ce8cb396efe8ae",
+    "frame": [198, 35, 400, 692],
+    "grid": 1,
+    "file": "078079fec4df2e549d013a90f4042f798cdcb8ccfc710aff33720c460b89ae90"
+  },
+  "codeofbell-x-pak-sport-sketch-open.svg": {
+    "raw": "786c6f71e78262a5334c80fb17359d653883b82a88793e4aef6456ed0b0d2ed2",
+    "frame": [196, -72, 354, 891],
+    "grid": 1,
+    "file": "0a77b2d22dda196eb02bb0d395b4bc8b4d99c5e822e0597cf08588be78440e8d"
+  },
+  "codeofbell-x-pak-sport-sketch-side.svg": {
+    "raw": "611059deb9720714bc3631b6a85feac3ff7975322f958ebcc3bd0b92518f24fd",
+    "frame": [190, 26, 450, 666],
+    "grid": 1,
+    "file": "4faf9748f346140705f02f05daa3f1dcbfd2532609364bcccdd1d8def7607e51"
+  }
+}

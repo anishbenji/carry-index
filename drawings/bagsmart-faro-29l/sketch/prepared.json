@@ -1,0 +1,32 @@
+{
+  "bagsmart-faro-29l-sketch-back.svg": {
+    "raw": "aefbd13e65bfa3daac2614492f0a30228d6515ffc6f6abf2891dda905c7bc8ad",
+    "frame": [0, 0, 3150, 4255],
+    "grid": 1,
+    "file": "9642c9909a0bc57be1cccac87fe1fd06799ac9778d0a67c396f4510ae2b723df"
+  },
+  "bagsmart-faro-29l-sketch-front.svg": {
+    "raw": "9ac5dd66840e8f7b4578b4456fc6738f1882bfba213140405eaf8443a30443ee",
+    "frame": [0, 0, 3000, 4240],
+    "grid": 1,
+    "file": "5418a0811d40d74c1883174e35bc3579de7300ad4ef18afaff14a1cbe22eba46"
+  },
+  "bagsmart-faro-29l-sketch-iso.svg": {
+    "raw": "f66f28cd09c4671811ef373150b69c2b95fd005e62fbb3ecaae01365848895b5",
+    "frame": [0, 0, 2996, 4412],
+    "grid": 1,
+    "file": "0e97a794375185886ecb32c8e9753195d6aeda2d97abf5d39ebe4982e126e690"
+  },
+  "bagsmart-faro-29l-sketch-open.svg": {
+    "raw": "c395ee30a97c74927d3d277d73f5308bda0d4deab157586b181de09c75612825",
+    "frame": [0, 0, 2142, 4146],
+    "grid": 1,
+    "file": "869a343353da43eccd4e769059adc637164b812a395698d9e8c0c6845466b831"
+  },
+  "bagsmart-faro-29l-sketch-side.svg": {
+    "raw": "7f26b2f2d34df14f94fbb10742701470233c44152f3c85c1b18f7df676d395b1",
+    "frame": [0, 0, 1749, 4158],
+    "grid": 1,
+    "file": "b90bbd85ce3ed44e3ae41211f6f18ce76eb8de369e405a4104dc11ddc8086979"
+  }
+}

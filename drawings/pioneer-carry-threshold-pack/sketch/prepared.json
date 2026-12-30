@@ -1,0 +1,32 @@
+{
+  "pioneer-carry-threshold-pack-sketch-back.svg": {
+    "raw": "5aa921884112f76d4df4b004fe9d1782a0ee623bb30748cd16e4c799a3d5ee0c",
+    "frame": [0, 0, 1833, 2500],
+    "grid": 1,
+    "file": "6a45f09d79aa8676e5b460585c454a4d0af5363667bf3035c344e63398b6d418"
+  },
+  "pioneer-carry-threshold-pack-sketch-front.svg": {
+    "raw": "5fe32306e6c3a53884218601345d6ac4fb9542ba8b69f270afeff69757fda109",
+    "frame": [0, 0, 1747, 2500],
+    "grid": 1,
+    "file": "c87d061ebda12b45d8a0594d39c4f5844168cfdf9460d16717f308e859c143ca"
+  },
+  "pioneer-carry-threshold-pack-sketch-iso.svg": {
+    "raw": "a89c166c8df56dfe90f13cae352b382d6aa4eb405d1cf539456c343f21c69aed",
+    "frame": [0, 0, 1859, 2500],
+    "grid": 1,
+    "file": "c3a9102410f131429c0b5ea9a2a82510698a51a7f7d22f0b23605fdebfe71572"
+  },
+  "pioneer-carry-threshold-pack-sketch-open.svg": {
+    "raw": "404703de0105e8e38e7ca77bfebf562dae5c0d13285e5d91efdb6df6f17171b1",
+    "frame": [0, 0, 2250, 2500],
+    "grid": 1,
+    "file": "1dd7584fa806a5bf94ba7301e8c65248a5bf57f339d30bc4da848a3979642efd"
+  },
+  "pioneer-carry-threshold-pack-sketch-side.svg": {
+    "raw": "98e568aed445e6591e536e5d55f3d0360d5a5b412ff7b0572cb4cfb6d8b1d81f",
+    "frame": [0, 0, 1439, 2500],
+    "grid": 1,
+    "file": "becc7976f9e19bedb5a7df8cb024084306e4c7f6f1895c91fde1a62a88001b02"
+  }
+}
