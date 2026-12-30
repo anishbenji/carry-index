@@ -1,6 +1,7 @@
 {
   "extends": "../../tsconfig.base.json",
   "compilerOptions": {
+    "rootDir": "../..",
     "outDir": ".tsbuild/browser",
     "lib": ["es2023", "dom", "dom.iterable"],
     "types": [],
