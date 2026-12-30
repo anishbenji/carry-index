@@ -13,7 +13,7 @@
 
 **Files.** A tool prepares each drawing once, at import. This repository holds only the prepared file, which the site serves unchanged, and a row with both files'
 SHA-256. The raw drawing stays in a private store and is saved there first. Before a merge, the import runs again from the raw store with the
-tool on `main`, and every file must be the same byte for byte. A daily run checks every set.
+tool on `main`, and the SVGs and their prepared rows must come out the same, byte for byte. A daily run checks every set.
 
 **Why.** Without classes, a pouch and a duffel would look the same size. Public checks can't read the raw drawings, so they can't see one that was damaged
 on the way; the check before a merge can. A merge made directly on GitHub skips it.

@@ -67,7 +67,7 @@ under 1 cm out is only rounding, whatever the other sides do.
 ```
 
 For a size, `maker_prints` holds `in` or `cm` with all three sides. `us_page: true` says "its US page". `as_written` must hold the noted figure in the
-words of that source. When the words come from several pages, write each with its source id: `0.6 lb [example-us]; 250 g [example-eu]`.
+words of that source. When the words come from several pages, write each with its source id: `0.6 lb (example-us); 250 g (example-eu)`.
 
 A maximum load's two figures must agree at the precision of at least one of them.
 

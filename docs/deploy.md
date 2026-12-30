@@ -18,6 +18,8 @@ The merge script applies this page, and runs the script that checks the preview 
 owner's:
 
 - `apps/web/src/routes.ts`, `apps/web/src/content-routes.ts` and `apps/web/build/csp.ts`;
+- any change to `apps/web/src/drawing-decisions.ts`, even with a written yes. The one exception is a whole new `DRAWING_FAMILIES` row without a
+  `reason`, with every existing row unchanged. A content pull request may add one too;
 - `docs/adr`, `docs/writing.md`, `docs/units.md`, `docs/bag-types.md`, `docs/adding-a-fabric.md`,
   `docs/public-site.md`, `docs/deploy*.md`, `docs/changes/README.md` and any instruction file for agents;
 - a budget, check or lint rule that would let through what it used to refuse;
@@ -37,8 +39,7 @@ Anything a reader would see that is not on the sheet needs its own yes. The owne
 Against lines for bags already live, once another model has checked them line by line. These always need a yes, linked in the pull request:
 
 - taking away a bag, a version or a published address;
-- a type or sub-style not in `docs/bag-types.md`;
-- any change to `apps/web/src/drawing-decisions.ts`, except whole new `DRAWING_FAMILIES` rows without a `reason`.
+- a type or sub-style not in `docs/bag-types.md`.
 
 Only the owner merges a pull request that adds, changes or removes a `carry-journal/` photo row, one of their own photos,
 even when they have already approved the photo in writing.
@@ -116,8 +117,8 @@ moved, or logs being sent elsewhere, which is a setting of the whole Worker that
 
 ### When nothing changed
 
-A push or daily run whose build is already live deploys nothing and is not a release. A run by hand always
-deploys. A change to the gate alone doesn't count as a change to the site.
+A push or daily run whose build is already live deploys nothing and is not a release. A run by hand with
+`apply_triggers` off always deploys. A change to the gate alone doesn't count as a change to the site.
 
 ### The local warm-up
 

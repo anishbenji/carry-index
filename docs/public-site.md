@@ -135,7 +135,7 @@ drawn 192 px long on lists.
   back, three-quarter and open view. The smaller size still sets sorting, ranks, charts and cards;
 - a bag with one version may also be drawn **in another state**, such as worn as a backpack or at a volume in between. Its caption is a volume or a word on
   the schema's short list. The bag needs a published volume and size. The set may be a three-quarter view alone. Its length is in `STATE_LENGTHS`: the maker's, or measured against the
-  published size, with a comment that says which. It shows only on the bag's own page, after the other sets, with no size printed.
+  published size, with a comment that says which. It is drawn at the opening set's scale, so the two compare by eye. It shows only on the bag's own page, after the other sets, with no size printed.
 
 **Measuring.** `drawings/<set>/sketch/measures.json` records where the body sits in each front, side and back view: its `top`, `bottom`, `middle` and, for a
 bag wider than tall, its `left` and `right`. Side pockets count as body. Handles, straps, buckles, zip pulls, cords and hip belts don't. It is written

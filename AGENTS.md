@@ -52,7 +52,7 @@ One rule lives in one place, and other files link to it.
 - Both apps use Solid 2. Check its APIs in `node_modules/solid-js/skills/`; never use Solid 1 patterns or SolidStart.
 - Zod schemas live in `packages/schema` and run only in `packages/pipeline` and the private Worker. `apps/web` imports their types. Every outside input is checked
   against its schema first; malformed input stops the build.
-- TypeScript is strict. Tool versions are exact and live only in `package.json`.
+- TypeScript is strict. Tool versions are exact: [the rule](docs/adr/0047-toolchain.md).
 
 ## How to check a change
 
