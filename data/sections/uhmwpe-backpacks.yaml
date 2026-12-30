@@ -1,16 +1,12 @@
-# One listing page.
+# One listing page. Its fabrics were picked one by one until 30 Dec 2026; the reasons are in data/materials.yaml at
+# commit 3eb0328da, under in_uhmwpe_section.
 id: uhmwpe-backpacks
 title: UHMWPE backpacks
 category: backpack
 rule:
   category: backpack
-  shell_material: in_uhmwpe_section.decision == in
-  tests:
-  - UHMWPE is a main structural part of the fabric, going by the maker's own description
-  - The maker sells it as a UHMWPE fabric
-  - 'Bags in it stand apart from the maker''s nylon bags the way UHMWPE bags usually do: lighter, with the technical look and feel'
-  disqualifier: A fabric is out if UHMWPE is only a ripstop grid or a minor reinforcement in an ordinary nylon or polyester weave
-scope_note: 'EDC and travel backpacks with a UHMWPE fabric shell. Which fabrics count is my call, fabric by fabric. Three things I look at:'
+  shell_material: any fibre == UHMWPE
+scope_note: EDC and travel backpacks with a UHMWPE fabric shell.
 exclusions:
 - name: Able Carry Max EDC
   reason: I found no sign that Able Carry has released a Challenge ULTRA build

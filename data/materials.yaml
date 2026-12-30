@@ -1,5 +1,4 @@
-# Fabrics. A check lists the page a value was read from. in_uhmwpe_section.draft holds drafted reasons whose wording Anish has not read yet.
-# Fabrics marked not-applicable are on file only so builds of the same bag can be compared.
+# Fabrics. A check lists the page a value was read from.
 ultra-200x:
   name: ULTRA 200X
   maker: Challenge Sailcloth
@@ -11,35 +10,6 @@ ultra-200x:
     published: false
     statement: 'Challenge gives no share. Retailer Extremtextil lists both 43% and 67% UHMWPE on its page. Fabric weight differs by source: 4.6 oz/yd² on Challenge''s UltraWeave page, 3.9 oz/yd² (133 g/m²) at ULA and Extremtextil.'
     source: https://www.challenge-outdoor.com/ultra-weave
-  in_uhmwpe_section:
-    decision: in
-    reasons: On the page since before the three tests were written down; reasons against the tests still to be written
-    decided: before 2026-11-13
-    draft:
-      test1_role:
-        finding: 'Challenge says UltraWeave is woven from a blend of UHMWPE and high-tenacity polyester, laminated to PET film, so the fibre is in the woven face. Percentage: not published by Challenge; retailer Extremtextil lists both 43% and 67% UHMWPE.'
-        sources:
-        - https://www.challenge-outdoor.com/ultra-weave
-        - https://www.extremtextil.de/en/ultra-200-x-backpack-laminate-with-uhmwpe-133g-sqm/72682
-      test2_positioning:
-        finding: 'Challenge''s UltraWeave and ULTRA pages present the range as UHMWPE fabrics and tie strength to the fibre (its claim: 15 times steel by weight). Its waterproof claim (200 psi) rests on the film, not the fibre; the 200X superlative has no data.'
-        sources:
-        - https://www.challenge-outdoor.com/ultra-weave
-        - https://www.challenge-outdoor.com/ultra
-      test3_experience:
-        finding: 'Maker figures: the EVERGOODS CTB26 in ULTRA 200X is 1459 g against 1587 g for the 420D nylon CTB26, about 8% lighter. No review on file describes the look or feel of a 200X bag against a nylon one.'
-        sources:
-        - https://evergoods.us/products/civic-travel-bag-ultra
-        - https://evergoods.us/products/civic-travel-bag-26l
-      suggested_decision: in
-      why_here: Challenge weaves UHMWPE into the face itself and rests its strength claims on that fibre; the CTB26 in it weighs less than the nylon version.
-      gaps:
-      - No published UHMWPE share from Challenge; Extremtextil gives two different figures (43% and 67%).
-      - 'Fabric weight conflicts: 4.6 oz/yd² on Challenge''s UltraWeave page against 3.9 oz/yd² at ULA and Extremtextil.'
-      - No review on file comparing the feel of a 200X bag with a nylon one.
-      - No nylon-versus-200X weight comparison on file for the Ctactical bags.
-      status: awaiting approval
-      drafted: '2026-11-13'
   note: Challenge's UltraWeave page writes "Ultra200X".
   checks:
   - date: '2026-11-13'
@@ -72,37 +42,6 @@ ultra-400x:
     published: false
     statement: Challenge names it without a blend or weight. ULA gives 5.25 oz/yd² (178 g/m²); retailer Extremtextil gives a 67/33 UHMWPE and polyester face.
     source: https://www.challenge-outdoor.com/ultra-weave
-  in_uhmwpe_section:
-    decision: in
-    reasons: On the page since before the three tests were written down; reasons against the tests still to be written
-    decided: before 2026-11-13
-    draft:
-      test1_role:
-        finding: 'Challenge describes Ultra400X as a 400d Ultra-PE face woven with high-tenacity polyester and laminated to PET film. Percentage: not published by Challenge; retailer Extremtextil gives a 67/33 UHMWPE and polyester face.'
-        sources:
-        - https://www.challenge-outdoor.com/ultra-weave
-        - https://www.extremtextil.de/en/ultra-400-x-backpack-laminate-with-uhmwpe-178g-sqm/72683
-      test2_positioning:
-        finding: 'Challenge''s claims: about 20% lighter than other 400d U-PE fabrics, four times their abrasion resistance, and the UHMWPE fibre''s 15-times-steel strength. The 20% baseline is not spelled out.'
-        sources:
-        - https://www.challenge-outdoor.com/ultra-weave
-        - https://www.challenge-outdoor.com/ultra-collection
-      test3_experience:
-        finding: 'Maker figures: Aer''s City Pack Pro 2 24L is 2.57 lb in Ultra against 2.86 lb in Cordura, and its Travel Pack 4 28L 3.28 lb against 3.52 lb. Stranded Variable (review, bag supplied by Aer) describes a light crinkle and a paper-like feel.'
-        sources:
-        - https://aersf.com/products/city-pack-pro-2-ultra-24l
-        - https://aersf.com/products/city-pack-pro-2-24l
-        - https://aersf.com/products/travel-pack-4-ultra-28l
-        - https://aersf.com/products/travel-pack-4-28l
-        - https://www.strandedvariable.com/posts/review-aer-city-pack-pro-2-24l-ultra
-      suggested_decision: in
-      why_here: Challenge builds the face from UHMWPE and rests its weight and abrasion claims on it; Aer's Ultra bags weigh less than their Cordura twins.
-      gaps:
-      - No published UHMWPE share from Challenge; only a retailer's 67/33 figure.
-      - Weight savings on file are modest (about 7 to 10% on Aer's figures); whether that counts as clearly lighter is an editorial call.
-      - Retailer Rushfaster's metric weights for both Aer Ultra bags do not match Aer's own pound figures.
-      status: awaiting approval
-      drafted: '2026-11-13'
   note: Challenge's UltraWeave page writes "Ultra400X".
   checks:
   - date: '2026-11-13'
@@ -135,33 +74,6 @@ ultra-200tx:
     published: false
     statement: No share given. 5.9 oz/yd² (200 g/m²) in Challenge's 2023 fabric guide, which may be out of date.
     source: https://static1.squarespace.com/static/62018e9b29f2cd0fc23c3a0c/t/63d8117224b90b2859f159a4/1675104626522/2023_EcoPak-Guide_v3.pdf
-  in_uhmwpe_section:
-    decision: in
-    reasons: On the page since before the three tests were written down; reasons against the tests still to be written
-    decided: before 2026-11-13
-    draft:
-      test1_role:
-        finding: 'Challenge''s 2023 fabric guide describes an Ultra and polyester woven face, a 45° Ultra cross-ply, 0.5 mil RUV film and a polyester ripstop backing. Percentage: not published.'
-        sources:
-        - https://static1.squarespace.com/static/62018e9b29f2cd0fc23c3a0c/t/63d8117224b90b2859f159a4/1675104626522/2023_EcoPak-Guide_v3.pdf
-      test2_positioning:
-        finding: No current Challenge page covers 200TX; its TX Ultra page lists only TX50 and TX70, which have polyester faces. How the 2023 guide words its claims is not on file. Bag makers call it a UHMWPE composite (Matador) or UHMWPE and polyester (Tortuga).
-        sources:
-        - https://www.challenge-outdoor.com/tx-ultra
-        - https://www.matadorequipment.com/products/matador-x-carryology-edx-ultra-backpack
-        - https://www.tortugabackpacks.com/products/superlite-backpack
-      test3_experience:
-        finding: Pack Hacker (review) calls the Superlite much lighter than other Tortuga travel packs, with no figures, and the fabric crisp and structured in hand. No nylon-versus-Ultra comparison is on file for the EDX.
-        sources:
-        - https://www.packhacker.com/travel-gear/tortuga/superlite-backpack/
-      suggested_decision: in
-      why_here: Challenge's guide puts UHMWPE in the woven face and cross-ply; reviewers find Tortuga's Superlite in it much lighter than the brand's other packs.
-      gaps:
-      - Challenge's only description is the 2023 guide, which may be out of date; no current maker page.
-      - Test 2 wording from Challenge itself for the TX range is not on file.
-      - No weights for Tortuga's other packs or earlier nylon EDX builds to put figures on test 3.
-      status: awaiting approval
-      drafted: '2026-11-13'
   note: The 2023 guide writes "ULTRA200TX".
   checks:
   - date: '2026-11-13'
@@ -183,34 +95,6 @@ ultra-400tx:
     published: false
     statement: No share given. 7.2 oz/yd² (244 g/m²) in Challenge's 2023 fabric guide and on ULA's fabric page.
     source: https://static1.squarespace.com/static/62018e9b29f2cd0fc23c3a0c/t/63d8117224b90b2859f159a4/1675104626522/2023_EcoPak-Guide_v3.pdf
-  in_uhmwpe_section:
-    decision: in
-    reasons: On the page since before the three tests were written down; reasons against the tests still to be written
-    decided: before 2026-11-13
-    draft:
-      test1_role:
-        finding: 'Challenge''s 2023 guide describes a 400d Ultra and polyester woven face with 45° Ultra cross-ply, RUV film and polyester ripstop backing; ULA''s fabric page agrees on 7.2 oz/yd². Percentage: not published.'
-        sources:
-        - https://static1.squarespace.com/static/62018e9b29f2cd0fc23c3a0c/t/63d8117224b90b2859f159a4/1675104626522/2023_EcoPak-Guide_v3.pdf
-        - https://www.ula-equipment.com/fabric
-      test2_positioning:
-        finding: No current Challenge page covers 400TX. ULA, the bag maker, repeats Challenge's 20%-lighter and four-times-abrasion claim for 400TX. Challenge's own TX claims are not on file.
-        sources:
-        - https://www.challenge-outdoor.com/tx-ultra
-        - https://www.ula-equipment.com/fabric
-      test3_experience:
-        finding: 'Maker figures: ULA''s ULTRA Cicada is 799.5 g against 870.3 g for the X50 Cicada, whose X-Pac has a 500D Cordura nylon face, about 8% lighter. No review on file compares the feel.'
-        sources:
-        - https://www.ula-equipment.com/product/ultra-cicada/
-        - https://www.ula-equipment.com/product/x50-cicada/
-      suggested_decision: in
-      why_here: UHMWPE forms the woven face and cross-ply, by Challenge's guide; ULA's Cicada in it is lighter than the X-Pac Cicada.
-      gaps:
-      - Construction rests on the 2023 guide and ULA; no current Challenge page.
-      - Challenge's own positioning for the TX range not on file.
-      - No review on file comparing look and feel with the X-Pac Cicada.
-      status: awaiting approval
-      drafted: '2026-11-13'
   note: The 2023 guide writes "ULTRA400TX". ULA describes the backing as white taffeta.
   checks:
   - date: '2026-11-13'
@@ -237,16 +121,6 @@ ultra-400:
     published: false
     statement: DSPTCH's Rollpack page names the fabric "ECOPAK ULTRA400" and gives no share.
     source: https://www.dsptch.com/products/rollpack-rnd-edition-ultra-greyscale
-  in_uhmwpe_section:
-    decision: in
-    reasons: Challenge gives ULTRA 400, ULTRA 400X and ULTRA 400TX the same face, 400d UHMWPE blended with high-tenacity polyester. Which of the three the Rollpack uses isn't confirmed.
-    decided: '2026-12-28'
-    draft:
-      test1_role:
-        finding: 'Challenge''s pages list "400d face Ultra-PE blended with high-tenacity polyester" for ULTRA 400, ULTRA 400X and ULTRA 400TX. Ultra-PE is its name for UHMWPE. Percentage: not published.'
-        sources:
-        - https://www.challenge-outdoor.com/ultra-collection
-        - https://www.challengesailcloth.com/ultraweave-collection-outdoor
   note: DSPTCH's Rollpack page writes "ULTRA400". That can be the first ULTRA 400, which has no suffix, or ULTRA 400X or ULTRA 400TX; the page doesn't say which.
   checks:
   - date: '2026-12-10'
@@ -267,33 +141,6 @@ ultra-800tx:
     published: false
     statement: No share given. 10.85 oz/yd² (367 g/m²) in Challenge's 2023 fabric guide.
     source: https://static1.squarespace.com/static/62018e9b29f2cd0fc23c3a0c/t/63d8117224b90b2859f159a4/1675104626522/2023_EcoPak-Guide_v3.pdf
-  in_uhmwpe_section:
-    decision: in
-    reasons: Stays in (Anish, 13 Nov 2026). The one-line reason shown on the page is still the draft below.
-    decided: '2026-11-13'
-    draft:
-      test1_role:
-        finding: 'Challenge''s 2023 guide describes an 800d Ultra and polyester woven face with 45° Ultra cross-ply, RUV film and polyester ripstop backing, at 10.85 oz/yd². Percentage: not published.'
-        sources:
-        - https://static1.squarespace.com/static/62018e9b29f2cd0fc23c3a0c/t/63d8117224b90b2859f159a4/1675104626522/2023_EcoPak-Guide_v3.pdf
-      test2_positioning:
-        finding: No evidence on file. No current Challenge page covers 800TX, and the guide's claim wording is not recorded.
-        sources:
-        - https://www.challenge-outdoor.com/tx-ultra
-      test3_experience:
-        finding: The listed ULA Dragonfly 30L versions use ULTRA 400TX. Earlier Dragonfly weight figures do not establish a comparison for ULTRA 800TX.
-        sources:
-        - https://www.ula-equipment.com/product/ultra-30l-patchless-dragonfly/
-        - https://www.ula-equipment.com/product/xpac-dragonfly/
-        - https://www.treelinereview.com/gearreviews/ula-ultra-30l-dragonfly-pack-review
-      suggested_decision: undecided
-      why_here: Challenge's guide puts 800d UHMWPE in the woven face.
-      gaps:
-      - No current Challenge page; test 2 has no evidence on file.
-      - An earlier ULA listing quoted 8.5 oz/yd² for its 800 option, the plain ULTRA 800 weight, so it does not establish an 800TX version.
-      - No listed bag uses 800TX, so test 3 cannot be tested on this fabric.
-      status: 'decision made: in; the wording of the reason is still a draft'
-      drafted: '2026-11-13'
   note: The Dragonfly 30L is listed in ULTRA 400TX. ULA previously quoted 8.5 oz/yd² for its 800 option, the weight Challenge lists for first-generation ULTRA 800.
   checks:
   - date: '2026-11-13'
@@ -315,33 +162,6 @@ ultra-800:
     published: false
     statement: No share given. 8.5 oz/yd² (288 g/m²) on Challenge's Ultra collection page.
     source: https://www.challenge-outdoor.com/ultra-collection
-  in_uhmwpe_section:
-    decision: in
-    reasons: Stays in (Anish, 13 Nov 2026). The one-line reason shown on the page is still the draft below.
-    decided: '2026-11-13'
-    draft:
-      test1_role:
-        finding: 'Challenge''s ULTRA collection page describes an 800d Ultra-PE face blended with high-tenacity polyester, laminated to 0.5 mil RUV film, at 8.5 oz/yd². Percentage: not published.'
-        sources:
-        - https://www.challenge-outdoor.com/ultra-collection
-      test2_positioning:
-        finding: 'Challenge''s claim: doubling the denier of 400d gives ULTRA 800 its strength, with 250+ lb tear and 16,000+ abrasion cycles listed. The collection page says Ultra-PE, never UHMWPE; its ULTRA page names UHMWPE as the fibre.'
-        sources:
-        - https://www.challenge-outdoor.com/ultra-collection
-        - https://www.challenge-outdoor.com/ultra
-      test3_experience:
-        finding: Carryology (hands-on review, 2023) calls the Ultra 800 Dragonfly very light but gives no nylon comparison and lists it at 30 oz. ULA's current X-Pac Dragonfly page gives 28 oz, so the figures on file do not show it lighter.
-        sources:
-        - https://www.carryology.com/reviews-2/ula-ultra-dragonfly-review/
-        - https://www.ula-equipment.com/product/xpac-dragonfly/
-      suggested_decision: undecided
-      why_here: Challenge builds ULTRA 800 on an 800d UHMWPE-blend face and credits its strength to that fibre.
-      gaps:
-      - Weight figures on file are from different years (Carryology 2023 against ULA's undated current page); no same-time comparison.
-      - No look-and-feel comparison with a nylon or X-Pac bag on file.
-      - Carryology reviewed an earlier ULTRA 800 Dragonfly. The listed Dragonfly 30L versions use ULTRA 400TX.
-      status: 'decision made: in; the wording of the reason is still a draft'
-      drafted: '2026-11-13'
   checks:
   - date: '2026-11-13'
     source: challenge-outdoor-ultra-collection
@@ -360,10 +180,6 @@ ultra-tx:
     published: false
     statement: ULA's 30L Dragonfly Pass Thru page says "Challenge ULTRA TX"; its fabric block describes only ULTRA 400TX (7.2 oz/yd²), so 400TX is implied, not stated.
     source: https://www.ula-equipment.com/product/30l-dragonfly-pass-thru/
-  in_uhmwpe_section:
-    decision: in
-    reasons: On the page since before the three tests were written down; reasons against the tests still to be written
-    decided: before 2026-11-13
   note: Placeholder until the Pass Thru's fabric weight is confirmed.
   checks: []
 aluula-graflyte:
@@ -377,36 +193,6 @@ aluula-graflyte:
     published: true
     statement: ALUULA says its fabrics are 100% polyethylene. Db lists the bag's main material as 100% polyethylene (ALUULA Graflyte). Trade coverage citing ALUULA reports woven 100% UHMWPE in 52, 78 and 98 g/m².
     source: https://aluula.com/technology/
-  in_uhmwpe_section:
-    decision: in
-    reasons: On the page since before the three tests were written down; reasons against the tests still to be written
-    decided: before 2026-11-13
-    draft:
-      test1_role:
-        finding: 'ALUULA says its fabrics are 100% polyethylene, fused without adhesives; its pages do not describe Graflyte on its own or use the word UHMWPE. Garage Grown Gear, quoting ALUULA staff, reports 100% UHMWPE. Percentage: 100% polyethylene (published).'
-        sources:
-        - https://aluula.com/technology/
-        - https://aluula.com/materials-outdoor-gear/
-        - https://garagegrowngear.com/blogs/gear-gab/aluula-graflyte-weaving-a-new-future-for-ultralight-fabric
-      test2_positioning:
-        finding: 'ALUULA''s claims rest on the single-polymer, adhesive-free build: stronger than steel for its weight, waterproof, UV-resistant, recyclable. It presents a polyethylene fabric, not one named as UHMWPE, on the pages opened.'
-        sources:
-        - https://aluula.com/technology/
-        - https://aluula.com/materials-outdoor-gear/
-      test3_experience:
-        finding: 'Db''s claim: the Weigh Lighter Hugger 30L, at 520 g, is 54% lighter than the standard Hugger. No hands-on review is on file; T3''s launch piece calls it translucent but the writer had not handled it.'
-        sources:
-        - https://dbjourney.com/en-us/products/weigh-lighter-hugger-backpack-30l-weigh-darker
-        - https://t3.com/active/outdoors/i-thought-i-had-the-perfect-adventure-bag-until-i-saw-dbs-new-weigh-lighter-backpacks
-      suggested_decision: in
-      why_here: ALUULA makes the whole fabric from polyethylene, fused without glue; Db says its bag in it is 54% lighter than the standard Hugger.
-      gaps:
-      - ALUULA's own pages say polyethylene, not UHMWPE; the UHMWPE wording comes from trade coverage quoting ALUULA.
-      - 'Construction conflict: materials.yaml records trade coverage calling it woven; Garage Grown Gear and ALUULA say fused and do not say woven.'
-      - No hands-on review of a Graflyte bag on file; test 3 rests on Db's own claim.
-      - Db does not publish the standard Hugger's weight on the page opened.
-      status: awaiting approval
-      drafted: '2026-11-13'
   checks:
   - date: '2026-11-13'
     source: aluula-composites-technology
@@ -432,10 +218,6 @@ ultragrid:
     published: false
     statement: The Ultra fibre is only the 5 mm grid. 4.3 oz/yd² (146 g/m²) on Challenge's page; 3.9 oz/yd² in its 2023 guide. The page says "Ultra grid" and does not use the word UHMWPE.
     source: https://www.challenge-outdoor.com/ultra-grid
-  in_uhmwpe_section:
-    decision: not-applicable
-    reasons: 'The Ultra fibre is only a ripstop grid in a nylon weave, so the disqualifier applies.'
-    decided: '2026-11-13'
   checks:
   - date: '2026-11-13'
     source: challenge-outdoor-ultra-grid
@@ -456,10 +238,6 @@ ecopak-eplx840:
     published: false
     statement: No UHMWPE mentioned. 9.85 oz/yd² (334 g/m²).
     source: https://www.challengesailcloth.com/eplx-collection-door
-  in_uhmwpe_section:
-    decision: not-applicable
-    reasons: Used here only as a base panel.
-    decided: '2026-11-13'
   checks:
   - date: '2026-11-13'
     source: challenge-outdoor-eplx-collection
@@ -477,9 +255,6 @@ cordura-1680d-ballistic-nylon:
   uhmwpe_content: &id001
     published: false
     statement: Not sold as a UHMWPE fabric.
-  in_uhmwpe_section: &id002
-    decision: not-applicable
-    reasons: Not a UHMWPE fabric. On file only so builds of the same bag can be compared.
   note: Name as on Aer's pages.
 nylon-420d-high-tenacity:
   name: 420D high-tenacity nylon
@@ -487,7 +262,6 @@ nylon-420d-high-tenacity:
   family: nylon
   uhmwpe_role: none
   uhmwpe_content: *id001
-  in_uhmwpe_section: *id002
   note: "EVERGOODS writes '420d High Tenacity Nylon'; the name here is in the site's style. Its page calls it 'custom-developed' and gives Nylon 6,6 for most colours and Nylon 6 for Solution Dyed Black. The mill is not given."
 x-pac-x50:
   name: X-Pac X50
@@ -495,7 +269,6 @@ x-pac-x50:
   family: X-Pac
   uhmwpe_role: none
   uhmwpe_content: *id001
-  in_uhmwpe_section: *id002
   note: Name as on ULA's X50 Cicada page.
 x-pac-grade-not-stated:
   name: X-Pac
@@ -503,7 +276,6 @@ x-pac-grade-not-stated:
   family: X-Pac
   uhmwpe_role: none
   uhmwpe_content: *id001
-  in_uhmwpe_section: *id002
   note: ULA's X-Pac Dragonfly page lists "X-Pac, UltraStretch" without a grade. tomtoc's X-Pac Explorer-T21 S and UrbanEX-T77 26L pages and CODEOFBELL's ANNEX LINER II, X-POD II, X-PAK EVO and X-PAK SPORT pages give no grade either.
 polyester-recycled:
   name: 100% Polyester (recycled)
@@ -511,7 +283,6 @@ polyester-recycled:
   family: polyester
   uhmwpe_role: none
   uhmwpe_content: *id001
-  in_uhmwpe_section: *id002
   note: As Db lists the main material of the standard Hugger Backpack 30L.
 axodyne:
   name: Axodyne
@@ -524,28 +295,6 @@ axodyne:
     published: false
     statement: Role as ALPAKA's Kickstarter campaign describes it; its video calls the same layer a reinforcing mesh. No percentage, weight or denier in the campaign or in any of the four ALPAKA videos opened.
     source: https://www.kickstarter.com/projects/alpaka/momentum-collection-light-on-weight-heavy-on-durability
-  in_uhmwpe_section:
-    decision: in
-    decided: '2026-11-13'
-    reasons: 'Anish''s call, 13 Nov 2026, after reading what ALPAKA''s campaign and videos say. His reasons, given earlier that day: ALPAKA launched it as a step up from its Axoflux fabric and promoted the UHMWPE content, strength, tear resistance and waterproofing; and the Momentum Collection bags are lighter and have the technical look and feel that sets UHMWPE bags apart from nylon ones. The share of UHMWPE is not published.'
-    draft:
-      alpaka_campaign_and_videos:
-      - source: alpaka-kickstarter-momentum-collection
-        says: 'A multi-layer build: UHMWPE fibres laid at 0° and 90°, a nylon reinforcing mesh that gives the grid texture, and a TPU film. Claims it is lighter than nylon and far stronger, and likens the fibre to the one in Dyneema and Ultra. No percentage, weight or denier. Axoflux is not mentioned. No country of manufacture.'
-      - source: alpaka-video-what-is-axodyne
-        says: 'Two layers: UHMWPE fibres on top, described as a reinforcing mesh and not a woven fabric (which is why contents show through), with a TPU coat on the back. Mentions 210D and 600D fabric in passing and contrasts Axodyne with ordinary nylon and polyester. No percentage.'
-      - source: alpaka-video-momentum-kickstarter
-        says: Calls it a single layer composite. Waterproof, abrasion-resistant and light; no construction detail.
-      - source: alpaka-video-momentum-collection-deep-dive
-        says: Waterproof, abrasion-resistant and light; no construction detail.
-      - source: alpaka-video-white-axodyne-deep-dive
-        says: Adds nothing on the fabric.
-      reading: By ALPAKA's account the UHMWPE is a laid grid of fibres inside a laminate with no woven nylon face. That is not the gridstop case the disqualifier describes (UHMWPE threads in an ordinary nylon weave), but ALPAKA itself calls the fibre layer a mesh. Anish ruled it in on 13 Nov 2026.
-      open_points:
-      - 'UHMWPE share: not published anywhere found.'
-      - No ALPAKA material found comparing Axodyne with Axoflux, though Anish recalls the launch doing so.
-      status: 'decision made: in; the wording of the reason shown on the page is still to write'
-      drafted: '2026-11-13'
   checks:
   - date: '2026-11-13'
     source: alpaka-kickstarter-momentum-collection
@@ -567,7 +316,6 @@ x-pac-vx42:
   fibre: "70% nylon, 30% polyester"
   uhmwpe_role: none
   uhmwpe_content: *id001
-  in_uhmwpe_section: *id002
   checks:
   - date: '2026-12-16'
     source: x-pac-vx42-fabric
@@ -581,7 +329,6 @@ ecopak-epx400:
   fibre: recycled polyester
   uhmwpe_role: none
   uhmwpe_content: *id001
-  in_uhmwpe_section: *id002
   checks:
   - date: '2026-12-16'
     source: ecopak-epx400-fabric
@@ -599,9 +346,6 @@ canvas-p400-alchemy:
     published: false
     statement: The mill specifies a cotton base cloth and wax finish.
     source: https://halleystevensons.co.uk/products/original/p400-alchemy/
-  in_uhmwpe_section:
-    decision: not-applicable
-    reasons: Waxed cotton shell.
   note: The mill and Ctactical list 530 g/m² (15.6 oz/yd² converted). The mill lists a 1,520 mm roll width. Ctactical names it on the CT15 and CT21 Lite and Plus waxed builds.
   checks:
   - date: '2026-12-16'
@@ -640,9 +384,6 @@ canvas-p400-wax-c4x:
     published: false
     statement: EVERGOODS specifies a cotton base cloth and wax finish.
     source: https://evergoods.us/products/civic-travel-bag-waxed-canvas
-  in_uhmwpe_section:
-    decision: not-applicable
-    reasons: Waxed cotton shell.
   note: EVERGOODS names it on the Waxed Tan and Waxed Olive CTB26 and the Griffin II edition.
   checks:
   - date: '2026-12-16'
@@ -668,9 +409,6 @@ x-pac-vx21:
   uhmwpe_content:
     published: false
     statement: Not sold as a UHMWPE fabric.
-  in_uhmwpe_section:
-    decision: not-applicable
-    reasons: VX21 is outside the UHMWPE section.
   note: Dimension-Polyant lists VX21 as 60% nylon and 40% polyester. Mission Workshop names VX21 on the Meridian LS product page.
   checks:
   - date: '2026-12-16'
@@ -687,8 +425,6 @@ x-pac-vx21-ocean-edition:
   uhmwpe_role: none
   uhmwpe_content:
     published: false
-  in_uhmwpe_section:
-    decision: not-applicable
   note: Dimension-Polyant specifies 210 g/m² and a 60% nylon, 40% polyester composition.
   checks:
   - date: '2026-12-23'
@@ -706,10 +442,6 @@ baida-nylon:
     published: false
     statement: Bellroy identifies the shell as Baida Nylon.
     source: https://bellroy.com/our-materials
-  in_uhmwpe_section:
-    decision: not-applicable
-    reasons: Baida Nylon is outside the UHMWPE section.
-
 baby-ballistic-640d:
   name: Baby Ballistic 640D
   maker: Pioneer Carry
@@ -719,10 +451,6 @@ baby-ballistic-640d:
     published: false
     statement: Pioneer describes Baby Ballistic as a high-density nylon Oxford weave.
     source: https://pioneercarry.com/pages/materials
-  in_uhmwpe_section:
-    decision: not-applicable
-    reasons: Baby Ballistic 640D is outside the UHMWPE section.
-
 x-pac-x21:
   name: X-Pac X21
   maker: Dimension-Polyant
@@ -730,8 +458,6 @@ x-pac-x21:
   uhmwpe_role: none
   uhmwpe_content:
     published: false
-  in_uhmwpe_section:
-    decision: not-applicable
   note: A nylon face and polyester film backing.
   checks:
   - date: '2026-12-16'
@@ -748,8 +474,6 @@ x-pac-x42:
   uhmwpe_role: none
   uhmwpe_content:
     published: false
-  in_uhmwpe_section:
-    decision: not-applicable
   note: A nylon face and polyester film backing.
   checks:
   - date: '2026-12-16'
@@ -769,9 +493,6 @@ carbonlite-330d-kodra:
     published: false
     statement: Fyro describes CarbonLite as 330D Kodra Poly-Carbonate Nylon.
     source: https://fyro.co/products/fyro-levo-backpack
-  in_uhmwpe_section:
-    decision: not-applicable
-    reasons: CarbonLite 330D Kodra is outside the UHMWPE section.
 mandarin-840:
   name: MANDARIN 840
   maker: Pioneer Carry
@@ -781,9 +502,6 @@ mandarin-840:
     published: false
     statement: Pioneer specifies 100% high-density nylon in a two-layer dobby weave.
     source: https://pioneercarry.com/pages/materials
-  in_uhmwpe_section:
-    decision: not-applicable
-    reasons: MANDARIN 840 is outside the UHMWPE section.
 x-pac-vx07-ripstop:
   name: X-Pac VX07 Ripstop
   maker: Dimension-Polyant
@@ -793,9 +511,6 @@ x-pac-vx07-ripstop:
     published: false
     statement: Dimension-Polyant specifies 38% nylon and 62% polyester.
     source: https://www.x-pac.com/product/vx07-ripstop/
-  in_uhmwpe_section:
-    decision: not-applicable
-    reasons: X-Pac VX07 Ripstop is outside the UHMWPE section.
 nylon-420d-recycled:
   name: 420D recycled nylon
   maker: Mill not stated
@@ -806,9 +521,6 @@ nylon-420d-recycled:
     statement: Almond Oak and Matador both specify 420D recycled nylon.
     source: https://www.almondoak.com/products/travelbag
   note: Matador also specifies this fabric class at https://www.matadorequipment.com/products/24l-adventure-pack
-  in_uhmwpe_section:
-    decision: not-applicable
-    reasons: 420D recycled nylon is outside the UHMWPE section.
   checks:
   - date: '2026-12-16'
     source: matador-18l-personal-item-travel-pack
@@ -824,8 +536,6 @@ x-pac-x10:
   uhmwpe_role: none
   uhmwpe_content:
     published: false
-  in_uhmwpe_section:
-    decision: not-applicable
   checks:
   - date: '2026-12-16'
     source: dsptch-daypack-x-pac-x10
@@ -842,8 +552,6 @@ x-pac-x50-tactical:
   uhmwpe_role: none
   uhmwpe_content:
     published: false
-  in_uhmwpe_section:
-    decision: not-applicable
   checks:
   - date: '2026-12-16'
     source: dsptch-daypack-x-pac-x50-tactical
@@ -867,8 +575,6 @@ nylon-100d-recycled:
   uhmwpe_role: none
   uhmwpe_content:
     published: false
-  in_uhmwpe_section:
-    decision: not-applicable
   checks:
   - date: '2026-12-16'
     source: matador-x-pack-hacker-refraction-pro-packable-backpack
@@ -884,8 +590,6 @@ nylon-210d-ripstop:
   uhmwpe_role: none
   uhmwpe_content:
     published: false
-  in_uhmwpe_section:
-    decision: not-applicable
   checks:
     - date: '2026-12-18'
       source: alpaka-pivot-kickstarter
@@ -900,8 +604,6 @@ nylon-1680d:
   uhmwpe_role: none
   uhmwpe_content:
     published: false
-  in_uhmwpe_section:
-    decision: not-applicable
   checks:
     - date: '2026-12-18'
       source: scarters-terminal-backpack-v1-2023
@@ -917,8 +619,6 @@ nylon-unspecified:
   uhmwpe_role: none
   uhmwpe_content:
     published: false
-  in_uhmwpe_section:
-    decision: not-applicable
   checks:
     - date: '2026-12-04'
       source: mokobara-briefcase
@@ -934,8 +634,6 @@ polyester-840d-recycled:
   uhmwpe_role: none
   uhmwpe_content:
     published: false
-  in_uhmwpe_section:
-    decision: not-applicable
   checks:
     - date: '2026-12-19'
       source: tomtoc-explorer-t21-s
@@ -951,8 +649,6 @@ mindful-microfibre:
   uhmwpe_role: none
   uhmwpe_content:
     published: false
-  in_uhmwpe_section:
-    decision: not-applicable
   note: Scarters names it beside Everlast Nylon on the Terminal Backpack T2. The listing does not say which panels use it; read from the maker photos, it appears on the lower front pocket faces and lower sides. The fibre is not given.
   checks:
     - date: '2026-12-21'
@@ -969,8 +665,6 @@ everlast-nylon:
   uhmwpe_role: none
   uhmwpe_content:
     published: false
-  in_uhmwpe_section:
-    decision: not-applicable
   checks:
     - date: '2026-12-19'
       source: scarters-terminal-backpack-t2-sand
@@ -986,7 +680,6 @@ x-pac-vx07:
   fibre: "38% nylon, 62% polyester"
   uhmwpe_role: none
   uhmwpe_content: *id001
-  in_uhmwpe_section: *id002
   checks:
   - date: '2026-12-16'
     source: x-pac-vx07-fabric
@@ -1000,7 +693,6 @@ cordura-1000d-nylon:
   fibre: nylon
   uhmwpe_role: none
   uhmwpe_content: *id001
-  in_uhmwpe_section: *id002
   checks:
   - date: '2026-12-16'
     source: cordura-1000d-nylon-fabric
@@ -1014,7 +706,6 @@ robic-420d-ripstop:
   fibre: nylon
   uhmwpe_role: none
   uhmwpe_content: *id001
-  in_uhmwpe_section: *id002
   checks:
   - date: '2026-12-16'
     source: hyosung-robic
@@ -1028,7 +719,6 @@ ecopak-eplx600-multicam:
   fibre: high-tenacity polyester face
   uhmwpe_role: none
   uhmwpe_content: *id001
-  in_uhmwpe_section: *id002
   checks:
   - date: '2026-12-16'
     source: ecopak-eplx600-multicam-fabric
@@ -1042,7 +732,6 @@ rough-tex-1000d-nylon:
   fibre: nylon
   uhmwpe_role: none
   uhmwpe_content: *id001
-  in_uhmwpe_section: *id002
   checks:
   - date: '2026-12-16'
     source: ctactical-ct15-plus-rough-tex-nylon-1000d
@@ -1056,7 +745,6 @@ soft-stuff-1000d-nylon:
   fibre: nylon
   uhmwpe_role: none
   uhmwpe_content: *id001
-  in_uhmwpe_section: *id002
   checks:
   - date: '2026-12-16'
     source: ctactical-ct15-plus-soft-stuff-nylon-1000d
@@ -1070,7 +758,6 @@ robic-400:
   fibre: nylon
   uhmwpe_role: none
   uhmwpe_content: *id001
-  in_uhmwpe_section: *id002
   checks:
   - date: '2026-12-26'
     source: ula-fabrics
@@ -1088,10 +775,6 @@ robic-70d-ultra-ripstop:
     published: false
     statement: The 70D ROBIC nylon uses UHMWPE only as ripstop reinforcement. Carryology gives no fibre percentage.
     source: https://www.carryology.com/projects/exclusive-release-matador-x-carryology-edx-lite/
-  in_uhmwpe_section:
-    decision: not-applicable
-    reasons: 'Used here only as a second fabric beside X-Pac VX07 or a 50D nylon. As a shell it would meet the disqualifier: the UHMWPE is only a ripstop reinforcement in a nylon weave.'
-    decided: '2026-12-21'
   note: "Carryology writes '70D Robic nylon'; the name here is in the site's style."
   checks:
   - date: '2026-12-21'
@@ -1114,7 +797,6 @@ robic-330d:
   fibre: nylon
   uhmwpe_role: none
   uhmwpe_content: *id001
-  in_uhmwpe_section: *id002
   checks:
   - date: '2026-12-16'
     source: ula-36l-patchless-robic-dragonfly
@@ -1128,7 +810,6 @@ recor-cordura-ripstop:
   fibre: nylon
   uhmwpe_role: none
   uhmwpe_content: *id001
-  in_uhmwpe_section: *id002
   note: "Able Carry writes 'Re/Cor Recycled Cordura Nylon'; the name here is in the site's style and CORDURA's own word order."
   checks:
   - date: '2026-12-20'
@@ -1143,7 +824,6 @@ recor-210d-ripstop:
   fibre: nylon
   uhmwpe_role: none
   uhmwpe_content: *id001
-  in_uhmwpe_section: *id002
   checks:
   - date: '2026-12-20'
     source: able-carry-max-edc-ripstop-black
@@ -1158,8 +838,6 @@ recor-1000d-nylon:
   uhmwpe_role: none
   uhmwpe_content:
     published: false
-  in_uhmwpe_section:
-    decision: not-applicable
   checks:
   - date: '2026-12-24'
     source: able-carry-daily-plus-cordura-black
@@ -1173,7 +851,6 @@ nylon-840d:
   fibre: nylon
   uhmwpe_role: none
   uhmwpe_content: *id001
-  in_uhmwpe_section: *id002
   checks:
   - date: '2026-12-20'
     source: rework-gear-toshi-pack-20l-v2
@@ -1187,7 +864,6 @@ nylon-280d-pu:
   fibre: nylon
   uhmwpe_role: none
   uhmwpe_content: *id001
-  in_uhmwpe_section: *id002
   checks:
   - date: '2026-12-20'
     source: almond-oak-25l-v1
@@ -1201,7 +877,6 @@ urban-ripstop-420d:
   fibre: nylon
   uhmwpe_role: none
   uhmwpe_content: *id001
-  in_uhmwpe_section: *id002
   checks:
   - date: '2026-12-20'
     source: moment-everything-sling-4l
@@ -1216,7 +891,6 @@ evergoods-840d-ballistic-nylon:
   construction: 'Balanced ballistic weave in solution-dyed nylon 6 with a C0 water-repellent finish'
   uhmwpe_role: none
   uhmwpe_content: *id001
-  in_uhmwpe_section: *id002
   note: 'EVERGOODS writes ''840d ballistic nylon 6'' on its CIVIC Half Zip and CIVIC Panel Loader pages; the name here is in the site''s style. The mill is not given.'
   checks:
   - date: '2026-12-21'
@@ -1232,7 +906,6 @@ evergoods-210d-plain-weave-nylon:
   construction: 'High-density plain weave in high-tenacity nylon 6,6, with a PU coating on the back and a silicone finish on the face'
   uhmwpe_role: none
   uhmwpe_content: *id001
-  in_uhmwpe_section: *id002
   note: 'EVERGOODS writes ''210d HT nylon 6,6'' on its MOUNTAIN Panel Loader 22L page; the name here is in the site''s style. The mill is not given.'
   checks:
   - date: '2026-12-21'
@@ -1248,8 +921,6 @@ alpaka-axoflux-210d-nylon:
   uhmwpe_role: none
   uhmwpe_content:
     published: false
-  in_uhmwpe_section:
-    decision: not-applicable
   checks:
   - date: '2026-12-21'
     source: alpaka-flight-pouch
@@ -1273,8 +944,6 @@ alpaka-axoflux-400d-nylon:
   uhmwpe_role: none
   uhmwpe_content:
     published: false
-  in_uhmwpe_section:
-    decision: not-applicable
   checks:
   - date: '2026-12-21'
     source: alpaka-flight-pouch-pro
@@ -1304,8 +973,6 @@ alpaka-axoflux-x-grid-150d-polyester:
   uhmwpe_role: none
   uhmwpe_content:
     published: false
-  in_uhmwpe_section:
-    decision: not-applicable
   checks:
   - date: '2026-12-21'
     source: alpaka-flight-pouch
@@ -1332,8 +999,6 @@ alpaka-ultradyne-100d:
     published: true
     statement: ALPAKA gives up to 60% UHMWPE in the outer face of Ultradyne.
     source: https://alpakagear.com/blogs/news/ultradyne-extreme-durability-all-weather-performance
-  in_uhmwpe_section:
-    decision: undecided
   checks:
   - date: '2026-12-21'
     source: alpaka-flight-pouch-ultradyne
@@ -1363,8 +1028,6 @@ ecopak-epx200:
   uhmwpe_role: none
   uhmwpe_content:
     published: false
-  in_uhmwpe_section:
-    decision: not-applicable
   checks:
   - date: '2026-12-21'
     source: alpaka-flight-pouch
@@ -1394,8 +1057,6 @@ alpaka-axoflux-x-grid-210d-nylon:
   uhmwpe_role: none
   uhmwpe_content:
     published: false
-  in_uhmwpe_section:
-    decision: not-applicable
   checks:
   - date: '2026-12-21'
     source: alpaka-flight-sling-1l
@@ -1412,8 +1073,6 @@ niid-neo-shield-210d-nylon:
   uhmwpe_role: none
   uhmwpe_content:
     published: false
-  in_uhmwpe_section:
-    decision: not-applicable
   checks:
   - date: '2026-12-21'
     source: niid-neo-kickstarter
@@ -1439,8 +1098,6 @@ niid-neo-shield-210d-polyester:
   uhmwpe_role: none
   uhmwpe_content:
     published: false
-  in_uhmwpe_section:
-    decision: not-applicable
   checks:
   - date: '2026-12-21'
     source: niid-neo-kickstarter
@@ -1469,9 +1126,6 @@ x-pac-x33:
   uhmwpe_content:
     published: false
     statement: Not sold as a UHMWPE fabric.
-  in_uhmwpe_section:
-    decision: not-applicable
-    reasons: X33 has a nylon face and polyester layers.
   note: Dimension-Polyant lists 249 g/m² and sells it in MultiCam. GORUCK names it for Multicam only.
   checks:
   - date: '2026-12-22'
@@ -1498,9 +1152,6 @@ canvas-army-duck-waxed:
   uhmwpe_content:
     published: false
     statement: Not sold as a UHMWPE fabric.
-  in_uhmwpe_section:
-    decision: not-applicable
-    reasons: Waxed canvas shell.
   note: GORUCK lists 10.10 oz on the Bullet Ruck Double Compartment and names no weight for the GR2.
   checks:
   - date: '2026-12-22'
@@ -1521,8 +1172,6 @@ aer-cordura-crinkle-210d:
   uhmwpe_role: none
   uhmwpe_content:
     published: false
-  in_uhmwpe_section:
-    decision: not-applicable
   checks:
   - date: '2026-12-21'
     source: aer-go-pack-2
@@ -1538,8 +1187,6 @@ aer-cordura-recor-840d:
   uhmwpe_role: none
   uhmwpe_content:
     published: false
-  in_uhmwpe_section:
-    decision: not-applicable
   checks:
   - date: '2026-12-21'
     source: aer-pro-sling
@@ -1559,8 +1206,6 @@ ultra-100x:
     statement: Challenge gives 3.6 oz/yd² and no share. Retailer Extremtextil gives 122 g/m² and a 67/33 UHMWPE and polyester
       face.
     source: https://www.challenge-outdoor.com/ultra-weave
-  in_uhmwpe_section:
-    decision: undecided
   checks:
     - date: '2026-12-22'
       source: challenge-outdoor-ultra-weave
@@ -1586,9 +1231,6 @@ cordura-500d-nylon:
   uhmwpe_content:
     published: false
     statement: Not sold as a UHMWPE fabric.
-  in_uhmwpe_section:
-    decision: not-applicable
-    reasons: Nylon shell.
   checks:
     - date: '2026-12-22'
       source: dsptch-unit-shoulder-bag-badlands-camo
@@ -1619,8 +1261,6 @@ peak-design-mono-shell-660d-nylon:
   uhmwpe_role: none
   uhmwpe_content:
     published: false
-  in_uhmwpe_section:
-    decision: not-applicable
   checks:
   - date: '2026-12-24'
     source: peak-design-city-backpack-15l
@@ -1641,8 +1281,6 @@ peak-design-versa-shell-330d-nylon:
   uhmwpe_role: none
   uhmwpe_content:
     published: false
-  in_uhmwpe_section:
-    decision: not-applicable
   checks:
   - date: '2026-12-23'
     source: peak-design-travel-backpack-20l
@@ -1668,8 +1306,6 @@ peak-design-versa-shell-400d-nylon:
   uhmwpe_role: none
   uhmwpe_content:
     published: false
-  in_uhmwpe_section:
-    decision: not-applicable
   checks:
   - date: '2026-12-23'
     source: peak-design-travel-backpack-30l
@@ -1690,8 +1326,6 @@ peak-design-versa-shell-600d-nylon:
   uhmwpe_role: none
   uhmwpe_content:
     published: false
-  in_uhmwpe_section:
-    decision: not-applicable
   checks:
   - date: '2026-12-23'
     source: peak-design-travel-duffel-35l
@@ -1717,8 +1351,6 @@ nylon-840d-recycled-tpu:
   uhmwpe_role: none
   uhmwpe_content:
     published: false
-  in_uhmwpe_section:
-    decision: not-applicable
   checks:
   - date: '2026-12-23'
     source: cotopaxi-allpa-35l-travel-pack
@@ -1739,8 +1371,6 @@ nylon-840d-recycled-ballistic-ripstop:
   uhmwpe_role: none
   uhmwpe_content:
     published: false
-  in_uhmwpe_section:
-    decision: not-applicable
   checks:
   - date: '2026-12-23'
     source: cotopaxi-allpa-35l-travel-pack
@@ -1760,8 +1390,6 @@ deadstock-nylon:
   uhmwpe_role: none
   uhmwpe_content:
     published: false
-  in_uhmwpe_section:
-    decision: not-applicable
   note: Cotopaxi uses leftover nylon in its Allpa Del Día range. The cloth can vary between packs.
   checks:
   - date: '2026-12-23'
@@ -1792,8 +1420,6 @@ element-coated-nylon:
   uhmwpe_role: none
   uhmwpe_content:
     published: false
-  in_uhmwpe_section:
-    decision: not-applicable
   checks:
   - date: '2026-12-24'
     source: bellroy-venture-travel-crossbody-3l
@@ -1815,8 +1441,6 @@ coated-baida-ripstop:
   uhmwpe_role: none
   uhmwpe_content:
     published: false
-  in_uhmwpe_section:
-    decision: not-applicable
   checks:
   - date: '2026-12-24'
     source: bellroy-venture-grab-pack-27l
@@ -1838,8 +1462,6 @@ dura-lite-nylon:
   uhmwpe_role: none
   uhmwpe_content:
     published: false
-  in_uhmwpe_section:
-    decision: not-applicable
   checks:
   - date: '2026-12-24'
     source: bellroy-lite-travel-pack-30l
@@ -1863,9 +1485,6 @@ daily-tote-polyester:
     published: false
     statement: Orbitkey lists the exterior as recycled polyester.
     source: orbitkey-daily-tote
-  in_uhmwpe_section:
-    decision: not-applicable
-    reasons: Not a UHMWPE fabric.
   checks:
   - date: '2026-12-25'
     source: orbitkey-daily-tote
@@ -1885,9 +1504,6 @@ thule-waxed-p600-canvas:
     published: false
     statement: Thule specifies a waxed polyester canvas.
     source: thule-aion-sling-2l
-  in_uhmwpe_section:
-    decision: not-applicable
-    reasons: Not a UHMWPE fabric.
   checks:
   - date: '2026-12-25'
     source: thule-aion-sling-2l
@@ -1926,8 +1542,6 @@ alpaka-ultradyne-400d:
     published: true
     statement: ALPAKA gives up to 60% UHMWPE in the outer face of Ultradyne.
     source: https://alpakagear.com/blogs/news/ultradyne-extreme-durability-all-weather-performance
-  in_uhmwpe_section:
-    decision: undecided
   checks:
   - date: '2026-12-25'
     source: alpaka-elements-tech-case-max
@@ -1948,8 +1562,6 @@ polyester-450d-recycled-tpu:
   uhmwpe_role: none
   uhmwpe_content:
     published: false
-  in_uhmwpe_section:
-    decision: not-applicable
   checks:
   - date: '2026-12-24'
     source: cotopaxi-allpa-18l-daypack
@@ -1970,8 +1582,6 @@ troubadour-fortiweave:
   uhmwpe_role: none
   uhmwpe_content:
     published: false
-  in_uhmwpe_section:
-    decision: not-applicable
   checks:
   - date: '2026-12-24'
     source: troubadour-apex-backpack-4-0-22l
@@ -1996,8 +1606,6 @@ bellroy-dura-polyester:
   uhmwpe_role: none
   uhmwpe_content:
     published: false
-  in_uhmwpe_section:
-    decision: not-applicable
   checks:
   - date: '2026-12-25'
     source: bellroy-tech-kit
@@ -2015,9 +1623,6 @@ recycled-dura-weave:
     published: false
     statement: Bellroy lists Dura Weave under recycled polyester and describes it as tear-resistant and light.
     source: https://bellroy.com/our-materials
-  in_uhmwpe_section:
-    decision: not-applicable
-    reasons: Recycled Dura Weave is outside the UHMWPE section.
 canva-weave:
   name: Canva Weave
   maker: Bellroy
@@ -2028,9 +1633,6 @@ canva-weave:
     published: false
     statement: Bellroy lists Canva Weave under recycled polyester and describes a canvas-like matte finish with air-texturized yarn.
     source: https://bellroy.com/our-materials
-  in_uhmwpe_section:
-    decision: not-applicable
-    reasons: Canva Weave is outside the UHMWPE section.
 thule-800d-nylon-polyester:
   name: 800D nylon / polyester
   maker: Mill not stated
@@ -2041,9 +1643,6 @@ thule-800d-nylon-polyester:
     published: false
     statement: Thule specifies an 800D nylon and polyester fabric.
     source: thule-subterra-2-backpack-21l
-  in_uhmwpe_section:
-    decision: not-applicable
-    reasons: Not a UHMWPE fabric.
 nylon-70d-140d:
   name: 70D×140D nylon
   maker: Mill not stated
@@ -2053,9 +1652,6 @@ nylon-70d-140d:
     published: false
     statement: tomtoc lists 70D×140D nylon on the Aviator-T33.
     source: tomtoc-aviator-t33-1-5l
-  in_uhmwpe_section:
-    decision: not-applicable
-    reasons: Not a UHMWPE fabric.
 ballistic-nylon-unspecified:
   name: Ballistic nylon
   maker: Mill not stated
@@ -2065,9 +1661,6 @@ ballistic-nylon-unspecified:
     published: false
     statement: tomtoc lists ballistic nylon beside X-Pac VX21 on the Aviator-T35, with no denier.
     source: tomtoc-aviator-t35-1-5l
-  in_uhmwpe_section:
-    decision: not-applicable
-    reasons: Not a UHMWPE fabric.
 cordura-840d-ballistic-nylon:
   name: 840D CORDURA ballistic nylon
   maker: CORDURA brand; mill not stated
@@ -2077,9 +1670,6 @@ cordura-840d-ballistic-nylon:
     published: false
     statement: tomtoc lists CORDURA 840D Ballistic Nylon on the UrbanEX-T77.
     source: tomtoc-urbanex-t77-22l-cordura
-  in_uhmwpe_section:
-    decision: not-applicable
-    reasons: Not a UHMWPE fabric.
 polyester-400d-recycled:
   name: 400D recycled polyester
   maker: Mill not stated
@@ -2090,9 +1680,6 @@ polyester-400d-recycled:
     published: false
     statement: tomtoc lists 400D×400D RPET on the Aviator-T33 and recycled 400D polyester on the Aviator-T37.
     source: tomtoc-aviator-t33-1-5l
-  in_uhmwpe_section:
-    decision: not-applicable
-    reasons: Not a UHMWPE fabric.
   checks:
   - date: '2026-12-25'
     source: tomtoc-aviator-t33-1-5l
@@ -2113,9 +1700,6 @@ polyester-400d:
     published: false
     statement: tomtoc lists PFAS-free, splash-resistant 400D polyester on the UrbanEX-T77.
     source: tomtoc-urbanex-t77-22l
-  in_uhmwpe_section:
-    decision: not-applicable
-    reasons: Not a UHMWPE fabric.
 polyester-840d:
   name: 840D polyester
   maker: Mill not stated
@@ -2125,9 +1709,6 @@ polyester-840d:
     published: false
     statement: tomtoc lists 840D polyester for the base of the UrbanEX-T77.
     source: tomtoc-urbanex-t77-22l
-  in_uhmwpe_section:
-    decision: not-applicable
-    reasons: Not a UHMWPE fabric.
 minaal-picton-600d-v2:
   name: Picton v2 600D
   maker: Minaal; mill not stated
@@ -2138,9 +1719,6 @@ minaal-picton-600d-v2:
     published: false
     statement: Minaal says Picton v2 is made from recycled plastic bottles.
     source: minaal-crossbody-2-0
-  in_uhmwpe_section:
-    decision: not-applicable
-    reasons: Not a UHMWPE fabric.
   checks:
   - date: '2026-12-26'
     source: minaal-crossbody-2-0
@@ -2163,9 +1741,6 @@ patagonia-300d-recycled-polyester-tpu:
     published: false
     statement: Patagonia lists the body as 8.7-oz 300-denier 100% postconsumer recycled polyester ripstop with a postindustrial recycled TPU-film laminate.
     source: patagonia-black-hole-mlc-45l
-  in_uhmwpe_section:
-    decision: not-applicable
-    reasons: Recycled polyester with a TPU film; no UHMWPE is listed.
   checks:
   - date: '2026-12-25'
     source: patagonia-black-hole-mlc-45l
@@ -2183,9 +1758,6 @@ patagonia-900d-recycled-polyester-tpu:
     published: false
     statement: Patagonia lists the body as 14.1-oz 900-denier 100% postconsumer recycled polyester ripstop with a postindustrial recycled TPU-film laminate.
     source: patagonia-black-hole-duffel-40l
-  in_uhmwpe_section:
-    decision: not-applicable
-    reasons: Recycled polyester with a TPU film; no UHMWPE is listed.
   checks:
   - date: '2026-12-25'
     source: patagonia-black-hole-duffel-40l
@@ -2202,9 +1774,6 @@ cordura-recor-rn66-nylon:
     published: false
     statement: CODEOFBELL lists CORDURA re/cor RN66 recycled nylon on the ANNEX LINER II.
     source: codeofbell-annex-liner-ii
-  in_uhmwpe_section:
-    decision: not-applicable
-    reasons: Not a UHMWPE fabric.
   checks:
   - date: '2026-12-25'
     source: codeofbell-annex-liner-ii
@@ -2220,9 +1789,6 @@ piorama-900d-nylon:
     published: false
     statement: Piorama lists 900D nylon on the Delta.
     source: piorama-delta
-  in_uhmwpe_section:
-    decision: not-applicable
-    reasons: Not a UHMWPE fabric.
   checks:
   - date: '2026-12-25'
     source: piorama-delta
@@ -2239,9 +1805,6 @@ matador-50d-nylon-mini-ripstop:
     published: false
     statement: Matador lists 50D nylon mini ripstop beside its UHMWPE-reinforced 70D Robic on the FreeFly.
     source: matador-freefly-packable-duffle
-  in_uhmwpe_section:
-    decision: not-applicable
-    reasons: Not a UHMWPE fabric.
   checks:
   - date: '2026-12-26'
     source: matador-freefly-packable-duffle
@@ -2259,9 +1822,6 @@ nylon-840d-recycled-ripstop:
     published: false
     statement: Cotopaxi lists 100% recycled 840D ripstop nylon on the Allpa 50L.
     source: cotopaxi-allpa-50l-adventure-travel-pack-uk
-  in_uhmwpe_section:
-    decision: not-applicable
-    reasons: Not a UHMWPE fabric.
   checks:
   - date: '2026-12-26'
     source: cotopaxi-allpa-50l-adventure-travel-pack-uk
@@ -2279,9 +1839,6 @@ polyester-300d-recycled:
     published: false
     statement: Osprey lists the body as 100% recycled 300D polyester.
     source: osprey-daylite-sling
-  in_uhmwpe_section:
-    decision: not-applicable
-    reasons: Recycled polyester; no UHMWPE is listed.
   checks:
   - date: '2026-12-10'
     source: osprey-daylite-sling
@@ -2299,9 +1856,6 @@ polyester-300d-recycled-ripstop:
     published: false
     statement: Osprey lists the body as 100% recycled 300D polyester w/ ripstop.
     source: osprey-daylite-plus-20l
-  in_uhmwpe_section:
-    decision: not-applicable
-    reasons: Recycled polyester; no UHMWPE is listed.
   checks:
   - date: '2026-12-10'
     source: osprey-daylite-plus-20l
@@ -2319,9 +1873,6 @@ polyester-600d-recycled-heathered:
     published: false
     statement: Osprey lists the body as 100% recycled 600D heathered polyester.
     source: osprey-daylite-plus-20l-driftshade
-  in_uhmwpe_section:
-    decision: not-applicable
-    reasons: Recycled polyester; no UHMWPE is listed.
   checks:
   - date: '2026-12-10'
     source: osprey-daylite-plus-20l-driftshade
@@ -2339,9 +1890,6 @@ nylon-210d-recycled-high-tenacity:
     published: false
     statement: Osprey lists the body as 100% recycled 210D high-tenacity nylon.
     source: osprey-farpoint-40
-  in_uhmwpe_section:
-    decision: not-applicable
-    reasons: Recycled nylon; no UHMWPE is listed.
   checks:
   - date: '2026-12-10'
     source: osprey-farpoint-40
@@ -2359,9 +1907,6 @@ osprey-nanotough-630d-nylon:
     published: false
     statement: Osprey lists the body as 630D NanoTough, a 100% recycled high-tenacity nylon with ripstop, coated with carbonate.
     source: osprey-transporter-expandable-travel-pack-26-6
-  in_uhmwpe_section:
-    decision: not-applicable
-    reasons: Recycled nylon; no UHMWPE is listed.
   checks:
   - date: '2026-12-10'
     source: osprey-transporter-expandable-travel-pack-26-6
@@ -2379,9 +1924,6 @@ piorama-vinta-400d-nylon:
     published: false
     statement: Piorama lists 400D Vinta nylon on the Adjustable Bag A10.
     source: piorama-adjustable-bag-a10
-  in_uhmwpe_section:
-    decision: not-applicable
-    reasons: Not a UHMWPE fabric.
   checks:
   - date: '2026-12-25'
     source: piorama-adjustable-bag-a10
@@ -2398,9 +1940,6 @@ nova-nylon:
     published: false
     statement: Bellroy lists Nova Nylon under recycled nylon and says it is made with 100% recycled industrial nylon.
     source: https://bellroy.com/our-materials
-  in_uhmwpe_section:
-    decision: not-applicable
-    reasons: Nova Nylon is outside the UHMWPE section.
 embertex-nylon-6:
   name: EMBERTEX
   maker: Black Ember
@@ -2411,8 +1950,6 @@ embertex-nylon-6:
   uhmwpe_content:
     published: false
     source: https://blackember.com/products/forge
-  in_uhmwpe_section:
-    decision: not-applicable
   note: Black Ember writes EMBERTEX™ in its materials list and EmberTex™ in its text. Every page prints
     1220x600 in the materials list and 1200x600 Denier in the text; the row uses the materials list.
   checks:
@@ -2432,8 +1969,6 @@ cordura-recor-nylon:
   uhmwpe_content:
     published: false
     source: https://www.codeofbell.com/products/x-pak-sport-sling-pack-m
-  in_uhmwpe_section:
-    decision: not-applicable
   note: The X-PAK SPORT page prints CORDURA® re/cor™ recycled nylon fabric, with no RN66 and no denier.
   checks:
     - date: '2026-12-27'
@@ -2451,8 +1986,6 @@ ecopak-grade-not-stated:
   uhmwpe_content:
     published: false
     source: https://www.codeofbell.com/products/annex-case-ii-3-way-traveller-wallet-sling
-  in_uhmwpe_section:
-    decision: not-applicable
   note: CODEOFBELL writes ECOPAK™ EPX for ANNEX CASE II and ECOPAK™ for the X-POD II and X-PAK EVO hybrid colours,
     with no grade number.
   checks:
@@ -2472,8 +2005,6 @@ x-pac-x11:
   uhmwpe_content:
     published: false
     source: https://www.dsptch.com/products/cinch-tote-x-pac-x11-moonstone
-  in_uhmwpe_section:
-    decision: not-applicable
   checks:
     - date: '2026-12-27'
       source: dsptch-cinch-tote-x11
@@ -2491,10 +2022,6 @@ dyneema-composite-fabric-5-0oz:
   uhmwpe_content:
     published: false
     source: https://www.dsptch.com/products/cinch-tote-dyneema
-  in_uhmwpe_section:
-    decision: in
-    reasons: The owner's call, 27 Dec 2026. DSPTCH sells the fabric by its Dyneema name, and Dyneema Composite Fabric is built on a layer of UHMWPE fibres.
-    decided: '2026-12-27'
   note: UHMWPE. DSPTCH gives only the weight and the name. The role is that of Dyneema Composite Fabric in general.
   checks:
     - date: '2026-12-27'
@@ -2513,8 +2040,6 @@ cotton-duck-12oz:
   uhmwpe_content:
     published: false
     source: https://www.dsptch.com/products/corpsware-market-tote
-  in_uhmwpe_section:
-    decision: not-applicable
   checks:
     - date: '2026-12-27'
       source: dsptch-corpsware-market-tote
@@ -2532,8 +2057,6 @@ cotton-bulgarian-twill-335gsm:
   uhmwpe_content:
     published: false
     source: https://www.dsptch.com/products/corpsware-market-tote-bulgarian-twill
-  in_uhmwpe_section:
-    decision: not-applicable
   note: The page also calls it a Japanese fabric. Family "canvas" is the nearest existing one; the cloth is a twill.
   checks:
     - date: '2026-12-27'
@@ -2551,8 +2074,6 @@ alpaka-axoflux-300d-polyester:
   uhmwpe_role: none
   uhmwpe_content:
     published: false
-  in_uhmwpe_section:
-    decision: not-applicable
   checks:
     - date: '2026-12-27'
       source: alpaka-materials
@@ -2570,8 +2091,6 @@ alpaka-axoflux-400d-washed-nylon:
   uhmwpe_role: none
   uhmwpe_content:
     published: false
-  in_uhmwpe_section:
-    decision: not-applicable
   checks:
     - date: '2026-12-27'
       source: alpaka-flow-totepack
@@ -2589,9 +2108,6 @@ waterfield-waxed-canvas:
   uhmwpe_content:
     published: false
     statement: Not sold as a UHMWPE fabric.
-  in_uhmwpe_section:
-    decision: not-applicable
-    reasons: Not a UHMWPE fabric.
   note: WaterField prints 15 oz on the Shinjuku and Traverse pages and 14 oz on the Tech Folio page. Each bag keeps
     its own printed weight.
   checks:
@@ -2611,9 +2127,6 @@ heimplanet-dyecoshell-nylon:
   uhmwpe_content:
     published: false
     statement: Not sold as a UHMWPE fabric.
-  in_uhmwpe_section:
-    decision: not-applicable
-    reasons: Not a UHMWPE fabric.
   checks:
     - date: '2026-12-27'
       source: heimplanet-commuter-pack-18l
@@ -2631,9 +2144,6 @@ heimplanet-dyecoshell-840d-660d-nylon:
   uhmwpe_content:
     published: false
     statement: Not sold as a UHMWPE fabric.
-  in_uhmwpe_section:
-    decision: not-applicable
-    reasons: Not a UHMWPE fabric.
   checks:
     - date: '2026-12-27'
       source: heimplanet-transit-line-daypack-24l
@@ -2651,9 +2161,6 @@ robic-210d-recycled:
   uhmwpe_content:
     published: false
     statement: Not sold as a UHMWPE fabric.
-  in_uhmwpe_section:
-    decision: not-applicable
-    reasons: Not a UHMWPE fabric.
   checks:
     - date: '2026-12-10'
       source: gossamer-gear-aero-jet
@@ -2671,9 +2178,6 @@ robic-100d-recycled-riptide:
   uhmwpe_content:
     published: false
     statement: Not sold as a UHMWPE fabric.
-  in_uhmwpe_section:
-    decision: not-applicable
-    reasons: Not a UHMWPE fabric.
   checks:
     - date: '2026-12-10'
       source: gossamer-gear-piku-sling
@@ -2691,9 +2195,6 @@ nylon-840d-recycled-carbonate:
   uhmwpe_content:
     published: false
     statement: Not sold as a UHMWPE fabric.
-  in_uhmwpe_section:
-    decision: not-applicable
-    reasons: Not a UHMWPE fabric.
   checks:
     - date: '2026-12-27'
       source: mystery-ranch-rip-ruck-15
@@ -2711,9 +2212,6 @@ nylon-400d-recycled:
   uhmwpe_content:
     published: false
     statement: Not sold as a UHMWPE fabric.
-  in_uhmwpe_section:
-    decision: not-applicable
-    reasons: Not a UHMWPE fabric.
   checks:
     - date: '2026-12-27'
       source: topo-designs-commuter-backpack-25l
@@ -2731,9 +2229,6 @@ nylon-1000d-recycled:
   uhmwpe_content:
     published: false
     statement: Not sold as a UHMWPE fabric.
-  in_uhmwpe_section:
-    decision: not-applicable
-    reasons: Not a UHMWPE fabric.
   checks:
     - date: '2026-12-27'
       source: topo-designs-commuter-backpack-25l
@@ -2751,9 +2246,6 @@ topo-designs-105d-recycled-ripstop:
   uhmwpe_content:
     published: false
     statement: Not sold as a UHMWPE fabric.
-  in_uhmwpe_section:
-    decision: not-applicable
-    reasons: Not a UHMWPE fabric.
   checks:
     - date: '2026-12-27'
       source: topo-designs-global-pro-backpack-24l
@@ -2771,9 +2263,6 @@ boundary-supply-nylon-400d-tpu:
   uhmwpe_content:
     published: false
     statement: Not sold as a UHMWPE fabric.
-  in_uhmwpe_section:
-    decision: not-applicable
-    reasons: Not a UHMWPE fabric.
   checks:
     - date: '2026-12-10'
       source: boundary-supply-arris-hauler-35l
@@ -2791,9 +2280,6 @@ black-ember-cordura-rn66-velocity:
   uhmwpe_content:
     published: false
     statement: Not sold as a UHMWPE fabric.
-  in_uhmwpe_section:
-    decision: not-applicable
-    reasons: Not a UHMWPE fabric.
   note: Black Ember writes 420 without the word denier.
   checks:
     - date: '2026-12-10'
@@ -2812,9 +2298,6 @@ bagsmart-taslon-nylon:
   uhmwpe_content:
     published: false
     statement: Not sold as a UHMWPE fabric.
-  in_uhmwpe_section:
-    decision: not-applicable
-    reasons: Not a UHMWPE fabric.
   checks:
   - date: '2026-12-27'
     source: bagsmart-blast-38l-mesh
@@ -2832,9 +2315,6 @@ bagsmart-diamond-ripstop-nylon:
   uhmwpe_content:
     published: false
     statement: Not sold as a UHMWPE fabric.
-  in_uhmwpe_section:
-    decision: not-applicable
-    reasons: Not a UHMWPE fabric.
   checks:
   - date: '2026-12-27'
     source: bagsmart-blast-pro-40l
@@ -2852,9 +2332,6 @@ recor-630d-nylon:
   uhmwpe_content:
     published: false
     statement: Not sold as a UHMWPE fabric.
-  in_uhmwpe_section:
-    decision: not-applicable
-    reasons: Not a UHMWPE fabric.
   checks:
   - date: '2026-12-27'
     source: tortuga-expandable-backpack
@@ -2872,9 +2349,6 @@ cordura-630d-plain-weave-nylon:
   uhmwpe_content:
     published: false
     statement: Not sold as a UHMWPE fabric.
-  in_uhmwpe_section:
-    decision: not-applicable
-    reasons: Not a UHMWPE fabric.
   checks:
   - date: '2026-12-27'
     source: arcteryx-verro-20-backpack
@@ -2890,9 +2364,6 @@ ecopak-eplx600-recor:
   uhmwpe_content:
     published: false
     statement: Not sold as a UHMWPE fabric.
-  in_uhmwpe_section:
-    decision: not-applicable
-    reasons: Not a UHMWPE fabric.
   note: The Marigold colour is used reversed.
   checks:
   - date: '2026-12-27'
@@ -2911,9 +2382,6 @@ evergoods-420d-nylon-6-laminate:
   uhmwpe_content:
     published: false
     statement: Not sold as a UHMWPE fabric.
-  in_uhmwpe_section:
-    decision: not-applicable
-    reasons: Not a UHMWPE fabric.
   checks:
   - date: '2026-12-27'
     source: evergoods-element-weathershed-22l
@@ -2932,9 +2400,6 @@ orbitkey-recycled-kodra-nylon:
   uhmwpe_content:
     published: false
     statement: Not sold as a UHMWPE fabric.
-  in_uhmwpe_section:
-    decision: not-applicable
-    reasons: Not a UHMWPE fabric.
   checks:
   - date: '2026-12-27'
     source: orbitkey-urban-sling-mini-2l
@@ -2952,9 +2417,6 @@ patagonia-400d-recycled-polyester-ripstop:
   uhmwpe_content:
     published: false
     statement: Not sold as a UHMWPE fabric.
-  in_uhmwpe_section:
-    decision: not-applicable
-    reasons: Not a UHMWPE fabric.
   checks:
   - date: '2026-12-11'
     source: patagonia-atom-sling-8l
@@ -2972,8 +2434,6 @@ tom-bihn-ballistic-nylon-630d:
   uhmwpe_role: none
   uhmwpe_content:
     published: false
-  in_uhmwpe_section:
-    decision: not-applicable
   checks:
     - date: '2026-12-27'
       source: tom-bihn-materials
@@ -2992,8 +2452,6 @@ tom-bihn-ballistic-nylon-1050d:
   uhmwpe_role: none
   uhmwpe_content:
     published: false
-  in_uhmwpe_section:
-    decision: not-applicable
   checks:
     - date: '2026-12-27'
       source: tom-bihn-materials
@@ -3015,11 +2473,6 @@ tom-bihn-spectron-420d:
     statement: The UHMWPE is only the grid. The page prints "420 (nylon base) / 400 (Spectra® UHMWPE grid)" and
       gives no percentage.
     source: https://www.tombihn.com/pages/materials
-  in_uhmwpe_section:
-    decision: out
-    reasons: The UHMWPE is only a ripstop grid in a nylon weave. The owner ruled on 11 Dec 2026 that Spectron sits
-      with nylon.
-    decided: '2026-12-11'
   checks:
     - date: '2026-12-27'
       source: tom-bihn-materials
@@ -3038,8 +2491,6 @@ x-pac-rx30:
   uhmwpe_role: none
   uhmwpe_content:
     published: false
-  in_uhmwpe_section:
-    decision: not-applicable
   checks:
     - date: '2026-12-27'
       source: tom-bihn-materials
@@ -3058,8 +2509,6 @@ fjallraven-g-1000-heavyduty:
   uhmwpe_role: none
   uhmwpe_content:
     published: false
-  in_uhmwpe_section:
-    decision: not-applicable
   checks:
     - date: '2026-12-27'
       source: fjallraven-raven-20
@@ -3076,8 +2525,6 @@ polyester-600d-recycled:
   uhmwpe_role: none
   uhmwpe_content:
     published: false
-  in_uhmwpe_section:
-    decision: not-applicable
   checks:
     - date: '2026-12-27'
       source: fjallraven-skule-28
@@ -3094,8 +2541,6 @@ nylon-500d-recycled:
   uhmwpe_role: none
   uhmwpe_content:
     published: false
-  in_uhmwpe_section:
-    decision: not-applicable
   checks:
     - date: '2026-12-27'
       source: fjallraven-farden-carry-on-pack-42
@@ -3113,8 +2558,6 @@ nylon-poly-420d-dot-grid:
   uhmwpe_content:
     published: false
     source: https://www.dsptch.com/products/ruckpack-dot-grid
-  in_uhmwpe_section:
-    decision: not-applicable
   note: DSPTCH prints "Nylon/Poly" and no shares. Family nylon follows the fibre named first.
   checks:
     - date: '2026-12-10'
@@ -3134,9 +2577,6 @@ pioneer-10xd:
     published: true
     statement: Pioneer gives 20% ultra-high-molecular-weight polyethylene and 80% high-density nylon.
     source: https://pioneercarry.com/pages/materials
-  in_uhmwpe_section:
-    decision: not-applicable
-    reasons: 10XD is outside the UHMWPE section.
   checks:
   - date: '2026-12-25'
     source: pioneer-carry-materials
@@ -3155,9 +2595,6 @@ pioneer-3xd:
     published: false
     statement: Pioneer specifies 3-ply 100% high-density nylon.
     source: https://pioneercarry.com/pages/materials
-  in_uhmwpe_section:
-    decision: not-applicable
-    reasons: 3XD is outside the UHMWPE section.
   note: Formerly known as 3PN.
   checks:
   - date: '2026-12-27'
@@ -3176,9 +2613,6 @@ pioneer-raide-tx50:
     published: false
     statement: The shop gives a UHMWPE crossply and no percentage.
     source: https://urbancred.com/products/global-pouch-raide-x-pioneer-limited-edition
-  in_uhmwpe_section:
-    decision: not-applicable
-    reasons: Used here only on a pouch.
   checks:
   - date: '2026-12-25'
     source: urban-cred-pioneer-global-pouch-raide
@@ -3194,8 +2628,6 @@ dura-lite-ripstop:
   uhmwpe_role: none
   uhmwpe_content:
     published: false
-  in_uhmwpe_section:
-    decision: not-applicable
   checks:
   - date: '2026-12-28'
     source: bellroy-lite-sling-7l
@@ -3218,8 +2650,6 @@ ecopak-epx70rs:
   uhmwpe_role: none
   uhmwpe_content:
     published: false
-  in_uhmwpe_section:
-    decision: not-applicable
   checks:
   - date: '2026-12-10'
     source: tortuga-daypack-pro
@@ -3243,8 +2673,6 @@ peak-design-terra-shell-210d:
   uhmwpe_role: none
   uhmwpe_content:
     published: false
-  in_uhmwpe_section:
-    decision: not-applicable
   checks:
   - date: '2026-12-28'
     source: peak-design-outdoor-backpack-18l
@@ -3296,8 +2724,6 @@ alpaka-axoflux-600d-polyester:
   uhmwpe_role: none
   uhmwpe_content:
     published: false
-  in_uhmwpe_section:
-    decision: not-applicable
   checks:
   - date: '2026-12-28'
     source: alpaka-elements-backpack-pro
@@ -3315,8 +2741,6 @@ robic-200d:
   uhmwpe_content:
     published: false
     statement: Not sold as a UHMWPE fabric.
-  in_uhmwpe_section:
-    decision: not-applicable
   checks:
     - date: '2026-12-27'
       source: six-moon-designs-all-day-carry-v2
@@ -3332,8 +2756,6 @@ nylon-recycled:
   uhmwpe_content:
     published: false
     statement: Not sold as a UHMWPE fabric.
-  in_uhmwpe_section:
-    decision: not-applicable
   checks:
     - date: '2026-12-29'
       source: tomtoc-terra-a27-portable-pouch
@@ -3351,8 +2773,6 @@ polyester-1680d:
   uhmwpe_content:
     published: false
     statement: Not sold as a UHMWPE fabric.
-  in_uhmwpe_section:
-    decision: not-applicable
   checks:
     - date: '2026-12-29'
       source: tomtoc-navigator-t66-liteway-28l
@@ -3376,8 +2796,6 @@ polyester-1680d-recycled:
   uhmwpe_content:
     published: false
     statement: Not sold as a UHMWPE fabric.
-  in_uhmwpe_section:
-    decision: not-applicable
   checks:
     - date: '2026-12-29'
       source: tomtoc-navigator-t67-38l
@@ -3395,8 +2813,6 @@ polyester-300d-oxford:
   uhmwpe_content:
     published: false
     statement: Not sold as a UHMWPE fabric.
-  in_uhmwpe_section:
-    decision: not-applicable
   checks:
     - date: '2026-12-29'
       source: bagsmart-faro-29l
@@ -3414,8 +2830,6 @@ bagsmart-cordura-nylon:
   uhmwpe_content:
     published: false
     statement: Not sold as a UHMWPE fabric.
-  in_uhmwpe_section:
-    decision: not-applicable
   checks:
     - date: '2026-12-29'
       source: bagsmart-faro-light-backpack-0-5
@@ -3433,8 +2847,6 @@ nomatic-90-polyester-10-nylon:
   uhmwpe_content:
     published: false
     statement: Not sold as a UHMWPE fabric.
-  in_uhmwpe_section:
-    decision: not-applicable
   checks:
     - date: '2026-12-29'
       source: nomatic-travel-duffel-bag-40l
@@ -3453,8 +2865,6 @@ baby-ballistic-nylon:
     published: false
     statement: Pioneer lists Baby Ballistic as 100% high-density nylon in an Oxford weave.
     source: pioneer-carry-materials
-  in_uhmwpe_section:
-    decision: not-applicable
   checks:
     - date: '2026-12-29'
       source: pioneer-carry-materials
