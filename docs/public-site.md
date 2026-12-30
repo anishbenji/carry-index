@@ -133,7 +133,8 @@ heaviest are told their place; every other bag a share from the nearer end, roun
    ([`docs/units.md`](units.md), rules 1 and 2). A volume has a source (`capacitySource`) only when it was not read on
    the maker's own pages. Each source is the
    latest-dated check covering that field that is not a reading of the owner's own bag, a tie going to the later
-   entry. A check is `basis: own` exactly when its source is of kind `own`; one where the two disagree (a copied maker
+   entry; where that is a maker's or a shop's page, a check of the version's own product page is used instead if it
+   covers the field ([`docs/units.md`](units.md) gives the exceptions). A check is `basis: own` exactly when its source is of kind `own`; one where the two disagree (a copied maker
    check marked `own`, or an own-bag check with another basis or none) stops the export, naming the file and build.
    Made-in, opening and laptop size are exported only with such a check; without one the value is left out, and a
    weight or dimensions without one has no source; each case is printed with its file and field. The list price

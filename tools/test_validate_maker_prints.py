@@ -40,9 +40,9 @@ def size(text, cm, inches, ours, note=None):
 
 
 def check(variant):
-    errors, warnings = [], []
-    check_maker_prints(variant, 'sample', errors, warnings)
-    return errors, warnings
+    errors = []
+    check_maker_prints(variant, 'sample', errors)
+    return errors
 
 
 class MakerPrintsTest(unittest.TestCase):
@@ -54,7 +54,7 @@ class MakerPrintsTest(unittest.TestCase):
         for case in self.cases['weights']:
             with self.subTest(case['case']):
                 close = [] if case['far'] else ["sample: maker_prints: the weight is close to the figure shown"]
-                self.assertEqual(check(weight(case['figure'], case['grams'], case['figure'])), (close, []))
+                self.assertEqual(check(weight(case['figure'], case['grams'], case['figure'])), close)
 
     def test_a_size_note_has_the_exports_limit_in_either_system(self):
         for case in self.cases['sizes']:
@@ -62,27 +62,27 @@ class MakerPrintsTest(unittest.TestCase):
                 with self.subTest(case['case'], ours=ours):
                     text = ' x '.join(str(n) for n in case[ours]) + f' {ours}'
                     close = [] if case['far'] else ["sample: maker_prints: the size is close to the figure shown"]
-                    self.assertEqual(check(size(text, case['cm'], case['in'], ours, case[ours])), (close, []))
+                    self.assertEqual(check(size(text, case['cm'], case['in'], ours, case[ours])), close)
 
     def test_a_noted_figure_must_be_in_the_makers_text(self):
-        self.assertEqual(check(weight('250g (0.6lbs)', 250, '0.7 lb'))[0], [ABSENT.format('weight')])
+        self.assertEqual(check(weight('250g (0.6lbs)', 250, '0.7 lb')), [ABSENT.format('weight')])
         ours = ([24, 53, 36], [9.4, 20.9, 14.2], 'in')
         for text, note in (('21 × 14 × 9 IN.', [9, 21, 41]), ('21 × 14 × 9 IN.', [9, 14, 14]),
                            ('21 × 14 IN. | 9 IN.', [9, 21, 14]), ('53 × 36 × 24 cm', [9, 21, 14])):
             with self.subTest(text, note=note):
-                self.assertIn(ABSENT.format('size'), check(size(text, *ours, note))[0])
+                self.assertIn(ABSENT.format('size'), check(size(text, *ours, note)))
         for text in ('250g', ''):
             with self.subTest(text):
-                self.assertEqual(check(weight(text, 250, '0.7 lb'))[0], [ABSENT.format('weight')])
+                self.assertEqual(check(weight(text, 250, '0.7 lb')), [ABSENT.format('weight')])
 
     def test_a_noted_figure_must_be_in_the_text_of_the_page_it_links_to(self):
         record = weight('1,240 g / 2.47 lb (sample-page); 1.24 kg / 2.73 lb (home-page)', 1240, '2.47 lb')
         record['checks'] = read('home-page', 'sample-page')
-        self.assertEqual(check(record), ([], []))
+        self.assertEqual(check(record), [])
         record['units']['weight']['maker_prints']['source'] = 'home-page'
-        self.assertEqual(check(record)[0], [ABSENT.format('weight')])
+        self.assertEqual(check(record), [ABSENT.format('weight')])
         record['units']['weight']['maker_prints']['source'] = 'another-page'
-        self.assertEqual(check(record)[0], [ABSENT.format('weight')])
+        self.assertEqual(check(record), [ABSENT.format('weight')])
 
     def test_a_text_read_from_several_pages_must_say_which(self):
         for text in ('1,240 g / 2.47 lb (US page); 1.24 kg / 2.73 lb (home page)',
@@ -93,12 +93,12 @@ class MakerPrintsTest(unittest.TestCase):
             record = weight(text, 1240, '2.47 lb')
             record['checks'] = read('home-page', 'sample-page')
             with self.subTest(text):
-                self.assertEqual(check(record)[0], [ABSENT.format('weight')])
+                self.assertEqual(check(record), [ABSENT.format('weight')])
 
     def test_a_size_note_has_our_order_of_sides(self):
         text, ours = '20H X 13W X 9D IN. | 50 × 33 × 24 cm', ([24, 50, 33], [9.4, 19.7, 13])
-        self.assertEqual(check(size(text, *ours, 'in', [9, 20, 13])), ([], []))
-        self.assertEqual(check(size(text, *ours, 'in', [20, 13, 9]))[0],
+        self.assertEqual(check(size(text, *ours, 'in', [9, 20, 13])), [])
+        self.assertEqual(check(size(text, *ours, 'in', [20, 13, 9])),
                          ['sample: maker_prints: the size is not height, width, depth'])
 
     def test_a_missing_note_is_reported(self):
@@ -109,19 +109,19 @@ class MakerPrintsTest(unittest.TestCase):
                 # Our pounds are the maker's own here, from its other page.
                 ('1,240 g / 2.47 lb (US page), 1.24 kg / 2.73 lb (home page)', 1240, 'maker')):
             with self.subTest(text):
-                self.assertEqual(check(weight(text, grams, imperial=imperial)), ([], [due.format('weight')]))
+                self.assertEqual(check(weight(text, grams, imperial=imperial)), [due.format('weight')])
         self.assertEqual(check(size('20H X 13W X 9D IN. | 50 × 33 × 24 cm', [24, 50, 33], [9.4, 19.7, 13], 'in')),
-                         ([], [due.format('size')]))
+                         [due.format('size')])
         self.assertEqual(check(size('9.5"W x 6.5"D x 20"H | 24W x 15.2D x 51H cm', [50.8, 24.1, 16.5], [20, 9.5, 6.5], 'cm')),
-                         ([], [due.format('size')]))
+                         [due.format('size')])
 
     def test_no_note_is_due_for_other_versions_figures_or_a_rounding(self):
         for text, grams in (('21L 2.8 lbs / 26L 3.1 lbs', 1270), ('1.55kgs (3.42 lbs); 1.8kgs (3.97 lbs)', 1550),
                             ('1000 g / 2.2 lb', 1000), ('1000 g', 1000)):
             with self.subTest(text):
-                self.assertEqual(check(weight(text, grams)), ([], []))
-        self.assertEqual(check(weight('0.6 lb', 250, metric='other-source', imperial='converted')), ([], []))
-        self.assertEqual(check(size('25 x 14 x 7 cm, 10 x 5.5 x 2.5 in', [25, 14, 7], [9.8, 5.5, 2.8], 'in')), ([], []))
+                self.assertEqual(check(weight(text, grams)), [])
+        self.assertEqual(check(weight('0.6 lb', 250, metric='other-source', imperial='converted')), [])
+        self.assertEqual(check(size('25 x 14 x 7 cm, 10 x 5.5 x 2.5 in', [25, 14, 7], [9.8, 5.5, 2.8], 'in')), [])
 
 
 class MakerPrintsRecordTest(ValidatorCase):
