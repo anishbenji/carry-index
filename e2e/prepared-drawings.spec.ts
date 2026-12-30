@@ -37,19 +37,18 @@ test("the import tool's painted comparison passes a prepared drawing and fails a
       expect((await paintDifference(page, raw, drawing, drawing)).problems, `${fault}, grid ${grid}`).not.toEqual([]);
     }
   }
-});
-
-test("the import tool's painted comparison refuses a frame that cuts the point of a sharp corner", {
-  tag: "@once",
-}, async ({ page }) => {
-  await page.setContent("<!doctype html><title>compare</title>");
-  const line = 'fill="none" stroke="#111" stroke-width="10" d="M10 75L50 48 60 20 70 48 110 75"';
-  const raw = (join: string) =>
-    cleanDrawing(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -20 130 120"><path ${join}${line}/></svg>`);
-  const problems = async (drawing: string) => {
-    const { text, row } = prepareDrawing(drawing);
-    return (await paintDifference(page, drawing, inRawFrame(text, row), cutAtItsFrame(text, row))).problems;
-  };
-  expect(await problems(raw('stroke-linejoin="round" '))).toEqual([]);
-  expect(await problems(raw(""))).toEqual([expect.stringContaining("its frame cuts off ink")]);
+  // A frame that cuts the point of a sharp corner, and one that holds the same corner rounded.
+  const cornered = (join: string) =>
+    cleanDrawing(
+      `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -20 130 120"><path ${join}fill="none" stroke="#111" stroke-width="10" d="M10 75L50 48 60 20 70 48 110 75"/></svg>`,
+    );
+  for (const [join, problems] of [
+    ['stroke-linejoin="round" ', []],
+    ["", [expect.stringContaining("its frame cuts off ink")]],
+  ] as const) {
+    const raw = cornered(join);
+    const { text, row } = prepareDrawing(raw);
+    const found = await paintDifference(page, raw, inRawFrame(text, row), cutAtItsFrame(text, row));
+    expect(found.problems, `corner ${join}`).toEqual(problems);
+  }
 });
