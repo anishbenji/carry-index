@@ -34,7 +34,7 @@ const row = (changes: Record<string, unknown> = {}) => ({
 });
 const input = (photos: unknown, brandsText = brands("granted"), model: Record<string, unknown> = {}) => ({
   brands: brandsText,
-  materials: "cloth: {fibre: UHMWPE, in_uhmwpe_section: {decision: in}}",
+  materials: "cloth: {fibre: UHMWPE}",
   models: [
     {
       path: "data/bags/example-maker/pack.yaml",
@@ -101,7 +101,7 @@ describe("bag photos", () => {
       "data/bags/example-maker/pack.yaml: model.photos.0: its maker's image_permission is not granted in data/brands.yaml";
     expect(() => photosFrom(made)).toThrow(why);
     expect(() => catalogueFrom(made)).toThrow(why);
-    const section = "rule: {category: backpack, shell_material: in_uhmwpe_section.decision == in}";
+    const section = "rule: {category: backpack, shell_material: any fibre == UHMWPE}";
     expect(() => exportFrom({ ...made, section })).toThrow(why);
   });
 
