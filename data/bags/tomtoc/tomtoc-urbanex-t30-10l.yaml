@@ -292,7 +292,7 @@ claims:
       method: "Read against the saved captions, the live written reviews and the bag’s record on main."
   - id: ttt30-con-3
     kind: con
-    text: "Wear it on your right shoulder and you can’t reach the pockets when you swing it round."
+    text: "Wear it on your right shoulder and you can’t reach the front pockets when you swing it round."
     voice: reviewers
     support: "one review"
     scope: design
@@ -302,13 +302,13 @@ claims:
     observed_on:
       - tomtoc-urbanex-t30-10l-recycled-polyester
     status: approved
-    wording_note: The owner approved this wording on 30 Dec 2026.
+    wording_note: The owner approved this wording on 30 Dec 2026. The word front was added the same day, after a review.
     source_notes:
       - source: the-mountainborn-video-tomtoc-urbanex-t30-10l
         version: null
         about: "Current 10 L in black, used for a few weeks. Free sample from tomtoc."
     evidence:
       status: supported
-      note: "The Mountainborn (17:47): The pockets open on one side only."
+      note: "The Mountainborn (17:38–17:57): The front pockets open on one side only."
       checked: "2026-12-30"
       method: "Read against the saved captions, the live written reviews and the bag’s record on main."

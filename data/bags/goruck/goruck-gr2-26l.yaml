@@ -269,13 +269,12 @@ claims:
     kind: pro
     text: "It feels tough enough for years of hard use."
     voice: reviewers
-    support: "three reviews"
+    support: "two reviews"
     scope: material
     basis: review
     sources:
       - nomads-nation-goruck-gr2-26l
       - danny-packs-video-goruck-gr2-26l
-      - the-brooks-review-goruck-gr2-26l
     observed_on:
       - gr2-26l
     applies_to:
@@ -289,12 +288,9 @@ claims:
       - source: danny-packs-video-goruck-gr2-26l
         version: null
         about: "Current 26 L in 1000D CORDURA. Free sample from GORUCK. The reviewer has used earlier versions too."
-      - source: the-brooks-review-goruck-gr2-26l
-        version: "500D version"
-        about: "A 2022 26 L in 500D CORDURA with a ballistic nylon base. Free sample from GORUCK."
     evidence:
       status: supported
-      note: "Nomads Nation (materials): Said of the 1000D CORDURA. Danny Packs (1:25): Said of the 1000D CORDURA. The Brooks Review (verdict): Tested the 500D CORDURA version."
+      note: "Nomads Nation (materials): Said of the 1000D CORDURA. Danny Packs (1:25): Said of the 1000D CORDURA."
       checked: "2026-12-30"
       method: "Read against the saved captions, the live written reviews and the bag’s record on main."
   - id: gr226-pro-2
@@ -377,31 +373,5 @@ claims:
     evidence:
       status: supported
       note: "Nomads Nation (price and weight): Said of the 1000D version. Danny Packs (1:34): Accepts it as the trade for durability. The Brooks Review (500D fabric): Said even of the lighter 500D version. The record lists the waxed canvas version as heavier still."
-      checked: "2026-12-30"
-      method: "Read against the saved captions, the live written reviews and the bag’s record on main."
-  - id: gr226-con-2
-    kind: con
-    text: "There’s no outside pocket for a water bottle."
-    voice: reviewers
-    support: "two reviews"
-    scope: design
-    basis: review
-    sources:
-      - nomads-nation-goruck-gr2-26l
-      - danny-packs-video-goruck-gr2-26l
-    observed_on:
-      - gr2-26l
-    status: approved
-    wording_note: The owner approved this wording on 30 Dec 2026.
-    source_notes:
-      - source: nomads-nation-goruck-gr2-26l
-        version: null
-        about: "Current 26 L in 1000D CORDURA. How the bag was supplied is not stated."
-      - source: danny-packs-video-goruck-gr2-26l
-        version: null
-        about: "Current 26 L in 1000D CORDURA. Free sample from GORUCK. The reviewer has used earlier versions too."
-    evidence:
-      status: supported
-      note: "Nomads Nation (who should skip it): No outside bottle pocket. Danny Packs (2:26): Says the same. Both had the CORDURA version; GORUCK’s page for the waxed canvas version shows no outside pocket either."
       checked: "2026-12-30"
       method: "Read against the saved captions, the live written reviews and the bag’s record on main."
