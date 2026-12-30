@@ -40,7 +40,8 @@ export const SETS: Readonly<Record<string, { code: string; size: Size; views?: r
   "example-cinch-duffel#36 L": { code: "example-cinch-36l", size: [240, 700, 240], views: ["three-quarter"] },
   "example-cinch-duffel#Backpack": {
     code: "example-cinch-backpack",
-    size: [560, 240, 240],
+    // Two of its views fit beside each other only in the room a height line would take.
+    size: [560, 250, 510],
     views: ["front", "side", "back", "three-quarter"],
   },
 };

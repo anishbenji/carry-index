@@ -390,7 +390,8 @@ fabric family notes) is in `src/pages.tsx`.
   expanding bag always show, at one scale (`pageScale`), and the airline check asks which size. A `state` ("Backpack",
   "46 L") on rows of a bag with one version is one more set, `<slug>#<state>`, that only the bag's own page draws
   (`pagePanels`): after the others, at their scale, to the length in `STATE_LENGTHS`, with the state as its caption and no
-  size printed. A state may be a ¾ alone. A card and the
+  size printed. A state may be a ¾ alone. With no height line to keep room for, its rows are padded alike on both sides
+  (`panelRules`), so a wider pair fits (`PAGE_STATE_PAIR_WIDTH`). A card and the
   sharing image draw the set of the version the bag opens on, at its smaller size. A card keeps that drawing, its
   caption and the sizes of a version it is true of when a version with a set of its own is chosen.
 - Every page, the fabric notes, glossary, about and sources pages included, has the one v29 header: the wordmark, a

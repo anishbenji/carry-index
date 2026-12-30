@@ -14,6 +14,7 @@ import {
   drawnSize,
   lineOver,
   PAGE_PAIR_WIDTH,
+  PAGE_STATE_PAIR_WIDTH,
   pageScale,
   rowWidth,
   stackRows,
@@ -710,7 +711,8 @@ function DrawingPanel(props: {
   const labelled = drawnBuilds(set, props.builds);
   const size = set ? drawnSize(set, dims, page?.times) : { linePx: 0, bodyPx: 0, isoPx: 0, rowIsoPx: 0 };
   const { bodyPx, pxPerMm } = size;
-  const most = page ? PAGE_PAIR_WIDTH : DRAWING_PAIR_WIDTH;
+  const state = set?.lengthMm !== undefined;
+  const most = state ? PAGE_STATE_PAIR_WIDTH : page ? PAGE_PAIR_WIDTH : DRAWING_PAIR_WIDTH;
   const order = drawingViews(set).map(([key]) => key);
   const rows = viewRows(set, size, most, props.builds);
   const stacked = rows.every((row) => row.length === 1);
@@ -820,7 +822,10 @@ function DrawingPanel(props: {
   const extras = page ? (set?.open ?? (set?.packed ? [{ ...set.packed, label: "Packed" }] : [])) : [];
   const alone = extras.length > 0 && !page?.slides;
   const panel = (
-    <figure class={alone ? undefined : page ? "draw" : "draw listing-draw"} data-bp={page?.shownFor}>
+    <figure
+      class={alone ? undefined : page ? `draw${state ? " state" : ""}` : "draw listing-draw"}
+      data-bp={page?.shownFor}
+    >
       <Show when={set} fallback={<p class="no-draw">No drawing yet.</p>}>
         {page ? (
           <div class="drawing-strip">

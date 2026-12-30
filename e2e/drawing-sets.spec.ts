@@ -179,6 +179,43 @@ test("a bag that expands past its class is drawn at its opening size's scale, an
   }
 });
 
+test("a state's four views stand two to a row on a wide screen, and in one row that scrolls on a phone", async ({
+  page,
+}) => {
+  await serve(page);
+  for (const width of [320, 390, 899, 900, 1280, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto(DUFFEL);
+    const at = `at ${width} px`;
+    const views = await page.locator(".media .vw").evaluateAll((all) =>
+      all.map((view) => {
+        const [image, panel] = [view.querySelector("img"), view.closest(".media")];
+        if (!image || !panel) throw new Error("a view with no drawing or panel");
+        const [box, room] = [image.getBoundingClientRect(), panel.getBoundingClientRect()];
+        return {
+          caption: image.closest("a")?.dataset.caption ?? "",
+          row: Math.round((view.querySelector(".vlab") ?? view).getBoundingClientRect().bottom),
+          // Inside the panel's border, which is 1 px.
+          inside: Math.min(box.left - room.left, room.right - 1 - box.right),
+        };
+      }),
+    );
+    const worn = views.filter(({ caption }) => caption.startsWith("Backpack"));
+    const rows = [...new Set(worn.map(({ row }) => row))].map((row) =>
+      worn.filter((view) => view.row === row).map(({ caption }) => caption.replace("Backpack · ", "")),
+    );
+    if (width < 900) expect(rows, at).toEqual([["Front", "Side", "Back", "¾"]]);
+    else {
+      expect(rows, at).toEqual([
+        ["Front", "Side"],
+        ["Back", "¾"],
+      ]);
+      for (const { caption, inside } of views) expect(inside, `${caption} ${at}`).toBeGreaterThanOrEqual(5);
+    }
+    expect(await sideways(page), at).toBe(0);
+  }
+});
+
 test("the full-size viewer holds the chosen version's drawings, named, and gives focus back to the one last seen", async ({
   page,
 }) => {

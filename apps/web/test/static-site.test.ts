@@ -1882,9 +1882,10 @@ describe("staticSite", () => {
       for (const { slug } of models) expect(servedBag).not.toContain(slug);
       if (model.photos?.length) photoSheets.push(servedBag);
       else {
-        // Two sizes add the rules of the airline check's choice (`panelRules`).
+        // Two sizes add the rules of the airline check's choice, and other states those of their rows (`panelRules`).
         const sizes = model.builds.some((build) => build.expandsTo?.size);
-        const key = [model.drawings.length > 0, tiltRules !== "", panels, sizes, count, scoped].join("/");
+        const states = model.drawings.some(({ state }) => state);
+        const key = [model.drawings.length > 0, tiltRules !== "", panels, sizes, states, count, scoped].join("/");
         if (plainSheets.has(key)) expect(servedBag, model.slug).toBe(plainSheets.get(key));
         plainSheets.set(key, servedBag);
       }
