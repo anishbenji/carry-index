@@ -7,17 +7,17 @@ The workflows in `.github/workflows/` and the gate in `packages/deploy` are the 
 ## Who merges what
 
 **Every path or choice not named here is the owner's to merge.** Every merge needs an up-to-date branch, every CI check
-passing on that commit, and approval from two models of different families, neither its author. A page change also needs
-its preview logs (below). Tests must check no less than before. One merge at a time, and only once the deploy of the current `main` has
-succeeded. A pull request that fixes a failed deploy skips only that last condition.
+and the local check (types, lint, build, data, privacy wall, security) passing on that commit, and approval from two models of different families, neither its author. A page change also needs
+its preview logs (below). Tests must check no less than before. One merge at a time, and only while no deploy is running and the last
+`deploy-public` run on the current `main` has succeeded, whether it deployed or found the same build already live. A pull request that fixes a failed deploy skips only that last condition.
 
-The merge script applies this page. Only the owner may change this page or that script.
+The merge script applies this page, and runs the script that checks the preview logs. Only the owner may change this page or either script.
 
 **The software director may merge** a pull request whose every file is in `apps/web/src`, `apps/web/build`,
 `apps/web/test`, `e2e`, `content` or `docs`, or is `CHANGELOG.md` in a release. Inside those folders these stay the
 owner's:
 
-- `routes.ts`, `content-routes.ts` and `csp.ts`;
+- `apps/web/src/routes.ts`, `apps/web/src/content-routes.ts` and `apps/web/build/csp.ts`;
 - `docs/adr`, `docs/writing.md`, `docs/units.md`, `docs/bag-types.md`, `docs/adding-a-fabric.md`,
   `docs/public-site.md`, `docs/deploy*.md`, `docs/changes/README.md` and any instruction file for agents;
 - a budget, check or lint rule that would let through what it used to refuse;
@@ -26,25 +26,27 @@ owner's:
 **Content pull requests.** The director may also merge a batch of bags or drawings once the owner has said yes to the list of
 bags and to the batch sheet. Besides the files above it may change only:
 
-- `drawings/<set>/sketch/*.svg` and their rows in `prepared.json`;
-- `data/bags/**`, the rows a bag needs in `data/sources.yaml`, `data/brands.yaml` and `data/materials.yaml`, and its lines in
-  `data/published-addresses.json`.
+- `drawings/<set>/sketch/*.svg`, their rows in `prepared.json`, and `measures.json` beside it;
+- `data/bags/**`, the rows a new bag adds to `data/sources.yaml`, `data/brands.yaml` and `data/materials.yaml`, and its lines in
+  `data/published-addresses.json`. **A change to an existing row in those four files is the owner's to merge.**
+
+The merge script prepares every changed drawing again from the raw store with the tool on `main`, and refuses a file that differs.
 
 The yes on the sheet covers what the sheet shows: new addresses, makers and fabric lines, a type or class, and the words.
-Anything a reader would see that is not on the sheet needs its own yes, and so does a change to an existing row. These
-always need one, linked in the pull request:
+Anything a reader would see that is not on the sheet needs its own yes. The owner has said yes in advance to batches of For and
+Against lines for bags already live, once another model has checked them line by line. These always need a yes, linked in the pull request:
 
 - taking away a bag, a version or a published address;
 - a type or sub-style not in `docs/bag-types.md`;
-- an `ISO_SHARES` or `DRAWN_HEIGHTS` change, or a drawing family's class set with a `reason`.
+- any change to `apps/web/src/drawing-decisions.ts`, except whole new `DRAWING_FAMILIES` rows without a `reason`.
 
 Only the owner merges a pull request that adds, changes or removes a `carry-journal/` photo row, one of their own photos,
 even when they have already approved the photo in writing.
 
 **Airline pull requests.** The director may merge edits to `data/airlines/airlines.json`,
 `data/airlines/verified/zz-checker.json`, `data/airlines/verified/zz-manual.json` and `data/airline-comments.json`, with one
-new change note and nothing else. They follow `data/airlines/README.md`, run a shorter set of checks and have no preview.
-Routine ones need no model review. A changed limit, fare or route needs the owner's recorded yes.
+new change note and nothing else. They follow `data/airlines/README.md`, run a shorter set of checks and have no preview: the director cancels the
+waiting preview run. The branch must be up to date and green, with no deploy running. Routine ones need no model review. A changed limit, fare or route needs the owner's recorded yes.
 
 **An exact undo** of a merge that broke a page needs only the passing checks, if the director could have merged the
 original. It waits for the owner if that merge was theirs, or if undoing it would loosen a limit, check or safety rule. A page that
@@ -100,10 +102,15 @@ promotes a version by hand. It runs one at a time, in order.
    records, emails, headers, redirects and reader copy.
 2. **Wait for CI** to pass on that exact commit, and stop if `main` has moved on.
 3. **Deploy.** The gate seals and scans again, checks the build-graph report, requires a dry run that prints "No bindings found.", uploads
-   a version with no traffic, checks that version, then promotes it. It returns to the previous checked version only if the live one shows a
-   binding it should not have. It never acts on an API error.
+   a version with no traffic and checks it. It reads the live deployment again just before promoting, and stops if anything else was deployed
+   meanwhile. Then it promotes, and confirms that version alone has all the traffic.
 4. **Live checks:** every page's size and content, every listed photo, then Lighthouse on the live site. A failure here
    turns the run red and leaves the site up.
+
+**When the gate rolls back by itself.** Only when the version it promoted definitely has a binding or setting it should not have, the previous
+version checks clean, and nothing else was deployed since. It does not roll back on an API error, a slow answer, a deployment that
+moved, or logs being sent elsewhere, which is a setting of the whole Worker that no version changes. Then the run fails and a person looks
+([what each message means](#when-a-deploy-fails)).
 
 **Not one of these steps is skipped or weakened to get something out.**
 
@@ -176,9 +183,11 @@ Lighthouse checks against it. Leave it live only if it has all the traffic and p
 queued deploy has finished, or one of them puts the bad build back.
 
 1. List recent deployments: `./node_modules/.bin/wrangler deployments list --name carry-journal`.
+   Note the version that is live now.
 2. Take the **version** UUID of the last good one, not the deployment ID. Match it to the
    `gate: version … is live` line in that release's log, and check its bindings with
    `./node_modules/.bin/wrangler versions view <uuid> --name carry-journal`.
+   **Stop if you are not sure of the version, it has any unexpected binding, or the live deployment has changed since step 1.**
 3. `./node_modules/.bin/wrangler rollback <uuid> --name carry-journal`. Use `rollback`, not `versions deploy`, which can
    change settings too. Confirm it alone has 100%, and check routes, domains and preview URLs.
 4. Run the live checks against that release's `public-site` artifact (kept three days):
@@ -192,7 +201,7 @@ queued deploy has finished, or one of them puts the bad build back.
   `carry-journal`. Preview URLs are off. No bindings, tail consumers, Logpush or outside log destinations.
 - **GitHub:** `public-production` and `public-preview` run only from `main`, administrators can't bypass them, and they hold the only secrets. `main` needs a pull request and the three
   required checks. Workflows from forks need approval: read their `.github/` changes first.
-- **`apply_triggers`** is for a change to the Worker's own address settings or routes only.
+- **`apply_triggers`** is for a change to the Worker's own address settings or routes only. That run uploads no version and is not a release.
 - **Security contacts:** GitHub private reporting is on, and hello@carryjournal.com forwards to the owner.
   `security.txt` has an expiry date. The build fails 60 days before it; move the date forward by less than a year.
 - **The test address** at `workers.dev` stays hidden from search. A free outside monitor watches the home page.
@@ -200,7 +209,8 @@ queued deploy has finished, or one of them puts the bad build back.
 
 ## Updating tools
 
-Versions are exact and live in `package.json` or beside the step that uses them; T10 holds the pins. A new package needs the
+Versions are exact ([the rule](adr/0047-toolchain.md)). A tool that isn't a package, such as Bun, gitleaks or a GitHub action, is still pinned in the
+workflow or script that fetches it, and T10 checks those pins. A new package needs the
 owner's yes. Dependabot proposes updates on Mondays, for releases at least 7 days old. Before approving
 one, check the version is exact, an action is pinned by its full commit, and CI is green.
 

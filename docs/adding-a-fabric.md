@@ -1,7 +1,7 @@
 # Adding a fabric
 
-**A new fabric is checked against every fabric page and list before its own page ships.** Ask the owner before a new address: `/fabrics/<id>`, and
-separately `/backpacks/<id>`.
+**A new fabric is checked against every fabric page and list before its own page ships.** Ask the owner before a new note,
+`/fabrics/<id>`. A list page, `/backpacks/<id>`, follows [the rule for new addresses](public-site.md#pages-and-addresses).
 
 A fabric sits in one group, by its main fibre or by how it is made, and its text gives the shares. A bag with two main fabrics is found under both.
 

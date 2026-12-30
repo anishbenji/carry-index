@@ -141,7 +141,7 @@ jobs:
         with:
           persist-credentials: false
           fetch-depth: 2
-      # Only document-only (D335) and airline-only (D551) PRs skip browser work.
+      # Only document-only and airline-only PRs skip browser work.
       - &site-changes
         name: Check for site changes (pull requests only)
         id: site-changes

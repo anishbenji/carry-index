@@ -52,21 +52,22 @@ units:
 `from` is `maker`, `converted` (ours) or, for a weight only, `other-source` (the review or shop its source names). One weight never
 mixes the maker's figure with another source's.
 
-A figure links to the version's own product page when it was read there, except a colour's own page, an `other-source` weight, a volume, or a figure
-whose note already links there.
+A figure read on the version's own product page links there. Four keep the link they have: a figure read on a colour's own page, an `other-source`
+weight, a volume, and a figure whose note already links to the product page.
 
 ## When the maker's two figures disagree
 
-If they are **more than 4% apart**, show the metric one with our conversion, and say beside it what the maker prints. If another source
-supports the maker's inches, keep them and note its centimetres. A side in whole centimetres and under 1 cm out is only rounding.
+If they are **more than 4% of the metric figure apart**, show the metric one with our conversion, and say beside it what the maker prints. If another
+source supports the maker's inches, keep them and note its centimetres. For a size, check each side on its own. A side printed in whole centimetres and
+under 1 cm out is only rounding, whatever the other sides do.
 
 ```yaml
     imperial: {lb: 0.55, from: converted}
     maker_prints: {figure: 0.6 lb, source: example-pouch}
 ```
 
-For a size, `maker_prints` holds `in` or `cm` with all three sides. `us_page: true` says "its US page". `as_written` must hold the noted figure, from
-that source; with several pages, each part ends with its source id in brackets, and semicolons divide them.
+For a size, `maker_prints` holds `in` or `cm` with all three sides. `us_page: true` says "its US page". `as_written` must hold the noted figure in the
+words of that source. When the words come from several pages, write each with its source id: `0.6 lb [example-us]; 250 g [example-eu]`.
 
 A maximum load's two figures must agree at the precision of at least one of them.
 

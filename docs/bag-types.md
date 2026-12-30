@@ -2,7 +2,7 @@
 
 How to classify a bag, for both apps. **A bag's type comes from how it is built, not its name.** The values are also in
 `packages/schema/src/bag-types.ts` and `schema/carry-journal.schema.json`; a test holds all three together. The bag files hold the owner's
-rulings, and those win over this guide. Reasons: [bag types](adr/0055-bag-types.md). Keep Kit Watch results out of this repository.
+rulings, with [a few listed below](#rulings-the-bag-files-dont-hold), and those win over this guide. Reasons: [bag types](adr/0055-bag-types.md). Keep Kit Watch results out of this repository.
 
 ## What gets an entry
 
@@ -159,7 +159,15 @@ Go down the type's rows. The first one the evidence supports is the main sub-sty
 | | `tech-pouch` | the maker sells it mainly for cables, chargers or devices |
 | | `edc-organizer` | the maker sells it for tools or small everyday things |
 
-Decided, but not on the site yet: Maxpedition pocket organisers are `edc-organizer`, and the Raide FAR Clamshell is a `field-pouch`.
+### Rulings the bag files don't hold
+
+| Bag | Ruling |
+|---|---|
+| Matador × Carryology EDX Ultra Messenger 10L | `messenger`, `tech-messenger`. Its file names no sub-style yet |
+| Db Split Duffel 70L in Roamer and Roamer Pro | `backpack`, `haul-pack`, `[backpack_straps, hand]`, as its Weigh Lighter version |
+| Maxpedition pocket organisers | `pouch`, `edc-organizer` |
+| Raide FAR Clamshell | `pouch`, `field-pouch` |
+| NIID NEO Nomad 5L and 9L | `sling` |
 
 ## Structured, ultralight or packable
 

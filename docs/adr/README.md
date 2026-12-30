@@ -28,16 +28,18 @@ Code comments and old release notes still name records that were folded in. An o
 |---|---|
 | 0001, 0023, 0053 | 0056 |
 | 0003, 0004, 0037–0040, 0043, 0048 | 0036 |
+| 0005 | [AGENTS.md](../../AGENTS.md#code-and-tests): both apps use Solid 2 |
 | 0007 | 0049 |
 | 0008, 0009, 0044 | 0006 |
 | 0013 | 0059 |
 | 0014, 0029, 0030, 0045 | 0047 |
 | 0016, 0022, 0027, 0050, 0051 | 0015 |
 | 0018 | 0046 |
+| 0026 | 0047, for the daily rebuild. Its speed page was never built |
 | 0031, 0035 | 0033 |
 | 0032, 0034 | [The airline data](../../data/airlines/README.md) |
 | 0052 | [Figures and units](../units.md) |
 | 0057 | 0055 |
 | 0062 | 0061 |
 
-These are history only: 0002, 0005, 0010–0012, 0019–0021, 0024–0026, 0028, 0041 and 0042. There was no 0058.
+These are history only: 0002, 0010–0012, 0019–0021, 0024, 0025, 0028, 0041 and 0042. There was no 0058.

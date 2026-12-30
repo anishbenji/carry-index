@@ -2,13 +2,14 @@
 
 **Decision.**
 
-- **Four size classes set the scale,** by a bag's longest published side without straps: up to 30 cm, under 40, up to 60, and up to 80. A larger bag stops
-  the build. Each class's limit is drawn at the same length, and there is no smallest height.
+- **Four size classes set the scale,** by a bag's longest published side without straps ([the classes](../public-site.md#drawings)). A bag larger than the
+  last stops the build. Each class's limit is drawn at the same length, and there is no smallest height.
 - **Sizes of one product share the largest one's scale.** A bag that expands takes its class from the size its page opens on.
 - One zoom serves a whole list, so bags can be compared by eye. A bag's own page draws it larger.
 - The angled view is as long as the front view. Where straps stand differently, the body is matched instead.
 - A bag drawn at another height than its published one is on a short list, and its page says so.
-- **Exceptions are data with a reason,** and only the owner adds one. The working rules are in [the public site](../public-site.md#drawings).
+- **Files hold what was measured, code holds what was decided.** The decisions, exceptions among them, are in one file, `apps/web/src/drawing-decisions.ts`.
+  [Who may change it](../deploy.md#who-merges-what).
 
 **Files.** A tool prepares each drawing once, at import. This repository holds only the prepared file, which the site serves unchanged, and a row with both files'
 SHA-256. The raw drawing stays in a private store and is saved there first. Before a merge, the import runs again from the raw store with the

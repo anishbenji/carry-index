@@ -38,7 +38,7 @@ There is no page per airline.
 ## What a bag's page shows
 
 - **Only approved facts, each with its source link.** Figures follow [units.md](units.md), words follow
-  [writing.md](writing.md) and types follow [bag-types.md](bag-types.md). A figure with no source is marked "unverified".
+  [writing.md](writing.md) and types follow [bag-types.md](bag-types.md).
 - **The version it opens on:** one still on sale before a discontinued one, then a regular one before a limited one, then
   one with a photo that shows it, then the lightest. Lists, charts and the bag's own page use the same order
   ([a bag's record](adr/0054-category-model.md)).
@@ -116,29 +116,42 @@ drawn 192 px long on lists.
 | Large | 40 to 60 cm | 10 cm or 4 in |
 | Extra large | over 60, up to 80 cm | 10 cm or 4 in |
 
-- Sizes of one product share the largest one's class (`DRAWING_FAMILIES`). A class set with a `reason` needs the owner's yes.
+- Sizes of one product share the largest one's class (`DRAWING_FAMILIES`). One may be set by hand, with a `reason`.
 - A bag that expands uses the size its page opens on. Its larger size is drawn at the same scale, on its own page
   only.
 - The angled view's longest side is as long as the front's. Where the straps stand differently in the two views, the
-  bodies match instead (`ISO_BODY_LENGTHS`). A hand-set share (`ISO_SHARES`) needs the owner's yes.
-- A bag drawn at another height than published needs the owner's yes (`DRAWN_HEIGHTS`), and its page says so.
+  bodies match instead (`length` in `measures.json`). A share may be set by hand (`ISO_SHARES`).
+- A bag may be drawn at another height than published (`DRAWN_HEIGHTS`), and its page says so.
+- These decisions are in `apps/web/src/drawing-decisions.ts`. [Who may change them](deploy.md#who-merges-what).
 - A bag's own page draws it up to 1.4 times larger. A list uses one zoom for every bag. On a phone the views stand in one row that
   scrolls sideways.
 - A bag with no published size is drawn without lines, squares or a scale.
 - Lines average about 0.6 px wide at list size and never under 0.5 px.
 
-**Measuring.** `apps/web/src/drawings.ts` records where the body sits in each front, side and back view: its top, bottom, middle and, for a bag wider than
-tall, its edges. Side pockets count as body. Handles, straps, buckles, zip pulls, cords and hip belts don't. A redrawn view must be measured
-again; the build stops until it is. The width, depth and height lines are as long as the sizes they state.
+**Which sets a bag has.** One, except:
 
-**Files.** Each bag has a set in `drawings/<set>/sketch/`. Front is needed; a missing side or back is declared before the
-drawing tools run (`side: null` in `BODY_CENTRES`). Raw drawings stay in the private store. The site holds only the prepared files, and serves them
+- a version that looks different may have its own set, shown only for that version;
+- a bag with one version may also be drawn **at the size it expands to**, when that size has a source. Then both sizes have a front, side,
+  back, three-quarter and open view. The smaller size still sets sorting, ranks, charts and cards;
+- a bag with one version may also be drawn **in another state**, such as worn as a backpack or at a volume in between. Its caption is a volume or a word on
+  the schema's short list. The bag needs a published volume and size. The set may be a three-quarter view alone. Its length is in `STATE_LENGTHS`: the maker's, or measured against the
+  published size, with a comment that says which. It shows only on the bag's own page, after the other sets, with no size printed.
+
+**Measuring.** `drawings/<set>/sketch/measures.json` records where the body sits in each front, side and back view: its `top`, `bottom`, `middle` and, for a
+bag wider than tall, its `left` and `right`. Side pockets count as body. Handles, straps, buckles, zip pulls, cords and hip belts don't. It is written
+by hand. Each view's `of` is the mark `prepare-cli.ts` prints for the drawing that was measured, so the build stops until a redrawn view is measured
+again. The width, depth and height lines are as long as the sizes they state.
+
+**Files.** Each bag has a set in `drawings/<set>/sketch/`. Front is needed, except in a state; a missing side or back is declared before the
+drawing tools run (`"none": ["side"]` in `measures.json`). Raw drawings stay in the private store. The site holds only the prepared files, and serves them
 unchanged:
 
-1. `tools/drawings/optimise-cli.ts` makes a signed-off drawing small enough.
-2. `tools/drawings/prepare-cli.ts --store <its checkout> <set>` writes the final file, compares it with the raw one and records both in
-   `prepared.json`. It refuses a drawing that looks different or is cut off.
-3. The build stops on a file that isn't the recorded one.
+1. `bun tools/drawings/optimise-cli.ts <set> <store> <signed-off folder>` makes a signed-off set small enough and puts it in the store. Commit and push it
+   there first.
+2. `bun tools/drawings/prepare-cli.ts --store <store> <set>` writes the final files, compares each with its raw one and records both in
+   `prepared.json`. It refuses a drawing that looks different or is cut off, and prints each view's `of`.
+3. Measure the views and write `measures.json`.
+4. The build stops on a file that isn't the recorded one.
 
 A drawing may use only the shapes and attributes on the tools' list: no styles, scripts, outside links, comments or white shapes. The limits
 are 28.5 kB for a front or side and 65 kB for a back or angled view. **A drawing over its limit is redrawn; the limit
@@ -186,7 +199,8 @@ needs a row in the table.
 | Requests to other companies | 0 |
 
 `bun run lighthouse` and `bun run speed-check` measure them on one page of each kind. For bags and
-fabric notes those pages are named in `packages/checks/src/lighthouse.ts`. On the live site, content pages' blocking time and text pages' main content warn instead of failing.
+fabric notes those pages are named in `packages/checks/src/lighthouse.ts`. On the live site two limits only warn: blocking time on bag pages and fabric
+notes, and the main content of a page where that is text.
 
 **Light by design.** No script loads before the first paint, except one inline snippet under 1 KB that sets the theme and units. Page
 data never goes into an inline script. Text never waits for the font: Archivo, the only one. Pages come back at once with the Back button. **No speed gain may make a page worse for a reader.**
@@ -215,7 +229,8 @@ write HTML from a string: Trusted Types refuses it. The build stops when a page'
 
 Cloudflare allows 2,000 characters on a header line, and each inline sheet or script takes 54. So there are three policies: `/bags/*`, every other
 page (`/*`), and files that aren't pages, whose policy never changes. `bun run size` prints each line's length and fails at
-1,800. Share a sheet before adding one. A new section or file type also needs a change in `packages/deploy/src/headers.ts`.
+1,800. Share a sheet before adding one. A new first part of an address, such as `/gear/`, or a new kind of
+file also needs a change in `packages/deploy/src/headers.ts`.
 
 ## Tests to run for a change
 
@@ -225,7 +240,7 @@ GitHub runs them all. On the Mac, run types, lint and the tests for what you cha
 |---|---|
 | A record or a drawing | `bun run build`, `bun run size`, and the data validator |
 | Words | `bun run copy-check` |
-| A list or a filter | `apps/web/test/directory.test.tsx`, the list's browser test |
+| A list or a filter | `apps/web/test/directory.test.tsx`, `e2e/listing-*.spec.ts`, `e2e/numbered-bags.spec.ts`, and the page's own: `e2e/slings.spec.ts`, `e2e/type-pages.spec.ts`, `e2e/fabric-pages.spec.ts` or `e2e/bags.spec.ts` |
 | The chart | `e2e/weight-chart.spec.ts` |
 | Drawing scale or layout | `e2e/drawings-scale.spec.ts`, `e2e/drawing-grid.spec.ts` |
 | Photos | `e2e/photos.spec.ts` |
