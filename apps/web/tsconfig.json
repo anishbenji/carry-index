@@ -8,7 +8,7 @@
     "jsx": "preserve",
     "jsxImportSource": "@solidjs/web"
   },
-  "include": ["src", "../../data/link-settings.json"],
+  "include": ["src"],
   "references": [
     {
       "path": "../../packages/schema"
