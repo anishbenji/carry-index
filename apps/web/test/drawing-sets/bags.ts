@@ -26,7 +26,7 @@ const [plain] = single.builds as [PublicBuild];
 export const SETS: Readonly<Record<string, { code: string; size: Size; views?: readonly (typeof VIEWS)[number][] }>> = {
   "example-edition-pouch": { code: "example-pouch", size: [150, 220, 50] },
   "example-edition-pouch#example-edition-pouch-white": { code: "example-pouch-white", size: [150, 220, 50] },
-  "example-front-pouch": { code: "example-pouch", size: [150, 220, 50] },
+  "example-front-pouch": { code: "example-front", size: [150, 220, 50] },
   "example-front-pouch#example-front-pouch-white": {
     code: "example-pouch-front",
     size: [150, 220, 50],
@@ -34,8 +34,8 @@ export const SETS: Readonly<Record<string, { code: string; size: Size; views?: r
   },
   "example-roll-pack": { code: "example-roll", size: [440, 310, 130] },
   "example-roll-pack#expanded": { code: "example-roll-open", size: [620, 310, 210] },
-  "example-roll-pack-plain": { code: "example-roll", size: [440, 310, 130] },
-  "example-roll-pack-plain#expanded": { code: "example-roll-open", size: [620, 310, 210] },
+  "example-roll-pack-plain": { code: "example-plain", size: [440, 310, 130] },
+  "example-roll-pack-plain#expanded": { code: "example-plain-open", size: [620, 310, 210] },
   "example-cinch-duffel": { code: "example-cinch", size: [240, 400, 240], views: ["front", "three-quarter"] },
   "example-cinch-duffel#36 L": { code: "example-cinch-36l", size: [240, 700, 240], views: ["three-quarter"] },
   "example-cinch-duffel#Backpack": {

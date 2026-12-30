@@ -38,7 +38,7 @@ function measuresOf(key: string, { size, views = VIEWS }: (typeof SETS)[string])
   };
 }
 
-/** The tables of every made-up bag, for the loader alone: the export refuses them all together, as some share a folder. */
+/** The tables of every made-up bag, for the loader alone. */
 export const madeUpTables = (): DrawingTables => ({
   folders: Object.fromEntries(Object.entries(SETS).map(([key, { code }]) => [key, code])),
   measures: Object.fromEntries(Object.entries(SETS).map(([key, row]) => [row.code, measuresOf(key, row)])),
