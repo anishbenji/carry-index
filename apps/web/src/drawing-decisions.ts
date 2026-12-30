@@ -72,13 +72,10 @@ export const DRAWN_HEIGHTS: Readonly<Record<string, number>> = {
 };
 
 /**
- * A ¾ is drawn with its longest inked side as long as the front's. These keep the size the owner approved on 23 and 24
- * Dec 2026 instead, given as a share of the front's (ADR-0061).
+ * A ¾ is drawn with its longest inked side as long as the front's. A bag listed here keeps a size the owner approved
+ * instead, given as a share of the front's (ADR-0061).
  */
-export const ISO_SHARES: Readonly<Record<string, number>> = {
-  "bellroy-venture-ready-sling-2-5l": 0.754,
-  "bellroy-venture-sling-10l": 0.757,
-};
+export const ISO_SHARES: Readonly<Record<string, number>> = {};
 
 /**
  * How long each state of a bag is drawn, in mm, by drawing folder: the front's body height, or a ¾'s longest inked side
