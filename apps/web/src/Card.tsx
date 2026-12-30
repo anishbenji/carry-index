@@ -27,7 +27,16 @@ import type { DrawingPanelSet } from "./drawing-sets.ts";
 import { drawingPanels } from "./drawing-sets.ts";
 import type { Drawing, DrawingSet } from "./drawings.ts";
 import { shiftClass } from "./drawings.ts";
-import { ESTIMATE, fabricGrade, formatCapacity, formatFabric, formatGrams, NNBSP, shownBase, shownFabrics } from "./format.ts";
+import {
+  ESTIMATE,
+  fabricGrade,
+  formatCapacity,
+  formatFabric,
+  formatGrams,
+  NNBSP,
+  shownBase,
+  shownFabrics,
+} from "./format.ts";
 import {
   bagFabricPath,
   CLASS_NAMES,
