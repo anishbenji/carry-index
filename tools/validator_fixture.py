@@ -58,7 +58,7 @@ def catalogue(listed=2, comparison=False):
         'materials': {
             'sample-fabric': {
                 'name': 'Sample Fabric', 'maker': 'Sample Mill', 'family': 'Sample', 'uhmwpe_role': 'none',
-                'uhmwpe_content': {'published': False}, 'in_uhmwpe_section': {'decision': 'out'},
+                'uhmwpe_content': {'published': False},
             },
         },
         'sources': {

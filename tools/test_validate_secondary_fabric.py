@@ -10,7 +10,7 @@ from validator_fixture import ValidatorCase, catalogue
 
 RIPSTOP = {
     'name': 'Sample Ripstop', 'maker': 'Sample Mill', 'family': 'nylon', 'uhmwpe_role': 'none',
-    'uhmwpe_content': {'published': False}, 'in_uhmwpe_section': {'decision': 'out'},
+    'uhmwpe_content': {'published': False},
 }
 
 

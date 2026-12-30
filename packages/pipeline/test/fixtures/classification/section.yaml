@@ -3,7 +3,7 @@ title: Synthetic section
 category: backpack
 rule:
   category: backpack
-  shell_material: in_uhmwpe_section.decision == in
+  shell_material: any fibre == UHMWPE
 scope_note: Synthetic packs.
 exclusions: []
 revision:
