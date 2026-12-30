@@ -4,6 +4,7 @@ import { claimVersionsSchema } from "../src/claim-versions.ts";
 import type { CatalogueExport, PublicBuild, PublicCatalogue, PublicModel } from "../src/index.ts";
 import { publicCatalogueSchema } from "../src/index.ts";
 import { PUBLIC_URL_PATTERN, publicUrl } from "../src/public-url.ts";
+import LINK_ADDRESSES from "./fixtures/link-addresses.json" with { type: "json" };
 
 declare const URL: new (input: string) => { readonly hostname: string; readonly href: string };
 
@@ -667,24 +668,55 @@ describe("the public URL rule (35 r9, P1)", () => {
       "https://www.youtube.com/watch?v=Y4BG-XaDKCo&",
       "https://maker.example/p?&",
     ]) {
-      expect(() => publicUrl(url), url).toThrow(/^a published URL may keep only its host's listed query parameter$/);
+      expect(() => publicUrl(url), url).toThrow(/^a published URL's query must follow the link settings rule$/);
       expect(PUBLIC_URL_PATTERN.test(url), url).toBe(false);
     }
   });
 
-  it("holds each value form whole, so an alternation in one cannot escape its anchors (35 r18, P3)", () => {
-    for (const form of [...LINK_SETTINGS.any_site, ...Object.values(LINK_SETTINGS.own_rule).map((r) => r.setting)]) {
-      expect(PUBLIC_URL_PATTERN.source).toContain(form);
+  it("matches every setting whole, so an alternation in one cannot escape its anchors (35 r18, P3)", () => {
+    const { any_site, own_rule } = LINK_SETTINGS;
+    const samples = [
+      ...any_site.map((form) => ({ form, host: "maker.example.com" })),
+      ...Object.values(own_rule).map(({ host, setting }) => ({ form: setting, host })),
+    ].flatMap(({ form, host }) => {
+      const found = LINK_ADDRESSES.accepted
+        .filter((url) => url.toLowerCase().startsWith(`https://${host}/p?`))
+        .map((url) => url.slice(url.indexOf("?") + 1))
+        .filter((setting) => new RegExp(`^(?:${form})$`).test(setting));
+      expect(found, `an address with ${form}`).not.toEqual([]);
+      return found.map((setting) => ({ host, setting }));
+    });
+    for (const { host, setting } of samples) {
+      const at = (query: string) => `https://${host}/p?${query}`;
+      expect(publicUrl(at(setting))).toBe(at(setting));
+      for (const url of [at(`!${setting}`), at(`${setting}!`), at(`&${setting}`), at(`${setting}&`)]) {
+        expect(() => publicUrl(url), url).toThrow(/^a published URL's query must follow the link settings rule$/);
+        expect(PUBLIC_URL_PATTERN.test(url), url).toBe(false);
+      }
     }
-    for (const setting of ["v=Y4BG-XaDKCox", "v=170000000", "size=standardx", "size=xcompact", "x=1&type=nylon"]) {
-      const url = `https://maker.example.com/p?${setting}`;
-      expect(() => publicUrl(url), url).toThrow(/^a published URL may keep only its host's listed query parameter$/);
-      expect(PUBLIC_URL_PATTERN.test(url), url).toBe(false);
+    // The settings stay in one group after the "?", and so does Peak Design's own.
+    for (const forms of [any_site.join("|"), ...Object.values(own_rule).map((rule) => rule.setting)]) {
+      expect(PUBLIC_URL_PATTERN.source).toContain(`\\?(?:${forms})`);
     }
+  });
+
+  // The notes' reader (apps/web/test/markdown.test.ts) and the data schema (tools/test_validate_links.py) run the same file.
+  it.each([
+    ["accepts", LINK_ADDRESSES.accepted, true],
+    ["refuses", LINK_ADDRESSES.refused, false],
+  ])("%s the addresses every reader of a link does, as a link and inside a saved copy", (_verb, urls, accepted) => {
+    const archived = publicCatalogueSchema.shape.references.shape.reviews.element.shape.archived.unwrap();
+    const wrong = urls.filter(
+      (url) =>
+        parse(withUrl(url)).success !== accepted ||
+        archived.safeParse(`https://web.archive.org/web/20261201093000/${url}`).success !== accepted,
+    );
+    expect(wrong).toEqual([]);
   });
 
   it("knows these settings and one shop's own, and no others", () => {
     expect(LINK_SETTINGS).toEqual({
+      host: "(?=[^/?]{1,253}(?:[/?]|$))(?:[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?\\.)+[A-Za-z]{2,63}",
       any_site: [
         "v=(?:[A-Za-z0-9_-]{11}|[0-9]{10})",
         "p=[0-9]{1,12}",
@@ -769,7 +801,7 @@ describe("the public URL rule (35 r9, P1)", () => {
       ["a known setting on Peak Design's support host", "https://Support.PeakDesign.com/hc?p=1"],
       ["a known setting on Peak Design's shop with a trailing dot", "https://www.peakdesign.com./p?variant=1"],
     ])("refuses %s", (_name, url) => {
-      expect(() => publicUrl(url)).toThrow(/^a published URL may keep only its host's listed query parameter$/);
+      expect(() => publicUrl(url)).toThrow(/^a published URL's query must follow the link settings rule$/);
       expect(parse(withBuild({ productUrl: url })).success).toBe(false);
     });
   });
@@ -836,7 +868,7 @@ describe("the public URL rule (35 r9, P1)", () => {
       ["a host that starts like the shop's", "https://www.peakdesign.com.example.com/p?Size=45L&Color=Black"],
       ["a host that ends like the shop's", "https://www-peakdesign.example.com/p?Size=45L&Color=Black"],
     ])("refuses %s", (_name, url) => {
-      expect(() => publicUrl(url)).toThrow(/^a published URL may keep only its host's listed query parameter$/);
+      expect(() => publicUrl(url)).toThrow(/^a published URL's query must follow the link settings rule$/);
       expect(parse(withBuild({ productUrl: url })).success).toBe(false);
     });
 
@@ -849,7 +881,7 @@ describe("the public URL rule (35 r9, P1)", () => {
         expect(PUBLIC_URL_PATTERN.test(url), url).toBe(false);
       }
       const port = `https://${host}:8443${path}?${query}`;
-      expect(() => publicUrl(port)).toThrow(/^a published URL may keep only its host's listed query parameter$/);
+      expect(() => publicUrl(port)).toThrow(/^a published URL's query must follow the link settings rule$/);
       expect(PUBLIC_URL_PATTERN.test(port)).toBe(false);
       expect(PUBLIC_URL_PATTERN.test(`${page}?${query}#reviews`)).toBe(false);
       expect(publicUrl(`${page}?${query}#reviews`)).toBe(`${page}?${query}`);
@@ -908,7 +940,7 @@ describe("the public URL rule (35 r9, P1)", () => {
       ["the name in another case", `${sling}?Size=4l`],
       ["a port", "https://bellroy.com:8443/products/venture-ready-sling?size=4l"],
     ])("refuses %s", (_name, url) => {
-      expect(() => publicUrl(url)).toThrow(/^a published URL may keep only its host's listed query parameter$/);
+      expect(() => publicUrl(url)).toThrow(/^a published URL's query must follow the link settings rule$/);
       expect(parse(withBuild({ productUrl: url })).success).toBe(false);
     });
   });
@@ -937,7 +969,7 @@ describe("the public URL rule (35 r9, P1)", () => {
       ["a second parameter before it", `${pack}?variant=1&country=US`],
       ["the country twice", `${pack}?country=US&country=US`],
     ])("refuses %s", (_name, url) => {
-      expect(() => publicUrl(url)).toThrow(/^a published URL may keep only its host's listed query parameter$/);
+      expect(() => publicUrl(url)).toThrow(/^a published URL's query must follow the link settings rule$/);
       expect(parse(withBuild({ productUrl: url })).success).toBe(false);
     });
   });
@@ -978,7 +1010,7 @@ describe("the public URL rule (35 r9, P1)", () => {
         "https://www.codeofbell.com/products/x-pod-sling-pack?variant=arid",
         "https://www.codeofbell.com/products/x-pod-sling-pack?preview_key=1",
       ]) {
-        expect(() => publicUrl(url), url).toThrow(/^a published URL may keep only its host's listed query parameter$/);
+        expect(() => publicUrl(url), url).toThrow(/^a published URL's query must follow the link settings rule$/);
       }
     });
 

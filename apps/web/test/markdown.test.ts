@@ -442,43 +442,18 @@ describe("parseInline, the public URL rule for external links (35 r12, P1)", () 
     expect(() => parseInline(`[x](${href})`)).toThrow(/link/);
   });
 
-  it("takes the same settings as the export's rule, which the data schema's photo address carries", () => {
-    const file = join(import.meta.dirname, "../../../schema/carry-journal.schema.json");
-    const schema = JSON.parse(readFileSync(file, "utf8"));
-    const exportRule = new RegExp(schema.$defs.photoUrl.pattern);
-    const values = [
-      ...["AbCdEfGhI_-", "AbCdEfGhI_", "1700000000", "17000000001", "1", "0123456789012", "01234567890123456", "", "x"],
-      ...["US", "us", "nylon", "polyester", "4l", "4L", "14in", "2.5l", "2.55l", "100l", "4", "standard", "large"],
-      ...["Black", "20L", "20L&Color=Black", "20L&Color=Coyote+X-Pac%E2%84%A2", "20L&Color=Sage", "4l&size=4l", "4l&"],
-    ];
-    const settings = [
-      "v",
-      "V",
-      "p",
-      "variant",
-      "country",
-      "type",
-      "size",
-      "Size",
-      "Color",
-      "token",
-      "utm_source",
-    ].flatMap((name) => values.map((value) => `${name}=${value}`));
-    const sites = ["a.example", "WWW.YouTube.com", "bellroy.com", "peakdesign.com", "WWW.PeakDesign.com"];
-    const urls = [...sites, "support.peakdesign.com", "www-peakdesign.example.com"].flatMap((site) =>
-      settings.map((setting) => `https://${site}/a/b?${setting}`),
-    );
-    const kept = urls.filter((url) => exportRule.test(url));
-    const inNotes = urls.filter((url) => {
+  it("takes and refuses the addresses the export and the data schema do", () => {
+    const file = join(import.meta.dirname, "../../../packages/schema/test/fixtures/link-addresses.json");
+    const { accepted, refused } = JSON.parse(readFileSync(file, "utf8")) as Record<"accepted" | "refused", string[]>;
+    const taken = (href: string) => {
       try {
-        return parseInline(`[x](${url})`).length > 0;
+        return parseInline(`[x](${href})`).length > 0;
       } catch {
         return false;
       }
-    });
-    expect(inNotes).toEqual(kept);
-    expect(kept.length).toBeGreaterThan(20);
-    expect(kept.length).toBeLessThan(urls.length / 4);
+    };
+    expect(accepted.filter((href) => !taken(href))).toEqual([]);
+    expect(refused.filter(taken)).toEqual([]);
   });
 
   it("refuses a query on a same-site link, and keeps a path with an anchor", () => {

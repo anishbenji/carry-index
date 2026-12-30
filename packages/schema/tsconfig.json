@@ -1,5 +1,5 @@
 {
   "extends": "../../tsconfig.base.json",
   "compilerOptions": { "rootDir": "../..", "outDir": ".tsbuild" },
-  "include": ["src", "test", "../../data/link-settings.json"]
+  "include": ["src", "test", "test/fixtures/*.json", "../../data/link-settings.json"]
 }

@@ -364,7 +364,8 @@ function publicHost(host: string): boolean {
 function knownSetting(host: string, query: string): boolean {
   const own = Object.entries(LINK_SETTINGS.own_rule).find(([site]) => host === site || host.endsWith(`.${site}`))?.[1];
   const settings = own === undefined ? LINK_SETTINGS.any_site : own.host === host ? [own.setting] : [];
-  return settings.some((setting) => new RegExp(`^(?:${setting})$`).test(query));
+  const whole = (form: string, text: string) => new RegExp(`^(?:${form})$`).test(text);
+  return whole(LINK_SETTINGS.host, host) && settings.some((setting) => whole(setting, query));
 }
 
 /**

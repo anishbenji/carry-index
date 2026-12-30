@@ -62,9 +62,13 @@ const BLOCKED_HOST = `(?:${ANY_HOST}\\.)?(?:${[...PREVIEW_HOST_SUFFIXES, ...PRIV
 // Peak Design's backpack page opens the 20L on a size alone, so a site with a rule of its own takes that and no other.
 const OWN_RULE = Object.entries(LINK_SETTINGS.own_rule);
 const OWN_RULE_SITE = `(?:${ANY_HOST}\\.)?(?:${OWN_RULE.map(([site]) => anyCase(site)).join("|")})(?:[/?]|$)`;
-/** A host, its path and one known setting. A name with a trailing dot takes none. */
+/**
+ * A host, its path and one known setting. The host form is stricter than `HOST`: it is what every reader of a link
+ * agrees is a domain name, so the notes, the export and the data schema take a setting on the same sites. No trailing
+ * dot and no punycode top label.
+ */
 const WITH_SETTING = [
-  `(?!${OWN_RULE_SITE})${HOST}${PATH}\\?(?:${LINK_SETTINGS.any_site.join("|")})`,
+  `(?!${OWN_RULE_SITE})${LINK_SETTINGS.host}${PATH}\\?(?:${LINK_SETTINGS.any_site.join("|")})`,
   ...OWN_RULE.map(([, { host, setting }]) => `${anyCase(host)}${PATH}\\?(?:${setting})`),
 ].join("|");
 
@@ -131,5 +135,5 @@ export function publicUrl(raw: string): string {
   const query = noFragment.slice(mark + 1);
   if (query === "") return base;
   if (KNOWN_SETTING.test(noFragment)) return noFragment;
-  throw new Error("a published URL may keep only its host's listed query parameter");
+  throw new Error("a published URL's query must follow the link settings rule");
 }

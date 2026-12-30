@@ -2783,7 +2783,7 @@ describe("every published URL follows the public URL rule (35 r9, P1)", () => {
   const review = (catalogue: ReturnType<typeof publicExportFrom>) =>
     catalogue.references.reviews.find((r) => r.name === "Example Reviews")?.url;
 
-  const DROP = "a published URL may keep only its host's listed query parameter";
+  const DROP = "a published URL's query must follow the link settings rule";
 
   it("stops the export, naming the source by its key's length, on a signed query; drops a fragment silently", () => {
     const signed = "https://reviews.example/pack-30?X-Amz-Signature=CJ-CANARY-grant&X-Amz-Credential=k#top";
@@ -3287,7 +3287,7 @@ describe("publicExportFrom: an archived copy of a source (F-8)", () => {
     ["a preview host", "https://tok123.shopifypreview.com/p", "may not point at a preview host"],
     ["credentials", "https://user:pw@www.example.com/p", "may not carry credentials"],
     ["a private host", "https://localhost/p", "may not point at a private or local host"],
-    ["an unlisted query", `${PAGE}?token=abc`, "may keep only its host's listed query parameter"],
+    ["an unlisted query", `${PAGE}?token=abc`, "query must follow the link settings rule"],
   ])("stops the export when the copy's page has %s", (_name, page, reason) => {
     const sources = sourcesWith(`https://web.archive.org/web/20261201093000/${page}`);
     const message = errorOf(() => exported(input({ sources })));
