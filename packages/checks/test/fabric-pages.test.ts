@@ -10,6 +10,7 @@ import { LIGHTHOUSE_PAGES } from "../src/lighthouse.ts";
 const APPROVED = [
   "/backpacks/uhmwpe",
   "/backpacks/nylon",
+  "/backpacks/polyester",
   "/backpacks/x-pac",
   "/backpacks/canvas",
   "/backpacks/ecopak",
@@ -28,5 +29,5 @@ test("the table holds the approved fabric pages, and each is published, let thro
 
 test("the gate refuses a fabric that is not in the table", () => {
   for (const page of ["", "/page/2", "/compare"])
-    expect(allowListRow(`backpacks/polyester${page}.html`), page).toBeUndefined();
+    expect(allowListRow(`backpacks/dcf${page}.html`), page).toBeUndefined();
 });
