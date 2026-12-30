@@ -236,11 +236,14 @@ def printed_figures(text, units):
 
 def text_read_from(variant, text, field, source):
     """The part of a maker's text read from one page. The only page checked for a field has the whole text; read from
-    several, each page's part ends with its source id in brackets: "1240 g / 2.47 lb (us-page), 2.73 lb (home-page)"."""
+    several, each page has its own part, ending with its source id in brackets: "2.47 lb (us-page); 2.73 lb (home-page)"."""
     pages = {c['source'] for c in variant['checks'] if c['basis'] == 'page' and field in c['fields']}
     if pages == {source}:
         return text
-    parts = re.findall(rf"(.*?)\(({'|'.join(map(re.escape, pages))})\)", text) if pages else []
+    parts = [(part, next((page for page in pages if part.rstrip().endswith(f'({page})')), None)) for part in text.split(';')]
+    # A page with no part of its own is one whose figures sit in another's.
+    if {page for _, page in parts} != pages:
+        return ''
     return '; '.join(part for part, page in parts if page == source)
 
 

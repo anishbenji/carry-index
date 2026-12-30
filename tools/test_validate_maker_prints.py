@@ -76,7 +76,7 @@ class MakerPrintsTest(unittest.TestCase):
                 self.assertEqual(check(weight(text, 250, '0.7 lb'))[0], [ABSENT.format('weight')])
 
     def test_a_noted_figure_must_be_in_the_text_of_the_page_it_links_to(self):
-        record = weight('1,240 g / 2.47 lb (sample-page), 1.24 kg / 2.73 lb (home-page)', 1240, '2.47 lb')
+        record = weight('1,240 g / 2.47 lb (sample-page); 1.24 kg / 2.73 lb (home-page)', 1240, '2.47 lb')
         record['checks'] = read('home-page', 'sample-page')
         self.assertEqual(check(record), ([], []))
         record['units']['weight']['maker_prints']['source'] = 'home-page'
@@ -85,9 +85,15 @@ class MakerPrintsTest(unittest.TestCase):
         self.assertEqual(check(record)[0], [ABSENT.format('weight')])
 
     def test_a_text_read_from_several_pages_must_say_which(self):
-        record = weight('42 oz (US page); 1.41 kg (European page)', 1410, '42 oz')
-        record['checks'] = read('home-page', 'sample-page')
-        self.assertEqual(check(record)[0], [ABSENT.format('weight')])
+        for text in ('1,240 g / 2.47 lb (US page); 1.24 kg / 2.73 lb (home page)',
+                     # Only one part says which, by a comma or a semicolon.
+                     '1,240 g / 2.47 lb (Ctactical), 1.24 kg / 2.73 lb (sample-page)',
+                     '1,240 g / 2.47 lb (Ctactical); 1.24 kg / 2.73 lb (sample-page)',
+                     '1,240 g / 2.47 lb (sample-page); 1.24 kg / 2.73 lb'):
+            record = weight(text, 1240, '2.47 lb')
+            record['checks'] = read('home-page', 'sample-page')
+            with self.subTest(text):
+                self.assertEqual(check(record)[0], [ABSENT.format('weight')])
 
     def test_a_size_note_has_our_order_of_sides(self):
         text, ours = '20H X 13W X 9D IN. | 50 × 33 × 24 cm', ([24, 50, 33], [9.4, 19.7, 13])

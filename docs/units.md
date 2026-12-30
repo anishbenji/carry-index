@@ -136,8 +136,8 @@ the version's checks for `weight_g` or `dims_cm`. `tools/validate.py` applies th
 `as_written` holds a figure that needs a note and has none.
 
 It also stops unless `as_written` holds the noted figure, a size as all three sides together, in the text read from the
-note's source. Where a version's checks name several pages for the figure, each page's part of the text ends with its
-source id in brackets:
+note's source. Where a version's checks name several pages for the figure, the text has a part for each, divided by
+semicolons, and every part ends with its source id in brackets:
 
 ```yaml
 as_written:
