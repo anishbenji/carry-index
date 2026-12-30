@@ -277,6 +277,12 @@ def check_maker_prints(variant, where, errors, warnings):
         system, close = (('imperial', size_close(cm, note['in'])) if 'in' in note
                          else ('metric', size_close(note['cm'], inches)))
         noted('dims', 'size', PRINTED_UNITS['dims', system], set(note.get('in') or note['cm']), close)
+        # Sides in the maker's order instead of ours would read as a gap that is not there.
+        sides = [n * 2.54 for n in note['in']] if 'in' in note else note['cm']
+        ours = cm if 'in' in note else [n * 2.54 for n in inches]
+        def apart(a, b): return sum(abs(x - y) for x, y in zip(a, b))
+        if apart(sides, ours) > apart(sorted(sides), sorted(ours)) + 1:
+            errors.append(f'{where}: maker_prints: the size is not height, width, depth')
         return
     text = variant.get('as_written', {}).get('dims', '')
     for system, agrees in (('metric', lambda size: size_close(size, sorted(inches))),

@@ -63,6 +63,12 @@ class MakerPrintsTest(unittest.TestCase):
         self.assertEqual(check(size('9 x 21 x 14 in', [24, 53, 36], [9.4, 20.9, 14.2], 'in', [9, 21, 41]))[0],
                          [absent.format('size')])
 
+    def test_a_size_note_has_our_order_of_sides(self):
+        text, ours = '20H X 13W X 9D IN. | 50 × 33 × 24 cm', ([24, 50, 33], [9.4, 19.7, 13])
+        self.assertEqual(check(size(text, *ours, 'in', [9, 20, 13])), ([], []))
+        self.assertEqual(check(size(text, *ours, 'in', [20, 13, 9]))[0],
+                         ['sample: maker_prints: the size is not height, width, depth'])
+
     def test_a_missing_note_is_reported(self):
         due = "sample: the maker prints a {} too far from the one shown, with no maker_prints"
         for text, grams, imperial in (
