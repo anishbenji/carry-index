@@ -177,4 +177,141 @@ features:
       - black-ember-citadel-h2
     applies_to:
       - black-ember-citadel-h2-embertex
-claims: []
+claims:
+  - id: bech2-pro-1
+    kind: pro
+    text: "It’s very comfortable to carry, with a supportive harness."
+    voice: reviewers
+    support: "three reviews"
+    scope: design
+    basis: review
+    sources:
+      - visionswell-video-black-ember-citadel-h2
+      - unpackd-video-black-ember-citadel-h2
+      - nomads-nation-black-ember-citadel-h2
+    observed_on:
+      - black-ember-citadel-h2-embertex
+    status: approved
+    source_notes:
+      - source: visionswell-video-black-ember-citadel-h2
+        version: null
+        about: "Current 25 L in black, carried for four or five days. Free sample from Black Ember."
+      - source: unpackd-video-black-ember-citadel-h2
+        version: null
+        about: "Current 25 L in black, carried every day for two and a half weeks. Free sample from Black Ember."
+      - source: nomads-nation-black-ember-citadel-h2
+        version: null
+        about: "Current 25 L in black, carried for a couple of weeks, including in the rain. How the bag was supplied is not stated."
+    evidence:
+      status: supported
+      note: "visionswell (10:47): Credits the back panel, straps and load lifters. UnPack’D (19:32): After two and a half weeks of daily use. Nomads Nation (comfort): Says the harness gives excellent support with everyday gear."
+      checked: "2026-12-30"
+      method: "Read against the saved captions, the live written reviews and the bag’s record on main."
+  - id: bech2-pro-2
+    kind: pro
+    text: "It feels built to last."
+    voice: reviewers
+    support: "two reviews"
+    scope: material
+    basis: review
+    sources:
+      - unpackd-video-black-ember-citadel-h2
+      - nomads-nation-black-ember-citadel-h2
+    observed_on:
+      - black-ember-citadel-h2-embertex
+    status: approved
+    source_notes:
+      - source: unpackd-video-black-ember-citadel-h2
+        version: null
+        about: "Current 25 L in black, carried every day for two and a half weeks. Free sample from Black Ember."
+      - source: nomads-nation-black-ember-citadel-h2
+        version: null
+        about: "Current 25 L in black, carried for a couple of weeks, including in the rain. How the bag was supplied is not stated."
+    evidence:
+      status: supported
+      note: "UnPack’D (18:30): Names the fabric, cut panels and metal hardware. Nomads Nation (verdict): Recommends it for that, and finds the fabric tightly woven and durable."
+      checked: "2026-12-30"
+      method: "Read against the saved captions, the live written reviews and the bag’s record on main."
+  - id: bech2-con-1
+    kind: con
+    text: "The pocket openings are tight, and the zip teeth can scrape your hand."
+    voice: reviewers
+    support: "two reviews"
+    scope: design
+    basis: review
+    sources:
+      - unpackd-video-black-ember-citadel-h2
+      - visionswell-video-black-ember-citadel-h2
+    observed_on:
+      - black-ember-citadel-h2-embertex
+    status: approved
+    source_notes:
+      - source: unpackd-video-black-ember-citadel-h2
+        version: null
+        about: "Current 25 L in black, carried every day for two and a half weeks. Free sample from Black Ember."
+      - source: visionswell-video-black-ember-citadel-h2
+        version: null
+        about: "Current 25 L in black, carried for four or five days. Free sample from Black Ember."
+    evidence:
+      status: supported
+      note: "UnPack’D (19:49): The main complaint. The teeth ground on their knuckles. visionswell (13:14): When the bag is full."
+      checked: "2026-12-30"
+      method: "Read against the saved captions, the live written reviews and the bag’s record on main."
+  - id: bech2-con-2
+    kind: con
+    text: "It’s heavy for its size, and too stiff to squeeze into tight spaces."
+    voice: reviewers
+    support: "two reviews of weight and two of stiffness"
+    scope: general
+    basis: review
+    sources:
+      - unpackd-video-black-ember-citadel-h2
+      - visionswell-video-black-ember-citadel-h2
+      - nomads-nation-black-ember-citadel-h2
+    observed_on:
+      - black-ember-citadel-h2-embertex
+    status: approved
+    source_notes:
+      - source: unpackd-video-black-ember-citadel-h2
+        version: null
+        about: "Current 25 L in black, carried every day for two and a half weeks. Free sample from Black Ember."
+      - source: visionswell-video-black-ember-citadel-h2
+        version: null
+        about: "Current 25 L in black, carried for four or five days. Free sample from Black Ember."
+      - source: nomads-nation-black-ember-citadel-h2
+        version: null
+        about: "Current 25 L in black, carried for a couple of weeks, including in the rain. How the bag was supplied is not stated."
+    evidence:
+      status: supported
+      note: "UnPack’D (20:54): Its stiffness also made an airline sizer box difficult (17:25). visionswell (2:31): Too tall for some under-seat limits. Nomads Nation (summary): Had to plan the packing."
+      checked: "2026-12-30"
+      method: "Read against the saved captions, the live written reviews and the bag’s record on main."
+  - id: bech2-con-3
+    kind: con
+    text: "It sits sideways on a suitcase handle, which feels awkward."
+    voice: reviewers
+    support: "three reviews"
+    scope: design
+    basis: review
+    sources:
+      - unpackd-video-black-ember-citadel-h2
+      - visionswell-video-black-ember-citadel-h2
+      - nomads-nation-black-ember-citadel-h2
+    observed_on:
+      - black-ember-citadel-h2-embertex
+    status: approved
+    source_notes:
+      - source: unpackd-video-black-ember-citadel-h2
+        version: null
+        about: "Current 25 L in black, carried every day for two and a half weeks. Free sample from Black Ember."
+      - source: visionswell-video-black-ember-citadel-h2
+        version: null
+        about: "Current 25 L in black, carried for four or five days. Free sample from Black Ember."
+      - source: nomads-nation-black-ember-citadel-h2
+        version: null
+        about: "Current 25 L in black, carried for a couple of weeks, including in the rain. How the bag was supplied is not stated."
+    evidence:
+      status: supported
+      note: "UnPack’D (10:54): Everything is reached from the side. visionswell (17:43): Not their favourite arrangement. Nomads Nation (luggage strap): Awkward when the bag is packed heavily."
+      checked: "2026-12-30"
+      method: "Read against the saved captions, the live written reviews and the bag’s record on main."

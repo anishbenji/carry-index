@@ -169,4 +169,162 @@ features:
   - osprey-daylite-carry-on-travel-pack-35l
   applies_to:
   - osprey-daylite-carry-on-travel-pack-35l-polyester-300d-recycled-ripstop
-claims: []
+claims:
+  - id: odc35-pro-1
+    kind: pro
+    text: "You get most of what pricier travel bags offer, for far less money."
+    voice: reviewers
+    support: "four reviews"
+    scope: general
+    basis: review
+    sources:
+      - outdoorgearlab-osprey-daylite-carry-on-35l
+      - always-wander-osprey-daylite-carry-on-35l
+      - nomads-nation-video-osprey-daylite-carry-on-35l
+      - danny-packs-video-osprey-daylite-carry-on-35l
+    observed_on:
+      - osprey-daylite-carry-on-travel-pack-35l-polyester-300d-recycled-ripstop
+    status: approved
+    source_notes:
+      - source: outdoorgearlab-osprey-daylite-carry-on-35l
+        version: null
+        about: "Current 35 L, bought for testing. Includes rain, packing and carrying tests."
+      - source: always-wander-osprey-daylite-carry-on-35l
+        version: null
+        about: "Current 35 L in black, bought by the reviewer and used on several trips."
+      - source: nomads-nation-video-osprey-daylite-carry-on-35l
+        version: null
+        about: "Current 35 L in black 300D polyester, measured and packed in a studio test. Affiliate links; the reviewer also sells their own bag."
+      - source: danny-packs-video-osprey-daylite-carry-on-35l
+        version: null
+        about: "Current 35 L in 300D polyester, used for a couple of weeks. How the bag was supplied is not stated."
+    evidence:
+      status: supported
+      note: "OutdoorGearLab (verdict): Lists many of the same features as the top-scoring bags in its test. Always Wander (price and quality): Says corners are cut on materials and extras, not on quality. Nomads Nation (23:09): Scores it 4.5 out of 5 for value. Danny Packs (12:53): Names space, comfort and layout."
+      checked: "2026-12-30"
+      method: "Read against the saved captions, the live written reviews and the bag’s record on main."
+  - id: odc35-pro-2
+    kind: pro
+    text: "It’s comfortable to wear, and the back panel lets plenty of air through."
+    voice: reviewers
+    support: "three reviews"
+    scope: design
+    basis: review
+    sources:
+      - outdoorgearlab-osprey-daylite-carry-on-35l
+      - nomads-nation-video-osprey-daylite-carry-on-35l
+      - danny-packs-video-osprey-daylite-carry-on-35l
+    observed_on:
+      - osprey-daylite-carry-on-travel-pack-35l-polyester-300d-recycled-ripstop
+    status: approved
+    source_notes:
+      - source: outdoorgearlab-osprey-daylite-carry-on-35l
+        version: null
+        about: "Current 35 L, bought for testing. Includes rain, packing and carrying tests."
+      - source: nomads-nation-video-osprey-daylite-carry-on-35l
+        version: null
+        about: "Current 35 L in black 300D polyester, measured and packed in a studio test. Affiliate links; the reviewer also sells their own bag."
+      - source: danny-packs-video-osprey-daylite-carry-on-35l
+        version: null
+        about: "Current 35 L in 300D polyester, used for a couple of weeks. How the bag was supplied is not stated."
+    evidence:
+      status: supported
+      note: "OutdoorGearLab (comfort): Comfortable until the load passed 20 lb. Nomads Nation (22:51): Also calls Osprey’s back panels noticeably better for sweat, and well ventilated. Danny Packs (5:23): Points out the padding and the airflow."
+      checked: "2026-12-30"
+      method: "Read against the saved captions, the live written reviews and the bag’s record on main."
+  - id: odc35-pro-3
+    kind: pro
+    text: "The side pockets hold large water bottles comfortably."
+    voice: reviewers
+    support: "two reviews"
+    scope: design
+    basis: review
+    sources:
+      - nomads-nation-video-osprey-daylite-carry-on-35l
+      - danny-packs-video-osprey-daylite-carry-on-35l
+    observed_on:
+      - osprey-daylite-carry-on-travel-pack-35l-polyester-300d-recycled-ripstop
+    status: approved
+    source_notes:
+      - source: nomads-nation-video-osprey-daylite-carry-on-35l
+        version: null
+        about: "Current 35 L in black 300D polyester, measured and packed in a studio test. Affiliate links; the reviewer also sells their own bag."
+      - source: danny-packs-video-osprey-daylite-carry-on-35l
+        version: null
+        about: "Current 35 L in 300D polyester, used for a couple of weeks. How the bag was supplied is not stated."
+    evidence:
+      status: supported
+      note: "Nomads Nation (13:41): Two large bottles, one each side. Danny Packs (1:56): A 26 oz bottle fits comfortably."
+      checked: "2026-12-30"
+      method: "Read against the saved captions, the live written reviews and the bag’s record on main."
+  - id: odc35-con-1
+    kind: con
+    text: "A heavy load gets tiring on long carries."
+    voice: reviewers
+    support: "one review"
+    scope: design
+    basis: review
+    sources:
+      - outdoorgearlab-osprey-daylite-carry-on-35l
+    observed_on:
+      - osprey-daylite-carry-on-travel-pack-35l-polyester-300d-recycled-ripstop
+    status: approved
+    source_notes:
+      - source: outdoorgearlab-osprey-daylite-carry-on-35l
+        version: null
+        about: "Current 35 L, bought for testing. Includes rain, packing and carrying tests."
+    evidence:
+      status: supported
+      note: "OutdoorGearLab (comfort): Felt extra tiredness on longer carries once the load passed 20 lb."
+      checked: "2026-12-30"
+      method: "Read against the saved captions, the live written reviews and the bag’s record on main."
+  - id: odc35-con-2
+    kind: con
+    text: "The soft sides collapse when it isn’t full, and it won’t reliably stand up."
+    voice: reviewers
+    support: "three reviews"
+    scope: design
+    basis: review
+    sources:
+      - outdoorgearlab-osprey-daylite-carry-on-35l
+      - nomads-nation-video-osprey-daylite-carry-on-35l
+      - danny-packs-video-osprey-daylite-carry-on-35l
+    observed_on:
+      - osprey-daylite-carry-on-travel-pack-35l-polyester-300d-recycled-ripstop
+    status: approved
+    source_notes:
+      - source: outdoorgearlab-osprey-daylite-carry-on-35l
+        version: null
+        about: "Current 35 L, bought for testing. Includes rain, packing and carrying tests."
+      - source: nomads-nation-video-osprey-daylite-carry-on-35l
+        version: null
+        about: "Current 35 L in black 300D polyester, measured and packed in a studio test. Affiliate links; the reviewer also sells their own bag."
+      - source: danny-packs-video-osprey-daylite-carry-on-35l
+        version: null
+        about: "Current 35 L in 300D polyester, used for a couple of weeks. How the bag was supplied is not stated."
+    evidence:
+      status: supported
+      note: "OutdoorGearLab (fabric): Makes a half-full bag harder to live out of. Nomads Nation (14:28): Scores it 0 out of 5 for standing up. Danny Packs (3:27): Tends to lean forward."
+      checked: "2026-12-30"
+      method: "Read against the saved captions, the live written reviews and the bag’s record on main."
+  - id: odc35-con-3
+    kind: con
+    text: "Water can get in through the base if you set it down on wet ground."
+    voice: reviewers
+    support: "one rain test"
+    scope: design
+    basis: review
+    sources:
+      - outdoorgearlab-osprey-daylite-carry-on-35l
+    observed_on:
+      - osprey-daylite-carry-on-travel-pack-35l-polyester-300d-recycled-ripstop
+    status: approved
+    source_notes:
+      - source: outdoorgearlab-osprey-daylite-carry-on-35l
+        version: null
+        about: "Current 35 L, bought for testing. Includes rain, packing and carrying tests."
+    evidence:
+      status: supported
+      note: "OutdoorGearLab (rain test): The top and outside did well in the same test."
+      checked: "2026-12-30"
+      method: "Read against the saved captions, the live written reviews and the bag’s record on main."

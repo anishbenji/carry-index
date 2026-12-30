@@ -178,4 +178,137 @@ features:
   applies_to:
   - civic-half-zip-22l
   status: approved
-claims: []
+claims:
+  - id: chz22-pro-1
+    kind: pro
+    text: "The side pockets hold big bottles securely, and an umbrella or small tripod fits too."
+    voice: reviewers
+    support: "two reviews of bottles, one of an umbrella and one of a tripod"
+    scope: design
+    basis: review
+    sources:
+      - ecs-edc-video-evergoods-civic-half-zip-22l
+      - danny-packs-video-evergoods-civic-half-zip-22l
+      - pack-hacker-civic-half-zip-22l
+    observed_on:
+      - civic-half-zip-22l
+    status: approved
+    source_notes:
+      - source: ecs-edc-video-evergoods-civic-half-zip-22l
+        version: null
+        about: "Current 22 L (V3), used for about three weeks. How the bag was supplied is not stated."
+      - source: danny-packs-video-evergoods-civic-half-zip-22l
+        version: null
+        about: "Current 22 L (V3), used for about a week. Free sample from EVERGOODS."
+      - source: pack-hacker-civic-half-zip-22l
+        version: null
+        about: "Current 22 L (V3), tested for two weeks. How the bag was supplied is not stated."
+    evidence:
+      status: supported
+      note: "EC’s EDC (5:51): One held a 1 L bottle, the other an umbrella. Danny Packs (2:17): A 26 oz bottle is held securely. Pack Hacker (bottle pockets): Did so many times in testing."
+      checked: "2026-12-30"
+      method: "Read against the saved captions, the live written reviews and the bag’s record on main."
+  - id: chz22-pro-2
+    kind: pro
+    text: "It’s comfortable enough to wear all day, and the back panel breathes well."
+    voice: reviewers
+    support: "three reviews"
+    scope: design
+    basis: review
+    sources:
+      - pack-hacker-civic-half-zip-22l
+      - ecs-edc-video-evergoods-civic-half-zip-22l
+      - danny-packs-video-evergoods-civic-half-zip-22l
+    observed_on:
+      - civic-half-zip-22l
+    status: approved
+    source_notes:
+      - source: pack-hacker-civic-half-zip-22l
+        version: null
+        about: "Current 22 L (V3), tested for two weeks. How the bag was supplied is not stated."
+      - source: ecs-edc-video-evergoods-civic-half-zip-22l
+        version: null
+        about: "Current 22 L (V3), used for about three weeks. How the bag was supplied is not stated."
+      - source: danny-packs-video-evergoods-civic-half-zip-22l
+        version: null
+        about: "Current 22 L (V3), used for about a week. Free sample from EVERGOODS."
+    evidence:
+      status: supported
+      note: "Pack Hacker (summary): Also praises the airflow. EC’s EDC (7:47): No digging at 6 ft tall. Danny Packs (5:13): Warns it may dig into the lower back at some heights."
+      checked: "2026-12-30"
+      method: "Read against the saved captions, the live written reviews and the bag’s record on main."
+  - id: chz22-pro-3
+    kind: pro
+    text: "The fabric feels tough without making the bag heavy."
+    voice: reviewers
+    support: "two reviews"
+    scope: material
+    basis: review
+    sources:
+      - pack-hacker-civic-half-zip-22l
+      - danny-packs-video-evergoods-civic-half-zip-22l
+    observed_on:
+      - civic-half-zip-22l
+    status: approved
+    source_notes:
+      - source: pack-hacker-civic-half-zip-22l
+        version: null
+        about: "Current 22 L (V3), tested for two weeks. How the bag was supplied is not stated."
+      - source: danny-packs-video-evergoods-civic-half-zip-22l
+        version: null
+        about: "Current 22 L (V3), used for about a week. Free sample from EVERGOODS."
+    evidence:
+      status: supported
+      note: "Pack Hacker (materials): Says it is not an ultralight bag. Danny Packs (1:38): Finds it a little lighter than some of the maker’s other bags."
+      checked: "2026-12-30"
+      method: "Read against the saved captions, the live written reviews and the bag’s record on main."
+  - id: chz22-con-1
+    kind: con
+    text: "The top can sag inwards when the lid pocket is full and the main space isn’t."
+    voice: reviewers
+    support: "two reviews"
+    scope: design
+    basis: review
+    sources:
+      - ecs-edc-video-evergoods-civic-half-zip-22l
+      - danny-packs-video-evergoods-civic-half-zip-22l
+    observed_on:
+      - civic-half-zip-22l
+    status: approved
+    source_notes:
+      - source: ecs-edc-video-evergoods-civic-half-zip-22l
+        version: null
+        about: "Current 22 L (V3), used for about three weeks. How the bag was supplied is not stated."
+      - source: danny-packs-video-evergoods-civic-half-zip-22l
+        version: null
+        about: "Current 22 L (V3), used for about a week. Free sample from EVERGOODS."
+    evidence:
+      status: supported
+      note: "EC’s EDC (14:38): Goes away when the bag is packed full. Danny Packs (9:37): Better than on the version before."
+      checked: "2026-12-30"
+      method: "Read against the saved captions, the live written reviews and the bag’s record on main."
+  - id: chz22-con-3
+    kind: con
+    text: "It could do with another front pocket for things you reach for often."
+    voice: reviewers
+    support: "two reviews"
+    scope: design
+    basis: review
+    sources:
+      - danny-packs-video-evergoods-civic-half-zip-22l
+      - ecs-edc-video-evergoods-civic-half-zip-22l
+    observed_on:
+      - civic-half-zip-22l
+    status: approved
+    source_notes:
+      - source: danny-packs-video-evergoods-civic-half-zip-22l
+        version: null
+        about: "Current 22 L (V3), used for about a week. Free sample from EVERGOODS."
+      - source: ecs-edc-video-evergoods-civic-half-zip-22l
+        version: null
+        about: "Current 22 L (V3), used for about three weeks. How the bag was supplied is not stated."
+    evidence:
+      status: supported
+      note: "Danny Packs (7:12): Would like to use the space below the top pocket. EC’s EDC (23:17): Also misses the top pocket of the version before."
+      checked: "2026-12-30"
+      method: "Read against the saved captions, the live written reviews and the bag’s record on main."

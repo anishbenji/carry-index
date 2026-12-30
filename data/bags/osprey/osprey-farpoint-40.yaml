@@ -272,3 +272,24 @@ claims:
       checked: '2026-12-29'
       method: Research agent found the sources; a separate checker re-opened each one and checked the line against it.
     wording_note: The owner approved this wording on 29 Dec 2026.
+  - id: ofp40-pro-3
+    kind: pro
+    text: "A padlock on the main zip fits under the flap."
+    voice: reviewers
+    support: "one review"
+    scope: design
+    basis: review
+    sources:
+      - one-bag-travels-video-osprey-farpoint-40-2025
+    observed_on:
+      - osprey-farpoint-40-nylon-210d-recycled-high-tenacity
+    status: approved
+    source_notes:
+      - source: one-bag-travels-video-osprey-farpoint-40-2025
+        version: null
+        about: "Current 40 L, taken on a carry-on-only trip. How the bag was supplied is not stated."
+    evidence:
+      status: supported
+      note: "One Bag Travels (10:51): Praises the security this gives."
+      checked: "2026-12-30"
+      method: "Read against the saved captions, the live written reviews and the bag’s record on main."
