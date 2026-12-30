@@ -78,6 +78,7 @@ export const DRAWN_HEIGHTS: Readonly<Record<string, number>> = {
 export const ISO_SHARES: Readonly<Record<string, number>> = {
   "bellroy-venture-ready-sling-2-5l": 0.754,
   "bellroy-venture-sling-10l": 0.757,
+  "thule-aion-duffel-35l": 0.821,
 };
 
 /**
