@@ -31,9 +31,8 @@ different sizes on different pages, and "Sketch · to scale" did not say which s
    a person and checked by another model. There is no minimum height: small bags stay true to scale. A bag with no
    published size is drawn 160 px on its longest side, without lines, grid or scale label.
 3. **Families.** Sizes of one product share the largest one's scale. One short list names the families that cross a
-   limit. The owner may set a family's class there, with the reason. The first exception is the Orbitkey Daily Tote 16L
-   and 21L, drawn in the medium class. A second list, by the owner's word only, names a bag drawn at another height than
-   its published one, with that height: it sets the bag's class, scale and height line, the specs keep the published
+   limit. The owner may set a family's class there, with the reason. A second list, by the owner's word only, names a bag
+   drawn at another height than its published one, with that height: it sets the bag's class, scale and height line, the specs keep the published
    figure, and the page says how the bag is drawn. Its one bag is the HEIMPLANET Commuter Pack 18L, drawn rolled at
    about 475 mm (measured from the maker's photos) against a published 640 mm, so in the large class.
 4. **Lists** use one zoom for every bag, so bags can be compared. It is 1 from 390 px wide up, and smaller only on
@@ -44,11 +43,11 @@ different sizes on different pages, and "Sketch · to scale" did not say which s
 6. **Phone row.** Under 900 px a bag page shows all its views in one row that scrolls sideways, as lists do. Every
    drawing, with its lines and labels, can be seen whole. A soft shade marks an edge with more to see. The view switch
    goes.
-7. **Angled view.** Its longest inked side equals the front's. Eight bags keep the size the owner approved, in one short
+7. **Angled view.** Its longest inked side equals the front's. Three bags keep the size the owner approved, in one short
    table. Where a new bag's straps or handles stand differently in the two views, the bag itself is matched instead: it
    is as long in the angled view as in the front, each along its own long side, straps and handles left out. A second
    short table, `ISO_BODY_LENGTHS`, lists them with the bag's length in the angled view, read from the drawing file and
-   checked by another model. A bag not listed there keeps the first rule, so no bag already on the site changes. In a phone row the angled view is at most 1.75 times as tall as the tallest other view; desktop is not
+   checked by another model. A bag not listed there keeps the first rule. In a phone row the angled view is at most 1.75 times as tall as the tallest other view; desktop is not
    limited.
 8. **Grid.** The background squares are true to the drawing's scale. They become whole inches in imperial units; the
    drawing does not move. Open and packed views stay outside the scale, on plain ground.
