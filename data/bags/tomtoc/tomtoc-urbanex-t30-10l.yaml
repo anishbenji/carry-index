@@ -185,4 +185,130 @@ features:
       - tomtoc-urbanex-t30-10l
     applies_to:
       - tomtoc-urbanex-t30-10l-recycled-polyester
-claims: []
+claims:
+  - id: ttt30-pro-1
+    kind: pro
+    text: "It holds more than you’d expect, with room for a laptop, a tablet and headphones."
+    voice: reviewers
+    support: "two reviews"
+    scope: design
+    basis: review
+    sources:
+      - the-review-rewind-video-tomtoc-urbanex-t30-10l
+      - the-mountainborn-video-tomtoc-urbanex-t30-10l
+    observed_on:
+      - tomtoc-urbanex-t30-10l-recycled-polyester
+    status: approved
+    wording_note: The owner approved this wording on 30 Dec 2026.
+    source_notes:
+      - source: the-review-rewind-video-tomtoc-urbanex-t30-10l
+        version: null
+        about: "Current 10 L in black, packed on camera and taken on a trip. Affiliate link. How the bag was supplied is not stated."
+      - source: the-mountainborn-video-tomtoc-urbanex-t30-10l
+        version: null
+        about: "Current 10 L in black, used for a few weeks. Free sample from tomtoc."
+    evidence:
+      status: supported
+      note: "The Review Rewind (4:54): Lists a laptop, tablet, headphones, charger and bottle with room left. The Mountainborn (15:45): Says headphones or a jumper fit in the main space."
+      checked: "2026-12-30"
+      method: "Read against the saved captions, the live written reviews and the bag’s record on main."
+  - id: ttt30-pro-2
+    kind: pro
+    text: "The padded strap and back panel keep everyday loads comfortable."
+    voice: reviewers
+    support: "two reviews"
+    scope: design
+    basis: review
+    sources:
+      - the-review-rewind-video-tomtoc-urbanex-t30-10l
+      - the-mountainborn-video-tomtoc-urbanex-t30-10l
+    observed_on:
+      - tomtoc-urbanex-t30-10l-recycled-polyester
+    status: approved
+    wording_note: The owner approved this wording on 30 Dec 2026.
+    source_notes:
+      - source: the-review-rewind-video-tomtoc-urbanex-t30-10l
+        version: null
+        about: "Current 10 L in black, packed on camera and taken on a trip. Affiliate link. How the bag was supplied is not stated."
+      - source: the-mountainborn-video-tomtoc-urbanex-t30-10l
+        version: null
+        about: "Current 10 L in black, used for a few weeks. Free sample from tomtoc."
+    evidence:
+      status: supported
+      note: "The Review Rewind (8:03): Finds it really comfortable. The Mountainborn (17:57): Calls the padding sufficient, but nothing special."
+      checked: "2026-12-30"
+      method: "Read against the saved captions, the live written reviews and the bag’s record on main."
+  - id: ttt30-con-1
+    kind: con
+    text: "The bottle pocket is narrow, so wide bottles won’t fit."
+    voice: reviewers
+    support: "two reviews"
+    scope: design
+    basis: review
+    sources:
+      - the-review-rewind-video-tomtoc-urbanex-t30-10l
+      - the-mountainborn-video-tomtoc-urbanex-t30-10l
+    observed_on:
+      - tomtoc-urbanex-t30-10l-recycled-polyester
+    status: approved
+    wording_note: The owner approved this wording on 30 Dec 2026.
+    source_notes:
+      - source: the-review-rewind-video-tomtoc-urbanex-t30-10l
+        version: null
+        about: "Current 10 L in black, packed on camera and taken on a trip. Affiliate link. How the bag was supplied is not stated."
+      - source: the-mountainborn-video-tomtoc-urbanex-t30-10l
+        version: null
+        about: "Current 10 L in black, used for a few weeks. Free sample from tomtoc."
+    evidence:
+      status: supported
+      note: "The Review Rewind (2:19): Standard bottles fit. The Mountainborn (7:22): A bottle also takes up some room inside."
+      checked: "2026-12-30"
+      method: "Read against the saved captions, the live written reviews and the bag’s record on main."
+  - id: ttt30-con-2
+    kind: con
+    text: "A heavy load gets tiring, because all of it hangs from one shoulder."
+    voice: reviewers
+    support: "two reviews"
+    scope: design
+    basis: review
+    sources:
+      - the-mountainborn-video-tomtoc-urbanex-t30-10l
+      - the-review-rewind-video-tomtoc-urbanex-t30-10l
+    observed_on:
+      - tomtoc-urbanex-t30-10l-recycled-polyester
+    status: approved
+    wording_note: The owner approved this wording on 30 Dec 2026.
+    source_notes:
+      - source: the-mountainborn-video-tomtoc-urbanex-t30-10l
+        version: null
+        about: "Current 10 L in black, used for a few weeks. Free sample from tomtoc."
+      - source: the-review-rewind-video-tomtoc-urbanex-t30-10l
+        version: null
+        about: "Current 10 L in black, packed on camera and taken on a trip. Affiliate link. How the bag was supplied is not stated."
+    evidence:
+      status: supported
+      note: "The Mountainborn (2:58): With a laptop, charger and more inside. The Review Rewind (9:06): Suggests a backpack for heavy loads and all-day walking."
+      checked: "2026-12-30"
+      method: "Read against the saved captions, the live written reviews and the bag’s record on main."
+  - id: ttt30-con-3
+    kind: con
+    text: "Wear it on your right shoulder and you can’t reach the front pockets when you swing it round."
+    voice: reviewers
+    support: "one review"
+    scope: design
+    basis: review
+    sources:
+      - the-mountainborn-video-tomtoc-urbanex-t30-10l
+    observed_on:
+      - tomtoc-urbanex-t30-10l-recycled-polyester
+    status: approved
+    wording_note: The owner approved this wording on 30 Dec 2026. The word front was added the same day, after a review.
+    source_notes:
+      - source: the-mountainborn-video-tomtoc-urbanex-t30-10l
+        version: null
+        about: "Current 10 L in black, used for a few weeks. Free sample from tomtoc."
+    evidence:
+      status: supported
+      note: "The Mountainborn (17:38–17:57): The front pockets open on one side only."
+      checked: "2026-12-30"
+      method: "Read against the saved captions, the live written reviews and the bag’s record on main."
