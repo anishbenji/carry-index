@@ -1,6 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import type { Locator, Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
+import { inBand, listedBags } from "./charted-bags.ts";
 import { still } from "./placed.ts";
 import { gotoReady, watch } from "./ready.ts";
 
@@ -672,7 +673,13 @@ test("Zoom to these fits the filtered bags, and the zoom outlives a filter or un
   await expect(fit).toHaveAttribute("aria-disabled", "false");
   await fit.click();
   const close = await axes(svg);
-  expect(Math.min(...close.litres)).toBeGreaterThanOrEqual(16);
+  // A bag the filter finds by its larger size has its main mark below the band.
+  const found = listedBags(LIST).flatMap(({ builds }) =>
+    [builds.filter((b) => inBand(b, 20, 25))].filter((m) => m.length),
+  );
+  const marks = found.flat().flatMap((b) => b.capacityLitres ?? []);
+  expect(total).toBe(found.length);
+  expect(Math.min(...close.litres)).toBeGreaterThanOrEqual(Math.min(...marks) - 4);
   expect(Math.max(...close.litres)).toBeLessThanOrEqual(28);
   await expect(active).toHaveCount(total);
   await expect(plot.locator('[aria-live="polite"].sr-only')).toHaveText(
@@ -697,9 +704,9 @@ test("Zoom to these fits the filtered bags, and the zoom outlives a filter or un
   await expect(svg.locator(`[data-point="${outside}"]`)).toHaveCount(0);
   await plot.locator("select").selectOption(outside);
   await expect(svg.locator(`.hot[data-point="${outside}"]`)).toHaveCount(1);
-  const found = await axes(svg);
-  expect(Math.min(...found.litres)).toBeLessThan(36);
-  expect(Math.max(...found.litres)).toBeGreaterThan(36);
+  const moved = await axes(svg);
+  expect(Math.min(...moved.litres)).toBeLessThan(36);
+  expect(Math.max(...moved.litres)).toBeGreaterThan(36);
 });
 
 /** The room above and below the held bags, between the buttons and the foot of the window or the details over it. */

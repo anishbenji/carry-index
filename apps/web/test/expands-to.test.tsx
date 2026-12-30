@@ -71,7 +71,7 @@ it("says the larger size on a list card without the credit", () => {
     (doc) => {
       expect(text(volumes(doc)[0])).toBe("20.5 L expands to 28 L");
       expect(doc.querySelector(`a[href="${source.url}"]`)).toBeNull();
-      expect(doc.querySelector(".card")?.getAttribute("data-vol")).toBe("20.5");
+      expect(doc.querySelector(".card")?.getAttribute("data-vol")).toBe("20.5-28");
     },
   );
 });
@@ -145,7 +145,7 @@ it("sorts the comparison by the smaller size in both directions", () => {
   });
 });
 
-it("leaves ranks, order, weight per litre, bands, filters and the chart's axes and main marks as they are without it", async () => {
+it("leaves ranks, order, weight per litre and the chart's axes and main marks as they are without it", async () => {
   const plain = [pair, single];
   const expanded = [
     { ...pair, builds: [expanding(heavy, 45), expanding(light, 45)] },
@@ -163,14 +163,16 @@ it("leaves ranks, order, weight per litre, bands, filters and the chart's axes a
     comparison: comparisonData(models).stats,
     keys: models.map((model) => cardKeys(model)),
     figures: models.map((model) => figuresText(model, () => "")),
-    bands: volumePills(models),
-    tokens: models.flatMap((model) => model.builds.map(versionTokens)),
-    filtered: ["20-24", "30-34", "35-45", "46-"].map((band) =>
-      filterModels(models, `?volume=${band}`).map(({ slug }) => slug),
-    ),
+    tokens: models.flatMap((model) => model.builds.map((build) => versionTokens(build).t)),
     chart: await chart(models),
   });
   const before = await read(plain);
-  expect(before.filtered).toEqual([[single.slug], [pair.slug], [], []]);
   expect(await read(expanded)).toEqual(before);
+  // The filter alone finds each bag by its larger size and the sizes between, as well as its smaller one.
+  const filtered = (models: PublicModel[]) =>
+    ["20-24", "30-34", "35-45", "46-"].map((band) => filterModels(models, `?volume=${band}`).map(({ slug }) => slug));
+  expect(filtered(plain)).toEqual([[single.slug], [pair.slug], [], []]);
+  const both = expect.arrayContaining([pair.slug, single.slug]);
+  expect(filtered(expanded)).toEqual([[single.slug], both, both, [single.slug]]);
+  expect(volumePills(expanded).length).toBeGreaterThan(volumePills(plain).length);
 });

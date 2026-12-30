@@ -183,19 +183,19 @@ describe("size budgets", () => {
   });
 
   it("refuses a page moved to a route type with a larger budget", () => {
-    const { site, listing } = budgets.routeTypes;
-    if (site === undefined || listing === undefined) throw new Error("no site or listing route type");
+    const { site, directory } = budgets.routeTypes;
+    if (site === undefined || directory === undefined) throw new Error("no site or directory route type");
     const moved: RouteBudgets = {
       ...budgets,
       routeTypes: {
         ...budgets.routeTypes,
         site: { ...site, pages: site.pages.filter((page) => page !== "404.html") },
-        listing: { ...listing, pages: [...listing.pages, "404.html"] },
+        directory: { ...directory, pages: [...directory.pages, "404.html"] },
       },
     };
     expect(pageBudgets(moved, ["404.html"]).problems).toEqual([]);
     expect(adr0017Problems(moved)).toEqual([]);
-    expect(ceilingGaps(moved, ["404.html"])).toEqual(["404.html: listing allows 39999 B"]);
+    expect(ceilingGaps(moved, ["404.html"])).toEqual(["404.html: directory allows 39999 B"]);
   });
 });
 

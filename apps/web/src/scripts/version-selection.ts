@@ -1,5 +1,5 @@
 import type { State } from "./listing-rules.ts";
-import { compare, NO_VOLUME, SORT } from "./listing-rules.ts";
+import { compare, NO_VOLUME, SORT, sizes } from "./listing-rules.ts";
 
 /** One version's figures, as `figuresText` (`listing-view.ts`) wrote them, with its litres or `NO_VOLUME`. */
 export type Figures = [
@@ -64,9 +64,11 @@ export function directoryValue(row: Row, mask: boolean[], state: State | undefin
   ] as const) {
     const span = row.el.querySelector(selector);
     if (!span) continue;
+    // A volume can be a range; the other two are one number each.
+    const each = all.flatMap((f) => sizes(f[key]).map((size) => f.with(key, size) as Figures));
     // Equal pounds may have different printed precision; each end shows its first version's.
-    const low = endOf(all, key);
-    const high = endOf(all, key, true);
+    const low = endOf(each, key);
+    const high = endOf(each, key, true);
     // Grams alone are grouped, as `groupThousands` does when the page is built; none reaches seven digits.
     span.textContent =
       low !== NO_VOLUME

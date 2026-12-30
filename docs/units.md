@@ -61,8 +61,7 @@ The last row's "not stored yet" dates from 13 Nov 2026: the airline file now sto
 
 ## Bags: what is stored
 
-Each build in `data/bags/` has a `units` block, written by `tools/migrate/apply_decisions.py` (the `UNITS` table) and
-checked by `tools/validate.py`. The maker's exact wording stays in `as_written`. To catch typing
+Each build in `data/bags/` has a `units` block, checked by `tools/validate.py`. The maker's exact wording stays in `as_written`. To catch typing
 slips, the validator stops on a volume or a `from: maker` or `other-source` figure that is not in that wording with
 its unit; text it cannot read is only counted. Which of several printed figures applies (a range, an expanded volume, another version,
 height or width) stays with the reviewer who checks the source.
@@ -161,10 +160,13 @@ The larger figure must be more than `volume_l`, and its check names `expands_to_
 the volume in both unit systems.
 
 A build that also packs down to a stated smaller volume gives it as `compresses_to_l`, which must be less than `volume_l`
-and is checked under that name. Only the weight chart shows it: "35 L, compresses to 30 L, expands to 45 L".
+and is checked under that name. It reads "compresses to 30 L", before any larger size.
 
-Weight per litre, ranks, sorting and filters use `volume_l` only, and so does a bag's main mark on a chart. A level bar
-joins that mark to a small one at each of its other volumes.
+The lines that give a bag in short give the whole range, "30–45 L": At a glance, `/bags` and the sharing picture. The
+volume filter finds a bag at either end of its range or anywhere between.
+
+Weight per litre, ranks and sorting use `volume_l` only, and so does a bag's main mark on a chart. A level bar joins that
+mark to a small one at each of its other volumes.
 
 Where the maker also gives the outside at that volume, a bag with one version can hold it, checked as
 `expands_to_dims_cm`, with the maker's inches where it prints them (`expands_to_dims_in`), else ours to one decimal:
