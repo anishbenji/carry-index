@@ -69,6 +69,6 @@ Every pull request adds one note in `docs/changes/`. Only a release edits `CHANG
 ## Leave alone
 
 - **The main checkout.** Work in a worktree, never there. The airline checker, `tools/airline-checker`, runs in it daily and writes `data/airlines/`: don't move it or change its output
-  format, and never commit, stash or discard what it wrote. Only the software director may write other tracked files there: to record the owner's yes for a held airline
+  format, and never commit, stash or discard what it wrote. Apart from the checker, only the software director may write tracked files there: to record the owner's yes for a held airline
   ([steps](data/airlines/README.md#clearing-a-held-or-pending-airline)), and to bring `main` in without losing the checker's changes.
 - **The old Kit Watch page** is still in use. Don't touch it without asking.
