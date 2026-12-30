@@ -663,7 +663,7 @@ export function staticSite(options: StaticSiteOptions): Plugin {
           .filter((address) => !published.includes(address));
         if (unlisted.length > 0) {
           this.error(
-            `cj-static-site: the build writes pages data/published-addresses.json does not list: ${unlisted.join(", ")}. Add each one there once it is approved; AGENTS.md says which a content pull request may add`,
+            `cj-static-site: the build writes pages data/published-addresses.json does not list: ${unlisted.join(", ")}. Add each one there once it is approved; docs/deploy.md says who may add one`,
           );
         }
       }

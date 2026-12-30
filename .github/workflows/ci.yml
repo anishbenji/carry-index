@@ -293,7 +293,7 @@ jobs:
         if: steps.site-changes.outputs.needed != 'false'
         run: bun x playwright install chromium
       # One run on pull requests and pushes to main, judged on every budget but load and blocking time, which the speed
-      # check job judges (docs/adr/amendments/0017-speed-check.md, options 1a, 2a and 3a). The live check in
+      # check job judges (docs/adr/0017-budgets.md). The live check in
       # deploy-public.yml keeps three runs and both budgets.
       - name: Lighthouse on the sealed build served locally (mobile, 1 run; load and blocking time are the speed check's)
         if: steps.site-changes.outputs.needed != 'false'
@@ -302,7 +302,7 @@ jobs:
           SHARD: ${{ matrix.shard }}
         run: bun run lighthouse --one-run --shard="$SHARD"
 
-  # The trace-based speed check (docs/adr/amendments/0017-speed-check.md): scaled load time and blocking time on every
+  # The trace-based speed check (docs/adr/0017-budgets.md): scaled load time and blocking time on every
   # measured page, judged on the middle of three loads, failing on any measurement error. Its own job, so it never
   # shares a runner with Lighthouse. The browser install is the one the shadow trial ran (with system packages, without
   # Microsoft's package server), since the fixed references 24.01 and 16.72 were measured under it.

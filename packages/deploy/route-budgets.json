@@ -1,5 +1,5 @@
 {
-  "$comment": "Size budgets by route type (ADR-0017, its amendment of 4 Dec 2026, docs/adr/amendments/0017-route-type-budgets.md, and its amendments of 20 Dec 2026, docs/adr/amendments/0017-list-page-limit.md, and of 29 Dec 2026, docs/adr/amendments/0017-two-page-limits.md: 39,999 B for a list page, 18,000 B for every other page). Never auto-merges; a budget changes here only by a recorded decision. Page patterns are relative to the built site (apps/web/dist/client). A kB is 1,000 bytes. Every size is held at the larger of the build's compression levels and the edge's (gzip 8 and 9, Brotli 4 and 11).",
+  "$comment": "Size budgets by route type (docs/adr/0017-budgets.md: 39,999 B for a list page, 18,000 B for every other page). Never auto-merges; a budget changes here only by a recorded decision. Page patterns are relative to the built site (apps/web/dist/client). A kB is 1,000 bytes. Every size is held at the larger of the build's compression levels and the edge's (gzip 8 and 9, Brotli 4 and 11).",
   "routeTypes": {
     "home": {
       "description": "Home /",

@@ -1,21 +1,18 @@
-# ADR-0036: Kit Watch at kit.carryjournal.com behind Access
+# 0036: Kit Watch, the private app
 
-- **Status:** Accepted
-- **Date:** 2026-11-25
-- **Source:** `docs/brief/decisions.md`, entry "B2: Private app hostname"
+**Decision.** Kit Watch is one app at `kit.carryjournal.com`, on its own Worker, separate from the public site. It isn't built yet. These
+rules bind whoever builds it:
 
-## Context
+- **Sign-in:** Cloudflare Access with Google, and a one-time email code as the fallback. An outside tool signs in through the same gate and
+  sees only what it was given.
+- **Publishing:** private records reach the public site only through a publish step that a person reviews.
+- **No real records are imported** until they are kept apart from the deploy passwords, in a way the owner has accepted, and the app's own
+  deploy checks work.
+- **Medicine stays out** of the app.
+- **Other people appear as roles,** never by name.
+- **Answers to a debrief start private.**
+- **Only the photos and videos the owner chooses** are uploaded, to private storage.
+- Its deploys use their own workflow, environment and password, and never share the public site's.
 
-The private app needs its own hostname and Worker so the public Worker never holds private bindings.
-
-## Decision
-
-Kit Watch lives at `kit.carryjournal.com`, behind Cloudflare Access, on its own Worker.
-
-## Consequences
-
-`kit.carryjournal.com`, behind Cloudflare Access, on its own Worker. The hostname is visible in DNS and certificate logs but reveals only that a private app exists.
-
-## Why
-
-Accepted the recommendation; the hostname is visible in DNS and certificate logs, but it reveals only that a private app exists.
+**Why.** Purchases, health details and other people's names are the most harmful things this project could leak. Its host name can be seen
+in public records, but shows only that a private app exists.

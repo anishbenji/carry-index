@@ -1,21 +1,16 @@
-# ADR-0015: Static first: no framework script on content pages
+# 0015: Pages work without scripts
 
-- **Status:** Accepted, provisional: confirmed or reversed with the spike's numbers at the Thursday gate (2026-11-26)
-- **Date:** 2026-11-25
-- **Source:** `docs/brief/decisions.md`, entry "N1: Static first"
+**Decision.**
 
-## Context
+- Every public page is a plain HTML file. A script may add to it, but the content never needs one. Pages ship no framework script.
+- Each kind of page may load its own small script, after the first paint. One inline snippet, under 1 KB and named in the security
+  header, sets the theme and units before it. **Page data never goes into an inline script.**
+- Every link is a normal page load, so there is no client router and no service worker.
+- Archivo is the only font. It comes from our own site, is not preloaded, and text never waits for it.
+- A page's own lazy pictures may start at any time. No script may.
+- **Every page works in browsers up to 30 months old.** Newer features are extras. No lint checks this.
 
-Hydrating a page that has no interactive parts downloads and runs code for markup the browser already has.
+**Why.** A page that is already in the file shows at once on a slow phone and still works when a script fails. A service worker can keep
+showing an old page after a fix.
 
-## Decision
-
-Content pages (bag, fabric, article, about) ship no framework script; only an inline theme and units snippet under 1 KB. Interactive parts (sort and filter, airline widget, weight chart, compare picker) are small islands that load when idle or on first use. Solid 2 still renders every page at build and runs the private app. Subject to the spike: the listing and one bag page are built both ways and he confirms at the Thursday gate with the numbers. Fallback if Solid's start mode cannot omit the client entry: a plain Vite server build and a short prerender script.
-
-## Consequences
-
-Content pages ship no framework runtime and no page-wide hydration. Before first paint they carry only an inline theme and units snippet under 1 KB; after it, only the metrics beacon and, on first use, widget islands such as the airline widget, all inside the 8 KB content-page budget (ADR-0017). Interactive parts (sort and filter, airline widget, weight chart, compare picker) are islands loaded when idle or on first use. Solid 2 still renders every page at build and runs the private app. Fallback if start mode cannot omit the client entry: a plain Vite server build plus a short prerender script. Provisional: the spike builds the listing and one bag page both ways and the owner confirms at the Thursday gate.
-
-## Why
-
-Accepted the recommendation (least possible script).
+How it looks in practice: [the public site](../public-site.md#size-and-speed).

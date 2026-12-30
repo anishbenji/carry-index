@@ -54,7 +54,16 @@ carries `cku` for the shared weight `ckg`. Records without them have none: the p
   the figures have changed since it was read
 - Fill from stored quotes: `node tools/airline-checker/units.mjs` (see that folder's README)
 
-## Weekly updates (D551)
+## Rules
+
+- **An update goes out without the owner unless a limit, fare or route changes.** Then the owner decides, and the airline keeps its last approved
+  limits until they do. Who merges it: [deploying](../../docs/deploy.md#who-merges-what).
+- **A check older than 60 days is marked as old** on the bag pages. It never blocks a deploy. An airline with no check date is judged like any other and marked
+  "Undated".
+- **The checker, `tools/airline-checker`, runs every day in the main checkout** and writes here. Don't move or rename it, or change its output format.
+- **Its daily changes in the main checkout are never committed, stashed or discarded there.** Bring `main` into a separate worktree only.
+
+## Weekly updates
 
 Weekly or after an announcement, fetch origin and start a clean worktree at origin/main.
 Run `bun tools/airline-lane.mjs prepare ~/code/the-carry-index` there after the daily check.

@@ -13,8 +13,8 @@
 #               is waiting. The check fails on a re-run or if GitHub lists no such run.
 #   lighthouse  once the gate step has put the build live, or the daily run found it live already (even if the live
 #               size check then failed), with no credential and no environment: Lighthouse on the live listing, bag page and fabric note, against
-#               the same budgets as ci.yml (server response judged on all three runs, docs/adr/amendments/
-#               0017-live-server-response-stalls.md), counted only if those pages are this run's build just before and just
+#               the same budgets as ci.yml (server response judged on all three runs, docs/adr/
+#               0017-budgets.md), counted only if those pages are this run's build just before and just
 #               after the runs.
 #   triggers    once, after the first deploy, on a manual run with apply_triggers on the same commit, instead of
 #               deploy: the gate turns workers.dev on and preview URLs off (wrangler triggers deploy) only if the live
