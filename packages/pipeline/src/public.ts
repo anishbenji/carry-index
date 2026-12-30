@@ -611,10 +611,14 @@ function imperialWeightOf(variant: Variant, grams: number, where: string): Publi
   return { pounds: imperial.lb, asPrinted, converted: imperial.from === "converted" };
 }
 
-function weightFromOf({ units, record }: Variant, where: string): Pick<PublicBuild, "weightFrom"> {
-  if (![units?.weight?.metric.from, units?.weight?.imperial?.from].includes("other-source")) return {};
+/** Whether the weight is a review's or a shop's own, not the maker's (`other-source` in `units.weight`). */
+const weightIsOtherSources = ({ units }: Variant): boolean =>
+  [units?.weight?.metric.from, units?.weight?.imperial?.from].includes("other-source");
+
+function weightFromOf(variant: Variant, where: string): Pick<PublicBuild, "weightFrom"> {
+  if (!weightIsOtherSources(variant)) return {};
   // No page credits a comparison-only version's weight, so nothing would name the source.
-  if (record === "comparison")
+  if (variant.record === "comparison")
     throw new InputError(`${where}: a comparison-only version cannot take its weight from another source`);
   return { weightFrom: "other-source" };
 }
@@ -796,13 +800,15 @@ class Context {
   /**
    * The check a figure links to. Where a maker's or a shop's page is the newest reading, the version's own product
    * page is linked instead if it was read for the figure too: readers get the brand's main site, not a regional store.
-   * A figure read on one of the version's own colour pages stays there, as that is the main site too, and so does one
-   * whose note already links the product page, as printing something too far from ours.
+   * The newest reading stays where it is a page in the version's `colourways`, as that is the main site too; where the
+   * weight is not the maker's own; and where the figure's note already links the product page, as printing something
+   * too far from ours.
    */
   creditFor(variant: Variant, field: string, where: string): Credit | undefined {
     const newest = this.checkFor(variant, field, where);
     if (newest?.ref.kind !== "maker-page" && newest?.ref.kind !== "retailer") return newest;
     if (variantPages(variant).includes(newest.source)) return newest;
+    if (field === "weight_g" && weightIsOtherSources(variant)) return newest;
     const { weight, dims } = variant.units ?? {};
     const noted = { weight_g: weight?.maker_prints, dims_cm: dims?.maker_prints }[field];
     if (noted?.source === variant.page) return newest;
