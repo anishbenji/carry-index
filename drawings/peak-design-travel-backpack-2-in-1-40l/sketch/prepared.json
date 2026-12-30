@@ -1,0 +1,32 @@
+{
+  "peak-design-travel-backpack-2-in-1-40l-sketch-back.svg": {
+    "raw": "67be6c125cfd36462282d997b5aa63146162fb089d69607181ffa58060b3f093",
+    "frame": [0, 68, 1590, 2448],
+    "grid": 1,
+    "file": "1143cb453165f4a72b267aafa477b9aa9fe65e709c9d331f89e35744cba71b3e"
+  },
+  "peak-design-travel-backpack-2-in-1-40l-sketch-front.svg": {
+    "raw": "47bdfd73c816b76daf4b1069871204b15174e040be0155649a901a6997a18f42",
+    "frame": [0, 54, 1613, 2464],
+    "grid": 1,
+    "file": "92a8df9acdafb986ca16f501b36b2adfa66e4a997c73efc6b3bd88e47fb75fb3"
+  },
+  "peak-design-travel-backpack-2-in-1-40l-sketch-iso.svg": {
+    "raw": "542bd26c8a5d2ba2d24641d96f5907322aa306277e8315ecd4752cef30409e4d",
+    "frame": [0, 0, 1722, 2500],
+    "grid": 1,
+    "file": "2619f74380107bf7dc79033ca9b7a0033de737d8a9e03d66b60f5f9c2ab52544"
+  },
+  "peak-design-travel-backpack-2-in-1-40l-sketch-open.svg": {
+    "raw": "fb2d94e3a22a9cc22e5da5b04d5b17131d7dd5b67062fd6f355f7a773994b355",
+    "frame": [0, 0, 994, 2500],
+    "grid": 1,
+    "file": "1239d9533391b2f35fa11da79a9ed770ad3f6e5d0d9d44240d5e0565e5fb7914"
+  },
+  "peak-design-travel-backpack-2-in-1-40l-sketch-side.svg": {
+    "raw": "3ddecb329c7b03644dd00c44cea30e9b65670973c5ba965874bd26989a8315fb",
+    "frame": [0, 0, 1658, 2500],
+    "grid": 1,
+    "file": "c105f0123c12e37f6511d965540350fe636057ce51e2f07ddcd0d14c61a68bee"
+  }
+}

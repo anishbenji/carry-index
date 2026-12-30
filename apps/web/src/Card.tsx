@@ -1704,18 +1704,14 @@ function CardContents(props: CardProps & { list?: boolean }) {
       <CardHead model={model} bag={bag} />
       <Show when={model.pitch}>
         {(pitch) => {
-          const publisher = pitch().source.name;
-          // The maker can publish elsewhere too, such as a launch article or a crowdfunding campaign.
-          const onProductPage = builds.some((build) => build.productUrl === pitch().source.url);
-          const ownPage = publisher === "EVERGOODS" && publisher === model.brand && onProductPage;
-          const linkName = `From ${ownPage ? "the EVERGOODS product page" : publisher} for the ${name}`;
+          const linkName = `From ${pitch().source.name} for the ${name}`;
           return (
             <p class="pitch">
               {curlyQuotes(pitch().text)}{" "}
               <Show when={bag}>
                 <span class="pitch-by">
                   <ExtLink href={pitch().source.url} name={linkName}>
-                    From {ownPage ? "the EVERGOODS product page" : <SourceName of={pitch().source} />}
+                    From <SourceName of={pitch().source} />
                   </ExtLink>
                   <ArchivedCopy href={pitch().source.archived} name={linkName} />
                 </span>

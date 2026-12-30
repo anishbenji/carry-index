@@ -1,0 +1,26 @@
+{
+  "matador-x-pack-hacker-refraction-pro-packable-backpack-sketch-back.svg": {
+    "raw": "4440604f01fea4a69fbbd55fc244c60113eef80bedbf215ed0f4da7427fee0ef",
+    "frame": [178, 1625, 822, 1477],
+    "grid": 3,
+    "file": "42abd109c0406c6af987203662983aae332dd9ac52c2d71b879a0aee2edfd319"
+  },
+  "matador-x-pack-hacker-refraction-pro-packable-backpack-sketch-front.svg": {
+    "raw": "2701e0dbcd28336187a75bd38ae861ae8beba0130c937353b2c1fd8c2f591593",
+    "frame": [125, 130, 994, 1296],
+    "grid": 3,
+    "file": "76f8ce5e842a72a4bfee4ebcce5aa042df38598fc6f04581f946e7876451a6ab"
+  },
+  "matador-x-pack-hacker-refraction-pro-packable-backpack-sketch-iso.svg": {
+    "raw": "1ff88d23b9b33437e484d0c32af27db964496e33629f6ae014a5d283166922fd",
+    "frame": [1266, 130, 981, 1296],
+    "grid": 1,
+    "file": "942db824059b3b06d744f188ac55b2b717ce163059ef593e257fe07aeda219bd"
+  },
+  "matador-x-pack-hacker-refraction-pro-packable-backpack-sketch-side.svg": {
+    "raw": "d9f20b753ba7375064dcc9dcea14564d3adc68f5b13596a0ae91ed3d63393bbc",
+    "frame": [1356, 1708, 747, 1366],
+    "grid": 3,
+    "file": "e285d7eb359e1df55cdb1f7e2371a27d6f04bbdbf88c493e8ce2c3a9a87d07ad"
+  }
+}

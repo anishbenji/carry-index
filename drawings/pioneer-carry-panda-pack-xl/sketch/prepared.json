@@ -1,0 +1,32 @@
+{
+  "pioneer-carry-panda-pack-xl-sketch-back.svg": {
+    "raw": "032a58351fadf524bed55559583b21380349e9ad7d6f5cef35a768fec9706d45",
+    "frame": [0, 0, 2092, 2500],
+    "grid": 1,
+    "file": "3bbbbf00273981c32bde59700e4fa67dc048d346032c1a36664bafc1fc6d9211"
+  },
+  "pioneer-carry-panda-pack-xl-sketch-front.svg": {
+    "raw": "b819811015c9f4a83bd7da153a46110e8c57faa7e4281789a2e7652963f5131a",
+    "frame": [0, 0, 1927, 2500],
+    "grid": 1,
+    "file": "be130e72c933e4910c75cf0697a9f67613343726ffc7a269b6e499d34f90b05d"
+  },
+  "pioneer-carry-panda-pack-xl-sketch-iso.svg": {
+    "raw": "5b3e45041cb60847f6e6830c444ae4469cd7c09305560eab961a647a6fbb17c7",
+    "frame": [0, 0, 1956, 2500],
+    "grid": 1,
+    "file": "a1672db6818c7ca151953f6830041d544aa2c3f3538e651f1b44b0d79980454a"
+  },
+  "pioneer-carry-panda-pack-xl-sketch-open.svg": {
+    "raw": "3a7a49522ec94004eb3e5a08fca7a6d1e4faeca795c0229b3014c15aab0b1b7c",
+    "frame": [0, 0, 2119, 2500],
+    "grid": 1,
+    "file": "1827f778da11b5eb7ee0e8aea2fc8c856e7bcb23aed9c1a5c50d0e6d808103e2"
+  },
+  "pioneer-carry-panda-pack-xl-sketch-side.svg": {
+    "raw": "ccfda8a51d7fa538d9893070bbcf3208bf1d160af128a447e55599a3067f6395",
+    "frame": [0, 0, 1644, 2500],
+    "grid": 1,
+    "file": "6c483f282c55e692e3935f9785626e89a1b1de24bbf668f2524884fde1232f47"
+  }
+}

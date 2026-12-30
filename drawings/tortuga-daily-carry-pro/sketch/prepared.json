@@ -1,0 +1,26 @@
+{
+  "tortuga-daily-carry-pro-sketch-back.svg": {
+    "raw": "7dfd5465cb9faa7c3cb85c2a3dac5ffbda102588cd8d5b85967736d32d030e72",
+    "frame": [58, 54, 2908, 3892],
+    "grid": 1,
+    "file": "01a940bfe593e168ae2cc43aace4282d753ae428a24018d8b0e2afd36279797c"
+  },
+  "tortuga-daily-carry-pro-sketch-front.svg": {
+    "raw": "cbd46e1c6ca5426f0bbdecdb7885a227a106791d9b833a8ea8274b47b7a30d7b",
+    "frame": [598, 310, 2856, 3608],
+    "grid": 1,
+    "file": "fc0d1fdf53c6c08f57f057dea25a951c88248e1772e5e9f4522730ccbb0568fc"
+  },
+  "tortuga-daily-carry-pro-sketch-iso.svg": {
+    "raw": "99a25deed7d186483b8e2ae92fb60c4d84a962e542a317ac49cf55c68bc7b777",
+    "frame": [1060, 358, 2872, 3612],
+    "grid": 1,
+    "file": "0e6667141dc85eb46507c56307998510adcb1917d1024d0a1018dc17c44ebcb0"
+  },
+  "tortuga-daily-carry-pro-sketch-side.svg": {
+    "raw": "8024d5606c4625815b9f92493d9e4602d8b5cd7e93c1185e01f0a4305769c32f",
+    "frame": [312, 398, 2954, 3672],
+    "grid": 1,
+    "file": "d670d06c5865c5f73f30fd45a390c28aedf0e0c2ecd3ce41ad9d61cc9c3d84c2"
+  }
+}

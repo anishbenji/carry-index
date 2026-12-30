@@ -1,0 +1,32 @@
+{
+  "matador-18l-personal-item-travel-pack-sketch-back.svg": {
+    "raw": "196ed66ec28d652f96a9adca112438ef76a1c370567bce7c42ae434b8d8f5edb",
+    "frame": [160, 1334, 878, 1112],
+    "grid": 1,
+    "file": "3221f42288e039186ca8bfe9740b70c99d4901805d16b2cfd4df7f7f32d743f5"
+  },
+  "matador-18l-personal-item-travel-pack-sketch-front.svg": {
+    "raw": "b246826b85dd06bf206dad628f5e15ac0f0382b9c2b3c762f2117c97a220551f",
+    "frame": [206, 48, 796, 1047],
+    "grid": 3,
+    "file": "06d2464c212d351ce907816c4400b9d38ee950a332af85cf7145c95802d74e6b"
+  },
+  "matador-18l-personal-item-travel-pack-sketch-iso.svg": {
+    "raw": "bab651721d2e87e03e5686216f9a93a8d5cd3ebb7dac090ce83758a3dc1317b8",
+    "frame": [1386, 34, 833, 1036],
+    "grid": 1,
+    "file": "6c246a2c4f50f1b961f40e2ab40da1f8e897decfb4e844befb2fbf1861f21d2d"
+  },
+  "matador-18l-personal-item-travel-pack-sketch-open.svg": {
+    "raw": "9b1f4a1e8f6123a597719db4a2dc921f25ba37b87b6fda9586a3f8d1f43c6add",
+    "frame": [0, 0, 3169, 2500],
+    "grid": 1,
+    "file": "26f71e47633c9ec6086641f2c8feb2c7c638f80d12088f824b9ed1ee986f167e"
+  },
+  "matador-18l-personal-item-travel-pack-sketch-side.svg": {
+    "raw": "3c274489e3a123522c9ba05eb34089e360956c06ef2e7b92acb900d082cbccfd",
+    "frame": [1393, 1356, 663, 1011],
+    "grid": 3,
+    "file": "2e086c55b00b41b270fb2b276c8dcaaf2497664bf9d9078027982e3877f69743"
+  }
+}

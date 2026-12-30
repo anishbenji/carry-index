@@ -1,0 +1,26 @@
+{
+  "bellroy-classic-backpack-20l-sketch-back.svg": {
+    "raw": "27938c36d4b3f739bd043f0bd9d65d0c268b2a19757a0cc5907b9b3d2201bb8b",
+    "frame": [0, 0, 1064, 1630],
+    "grid": 1,
+    "file": "efaf6b19091872fcac3d3192101ff65e602a209f53c251769b0f60e28a036378"
+  },
+  "bellroy-classic-backpack-20l-sketch-front.svg": {
+    "raw": "ba933098bd44ead22c47ca3627ef6738879704cda91b4fdc576cf344a1debdc7",
+    "frame": [0, 0, 1038, 1613],
+    "grid": 1,
+    "file": "245f1e7bb90d7dc901fa0ab9716ccd29cff627d419f9571fab81987165baa234"
+  },
+  "bellroy-classic-backpack-20l-sketch-iso.svg": {
+    "raw": "a839ba97a349d23a59cd0e0f56edf688d798987672726154b9b01956043b9159",
+    "frame": [0, 0, 1199, 1626],
+    "grid": 1,
+    "file": "1aef2daa5d0a6762f74c6ab7d7a6ba2919386b658c20cd7f4906f89cc5ca130b"
+  },
+  "bellroy-classic-backpack-20l-sketch-open.svg": {
+    "raw": "f2a47ada70c32661254c162ab6f7c2932b2344d83b66f7c081c654c10c35d36d",
+    "frame": [0, 0, 1164, 1605],
+    "grid": 1,
+    "file": "c32bdd47ad82978eb86520400d16d36c43c2db50fd8c63f1481206daa80291e2"
+  }
+}

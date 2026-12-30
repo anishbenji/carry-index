@@ -1,0 +1,26 @@
+{
+  "aer-cable-kit-3-sketch-back.svg": {
+    "raw": "a2617ba18b543a11480a939e74bcbf2d4e3fd129d49846e8490751db9da9aae1",
+    "frame": [16, 25, 948, 530],
+    "grid": 1,
+    "file": "e105df1dbc91efe4fbe876e0d4044dc088b43b71739867e79cffb2768e547509"
+  },
+  "aer-cable-kit-3-sketch-front.svg": {
+    "raw": "39b240275625f55d898840a42a84ad5ba9a3a028bc37c1404e8d78a2ea46b23d",
+    "frame": [17, 25, 932, 529],
+    "grid": 1,
+    "file": "806f38baf3a40cdd93f91de93352357fa535edc52f4fe1384894d5db932a4a61"
+  },
+  "aer-cable-kit-3-sketch-iso.svg": {
+    "raw": "872d8e5bd88f80a5e1d5a9262414334091f94c8d7c563a82b2dd959f0089bc31",
+    "frame": [19, 24, 797, 568],
+    "grid": 1,
+    "file": "3519f93e5bcbb1b6b6ea1f9a9714f73439eb667964fa215b5b5446cf712d5a47"
+  },
+  "aer-cable-kit-3-sketch-side.svg": {
+    "raw": "0d9298e8a68ff32c2d85c0264fbd26595de8f0f4ffb4c94a0caa834f60f24f22",
+    "frame": [28, 25, 380, 532],
+    "grid": 1,
+    "file": "9f5f263a1610d0c8ec6b47e1a8b6330e28cac71bec865e4d9e62d9206d78fde0"
+  }
+}

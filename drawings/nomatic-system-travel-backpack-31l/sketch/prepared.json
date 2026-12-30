@@ -1,0 +1,32 @@
+{
+  "nomatic-system-travel-backpack-31l-sketch-back.svg": {
+    "raw": "f43f14f404ed0d553ef91db432a4a4b4e82dd08cb10a57110b06836fb3d2db4d",
+    "frame": [0, 0, 3900, 4710],
+    "grid": 1,
+    "file": "60b0c4ffa446f5316f3561a12accf79348bbe2305c6495f8a579d156e92d2858"
+  },
+  "nomatic-system-travel-backpack-31l-sketch-front.svg": {
+    "raw": "d2a6fe59783f078d241866175ffa137006a5206d93142858a7655f34416691fe",
+    "frame": [0, 0, 2800, 4224],
+    "grid": 1,
+    "file": "42b3d0c213c4070449c2c75bdae44e2065083bbb2f3dd03d435743eaf0de062d"
+  },
+  "nomatic-system-travel-backpack-31l-sketch-iso.svg": {
+    "raw": "032a1c97168e2945ce4557272a26b662888d19333767a542bfd80cc291299062",
+    "frame": [0, 0, 4020, 4650],
+    "grid": 1,
+    "file": "a0f09de39a08217dc6fc9b93ec1cc5b9d87fd955cdc061aea72a87410f4c42a9"
+  },
+  "nomatic-system-travel-backpack-31l-sketch-open.svg": {
+    "raw": "c8c53fe0dbae13c83085f7d924867f219d1890fa31d9f1f6722e9e5586b8b32c",
+    "frame": [0, 0, 5040, 4320],
+    "grid": 1,
+    "file": "f619a043dcc2095f7a139e2ee975d85c3a068a11e519d73df65a063af3853cc5"
+  },
+  "nomatic-system-travel-backpack-31l-sketch-side.svg": {
+    "raw": "acb5412fc8fbdce1b58b5a975c053f94fa06c2c552a7c1c4fdab9fe9d830bf9b",
+    "frame": [0, 0, 3900, 4860],
+    "grid": 1,
+    "file": "740cf37718c23bdc23a0776fd077bc17bc3750127b18509dbe515a9e3528c511"
+  }
+}

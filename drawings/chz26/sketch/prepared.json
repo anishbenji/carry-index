@@ -1,0 +1,26 @@
+{
+  "chz26-sketch-back.svg": {
+    "raw": "decc949292c84d49af5a88786fe5c56980f6ed198af931b8cbfe517e55515b2f",
+    "frame": [0, 0, 1942, 2500],
+    "grid": 3,
+    "file": "474f851d89ea638be6d24fbb4d9940d947c1b1df847be84c44abbcf61ae9dca1"
+  },
+  "chz26-sketch-front.svg": {
+    "raw": "0238468dc481c6818af61b5b5f6c5849cfdd235968599b2d8b2e286e7a1b3981",
+    "frame": [0, 0, 1563, 2500],
+    "grid": 3,
+    "file": "dc374e96b4db52f658987354cf937dd20e12e08d8bbd5a673de265858c5b8bfb"
+  },
+  "chz26-sketch-iso.svg": {
+    "raw": "fea970c0e37d775f58c8745bdf87237f28d60a80e89d5a94c0342c74618960c6",
+    "frame": [0, 0, 1653, 2500],
+    "grid": 3,
+    "file": "d53b52fdf945562291bb0fec45246484d64a806eacf803a4ecb32c8ddf3d0487"
+  },
+  "chz26-sketch-side.svg": {
+    "raw": "289d6c1193c155a48437678f85851646cbffea1ed7cb0f10e8473e2ebb766e84",
+    "frame": [0, 0, 2009, 2500],
+    "grid": 3,
+    "file": "256eba4195702c08384c1a07fb08f6363e5b09bcf8a33d7020ebbfb01f3c4139"
+  }
+}

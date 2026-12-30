@@ -1,0 +1,26 @@
+{
+  "thule-aion-travel-backpack-28l-sketch-back.svg": {
+    "raw": "1d8e723ea5deadfac7dceef06fc12aecab2970ca932312db55fd68d39462be9f",
+    "frame": [0, 0, 1652, 2500],
+    "grid": 1,
+    "file": "b91e4ed2aaba32b351522f89d3ec0e2c326465adacfdf64912eead0a2cd50c55"
+  },
+  "thule-aion-travel-backpack-28l-sketch-front.svg": {
+    "raw": "a7a691dea107b380ad22bcae6b87b4616d9c5881c1889551068c7456b0f38f1e",
+    "frame": [0, 0, 1661, 2500],
+    "grid": 1,
+    "file": "f3b20eb31c4c86f69f8aab608b9b9d1f8be5c5f60eac0e754fb7486f136c5fd6"
+  },
+  "thule-aion-travel-backpack-28l-sketch-iso.svg": {
+    "raw": "28b833f409aca2f942fdab517df2603524471f217f512d6e5e05fded817fe2be",
+    "frame": [0, 0, 1782, 2500],
+    "grid": 1,
+    "file": "468386d21941f718f1f3dba9a3d99fa1450be24c87a0ace1077c31a45532160a"
+  },
+  "thule-aion-travel-backpack-28l-sketch-open.svg": {
+    "raw": "7183e588a342fd39bc8cb3ed069eea3f32a1d0316cdf16e9d24e16441bb5a877",
+    "frame": [0, 0, 1255, 2500],
+    "grid": 1,
+    "file": "42a6ca163d938225b4dc94a0816093b8bae1faf9fd014a838094e436722e173c"
+  }
+}

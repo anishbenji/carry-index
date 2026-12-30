@@ -1,0 +1,20 @@
+{
+  "waterfield-shinjuku-laptop-backpack-sketch-back.svg": {
+    "raw": "3028f997331ca82ab93bfcb751c4e74909e77834e76aa9f1fd728fd32933e272",
+    "frame": [246, 36, 664, 827],
+    "grid": 1,
+    "file": "76eeb397db22395db4dfe326f3524b9f991f656e23dbfe9087786a90a383f57f"
+  },
+  "waterfield-shinjuku-laptop-backpack-sketch-front.svg": {
+    "raw": "a530c2eb0af55d05f57aa596b727b6cfe3453f1ef308e831c894eeea47e7aa3f",
+    "frame": [214, 73, 651, 788],
+    "grid": 1,
+    "file": "055bea1b1d84c9600af26635de0b25972ae371474675e8dadaf38237ec7be037"
+  },
+  "waterfield-shinjuku-laptop-backpack-sketch-iso.svg": {
+    "raw": "fdca862dd1176c4a93d656210ce8288c849698b0f604a5e7e169c20bdbd041c8",
+    "frame": [197, 69, 640, 798],
+    "grid": 1,
+    "file": "148da3c2ee63c3e8eea84a3599f17cfed7e02654e794c38821c3267141cc3a9f"
+  }
+}

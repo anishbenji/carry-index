@@ -1,0 +1,20 @@
+{
+  "topo-designs-commuter-backpack-25l-sketch-back.svg": {
+    "raw": "47b89d89c292eb60d64b00569001b2efb79fd04b49aa792171f814628d637d2c",
+    "frame": [464, 153, 1107, 1597],
+    "grid": 1,
+    "file": "3ed5fcd5bc48cf7d435251202cdc89882c198ca8fad9ce95e0412d174734d7a6"
+  },
+  "topo-designs-commuter-backpack-25l-sketch-front.svg": {
+    "raw": "d8311b961a9d2009c59f8f2ec94046e242ebc6ab46b0c259b7304c593c67ef3b",
+    "frame": [524, 186, 990, 1563],
+    "grid": 1,
+    "file": "f31ed743fce2bafe04e0692c2872e96039bcc21fc0c8b38511a652007a98ba11"
+  },
+  "topo-designs-commuter-backpack-25l-sketch-iso.svg": {
+    "raw": "adba5715fba4fca9748b70c73dfbd2b90f9bd66bbf0d646d0cc26113412871e1",
+    "frame": [546, 167, 953, 1581],
+    "grid": 1,
+    "file": "5fe87407b7b523c3e51d0b33a45386b8eff536f7cef006e4e49c4d28a4edd93c"
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "bellroy-classic-messenger-gaming-edition-8l-sketch-back.svg": {
+    "raw": "5a59ee639e07f07acf581ed3d42b2eba0b4eb04bd1f7a23de5d216bde730930d",
+    "frame": [0, 0, 2613, 2569],
+    "grid": 1,
+    "file": "3707851c8651cac9ad97e27b285e81d6b7fc4041d0ee48e098a39e4d574998ca"
+  },
+  "bellroy-classic-messenger-gaming-edition-8l-sketch-front.svg": {
+    "raw": "b26fea3aee76099f666ef331f602b9abfcde7b1347f23d09e3a7a284eeeb5204",
+    "frame": [0, 0, 2561, 2569],
+    "grid": 1,
+    "file": "dfa18f9dc6072d240f35cf1e93911caceb125c339df968fd8c639899545cfacd"
+  },
+  "bellroy-classic-messenger-gaming-edition-8l-sketch-iso.svg": {
+    "raw": "35b65b29b9c20e30c499e346b1b24badcb9980d5f96e3db609c61b198d0ecfbd",
+    "frame": [0, 0, 3918, 2577],
+    "grid": 1,
+    "file": "aa4eaff4d596dde327bc972907eeb7babe508c328635e79e35a9e0799fa3ad9a"
+  },
+  "bellroy-classic-messenger-gaming-edition-8l-sketch-open.svg": {
+    "raw": "f7bf1d613235244c684e944424364a31d9a095b9c0fd7f622e0bd9c38f5005fe",
+    "frame": [0, 0, 4399, 2581],
+    "grid": 1,
+    "file": "73dfc2d6a75d70be344ceced64b50b0d4783d039bee66381ba2c5957bf3f550c"
+  },
+  "bellroy-classic-messenger-gaming-edition-8l-sketch-side.svg": {
+    "raw": "c27a171a0ec6aa51628bcd457355896b821ac646ff5d55c52f427106d36810f9",
+    "frame": [0, 0, 2291, 2573],
+    "grid": 1,
+    "file": "363904b32f380b3a3f389de94143691471053fd904ce7dc027eda1eecc33e2fe"
+  }
+}

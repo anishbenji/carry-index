@@ -1,0 +1,32 @@
+{
+  "aer-go-duffel-2-sketch-back.svg": {
+    "raw": "03fc75c4d9b6fee6e4af0ea48f16edd75afad1eba03f4a5df277fda14df6a0d3",
+    "frame": [0, 0, 484, 552],
+    "grid": 1,
+    "file": "156d4909cec84007986cca17b9abb35dbac2b3b5262536511757b8478e1821da"
+  },
+  "aer-go-duffel-2-sketch-front.svg": {
+    "raw": "4cb6c28a058c5873746d6cd5574a69c0eba4823724c9b45812336d5b0c5655f3",
+    "frame": [0, 0, 477, 547],
+    "grid": 1,
+    "file": "373686de6d81708c9d4013daaedc409b98613de3ae94d28658638cef75f33d9f"
+  },
+  "aer-go-duffel-2-sketch-iso.svg": {
+    "raw": "4b06b3517980c7953a81e2a6f642be8002a21128a4c7886df3a09bd373eb4842",
+    "frame": [0, 0, 443, 560],
+    "grid": 1,
+    "file": "9a27aab2839d1bba33accfce31cf2dbbeec5326b292fcc0d32ca17fa02399d43"
+  },
+  "aer-go-duffel-2-sketch-open.svg": {
+    "raw": "9955243ed9288cf83d121643f7b0d65236d71ba87ce12492686a9de4b1de7521",
+    "frame": [0, 0, 532, 494],
+    "grid": 1,
+    "file": "b9ede80e0d909cef730b8166c652f5d1aa50c4520ddec888ae2cb35984052dd1"
+  },
+  "aer-go-duffel-2-sketch-side.svg": {
+    "raw": "ce3102a5c5cf248194e73eaff14f5b88399e269b3a253868401607fa68a6ab8b",
+    "frame": [0, 0, 285, 547],
+    "grid": 1,
+    "file": "04bfe64d1f1d2132fa704fac3e5ecfb635b86b8794f6b30fd89c2c2a14d2f249"
+  }
+}

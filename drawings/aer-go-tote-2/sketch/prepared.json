@@ -1,0 +1,32 @@
+{
+  "aer-go-tote-2-sketch-back.svg": {
+    "raw": "65e7a8f7e75e255f36a6d97b25bbfc952ffc90b94b63e3205b968a9ac7793a89",
+    "frame": [0, 0, 565, 1098],
+    "grid": 1,
+    "file": "235d1db8eb79f15a35e3cb0c8e3b38ceea5675f93c2c0829b3d878838651b011"
+  },
+  "aer-go-tote-2-sketch-front.svg": {
+    "raw": "b896771cd1aac3a510d61802f90753ba00372494fc689163664bb6dba3b7692f",
+    "frame": [0, 0, 559, 1098],
+    "grid": 1,
+    "file": "f211394a69d7e3510108fb0e2f795d590bdac46389f4871ab5735ae541a6be6b"
+  },
+  "aer-go-tote-2-sketch-iso.svg": {
+    "raw": "5dd6462424627d9517ff0b9ec0fc2186688bc89cf586f6a79e8955b4f42dc630",
+    "frame": [0, 0, 517, 1103],
+    "grid": 1,
+    "file": "20ae6b3bbe362aad2d06154761f5ba8542baac947578a9689dab23bd74f3f34a"
+  },
+  "aer-go-tote-2-sketch-open.svg": {
+    "raw": "d6b721ce182726f3c77ded031756d234dce77cbc91a5146a85ee5692f3be9853",
+    "frame": [0, 0, 456, 484],
+    "grid": 1,
+    "file": "3782ce705283791709e7cbe1f06d05ce0fcee511efd56096ce4a55aba003bc51"
+  },
+  "aer-go-tote-2-sketch-side.svg": {
+    "raw": "42147401861db73693769fde7fdc87767fb933e25d8671e8303bcadbd957362d",
+    "frame": [0, 0, 390, 1100],
+    "grid": 1,
+    "file": "58921d73bee79ba476bbdbb62f62162a6868c826c977539b3911fc6d7ae4caf8"
+  }
+}

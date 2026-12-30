@@ -1,0 +1,20 @@
+{
+  "topo-designs-rover-pack-classic-20l-sketch-back.svg": {
+    "raw": "f630833f07726776456041c160c3cee93707538a383c09ce0b68e3401c333457",
+    "frame": [493, 265, 1058, 1626],
+    "grid": 1,
+    "file": "11394c390421858860c0d70c184e28397fc0bb6c65d7a3d94234ff8f0da622a1"
+  },
+  "topo-designs-rover-pack-classic-20l-sketch-front.svg": {
+    "raw": "098f6824763dee64cd2b73386aa3b11826dfed4a6c9234329cb35f681874bfec",
+    "frame": [512, 206, 1036, 1580],
+    "grid": 1,
+    "file": "5f86ef8fc3301698c61fea7ec63e2cacb1abe91d4a5a73193c2846489e3ade15"
+  },
+  "topo-designs-rover-pack-classic-20l-sketch-iso.svg": {
+    "raw": "960be25259f4caa16f423911c7bb99bd0a39e26d42b00ef16de226bdff8fb8ea",
+    "frame": [530, 191, 981, 1620],
+    "grid": 1,
+    "file": "7714ef9194a049fd01867d6545b5ee8c8c11a0fcda929751c6af39e21bf3268b"
+  }
+}

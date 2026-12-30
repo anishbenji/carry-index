@@ -1,0 +1,26 @@
+{
+  "thule-subterra-2-backpack-21l-sketch-back.svg": {
+    "raw": "9d0cb56e1ec7f699b784ec51e854bb2b4ab7acacebe5a15319ff5e59be662fa5",
+    "frame": [0, 0, 1592, 2500],
+    "grid": 1,
+    "file": "27c1b200353cc10d59811fa81d4ae67fd1fb0c227d1dd75a746abe117d0fdc23"
+  },
+  "thule-subterra-2-backpack-21l-sketch-front.svg": {
+    "raw": "19e9fdfd5082a4cf81acb80e9ed80f9a92ab5d206b56e47be73e4ef4f34428e4",
+    "frame": [0, 0, 1591, 2500],
+    "grid": 1,
+    "file": "57bbbd4d1df8b11ce7d2c0813b6699b3afc6fae9ac4b7ffbb3e065dcd1098c31"
+  },
+  "thule-subterra-2-backpack-21l-sketch-iso.svg": {
+    "raw": "78a9b1af8bb3cee2586c081dcc3f9e7f3fde359aa221a6273778a3bd52a39994",
+    "frame": [0, 0, 1910, 2500],
+    "grid": 1,
+    "file": "f38bbf621779e7b9d6b699a0e5619e98175869b9f513193d3767dc3bff838b6c"
+  },
+  "thule-subterra-2-backpack-21l-sketch-open.svg": {
+    "raw": "b8d3e767c654d5b8f03c26de2a2b513d0c1446a72c3780b9dc527d845d7ca01d",
+    "frame": [0, 0, 2231, 2500],
+    "grid": 1,
+    "file": "0af11c38f4efa88c2785bba2b1b413fdf861610bf3a498c88a6ed7040c4eb103"
+  }
+}

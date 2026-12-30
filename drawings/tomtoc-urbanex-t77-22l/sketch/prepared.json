@@ -1,0 +1,26 @@
+{
+  "tomtoc-urbanex-t77-22l-sketch-back.svg": {
+    "raw": "2bac9e335d8f7d2a6094849c38c3ee7ec43bfd63c2aa1008dc1e0f26710e3def",
+    "frame": [0, 0, 2360, 2500],
+    "grid": 1,
+    "file": "97616b40e1845614046aaae1a46d79941ef1d717947a2832d7e184bd3df6c5cd"
+  },
+  "tomtoc-urbanex-t77-22l-sketch-front.svg": {
+    "raw": "8dea8e19bf96172f946a2349b67318f19dc3c622e603aa065c45baad679efec7",
+    "frame": [0, 0, 1634, 2500],
+    "grid": 1,
+    "file": "d5a94e502fdcac1a5ba9f58b1a7cd85e058ac707b77342851393dfebfa371e1d"
+  },
+  "tomtoc-urbanex-t77-22l-sketch-iso.svg": {
+    "raw": "f485f3f5904900132854acb3c4bf5c44f4f5be1fa79a80aacb6ee5bc12d71b72",
+    "frame": [0, 0, 1835, 2500],
+    "grid": 1,
+    "file": "f11f3ab2f94e23b6053e50370bc3c1ce76462f6468fe030370335201b3d1e5d9"
+  },
+  "tomtoc-urbanex-t77-22l-sketch-open.svg": {
+    "raw": "4372de5f3007809397abdcbfeaeb5ddd71460722d68acf4795445196a9444951",
+    "frame": [0, 0, 2984, 2500],
+    "grid": 1,
+    "file": "829e630d55a7e53c0b7221990f43486303cfcec786f38fe9800a17f3e2731c69"
+  }
+}

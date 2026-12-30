@@ -1,0 +1,20 @@
+{
+  "alpaka-essential-backpack-16l-sketch-back.svg": {
+    "raw": "24b088187ec2f3d4604c06bd611ec7443815e00546ed5bc52e2f545c7d652d65",
+    "frame": [0, 0, 3768, 4464],
+    "grid": 1,
+    "file": "301ed5265c53bf73cb11d86b29ab4ed13821d63015267aae2d8c5d6712eea298"
+  },
+  "alpaka-essential-backpack-16l-sketch-front.svg": {
+    "raw": "03ca50feb4be447cb07bf3a77c1b1828d514d522372efa2bf84700e166166333",
+    "frame": [0, 0, 3918, 4464],
+    "grid": 1,
+    "file": "7c4028a38e06fdda5638cbd6ea4a86f58dd73ef3a30f4899e2e3a36abde39ef4"
+  },
+  "alpaka-essential-backpack-16l-sketch-iso.svg": {
+    "raw": "378a2e4fbdea76f9881b7fb73036b4ec62faf825c63819fdbb288e879754ffba",
+    "frame": [0, 0, 4500, 4602],
+    "grid": 1,
+    "file": "e5c9bc798806cf89fedba391916ad17bd4860b4b75d90b8dd96aaa13c7fa4d4f"
+  }
+}

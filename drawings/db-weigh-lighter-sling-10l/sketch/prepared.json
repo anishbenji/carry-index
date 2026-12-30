@@ -1,0 +1,32 @@
+{
+  "db-weigh-lighter-sling-10l-sketch-back.svg": {
+    "raw": "21252499b190e12f3cb960adc58bbdc895cf4d1e32dbc7cd5e8b77b4fac1e2e3",
+    "frame": [0, 0, 4199, 2500],
+    "grid": 3,
+    "file": "536cf4d8056d85b41b6d855d8724b1ba38f5978d930747ba999691777875e8b6"
+  },
+  "db-weigh-lighter-sling-10l-sketch-front.svg": {
+    "raw": "dfba0ba2665bcbd2214754863ad05ff92d413905acd5464274e89e24c32279fd",
+    "frame": [0, 0, 3851, 2500],
+    "grid": 3,
+    "file": "2dd561fa6e8f7f19a0e812f9c4919eeb34eced186498a9c66cde6327a47f8e90"
+  },
+  "db-weigh-lighter-sling-10l-sketch-iso.svg": {
+    "raw": "8351ef8b2becc41e383ac697f3fc17ba966e9beff531012feeb28717f3b7390a",
+    "frame": [0, 0, 2519, 2500],
+    "grid": 3,
+    "file": "ed3b87773ee9ad06505bcc64286298df72c65dee9d80c719c444f860ec8b02f7"
+  },
+  "db-weigh-lighter-sling-10l-sketch-open.svg": {
+    "raw": "216914efe8911d8d373921efe1c598c4b1f78214ac5c5d8add79821cb9559fd8",
+    "frame": [0, 0, 3423, 2500],
+    "grid": 3,
+    "file": "7c0f4534bf53ed431117cd2252ad86fb96ee910bf1c165b3fa57f1109f92f15e"
+  },
+  "db-weigh-lighter-sling-10l-sketch-side.svg": {
+    "raw": "0e4cfef8da1a63d9650bc19850704d2204284e03dd4b45576dff03db3fa574dc",
+    "frame": [0, 0, 1736, 2500],
+    "grid": 1,
+    "file": "6fc63d910068c72033180f969a458a7660c36852633c080b042c3b19116ed5e6"
+  }
+}

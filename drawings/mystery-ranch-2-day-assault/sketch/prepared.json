@@ -1,0 +1,26 @@
+{
+  "mystery-ranch-2-day-assault-sketch-back.svg": {
+    "raw": "e900e3303ad6ce0c1e4ddc27dcc7d7c7de71d58120a4b012297d6ebe6c09a03f",
+    "frame": [250, -34, 1100, 1667],
+    "grid": 1,
+    "file": "a094bce309587b4e8ab9e5b51ff0644050d1b07e568fae7e9f581754011c7092"
+  },
+  "mystery-ranch-2-day-assault-sketch-front.svg": {
+    "raw": "34284e2d131292cacd9e0633d5948ed440a524926b4779923facc727a6b2a981",
+    "frame": [250, -34, 1101, 1637],
+    "grid": 1,
+    "file": "c41e40c3be177db6f2924ea4fc482bfef3225723c96ac4270b6f33945b33cff1"
+  },
+  "mystery-ranch-2-day-assault-sketch-iso.svg": {
+    "raw": "b59338f51fac146e5ce339199769b7289efcef0dfa671cc75434b912795fa469",
+    "frame": [225, -34, 1150, 1667],
+    "grid": 1,
+    "file": "ecd695c5708e21d31425f9cd6d67492d9291701ae855e4cdb6a1b46497d799c9"
+  },
+  "mystery-ranch-2-day-assault-sketch-side.svg": {
+    "raw": "db0e76364fb4d0c31ae5f494e2d2ae231e5ec5bfc9fe5640e695ad72ef0c5281",
+    "frame": [193, -33, 1266, 1663],
+    "grid": 1,
+    "file": "a6ddab87adfe4b506a68d2b7ff3a107aa45767eb1f05c2e5150be59df5b5d666"
+  }
+}

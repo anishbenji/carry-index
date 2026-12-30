@@ -1,0 +1,20 @@
+{
+  "evergoods-mountain-hip-pack-3-5l-sketch-back.svg": {
+    "raw": "ff7dc936ba6792b3b65c8a39bb203fb04e54d93963b970e5e4e1264fbd0d539e",
+    "frame": [56, 608, 1496, 565],
+    "grid": 1,
+    "file": "00e648e5479a6cf362f39f393f9e351243fe0f74803584ccabdae0e06a80d88c"
+  },
+  "evergoods-mountain-hip-pack-3-5l-sketch-front.svg": {
+    "raw": "fef7b4e104abe988d2c034d0dbf25f782ba92adc3176cb7c3c2bcf2ba8320578",
+    "frame": [50, 562, 1408, 578],
+    "grid": 1,
+    "file": "5091c70b0681a9b40b4d9b5bdef37de85c04a27cd2f7ea39ff68e120a980aeb4"
+  },
+  "evergoods-mountain-hip-pack-3-5l-sketch-iso.svg": {
+    "raw": "9353d88850916eae4ae5499c8d4f949d82a06520df701b06664d17e41269b9b3",
+    "frame": [133, 678, 2132, 984],
+    "grid": 1,
+    "file": "657ba9483d4da079e1ce5360ec97e40184bfbb12e331a51dcc321b9d8335d4ee"
+  }
+}

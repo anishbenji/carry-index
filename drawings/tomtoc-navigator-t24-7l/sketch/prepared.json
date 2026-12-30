@@ -1,0 +1,20 @@
+{
+  "tomtoc-navigator-t24-7l-sketch-back.svg": {
+    "raw": "5bb9146759e532f838d96104464b060952e3f3d3480ddc2b3bda58887628911d",
+    "frame": [328, 110, 483, 773],
+    "grid": 1,
+    "file": "0bbc6b8cfb5a505aa93e3023ed4b9dc238406cdc29197dff1a647c2766df398d"
+  },
+  "tomtoc-navigator-t24-7l-sketch-front.svg": {
+    "raw": "e368b7507b791780475e152a7d57c767a66c86a0c4faa02a23d61787f64327db",
+    "frame": [257, 94, 502, 841],
+    "grid": 1,
+    "file": "b73cfac64448641e74405fc68399ffcc0439ba8ee71140b2a65688b041b04133"
+  },
+  "tomtoc-navigator-t24-7l-sketch-iso.svg": {
+    "raw": "1208985d6839a03b4817cc359f21d85d5d3ab0057cd90b36b924514605146dda",
+    "frame": [247, 79, 514, 827],
+    "grid": 1,
+    "file": "d8eccd92025ea3ead4c319737071dfaf68e0ab113b574652eec4bbbf1ca89341"
+  }
+}

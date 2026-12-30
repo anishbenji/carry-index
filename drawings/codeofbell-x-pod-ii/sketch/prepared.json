@@ -1,0 +1,32 @@
+{
+  "codeofbell-x-pod-ii-sketch-back.svg": {
+    "raw": "6d2fd02c1758f09f4529622f7db46877ad95865bae7cabd4d6c5c3c806df433b",
+    "frame": [-14, 24, 1020, 607],
+    "grid": 1,
+    "file": "3d471ff73cbb6c1ea75d2fff26cfc4de01da0a35a9cd33ad521b61c28797d8d2"
+  },
+  "codeofbell-x-pod-ii-sketch-front.svg": {
+    "raw": "c9591b81bfe59a19a8cff6141e5cc59d847502bc2e2653c0ee65587f41a06697",
+    "frame": [17, 30, 910, 338],
+    "grid": 1,
+    "file": "4da63437b479017db426d820391e18931a64eed52d729f9346e226b863c42fd1"
+  },
+  "codeofbell-x-pod-ii-sketch-iso.svg": {
+    "raw": "6eb4e3f13f0ea47738474d24bc24cc0a2e6d0cccd25295da1a7b3eeee5eb7efb",
+    "frame": [14, 29, 843, 565],
+    "grid": 1,
+    "file": "e8188723431843d4161f7a704df93e8d0daa1e7c56440e50305b41c81e16770f"
+  },
+  "codeofbell-x-pod-ii-sketch-open.svg": {
+    "raw": "da4a3e67688dded1c6689c35603d2b253ea97cf6cb1213656b24711113675138",
+    "frame": [-22, 19, 1044, 833],
+    "grid": 1,
+    "file": "60a54875c8eda34e1e70bc5b8c1292184177ffffd31eaa4df11ce328f4557226"
+  },
+  "codeofbell-x-pod-ii-sketch-side.svg": {
+    "raw": "e5837d30f1218ee8a9c1d765da85fe1fbc866f1e1583c636fe496e4611290485",
+    "frame": [15, 29, 825, 595],
+    "grid": 1,
+    "file": "a24b00ea463ef09978727cdf64f298c5c213826d897beca55a337ae56f334ab9"
+  }
+}

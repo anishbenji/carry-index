@@ -1,0 +1,32 @@
+{
+  "mystery-ranch-mission-rover-45-sketch-back.svg": {
+    "raw": "6a85f18e78092e9e236781d9be88ec1a490cecbbe04e9b5e689ac8cf9984addd",
+    "frame": [246, -34, 1097, 1655],
+    "grid": 1,
+    "file": "210891343e66a4ac7a65065c7ba57c756615fbdb74d5bdfb67cd62ddaffeb1df"
+  },
+  "mystery-ranch-mission-rover-45-sketch-front.svg": {
+    "raw": "3fb0fc2802e16768e2c3466cc66675ef874bc3f9b2e0a71a907296802d7a7da7",
+    "frame": [273, -33, 1052, 1667],
+    "grid": 1,
+    "file": "ba1948112f456d12d365a516d5d67caae36b1e6833658d54decf800d15918731"
+  },
+  "mystery-ranch-mission-rover-45-sketch-iso.svg": {
+    "raw": "76758e457ad2c499c8daaef39add80ad36745fb3d535c770c70602f038c641f9",
+    "frame": [112, -34, 1372, 1667],
+    "grid": 1,
+    "file": "451da448f00b9b2406094f6c8f4826fd258696bff90169d7bec5dd3b5fb56c13"
+  },
+  "mystery-ranch-mission-rover-45-sketch-open.svg": {
+    "raw": "4f4690ea8bccf500e6b59d3980259645ed8d2cd9d2d0e7b0822943559b74c467",
+    "frame": [-33, 224, 1666, 1149],
+    "grid": 1,
+    "file": "b5665a56372c279306b6e8c76586417b53c802c27565d520cfecabee98d80f00"
+  },
+  "mystery-ranch-mission-rover-45-sketch-side.svg": {
+    "raw": "cd9ea25de97a58f27cd2befd5e9246b4c010e703f4ab182bb9ba61d463906f8f",
+    "frame": [202, -35, 1194, 1668],
+    "grid": 1,
+    "file": "18dc497f0513352f154954dc4cf55002ade9bd5cc75628b31ba0e42d1facb266"
+  }
+}

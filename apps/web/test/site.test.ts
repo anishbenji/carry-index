@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { brotliCompressSync, constants, gzipSync } from "node:zlib";
@@ -9,7 +9,7 @@ import { describe, expect, it } from "vitest";
 import { cspPolicy, inlineHashes } from "../build/csp.ts";
 import { journalPages, postOf } from "../build/journal.ts";
 import { contentPages, loadContent } from "../build/notes.ts";
-import { sharingCards, sharingImages } from "../build/sharing.ts";
+import { planPictures, sharingCards, sharingImages } from "../build/sharing.ts";
 import {
   assembleSite,
   cataloguePath,
@@ -286,6 +286,51 @@ describe("sharing images", () => {
     } finally {
       rmSync(folder, { recursive: true, force: true });
     }
+  });
+
+  describe("pictures drawn before the drawings were prepared", () => {
+    const inFolder = (run: (folder: string) => void) => {
+      const root = mkdtempSync(join(tmpdir(), "cj-sharing-"));
+      try {
+        mkdirSync(join(root, "sharing"));
+        run(join(root, "sharing"));
+      } finally {
+        rmSync(root, { recursive: true, force: true });
+      }
+    };
+    const card = bag(model.name, "<svg/>");
+    const other = bag("Another bag", "<svg/>");
+    const old = card.name.replace(/[0-9a-f]{12}/, "0".repeat(12));
+
+    it("serves a listed card its old picture, and refuses a listed name that is no card's", () => {
+      inFolder((folder) => {
+        writeFileSync(join(folder, old), "synthetic");
+        writeFileSync(`${folder}-from-raw.json`, JSON.stringify({ [card.name]: old }));
+        const { images, assets, sources } = sharingImages(folder, [card]);
+        expect(Buffer.from(assets.get(images.get(card.page)?.file ?? "") ?? []).toString()).toBe("synthetic");
+        expect(sources).toContain(`${folder}-from-raw.json`);
+        writeFileSync(join(folder, other.name), "synthetic");
+        expect(() => sharingImages(folder, [other])).toThrow(/sharing-from-raw\.json.*make-sharing/);
+      });
+    });
+
+    it("refuses a list that is not one of picture names", () => {
+      inFolder((folder) => {
+        for (const list of ["[]", "{}", `{"${card.name}":"../x.png"}`, `{"x":"${old}"}`, `{"${card.name}":1}`]) {
+          writeFileSync(`${folder}-from-raw.json`, list);
+          expect(() => sharingImages(folder, [card]), list).toThrow(/sharing-from-raw\.json/);
+        }
+      });
+    });
+
+    it("keeps a listed picture until its card changes, then draws a new one and drops its entry", () => {
+      const listed = { [card.name]: old };
+      expect(planPictures([old], [card], listed)).toEqual({ missing: [], obsolete: [], earlier: listed });
+      expect(planPictures([old], [other], listed)).toEqual({ missing: [other], obsolete: [old], earlier: {} });
+      // Its picture is gone, so the new one is drawn from the prepared drawing and takes that name.
+      expect(planPictures([], [card], listed)).toEqual({ missing: [card], obsolete: [], earlier: {} });
+      expect(planPictures([card.name], [card], {})).toEqual({ missing: [], obsolete: [], earlier: {} });
+    });
   });
 });
 

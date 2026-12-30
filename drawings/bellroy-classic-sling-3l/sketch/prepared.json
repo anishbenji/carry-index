@@ -1,0 +1,20 @@
+{
+  "bellroy-classic-sling-3l-sketch-front.svg": {
+    "raw": "c36512558f150b4b076e52b6e3c72577896222cd5350be4eb8321e697c1cfadd",
+    "frame": [169, 0, 1308, 561],
+    "grid": 1,
+    "file": "9a20318f6828ada6567d8417d18befd932a18e0ff8199d52f2445a905a3a4ea4"
+  },
+  "bellroy-classic-sling-3l-sketch-iso.svg": {
+    "raw": "1ea106d67bd0a5f90bca0aaf534a44feb58197a5e054a75d0f335cfde753c720",
+    "frame": [0, 0, 1641, 727],
+    "grid": 1,
+    "file": "d067f72e0940df4068b21f33142aee8cee257b6f76c03b22f7ee8e4068a6939b"
+  },
+  "bellroy-classic-sling-3l-sketch-open.svg": {
+    "raw": "cf0b44a563f83c1dc9c413a74071f7fcf49c25829cb6f1d04867837e382b0534",
+    "frame": [0, 0, 1652, 893],
+    "grid": 1,
+    "file": "11767ab9507b8545e53a44fd9e36d88a04f6224fc061cbc5f9bc37d16f8a8ff5"
+  }
+}

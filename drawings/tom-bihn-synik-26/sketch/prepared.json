@@ -1,0 +1,20 @@
+{
+  "tom-bihn-synik-26-sketch-back.svg": {
+    "raw": "6f3622d56cf4f2413c4de5f6b3e5124a3de1d40f89d07dc53b29ef2a7e408e57",
+    "frame": [25, 22, 553, 702],
+    "grid": 1,
+    "file": "348a3efbd8c5b3eb0ac497f3f47e6615c9f67fecc160ae78f6213ba229f4cd56"
+  },
+  "tom-bihn-synik-26-sketch-front.svg": {
+    "raw": "972b3a98733733b17203558618c3af004260ddb2b08eb2a78e8100a92460256d",
+    "frame": [10, 12, 1016, 1318],
+    "grid": 1,
+    "file": "7f8b85df8b2f147f9b9568414356583f1b244b54f8a3fe561575288943d63cb7"
+  },
+  "tom-bihn-synik-26-sketch-iso.svg": {
+    "raw": "4eacd90d079f6efa0b4fb6b261b303d3117ba3aa7f795f7efda0428457a91455",
+    "frame": [12, 11, 953, 1326],
+    "grid": 1,
+    "file": "f463b99c1b4bc361393f47e5b93bc93c3f109987ec606a09d66d5d969acdd61a"
+  }
+}

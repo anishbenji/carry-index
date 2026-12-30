@@ -1,0 +1,26 @@
+{
+  "gossamer-gear-aero-jet-sketch-back.svg": {
+    "raw": "b2caf9bfb7b784ed362a0a7220045cc09e8ac23f4d7a007e6fafa5e2264efc45",
+    "frame": [45, 15, 964, 1018],
+    "grid": 1,
+    "file": "9a56da58b42cbf8f951785a451145e4dd53dbb79ff0321fb6f4f894a9b3fa6fd"
+  },
+  "gossamer-gear-aero-jet-sketch-front.svg": {
+    "raw": "af48a677619c6a504e533f3fda6e4d8ca88a01be3132868334cd6890a0592acf",
+    "frame": [131, 132, 811, 1083],
+    "grid": 1,
+    "file": "3750504b2f25128176e2daf3d6275f40d484c928d25585aed0e02fd6537a8fd1"
+  },
+  "gossamer-gear-aero-jet-sketch-iso.svg": {
+    "raw": "0b8173aae6c1565e987bc01ef7f90d8537c40e81b1446ac68c975d892fdf9f0a",
+    "frame": [174, 10, 744, 1023],
+    "grid": 1,
+    "file": "2ade6bdfd6768b7ad1dafe956eda9bbcf7d45a4118ad08ff35b5f414fa952c15"
+  },
+  "gossamer-gear-aero-jet-sketch-open.svg": {
+    "raw": "dc30333105b670a9ae55060b785269f6db2f2ef86e0ebc2f8d840f25c10e3af8",
+    "frame": [343, 20, 465, 1004],
+    "grid": 1,
+    "file": "13808ed299acfa932b9a33b7438370deffd70cbedec20a71d2b8ef76c1c0a22d"
+  }
+}
