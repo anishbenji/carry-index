@@ -716,7 +716,7 @@ describe("the public URL rule (35 r9, P1)", () => {
 
   it("knows these settings and one shop's own, and no others", () => {
     expect(LINK_SETTINGS).toEqual({
-      host: "(?=[^/?]{1,253}(?:[/?]|$))(?:[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?\\.)+[A-Za-z]{2,63}",
+      host: "(?=[^/?]{1,253}(?:[/?]|$))(?:(?![xX][nN]--)[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?\\.)+[A-Za-z]{2,63}",
       any_site: [
         "v=(?:[A-Za-z0-9_-]{11}|[0-9]{10})",
         "p=[0-9]{1,12}",

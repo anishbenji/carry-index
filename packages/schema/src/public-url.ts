@@ -65,7 +65,7 @@ const OWN_RULE_SITE = `(?:${ANY_HOST}\\.)?(?:${OWN_RULE.map(([site]) => anyCase(
 /**
  * A host, its path and one known setting. The host form is stricter than `HOST`: it is what every reader of a link
  * agrees is a domain name, so the notes, the export and the data schema take a setting on the same sites. No trailing
- * dot and no punycode top label.
+ * dot, and no internationalised (`xn--`) label: the runtimes disagree on which of those are valid.
  */
 const WITH_SETTING = [
   `(?!${OWN_RULE_SITE})${LINK_SETTINGS.host}${PATH}\\?(?:${LINK_SETTINGS.any_site.join("|")})`,

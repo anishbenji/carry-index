@@ -4315,6 +4315,19 @@ it.each(["", "  record: full\n"])(
   },
 );
 
+it.each(["https://xn--a.example.com/pack?size=4l", "https://xn--bcher-kva.example.com/pack?size=4l"])(
+  "refuses a discontinued version's archived page whose own address breaks the link rule (%s)",
+  (page) => {
+    const archived = `https://web.archive.org/web/20230924230000/${page}`;
+    const sources = SOURCES.replace("https://maker.example.com/campaign", archived);
+    const text = MODEL.replace(
+      "  short_name: Light",
+      "  discontinued: true\n  page: example-campaign\n  short_name: Light",
+    );
+    expect(() => publicExportFrom(input({ sources }, [text]))).toThrow("archived");
+  },
+);
+
 describe("a limited release", () => {
   // Light is a sourced limited release and Heavy a sourced regular one; `discontinued` is a separate fact.
   const LIMITED = MODEL.replace("  opening: Front-loading\n", "  opening: Front-loading\n  release: limited\n")
