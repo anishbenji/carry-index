@@ -1,24 +1,24 @@
-import { mkdirSync, rmSync } from "node:fs";
+import { mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { chromium } from "@playwright/test";
 import { inputReader } from "../../../packages/deploy/src/repo-read.ts";
 import { writePictures } from "./clean-png.ts";
 import { loadSite, siteInputs } from "./load-site.ts";
-import { drawCard, sharingCards } from "./sharing.ts";
+import { drawCard, earlierList, earlierPictures, planPictures, sharingCards } from "./sharing.ts";
 
 const app = resolve(import.meta.dirname, "..");
 const folder = join(app, "build/sharing");
 const { pages, drawings } = loadSite(siteInputs(resolve(app, "../..")), join(app, "dist/sharing.catalogue.json"));
 const { cards } = sharingCards(app, pages, drawings.pictures);
 mkdirSync(folder, { recursive: true });
-const obsolete = new Set<string>();
+const present: string[] = [];
 for (const entry of inputReader(app, "build/sharing").list("")) {
   // Only remove files named by a previous run. An unrelated file needs a human to move it.
   if (entry.kind !== "file" || !/^[a-z0-9-]+-[0-9a-f]{12}\.png$/.test(entry.name))
     throw new Error(`Unexpected entry build/sharing/${entry.name}. Move it before regenerating cards.`);
-  obsolete.add(entry.name);
+  present.push(entry.name);
 }
-const missing = cards.filter((card) => !obsolete.delete(card.name));
+const { missing, obsolete, earlier } = planPictures(present, cards, earlierPictures(folder));
 if (missing.length) {
   const drawn: { name: string; png: Uint8Array }[] = [];
   const browser = await chromium.launch();
@@ -31,4 +31,6 @@ if (missing.length) {
   await writePictures(folder, drawn);
 }
 for (const name of obsolete) rmSync(join(folder, name));
-console.log(`Sharing images: ${cards.length} pages, ${missing.length} drawn, ${obsolete.size} removed`);
+if (Object.keys(earlier).length) writeFileSync(earlierList(folder), `${JSON.stringify(earlier, null, 2)}\n`);
+else rmSync(earlierList(folder), { force: true });
+console.log(`Sharing images: ${cards.length} pages, ${missing.length} drawn, ${obsolete.length} removed`);

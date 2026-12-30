@@ -1,0 +1,26 @@
+{
+  "tom-bihn-synapse-25-sketch-back.svg": {
+    "raw": "2d1007d93caed2fc6cb95233cee9993a18eb9e1ff04c4aade9ea4ab28b6c8ceb",
+    "frame": [13, 14, 1252, 1532],
+    "grid": 1,
+    "file": "50a0db7a27a048e11c39c5d3dcfed927a215a1fdbef20f6650fd4bb4bac1e52f"
+  },
+  "tom-bihn-synapse-25-sketch-front.svg": {
+    "raw": "0adba7f452744be14de84f5f088dc7624cacaf45e3d5e33ea3a7fc8feea7b655",
+    "frame": [6, 10, 974, 1341],
+    "grid": 1,
+    "file": "a60dabfa50c8e5d3e78ab05e5e597d2ffe66a6e7d1bb2b578bfbed4ff69afc01"
+  },
+  "tom-bihn-synapse-25-sketch-iso.svg": {
+    "raw": "3b7be01f2b0323cfc97bded88dba98cca5fd685cb9b7a788444784b849be87e3",
+    "frame": [10, 11, 877, 1285],
+    "grid": 1,
+    "file": "fd0962c8c385ffdfe4402e6556558b89f2a3acbe0e76e62b1e1f30201fa91a93"
+  },
+  "tom-bihn-synapse-25-sketch-side.svg": {
+    "raw": "0b82d0ec7786d843c990afb442dcb92d7a6b8c4980d0c8e1f5eedcc29a288523",
+    "frame": [9, 12, 849, 1214],
+    "grid": 1,
+    "file": "937e02363f0ac7d090880c2a7fa6729ee8b87eff8618c1a8cc38a3fd6097ea00"
+  }
+}

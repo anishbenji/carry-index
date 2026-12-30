@@ -1,0 +1,26 @@
+{
+  "patagonia-black-hole-pack-32l-sketch-back.svg": {
+    "raw": "3d5b8e6d8464c33e0c168773d0bfbcd99099d4548baa902d62005d075193042e",
+    "frame": [0, 0, 1755, 2500],
+    "grid": 1,
+    "file": "3dedba9c6873206d197d1dc3fcdd573706842fb25e60ba1dd4d07e99af72df4e"
+  },
+  "patagonia-black-hole-pack-32l-sketch-front.svg": {
+    "raw": "8e568771350903423c382f98898a4694ec8fe5c5153c7b06344a9681e0d53fdf",
+    "frame": [0, 0, 1801, 2500],
+    "grid": 1,
+    "file": "670aa431d53e17e3ac93c639a027e04a259fd4b6caed0575a2230c22134e16a8"
+  },
+  "patagonia-black-hole-pack-32l-sketch-iso.svg": {
+    "raw": "fc27a8965cb15b8088af9aabfb21f94d15438596fb3241a154bab8d92886c018",
+    "frame": [0, 0, 1968, 2500],
+    "grid": 1,
+    "file": "e461bf248260f83fa6029b8c0f5c021a241cec665a57ec0c847dc650fa78c71f"
+  },
+  "patagonia-black-hole-pack-32l-sketch-side.svg": {
+    "raw": "157be8089c6e0f5d804a72834bc5f5822e5672babdd9f3a6060a2a336344291b",
+    "frame": [0, 0, 1750, 2500],
+    "grid": 1,
+    "file": "d178140394d0fc2fb2ee07ce8a7bf3eee055fb626111a2ad68746f3ade659482"
+  }
+}

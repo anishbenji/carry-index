@@ -1,0 +1,20 @@
+{
+  "matador-x-carryology-edx-ultra-messenger-sketch-back.svg": {
+    "raw": "6e97b768e833bcb50417e20b1f7d3dd9ec4459d5af0040e8ea7f7e55a137311e",
+    "frame": [40, 999, 1149, 724],
+    "grid": 1,
+    "file": "a71f7a6f9f420efc675e2a606d857b2b9a551785ae3a93e34e328e670e3a9942"
+  },
+  "matador-x-carryology-edx-ultra-messenger-sketch-front.svg": {
+    "raw": "279a2fa6332b72f5bb66b5cde0b31013bb08c5241845341b97ebfc5e951fc7f3",
+    "frame": [41, 128, 1147, 722],
+    "grid": 1,
+    "file": "9d88b0f55943f6450d997b01fe7e77b76b5f6a57de99162705e2789043a72327"
+  },
+  "matador-x-carryology-edx-ultra-messenger-sketch-side.svg": {
+    "raw": "41215ee861db52fcd869e66a10822a0bd951570cc8a3e7370a994305b5a817a5",
+    "frame": [1565, 1001, 389, 721],
+    "grid": 1,
+    "file": "5e8663f977be72c45b33178553b8b86b86473658d77442fedd906e4027078957"
+  }
+}

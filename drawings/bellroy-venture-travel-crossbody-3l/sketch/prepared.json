@@ -1,0 +1,26 @@
+{
+  "bellroy-venture-travel-crossbody-3l-sketch-back.svg": {
+    "raw": "383364f096ade352a29a29217627d0057f80361551be67b1724c6772a8be3133",
+    "frame": [0, 0, 3382, 3354],
+    "grid": 1,
+    "file": "c9c30466332630b151c037f6221401b535483f281289cdcda2dbc44d0eb3be7f"
+  },
+  "bellroy-venture-travel-crossbody-3l-sketch-front.svg": {
+    "raw": "cacc8b93627a0b4e966b789f1f1e6d3d11bc98163dc4fd3a89bf32e10078d2d2",
+    "frame": [0, 0, 3371, 2576],
+    "grid": 1,
+    "file": "0e3018c4f19830a8ac23ace9eecffd74081cb6bb6daef33baa4eb2550fd05eb9"
+  },
+  "bellroy-venture-travel-crossbody-3l-sketch-iso.svg": {
+    "raw": "41172d4ffda896d7c1ff96152fb1f88ea211a8704681b127a6ea6ca6334e62af",
+    "frame": [0, 0, 4763, 2584],
+    "grid": 1,
+    "file": "a2d0804f9fcc904875469035590ddea5ea1e80f292002820f4c316752044b71c"
+  },
+  "bellroy-venture-travel-crossbody-3l-sketch-open.svg": {
+    "raw": "1568fdece224952ee595a81459a58b8b27601f171cdd6dba77cd97cb90c7cd35",
+    "frame": [0, 0, 4852, 2585],
+    "grid": 1,
+    "file": "bbbf9f69ab72e105a777f63ff6d90d1fb9bb676216121ab7c70e4a8bf8e152bc"
+  }
+}

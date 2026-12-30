@@ -1,0 +1,38 @@
+{
+  "aer-street-sling-sketch-back.svg": {
+    "raw": "7b260b1f4b01e55f07220f0e299c25752afc39fb863ca430f1519c51697f9c16",
+    "frame": [0, 0, 1907, 2500],
+    "grid": 3,
+    "file": "130e024af473e7ecac2b7c3e57a8a751847651e62fad7cf5bfc546fe73e189f6"
+  },
+  "aer-street-sling-sketch-front.svg": {
+    "raw": "9f344c925f28eb235069af2c567cd89c8066538c577299a043e1abb6c67829b9",
+    "frame": [0, 0, 1904, 2500],
+    "grid": 3,
+    "file": "0422dee4cce05fc38cac6b99a6bcb2bd59f97facd96cf5c11850e16f00891dd9"
+  },
+  "aer-street-sling-sketch-iso.svg": {
+    "raw": "150712876d2de1db75b9a72e2698c57310069b313b936e9989f347e47f625bad",
+    "frame": [0, 0, 2275, 2500],
+    "grid": 3,
+    "file": "869227361b6b9bc9dd89189b74af51ddd742d782d276f7ae45bd736e32bd0274"
+  },
+  "aer-street-sling-sketch-open-2.svg": {
+    "raw": "1e2c73af609908f739c50c95b149efb2ee65917de86ac43eaeae47294eaa06a5",
+    "frame": [0, 0, 1289, 2500],
+    "grid": 3,
+    "file": "8d2d93a42e3f6429b236af99eb7145b913bccf7e29c1acda26537f2f8389c337"
+  },
+  "aer-street-sling-sketch-open.svg": {
+    "raw": "0f620d71733a3dcf31ad45d75a229d536ed4e037d5737a7dd906169b4f51b6bb",
+    "frame": [0, 0, 2394, 2500],
+    "grid": 3,
+    "file": "1342100b7166296850895da67b691d1e6e3f776fcf9b4ced7652d58b977ec37b"
+  },
+  "aer-street-sling-sketch-side.svg": {
+    "raw": "992c1022ad9e2c972bde89416f164b395476cfd5e82f3d534ffe004057d242c1",
+    "frame": [0, 0, 1397, 2500],
+    "grid": 1,
+    "file": "3f81a7e1c483784600b97d13ed0fccc34f29735a97f2dba82d983108c04cb5eb"
+  }
+}

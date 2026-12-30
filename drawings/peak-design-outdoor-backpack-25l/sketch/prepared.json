@@ -1,0 +1,26 @@
+{
+  "peak-design-outdoor-backpack-25l-sketch-back.svg": {
+    "raw": "c191a35e77d75596304c260ccefebc21af901b2543e4ca4b586b55617defc3bd",
+    "frame": [747, 189, 3096, 4131],
+    "grid": 1,
+    "file": "4c0bcc83b9b2b7f0ab739d0559c1f7bbcbba1bcded6ddb10858a02df00e6b99c"
+  },
+  "peak-design-outdoor-backpack-25l-sketch-front.svg": {
+    "raw": "4ec2141709e4ee1d8e6b2c07aa648cc17539f824e3199bbbbe7520b0ea581770",
+    "frame": [1120, 220, 2800, 4400],
+    "grid": 1,
+    "file": "35c3d85f6ba2461590259a387353744a8d11c1f3240e73d4a2007f2f471488b9"
+  },
+  "peak-design-outdoor-backpack-25l-sketch-iso.svg": {
+    "raw": "bf6225e3297a14215a7ae618372b44bd5b58507bb288dc31ed9bc13e153efdaf",
+    "frame": [1040, 240, 2780, 4330],
+    "grid": 1,
+    "file": "4e1b3e7c464e4f2901b2e2c378e3ca409ec0aba113742f6e6d1fdc15f999e7ff"
+  },
+  "peak-design-outdoor-backpack-25l-sketch-open.svg": {
+    "raw": "2b28f3fc84ce5f037273b31062ef78e8d0b13f139a342f312e5203c96c21963b",
+    "frame": [1251, 144, 1890, 4266],
+    "grid": 1,
+    "file": "1d750c902125e22ec37e6e4c21d56b4d22223d7ca1da530cb8402cfd01e5ae5d"
+  }
+}

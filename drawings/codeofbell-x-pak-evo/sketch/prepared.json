@@ -1,0 +1,32 @@
+{
+  "codeofbell-x-pak-evo-sketch-back.svg": {
+    "raw": "e6788e5c9db33050f1988bbeb5b57c5db32c151912c17af9dc4dfd184b3c5a2b",
+    "frame": [220, 40, 572, 916],
+    "grid": 1,
+    "file": "82f93ee829d5e460d76862a8755ea809de33d9dc569f9d336e9559ae55065922"
+  },
+  "codeofbell-x-pak-evo-sketch-front.svg": {
+    "raw": "af359dbe94b9ae5256ad351266b40c457fc1674ca89afcb9524162dfaa4c5f57",
+    "frame": [260, 39, 525, 920],
+    "grid": 1,
+    "file": "7697812d435a41a21e10792588541cd2409068b1d17716b280d74ff056dd3130"
+  },
+  "codeofbell-x-pak-evo-sketch-iso.svg": {
+    "raw": "f0a84f83b4ac596378ab207472aeb1f4156335269dca578754cc94b87c153be6",
+    "frame": [296, 41, 492, 934],
+    "grid": 1,
+    "file": "c78117c4e5e74be187e42724c8934e2fd2b2fc17929d8742443f0e80eab5d335"
+  },
+  "codeofbell-x-pak-evo-sketch-open.svg": {
+    "raw": "1d12e13374957ed270629ba5bbdcff573024392ba8084e5460874a1d2d1852cb",
+    "frame": [198, 17, 628, 969],
+    "grid": 1,
+    "file": "bea969685e4ffdcb13fbba96063c6dc55fba6ebb971dfe6a7422bd1c61e831b6"
+  },
+  "codeofbell-x-pak-evo-sketch-side.svg": {
+    "raw": "f993241bf587e9370a212f518aa3f05049279d20bf22d5bc16269e1fbcf804f0",
+    "frame": [303, 44, 435, 931],
+    "grid": 1,
+    "file": "6b167e7c4520632c7ca4a11967c8f139f028c1843babf27f61fddc6a5f1fdaca"
+  }
+}

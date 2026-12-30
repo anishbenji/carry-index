@@ -1,0 +1,32 @@
+{
+  "slite-sketch-back.svg": {
+    "raw": "54bc0c50b8c5b86534dfe8cc69508f09a67d126c59d8d2594e3f65b97cb5c1d7",
+    "frame": [274, 1078, 764, 1087],
+    "grid": 3,
+    "file": "028db4b6b35333b08ab6234f71320727456bda0fd30b91bb8c445520b99a982b"
+  },
+  "slite-sketch-front.svg": {
+    "raw": "de8f8412bdca43d1d7ab95fe7d5861350242e3b8ddebe9f4fedda0313b483405",
+    "frame": [257, 87, 782, 1092],
+    "grid": 3,
+    "file": "6a5b53733c5e1f746690a7f59c7d2705c4e3fbc397c2ca3689a8e4faa9ae9187"
+  },
+  "slite-sketch-iso.svg": {
+    "raw": "1c3ed0053e9bb04c469d15cf5118380d52df10b7f688b7edb17a6c319b317f4f",
+    "frame": [1330, 59, 811, 1131],
+    "grid": 3,
+    "file": "3b9eeaab91ad4fdb9ccbd0f6052e1caed89643429b4b65c650ca2d1a4229d674"
+  },
+  "slite-sketch-open.svg": {
+    "raw": "593c84e09d46a1e88f2a0a15eb29856fed932a890192987f7bea95c41baba147",
+    "frame": [0, 0, 3399, 2573],
+    "grid": 1,
+    "file": "d32008875f0eb8b1a6452f9845b9ffedb6bd6ac960db4fd88c4066c7b184b08b"
+  },
+  "slite-sketch-side.svg": {
+    "raw": "dc4aa77bcb45b5963433fb753d1152dfb4242f2bd714d4b4dfb429e6271454b9",
+    "frame": [1385, 1276, 717, 898],
+    "grid": 3,
+    "file": "f9ad800cdd87517855848b594604073a5328011b1afe2857a07b555c835388b9"
+  }
+}

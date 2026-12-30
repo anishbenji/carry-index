@@ -1,0 +1,32 @@
+{
+  "alpaka-flight-pouch-pro-sketch-back.svg": {
+    "raw": "d2c35f3630833b2c37ea5fb6a77dee463915b7aaf61211db9776629acd2cb4ad",
+    "frame": [0, 0, 4724, 2500],
+    "grid": 3,
+    "file": "cba4a9dd5dfa9711392f94c44d488df59f31fa7e267d03cfa5a929dabb342b1c"
+  },
+  "alpaka-flight-pouch-pro-sketch-front.svg": {
+    "raw": "15be840f7545d25ce85ff26df0a0b82718e6caf15bce625388dafc33860d2a20",
+    "frame": [0, 0, 4623, 2500],
+    "grid": 1,
+    "file": "fa3529a322d4167a1420381a5db91387ff47fcd9537be7b82f386d638dfbeb3f"
+  },
+  "alpaka-flight-pouch-pro-sketch-iso.svg": {
+    "raw": "2d7651b46da4751bb52dc31ef3700a528d4ef2bd4284d4d628a12a2425fc0e95",
+    "frame": [0, 0, 3678, 2500],
+    "grid": 3,
+    "file": "f1b469598cfeb3b0e5feff13b425823bd142f29ed8b23e6f1b2ee0219c856528"
+  },
+  "alpaka-flight-pouch-pro-sketch-open-2.svg": {
+    "raw": "e3189cc663bcc844edc4bac2decad80ef0dd8bc73624afc9b22a9e695a16c57e",
+    "frame": [0, 0, 3525, 2500],
+    "grid": 1,
+    "file": "fa8f98d175d3d245504db97f56c37fd5c4ff7f0efb6426fac0b7616d2a46456e"
+  },
+  "alpaka-flight-pouch-pro-sketch-open.svg": {
+    "raw": "25d36ab10e7983487cbebed3b70a84bbcfc1f9382918b61aa8fef7fad192a19c",
+    "frame": [0, 0, 4208, 2500],
+    "grid": 1,
+    "file": "3a95d9324b506e6c8f80a50eedd79c3136c964e44c7311cebed45db5a277aa9a"
+  }
+}

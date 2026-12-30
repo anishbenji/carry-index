@@ -1,0 +1,26 @@
+{
+  "alpaka-momentum-duffel-sketch-back.svg": {
+    "raw": "fa2e5849c6215d0c10aff3fd574e51ca80fd0b516568b254e0fcf7c831602a6d",
+    "frame": [99, 20, 816, 447],
+    "grid": 3,
+    "file": "02897f773fe6cc9490c4d7389913d6d9a0e1539fc27c0da929bf34efd0f674be"
+  },
+  "alpaka-momentum-duffel-sketch-front.svg": {
+    "raw": "9e1f99aafabe28176659fea7fc3f2bf219c40baf70beb11d38118167192e0773",
+    "frame": [105, 19, 792, 408],
+    "grid": 1,
+    "file": "65ad8630fa44e8cc5f016d47d8226a68b147a4d6dc90a1a49aedb68e9dc20255"
+  },
+  "alpaka-momentum-duffel-sketch-iso.svg": {
+    "raw": "3fab0be225904778cc7871090446fda62b8a24cadc39032f775dfaa38baa39eb",
+    "frame": [101, 70, 793, 882],
+    "grid": 1,
+    "file": "9950026d2f0364edd032a2151a0eb5f56f7cbec4f42d9f2bea603aa67055bf69"
+  },
+  "alpaka-momentum-duffel-sketch-side.svg": {
+    "raw": "9d85b6091a5dae7e0889fdbc450de9803ea3b8653dad11fe66d5de50a4af8cff",
+    "frame": [397, 208, 417, 821],
+    "grid": 1,
+    "file": "50dcf45d337455fb1258feceb69bfc088bc0bd77a6793baa5c7871aff663bd75"
+  }
+}

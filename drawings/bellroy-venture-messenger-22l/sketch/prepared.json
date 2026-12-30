@@ -1,0 +1,26 @@
+{
+  "bellroy-venture-messenger-22l-sketch-back.svg": {
+    "raw": "3a49152d82467a6dc1110b469fb921ccce3b207f1df06a323ae15392d126bfc4",
+    "frame": [0, 0, 2815, 2571],
+    "grid": 1,
+    "file": "e0b9a943e1fbb0b7a26809cfd5955aaa8a0efed0852bf1de4c8ec48cbf4efd7d"
+  },
+  "bellroy-venture-messenger-22l-sketch-front.svg": {
+    "raw": "231e1120d487701467e7eb4ae4416c3413624daeb5cb557724ed353dbb348f94",
+    "frame": [0, 0, 2797, 2571],
+    "grid": 1,
+    "file": "f316ce737b5fca4b0b4cea43712b1f00e2cbfcac5b2e1b9fbdf866f9ec1ba13a"
+  },
+  "bellroy-venture-messenger-22l-sketch-iso.svg": {
+    "raw": "e56019bcdcfbe84a5eab6dc5d11b8b4fe839e270bb070f3f19b668f0fcaff5bd",
+    "frame": [0, 0, 3905, 2577],
+    "grid": 1,
+    "file": "382a29705a9acd6b4468b6b5e64fb0104546d42116193676dcd8e684c4ddc1f3"
+  },
+  "bellroy-venture-messenger-22l-sketch-open.svg": {
+    "raw": "012e6d55a087fbd3b615d8727af137fd45415df723b158e32559608529b2e836",
+    "frame": [0, 0, 3353, 2572],
+    "grid": 1,
+    "file": "0e530ef5e17eedf8b3da73bd65f889b502e04e7ea1a10b2d697f825ada57424d"
+  }
+}

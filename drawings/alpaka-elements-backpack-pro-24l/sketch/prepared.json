@@ -1,0 +1,26 @@
+{
+  "alpaka-elements-backpack-pro-24l-sketch-front.svg": {
+    "raw": "6c2c8fbfeb5f6d5db336daa90fd99f73f081818ee880291ae4073ff0aedec66e",
+    "frame": [0, 0, 3200, 4320],
+    "grid": 1,
+    "file": "a7652568bab92792cdaefc6b984358c6786d887ad365d19a4a735a44df89b83f"
+  },
+  "alpaka-elements-backpack-pro-24l-sketch-iso.svg": {
+    "raw": "a4e117a2dc24df28eeda656dd31ef97b1a80fb22f7f47db7aa4450827f8c347a",
+    "frame": [0, 0, 3320, 4000],
+    "grid": 1,
+    "file": "1b28a535be56410c0ebda5e9e5e16f407ab7a846572e14ce956a0827ff46e80d"
+  },
+  "alpaka-elements-backpack-pro-24l-sketch-open.svg": {
+    "raw": "f361a19c515b0c53d6d1635e915c4af978ccb95e810c9bef48fded7648d226dd",
+    "frame": [0, 0, 3040, 4000],
+    "grid": 1,
+    "file": "7be8dbcee59266697a6580adc2cb0fc7898f340ed7f06c958cfaa80df58ff260"
+  },
+  "alpaka-elements-backpack-pro-24l-sketch-side.svg": {
+    "raw": "45a2dacb61d634b71183061b9b616df53c83dae9d5052c55a16f6c0104409844",
+    "frame": [0, 0, 2856, 3808],
+    "grid": 1,
+    "file": "3e17b7a8ee79ca56f6b2cee4f4ef26787adc440c9bc14903f0c57fcb94ee815f"
+  }
+}

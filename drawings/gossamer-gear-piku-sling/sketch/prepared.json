@@ -1,0 +1,20 @@
+{
+  "gossamer-gear-piku-sling-sketch-back.svg": {
+    "raw": "1361db0a6c8c243521eb0d4fd331d3a5d3fb7466025feed74e5de5d2c88b1057",
+    "frame": [30, 34, 1061, 776],
+    "grid": 1,
+    "file": "68e98cf78efe05dfbf0f10d8d798a356b2ec8017f850699ab37fe4e6224e1f60"
+  },
+  "gossamer-gear-piku-sling-sketch-front.svg": {
+    "raw": "86d285a111ded64e0706f4ac93925f2f4117ea31a224722343f84ca452fa8b82",
+    "frame": [89, 52, 457, 250],
+    "grid": 1,
+    "file": "821fb7ac1744da346a7651ec3427b96a8f42b277466981166f26ea05814b55f1"
+  },
+  "gossamer-gear-piku-sling-sketch-iso.svg": {
+    "raw": "06a63ef246341635096e7ec8d794b9f3adf0fe89c8c4ff1c060bd803add53397",
+    "frame": [35, 210, 1040, 609],
+    "grid": 1,
+    "file": "0a4eb726ff6776f61a2a7c5abfd96270c705532b3ec227c739d3281d149047e8"
+  }
+}

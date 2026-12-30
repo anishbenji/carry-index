@@ -1,0 +1,20 @@
+{
+  "tomtoc-aviator-t33-3-5l-sketch-front.svg": {
+    "raw": "0f34efb8a15d2c08fc6f92c201001ab3b380462262a90be9708da75ff1cf218e",
+    "frame": [0, 0, 6500, 2443],
+    "grid": 1,
+    "file": "38c24d9a8cdfddacdda32f102a063abf0cc52abc4f8b726d09aadd22f1d91706"
+  },
+  "tomtoc-aviator-t33-3-5l-sketch-iso.svg": {
+    "raw": "56761373bea60323896e643f6c5725e6bcbb4eed73457d1faa318fc3503c82ad",
+    "frame": [0, 0, 5943, 2500],
+    "grid": 1,
+    "file": "ead0ff5c1d4a34763e203c152bc775671933fd229f2435fc679314565883e808"
+  },
+  "tomtoc-aviator-t33-3-5l-sketch-open.svg": {
+    "raw": "6f8687c13a6b49f9474e9acb759ea1dfc1fa02886993a3d64cb14ffd7ef73176",
+    "frame": [0, 0, 3998, 2500],
+    "grid": 1,
+    "file": "4e4a451496781bbbd13f7b049ba6aa9b42acbd88366a0884bd3eba5dd3d9e721"
+  }
+}

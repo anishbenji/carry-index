@@ -1,0 +1,26 @@
+{
+  "fjallraven-farden-carry-on-pack-42-sketch-back.svg": {
+    "raw": "44d197ff1f96188683facab6e06a4ab932549581a03b165a43115487b7663fb2",
+    "frame": [168, -32, 1164, 1563],
+    "grid": 1,
+    "file": "dd1250dcd63c1786b6f4fee20d1ac9b0a7fabb33bcd39bb35511ae494afaf0df"
+  },
+  "fjallraven-farden-carry-on-pack-42-sketch-front.svg": {
+    "raw": "10423853dd85471f886ed6088508b18f2d01addd590b6c6d7b64056eea69c8aa",
+    "frame": [176, -31, 1149, 1552],
+    "grid": 1,
+    "file": "d5940571c2a8b90e7a518b60c12e3ae036c3f00899d7ebd180aa3335a9341973"
+  },
+  "fjallraven-farden-carry-on-pack-42-sketch-iso.svg": {
+    "raw": "43839359bb702313c9187427adba75abfb7558dbea515b4ac70be2062d07796e",
+    "frame": [160, -31, 1181, 1563],
+    "grid": 1,
+    "file": "51bd168aea84bc77488bf80c0b9ee31398ea34da52569f8fb0e6438170443fd4"
+  },
+  "fjallraven-farden-carry-on-pack-42-sketch-side.svg": {
+    "raw": "cfdadca67cf73b8c006871ffb2ed65add775e6ccd39bb74e4f3d9f5358fb6ba5",
+    "frame": [250, 1, 251, 458],
+    "grid": 1,
+    "file": "99f77bd457323a67e070879bb471a42f69de2a407d9def0afb5d2d48d1e19492"
+  }
+}

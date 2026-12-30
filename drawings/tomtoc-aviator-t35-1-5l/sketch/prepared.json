@@ -1,0 +1,26 @@
+{
+  "tomtoc-aviator-t35-1-5l-sketch-back.svg": {
+    "raw": "042e29b0e77cee238d69da6cb7c40e218001ba10306ac86ae44c2d7652bde2d5",
+    "frame": [0, 0, 3963, 2500],
+    "grid": 1,
+    "file": "9d6061ab1a73645f6c6519fd57f74bf633d0039b76a7654a1ef49e5cbddacd7a"
+  },
+  "tomtoc-aviator-t35-1-5l-sketch-front.svg": {
+    "raw": "9d5a336d73fcfb7c3cb03deaef0937caa4118fa695ebe1a34e1c7b5e359ae696",
+    "frame": [0, 0, 4739, 2500],
+    "grid": 1,
+    "file": "6de749b39fec32a392fa6e991ab89a95ee7ed086ea123ccc27b59fb95bea2332"
+  },
+  "tomtoc-aviator-t35-1-5l-sketch-iso.svg": {
+    "raw": "ce8c1a9452ab6f3beb1b4fc085617687ceda43723a845abc352ffb827ae19e27",
+    "frame": [0, 0, 2781, 2500],
+    "grid": 1,
+    "file": "834a0bfe73812c55c1dd3503c8b0a9386f8cd4e01667119011962551778e45da"
+  },
+  "tomtoc-aviator-t35-1-5l-sketch-open.svg": {
+    "raw": "c72421a393db38baf7ad1c9afb55930adffedecf628d965094c7b8235e299cbf",
+    "frame": [0, 0, 3088, 2500],
+    "grid": 1,
+    "file": "742a7082beb75bf557d9d111a6644837a08c48fd237dab42c9d0ab71747198ea"
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "peak-design-everyday-totepack-20l-sketch-back.svg": {
+    "raw": "94aa18d14f0fcd8944b52cba430dbd055dbffe1e78d12f6bf201cfd939510ef8",
+    "frame": [0, 0, 1875, 2500],
+    "grid": 1,
+    "file": "822c6c027ad40a28541bbd9f6aa1122843403880b929d0580ed1ea19a1860984"
+  },
+  "peak-design-everyday-totepack-20l-sketch-front.svg": {
+    "raw": "55565079305201e7488d23450be52cf876d26f6d83b57d78c8fc492bc971c8c6",
+    "frame": [0, 0, 1687, 2500],
+    "grid": 1,
+    "file": "7d7b9dbb3957cf13fb510bcdcadb7831091696043c6edd3ae2799be601fe9b11"
+  },
+  "peak-design-everyday-totepack-20l-sketch-iso.svg": {
+    "raw": "287f3cf7368f75e1818936ae785b345cb9f6a806150c52c79fd474dc15b2cc07",
+    "frame": [0, 0, 1654, 2500],
+    "grid": 1,
+    "file": "d99f84b8193d6239eebb87cdb5bc2b02430f01ae8f2e5be1c23fff2aea580bd3"
+  },
+  "peak-design-everyday-totepack-20l-sketch-open.svg": {
+    "raw": "7506e1a0583298a07df5590812de364aefa476bc3c0807c46d3a2941010b2fc9",
+    "frame": [0, 0, 1174, 2500],
+    "grid": 1,
+    "file": "feb1078087c5229452e82b04850f591dfb29ff46c9a862f314eeb272b1170ab8"
+  },
+  "peak-design-everyday-totepack-20l-sketch-side.svg": {
+    "raw": "38253c6cef1f268f3886f21f146a3f37138317a0106fa1af0b6908342687b1dc",
+    "frame": [0, 0, 1403, 2500],
+    "grid": 1,
+    "file": "5c7c2ff770280928a87571d38b6d2491c3d688d34448d6f1a47478523818714a"
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "bellroy-transit-workpack-pro-22l-sketch-back.svg": {
+    "raw": "645835e4d3e35b7a674073b2bd7368f7d20a7c2ade7933de6b72f4bd2e6ba5e5",
+    "frame": [0, 0, 1589, 2573],
+    "grid": 1,
+    "file": "fda4ec262dec274a2ad4b7b779cbd79fdf89f4d6ad058746e65db7d4dfb23f54"
+  },
+  "bellroy-transit-workpack-pro-22l-sketch-front.svg": {
+    "raw": "d6ff098269428577d09de1d634022ff3560ad19bd31d7801c803fa7c5096ff8a",
+    "frame": [0, 0, 1556, 2573],
+    "grid": 1,
+    "file": "3290d55c778871608bbf7b8dcab38426928eabc266d9bf7f7c3b469e53e6a31d"
+  },
+  "bellroy-transit-workpack-pro-22l-sketch-iso.svg": {
+    "raw": "08c0364e6fc86007fe929d2c7e94521cbbbf5090dd7fb5749fbed1a740883e93",
+    "frame": [0, 0, 1953, 2573],
+    "grid": 1,
+    "file": "7b702563f274de84af3998580027547475e20d1cd81f56388239b4091d136071"
+  },
+  "bellroy-transit-workpack-pro-22l-sketch-open.svg": {
+    "raw": "4da0ad8cb098f2d3effabbc2e820494605d11540de6b0e9e489225bf30c38825",
+    "frame": [0, 0, 1235, 2566],
+    "grid": 1,
+    "file": "9f6691aabda8f9ecfeb50200a64fe3e5cefc958b202cadb78b04ec7506d0230c"
+  }
+}

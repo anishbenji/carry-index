@@ -1,0 +1,32 @@
+{
+  "cotopaxi-allpa-50l-adventure-travel-pack-sketch-back.svg": {
+    "raw": "506a7367381267ec03590ea429e501df70246598836a43059a5de49b393324f3",
+    "frame": [0, 0, 1589, 2500],
+    "grid": 1,
+    "file": "f8fc6c1521636a30bbdd542a8532926f000ab841ed03b475d0d2603db4dbde01"
+  },
+  "cotopaxi-allpa-50l-adventure-travel-pack-sketch-front.svg": {
+    "raw": "283445efa8c7890a4819c3ca4d890321d66f778f154b2318b29cfe5402c81e11",
+    "frame": [0, 0, 1446, 2500],
+    "grid": 1,
+    "file": "e1bedc423924cf37f59df9f8315fba66fb341f19b8efbbfc3e1de39973db4782"
+  },
+  "cotopaxi-allpa-50l-adventure-travel-pack-sketch-iso.svg": {
+    "raw": "12babb3228fecc2cf1be1ac97e13165beff957f9918f88cce9fde2be98cdfd5c",
+    "frame": [0, 0, 1423, 2500],
+    "grid": 1,
+    "file": "1f73a5063bd0197a1099698d3217b896ee20ceae898b70715d0d8e8468bc823d"
+  },
+  "cotopaxi-allpa-50l-adventure-travel-pack-sketch-open.svg": {
+    "raw": "f334280c37076531a07b17786f21854ebc293f74f01e309e1622ebb14d93a5a2",
+    "frame": [0, 0, 967, 2500],
+    "grid": 1,
+    "file": "6e0f04b9e471e902a567be35eb7ec9e0bc6a4883282a180c0a196d3fb9a8119f"
+  },
+  "cotopaxi-allpa-50l-adventure-travel-pack-sketch-side.svg": {
+    "raw": "2197c7c35ffa11a4d6e409dd7470e7a05b8654c62c5b5a1b1b64efe62ea4028e",
+    "frame": [0, 0, 1514, 2500],
+    "grid": 1,
+    "file": "4282eb3d267e5c7b073bb5640d58a84c598adf7138eac3711b233fb1de70dd02"
+  }
+}

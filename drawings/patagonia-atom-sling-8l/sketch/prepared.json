@@ -1,0 +1,26 @@
+{
+  "patagonia-atom-sling-8l-sketch-back.svg": {
+    "raw": "9f4cd9b836f0461822b37bc8848021a6842c966106ab4c0c63dff8e377b13e96",
+    "frame": [199, 12, 423, 790],
+    "grid": 1,
+    "file": "1f4b4e971054856993d526865aacae7b00aa24866d89b9feff7fc7cee11183d8"
+  },
+  "patagonia-atom-sling-8l-sketch-front.svg": {
+    "raw": "6a976acd7fc8e75577f8968886499861084e229f1329a30d583564e057f6f570",
+    "frame": [465, 130, 1028, 1645],
+    "grid": 1,
+    "file": "013510148e60f5dfe6c23f4b24e4b277219ff46426b445e51023dfb9d43abf02"
+  },
+  "patagonia-atom-sling-8l-sketch-iso.svg": {
+    "raw": "f2803fe2aecde4754035d65f45b98f2d2d52512ed66dcfec7b4c93b9d8a24d4f",
+    "frame": [344, 71, 1096, 1761],
+    "grid": 1,
+    "file": "72cc8d2797ed8a9097dec09a0564c7e86651bc3d7505ae1e2cf302513922029e"
+  },
+  "patagonia-atom-sling-8l-sketch-side.svg": {
+    "raw": "f26eedcf0ff61e8d66cff1f188cc6530b053521bfe1d3a68baa88233596c73cd",
+    "frame": [187, 24, 427, 757],
+    "grid": 1,
+    "file": "ca2c926955ee25850bdcf6f386008495ed4e80545c885fba9b814eee9cfb6049"
+  }
+}

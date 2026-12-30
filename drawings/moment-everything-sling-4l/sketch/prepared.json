@@ -1,0 +1,32 @@
+{
+  "moment-everything-sling-4l-sketch-back.svg": {
+    "raw": "09d1759f72a2f254435752cfedf502803b7c8f07d00bf315427fe4eed0fadd2f",
+    "frame": [0, 0, 1152, 620],
+    "grid": 3,
+    "file": "e27f87ed4d889dabf13918866afa25533654008547eafd341d35680cbf00dcc0"
+  },
+  "moment-everything-sling-4l-sketch-front.svg": {
+    "raw": "037681103bf299ced2a6678dbc4116e20c221ded9fac4527d218eafda4809dc9",
+    "frame": [0, 0, 1438, 621],
+    "grid": 3,
+    "file": "2180a5fe6db317f1100a67b9a47d096b1e368f2f843f74839511c67f04ecfe2b"
+  },
+  "moment-everything-sling-4l-sketch-iso.svg": {
+    "raw": "62d19ac94b1140c208b1856da68f311e828a2f9148c6a9703faf4497a71eadef",
+    "frame": [0, 0, 1368, 620],
+    "grid": 3,
+    "file": "b5974740099ed9d00941c15607918e9c04008e65d53aad08aabb96dc7e0565a0"
+  },
+  "moment-everything-sling-4l-sketch-open.svg": {
+    "raw": "5e257d8c5ecc6e72084a2d5e63afab6cfcf3a2ca5d5a9d5b5d76877d8e422786",
+    "frame": [0, 0, 1160, 625],
+    "grid": 1,
+    "file": "97aee87b658798ac72636125f6e724cbcf56454d6a9e94b2140b2de2d35da118"
+  },
+  "moment-everything-sling-4l-sketch-side.svg": {
+    "raw": "710bf0f6d4097667cc147001bc01976138949cc8131311cb49c0c13a207f58dd",
+    "frame": [0, 0, 482, 668],
+    "grid": 3,
+    "file": "f491159302062a6135b4a895ef07687f5cb98aff27e7165037d9fc62750d321a"
+  }
+}

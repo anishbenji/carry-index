@@ -1,0 +1,26 @@
+{
+  "heimplanet-transit-line-daypack-24l-sketch-back.svg": {
+    "raw": "b3f07bfb6b914d6dd4f53af9ad201e20ed971325a5537fd511f2dd7d0b5e0603",
+    "frame": [186, 79, 1539, 1839],
+    "grid": 1,
+    "file": "68e71a8f5cddd09a48e697f5b38dfb0297a82b4782d84c3497ed66cffd93f5f4"
+  },
+  "heimplanet-transit-line-daypack-24l-sketch-front.svg": {
+    "raw": "1e663af5a501ca004baed92a9dbea3ba6daeda5e18a8a2ac75effbe0c7262eb6",
+    "frame": [481, 106, 1126, 1786],
+    "grid": 1,
+    "file": "5805aebbd966978cc8cb13426e446086a300c1897f49ca6ac137d32a0d5086be"
+  },
+  "heimplanet-transit-line-daypack-24l-sketch-iso.svg": {
+    "raw": "d8c37fb7b51c29a2a25797f7c1958ece9c52c9e9c1232c6a739167e7e12b72f2",
+    "frame": [319, 30, 1385, 1871],
+    "grid": 1,
+    "file": "9c1b6e639ea60cb7b0edf1b5165bf3c4b2650d49eac038c3b179ba6f6460ea22"
+  },
+  "heimplanet-transit-line-daypack-24l-sketch-side.svg": {
+    "raw": "e5a6ac878bb093612ff4fe9663ee00c51d7d88a588cf93273afbb7ab156aae2b",
+    "frame": [485, 34, 1323, 1961],
+    "grid": 1,
+    "file": "c0dda232bc70c5687ce0ac04f38c93bf00b1dcdc3a4cee83229753edc877a0b8"
+  }
+}

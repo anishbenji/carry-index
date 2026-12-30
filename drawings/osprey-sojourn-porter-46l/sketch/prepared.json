@@ -1,0 +1,20 @@
+{
+  "osprey-sojourn-porter-46l-sketch-front.svg": {
+    "raw": "41c42ee6389d8acba93d873a7f44db96293a569d9faad9cdd86753c46ca69711",
+    "frame": [0, 0, 1724, 2500],
+    "grid": 1,
+    "file": "3ae6a80e5db15ff03ee9dcfa64016a3824025f99d3d5d043cbd2fe9b11cd98fe"
+  },
+  "osprey-sojourn-porter-46l-sketch-iso.svg": {
+    "raw": "7cc7421c01e6476841a065ab4032a33058352d2483241a5ccf067f0dc515a198",
+    "frame": [0, 0, 2116, 2500],
+    "grid": 1,
+    "file": "9d0b7e3cc397a2b14f05dd33561d9a6dcfc39fa06db1b37843949c6227833aff"
+  },
+  "osprey-sojourn-porter-46l-sketch-open.svg": {
+    "raw": "e17e686f0e871ae0f7a5f471f0b8ff47e3635be79f8952aeaa308c7261ea0336",
+    "frame": [0, 0, 1927, 2500],
+    "grid": 1,
+    "file": "8efbe93cb2b54b998d94767a58a72155905dd813e346551477d99f386f2951c6"
+  }
+}

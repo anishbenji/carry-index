@@ -1,0 +1,32 @@
+{
+  "goruck-bullet-ruck-classic-15l-sketch-back.svg": {
+    "raw": "60466fff738cf18fe2380d938a8a2db788e5253ecc8b0deb86956d17ccfd4e5b",
+    "frame": [0, 0, 1734, 2564],
+    "grid": 1,
+    "file": "36f46060c52538c1d511b28aa7daeeb0f273c51b09b0ea3405e4090fdefb4fc1"
+  },
+  "goruck-bullet-ruck-classic-15l-sketch-front.svg": {
+    "raw": "05699d5df1a1d6c4ab611ffe4565cc47aa81a6c16a369e809a1e192ca2d60178",
+    "frame": [0, 0, 1689, 2500],
+    "grid": 3,
+    "file": "22d9bbca5e3040f8e63a9b229c2cc5e378431ac7d74f22d8593c20daabc2d04a"
+  },
+  "goruck-bullet-ruck-classic-15l-sketch-iso.svg": {
+    "raw": "afb09f8d20532b5316597a3cdfe9d01b3910c9f1d3b27a7a24167e3af5f630d2",
+    "frame": [0, 0, 1601, 2500],
+    "grid": 3,
+    "file": "5b975498a30ec5f9348910d353621fc9323d827a55879d36d461914a5e32feff"
+  },
+  "goruck-bullet-ruck-classic-15l-sketch-open.svg": {
+    "raw": "2f792d14836e3687f6815749d02a15cf8aa002088405a15335674b0e95b67af6",
+    "frame": [0, 0, 2893, 2500],
+    "grid": 3,
+    "file": "84bab1bbc2525e75cfa0714b0dfe73ee1d2f3fabc228f810dd7dc526e143d1ce"
+  },
+  "goruck-bullet-ruck-classic-15l-sketch-side.svg": {
+    "raw": "82ec780f4b5af7509b784a4ded0664e55090b3cfc6859f0c2af6f17885c6de49",
+    "frame": [0, 0, 1307, 2500],
+    "grid": 3,
+    "file": "bd1a8d107364760f0e09344e2aa5b5cccebea7277c07e0fd0c67a4e8b2ab9d44"
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "pioneer-carry-savant-pack-sketch-back.svg": {
+    "raw": "ce8986e799cfd52ce355495c68ed8f372edb2c1020564a2b9855f251481b4f67",
+    "frame": [0, 0, 2005, 2500],
+    "grid": 1,
+    "file": "b1dd0c84d001ab39987929548afb41b1cc139130b83bb093cd32a1acffd36829"
+  },
+  "pioneer-carry-savant-pack-sketch-front.svg": {
+    "raw": "95bf8f15221b80c267d163a7e0565482b58c240496a64d864357d305f2ff1593",
+    "frame": [0, 0, 1728, 2500],
+    "grid": 1,
+    "file": "92fea61ea5d5573bfc9882d8b4b2cbee082a248c5cc45fdc6eaaf313f070d5df"
+  },
+  "pioneer-carry-savant-pack-sketch-iso.svg": {
+    "raw": "0f4dc09911575da19c7e1ad8e71926033cecc127bfd9cc68bcb4783e1c972e52",
+    "frame": [0, 0, 1934, 2500],
+    "grid": 1,
+    "file": "604ade6b570a0747321e33f4ff354ae0cd1f0c62d237f3083270f4bbd2271dec"
+  },
+  "pioneer-carry-savant-pack-sketch-open.svg": {
+    "raw": "80644f26044ff3cf9e710037313bea01f29648b5472dbca2b357657b36edc368",
+    "frame": [0, 0, 2120, 2500],
+    "grid": 1,
+    "file": "0362f96478fab0fdc26424678bd250e55dd52473d5857361a7246d0f4d40c203"
+  },
+  "pioneer-carry-savant-pack-sketch-side.svg": {
+    "raw": "c880af8090b425a54f9a5a4ab071e0455f47a119c74140bddd8750949cf619df",
+    "frame": [0, 0, 1469, 2500],
+    "grid": 1,
+    "file": "8adbdf7565e3afe81e97bf129f190da1de1e54e7ccb2b8507618d5008835a722"
+  }
+}

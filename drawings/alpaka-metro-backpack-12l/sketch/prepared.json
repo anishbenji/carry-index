@@ -1,0 +1,26 @@
+{
+  "alpaka-metro-backpack-12l-sketch-back.svg": {
+    "raw": "14fc7877f326eda3b9975eed8867b69f7cd86d5f45098f11454fe63b298c4a08",
+    "frame": [0, 0, 666, 886],
+    "grid": 1,
+    "file": "8e711e793e1bd97edf0d0c64a05af3a9cac9b91f49e0eb4ebf7859de1bd744bf"
+  },
+  "alpaka-metro-backpack-12l-sketch-front.svg": {
+    "raw": "09cc472e5c1fbcb66bd78ac7f67a9aca22608858cf966e3ac58c60c6b4776a46",
+    "frame": [0, 0, 518, 778],
+    "grid": 1,
+    "file": "d81dec1a9ffd7a84f87e9fe7b47a7f8f7007b0f1c89fcd7bf16049f9dba7ff2e"
+  },
+  "alpaka-metro-backpack-12l-sketch-iso.svg": {
+    "raw": "d577f412bb187925d4b97b28ca519477dc9e0c4f3454a5deb20c727da1cc3bef",
+    "frame": [0, 0, 790, 866],
+    "grid": 1,
+    "file": "4ac53f62d83d070359ca8662c6e283acecf9a22236cd2c5b90be96b4c89eaba4"
+  },
+  "alpaka-metro-backpack-12l-sketch-side.svg": {
+    "raw": "2d55c5e9d79a085d3f6d09f190261285806fa4a5269a06acd06dad821555d005",
+    "frame": [0, 0, 875, 992],
+    "grid": 1,
+    "file": "47fba7e46a1ed82a4fdc163af62bbf223559bfe34e3820e2dd4d2a7d2e685b5a"
+  }
+}

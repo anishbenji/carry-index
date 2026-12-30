@@ -1,0 +1,32 @@
+{
+  "rework-toshi-sling-5l-v2-sketch-back.svg": {
+    "raw": "c3e7f72d3d3f3495a5b23aa88f8f39274654f5a0b3e5902ac2005b4ab46aea3b",
+    "frame": [121, 73, 716, 454],
+    "grid": 1,
+    "file": "55f2270d131731a502b0664383f80dc280fd4bdceaa12939173c87048cf0e5ef"
+  },
+  "rework-toshi-sling-5l-v2-sketch-front.svg": {
+    "raw": "127b983ca1be097d4ede2cc36c34eda39a1ea29bbb3df2498e8b1dfa49baf364",
+    "frame": [83, 90, 1410, 908],
+    "grid": 1,
+    "file": "80ea6a6fb189571520cd614fdd997d86bb2246e36f6dcb9bc6130c6c0062c807"
+  },
+  "rework-toshi-sling-5l-v2-sketch-iso.svg": {
+    "raw": "0145f8726a00476d5525eaa89f22dc2296c9f3300e06a31479796d8506c7fac3",
+    "frame": [43, -20, 1083, 771],
+    "grid": 1,
+    "file": "86d78e10c663fbdafca5e5ccfa2684d8fe09ed3c669810b92a9f1718901629e1"
+  },
+  "rework-toshi-sling-5l-v2-sketch-open.svg": {
+    "raw": "ba728d8330236f0d112fe8307cca1d0d991e7ecc35e23d7d49d01a006debef67",
+    "frame": [411, 476, 1300, 1091],
+    "grid": 1,
+    "file": "17160bf117b0aa1a38b6ef8ab5e5f405848b9eec762228646effec88e650ad2d"
+  },
+  "rework-toshi-sling-5l-v2-sketch-side.svg": {
+    "raw": "0d9c542c3012393c9a1a464abfc79e1f0e009dc939138043f6e87f1f65bbd1fd",
+    "frame": [22, 41, 735, 1286],
+    "grid": 1,
+    "file": "2d6bcdf31a9d8c0109aa6cc7e1f6c148a123946d0dec8a1fa9d8c5f89653842c"
+  }
+}

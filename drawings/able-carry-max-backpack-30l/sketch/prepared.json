@@ -1,0 +1,32 @@
+{
+  "able-carry-max-backpack-30l-sketch-back.svg": {
+    "raw": "637949aae00d8d503f506a8e9490fbb9c7fef5fa0420146b35ebdeafdb4f0f4b",
+    "frame": [0, 0, 2227, 2500],
+    "grid": 1,
+    "file": "7c77a53a1665f59540779aa1f33e5a4b7bbcd6cc87eec4b4d4db20a6b38664d7"
+  },
+  "able-carry-max-backpack-30l-sketch-front.svg": {
+    "raw": "276ac213ea0d3422efef4fc4ecf0a8e1b6c5e11361fcf076231f154aaad6fa27",
+    "frame": [0, 0, 1548, 2500],
+    "grid": 1,
+    "file": "01adc09d51454be01fb6c223c4d4ca40c4ea985622ccd63f8b4092a36f0ed433"
+  },
+  "able-carry-max-backpack-30l-sketch-iso.svg": {
+    "raw": "6b71f9dddd55485b07b8719adbe52529e8fbdd42f9d82fdc048e5ce0c2122c09",
+    "frame": [0, 0, 1691, 2500],
+    "grid": 1,
+    "file": "afaef00b5bc22dd94493bc4e8ea9970e8b2baaf570499016e115435e58bb373d"
+  },
+  "able-carry-max-backpack-30l-sketch-open.svg": {
+    "raw": "b3520b0feaa00a0b67f0171240e6e927d64856807250d03d02bc4731a19989a0",
+    "frame": [0, 0, 1989, 2500],
+    "grid": 1,
+    "file": "34a53332878cdbbd20e0cf05e2a382f4b392dfce0d1c5f9d25595808091d7d64"
+  },
+  "able-carry-max-backpack-30l-sketch-side.svg": {
+    "raw": "f610ede603f9e75550f5073d2e701a274dc345448b055a98eb879aca87d102d5",
+    "frame": [0, 0, 1475, 2500],
+    "grid": 1,
+    "file": "4515c097e1130c46967afc115f8a132daedff059aa4c82db04418cd1a7fb76c7"
+  }
+}

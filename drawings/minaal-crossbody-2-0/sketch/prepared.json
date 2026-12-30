@@ -1,0 +1,26 @@
+{
+  "minaal-crossbody-2-0-sketch-back.svg": {
+    "raw": "d9e0e8bb4d50f4c7b9be0fd9fbf5dc28b03a1e626555be9f1ccf68489f5a9daf",
+    "frame": [0, 0, 4321, 2500],
+    "grid": 1,
+    "file": "eed7f7e535b012f9bce12ce332f6258737702df29b5faf25a309ba05a05a4dcd"
+  },
+  "minaal-crossbody-2-0-sketch-front.svg": {
+    "raw": "adfd05deb0924df102b2b32bf1f97621f9f47bb315f1ece749b607c0b6534533",
+    "frame": [0, 0, 5866, 2500],
+    "grid": 1,
+    "file": "937c3d733317df00bb87c043ada01841d2d598513e5e9365d742490869a24599"
+  },
+  "minaal-crossbody-2-0-sketch-iso.svg": {
+    "raw": "bed9773e720ccc7c316bc1f61b0f04d123a731f48c71bbfde5f14fb71c591f32",
+    "frame": [0, 0, 4713, 2500],
+    "grid": 1,
+    "file": "fd5c0b3aa062562ad23e618fd6185a69d3c7da84151104389a3c492ddc210976"
+  },
+  "minaal-crossbody-2-0-sketch-open.svg": {
+    "raw": "bc573e98cd58262a8a9c70354b7b8728e1679b75036527535a932b19c11a86f8",
+    "frame": [0, 0, 4845, 2500],
+    "grid": 1,
+    "file": "055f55f42972210d2f59c00a7502102a7e2228f8e1fde6af1dd025369b067a38"
+  }
+}

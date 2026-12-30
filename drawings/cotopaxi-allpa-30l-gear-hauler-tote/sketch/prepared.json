@@ -1,0 +1,26 @@
+{
+  "cotopaxi-allpa-30l-gear-hauler-tote-sketch-back.svg": {
+    "raw": "a6d221e1f5f00e115b28b9bba2acce9d5275ac3d6e7da1450f50b36c8fd72770",
+    "frame": [0, 951, 1927, 1549],
+    "grid": 1,
+    "file": "1472a1bbe96bc828e389e16e8ca1cd0cf275027bdebf456b8de1012c8fdb2532"
+  },
+  "cotopaxi-allpa-30l-gear-hauler-tote-sketch-front.svg": {
+    "raw": "3a93524c9456a00fffc92198c33cd9fb03ab750cd0db4a88960bb7a3080c3847",
+    "frame": [0, 0, 2014, 2500],
+    "grid": 1,
+    "file": "f5be82b496583f335b2a4aeb5fbff3d8bf46080c3ff04e44e2b0dde2b5ee8a84"
+  },
+  "cotopaxi-allpa-30l-gear-hauler-tote-sketch-iso.svg": {
+    "raw": "4a39baa3a6dc1f058a054d70fb872182a9e25c4be20d7b11d4de79341c8c1563",
+    "frame": [0, 0, 1902, 2500],
+    "grid": 1,
+    "file": "e8bb7ccf48c3bd6128e4199da322340e48654ca92c64d29a473b75974afab129"
+  },
+  "cotopaxi-allpa-30l-gear-hauler-tote-sketch-open.svg": {
+    "raw": "e455b416c92a5e8ab3c9177819833e91410d4676c7012695b2e723ebf87100d8",
+    "frame": [0, 0, 2308, 2500],
+    "grid": 1,
+    "file": "703ea53403e8dd8463219f35a0b38a5e7c41e2e9ea5893950f5a31353403dada"
+  }
+}

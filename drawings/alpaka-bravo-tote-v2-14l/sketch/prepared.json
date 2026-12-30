@@ -1,0 +1,26 @@
+{
+  "alpaka-bravo-tote-v2-14l-sketch-back.svg": {
+    "raw": "05e6402b100a1846da20611a3c31e8bfbea2c9c4d3b161f187cdea8ea7c95a66",
+    "frame": [178, 144, 705, 934],
+    "grid": 1,
+    "file": "a44a4161db01c9f34ec08c2b5518ed52759dab947cb89ab782e55847d6f2ef96"
+  },
+  "alpaka-bravo-tote-v2-14l-sketch-front.svg": {
+    "raw": "36d526fc7e9b02d9395f82250ea16e92cf4e7def41d4067a4e499eaabd95e4ec",
+    "frame": [171, 141, 720, 948],
+    "grid": 1,
+    "file": "5c1f6cdc38e9a760c112f34a80c926e7a4546e3a657d4cd33d258ef2890f0381"
+  },
+  "alpaka-bravo-tote-v2-14l-sketch-iso.svg": {
+    "raw": "f5b4c92e187e98ca985ca5ec32bbf170f6299a17d5800cd17436e84076d5baf2",
+    "frame": [217, 357, 550, 792],
+    "grid": 1,
+    "file": "190489109c2cd86c168c89972b982b1d8c8e36147206835e1a3a9f75bcc10d3c"
+  },
+  "alpaka-bravo-tote-v2-14l-sketch-open.svg": {
+    "raw": "28dc87e6777f108526ea7387e02cf58aea2c866b460bc995866da784c388a945",
+    "frame": [111, 65, 1000, 682],
+    "grid": 1,
+    "file": "2f06e637288e8ade2ca1d66cd9de56ef3d94ca9a5804d415b297d225e2bd943a"
+  }
+}

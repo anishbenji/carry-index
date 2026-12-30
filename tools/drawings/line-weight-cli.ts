@@ -1,24 +1,25 @@
 /**
- * Brings the lines of a set's committed drawings up to a mean width, given for each view in the units of its viewBox:
+ * Brings the lines of a set's drawings in the private store of raw ones up to a mean width, given for each view in the units of its viewBox:
  *
- *   bun tools/drawings/line-weight-cli.ts <set> <view>=<units> [<view>=<units>…]
+ *   bun tools/drawings/line-weight-cli.ts <set> <store> <view>=<units> [<view>=<units>…]
  *
  * For a line that is to be w px wide in a drawing shown h px high, that is w times the viewBox's height over h. No line
- * gets thinner, and a drawing already at its weight is left alone. `bun run size` then checks the files.
+ * gets thinner, and a drawing already at its weight is left alone. Then prepare the set with `prepare-cli.ts`;
+ * `bun run size` checks the files.
  */
 import { writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { REPO_ROOT } from "../../packages/checks/src/cli/root.ts";
 import { imageSource } from "./compare-cli.ts";
 import { atWeight } from "./line-weight.ts";
 import { readSketch, setArguments, sketchName } from "./sketches.ts";
 
-const usage = "line-weight-cli.ts <set> <view>=<units> [<view>=<units>…]";
+const usage = "line-weight-cli.ts <set> <store> <view>=<units> [<view>=<units>…]";
 /** The longer side of the render the lines are measured on, in px. */
 const RENDER_PX = 2400;
 
-const { set, folder: first, rest } = setArguments(process.argv.slice(2), usage);
-const goals = [first, ...rest].map((argument) => {
+const { set, folder: store, rest } = setArguments(process.argv.slice(2), usage);
+if (!rest.length) throw new Error(`usage: bun tools/drawings/${usage}`);
+const goals = rest.map((argument) => {
   const [, view, units] = /^([a-z0-9-]+)=(\d+(?:\.\d+)?)$/.exec(argument) ?? [];
   if (!view || !Number(units)) throw new Error(`usage: bun tools/drawings/${usage}`);
   return { name: sketchName(set, view), goal: Number(units) };
@@ -57,7 +58,7 @@ try {
       { ...imageSource(svg), side: RENDER_PX },
     );
 
-  const folder = join(REPO_ROOT, "drawings", set, "sketch");
+  const folder = join(store, set);
   for (const { name, goal } of goals) {
     const svg = readSketch(folder, name);
     if (svg === undefined) throw new Error(`${name}: missing`);

@@ -1,0 +1,32 @@
+{
+  "bellroy-transit-travel-pack-pro-sketch-back.svg": {
+    "raw": "d6e4b7c7a5aae65544c78446dcf77da8adc60956820612cc75e8cf3e125b7af8",
+    "frame": [0, 0, 1650, 2573],
+    "grid": 1,
+    "file": "95e0dc73716bdf2522f03155c3b5638e4f5aa9d54c19ee9dddbe7a1cfcb163ce"
+  },
+  "bellroy-transit-travel-pack-pro-sketch-front.svg": {
+    "raw": "34f00a2df12c0d0d8c316e96c1a9b9b7267e794d27229be5519db54453f19b90",
+    "frame": [0, 0, 1669, 2573],
+    "grid": 1,
+    "file": "dc9969bbd6bb0d2125edbc0ad7437a37f8388f207abfb9c7011897b7629376c9"
+  },
+  "bellroy-transit-travel-pack-pro-sketch-iso.svg": {
+    "raw": "eea9427254e4ec5554ced2cafa6ab7460e0b6d81e5b4584f452eb3a7bc286df1",
+    "frame": [0, 0, 1911, 2573],
+    "grid": 1,
+    "file": "759e8fff7fdd5116075a60a4c1b16e99ac4e3ba0d87a4be74bf488b28d903e0f"
+  },
+  "bellroy-transit-travel-pack-pro-sketch-open.svg": {
+    "raw": "279d6012f3451d22dbe1c895fc113b2b3004c7bca2ae535b4dbb25cadc21222a",
+    "frame": [0, 0, 3126, 2570],
+    "grid": 1,
+    "file": "7cf715cf0845147c02f551ddec8e9c117a66da2e6390d25ec931f7c7a16ce413"
+  },
+  "bellroy-transit-travel-pack-pro-sketch-side.svg": {
+    "raw": "b59b56a2e95ef0a4b8402ee84d652b01b9959830e7e14ebe2e8522b83d2dc21d",
+    "frame": [0, 0, 1605, 2573],
+    "grid": 1,
+    "file": "96d98e0d76ba49d473b91672561550226b6030493c55d8d5019d16749ac19547"
+  }
+}

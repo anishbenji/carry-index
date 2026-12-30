@@ -1,0 +1,26 @@
+{
+  "fyro-citta-sling-1l-sketch-back.svg": {
+    "raw": "4823e6fca4da927db96065ac151e8b783f6b56b05fab81ec69b24ba0c77f129d",
+    "frame": [45, 704, 1212, 613],
+    "grid": 3,
+    "file": "be68542316e7ebb95bb1e9c6d24be01e79cd3ba057ddaf38c74950d15c631a74"
+  },
+  "fyro-citta-sling-1l-sketch-front.svg": {
+    "raw": "8088fcb17db6d7462cb02d27301c882e0548ec492633f6dc99aaad04370077db",
+    "frame": [46, 96, 1107, 513],
+    "grid": 3,
+    "file": "4d250153024a32b2ee0b6a12daad4227911457ac5487d67d2cb2d2f081890dc1"
+  },
+  "fyro-citta-sling-1l-sketch-iso.svg": {
+    "raw": "3329bc16cbcd4e8d485513ea26691f962d35b6a137a0071fa0237a0de85e74d7",
+    "frame": [1242, 75, 1111, 570],
+    "grid": 3,
+    "file": "08628a55b6ee9bd0a41c77d02f5d8a23d8e590453f6c9da769d21d958c854bf5"
+  },
+  "fyro-citta-sling-1l-sketch-side.svg": {
+    "raw": "e7b5e9fa5b1b1790fb8f1b874fa8e2fd4b14d0d5e1bec5e19bf8f3069d2d314d",
+    "frame": [-8, -8, 378, 746],
+    "grid": 3,
+    "file": "43cad42007715bb5e95b798fefbd69693941427e3856b65ad3ec72c5f9ef582d"
+  }
+}

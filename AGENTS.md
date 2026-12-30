@@ -109,16 +109,22 @@ Signed-off line drawings wait in a local queue, `handoffs/_site-import/` in the 
 `README.md` is the runbook; where it disagrees with this file, the docs or an ADR, they win. A drawing that cannot meet
 its size limit is blocked; the limit never moves.
 
+**Drawings are prepared once, at import** (ADR-0062). This repository holds only prepared drawings, which the site serves
+unchanged, and a row for each in `drawings/<set>/sketch/prepared.json`. Raw drawings are in the raw store, a
+private repository: push a new one there before its pull request opens here. Never edit a drawing or a row by
+hand; run `tools/drawings/prepare-cli.ts --store <checkout of the raw store> <set>` after any change to a raw drawing.
+
 **The light content lane.** Content runs in its own lane, in parallel with site development. It never waits on that work
 and never rides along with it.
 
 - Separate branches and pull requests: content is never mixed into a feature, refactor or restructure, or the other
   way round.
-- Content is: files under `drawings/<set>/sketch/`; the set's rows in `apps/web/src/drawings.ts` (`DRAWINGS`,
+- Content is: files under `drawings/<set>/sketch/`, `prepared.json` included; the set's rows in `apps/web/src/drawings.ts` (`DRAWINGS`,
   `BODY_BOXES`, `BODY_CENTRES`, `BODY_EDGES`, `ISO_BODY_LENGTHS`, `DRAWING_FAMILIES`; an `ISO_SHARES` or `DRAWN_HEIGHTS` row, or a family's
   `reason`, needs the owner's OK) and in `apps/web/build/drawing-fingerprints.ts`; bag files
   in `data/bags/`, new or changed, and their catalogue approval; the sharing image
-  `apps/web/build/sharing/bags-<slug>-<hash>.png` of each bag the pull request adds or changes; `data/sections/`;
+  `apps/web/build/sharing/bags-<slug>-<hash>.png` of each bag the pull request adds or changes, and the entries this takes
+  off `apps/web/build/sharing-from-raw.json`; `data/sections/`;
   fabric notes in `content/`; and the change note.
 - Content is also a bag's rows in `data/sources.yaml`, `data/brands.yaml` and `data/materials.yaml`, a new bag's line
   in `data/published-addresses.json` and, for a type's first live bag, its short address there (`/<type id>` from

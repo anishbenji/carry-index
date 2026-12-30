@@ -1,0 +1,32 @@
+{
+  "piorama-delta-sketch-back.svg": {
+    "raw": "f313b4e06154880fa4cf0ec2c818dcd910c7ac996795bec5df8ae38e7e150382",
+    "frame": [0, 0, 1852, 2500],
+    "grid": 1,
+    "file": "ea09ff0101498982198b06bfdfa9e232e0263fcea50371fb5029fda0372c7557"
+  },
+  "piorama-delta-sketch-front.svg": {
+    "raw": "b6081a75054aad6d8a243139ef1a3ce08e33fa40e608e089f583c9a38851b25a",
+    "frame": [142, 109, 929, 1157],
+    "grid": 1,
+    "file": "3f3b9c360e73408a35fc73aaf91e88711f1f7c2490a1826d25c3578ae455a1f7"
+  },
+  "piorama-delta-sketch-iso.svg": {
+    "raw": "dc1509c1be7fdb79dc87922a11d9a33dcb890141706e4406b9222a7b74c79d51",
+    "frame": [1317, 157, 909, 1109],
+    "grid": 3,
+    "file": "006265e95fa5260eb6053ec75b76b60fde27be3bd99f75187c9355af59474f5a"
+  },
+  "piorama-delta-sketch-open.svg": {
+    "raw": "e4e662465ba4d587bc7810945594e005db7acbda569b878f8fe290c18ab829fc",
+    "frame": [0, 0, 1482, 2500],
+    "grid": 1,
+    "file": "8458a135f8d08cfa40108187325c829a2d3c205b2ca4ada8e75cce2701d04b21"
+  },
+  "piorama-delta-sketch-side.svg": {
+    "raw": "c50621427689198c139956f0985803339bfdc2ab3ece696f990af259cbe6dc92",
+    "frame": [1469, 1398, 774, 1116],
+    "grid": 1,
+    "file": "8713caf306e244449424a2b2a2c475d035de7f517976514adc4eb1913359b04d"
+  }
+}

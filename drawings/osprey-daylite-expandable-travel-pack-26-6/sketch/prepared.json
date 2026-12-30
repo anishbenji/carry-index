@@ -1,0 +1,26 @@
+{
+  "osprey-daylite-expandable-travel-pack-26-6-sketch-back.svg": {
+    "raw": "0bb212b5665ba221f765388ae537999c19bf09e1170ddfadc88089e978440049",
+    "frame": [0, 0, 1905, 2573],
+    "grid": 1,
+    "file": "2b03149b7c5f97deb834c74073d0bbcff41f3a019dc9cddab5242d335b882d07"
+  },
+  "osprey-daylite-expandable-travel-pack-26-6-sketch-front.svg": {
+    "raw": "b38d5682ff39e8bb90579dc7169b8e275d772f1967df8313c083fe40c3fc36de",
+    "frame": [0, 0, 1799, 2573],
+    "grid": 1,
+    "file": "272aeaaca9ac27c1d724a248c7b97cafc1c8af2827fe1d42c268f94df416b220"
+  },
+  "osprey-daylite-expandable-travel-pack-26-6-sketch-iso.svg": {
+    "raw": "1fdb8391dc0a13af8f8f56bf4424cd93071674d549f687816bc3f70e5ec37456",
+    "frame": [0, 0, 2053, 2573],
+    "grid": 1,
+    "file": "181b1451d3b96baa2834fb85df0fcf82b1d6099814037cbd6ff461c82e92a488"
+  },
+  "osprey-daylite-expandable-travel-pack-26-6-sketch-open.svg": {
+    "raw": "a81c0ffeb5658e5d765b9382aca327f38bb8518f55a2734c21f54ba6c0751f20",
+    "frame": [0, 0, 3430, 2573],
+    "grid": 1,
+    "file": "98512a579887937b8d18bc9d99bf795395d9a962d0d646e7581592197f69e0a2"
+  }
+}

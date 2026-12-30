@@ -1,0 +1,32 @@
+{
+  "dsptch-cinch-tote-25l-sketch-back.svg": {
+    "raw": "27ea7528dae60b1140e236c963981515a460f65abf23c6e994c4e1709a8cd2ed",
+    "frame": [195, 358, 1732, 1528],
+    "grid": 1,
+    "file": "a6b755d75dd6c8264e1a1045cee350320956b8d78c8d06b4ee9a5c212abd7768"
+  },
+  "dsptch-cinch-tote-25l-sketch-front.svg": {
+    "raw": "0667d0ff8800c15e76cccf6add483a4e4c3835ca4fd6bef2795846f3aa03119b",
+    "frame": [157, 356, 1686, 1531],
+    "grid": 1,
+    "file": "ef5cfd55dbbe8a07b3656b495c99ce4fd1a9961996d5aa25de93e7d5491c1ae7"
+  },
+  "dsptch-cinch-tote-25l-sketch-iso.svg": {
+    "raw": "e7fb54eb6a8f8e385dc5eec845e34df8cf3b7d85054df870e0829cea2e584500",
+    "frame": [261, 314, 1559, 1568],
+    "grid": 1,
+    "file": "332d1e6740def426159a790ffa8fb9c36168e41b51d46c2f2e55b2ce899722ed"
+  },
+  "dsptch-cinch-tote-25l-sketch-open.svg": {
+    "raw": "1a2ead524f2e81481d4580a64bffed2a400c0a6c36155d3e7f9585f2d55b37e9",
+    "frame": [198, 237, 1664, 1648],
+    "grid": 1,
+    "file": "9a7e2680e0d0f440822c7bbcb48bfc8a1d0e1619c8c2f04b3940f920411cff82"
+  },
+  "dsptch-cinch-tote-25l-sketch-side.svg": {
+    "raw": "5d3e123d66bc489f67318a36e4d1539f581eeb1558b1f84d3f4cb6fc35f3a22b",
+    "frame": [544, 346, 1096, 1543],
+    "grid": 1,
+    "file": "10555ec1d352b8299b50700e88110ffc27d458bfa205909bd85c3b9ff9854e81"
+  }
+}

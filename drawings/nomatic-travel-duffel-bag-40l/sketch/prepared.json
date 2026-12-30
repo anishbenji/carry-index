@@ -1,0 +1,32 @@
+{
+  "nomatic-travel-duffel-bag-40l-sketch-back.svg": {
+    "raw": "810a11cc41e7bd93a358ce60f329984e244107d319cd4ed330326c02b2f05015",
+    "frame": [0, 0, 3240, 4180],
+    "grid": 1,
+    "file": "83a226bda32784d2970fba68ce12edb8a7a2f2406a998e14cfbcb51af8c5b24d"
+  },
+  "nomatic-travel-duffel-bag-40l-sketch-front.svg": {
+    "raw": "85f774cf92a9c7d7762ef0baad89e9cb011190048ea057725c3cd0327bf5a4dc",
+    "frame": [0, 0, 2910, 4630],
+    "grid": 1,
+    "file": "d3ebc0179b1dc960a4888f23a739145f84300e46ae41865b5ba36870860ac3f2"
+  },
+  "nomatic-travel-duffel-bag-40l-sketch-iso.svg": {
+    "raw": "33cd24d42fbec140e1fa5fdebed6735ebc6cc0ca19727a0445e863cedceb3b59",
+    "frame": [0, 0, 3030, 4530],
+    "grid": 1,
+    "file": "09995942cbb9e3d9574e5a4dc27e06d060b4086d9c56dff55375c031ee599908"
+  },
+  "nomatic-travel-duffel-bag-40l-sketch-open.svg": {
+    "raw": "7b28dc960d658ec534d8585356c9ce4f2f7d3f53a0759481f47861b9d2d1e602",
+    "frame": [0, 0, 1990, 4225],
+    "grid": 1,
+    "file": "03977780245a7bab8899e3dd92190cdb8df0e8c64ec31e60f332b7f47b3c1153"
+  },
+  "nomatic-travel-duffel-bag-40l-sketch-side.svg": {
+    "raw": "cb16a94b55ebc930c83b71c5dd7deaf6cd62ae562d7ec06614fa0a98c2df71cd",
+    "frame": [0, 0, 3030, 4220],
+    "grid": 1,
+    "file": "343c9f977ebda7eda121ffde64d46f77365a4c1b476dc6bbacde251960869dd6"
+  }
+}

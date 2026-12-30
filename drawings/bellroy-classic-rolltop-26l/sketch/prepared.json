@@ -1,0 +1,20 @@
+{
+  "bellroy-classic-rolltop-26l-sketch-back.svg": {
+    "raw": "6db5f27208c764a51d2de8ba8785a321fa88de7f29cec4f017ccbb13ba176067",
+    "frame": [0, 0, 1189, 1645],
+    "grid": 1,
+    "file": "2d8a27ab3c535ef669b9f352c904ecd4e406a57a1ce84cbd2d991947034239b3"
+  },
+  "bellroy-classic-rolltop-26l-sketch-front.svg": {
+    "raw": "d7ecbb6c2e0298c86ee4ba1eed4fc17d53c8ec2a33a42a47115f2e9303786ee0",
+    "frame": [0, 0, 1264, 1615],
+    "grid": 1,
+    "file": "96fd2d31cfc9303d84e9f68d7749716f6dc442e68948d5d7f84b13e85329cc73"
+  },
+  "bellroy-classic-rolltop-26l-sketch-iso.svg": {
+    "raw": "46c714b1dc365031177d9bca97d88fe60decb281bee54da8ea974714f4f910f1",
+    "frame": [0, 0, 1323, 1642],
+    "grid": 1,
+    "file": "0fc0ade36b8aef7bd2afa3079dc6f84e4ed67d44601417c44e577f44a12ef777"
+  }
+}
