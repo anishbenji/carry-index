@@ -14,6 +14,7 @@ import {
   drawnSize,
   lineOver,
   PAGE_PAIR_WIDTH,
+  PAGE_STATE_PAIR_WIDTH,
   pageScale,
   rowWidth,
   stackRows,
@@ -25,7 +26,7 @@ import {
 } from "./drawing-scale.ts";
 import type { DrawingPanelSet } from "./drawing-sets.ts";
 import { drawingPanels } from "./drawing-sets.ts";
-import type { Drawing, DrawingSet } from "./drawings.ts";
+import type { Drawing, DrawingSet, PageSet } from "./drawings.ts";
 import { shiftClass } from "./drawings.ts";
 import { ESTIMATE, fabricGrade, formatCapacity, formatFabric, formatGrams, shownBase, shownFabrics } from "./format.ts";
 import {
@@ -642,7 +643,7 @@ function TiltedView(props: {
 const squareMm = (limit: number): number => (limit > 400 ? 100 : 50);
 
 /** What a panel's drawing is, or whose it is when the bag has several sets, and the size of the squares behind it. */
-function SketchCaption(props: { drawing: DrawingSet | undefined; sized: boolean; name?: string | undefined }) {
+function SketchCaption(props: { drawing: PageSet | undefined; sized: boolean; name?: string | undefined }) {
   const limit = props.sized && props.drawing?.limit;
   return (
     <span>
@@ -700,7 +701,7 @@ function DrawingPanel(props: {
   model: PublicModel;
   builds: readonly PublicBuild[];
   multi: Panes;
-  drawing: DrawingSet | undefined;
+  drawing: PageSet | undefined;
   /** One of a bag's several sets, which its captions name. */
   panel?: DrawingPanelSet | undefined;
   page?: PagePanel | undefined;
@@ -710,7 +711,8 @@ function DrawingPanel(props: {
   const labelled = drawnBuilds(set, props.builds);
   const size = set ? drawnSize(set, dims, page?.times) : { linePx: 0, bodyPx: 0, isoPx: 0, rowIsoPx: 0 };
   const { bodyPx, pxPerMm } = size;
-  const most = page ? PAGE_PAIR_WIDTH : DRAWING_PAIR_WIDTH;
+  const state = set?.lengthMm !== undefined;
+  const most = state ? PAGE_STATE_PAIR_WIDTH : page ? PAGE_PAIR_WIDTH : DRAWING_PAIR_WIDTH;
   const order = drawingViews(set).map(([key]) => key);
   const rows = viewRows(set, size, most, props.builds);
   const stacked = rows.every((row) => row.length === 1);
@@ -820,7 +822,10 @@ function DrawingPanel(props: {
   const extras = page ? (set?.open ?? (set?.packed ? [{ ...set.packed, label: "Packed" }] : [])) : [];
   const alone = extras.length > 0 && !page?.slides;
   const panel = (
-    <figure class={alone ? undefined : page ? "draw" : "draw listing-draw"} data-bp={page?.shownFor}>
+    <figure
+      class={alone ? undefined : page ? `draw${state ? " state" : ""}` : "draw listing-draw"}
+      data-bp={page?.shownFor}
+    >
       <Show when={set} fallback={<p class="no-draw">No drawing yet.</p>}>
         {page ? (
           <div class="drawing-strip">

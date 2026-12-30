@@ -3,7 +3,7 @@ import type { InputReader } from "../../../packages/deploy/src/repo-read.ts";
 import { inputReader, RepoInputError } from "../../../packages/deploy/src/repo-read.ts";
 import { checkDrawnSizes } from "../src/drawing-scale.ts";
 import { setKey } from "../src/drawing-sets.ts";
-import type { BodyBox, BodyBoxes, BodyCentre, Drawing, DrawingSet, Tilt, ViewBox } from "../src/drawings.ts";
+import type { BodyBox, BodyBoxes, BodyCentre, Drawing, DrawingSet, PageSet, Tilt, ViewBox } from "../src/drawings.ts";
 import {
   absentViews,
   BODY_BOXES,
@@ -21,6 +21,7 @@ import {
   ISO_BODY_LENGTHS,
   ISO_SHARES,
   OPEN_VIEWS,
+  STATE_LENGTHS,
   VIEWS,
 } from "../src/drawings.ts";
 import { BODY_FINGERPRINTS } from "./drawing-fingerprints.ts";
@@ -848,14 +849,24 @@ export function viewBoxOf(svg: string): ViewBox {
 }
 
 /**
- * The viewBox of a cleaned drawing trimmed to its ink: every point of its paths, curve handles included, and half the
- * stroke round them, out to whole units. White and `none` fills are no ink. Throws on anything but upright paths of
- * absolute points, each stroked one with its own stroke width: untrimmed, its width line would stand too low.
+ * The viewBox of a cleaned drawing trimmed to its ink: every point of its paths, its curves as far as they reach, and
+ * half the stroke round them, out to whole units. White and `none` fills are no ink. Throws on anything but upright
+ * paths of absolute points, each stroked one with its own stroke width: untrimmed, its width line would stand too low.
  */
 export function inkFrame(cleaned: string): ViewBox {
   const [left, top, right, bottom] = inkBounds(cleaned);
   const [x, y] = [Math.floor(left), Math.floor(top)];
   return [x, y, Math.ceil(right) - x, Math.ceil(bottom) - y];
+}
+
+/** The least and the most one coordinate of a cubic curve reaches, from its start `a`, handles `b` and `c`, and end `d`. */
+function curveEnds(a: number, b: number, c: number, d: number): [number, number] {
+  // The curve turns where its slope, p·t² + q·t + r, is 0; this form of the roots also holds when p is 0.
+  const [p, q, r] = [d - 3 * c + 3 * b - a, 2 * (c - 2 * b + a), b - a];
+  const k = -(q + (q < 0 ? -1 : 1) * Math.sqrt(q * q - 4 * p * r)) / 2;
+  const turns = [k / p, r / k].filter((t) => t > 0 && t < 1);
+  const at = turns.map((t) => (1 - t) ** 3 * a + 3 * (1 - t) ** 2 * t * b + 3 * (1 - t) * t ** 2 * c + t ** 3 * d);
+  return [Math.min(a, d, ...at), Math.max(a, d, ...at)];
 }
 
 /** The left, top, right and bottom of a drawing's ink. Relative steps, as in a prepared drawing, only when asked for. */
@@ -882,13 +893,34 @@ function inkBounds(cleaned: string, relative = false): [number, number, number, 
     // Where a relative step counts from, and where the path goes back to when it closes.
     let [fromX, fromY, startX, startY] = [0, 0, 0, 0];
     let [letter, i, x, y] = ["", 0, 0, 0];
+    // The last handle of a `C` or `S`, which the next `S` mirrors. A curve is read whole, all the numbers it takes.
+    let [handleX, handleY, takes] = [0, 0, 0];
+    const curve: number[] = [];
     for (const [token] of d.matchAll(/[A-Za-z]|-?(?:\d+\.?\d*|\.\d+)/g)) {
       if (token >= "A") {
-        [letter, i] = [token, 0];
+        if (letter !== "C" && letter !== "S") [handleX, handleY] = [fromX, fromY];
+        [letter, i, takes] = [token, 0, token === "C" ? 6 : "QqS".includes(token) ? 4 : 0];
         if (token === "z" || token === "Z") [fromX, fromY] = [startX, startY];
         continue;
       }
       const isStep = letter >= "a";
+      if (takes) {
+        // Both points of a relative curve count from where the curve starts.
+        curve.push(Number(token) + (isStep ? (curve.length % 2 ? fromY : fromX) : 0));
+        if (curve.length < takes) continue;
+        const points = curve.splice(0);
+        const [[qx = 0, qy = 0], [endX = 0, endY = 0]] = [points, points.slice(-2)];
+        if (letter === "S") points.unshift(2 * fromX - handleX, 2 * fromY - handleY);
+        // A `Q` is the `C` with handles two thirds of the way from its ends to its one.
+        else if (takes === 4)
+          points.unshift(...[fromX + 2 * qx, fromY + 2 * qy, endX + 2 * qx, endY + 2 * qy].map((n) => n / 3));
+        const [x1 = 0, y1 = 0, x2 = 0, y2 = 0] = points;
+        const [across, down] = [curveEnds(fromX, x1, x2, endX), curveEnds(fromY, y1, y2, endY)];
+        [left, right] = [Math.min(left, across[0] - stroke), Math.max(right, across[1] + stroke)];
+        [top, bottom] = [Math.min(top, down[0] - stroke), Math.max(bottom, down[1] + stroke)];
+        [handleX, handleY, fromX, fromY] = [x2, y2, endX, endY];
+        continue;
+      }
       if (i % 2 === 0) {
         x = Number(token) + (isStep ? fromX : 0);
         if (x - stroke < left) left = x - stroke;
@@ -897,8 +929,7 @@ function inkBounds(cleaned: string, relative = false): [number, number, number, 
         y = Number(token) + (isStep ? fromY : 0);
         if (y - stroke < top) top = y - stroke;
         if (y + stroke > bottom) bottom = y + stroke;
-        // Both points of a relative curve count from where the curve starts.
-        if (letter !== "q" || i % 4 === 3) [fromX, fromY] = [x, y];
+        [fromX, fromY] = [x, y];
         if (i === 1 && (letter === "m" || letter === "M")) [startX, startY] = [x, y];
       }
       i++;
@@ -1029,6 +1060,7 @@ type DrawnModel = {
     label?: string | undefined;
     version?: string | undefined;
     expanded?: true | undefined;
+    state?: string | undefined;
   }[];
   builds?: readonly {
     slug?: string;
@@ -1041,9 +1073,9 @@ type DrawnModel = {
  * Each set a bag has as a model of its own, under its key in `DRAWINGS` (`setKey`), with the sizes it is drawn for. A bag
  * with several shows them together, so each is `whole`: a row that is not a file of its own set stops the build.
  */
-function drawnSets(model: DrawnModel): (DrawnModel & { whole?: true })[] {
+function drawnSets(model: DrawnModel): (DrawnModel & { whole?: true; state?: true })[] {
   const { slug, drawings, builds = [] } = model;
-  if (!drawings.some(({ version, expanded }) => version || expanded)) return [model];
+  if (!drawings.some(({ version, expanded, state }) => version || expanded || state)) return [model];
   const claimed = new Set(drawings.map(({ version }) => version));
   return [...new Set(drawings.map((row) => setKey(slug, row)))].map((key) => {
     const rows = drawings.filter((row) => setKey(slug, row) === key);
@@ -1056,14 +1088,18 @@ function drawnSets(model: DrawnModel): (DrawnModel & { whole?: true })[] {
     // The open views are checked with every bag's, in `loadDrawings`.
     const stray = rows.find(({ view, file }) => view !== "open" && !files.includes(`${view} ${file}`));
     if (stray) throw new Error(`${key}: ${stray.file} is not the ${stray.view} view of its drawing set, ${code}`);
-    const { version, expanded } = rows[0] ?? {};
+    const { version, expanded, state } = rows[0] ?? {};
     return {
       slug: key,
       whole: true as const,
+      ...(state && { state: true as const }),
       drawings: rows,
-      builds: expanded
-        ? builds.map(({ expandsTo }) => ({ dimensionsMm: expandsTo?.size?.mm ?? null }))
-        : builds.filter((b) => (version ? version === b.slug : !claimed.has(b.slug))),
+      // The bag's published sizes are not of a state.
+      builds: state
+        ? []
+        : expanded
+          ? builds.map(({ expandsTo }) => ({ dimensionsMm: expandsTo?.size?.mm ?? null }))
+          : builds.filter((b) => (version ? version === b.slug : !claimed.has(b.slug))),
     };
   });
 }
@@ -1114,8 +1150,11 @@ export function loadDrawings(
   bodyEdges: typeof BODY_EDGES | undefined = bodyBoxes === BODY_BOXES ? BODY_EDGES : undefined,
   isoShares: typeof ISO_SHARES = ISO_SHARES,
   isoBodies: typeof ISO_BODY_LENGTHS = bodyBoxes === BODY_BOXES ? ISO_BODY_LENGTHS : {},
+  stateLengths: typeof STATE_LENGTHS = STATE_LENGTHS,
 ): {
   sets: Record<string, DrawingSet>;
+  /** The sets of the bags' states, kept apart so that only a bag's own page can draw one. */
+  states: Record<string, PageSet>;
   files: Map<string, string>;
   sources: string[];
   /** Each bag's sharing drawing, its three-quarter view or else its front, in its raw frame. */
@@ -1130,6 +1169,7 @@ export function loadDrawings(
     ["BODY_EDGES", bodyEdges ?? {}],
     ["ISO_SHARES", isoShares],
     ["ISO_BODY_LENGTHS", isoBodies],
+    ["STATE_LENGTHS", stateLengths],
   ] as const) {
     for (const code of Object.keys(table)) {
       if (!codes.has(code)) throw new Error(`${name} lists "${code}", which is not a drawing set in DRAWINGS`);
@@ -1147,6 +1187,7 @@ export function loadDrawings(
   // Without its middles a set's width and depth lines would sit under the sketch, straps and all.
   for (const code of codes) if (!bodyCentres[code]) throw new Error(`the drawing set "${code}" is not in BODY_CENTRES`);
   const sets: Record<string, DrawingSet> = {};
+  const states: Record<string, PageSet> = {};
   const pictures = new Map<string, string>();
   const files = new Map<string, string>();
   // Every drawing is read through the repository's guarded reader (35 r9); `sources` is what it read.
@@ -1173,11 +1214,18 @@ export function loadDrawings(
   const sizes = new Map(models.map(({ slug, builds = [] }) => [slug, builds.map((build) => build.dimensionsMm)]));
   const bags = new Map(models.map(({ slug, bag }) => [slug, bag]));
   const whole = new Set(models.flatMap((model) => (model.whole ? [model.slug] : [])));
+  const stateKeys = new Set(models.flatMap((model) => (model.state ? [model.slug] : [])));
   for (const [slug, code] of Object.entries(DRAWINGS)) {
     const listed = approved.get(slug) ?? [];
     const isApproved = (view: CatalogueView) =>
       listed.some((d) => d.view === CATALOGUE_VIEW[view] && d.file === drawingFile(code, view));
     const absent = absentViews(bodyCentres[code]);
+    const lengthMm = stateLengths[code];
+    const measured = stateKeys.has(slug) ? Number.isInteger(lengthMm) && Number(lengthMm) > 0 : lengthMm === undefined;
+    if (approved.has(slug) && !measured)
+      throw new Error(`${code}: every state of a bag, and no other set, needs its length in whole mm in STATE_LENGTHS`);
+    if (approved.has(slug) && absent.includes("front") && !stateKeys.has(slug))
+      throw new Error(`${code}: only a state of a bag may be a ¾ alone`);
     const noSide = absent.includes("side");
     for (const view of absent)
       if (listed.some((d) => d.view === CATALOGUE_VIEW[view]) || bodyBoxes[code]?.[view])
@@ -1267,7 +1315,8 @@ export function loadDrawings(
       const limit = drawingClass(bag?.slug ?? slug, opening);
       if (limit) set.limit = limit;
       const drawnMm = DRAWN_HEIGHTS[bag?.slug ?? slug];
-      if (drawnMm) set.drawnMm = drawnMm;
+      if (drawnMm && !lengthMm) set.drawnMm = drawnMm;
+      if (lengthMm) set.lengthMm = lengthMm;
       if (bodyEdges && published.some((size) => size && size.width > size.height))
         checkBodyEdges(edges, bodyCentres[code]?.front);
     } catch (error) {
@@ -1292,23 +1341,26 @@ export function loadDrawings(
         set.iso.body = isoBody;
       }
       const { front, side: profile, back, iso: perspective, ...extra } = set;
-      if (profile)
-        sets[slug] = {
-          front,
-          side: profile,
-          ...(back && { back }),
-          ...(perspective && { iso: perspective }),
-          ...extra,
-        };
-      else if (perspective) sets[slug] = { front, ...(back && { back }), iso: perspective, ...extra };
-      else sets[slug] = { front, ...extra };
+      const drawn: DrawingSet = profile
+        ? { front, side: profile, ...(back && { back }), ...(perspective && { iso: perspective }), ...extra }
+        : perspective
+          ? { front, ...(back && { back }), iso: perspective, ...extra }
+          : { front, ...extra };
+      if (stateKeys.has(slug)) {
+        states[slug] = drawn;
+        continue;
+      }
+      sets[slug] = drawn;
       try {
         // No list draws the expanded bag, and `pageScale` limits how wide its own page draws it.
-        if (!listed.some(({ expanded }) => expanded)) checkDrawnSizes(sets[slug], published);
+        if (!listed.some(({ expanded }) => expanded)) checkDrawnSizes(drawn, published);
       } catch (error) {
         throw new Error(`${drawingFile(code, "front")}: ${error instanceof Error ? error.message : String(error)}`);
       }
+    } else if (set.iso) {
+      const { front: _front, side: _side, back: _back, iso, ...extra } = set;
+      states[slug] = { iso, ...extra };
     }
   }
-  return { sets, files, sources: [...sources], pictures };
+  return { sets, states, files, sources: [...sources], pictures };
 }

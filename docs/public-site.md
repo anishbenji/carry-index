@@ -388,7 +388,11 @@ fabric family notes) is in `src/pages.tsx`.
   (the bag at the size it expands to). `DRAWINGS` lists such a set as `<slug>#<version>` or `<slug>#expanded`
   (`src/drawing-sets.ts`), and the build stops when one of a bag's several sets loses a drawing. The bag page draws each
   set, named in its caption: the version switch and the full-size viewer show the chosen version's, both sizes of an
-  expanding bag always show, at one scale (`pageScale`), and the airline check asks which size. A card and the
+  expanding bag always show, at one scale (`pageScale`), and the airline check asks which size. A `state` ("Backpack",
+  "46 L") on rows of a bag with one version is one more set, `<slug>#<state>`, that only the bag's own page draws
+  (`pagePanels`): after the others, at their scale, to the length in `STATE_LENGTHS`, with the state as its caption and no
+  size printed. A state may be a ¾ alone. With no height line to keep room for, its rows are padded alike on both sides
+  (`panelRules`), so a wider pair fits (`PAGE_STATE_PAIR_WIDTH`). A card and the
   sharing image draw the set of the version the bag opens on, at its smaller size. A card keeps that drawing, its
   caption and the sizes of a version it is true of when a version with a set of its own is chosen.
 - Every page, the fabric notes, glossary, about and sources pages included, has the one v29 header: the wordmark, a
@@ -495,6 +499,7 @@ they are prepared (`tools/drawings/optimise-cli.ts`): rounded to tenths and simp
 2,000 x 2,000 px (4 Mpx) whatever the viewBox. A prepared drawing must differ from the one it was written from (the grid's, or the raw one) by less than a
 0.003 px move of it does (single-precision rounding of the relative steps), and a drawing on the grid from the
 raw one by less than the larger of both diagonal moves of a sixth of a unit each way does, in pixels changed and in the largest change (the grid's rounding).
+It is also painted cut off at its own frame, as a page shows it: a frame that cuts off ink, such as the point of a sharp corner, refuses the drawing.
 `e2e/prepared-drawings.spec.ts` tests that comparison on small drawings.
 
 The listing's cards load every approved view lazily. A bag page's sketch

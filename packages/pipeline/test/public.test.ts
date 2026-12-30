@@ -555,6 +555,69 @@ it("exports drawings that are true of some versions only", () => {
   expect(() => drawings(drawingSet("heavy", heavy), MODEL)).toThrow(/sketch-back\.svg must be owned and on file/);
 });
 
+it("exports the drawings of a bag's other states, each under its own caption, on a bag of one version", () => {
+  const heavyFrom = MODEL.indexOf("- id: example-pack-30l-heavy");
+  const nylonFrom = MODEL.indexOf("- id: example-pack-30l-nylon");
+  const one = (MODEL.slice(0, heavyFrom) + MODEL.slice(nylonFrom))
+    .replace(/^features:[\s\S]*/m, "")
+    .replace("    permission: none", "    permission: own");
+  const drawings = (rows: string, model = one) =>
+    exported(input({ drawings: SET_FILES }, [model.replace("  photos:", `${rows}  photos:`)])).models[0]?.drawings;
+  const large = drawingSet("large", "state: 46 L", ["three-quarter"]);
+  const worn = drawingSet("heavy", "state: Backpack");
+  expect(drawings(large + worn)?.flatMap(({ state, view }) => (state ? [[state, view]] : []))).toEqual([
+    ["46 L", "three-quarter"],
+    ["Backpack", "front"],
+    ["Backpack", "side"],
+    ["Backpack", "three-quarter"],
+  ]);
+  for (const [rows, reason] of [
+    [drawingSet("large", "state: Backpack\n    expanded: true"), /not of a version or of the expanded bag too/],
+    [drawingSet("large", "state: Backpack\n    version: example-pack-30l-light"), /not of a version/],
+    [worn + drawingSet("large", "state: Backpack"), /has a view twice/],
+    [drawingSet("missing", "state: Backpack"), /owned and on file/],
+  ] as const)
+    expect(() => drawings(rows), rows).toThrow(reason);
+  const several = MODEL.replace("    permission: none", "    permission: own");
+  expect(() => drawings(worn, several)).toThrow(/a bag with one version/);
+  // Its page names the bag's usual set by its volume, and draws the states at the scale of its size.
+  const unstated = one.replace("  volume_l: 30\n", "  volume_l: not_stated\n");
+  const unsized = one
+    .replace(/ {2}dims_cm:\n(?: {4}.*\n){3}/, "")
+    .replace(/ {4}dims:\n(?: {6}.*\n)+/, "")
+    .replace("weight_g, dims_cm", "weight_g");
+  for (const model of [unstated, unsized]) {
+    expect(model).not.toBe(one);
+    expect(() => drawings("", model)).not.toThrow();
+    expect(() => drawings(worn, model)).toThrow(/a drawing state needs the bag's volume and its size/);
+  }
+});
+
+it.each([
+  "Order EX-1042",
+  "Example Person",
+  "EX 1042 L",
+  "46",
+  "046 L",
+  "0 L",
+  "1042 L",
+  "46 l",
+  "46L",
+  "BACKPACK",
+  "backpack",
+  "Backpack ",
+  "",
+])("refuses the drawing state %j, a volume or a listed word being the only ones, and does not repeat it", (caption) => {
+  const build = () =>
+    exported(
+      input({ drawings: SET_FILES }, [
+        MODEL.replace("  photos:", `${drawingSet("large", `state: ${JSON.stringify(caption)}`)}  photos:`),
+      ]),
+    );
+  expect(build).toThrow(/drawings\.\d+\.state/);
+  if (caption) expect(build).not.toThrow(caption);
+});
+
 it("exports the size a bag expands to only whole: its size, its check and its drawings, on a bag of one version", () => {
   const heavyFrom = MODEL.indexOf("- id: example-pack-30l-heavy");
   const nylonFrom = MODEL.indexOf("- id: example-pack-30l-nylon");

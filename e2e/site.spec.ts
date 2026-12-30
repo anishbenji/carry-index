@@ -3,7 +3,7 @@ import AxeBuilder from "@axe-core/playwright";
 import type { CDPSession, Page, Request } from "@playwright/test";
 import { expect, test } from "@playwright/test";
 import { drawingViews } from "../apps/web/src/drawing-scale.ts";
-import type { DrawingSet } from "../apps/web/src/drawings.ts";
+import type { PageSet } from "../apps/web/src/drawings.ts";
 import { buildStatus, modelSummary } from "../apps/web/src/view.ts";
 import { readPhotos } from "../packages/pipeline/src/catalogue.ts";
 import { BAGS_PAGES } from "./bags-pages.ts";
@@ -304,7 +304,7 @@ async function checkEarlyRequests(page: Page, checked: EarlyPage): Promise<void>
     }, controlsFor(path).source);
   const origin = new URL(page.url()).origin;
   const sets = exportedDrawingSets();
-  const drawingSources = (bag: DrawingSet | undefined) =>
+  const drawingSources = (bag: PageSet | undefined) =>
     [
       ...drawingViews(bag).map(([, drawing]) => drawing),
       ...(bag?.open ?? []),

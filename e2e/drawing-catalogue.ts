@@ -7,10 +7,10 @@ import { loadDrawings, viewBoxOf } from "../apps/web/build/drawings.ts";
 import { isBackpack } from "../apps/web/build/later-cards.ts";
 import { PREPARED_ROWS, readRows } from "../apps/web/build/prepared-drawings.ts";
 import { combinedListings } from "../apps/web/src/directory.ts";
-import { drawingViews } from "../apps/web/src/drawing-scale.ts";
+import { drawingViews, pageScale } from "../apps/web/src/drawing-scale.ts";
 import type { DrawingPanelSet } from "../apps/web/src/drawing-sets.ts";
-import { drawingPanels, openingKey, setKey } from "../apps/web/src/drawing-sets.ts";
-import type { Drawing, View, ViewBox } from "../apps/web/src/drawings.ts";
+import { openingKey, pagePanels, setKey } from "../apps/web/src/drawing-sets.ts";
+import type { Drawing, PageSet, View, ViewBox } from "../apps/web/src/drawings.ts";
 import { DRAWN_HEIGHTS, drawingFile } from "../apps/web/src/drawings.ts";
 import { FABRIC_PAGES, listPath } from "../apps/web/src/routes.ts";
 import type { PublicModel } from "../packages/schema/src/public.ts";
@@ -21,7 +21,7 @@ const REPO = fileURLToPath(new URL("../", import.meta.url));
 let cachedPath: string | undefined;
 let cachedModels: readonly PublicModel[] | undefined;
 let cachedListing: readonly PublicModel[] | undefined;
-let cachedSets: ReturnType<typeof loadDrawings>["sets"] | undefined;
+let cachedSets: Readonly<Record<string, PageSet>> | undefined;
 
 function parseModels(raw: string, source: string): readonly PublicModel[] {
   const parsed = JSON.parse(raw) as { models?: unknown; listing?: unknown };
@@ -90,7 +90,7 @@ export function backpacksByWeight(family?: string, heaviestFirst = false): strin
   return bags.map(({ id }) => id);
 }
 
-/** The bag a set in `DRAWINGS` belongs to: its key is the bag's slug, or `<slug>#<version>` for one version's own set. */
+/** The bag a set in `DRAWINGS` belongs to: its key is the bag's slug, or that, `#` and what the set is of (`setKey`). */
 export function bagOfSet(key: string): PublicModel {
   const slug = key.replace(/#.*/, "");
   const model = exportedModels().find((each) => each.slug === slug);
@@ -102,23 +102,30 @@ export function bagOfSet(key: string): PublicModel {
 export function setDrawings(key: string): PublicModel["drawings"] {
   const { slug, drawings } = bagOfSet(key);
   const rows = drawings.filter((row) => setKey(slug, row) === key);
-  if (!rows.length && key !== slug) throw new Error(`${key}: the catalogue has no drawings of this version`);
+  if (!rows.length && key !== slug) throw new Error(`${key}: the catalogue has no drawings of this set`);
   return rows;
 }
 
+/** Whether a set is of the bag in another state, whose size no source gives: its panel draws no size line. */
+export const isState = (key: string): boolean => setDrawings(key).some(({ state }) => state !== undefined);
+
+/** The view a set opens with: its front, or a state's ¾ where that is its only drawing. */
+export const firstView = (key: string): "front" | "iso" =>
+  isState(key) && recordedViews(key).join() === "iso" ? "iso" : "front";
+
 /** The panel a bag's page shows a set in; undefined for a bag with one set, whose panel names no version. */
 export function setPanel(key: string): DrawingPanelSet | undefined {
-  const panels = drawingPanels(bagOfSet(key));
+  const panels = pagePanels(bagOfSet(key));
   const panel = panels.find((each) => each.key === key);
   if (panels.length && !panel) throw new Error(`${key}: its bag's page has no panel for it`);
   return panel;
 }
 
-/** The sets a bag's page shows along with this one, itself included, in its order: both sizes of an expanding bag. */
+/** The sets a bag's page shows along with this one, itself included, in its order: both sizes of an expanding bag, and its other states. */
 export function setsShown(key: string): string[] {
   const place = setPanel(key)?.places[0];
   if (place === undefined) return [key];
-  return drawingPanels(bagOfSet(key))
+  return pagePanels(bagOfSet(key))
     .filter(({ places }) => places.includes(place))
     .map((panel) => panel.key);
 }
@@ -138,9 +145,13 @@ export function approvedViews(key: string): string[] {
 export const recordedViews = (key: string): string[] =>
   approvedViews(key).map((file) => /-sketch-(\w+)\.svg$/.exec(file)?.[1] ?? file);
 
-export function exportedDrawingSets() {
+/** Every set of the site, those of the bags' other states included. */
+export function exportedDrawingSets(): Readonly<Record<string, PageSet>> {
   const models = exportedModels();
-  if (cachedSets === undefined) cachedSets = loadDrawings(REPO, [...models]).sets;
+  if (cachedSets === undefined) {
+    const { sets, states } = loadDrawings(REPO, [...models]);
+    cachedSets = { ...sets, ...states };
+  }
   return cachedSets;
 }
 
@@ -166,14 +177,21 @@ export function drawingFrames(code: string, view: View): { whole: ViewBox; trim:
 /**
  * How tall a set's ¾ should be beside the views `painted` with it (ADR-0061): its longest side is as long as the
  * front's, or its approved share of it, or its body is as long as the front's body where its length is recorded. On a
- * phone's row it is at most 1.75 times as tall as the tallest other view.
+ * phone's row it is at most 1.75 times as tall as the tallest other view. A state's only view is as long as its length
+ * (`STATE_LENGTHS`) at its page's scale, times the `zoom` of the screen.
  */
 export function drawnIsoHeight(
   slug: string,
   painted: readonly { src: string | null; height: number }[],
   phone: boolean,
+  zoom = 1,
 ): number {
-  const { front, iso } = exportedDrawingSets()[slug] ?? {};
+  const sets = exportedDrawingSets();
+  const { front, iso, lengthMm, limit } = sets[slug] ?? {};
+  if (!front && iso && lengthMm && limit) {
+    const panels = pagePanels(bagOfSet(slug)).map((panel) => ({ ...panel, set: sets[panel.key] }));
+    return (((192 * zoom * pageScale(panels)) / limit) * lengthMm * iso.height) / Math.max(iso.width, iso.height);
+  }
   const others = painted.filter(({ src }) => src !== iso?.src).map(({ height }) => height);
   const drawn = painted.find(({ src }) => src === front?.src)?.height;
   if (!front || !iso || !drawn) throw new Error(`${slug}: no front and ¾ drawn`);
@@ -194,7 +212,7 @@ export const sizeDrawn = <S extends { height: number }>(key: string, size: S): S
 
 /** A height line over the body beside it: a bag wider than tall is drawn by its width, and its line by its height. */
 export function heightLineShare(key: string, size: { height: number; width: number } | null | undefined): number {
-  const aspect = exportedDrawingSets()[key]?.front.aspect;
+  const aspect = exportedDrawingSets()[key]?.front?.aspect;
   if (!size || !aspect) return 1;
   const { height, width } = sizeDrawn(key, size);
   return width > height ? (height * aspect) / width : 1;
