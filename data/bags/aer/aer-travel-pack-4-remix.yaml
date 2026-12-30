@@ -96,7 +96,7 @@ variants:
         source: aer-travel-pack-4-remix
         basis: page
         method: Maker US product page, full specs and features
-        fields: [name, fabric.shell, fabric.lining, volume_l, dims_cm, laptop, opening, price, release, colourways]
+        fields: [name, fabric.shell, fabric.lining, volume_l, weight_g, dims_cm, laptop, opening, price, release, colourways]
       - date: '2026-12-29'
         source: aer-travel-pack-4-remix-uk
         basis: page

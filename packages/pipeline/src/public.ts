@@ -611,10 +611,14 @@ function imperialWeightOf(variant: Variant, grams: number, where: string): Publi
   return { pounds: imperial.lb, asPrinted, converted: imperial.from === "converted" };
 }
 
-function weightFromOf({ units, record }: Variant, where: string): Pick<PublicBuild, "weightFrom"> {
-  if (![units?.weight?.metric.from, units?.weight?.imperial?.from].includes("other-source")) return {};
+/** Whether the weight is a review's or a shop's own, not the maker's (`other-source` in `units.weight`). */
+const weightIsOtherSources = ({ units }: Variant): boolean =>
+  [units?.weight?.metric.from, units?.weight?.imperial?.from].includes("other-source");
+
+function weightFromOf(variant: Variant, where: string): Pick<PublicBuild, "weightFrom"> {
+  if (!weightIsOtherSources(variant)) return {};
   // No page credits a comparison-only version's weight, so nothing would name the source.
-  if (record === "comparison")
+  if (variant.record === "comparison")
     throw new InputError(`${where}: a comparison-only version cannot take its weight from another source`);
   return { weightFrom: "other-source" };
 }
@@ -727,6 +731,8 @@ function millimetres(cm: number, where: string): number {
   return Math.round(mm);
 }
 
+type Credit = { date: string; source: string; ref: ReferenceRef };
+
 class Context {
   readonly cited = new Map<string, ReferenceRef>();
   /** Every version's own pages, in every model file: a card may quote only its own version's. */
@@ -781,14 +787,33 @@ class Context {
    * source's kind), with its source; on the same
    * date the later entry in the file wins, as the newer reading.
    */
-  checkFor(variant: Variant, field: string, where: string): { date: string; ref: ReferenceRef } | undefined {
+  checkFor(variant: Variant, field: string, where: string): Credit | undefined {
     let latest: { date: string; source: string } | undefined;
     for (const check of variant.checks ?? []) {
       if (!check.fields.includes(field) || check.basis === "own" || entryOf(this.sources, check.source)?.kind === "own")
         continue;
       if (latest === undefined || check.date >= latest.date) latest = check;
     }
-    return latest && { date: latest.date, ref: this.ref(latest.source, where) };
+    return latest && { date: latest.date, source: latest.source, ref: this.ref(latest.source, where) };
+  }
+
+  /**
+   * The check a figure links to. Where a maker's or a shop's page is the newest reading, the version's own product
+   * page is linked instead if it was read for the figure too: readers get the brand's main site, not a regional store.
+   * The newest reading stays where it is a page in the version's `colourways`, as that is the main site too; where the
+   * weight is not the maker's own; and where the figure's note already links the product page, as printing something
+   * too far from ours.
+   */
+  creditFor(variant: Variant, field: string, where: string): Credit | undefined {
+    const newest = this.checkFor(variant, field, where);
+    if (newest?.ref.kind !== "maker-page" && newest?.ref.kind !== "retailer") return newest;
+    if (variantPages(variant).includes(newest.source)) return newest;
+    if (field === "weight_g" && weightIsOtherSources(variant)) return newest;
+    const { weight, dims } = variant.units ?? {};
+    const noted = { weight_g: weight?.maker_prints, dims_cm: dims?.maker_prints }[field];
+    if (noted?.source === variant.page) return newest;
+    const own = (variant.checks ?? []).filter((check) => check.source === variant.page && check.basis === "page");
+    return this.checkFor({ ...variant, checks: own }, field, where) ?? newest;
   }
 
   /**
@@ -1097,7 +1122,7 @@ function buildOf(
   // follows the stricter rule in `listPriceCheck`: withheld unless its newest check is a maker or retailer page.
   const sourced = (field: string, present: boolean) => {
     if (!present) return undefined;
-    const check = ctx.checkFor(variant, field, where);
+    const check = ctx.creditFor(variant, field, where);
     if (!check) ctx.withheld({ file: file.path, field: `variants[${variant.id}].${field}`, reason: "no-source" });
     return check;
   };
@@ -1117,6 +1142,7 @@ function buildOf(
         `${where}: volume_l: ${estimated ? "an estimate" : NOT_STATED} needs a check of the maker's page as its newest`,
       );
   }
+  // The newest check, not `creditFor`: a maker's page has no credit line here, so a shop's name would just vanish.
   const sized = unpublished ? undefined : ctx.checkFor(variant, "volume_l", where);
   const capacitySource = sized && !sized.ref.kind.startsWith("maker-") ? checked(sized) : null;
   // Only a limited release is shown, and only with a public source for it; regular and pre-launch are not exported.

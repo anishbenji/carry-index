@@ -110,6 +110,7 @@ variants:
           - fabric.shell
           - fabric.lining
           - volume_l
+          - weight_g
           - dims_cm
           - colourways
           - fabric.secondary
@@ -245,6 +246,7 @@ variants:
           - fabric.shell
           - fabric.lining
           - volume_l
+          - weight_g
           - dims_cm
           - colourways
           - price

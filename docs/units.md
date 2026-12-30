@@ -108,6 +108,14 @@ above says (pounds to two decimals, grams to the whole gram, inches and centimet
 maker's own figure, its ounces where it prints them, so 27.4 oz is 777 g, never 776 g from its 1.71 lb), when the
 maker's ounces are not its pounds, when both systems are marked converted, or when a build has `units.dims` but no `dims_cm`.
 
+Where the newest check of a figure read a maker's or a shop's page, the figure links to the version's own product page
+(`page`) if that was read for it too, in both units. The newest check stays:
+
+- where it read a page listed as a `page` in the version's `colourways` (a colour page named only in the check moves);
+- where the figure's `maker_prints` note already links the product page;
+- for a weight that is `from: other-source`;
+- for a volume.
+
 ### A maker's figure too far from ours
 
 Where a maker's two figures are more than 4% of the metric one apart, the page shows the metric one with our conversion,
