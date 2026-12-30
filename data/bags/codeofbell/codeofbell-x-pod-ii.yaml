@@ -399,7 +399,6 @@ claims:
   sources:
     - pack-hacker-codeofbell-x-pod-ii
   observed_on:
-    - codeofbell-x-pod-ii-x-pac
     - codeofbell-x-pod-ii-ecopak
   status: approved
   wording_note: The owner approved this wording on 30 Dec 2026.
