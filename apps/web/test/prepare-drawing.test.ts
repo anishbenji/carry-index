@@ -12,7 +12,7 @@ import {
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { rawProblem } from "../../../tools/drawings/against-raw.ts";
+import { absolutePoints, rawProblem } from "../../../tools/drawings/against-raw.ts";
 import type { Paint } from "../../../tools/drawings/prepare.ts";
 import { allSets, prepareDrawing, prepareSet } from "../../../tools/drawings/prepare.ts";
 import {
@@ -114,6 +114,20 @@ describe("a set's rows", () => {
   ])("refuses %s", (_, changed) => {
     expect(changed).not.toBe(text);
     expect(() => readRows("bag", changed)).toThrow(/drawings\/bag\/sketch\/prepared\.json: /);
+  });
+});
+
+describe("absolutePoints", () => {
+  it("reads curves whole, among relative steps", () => {
+    expect(absolutePoints("M1 2Q3 4 5 6C1 1 2 2 9 9S3 3 4 4l1 1ZL7 7")).toEqual([
+      { cmd: "M", pts: [1, 2] },
+      { cmd: "Q", pts: [3, 4, 5, 6] },
+      { cmd: "C", pts: [1, 1, 2, 2, 9, 9] },
+      { cmd: "S", pts: [3, 3, 4, 4] },
+      { cmd: "L", pts: [5, 5] },
+      { cmd: "Z", pts: [] },
+      { cmd: "L", pts: [7, 7] },
+    ]);
   });
 });
 

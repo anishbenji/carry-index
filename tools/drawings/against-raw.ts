@@ -7,7 +7,7 @@ export function absolutePoints(
   d: string,
   add = (a: number, b: number) => a + b,
 ): Array<{ cmd: string; pts: number[] }> {
-  const tokens = d.match(/[MLQZmlqz]|[-+]?(?:\d+\.?\d*|\.\d+)/g) ?? [];
+  const tokens = d.match(/[MLQCSZmlqcsz]|[-+]?(?:\d+\.?\d*|\.\d+)/g) ?? [];
   const out: Array<{ cmd: string; pts: number[] }> = [];
   let x = 0;
   let y = 0;
@@ -29,7 +29,7 @@ export function absolutePoints(
     } else if (cmd === "M") cmd = "L";
     else if (cmd === "m") cmd = "l";
     const rel = cmd === cmd.toLowerCase();
-    const count = cmd.toUpperCase() === "Q" ? 4 : 2;
+    const count = { Q: 4, S: 4, C: 6 }[cmd.toUpperCase()] ?? 2;
     const args = tokens.slice(i, i + count).map(Number);
     i += count;
     const pts = args.map((v, k) => (rel ? add(k % 2 === 0 ? x : y, v) : v));

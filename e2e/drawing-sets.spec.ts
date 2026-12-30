@@ -195,6 +195,7 @@ test("a state's four views stand two to a row on a wide screen, and in one row t
         return {
           caption: image.closest("a")?.dataset.caption ?? "",
           row: Math.round((view.querySelector(".vlab") ?? view).getBoundingClientRect().bottom),
+          foot: box.bottom,
           // Inside the panel's border, which is 1 px.
           inside: Math.min(box.left - room.left, room.right - 1 - box.right),
         };
@@ -210,6 +211,9 @@ test("a state's four views stand two to a row on a wide screen, and in one row t
         ["Front", "Side"],
         ["Back", "¾"],
       ]);
+      // No line runs under them, so the ¾ stands level with the back, both to their feet.
+      const [back, iso] = ["Back", "¾"].map((view) => worn.find(({ caption }) => caption.endsWith(view))?.foot ?? NaN);
+      expect(Math.abs(Number(back) - Number(iso)), `the ¾ beside the back ${at}`).toBeLessThanOrEqual(1);
       for (const { caption, inside } of views) expect(inside, `${caption} ${at}`).toBeGreaterThanOrEqual(5);
     }
     expect(await sideways(page), at).toBe(0);
