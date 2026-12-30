@@ -1,5 +1,7 @@
 import { z } from "zod";
 
+// For input only, so `index.ts` exports just the types: the deploy gate allows no callbacks in what it exports.
+
 const VIEWS = ["front", "side", "back", "iso"] as const;
 
 /**

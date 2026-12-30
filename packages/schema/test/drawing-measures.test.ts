@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { drawingMeasuresSchema } from "../src/index.ts";
+import { drawingMeasuresSchema } from "../src/drawing-measures.ts";
 
 const of = "0a1b2c3d";
 const body = { of, top: 2, bottom: 18, middle: 5 };

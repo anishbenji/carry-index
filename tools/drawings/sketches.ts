@@ -3,7 +3,7 @@ import { join } from "node:path";
 import { MAX_DRAWING_BYTES } from "../../apps/web/build/drawings.ts";
 import type { View } from "../../apps/web/src/drawings.ts";
 import { EXTRA_VIEWS, OPEN_VIEWS, VIEWS } from "../../apps/web/src/drawings.ts";
-import { absentViewsSchema } from "../../packages/schema/src/index.ts";
+import { absentViewsSchema } from "../../packages/schema/src/drawing-measures.ts";
 import type { Fit } from "./optimise.ts";
 import { fitDrawing, TOLERANCES } from "./optimise.ts";
 

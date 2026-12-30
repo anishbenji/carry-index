@@ -9,10 +9,11 @@ import type {
   ReferenceRef,
   SourceRef,
 } from "@cj/schema";
-import { drawingMeasuresSchema, exchangeRatesSchema, publicCatalogueSchema } from "@cj/schema";
+import { exchangeRatesSchema, publicCatalogueSchema } from "@cj/schema";
 import { z } from "zod";
 import { inputReader } from "../../deploy/src/repo-read.ts";
 import { claimVersionsSchema } from "../../schema/src/claim-versions.ts";
+import { drawingMeasuresSchema } from "../../schema/src/drawing-measures.ts";
 import { publicUrl } from "../../schema/src/public-url.ts";
 import type { CatalogueInput } from "./catalogue.ts";
 import {
