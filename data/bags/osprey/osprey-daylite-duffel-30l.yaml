@@ -72,6 +72,7 @@ variants:
     dims:
       metric: { cm: [24, 50, 33], from: maker }
       imperial: { in: [9.4, 19.7, 13], from: converted }
+      maker_prints: { in: [9, 20, 13], source: osprey-daylite-duffel-30l }
   price:
     amount: 85
     currency: USD
@@ -98,6 +99,11 @@ variants:
     method: "Stock on Osprey's US product page."
     fields: [colourways]
     note: "All three colours were out of stock on 27 Dec 2026."
+  - date: '2026-12-30'
+    source: osprey-daylite-duffel-30l
+    basis: page
+    method: Maker product page, read in a browser
+    fields: [weight_g, dims_cm]
   card:
     opens:
       value: front_panel
