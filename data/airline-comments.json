@@ -326,15 +326,15 @@
   },
   {
     "airline": "Air Tahiti",
-    "checked": "2026-11-13",
-    "evidence": "8e5a33dc11e9d60abb497fb6460e48998ec64a3a7bec4b0f7342db68747cf78f",
+    "checked": "2026-12-30",
+    "evidence": "0c6f501398114cafd3e7b09cfc2d8f612d1b43d89868a12d90b38d296bb6de42",
     "co": {
-      "size": "Eco · French Polynesia",
-      "weight": "Premium 10 kg"
+      "size": "Eco · French Polynesia · shared with the personal item",
+      "weight": "7 kg to Rarotonga · Premium 10 kg"
     },
     "pi": {
-      "size": "",
-      "weight": ""
+      "size": "must fit within the carry-on limits",
+      "weight": "7 kg to Rarotonga · Premium 10 kg"
     }
   },
   {
