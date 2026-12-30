@@ -138,6 +138,7 @@ variants:
             - 12
             - 7
           from: maker
+        maker_prints: { cm: [48, 26, 14], source: boundary-supply-errant-mkii-x-pac-20l }
     card:
       opens:
         value: clamshell_flat

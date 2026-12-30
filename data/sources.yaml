@@ -4834,6 +4834,12 @@ thule-aion-sling-2l:
   publisher: Thule
   archived: null
   last_ok: '2026-12-25'
+thule-aion-sling-2l-uk:
+  url: https://www.thule.com/en-gb/backpacks/totes-sling-and-crossbodies/thule-aion-sling-bag-_-3204727
+  kind: maker-page
+  publisher: Thule
+  archived: null
+  last_ok: '2026-12-30'
 pack-hacker-thule-aion-sling:
   url: https://packhacker.com/travel-gear/thule/aion-sling-bag
   kind: review
@@ -5676,6 +5682,12 @@ thule-subterra-2-backpack-21l:
   publisher: Thule
   archived: null
   last_ok: '2026-12-25'
+thule-subterra-2-backpack-21l-uk:
+  url: https://www.thule.com/en-gb/backpacks/laptop-backpacks/thule-subterra-backpack-21l-_-3205024
+  kind: maker-page
+  publisher: Thule
+  archived: null
+  last_ok: '2026-12-30'
 thule-warranty-us:
   url: https://www.thule.com/en-us/about-thule/warranty
   kind: maker-page
@@ -5694,6 +5706,12 @@ thule-subterra-2-backpack-27l:
   publisher: Thule
   archived: null
   last_ok: '2026-12-25'
+thule-subterra-2-backpack-27l-uk:
+  url: https://www.thule.com/en-gb/backpacks/laptop-backpacks/thule-subterra-backpack-27l-_-3205027
+  kind: maker-page
+  publisher: Thule
+  archived: null
+  last_ok: '2026-12-30'
 thule-subterra-2-convertible-carry-on-40l:
   url: https://www.thule.com/en-us/luggage/carry-on-luggage/thule-subterra-convertible-carry-on-_-3205057
   kind: maker-page
@@ -6664,6 +6682,12 @@ aer-flight-pack-3:
   publisher: Aer
   archived: null
   last_ok: '2026-12-27'
+aer-flight-pack-3-uk:
+  url: https://aersf.co.uk/products/flight-pack-3
+  kind: maker-page
+  publisher: Aer
+  archived: null
+  last_ok: '2026-12-27'
 rushfaster-aer-flight-pack-3:
   url: https://rushfaster.com.au/products/aer-flight-pack-3
   kind: retailer
@@ -6672,6 +6696,12 @@ rushfaster-aer-flight-pack-3:
   last_ok: '2026-12-27'
 aer-flight-pack-3-x-pac:
   url: https://aersf.com/products/flight-pack-3-x-pac
+  kind: maker-page
+  publisher: Aer
+  archived: null
+  last_ok: '2026-12-27'
+aer-flight-pack-3-x-pac-uk:
+  url: https://aersf.co.uk/products/flight-pack-3-x-pac
   kind: maker-page
   publisher: Aer
   archived: null

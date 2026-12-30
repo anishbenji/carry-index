@@ -65,7 +65,7 @@ variants:
     w: 34
     d: 22
   as_written:
-    weight: 1 kg; 2.1 lb
+    weight: 2.1 lb (thule-subterra-2-backpack-27l); 1 kg (thule-subterra-2-backpack-27l-uk)
     volume: 27 L
     dims: Dimensions (LxWxH) 34.0 x 22.0 x 48.0 cm; 13.4 x 8.7 x 18.9 in
   laptop:
@@ -78,6 +78,7 @@ variants:
       imperial:
         lb: 2.2
         from: converted
+      maker_prints: { figure: 2.1 lb, source: thule-subterra-2-backpack-27l, us_page: true }
     dims:
       metric:
         cm:
@@ -108,7 +109,7 @@ variants:
     source: thule-subterra-2-backpack-27l
     basis: page
     method: Maker pages for every colour of this size; US page for lb, inches and USD, UK page for kg and cm. LxWxH reordered to height, width, depth.
-    note: "Thule rounds both weights; its 2.1 lb is too far from its 1 kg to print beside it, so the pounds here are converted."
+    note: "Thule rounds both weights; its 2.1 lb is too far from its 1 kg to stand for it, so the pounds here are converted and the printed figure is noted beside them."
     fields:
     - name
     - fabric.shell
@@ -118,6 +119,11 @@ variants:
     - price
     - colourways
     - laptop
+  - date: '2026-12-30'
+    source: thule-subterra-2-backpack-27l-uk
+    basis: page
+    method: "UK product page, for the kilograms"
+    fields: [weight_g]
   - date: '2026-12-26'
     source: thule-warranty-us
     basis: page

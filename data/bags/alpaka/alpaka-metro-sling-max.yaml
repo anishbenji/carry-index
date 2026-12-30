@@ -226,6 +226,7 @@ variants:
         imperial:
           lb: 0.75
           from: converted
+        maker_prints: { figure: 0.8 lb, source: alpaka-metro-sling-max-ultradyne }
       dims:
         metric:
           cm:

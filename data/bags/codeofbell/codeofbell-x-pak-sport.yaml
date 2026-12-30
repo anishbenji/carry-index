@@ -122,6 +122,7 @@ variants:
         imperial:
           lb: 1.57
           from: converted
+        maker_prints: { figure: 1.5 lb, source: codeofbell-x-pak-sport }
       dims:
         metric:
           cm:

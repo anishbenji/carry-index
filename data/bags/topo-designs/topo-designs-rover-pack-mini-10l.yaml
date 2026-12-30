@@ -64,7 +64,7 @@ variants:
       shell_as_written: 420D recycled nylon pack cloth
       lining: 210D recycled nylon pack cloth
     volume_l: 10
-    weight_g: 418
+    weight_g: 430
     dims_cm:
       h: 34.5
       w: 21.5
@@ -75,9 +75,7 @@ variants:
       dims: 13.5"h x 8.5"w x 3.75"d (US page); 21.5 w × 34.5 h × 9.5 d cm (8.5 × 13.5 × 3.75 in) (European page)
     units:
       weight:
-        metric:
-          g: 418
-          from: converted
+        metric: { g: 430, from: maker }
         imperial:
           lb: 0.92
           shown: 14.75 oz
@@ -135,6 +133,7 @@ variants:
         basis: page
         method: Maker's European product page, for the metric figures
         fields:
+          - weight_g
           - dims_cm
     card:
       opens:

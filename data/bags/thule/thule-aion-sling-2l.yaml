@@ -64,13 +64,14 @@ variants:
     w: 25
     d: 8
   as_written:
-    weight: "0.2 kg; 0.4 lb"
+    weight: 0.4 lb (thule-aion-sling-2l); 0.2 kg (thule-aion-sling-2l-uk)
     volume: "2 L"
     dims: "Dimensions (LxWxH) 25 x 8 x 11 cm; 9.8 x 3.1 x 4.3 in"
   units:
     weight:
       metric: { g: 200, from: maker }
       imperial: { lb: 0.44, from: converted }
+      maker_prints: { figure: 0.4 lb, source: thule-aion-sling-2l, us_page: true }
     dims:
       metric: { cm: [11, 25, 8], from: maker }
       imperial: { in: [4.3, 9.8, 3.1], from: maker }
@@ -92,6 +93,11 @@ variants:
     method: "Maker pages for every colour of this size; US page for lb, inches and USD, UK page for kg and cm. L × W × H reordered to height, width, depth."
     fields: [name, fabric.shell, volume_l, weight_g, dims_cm, price, colourways]
     note: "Thule rounds the weight to 0.4 lb, too coarse to match its 0.2 kg, so the pounds here are converted. Pack Hacker lists the same size and weight, and the three colours. The pitch rests on its review: \"It can even transition from one to the other while wearing it.\""
+  - date: '2026-12-30'
+    source: thule-aion-sling-2l-uk
+    basis: page
+    method: "UK product page, for the kilograms"
+    fields: [weight_g]
   card:
     opens: null
     laptop_access: null

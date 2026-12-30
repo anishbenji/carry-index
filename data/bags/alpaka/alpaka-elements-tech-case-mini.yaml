@@ -67,6 +67,7 @@ variants:
     weight:
       metric: { g: 250, from: maker }
       imperial: { lb: 0.55, from: converted }
+      maker_prints: { figure: 0.6 lb, source: alpaka-elements-tech-case-mini }
     dims:
       metric: { cm: [13.5, 23, 7], from: maker }
       imperial: { in: [5.3, 9, 2.75], from: maker }

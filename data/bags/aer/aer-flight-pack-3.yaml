@@ -70,7 +70,7 @@ variants:
       lining: Soft woven lining for a premium look and feel (bluesign® approved)
       other: YKK® zippers, Duraflex® hardware
     volume_l: 20
-    weight_g: 1542
+    weight_g: 1500
     dims_cm:
       h: 46
       w: 30.5
@@ -106,6 +106,11 @@ variants:
           - price
           - laptop
       - date: '2026-12-27'
+        source: aer-flight-pack-3-uk
+        basis: page
+        method: Aer UK product page, for the kilograms
+        fields: [weight_g]
+      - date: '2026-12-27'
         source: rushfaster-aer-flight-pack-3
         basis: page
         method: Retailer product specification
@@ -119,9 +124,7 @@ variants:
           - warranty
     units:
       weight:
-        metric:
-          g: 1542
-          from: converted
+        metric: { g: 1500, from: maker }
         imperial:
           lb: 3.4
           from: maker
@@ -195,7 +198,7 @@ variants:
       lining: High-visibility orange interior liner (bluesign® approved)
       other: YKK® zippers, Duraflex® hardware
     volume_l: 20
-    weight_g: 1542
+    weight_g: 1500
     dims_cm:
       h: 46
       w: 30.5
@@ -230,6 +233,11 @@ variants:
           - price
           - laptop
       - date: '2026-12-27'
+        source: aer-flight-pack-3-x-pac-uk
+        basis: page
+        method: Aer UK product page, for the kilograms
+        fields: [weight_g]
+      - date: '2026-12-27'
         source: rushfaster-aer-flight-pack-3-x-pac
         basis: page
         method: Retailer product specification
@@ -243,9 +251,7 @@ variants:
           - warranty
     units:
       weight:
-        metric:
-          g: 1542
-          from: converted
+        metric: { g: 1500, from: maker }
         imperial:
           lb: 3.4
           from: maker

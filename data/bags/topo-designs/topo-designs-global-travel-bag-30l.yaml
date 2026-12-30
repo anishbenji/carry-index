@@ -78,13 +78,14 @@ variants:
     weight_g: 1410
     dims_cm: {h: 51, w: 32, d: 18}
     as_written:
-      weight: 42 oz (US page); 1.41 kg (European page)
+      weight: 42 oz (topo-designs-global-travel-bag-30l); 1.41 kg (topo-designs-global-travel-bag-30l-eu)
       volume: 1831 cu. in. / 30 L (*can expand to 35 L when fully packed)
       dims: 12.5"w x 20"h x 7"d (US page); 32 w × 51 h × 18 d cm (12.5 × 20 × 7 in) (European page)
     units:
       weight:
         metric: {g: 1410, from: maker}
         imperial: {lb: 3.11, from: converted}
+        maker_prints: { figure: 42 oz, source: topo-designs-global-travel-bag-30l, us_page: true }
       dims:
         metric: {cm: [51, 32, 18], from: maker}
         imperial: {in: [20, 12.5, 7], from: maker}
@@ -107,7 +108,7 @@ variants:
         source: topo-designs-global-travel-bag-30l
         basis: page
         method: Maker product page, US prices
-        fields: [name, volume_l, expands_to_l, dims_cm, fabric.shell, price, colourways, laptop, made_in, warranty]
+        fields: [name, volume_l, expands_to_l, weight_g, dims_cm, fabric.shell, price, colourways, laptop, made_in, warranty]
       - date: '2026-12-29'
         source: topo-designs-global-travel-bag-30l-eu
         basis: page

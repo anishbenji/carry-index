@@ -78,7 +78,7 @@ variants:
     w: 28
     d: 20
   as_written:
-    weight: 624 g in Cotopaxi's US product feed; 1 lb. 6 oz. on REI's page
+    weight: 1 lb. 6 oz.
     dims: 17 x 11 x 8 in (43 x 28 x 20 cm)
     volume: 18L
     laptop: 15" padded laptop sleeve
@@ -86,10 +86,11 @@ variants:
     weight:
       metric:
         g: 624
-        from: maker
+        from: converted
       imperial:
         lb: 1.38
-        from: converted
+        shown: 1 lb 6 oz
+        from: other-source
     dims:
       metric:
         cm:
@@ -136,12 +137,6 @@ variants:
     - price
     - colourways
     note: The US page prints no weight.
-  - date: '2026-12-25'
-    source: cotopaxi-allpa-18l-daypack
-    basis: page
-    method: Product feed of the US page (its address with .js added), 624 g for every colour
-    fields:
-    - weight_g
   - date: '2026-12-24'
     source: cotopaxi-allpa-18l-daypack-other-colours
     basis: page
@@ -160,12 +155,13 @@ variants:
     method: Retailer specs for this version
     fields:
     - volume_l
+    - weight_g
     - dims_cm
     - fabric.shell
     - fabric.secondary
     - fabric.lining
     - laptop
-    note: REI prints 1 lb. 6 oz., which is 624 g, the figure in Cotopaxi's own product feed.
+    note: REI prints 1 lb. 6 oz., which is 624 g. The product feed behind Cotopaxi's US page (its address with .js added) gives 624 g for every colour, read on 25 Dec 2026; the page itself prints no weight, so the weight is credited to REI.
   - date: '2026-12-24'
     source: cotopaxi-warranty
     basis: page

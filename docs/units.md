@@ -136,7 +136,7 @@ On a bag page "its page" is a link. `us_page: true` makes it "its US page", for 
 one from another of its pages.
 
 The export stops when the figure is within the limit, and when its source is not a page of the maker's named by one of
-the version's checks for `weight_g` or `dims_cm`. `tools/validate.py` applies the same limit, and warns where
+the version's checks for `weight_g` or `dims_cm`. `tools/validate.py` applies the same limit, and stops where
 `as_written` holds a figure that needs a note and has none.
 
 It also stops unless `as_written` holds the noted figure, a size as all three sides together, in the text read from the

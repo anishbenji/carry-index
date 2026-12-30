@@ -69,9 +69,11 @@ variants:
     weight:
       metric: { g: 600, from: maker }
       imperial: { lb: 1.32, from: converted }
+      maker_prints: { figure: 1.4 lb, source: osprey-daylite-duffel-45l }
     dims:
       metric: { cm: [24, 53, 36], from: maker }
       imperial: { in: [9.4, 20.9, 14.2], from: converted }
+      maker_prints: { in: [9, 21, 14], source: osprey-daylite-duffel-45l }
   price:
     amount: 95
     currency: USD

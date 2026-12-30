@@ -89,6 +89,7 @@ variants:
       imperial:
         in: [20, 9.5, 6.5]
         from: maker
+      maker_prints: { cm: [51, 24, 15.2], source: evergoods-civic-half-zip }
   checks:
   - date: '2026-12-21'
     source: evergoods-civic-half-zip

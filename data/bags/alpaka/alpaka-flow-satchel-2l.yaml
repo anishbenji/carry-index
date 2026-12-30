@@ -121,6 +121,7 @@ variants:
         imperial:
           lb: 0.66
           from: converted
+        maker_prints: { figure: 0.7 lb, source: alpaka-flow-satchel-2l }
       dims:
         metric:
           cm:

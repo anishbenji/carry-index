@@ -70,7 +70,7 @@ variants:
   units:
     weight:
       metric: { g: 1060, from: maker }
-      imperial: { lb: 2.34, from: converted }
+      imperial: { lb: 2.33, from: maker }
     dims:
       metric: { cm: [55, 36, 23], from: maker }
       imperial: { in: [21.5, 14, 9], from: maker }
