@@ -43,8 +43,8 @@ different sizes on different pages, and "Sketch · to scale" did not say which s
 6. **Phone row.** Under 900 px a bag page shows all its views in one row that scrolls sideways, as lists do. Every
    drawing, with its lines and labels, can be seen whole. A soft shade marks an edge with more to see. The view switch
    goes.
-7. **Angled view.** Its longest inked side equals the front's. Three bags keep the size the owner approved, in one short
-   table. Where a new bag's straps or handles stand differently in the two views, the bag itself is matched instead: it
+7. **Angled view.** Its longest inked side equals the front's. The owner may approve another size for a bag, in one
+   short table. Where a new bag's straps or handles stand differently in the two views, the bag itself is matched instead: it
    is as long in the angled view as in the front, each along its own long side, straps and handles left out. A second
    short table, `ISO_BODY_LENGTHS`, lists them with the bag's length in the angled view, read from the drawing file and
    checked by another model. A bag not listed there keeps the first rule. In a phone row the angled view is at most 1.75 times as tall as the tallest other view; desktop is not
