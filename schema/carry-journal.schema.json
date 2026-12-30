@@ -1354,7 +1354,7 @@
         "as_written": {
           "type": "object",
           "additionalProperties": false,
-          "description": "The maker's own wording for a figure, kept when we convert units.",
+          "description": "The maker's own wording for a figure, kept when we convert units. Beside a `maker_prints` note, wording read from several pages has each page's part end with its source id in brackets (docs/units.md).",
           "properties": {
             "weight": {
               "type": "string"

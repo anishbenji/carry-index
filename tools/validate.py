@@ -160,7 +160,8 @@ def check_drawing_set(drawings, label, errors):
 def sides_agree(cm, inches):
     # The export's rule for one side of a size the maker printed twice (docs/units.md), in its millimetres.
     apart = abs(inches * 25.4 - cm * 10)
-    return apart <= cm * 10 * 0.04 or (cm == int(cm) and apart < 10)
+    # The last term is for binary arithmetic only: 4.8 in is exactly 4% from 12.7 cm.
+    return apart <= cm * 10 * 0.04 + 1e-9 or (cm == int(cm) and apart < 10)
 
 
 def has_litres(variant):
@@ -233,30 +234,42 @@ def printed_figures(text, units):
     return {n for group in printed_groups(text, units) for n in group}
 
 
+def text_read_from(variant, text, field, source):
+    """The part of a maker's text read from one page. The only page checked for a field has the whole text; read from
+    several, each page's part ends with its source id in brackets: "1240 g / 2.47 lb (us-page), 2.73 lb (home-page)"."""
+    pages = {c['source'] for c in variant['checks'] if c['basis'] == 'page' and field in c['fields']}
+    if pages == {source}:
+        return text
+    parts = re.findall(rf"(.*?)\(({'|'.join(map(re.escape, pages))})\)", text) if pages else []
+    return '; '.join(part for part, page in parts if page == source)
+
+
 def check_maker_prints(variant, where, errors, warnings):
     """`maker_prints`, the maker's figure a page shows beside ours: only for one too far from ours, by the export's
     rule, and due wherever the maker's text has one."""
-    def noted(field, what, units, ours, close):
+    def noted(field, what, checked, units, figures, close):
         note = variant['units'][field]['maker_prints']
         if close:
             errors.append(f'{where}: maker_prints: the {what} is close to the figure shown')
-        printed = printed_figures(variant.get('as_written', {}).get(field, ''), units)
-        if printed and not ours <= printed:
-            errors.append(f'{where}: maker_prints: the {what} is not in the maker\'s text')
+        text = text_read_from(variant, variant.get('as_written', {}).get(field, ''), checked, note['source'])
+        # Whole figures, their sides sorted, as a maker may print the width first.
+        printed = [sorted(group) for group in printed_groups(text, units)]
+        if not all(sorted(figure) in printed for figure in figures):
+            errors.append(f'{where}: maker_prints: the {what} is not in the text read from its page')
 
     # A warning until the records that need a note have one, then an error.
     def due(what):
         warnings.append(f'{where}: the maker prints a {what} too far from the one shown, with no maker_prints')
 
     def weight_close(ounces, grams):
-        return abs(ounces * 28.349523125 - grams) <= grams * 0.04
+        return abs(ounces * 28.349523125 - grams) <= grams * 0.04 + 1e-9
 
     grams, weight = variant.get('weight_g'), variant['units']['weight']
     text = variant.get('as_written', {}).get('weight', '')
     imperial = PRINTED_UNITS['weight', 'imperial']
     if 'maker_prints' in weight:
-        ours = printed_figures(weight['maker_prints']['figure'], imperial)
-        noted('weight', 'weight', imperial, ours, all(weight_close(n, grams) for n in ours))
+        figures = printed_groups(weight['maker_prints']['figure'], imperial)
+        noted('weight', 'weight', 'weight_g', imperial, figures, weight_close(sum(n for [n] in figures), grams))
     elif 'other-source' not in (weight['metric']['from'], weight['imperial']['from']):
         ounces = [n for group in printed_groups(text, imperial) for n in group]
         metric = [n for group in printed_groups(text, PRINTED_UNITS['weight', 'metric']) for n in group]
@@ -276,7 +289,7 @@ def check_maker_prints(variant, where, errors, warnings):
         note = dims['maker_prints']
         system, close = (('imperial', size_close(cm, note['in'])) if 'in' in note
                          else ('metric', size_close(note['cm'], inches)))
-        noted('dims', 'size', PRINTED_UNITS['dims', system], set(note.get('in') or note['cm']), close)
+        noted('dims', 'size', 'dims_cm', PRINTED_UNITS['dims', system], [note.get('in') or note['cm']], close)
         # Sides in the maker's order instead of ours would read as a gap that is not there.
         sides = [n * 2.54 for n in note['in']] if 'in' in note else note['cm']
         ours = cm if 'in' in note else [n * 2.54 for n in inches]

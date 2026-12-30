@@ -6,12 +6,14 @@
     { "case": "just under 4% lighter", "grams": 1000, "figure": "2.12 lb", "far": false },
     { "case": "ounces over 4% heavier", "grams": 1000, "figure": "36.7 oz", "far": true },
     { "case": "ounces under 4% heavier", "grams": 1000, "figure": "36.6 oz", "far": false },
+    { "case": "pounds and ounces under 4% heavier", "grams": 1000, "figure": "2 lb 4 oz", "far": false },
     { "case": "pounds and ounces over 4% heavier", "grams": 1000, "figure": "2 lb 4.7 oz", "far": true },
     { "case": "a light weight 6 g away", "grams": 100, "figure": "3.75 oz", "far": true },
     { "case": "the same weight", "grams": 1000, "figure": "2.2 lb", "far": false }
   ],
   "sizes": [
     { "case": "a side over 4% and over 1 cm larger", "cm": [50, 30, 20], "in": [19.7, 11.8, 8.4], "far": true },
+    { "case": "a side exactly 4% smaller", "cm": [50, 30, 12.7], "in": [19.7, 11.8, 4.8], "far": false },
     { "case": "a side over 4% and over 1 cm smaller", "cm": [50, 30, 20], "in": [19.7, 11.8, 7.4], "far": true },
     { "case": "a side at 4%", "cm": [50, 30, 12.7], "in": [19.7, 11.8, 5.2], "far": false },
     { "case": "a side in tenths over 4%", "cm": [50, 30, 12.7], "in": [19.7, 11.8, 5.21], "far": true },

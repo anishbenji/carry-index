@@ -1556,6 +1556,14 @@ describe("publicExportFrom: imperial figures (docs/units.md, rules 1 and 2)", ()
       expect(() => at(model)).toThrow(/units\.weight\.maker_prints\.source is not a page of the maker's/);
     });
 
+    it("stops the build on a size note in both units, or in neither", () => {
+      const model = withSize([45.7, 27.9, 12.7], [18, 11, 5], "in", [20, 11, 5]);
+      for (const sides of ["in: [20, 11, 5], cm: [45.7, 27.9, 15]", ""]) {
+        const wrong = model.replace("maker_prints: { in: [20, 11, 5],", `maker_prints: { ${sides}${sides && ","}`);
+        expect(() => at(wrong)).toThrow(/dims\.maker_prints/);
+      }
+    });
+
     it("stops the build on a note with no source, or in other words", () => {
       expect(() => at(withWeight("1.9 lb").replace(`, source: ${PAGE} }`, " }"))).toThrow(/maker_prints\.source/);
       expect(() => at(withWeight("about 1.9 lb"))).toThrow(/makerPrintsWeight/);

@@ -18,16 +18,23 @@ FIXTURE = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'packag
 PAGE = {'source': 'sample-page'}
 
 
+def read(*sources):
+    return [{'source': source, 'basis': 'page', 'fields': ['weight_g', 'dims_cm']} for source in sources]
+
+
+ABSENT = "sample: maker_prints: the {} is not in the text read from its page"
+
+
 def weight(text, grams=1000, note=None, metric='maker', imperial='converted'):
     figures = {'metric': {'g': grams, 'from': metric}, 'imperial': {'lb': 0, 'from': imperial}}
-    return {'weight_g': grams, 'as_written': {'weight': text},
+    return {'weight_g': grams, 'as_written': {'weight': text}, 'checks': read('sample-page'),
             'units': {'weight': {**figures, **({'maker_prints': {'figure': note, **PAGE}} if note else {})}}}
 
 
 def size(text, cm, inches, ours, note=None):
     figures = {'metric': {'cm': cm, 'from': 'converted' if ours == 'cm' else 'maker'},
                'imperial': {'in': inches, 'from': 'converted' if ours == 'in' else 'maker'}}
-    return {'weight_g': 1000, 'as_written': {'dims': text},
+    return {'weight_g': 1000, 'as_written': {'dims': text}, 'checks': read('sample-page'),
             'units': {'weight': weight('')['units']['weight'],
                       'dims': {**figures, **({'maker_prints': {ours: note, **PAGE}} if note else {})}}}
 
@@ -58,10 +65,29 @@ class MakerPrintsTest(unittest.TestCase):
                     self.assertEqual(check(size(text, case['cm'], case['in'], ours, case[ours])), (close, []))
 
     def test_a_noted_figure_must_be_in_the_makers_text(self):
-        absent = "sample: maker_prints: the {} is not in the maker's text"
-        self.assertEqual(check(weight('250g (0.6lbs)', 250, '0.7 lb'))[0], [absent.format('weight')])
-        self.assertEqual(check(size('9 x 21 x 14 in', [24, 53, 36], [9.4, 20.9, 14.2], 'in', [9, 21, 41]))[0],
-                         [absent.format('size')])
+        self.assertEqual(check(weight('250g (0.6lbs)', 250, '0.7 lb'))[0], [ABSENT.format('weight')])
+        ours = ([24, 53, 36], [9.4, 20.9, 14.2], 'in')
+        for text, note in (('21 × 14 × 9 IN.', [9, 21, 41]), ('21 × 14 × 9 IN.', [9, 14, 14]),
+                           ('21 × 14 IN. | 9 IN.', [9, 21, 14]), ('53 × 36 × 24 cm', [9, 21, 14])):
+            with self.subTest(text, note=note):
+                self.assertIn(ABSENT.format('size'), check(size(text, *ours, note))[0])
+        for text in ('250g', ''):
+            with self.subTest(text):
+                self.assertEqual(check(weight(text, 250, '0.7 lb'))[0], [ABSENT.format('weight')])
+
+    def test_a_noted_figure_must_be_in_the_text_of_the_page_it_links_to(self):
+        record = weight('1,240 g / 2.47 lb (sample-page), 1.24 kg / 2.73 lb (home-page)', 1240, '2.47 lb')
+        record['checks'] = read('home-page', 'sample-page')
+        self.assertEqual(check(record), ([], []))
+        record['units']['weight']['maker_prints']['source'] = 'home-page'
+        self.assertEqual(check(record)[0], [ABSENT.format('weight')])
+        record['units']['weight']['maker_prints']['source'] = 'another-page'
+        self.assertEqual(check(record)[0], [ABSENT.format('weight')])
+
+    def test_a_text_read_from_several_pages_must_say_which(self):
+        record = weight('42 oz (US page); 1.41 kg (European page)', 1410, '42 oz')
+        record['checks'] = read('home-page', 'sample-page')
+        self.assertEqual(check(record)[0], [ABSENT.format('weight')])
 
     def test_a_size_note_has_our_order_of_sides(self):
         text, ours = '20H X 13W X 9D IN. | 50 × 33 × 24 cm', ([24, 50, 33], [9.4, 19.7, 13])
@@ -98,6 +124,7 @@ class MakerPrintsRecordTest(ValidatorCase):
         units = data['bag']['variants'][0]['units']
         units['weight']['maker_prints'] = {'figure': '2.4 lb', 'us_page': True, **PAGE}
         units['dims']['maker_prints'] = {'in': [21, 11.8, 7.9], **PAGE}
+        data['bag']['variants'][0]['as_written'] = {'weight': '1000 g / 2.4 lb', 'dims': '21 x 11.8 x 7.9 in'}
         self.assert_accepted(data)
         del units['weight']['maker_prints']['source']
         self.assert_refused(data, 'source')

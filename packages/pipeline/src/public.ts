@@ -85,7 +85,9 @@ const unitsShape = z.object({
     .optional(),
   dims: z
     .object({
-      maker_prints: z.object({ in: triple.optional(), cm: triple.optional(), ...notePage }).optional(),
+      maker_prints: z
+        .union([z.strictObject({ in: triple, ...notePage }), z.strictObject({ cm: triple, ...notePage })])
+        .optional(),
       metric: z.object({ cm: triple.optional(), from }),
       imperial: z.object({ in: triple, from }).optional(),
     })
@@ -536,7 +538,7 @@ const OUNCES_AS_PRINTED = /^(?:(\d{1,3}) lb )?(\d{1,4}(?:\.\d{1,2})?) oz$/;
 
 const round = (value: number, places: number): number => Math.round(value * 10 ** places) / 10 ** places;
 const decimals = (value: number, places: number): boolean => Math.abs(value - round(value, places)) < 1e-9;
-const near = (value: number, target: number): boolean => Math.abs(value - target) <= target * IMPERIAL_TOLERANCE;
+const near = (value: number, target: number): boolean => Math.abs(value - target) <= target * IMPERIAL_TOLERANCE + 1e-9;
 /** On a small bag, a maker's rounding to whole centimetres alone passes 4%: 2.5 in (6.35 cm) printed as 7 cm. */
 const nearSide = (inches: number, cm: number): boolean =>
   near(inches * MM_PER_INCH, cm * 10) || (Number.isInteger(cm) && Math.abs(inches * MM_PER_INCH - cm * 10) < 10);
@@ -706,11 +708,11 @@ function makerPrintsOf(
   }
   if (size) {
     const at = `${where}: units.dims.maker_prints`;
-    const cm = size.cm ?? (mm && [mm.height / 10, mm.width / 10, mm.depth / 10]);
-    const inches = size.in ?? dims?.imperial?.in;
+    const cm = "cm" in size ? size.cm : mm && [mm.height / 10, mm.width / 10, mm.depth / 10];
+    const inches = "in" in size ? size.in : dims?.imperial?.in;
     if (!cm || !inches || cm.every((side, i) => nearSide(inches[i] as number, side)))
       throw new InputError(`${at} is close to the figure shown`);
-    const figure = size.in ? `${size.in.join(" × ")} in` : `${cm.join(" × ")} cm`;
+    const figure = "in" in size ? `${size.in.join(" × ")} in` : `${cm.join(" × ")} cm`;
     found.makerPrintsSize = { figure, ...page(size, "dims_cm", at) };
   }
   return found;
