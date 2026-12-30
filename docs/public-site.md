@@ -141,7 +141,7 @@ drawn 192 px long on lists.
 corner of its frame: its `top`, `bottom` and `middle`. The front of a bag wider than tall also has `left` and `right`, and a bag drawn tilted has its `angle`. Side pockets count as body. Handles, straps, buckles,
 zip pulls, cords and hip belts don't. `packages/schema/src/drawing-measures.ts` says what each figure is. The file is written by hand and isn't published.
 Each view's `of` marks the raw drawing and frame that were measured; `prepare-cli.ts` prints it. After a redraw or a new frame, the build stops until the
-view is measured again. It also stops on a drawn front, side or back with no figures, a body upside down or outside its frame, a set without a
+view is measured again. It also stops on an approved front, side or back with no figures, a body upside down or outside its frame, a set without a
 `measures.json`, and one in a folder no record names. The width, depth and height lines are as long as the sizes they state.
 
 **Files.** Each bag has a set in `drawings/<set>/sketch/`. The bag's record names its drawings, and so says which set is its own. A set in two folders, or a
@@ -159,13 +159,15 @@ unchanged:
 5. Measure the views and write or complete `measures.json`.
 6. The build stops on a file that isn't the recorded one.
 
-| `none` | Drawings needed | Measured |
+| `none` | Drawings the tools need | Measured |
 |---|---|---|
 | not given | front, side, back, three-quarter | front, side, back |
 | `["side"]` | front, back, three-quarter | front, back |
 | `["side", "back"]` | front, three-quarter | front |
 | `["side", "back", "iso"]` | front | front |
 | `["front", "side", "back"]`, only for a state | three-quarter | nothing |
+
+A set with a side goes on the site once its front and side are approved; its back and three-quarter show where approved. A view that isn't approved is never read.
 
 No other list is allowed, so the back is left out only with the side. A view in `none` can't also be in the import folder, approved or measured. To add it later,
 take it out of `none`, import it, have it approved and measure it. A set may also have up to three open views, each with a label.
