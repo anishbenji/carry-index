@@ -866,8 +866,7 @@ function curveEnds(a: number, b: number, c: number, d: number): [number, number]
   const k = -(q + (q < 0 ? -1 : 1) * Math.sqrt(q * q - 4 * p * r)) / 2;
   const turns = [k / p, r / k].filter((t) => t > 0 && t < 1);
   const at = turns.map((t) => (1 - t) ** 3 * a + 3 * (1 - t) ** 2 * t * b + 3 * (1 - t) * t ** 2 * c + t ** 3 * d);
-  // Browsers paint a curve's turn a hair past where it is.
-  return [Math.min(a, d, ...at.map((n) => n - 0.1)), Math.max(a, d, ...at.map((n) => n + 0.1))];
+  return [Math.min(a, d, ...at), Math.max(a, d, ...at)];
 }
 
 /** The left, top, right and bottom of a drawing's ink. Relative steps, as in a prepared drawing, only when asked for. */

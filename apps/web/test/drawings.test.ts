@@ -838,14 +838,14 @@ describe("inkFrame: the frame a page draws a drawing in", () => {
   it("ends at the ink, half its strokes included, out to whole units", () => {
     expect(inkFrame(svg('<path d="M10 20L30 20L30 60Z"/>'))).toEqual([10, 20, 20, 40]);
     expect(inkFrame(svg('<path stroke-width="5" d="M10 20L30.2 60"/>'))).toEqual([7, 17, 26, 46]);
-    // A curve ends short of its handles, with a tenth of a unit more where it turns.
+    // A curve ends short of its handles.
     expect(inkFrame(svg('<path d="M-4,20 C-9 10 30 10 30 60Z"/>', "-10 0 100 200"))).toEqual([-5, 14, 35, 46]);
     expect(inkFrame(svg('<path stroke-width="4" d="M50 20C90 20 90 60 50 60S10 100 50 100"/>'))).toEqual([
-      17, 18, 66, 84,
+      18, 18, 64, 84,
     ]);
     expect(inkFrame(svg('<path d="M50 20S90 60 50 60"/>'))).toEqual([50, 20, 18, 40]);
     expect(inkFrame(svg('<path d="M10 20C20 30 30 40 40 50L10 50"/>'))).toEqual([10, 20, 30, 30]);
-    expect(inkFrame(svg('<path stroke-width="4" d="M10 50Q50 10 90 50S90 90 50 70"/>'))).toEqual([8, 27, 84, 51]);
+    expect(inkFrame(svg('<path stroke-width="4" d="M10 50Q50 10 90 50S90 90 50 70"/>'))).toEqual([8, 28, 84, 50]);
   });
 
   it("counts no white ground and no unpainted path, and counts white drawn with a stroke", () => {

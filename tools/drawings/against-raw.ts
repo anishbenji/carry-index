@@ -94,6 +94,7 @@ function pathProblem(before: string, after: string, grid: PreparedRow["grid"]): 
     const moved = want.findIndex(({ pts }, n) => pts.some((v, k) => !(Math.abs(v - (got[n]?.pts[k] ?? NaN)) <= 0.05)));
     return moved < 0 ? undefined : `its point ${moved + 1} is more than 0.05 of a unit away`;
   }
+  if (/[CSQ]/i.test(after)) return "it has a curve, and the grid draws lines only";
   const [inputs, outputs] = [outlines(before), outlines(after)];
   if (outputs.length !== inputs.length) return `it has ${outputs.length} outlines, not ${inputs.length}`;
   for (const [k, input] of inputs.entries()) {

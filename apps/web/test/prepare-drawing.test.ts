@@ -13,6 +13,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { absolutePoints, rawProblem } from "../../../tools/drawings/against-raw.ts";
+import { cutAtItsFrame } from "../../../tools/drawings/paint.ts";
 import type { Paint } from "../../../tools/drawings/prepare.ts";
 import { allSets, prepareDrawing, prepareSet } from "../../../tools/drawings/prepare.ts";
 import {
@@ -166,6 +167,14 @@ describe("rawProblem", () => {
     expect(rawProblem(whole, gridDrawing(cut), { grid: 3 })).toMatch(/more than 1\/3/);
   });
 
+  it("refuses a curve in place of a grid line, even one whose first handle is where the line ends", () => {
+    const line = svg("M30 40 330 40 330 390 30 390Z");
+    for (const curve of ["C990 120 9 9 999 999", "S990 120 999 999", "Q990 120 999 999"]) {
+      const text = svg(`M90 120${curve}L990 1170 90 1170Z`, "30 60 1200 1200");
+      expect(rawProblem(line, text, { grid: 3 }), curve).toMatch(/curve/);
+    }
+  });
+
   it("refuses an outline left open where the raw one is closed", () => {
     const open = compactDrawing(gridDrawing(ROUND)).replace(/z"/, '"');
     expect(rawProblem(ROUND, open, { grid: 3 })).toMatch(/more than 1\/3/);
@@ -304,8 +313,10 @@ describe("with a store", () => {
       raw("bag", "iso", ROUND);
       const paint = vi.fn<Paint>(async (_, shown) => (shown === servedDrawing(ROUND) ? ["a line moved"] : []));
       await expect(prepareSet(repo, store, "bag", paint)).rejects.toThrow(/bag-sketch-iso\.svg: a line moved/);
-      expect(paint).toHaveBeenCalledWith(SQUARE, servedDrawing(SQUARE));
-      expect(paint).toHaveBeenCalledWith(ROUND, servedDrawing(ROUND));
+      for (const drawing of [SQUARE, ROUND]) {
+        const { text, row } = prepareDrawing(drawing);
+        expect(paint).toHaveBeenCalledWith(drawing, servedDrawing(drawing), cutAtItsFrame(text, row));
+      }
       expect(existsSync(sketch("bag"))).toBe(false);
     });
 
