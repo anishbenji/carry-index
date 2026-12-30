@@ -1,0 +1,26 @@
+{
+  "scarters-terminal-backpack-t2-sketch-back.svg": {
+    "raw": "0560d628f62c329cc9fe933c0262c9b6ec810cc4b033a8f7efa2b8cb10bbc5a3",
+    "frame": [198, 138, 516, 632],
+    "grid": 1,
+    "file": "39e041572461ef279f528362c376caf810aea26ffad154cdfe92d87daa169e27"
+  },
+  "scarters-terminal-backpack-t2-sketch-front.svg": {
+    "raw": "00efb5811ff9339c87f12843b8e1367aa0dd29170e899a47ceb10e2b2b395799",
+    "frame": [192, 134, 510, 638],
+    "grid": 1,
+    "file": "0cf6b24a2efbc99f8b94439a5dd91e7601ee57ed3a8c648e40a033be6c227c5c"
+  },
+  "scarters-terminal-backpack-t2-sketch-iso.svg": {
+    "raw": "73a6f3b961d88aedcc77670d84710794c8f3f18b223123714291596fee903038",
+    "frame": [195, 141, 490, 653],
+    "grid": 1,
+    "file": "4ee8e23f41895530f85652c5045446dd5cf5014a25c95073d08997090fc101af"
+  },
+  "scarters-terminal-backpack-t2-sketch-side.svg": {
+    "raw": "018f430d35ba3703823973cc4c0823cda3b666e4336e970f0857a63fef6b9cd6",
+    "frame": [-34, 0, 864, 1350],
+    "grid": 3,
+    "file": "68cc607ff1176dbc05698351debd216b6cd9658fb1bc14e79a8cdfa28e420879"
+  }
+}

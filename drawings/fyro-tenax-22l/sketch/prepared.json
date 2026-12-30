@@ -1,0 +1,26 @@
+{
+  "fyro-tenax-22l-sketch-back.svg": {
+    "raw": "e390d742ccce3c87afcc1c65fd7c2d4368c1e25acf55caef11cd59e9e9e1b876",
+    "frame": [0, 0, 768, 1052],
+    "grid": 1,
+    "file": "0dff09f0c57977140942499ef17bf511a93a4bd9966109e2e3fb407a826a5c67"
+  },
+  "fyro-tenax-22l-sketch-front.svg": {
+    "raw": "eca56217b461de35c7359039eb2e39e20805e4768dff829053ece11944245723",
+    "frame": [0, 0, 780, 1062],
+    "grid": 1,
+    "file": "0a85bb8c2d2ef0076043072996464517abe33120dd0cfd6d7b3c662275dc8c53"
+  },
+  "fyro-tenax-22l-sketch-iso.svg": {
+    "raw": "e305f0001462bb70137b1958c3d151515d059d1fd2237031ee0bac40b3234c98",
+    "frame": [0, 0, 792, 1042],
+    "grid": 1,
+    "file": "225b58cc9afe3ecff7d20d8b6e8f228ae4ca28f93aaf20c4cceebae467db94e2"
+  },
+  "fyro-tenax-22l-sketch-side.svg": {
+    "raw": "f10c5c01949a1fb78ffded05f3d8c0cff6c59b0be67cf4037105b84467f9946d",
+    "frame": [0, 0, 740, 1046],
+    "grid": 3,
+    "file": "0f70f24433ee09c4901ed633f20d9fcc7bd22b8797a57b078010dad223f12e3b"
+  }
+}

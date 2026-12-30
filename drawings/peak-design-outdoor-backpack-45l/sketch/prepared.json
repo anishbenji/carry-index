@@ -1,0 +1,26 @@
+{
+  "peak-design-outdoor-backpack-45l-sketch-back.svg": {
+    "raw": "7d5a1d787bc60ed64051dba649196a25065dc1e3712a55430d4d03a51e000958",
+    "frame": [783, 99, 2988, 4293],
+    "grid": 1,
+    "file": "e1aeef4ca075c1b71550d3eacf93418bcfa0a1f907e1b892ab8e0a0103afd5c5"
+  },
+  "peak-design-outdoor-backpack-45l-sketch-front.svg": {
+    "raw": "cfa2674dbc1d18b09146dc0bdd3f1c6e72cdbb75ade0ab9688ceba1a828bc43f",
+    "frame": [810, 144, 2916, 4122],
+    "grid": 1,
+    "file": "10a764df79f79dddcf16172315158f94c42b4ecb965341db81eb862825fd94c2"
+  },
+  "peak-design-outdoor-backpack-45l-sketch-iso.svg": {
+    "raw": "37cb616f474691011bb8ce7c1dd04e31b73888ee1fde03bcfaa9343f7f8d8054",
+    "frame": [702, 234, 3357, 4068],
+    "grid": 1,
+    "file": "b66e6a517052bfd39cf8c07a9e31385c9923e1112e49a2c2e6ea7cf0b49cc07c"
+  },
+  "peak-design-outdoor-backpack-45l-sketch-open.svg": {
+    "raw": "648c7582850a69f53c9d28adcdeeae1472c97b73f2a8e4231f9e46c02944a5e3",
+    "frame": [1161, 243, 2151, 4068],
+    "grid": 1,
+    "file": "f71c01e38099e6786daec898cd385363824b09bb56af383d9350d80b944c67a2"
+  }
+}

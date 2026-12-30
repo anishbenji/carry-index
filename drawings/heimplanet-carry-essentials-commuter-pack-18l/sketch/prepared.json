@@ -1,0 +1,26 @@
+{
+  "heimplanet-carry-essentials-commuter-pack-18l-sketch-back.svg": {
+    "raw": "f89187b2e683b849f0a743ba693874b03c0d0dc32f70ef1b123b9fb83c9967db",
+    "frame": [465, 149, 1067, 1708],
+    "grid": 1,
+    "file": "4afec07ef5ffb9f35ab524850f9449c63166f0a6d8ce5a1587cf415aea7ad71a"
+  },
+  "heimplanet-carry-essentials-commuter-pack-18l-sketch-front.svg": {
+    "raw": "11bc13a8a7bd0770507a1e12bcdb0e5240cdc4f29cd264990173bdffad95df7f",
+    "frame": [351, 74, 748, 1295],
+    "grid": 1,
+    "file": "71d3c6b13e724d8fd522c30b8ec7545a921cae5dac3ab4461d2af3e7412975c4"
+  },
+  "heimplanet-carry-essentials-commuter-pack-18l-sketch-iso.svg": {
+    "raw": "4b8aba397f1e05c34f95ca5c58ecd98d2e9ca16b345a86df55b8fa43ad9fa264",
+    "frame": [346, 207, 1195, 1671],
+    "grid": 1,
+    "file": "014944e8fede15abe33418e8c6c525adedab960ad7cba8df11160b83b7ca8307"
+  },
+  "heimplanet-carry-essentials-commuter-pack-18l-sketch-side.svg": {
+    "raw": "1a10995d11d9b38fb8bd37120c6b43e5bd7a37ac559ebd805d2e5102810c568a",
+    "frame": [453, 106, 1071, 1796],
+    "grid": 1,
+    "file": "845b6eada18eb401eb7dabcf85d763caa612128d6b91408415c5c8b189662a81"
+  }
+}

@@ -57,6 +57,7 @@
 !/drawings/*/sketch/
 /drawings/*/sketch/*
 !/drawings/*/sketch/*.svg
+!/drawings/*/sketch/prepared.json
 !/drawings/generator/**
 
 # Tools: code only. Run state, logs, reports and installed packages stay out.

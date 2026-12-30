@@ -1,0 +1,20 @@
+{
+  "goruck-gr3-45l-sketch-back.svg": {
+    "raw": "011874834c6ca585c76a63fdc0b38bd7dcd502f060c4951382bd144683918c17",
+    "frame": [0, 0, 3400, 4600],
+    "grid": 1,
+    "file": "04fbd94c6931ad92d575d0ff4b9b0592b4bca8e6cb53c7c72babaac83a8a2186"
+  },
+  "goruck-gr3-45l-sketch-front.svg": {
+    "raw": "3b0d88ffa6fcd0aef990cab4dc2dff8864aa07a6293610c33598772520615e89",
+    "frame": [0, 0, 3200, 4000],
+    "grid": 1,
+    "file": "d491cff210bd3296dd94fa45966e471bff8a9226fa47218741483e18d57b6a4b"
+  },
+  "goruck-gr3-45l-sketch-iso.svg": {
+    "raw": "9f97705a0480c3dacc08b8eb2fd56126a3cdaa1a642ce7c43aeaf6b7732f4a55",
+    "frame": [0, 0, 3900, 4452],
+    "grid": 1,
+    "file": "d5f8b6a82e392c399423c015e7c93d63c8f8d95c683d0e866862005dc11e6998"
+  }
+}

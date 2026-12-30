@@ -1,0 +1,20 @@
+{
+  "osprey-farpoint-55-sketch-front.svg": {
+    "raw": "1673fd6c500388344949519bf032c360567d481170e110ce46e12e8d6cfd47a0",
+    "frame": [0, 0, 1740, 2500],
+    "grid": 1,
+    "file": "11b2089b58b2b81d51e97aadd357f120db960bccd751014ed240f06626641e38"
+  },
+  "osprey-farpoint-55-sketch-iso.svg": {
+    "raw": "669f19fb2c3ceb5c0f530f9b74c241d87ea365d8f21cce26d6328817ff6666fa",
+    "frame": [0, 0, 2359, 2500],
+    "grid": 1,
+    "file": "f06cb4e2e7919ac4b73fffa3351ecd198e476df0ca31be1174195d48e5d05a9e"
+  },
+  "osprey-farpoint-55-sketch-open.svg": {
+    "raw": "9e63da299ddf9546c57efe55b6edf517b78d36bddf8e81fe3ee074654be8f4c6",
+    "frame": [0, 0, 1788, 2500],
+    "grid": 1,
+    "file": "aa8989d1b757d65fdf26e00625148c487e6d7a53f06521acc51b4f5d09128f78"
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "peak-design-city-backpack-22l-sketch-back.svg": {
+    "raw": "155adc727a08110ee7303eca3224dfcd4cdd883a913d26ca0163069e33e5f4c8",
+    "frame": [0, 0, 1686, 2500],
+    "grid": 1,
+    "file": "6fb2e0abf0df3fb72ad51b8615731efb37216f91f6da34c7941bb186db56c82f"
+  },
+  "peak-design-city-backpack-22l-sketch-front.svg": {
+    "raw": "3287c4c9f18263073f59ef431a02e874b99e7c90cd873efbc76fb853e5a6b17d",
+    "frame": [0, 0, 1542, 2500],
+    "grid": 1,
+    "file": "83b1aca27f5e4d83dbe5ef3aca9bcacb6754029862b666530d2a30feb1f42fcb"
+  },
+  "peak-design-city-backpack-22l-sketch-iso.svg": {
+    "raw": "b7cf387a057af4f86108b7e232f4f30df783e0ba506a8445e6a5560163a87cfa",
+    "frame": [0, 0, 1467, 2500],
+    "grid": 1,
+    "file": "b70fa4d1fe4456df7a23e74d9b6d1cbb2c03dc71569e234f5d876d75901ed567"
+  },
+  "peak-design-city-backpack-22l-sketch-open.svg": {
+    "raw": "b7588d66f79d9f001b6f8f846eefdbcf589f4016a64217ae0f95b39a79f84dbe",
+    "frame": [0, 0, 2500, 2306],
+    "grid": 1,
+    "file": "894e0a36f646e54cf18f7cdf6a7d2b2ae65ed65ec5e605a11ecc234476260468"
+  },
+  "peak-design-city-backpack-22l-sketch-side.svg": {
+    "raw": "b8df0921cc8e664373a97c9a490848c57b93176864f3a2bb76c7037f40105e07",
+    "frame": [0, 0, 1333, 2500],
+    "grid": 1,
+    "file": "31910fab3cac14ef5b2bdf0cf731b8b16d1aecc411b95b7a9f29009a7a86a722"
+  }
+}

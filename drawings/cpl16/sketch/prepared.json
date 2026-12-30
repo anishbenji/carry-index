@@ -1,0 +1,32 @@
+{
+  "cpl16-sketch-back.svg": {
+    "raw": "8fff8b3816c7b2cdd2a6be93ef201bf63061a26312c0afe3a29139d26c5e5431",
+    "frame": [0, 0, 1803, 2500],
+    "grid": 1,
+    "file": "e5bc94fc87cca47aeabc5ffa5f0a26f562a6650f96414f8d1aa31e63992217f0"
+  },
+  "cpl16-sketch-front.svg": {
+    "raw": "4c3c7609bc3db43ee6b4650a00c4e365016a2ebdeab291f3fbaaaed75cd3161e",
+    "frame": [0, 0, 1786, 2500],
+    "grid": 3,
+    "file": "953f7b6c76eb076a61f410dfd0f228ea0a66ad7ec4dfc92a1f1f9035c38e58c4"
+  },
+  "cpl16-sketch-iso.svg": {
+    "raw": "45118933f6f220ae778fdb19f800f7aa59f438ca3b7aafc5f120d05c1184185c",
+    "frame": [0, 0, 2124, 2484],
+    "grid": 1,
+    "file": "8b802728e01830f31c0f5182403eb515f5519f556b4963a138da0a7395bf439e"
+  },
+  "cpl16-sketch-open.svg": {
+    "raw": "f55ced41edbb4db869052d91135d5d6b16a15eb44d8d244434f6ccf4221f6018",
+    "frame": [0, 0, 2203, 2500],
+    "grid": 1,
+    "file": "05736fa42fc4826f0af2215560f60801cb3251a59e9d56c885fb33676fb2ebc8"
+  },
+  "cpl16-sketch-side.svg": {
+    "raw": "8e16151fbbea5c4625926da64b84cb0e7031039b5a3e6d7225dafdd0d91c0622",
+    "frame": [0, 0, 1825, 2500],
+    "grid": 3,
+    "file": "646cc718a2cda4aeb69800354c8ba618840a6a76fdde6e6bc37ecfc9b0fb2ece"
+  }
+}

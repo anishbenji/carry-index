@@ -1,0 +1,32 @@
+{
+  "dsptch-gym-work-pack-ballistic-nylon-sketch-back.svg": {
+    "raw": "cd0b8d0f66fb9c54c8899fcc4ae857b95b2ff9135aa14652a42120e5701c9bec",
+    "frame": [443, 196, 1156, 1715],
+    "grid": 1,
+    "file": "add53e6eb8f6ef00b6f5619c41a38cae49ef7bdec06f526e032372cbe21efd73"
+  },
+  "dsptch-gym-work-pack-ballistic-nylon-sketch-front.svg": {
+    "raw": "c474ecc3b8b8e662e9c27ee85e9191465ba4e34e50aeb4db9f9c5cb2e73580b6",
+    "frame": [479, 219, 1100, 1681],
+    "grid": 1,
+    "file": "ae73a8027e9e9d85a230b897b169b9d52cc409adf08a115d6b81e3020daf976c"
+  },
+  "dsptch-gym-work-pack-ballistic-nylon-sketch-iso.svg": {
+    "raw": "d7a5cf043e2d59c7b5c9e060ce5401688e17991f5e7939e8da8df8398b11312c",
+    "frame": [393, 217, 1251, 1669],
+    "grid": 1,
+    "file": "907119b928d9f1c9b6afb4a7ae94808094634b832eb997752ab02a679c456965"
+  },
+  "dsptch-gym-work-pack-ballistic-nylon-sketch-open.svg": {
+    "raw": "9137309ac0d524d9646b3da89a1c83b1d43c658c1a79fcc6c3bf74fcdc5bdb7b",
+    "frame": [485, 231, 1212, 1662],
+    "grid": 1,
+    "file": "01dd066de3d474f32e3ba99afb2311c5bd74b99ce43f6b49f7f8db077eb1a8e1"
+  },
+  "dsptch-gym-work-pack-ballistic-nylon-sketch-side.svg": {
+    "raw": "7438b7d8b11a0efe794fe1affc051985ef19524d14271f0056bc6ff5bfc55b51",
+    "frame": [318, 90, 1557, 1800],
+    "grid": 1,
+    "file": "3942505da103e5d042348f0c2f3ea60bf2d3e305aa5506540e78b83df3c1e8f1"
+  }
+}

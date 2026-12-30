@@ -1,0 +1,26 @@
+{
+  "patagonia-black-hole-duffel-55l-sketch-back.svg": {
+    "raw": "8edfd18d4568c2a336b33a614452595b5f54fff5d07a42ac9cbe807715d06ce6",
+    "frame": [0, 0, 2500, 1346],
+    "grid": 1,
+    "file": "c8bbad0e06fd126424f9ee8b5f9407753d92d7fdde2acced1d7f6b72211434bf"
+  },
+  "patagonia-black-hole-duffel-55l-sketch-front.svg": {
+    "raw": "722f354e8fafbc11e500547f76f55536b6514211b60de76874781133d0504d6d",
+    "frame": [0, 0, 2500, 1383],
+    "grid": 1,
+    "file": "04bf076d52213de83f17a657aa010c1128e97158efc7786bae7b9fae8037bb65"
+  },
+  "patagonia-black-hole-duffel-55l-sketch-iso.svg": {
+    "raw": "0bc2b4e156d8ad5c9e5a8c2b9488f0f8d75407a3f77a5087738659efbb2f718a",
+    "frame": [0, 0, 2500, 1391],
+    "grid": 1,
+    "file": "df3cefe67f56782fe080d23fce73eebc085692b430fc81c927b3f85c953a0d7a"
+  },
+  "patagonia-black-hole-duffel-55l-sketch-open.svg": {
+    "raw": "6187be669933f3db4a1ed2bb8700f10acfe91911db381ed50e8a83b54420fd40",
+    "frame": [0, 0, 2500, 2618],
+    "grid": 1,
+    "file": "292c5c36ef796b8b732e6008920da9d19e09f11847a0e352ffe7630a5ffad30e"
+  }
+}

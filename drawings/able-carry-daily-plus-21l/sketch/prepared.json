@@ -1,0 +1,32 @@
+{
+  "able-carry-daily-plus-21l-sketch-back.svg": {
+    "raw": "930677af20853c329181b8f842eada16b3f718ae1b5a485462a3b2bab321793b",
+    "frame": [22, 17, 1839, 2555],
+    "grid": 3,
+    "file": "57c13b68855d33fb82382c5fdbea61a6f983a13aa076ce67ea6b8cdca5bf05c0"
+  },
+  "able-carry-daily-plus-21l-sketch-front.svg": {
+    "raw": "5d1ca4967c14d3827e21453e5bff95a5a0f4a25c4aaab7c49b481294ca752b1e",
+    "frame": [0, -2, 1628, 2590],
+    "grid": 3,
+    "file": "363eb4df605d1312c1bdcbafcddc8e689e42839ec6c83d822a01c158a44b9f49"
+  },
+  "able-carry-daily-plus-21l-sketch-iso.svg": {
+    "raw": "68febb5d80029ab44fab75c751509875d734b8c9306007b6c4a2639bee037740",
+    "frame": [22, 10, 2128, 2546],
+    "grid": 3,
+    "file": "6953d93de82c896daca2d57aedea7d103d484c8c510364a67bad9ff71b4893da"
+  },
+  "able-carry-daily-plus-21l-sketch-open.svg": {
+    "raw": "a7077fca81c6365ed945eed429ed283235b2170ddcb76520a20ce9cdc1cbde79",
+    "frame": [0, 0, 1872, 2500],
+    "grid": 3,
+    "file": "7faa57db2548d1c7e954949e1ab6b0f2a2a33bb96ac4fd9ace957ea0acc17d93"
+  },
+  "able-carry-daily-plus-21l-sketch-side.svg": {
+    "raw": "b264c1276bed6888f1c02a2711227c89d68c0cdd963083c43a22585101b39762",
+    "frame": [0, 0, 1542, 2500],
+    "grid": 3,
+    "file": "8296302af6f09b109b621d706490e00bb0371b851e45eefe2430f88b68a0ed6a"
+  }
+}

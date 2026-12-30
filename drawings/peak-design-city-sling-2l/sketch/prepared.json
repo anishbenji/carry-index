@@ -1,0 +1,26 @@
+{
+  "peak-design-city-sling-2l-sketch-back.svg": {
+    "raw": "0eae5d8341ebf81eff9e56783fa93e0b4c67d8e1acd6353bf3d9f77fead08d57",
+    "frame": [0, 0, 4843, 2500],
+    "grid": 1,
+    "file": "3b67fc0703a87c102e9d1c9f7e3c6930d54f776822f1217de8cfdc5b54505468"
+  },
+  "peak-design-city-sling-2l-sketch-front.svg": {
+    "raw": "3eb0fd2788591ed4de0949369dc042c3abebf421429eb86b18e2c88b1b01683e",
+    "frame": [0, 0, 4691, 2500],
+    "grid": 1,
+    "file": "7b361ab38cf796bdfb01dbe352154e4f702ca8059f3d07562f40623b1c6571e5"
+  },
+  "peak-design-city-sling-2l-sketch-iso.svg": {
+    "raw": "499de63a3e2c32ab4c2ceea49aa16c18a80177e80d6a7c2fd9431c66c035f19a",
+    "frame": [0, 0, 4483, 2500],
+    "grid": 1,
+    "file": "2989fa6c89f3027e619d08ab543762f6d70dca34963c52e04f65f8a48ee4b057"
+  },
+  "peak-design-city-sling-2l-sketch-open.svg": {
+    "raw": "db8083c7b13c3b7c14cebe26680c96a025c3f8013bb34b47b638ef9347b71e2e",
+    "frame": [0, 0, 2323, 2500],
+    "grid": 1,
+    "file": "27ecea5ffeded646d86b13cdbf5961480277ee28621701c38ded4fa74d5ad89e"
+  }
+}

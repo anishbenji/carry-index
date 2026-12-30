@@ -1,0 +1,26 @@
+{
+  "bagsmart-blast-4-5l-hanging-toiletry-bag-sketch-back.svg": {
+    "raw": "1adc4e176b74b1e548eae1e8bd2392b6863cde58512852c00a64fc92f85ee82f",
+    "frame": [0, 0, 4134, 2778],
+    "grid": 1,
+    "file": "f7513fc9206196a8cd3dcc826c6169d275ef40e92f0adb1cfffb85d9fd69d99b"
+  },
+  "bagsmart-blast-4-5l-hanging-toiletry-bag-sketch-front.svg": {
+    "raw": "cbadd5eef2beb6b77e0622c5644e0c111ca8a12a0a83410edfe96c7a5a6cc533",
+    "frame": [0, 0, 4374, 2808],
+    "grid": 1,
+    "file": "9fe9f70546fa2309a93ce0b90482ef9b8f59fde763483b3f524cd232eb8155ec"
+  },
+  "bagsmart-blast-4-5l-hanging-toiletry-bag-sketch-iso.svg": {
+    "raw": "12a1418433a4a450726292cb6937a52647d90724639569ab0648d6e3d515fdac",
+    "frame": [0, 0, 4248, 2928],
+    "grid": 1,
+    "file": "8f7690e03bd5612035a224e57abac19fa20d95b1177b674ad8e3e0aa4c0a2d09"
+  },
+  "bagsmart-blast-4-5l-hanging-toiletry-bag-sketch-open.svg": {
+    "raw": "d6f2b2b907a95ddc0f28ab92aab7818b4812661026054e671bd839a4dfff20ca",
+    "frame": [0, 0, 2810, 3955],
+    "grid": 1,
+    "file": "6c69810a7de682b6cdc18df818daf1f0416b60a9297aa1486d5833b8adb87e48"
+  }
+}

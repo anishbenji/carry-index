@@ -1,0 +1,26 @@
+{
+  "bellroy-tokyo-work-bag-20l-sketch-back.svg": {
+    "raw": "8c0ea1c3d6589d2641d8cdd1375bd4a0d4fb536b05fb18797a4e2c44432563aa",
+    "frame": [0, 0, 1741, 2566],
+    "grid": 1,
+    "file": "706fc2a201e64e0282331193cf84276051f0bbbc2986959bd6ae2352047b62df"
+  },
+  "bellroy-tokyo-work-bag-20l-sketch-front.svg": {
+    "raw": "e7d59fc60c5ffee10a53219865e9fc3c9cee943e18247ed1c577eda19d432fca",
+    "frame": [0, 0, 1701, 2566],
+    "grid": 1,
+    "file": "c4053ab17f7316ef3ea8a33e0ac9817a28d702fb8773b202db1286a406ccd5f4"
+  },
+  "bellroy-tokyo-work-bag-20l-sketch-iso.svg": {
+    "raw": "6de9e0dcdeb05b91d78a2582e2bf3ca8e8fd591b49895f4101e401dd6c8e2344",
+    "frame": [0, 0, 2928, 2566],
+    "grid": 1,
+    "file": "c8b0666661cc698aa84b2e41e9a6f861fcaebaa4fe86a5641e4203e6a2b969dc"
+  },
+  "bellroy-tokyo-work-bag-20l-sketch-open.svg": {
+    "raw": "933f530be29a9ba2be7741e12b5616cd07dc62a80f848e789c8e9e9d4add0a7f",
+    "frame": [0, 0, 3224, 2571],
+    "grid": 1,
+    "file": "881b128e9cac86d902482f460435e8d432b47b3ffe1a6b10c62eea9449a08294"
+  }
+}

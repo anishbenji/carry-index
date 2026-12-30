@@ -1,0 +1,20 @@
+{
+  "osprey-daylite-plus-20l-sketch-back.svg": {
+    "raw": "18ed1481f5cd5f2c768224e6dcad7c80098d70fa8fcecc73a97fef2020a3f263",
+    "frame": [0, 0, 1447, 2573],
+    "grid": 1,
+    "file": "a6d408b0ee9fa31a1381404a514b4f8e25e1ee90e412a9d2411f021328d3e2a4"
+  },
+  "osprey-daylite-plus-20l-sketch-front.svg": {
+    "raw": "c4d6d91b1d6c7693d4e478ccf491d716b09d7817560205cfcaf7be725aa1e068",
+    "frame": [0, 0, 1490, 2573],
+    "grid": 1,
+    "file": "2d25baa848c58268d64c2a380577f1394e7786d58a19a76ec1e4b4a00ed95858"
+  },
+  "osprey-daylite-plus-20l-sketch-iso.svg": {
+    "raw": "becaac2426f44dfe80f9c28f6d6f3ca155d1c95ae2466ec97f51b400ae79483a",
+    "frame": [0, 0, 2003, 2573],
+    "grid": 1,
+    "file": "09d20e83b43352e2f488e4162e95b24dea963fbb515d20b6cf9ca7ae424d5d8d"
+  }
+}

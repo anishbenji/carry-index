@@ -1,0 +1,26 @@
+{
+  "matador-24l-adventure-pack-sketch-back.svg": {
+    "raw": "8de91d67afbcf52173762e1de13818af01c785e483bcf970ea116d89d316938d",
+    "frame": [278, 1168, 666, 1047],
+    "grid": 1,
+    "file": "cb752c6f8683532dc8e5bc610de967e787ae969fe1113464a8b08b5ca2611a75"
+  },
+  "matador-24l-adventure-pack-sketch-front.svg": {
+    "raw": "00b52ab8a0ada54cec08032db3ae823faae3a559b42195c80a29ea22d3401f6b",
+    "frame": [251, 84, 734, 1043],
+    "grid": 1,
+    "file": "3232d5eee43d188166bb5bdaa424f682c9946193197feaf2a9a2fc395168d5b2"
+  },
+  "matador-24l-adventure-pack-sketch-iso.svg": {
+    "raw": "1a51ca0e709f71f0b6bbff0aa3f7c84b1d140f4c247888f69f241a148a6ae6ee",
+    "frame": [1418, 103, 763, 1021],
+    "grid": 1,
+    "file": "e076ccab8bd16b3572830c7e56c1f4025c9d4555a851659fe114e5e2f5e19b81"
+  },
+  "matador-24l-adventure-pack-sketch-side.svg": {
+    "raw": "75a356022745dd13f7185d82489a91d64dbd216458e2ea9da9cb432eff7761ec",
+    "frame": [1414, 1211, 676, 1075],
+    "grid": 3,
+    "file": "2eba7261d8b2088c1fefc8cadf8132936da8a026b5b5a8310c68682536bb6335"
+  }
+}

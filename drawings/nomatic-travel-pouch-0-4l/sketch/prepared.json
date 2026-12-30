@@ -1,0 +1,26 @@
+{
+  "nomatic-travel-pouch-0-4l-sketch-back.svg": {
+    "raw": "61e684ca4d9c27601f49742d5f0817f10406c5e89baf88f45b6c5ce32b287fcf",
+    "frame": [0, 0, 4302, 4014],
+    "grid": 1,
+    "file": "3df9be21790a1b18aa05fdc14de23ec2cc777f031a567675378efee2ea3ce906"
+  },
+  "nomatic-travel-pouch-0-4l-sketch-front.svg": {
+    "raw": "220b9038adbca880a14399bea78578d042d704ad25046a93b498ebe351b38374",
+    "frame": [0, 0, 3360, 4560],
+    "grid": 1,
+    "file": "212847b4f535ec3454195e4bd945dd646dc0245aefb8a1e251714db43d966fff"
+  },
+  "nomatic-travel-pouch-0-4l-sketch-iso.svg": {
+    "raw": "7448617fbb26b8d4de2ad768473caadd7e38ad35a518547e2388957bcd662869",
+    "frame": [0, 0, 4206, 4638],
+    "grid": 1,
+    "file": "42f4cd1adf008618a9531c1e550e36014c8d49d4128a25c1ac55b6b2797c2fe4"
+  },
+  "nomatic-travel-pouch-0-4l-sketch-open.svg": {
+    "raw": "6ea1cb98b5312429c2c110d68f43d28588c14cde722311256781f228c9870c98",
+    "frame": [0, 0, 4096, 4280],
+    "grid": 1,
+    "file": "c6da54c0503537f2dd27c078bce4078f54c2980a8c70ad97a4fabbbf392c5b83"
+  }
+}

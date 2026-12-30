@@ -1,0 +1,32 @@
+{
+  "bellroy-venture-hauler-pack-57l-sketch-back.svg": {
+    "raw": "2b6b74e00823cb3216ef210d2db21380eaf234a2a4ddd12f6ea11f5dc0b11676",
+    "frame": [0, 0, 1491, 2575],
+    "grid": 1,
+    "file": "72830fad9b02102b1b0458da2e0c12b0086305d28f622b1c49c9bb39dec70416"
+  },
+  "bellroy-venture-hauler-pack-57l-sketch-front.svg": {
+    "raw": "457def996e70e493a3bc9ce57fcd507e6d27695300320763fa223ff31bc4a098",
+    "frame": [0, 0, 1406, 2575],
+    "grid": 1,
+    "file": "f42f3aa1f052ad029509880e2ed245a147e16d8da52de1868eb3928bc55db568"
+  },
+  "bellroy-venture-hauler-pack-57l-sketch-iso.svg": {
+    "raw": "4e04800b22e558d5d46288dfec3b48608012cdffb10fde4b085fef1112fb0c03",
+    "frame": [0, 0, 1580, 2571],
+    "grid": 1,
+    "file": "62c92754a400774e00d35deefd6f4cd2c5c6dfce3d48c1193d5a4ec657580e56"
+  },
+  "bellroy-venture-hauler-pack-57l-sketch-open.svg": {
+    "raw": "940808c0db8aa2d5ae232fd8d7723b2678e4bb4990ca5063f0e9ac71cb51ebdc",
+    "frame": [0, 0, 1215, 2569],
+    "grid": 1,
+    "file": "956d885640d2dde0a568080de7b091002cf64fef013c0a716667ef4c05b91636"
+  },
+  "bellroy-venture-hauler-pack-57l-sketch-side.svg": {
+    "raw": "25da166e075c6820144de576d02abb9312d6afcd7422711f59b6feb7131f2a31",
+    "frame": [0, 0, 1140, 2575],
+    "grid": 1,
+    "file": "6857af83cce94d28a5b7c3beb6c1a3d11252d3f86ae13c089d8e748c5053f7fa"
+  }
+}

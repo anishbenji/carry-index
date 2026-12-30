@@ -1,0 +1,26 @@
+{
+  "peak-design-everyday-sling-10l-sketch-back.svg": {
+    "raw": "7ca834de43db323877bf949ad26a77c0a2ec41f222a26df4dfa6fa83429dbc03",
+    "frame": [0, 0, 3829, 2500],
+    "grid": 1,
+    "file": "312968ff2a7e08289bd734fdbd3b444bf482e690186c0bf8ff80f85ca3983eb4"
+  },
+  "peak-design-everyday-sling-10l-sketch-front.svg": {
+    "raw": "41a559c791b859935813d3ba11d5cfc1bdf0992494033eda845d572038a596fe",
+    "frame": [0, 0, 3933, 2500],
+    "grid": 1,
+    "file": "1044718a82a99c91c6c334cc00aa950b9e414fe0fa5c7220c70ef4caa8fc3a27"
+  },
+  "peak-design-everyday-sling-10l-sketch-open.svg": {
+    "raw": "e8902e5fab9f04897fd141a3afaa124a564bd8b424656a4f0066da7bd9afb82c",
+    "frame": [0, 0, 3113, 2500],
+    "grid": 1,
+    "file": "04c1133b1d2f728f4fae7543754a4aba77f0200ffc748ad7e241d32ba96104ef"
+  },
+  "peak-design-everyday-sling-10l-sketch-side.svg": {
+    "raw": "a08f3ee539ee2b11a68ffef7102e7f4221e638bc734e8d0c2cfcb60d32cf4e16",
+    "frame": [0, 0, 2033, 2500],
+    "grid": 1,
+    "file": "306db5d4191c138fc5b7422425e14264446087934bba4933ab21af0d45bcaba1"
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "dsptch-corpsware-market-tote-20l-sketch-back.svg": {
+    "raw": "c1bc9f33725bc523bb2fed59ad4fde9ef1fd305bff67eb5ca4cc9e3413982b1d",
+    "frame": [210, -5, 618, 965],
+    "grid": 1,
+    "file": "3a082dac41ea7ded855c0385c5d5d96d2953bed348b31db12b191ac5ddb338a1"
+  },
+  "dsptch-corpsware-market-tote-20l-sketch-front.svg": {
+    "raw": "9bf42666cff49f7e6c6d1001b5ba2f63275069e6e12cd4ebcc106408590b96b5",
+    "frame": [4, 0, 1174, 935],
+    "grid": 1,
+    "file": "23ed81fafff3ab6658fb11c17750efc4277257dcb1345fb83e6926c2c6d491b4"
+  },
+  "dsptch-corpsware-market-tote-20l-sketch-iso.svg": {
+    "raw": "74a0494f9220000e4ffa225050f11b2341df30cf03f80c8093acc0e5bd77fd78",
+    "frame": [210, 4, 616, 951],
+    "grid": 1,
+    "file": "a3950ddf879c720742f0d4e4bccc9c68dc732895f176870f407039c7cb1d807f"
+  },
+  "dsptch-corpsware-market-tote-20l-sketch-open.svg": {
+    "raw": "bc11f61bb337dc7075273f7cbc216a2df9112b11908bfcda70d2072a74f36013",
+    "frame": [116, 113, 753, 746],
+    "grid": 1,
+    "file": "ab623bbdb8a81844164eb0449d77ae5eec7cac7dfa1ac4b28a960b34b3f2f219"
+  },
+  "dsptch-corpsware-market-tote-20l-sketch-side.svg": {
+    "raw": "08ca2e8d12b47301e0e7fbca954306e7983ae4132a8d4d52217a372b4d0d81b4",
+    "frame": [257, -9, 449, 964],
+    "grid": 1,
+    "file": "9c57ffff191ef4cc7892a1d29ca32d1f37c48a0dce3b1586b01762fb48e810f8"
+  }
+}

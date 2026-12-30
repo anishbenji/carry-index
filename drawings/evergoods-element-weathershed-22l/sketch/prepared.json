@@ -1,0 +1,32 @@
+{
+  "evergoods-element-weathershed-22l-sketch-back.svg": {
+    "raw": "2e743ec1bdd7c9323a67f4d80ca82fc5c5d3a41d7a891a187b1ad8f3eb960881",
+    "frame": [227, 74, 1077, 1429],
+    "grid": 1,
+    "file": "6fd0e453c18516ca28e1a1120e2cc2f347723a3bc606051cb9b27eb9fb189c0b"
+  },
+  "evergoods-element-weathershed-22l-sketch-front.svg": {
+    "raw": "7f319c6c5f1e31f9d7ffa23abe40c82a2820bb6e687283e48dd38fe1c3a0d24f",
+    "frame": [209, 146, 1153, 1325],
+    "grid": 1,
+    "file": "75b988c8e5aa378808bae95fcd43a4eb7e7ab78f23af407d5144f3a2e98d68ac"
+  },
+  "evergoods-element-weathershed-22l-sketch-iso.svg": {
+    "raw": "c994fdf7882cba46475e7649bb117bfc5d9fe7c6e630f4cccd72d38c77d0eb17",
+    "frame": [213, 121, 1009, 1265],
+    "grid": 1,
+    "file": "64c9c9328296b28339e3874140251cf8c42717c3fb585ac8c0efcdbd3b93cbcb"
+  },
+  "evergoods-element-weathershed-22l-sketch-open.svg": {
+    "raw": "0d46e3b8e4304e8fe7d56f86a102c7ea89c1163e3884af6d0554ecccc05291f4",
+    "frame": [390, 45, 722, 1395],
+    "grid": 1,
+    "file": "aa4731212c529bc2ac40e3e0cca02f9dca5d5fa0226215832353d0f030cee931"
+  },
+  "evergoods-element-weathershed-22l-sketch-side.svg": {
+    "raw": "ce3a7cf4763e2f835e40cbbfa706a1ce4ac3d03e8139393ce34a7c5e8979ea53",
+    "frame": [11, 8, 149, 320],
+    "grid": 1,
+    "file": "07a674ab30ad780aeda2a770aebfdb2b6612669846e2846401b930c93da99b87"
+  }
+}

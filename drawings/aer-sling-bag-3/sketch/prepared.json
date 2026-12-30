@@ -1,0 +1,26 @@
+{
+  "aer-sling-bag-3-sketch-back.svg": {
+    "raw": "7470c7a80a333ddd5dfe3a8eac10e77525f790f8f5e1444f8e4ae9969318dda1",
+    "frame": [-8, -8, 418, 654],
+    "grid": 3,
+    "file": "f6fdddcf0096114f67c2eab9957c1fcec31f9681f1b1e53cac18a6043e1fc1b6"
+  },
+  "aer-sling-bag-3-sketch-front.svg": {
+    "raw": "81ad9c9c96a52025e73d4468683916fc6db6be83fbb64f473b32148f92e374af",
+    "frame": [-8, -8, 383, 627],
+    "grid": 3,
+    "file": "7264643b9c1e84ba560079dd7e7da00ac7e04bd0df2ad1b9550d0ba69d7a31f0"
+  },
+  "aer-sling-bag-3-sketch-iso.svg": {
+    "raw": "7035a633589d82b45238a6355bf2ac53199e04614a529abdf9fa33f11c56c6e3",
+    "frame": [-8, -8, 378, 632],
+    "grid": 1,
+    "file": "2edfeac0f2bac004fbd22986ad05ba775d35eebb448378fdec01c5a015349813"
+  },
+  "aer-sling-bag-3-sketch-side.svg": {
+    "raw": "db17b54314d3368e708a3e7fdf688a2b2f905db72d46931b048f28c0cdbe00d7",
+    "frame": [-8, -8, 426, 638],
+    "grid": 1,
+    "file": "722d5cbb31f8ac297abcff896eed440b6d029020364816ec4a86640afb63a808"
+  }
+}

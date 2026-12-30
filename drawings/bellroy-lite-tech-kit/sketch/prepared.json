@@ -1,0 +1,20 @@
+{
+  "bellroy-lite-tech-kit-sketch-front.svg": {
+    "raw": "e3f43f87a60211486c431ef64f241aee61554f15a7132f88f6f7240b19f54a01",
+    "frame": [0, 0, 3578, 2577],
+    "grid": 1,
+    "file": "c1c180a7e0478f20697d9321b192109e8f48c31a5412455316362350cec27faf"
+  },
+  "bellroy-lite-tech-kit-sketch-iso.svg": {
+    "raw": "8a75f051dbd09658bf8f3ad7eaab891d440da208552772194d0d4b0229faf454",
+    "frame": [0, 0, 2688, 2570],
+    "grid": 1,
+    "file": "b9012e88b3305512876d2a1b1bc70d0c5a92b049c45dfe7cac0e2ad73ea35974"
+  },
+  "bellroy-lite-tech-kit-sketch-open.svg": {
+    "raw": "745d1750b8f465013bd5853b0773766aaeb13a9c2b5f6abfbbb0210f8110ae2b",
+    "frame": [0, 0, 1844, 2573],
+    "grid": 1,
+    "file": "baa8359c5bcb3188dbd687f7e2b20723e8d7707a386901be0fcb16ab062e8704"
+  }
+}

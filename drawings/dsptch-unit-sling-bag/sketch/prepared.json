@@ -1,0 +1,26 @@
+{
+  "dsptch-unit-sling-bag-sketch-back.svg": {
+    "raw": "f227b790d1131ac8bf0e7083f478000a3840c7bb3f3b89a588524c5c6505bfc7",
+    "frame": [0, 0, 2230, 2500],
+    "grid": 3,
+    "file": "f3606145a57b548763933eb7c1fbab702f7f729398c20f973dae88188d3e05fd"
+  },
+  "dsptch-unit-sling-bag-sketch-front.svg": {
+    "raw": "abbba96efdfab81db59d35ca3aeed77f43a0003106a36d5ac62d40bd0b7a4292",
+    "frame": [0, 0, 2009, 2500],
+    "grid": 3,
+    "file": "641e2107ef740ab4d9f62989646f63df98117a83102fdf33a1aa5af2ef0b1c90"
+  },
+  "dsptch-unit-sling-bag-sketch-iso.svg": {
+    "raw": "8a57ada8b52bb0fb96b3fa11398fc29b44ec41ec160e27b09d55ec55060744c6",
+    "frame": [0, 0, 1941, 2500],
+    "grid": 1,
+    "file": "5a3feaa6cc641e87da9ede919a96f4ce8b3774d06cf94d4651d5d0e69fb39ae3"
+  },
+  "dsptch-unit-sling-bag-sketch-open.svg": {
+    "raw": "efd5efd6559ad95cc34870531c770cf709f055e306089ccd4487908ae6e16cd9",
+    "frame": [0, 0, 5539, 2500],
+    "grid": 3,
+    "file": "9e489e48afead66d6ad44fd2dc7f441d5dc3b879fcc08d3509e19df079e2141d"
+  }
+}

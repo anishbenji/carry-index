@@ -1,0 +1,20 @@
+{
+  "osprey-daylite-13l-sketch-back.svg": {
+    "raw": "e2c76bd1ae86d4256703e171eeadd12212fa20cb4f0fb525a23111912486232e",
+    "frame": [0, 0, 1678, 2573],
+    "grid": 1,
+    "file": "5ea351a9e06630a8d53776575a9ed77ecd8d7447d3520b59146b871bfa49d32e"
+  },
+  "osprey-daylite-13l-sketch-front.svg": {
+    "raw": "f3601031253f46891780a568c04ebf2e542986b759ac0012de794ea917ebb682",
+    "frame": [0, 0, 1383, 2573],
+    "grid": 1,
+    "file": "7d04a762ab7d5f6090233ca616cfb7c5d7546616adfb8c4b51920d4738d3a6eb"
+  },
+  "osprey-daylite-13l-sketch-iso.svg": {
+    "raw": "ed6d61def6994fe9811d60173347d469066b3de0302ac59ea75f4060bed3ef61",
+    "frame": [0, 0, 1825, 2573],
+    "grid": 1,
+    "file": "39fd1df365bca5c4919472a4eda97ab9a0e1b56e30992655314f993b56758a6b"
+  }
+}

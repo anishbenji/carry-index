@@ -1,0 +1,26 @@
+{
+  "bellroy-venture-ready-pack-26l-sketch-back.svg": {
+    "raw": "f7c84a4ac429f5a57e51cdd50726a349b255cb81420ddabc3289aaca9b3582ec",
+    "frame": [0, 0, 1570, 2573],
+    "grid": 1,
+    "file": "f3d0ad116bb7af3015084cf9a6654456bc3225b020c599035320835ee27952a1"
+  },
+  "bellroy-venture-ready-pack-26l-sketch-front.svg": {
+    "raw": "77aa1e4ebe3051c2de29fa2d2b4678be27658f1e8c3aa16297cdc91790c87261",
+    "frame": [0, 0, 1505, 2573],
+    "grid": 1,
+    "file": "a1ae7b701a81ace4fd04070f47fbdb5163d475e34e51b6eea22ecda6e221ff25"
+  },
+  "bellroy-venture-ready-pack-26l-sketch-iso.svg": {
+    "raw": "d93ed19d100de8a85e1398082b3aee97aec62e5cac17c4a292f0a24f1cb0caa2",
+    "frame": [0, 0, 1927, 2573],
+    "grid": 1,
+    "file": "3ad222b660a7de7714f66970850c529f12c6cb16cf4b8f9ff9929b3a6f0491b3"
+  },
+  "bellroy-venture-ready-pack-26l-sketch-open.svg": {
+    "raw": "dab40a8eb84c7019aea93caa25bc93f3653c1c43f839552fe672389526d40e5f",
+    "frame": [0, 0, 1669, 2566],
+    "grid": 1,
+    "file": "f81dcbc3f76868211afb6eb9be54c6de873272e88fbd02ab20e1be979ad6ad12"
+  }
+}

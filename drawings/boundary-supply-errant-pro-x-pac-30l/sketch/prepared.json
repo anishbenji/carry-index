@@ -1,0 +1,32 @@
+{
+  "boundary-supply-errant-pro-x-pac-30l-sketch-back.svg": {
+    "raw": "6e5e0f64aecb7a18e9193e077fa771012b59b56463aabf72421bb0841c818142",
+    "frame": [0, 0, 706, 1056],
+    "grid": 3,
+    "file": "ce108584c263f5e55bf66342d32f41a8f2c629a55ca3d4a0531966359b7e352b"
+  },
+  "boundary-supply-errant-pro-x-pac-30l-sketch-front.svg": {
+    "raw": "4e179ed438846be17e46092aab83165f76eb5be30349277fa109a7a8fff90a7c",
+    "frame": [0, 0, 728, 1030],
+    "grid": 1,
+    "file": "d43fb9adeb77a17d8ba34335e1e73f2e0993108834bc4b49900f66a715f8fac1"
+  },
+  "boundary-supply-errant-pro-x-pac-30l-sketch-iso.svg": {
+    "raw": "1d565582134c50ad32187a3d8cd9803cede9c036f846c14ac16306df706bdb81",
+    "frame": [0, 0, 762, 1018],
+    "grid": 1,
+    "file": "258879d545ced41cf391437ade96ce4c50ebb457a87dcd4fd405c971cb21fd99"
+  },
+  "boundary-supply-errant-pro-x-pac-30l-sketch-open.svg": {
+    "raw": "903f595f2743142d3ddb700c44adf59f44ae58fb334368168f54e985c8cf0327",
+    "frame": [0, 0, 1500, 2315],
+    "grid": 1,
+    "file": "0f1b6caf6ad0091bd4b201ca71d1f5dacce786a723bcf8a183483b48d19929f2"
+  },
+  "boundary-supply-errant-pro-x-pac-30l-sketch-side.svg": {
+    "raw": "1463e52701d437da8843d04e4af7f014ea77ed49ae88af26b0af9dc03ce08055",
+    "frame": [0, 0, 714, 1052],
+    "grid": 1,
+    "file": "d3b571a58fcd7bab46248ca19e204364571d488162a3f0532fdb95e5f1067913"
+  }
+}

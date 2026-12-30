@@ -1,0 +1,32 @@
+{
+  "alpaka-pivot-backpack-18l-sketch-back.svg": {
+    "raw": "584081583321f0ef679b03d8c0e86bb2efb8b5927891d91bcb25265630783327",
+    "frame": [0, 0, 737, 1132],
+    "grid": 3,
+    "file": "18fa9b92b4010142418c6aed6da936d6eee85ae26bfbefc12846bd3db4d0062d"
+  },
+  "alpaka-pivot-backpack-18l-sketch-front.svg": {
+    "raw": "4dd4a38ecab8d020ea2d0b23207d404414b29ecbe809c9dc60921fbf90f75b7a",
+    "frame": [0, 0, 718, 1044],
+    "grid": 3,
+    "file": "b848d9a49e16314249303fc371df6e740badbb07e9f43b6082a5a108437708dd"
+  },
+  "alpaka-pivot-backpack-18l-sketch-iso.svg": {
+    "raw": "2c849ee16f0eacafbb21aeb3cd34badc9f9beac77eccf23556760cb86e3b7944",
+    "frame": [0, 0, 865, 1114],
+    "grid": 3,
+    "file": "1def070ef2390bed42d5c6cc34cecdccf6a99c60af32a12dadcea1cdf99af690"
+  },
+  "alpaka-pivot-backpack-18l-sketch-packed.svg": {
+    "raw": "9d1dd67209cf0c1b4327815955560b6540550cc15ec692c756a4dcbd84366377",
+    "frame": [0, 0, 1736, 1815],
+    "grid": 3,
+    "file": "1866d10bf5a642bd6bbac477e8ee645b27831c0677a91300eca4c2de80a62718"
+  },
+  "alpaka-pivot-backpack-18l-sketch-side.svg": {
+    "raw": "244ec1bc874385626f8b3a650b3a641a269e1d0e466679716ef07ad359a6ac04",
+    "frame": [0, 0, 498, 1113],
+    "grid": 3,
+    "file": "772fa544f1e4bd5ab7fa9bdfb048b08670bd1433c9d63f34eb8c3133d570e340"
+  }
+}

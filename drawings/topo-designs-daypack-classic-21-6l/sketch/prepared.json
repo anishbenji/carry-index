@@ -1,0 +1,26 @@
+{
+  "topo-designs-daypack-classic-21-6l-sketch-back.svg": {
+    "raw": "5b640b2ada573938c9bce47e74ed1bdabd7f890221c8dc6ec31105e2c78fe776",
+    "frame": [513, 61, 1034, 1707],
+    "grid": 1,
+    "file": "d672e2141c30fba0ad2d0219d1d53c96c35b7862461c58c61ac724e7e77460d1"
+  },
+  "topo-designs-daypack-classic-21-6l-sketch-front.svg": {
+    "raw": "77364bd7df58882200818bde2f663c45e3d458f29e7f7e42c19cfa0d3c705d06",
+    "frame": [506, 86, 1036, 1680],
+    "grid": 1,
+    "file": "e49496a3c9c40e46497387a0a918c0ce88aa38ff8f9f18d6996408dc535b4703"
+  },
+  "topo-designs-daypack-classic-21-6l-sketch-iso.svg": {
+    "raw": "0a129af1d1d963adaba4e56aea8308fb2559b393caba9e4b199b58f7301755d1",
+    "frame": [518, 107, 1012, 1720],
+    "grid": 1,
+    "file": "6a4cbf70c7dc4c3df18a4d7b721891c790907df6c1bd2a1e2e6ea07a25caa08b"
+  },
+  "topo-designs-daypack-classic-21-6l-sketch-side.svg": {
+    "raw": "218b65cdba8cf230c1bbe7271eb1278d83b655feb70ef2443d17aca420e896af",
+    "frame": [620, 114, 746, 1667],
+    "grid": 1,
+    "file": "15252bb2d100eea8fbdebbb539e634a49e376c7aaac42eb4f7fd58a19e4dd211"
+  }
+}

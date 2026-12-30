@@ -1435,13 +1435,6 @@
     "proof": "Expected: loosen roundingDifference bound so moved corner passes -> fails desktop-light."
   },
   {
-    "file": "drawings-units.spec.ts",
-    "title": "the served drawings draw what the build's grid draws, closer than a 0.003 px move, and the committed drawings within the grid's rounding (part N of M)",
-    "tag": "once",
-    "reason": "Paints each served file alone, at a fixed scale, on a blank page. The build's drawing check, run on the served file, refuses anything that could depend on the theme or screen.",
-    "proof": "Run 13 Dec 2026, be943741: a dark-mode rule in a `<style>`, and a `style = \"color-scheme…\"` on each path, each added where the build writes the files, failed 3 of 3 in desktop light; with no break it passed 3 of 3."
-  },
-  {
     "file": "figures.spec.ts",
     "title": "each article shows its figures in order; each loads at its reserved size with no layout shift, and the console stays clean",
     "tag": "light",
@@ -4422,5 +4415,19 @@
     "tag": "once",
     "reason": "Compares the order of the bags, which no width or theme changes.",
     "proof": "Run 27 Dec 2026: with largest first sorted as smallest first it failed desktop-light."
+  },
+  {
+    "file": "drawings-units.spec.ts",
+    "title": "the served drawings are the committed ones, and a browser paints all of each inside its own frame (part N of M)",
+    "tag": "once",
+    "reason": "Paints each served file alone, at a fixed scale, on a blank page. The build's drawing check, run on the served file, refuses anything that could depend on the theme or screen.",
+    "proof": "Expected: a dark-mode rule in a `<style>` added where the build writes the files -> the served bytes differ from the committed ones and fail desktop-light."
+  },
+  {
+    "file": "prepared-drawings.spec.ts",
+    "title": "the import tool's painted comparison passes a prepared drawing and fails a damaged one",
+    "tag": "once",
+    "reason": "Paints two small drawings of its own on a blank page; loads no page of the site.",
+    "proof": "Run 28 Dec 2026: with paintDifference returning no problems, desktop-light failed on the added block."
   }
 ]

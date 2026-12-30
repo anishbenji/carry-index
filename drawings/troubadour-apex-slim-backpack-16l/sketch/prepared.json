@@ -1,0 +1,32 @@
+{
+  "troubadour-apex-slim-backpack-16l-sketch-back.svg": {
+    "raw": "bbcb368ecfef55db5cdc759e860082331123607a5bb8810d6b0614d90c678429",
+    "frame": [0, 0, 2299, 2500],
+    "grid": 1,
+    "file": "99ae3afd740d5abd70330d6b12adbd2159fd327b0342d0228222f2741aa0df22"
+  },
+  "troubadour-apex-slim-backpack-16l-sketch-front.svg": {
+    "raw": "c2907ebb79cb79e7f02ca95018487f60b8386a99d3ad2ffe8cabca2d276d955c",
+    "frame": [0, 0, 1593, 2500],
+    "grid": 1,
+    "file": "34ae56c524c0b480f3503e9dba6a5933054e5402199700ded393f1c5abfc4e58"
+  },
+  "troubadour-apex-slim-backpack-16l-sketch-iso.svg": {
+    "raw": "07e2fd6449569d48c4480b4aa2a83237b92e462eb8ecfbf51c1f4ddd4b2f43a0",
+    "frame": [0, 0, 1579, 2500],
+    "grid": 1,
+    "file": "98039c5a74df2c375e6dd18c6abfbda15f01fc7540911d90fca7bfe4c39aa55d"
+  },
+  "troubadour-apex-slim-backpack-16l-sketch-open.svg": {
+    "raw": "28f6d185bf3eaa803ac1ff0c243b42748507df9e23abc654feb84843182a7893",
+    "frame": [0, 0, 2184, 2500],
+    "grid": 1,
+    "file": "51997630832552987dbde8d54d3a7f11de064475d14b507c96d673e73a07a061"
+  },
+  "troubadour-apex-slim-backpack-16l-sketch-side.svg": {
+    "raw": "7cfd2fc8fc910693b638aa276e0f5a5429ff862095e0bba3d0cff8e7fe422d9a",
+    "frame": [0, 0, 1198, 2500],
+    "grid": 1,
+    "file": "d6e10e26b5e17747108f81856ee0f2bb820921390e66411f9025dbfeedc32d67"
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "evergoods-transit-duffel-25l-sketch-back.svg": {
+    "raw": "2ca3cc2391ea2d3cb8e7dad971451ce5d4ce58613de1d29516f79d66a7a0bebf",
+    "frame": [144, 1305, 4362, 3162],
+    "grid": 1,
+    "file": "895f263ea6f45c36306110f3a94dfae56d11e0667dbb59f6ce21d27b5cd9358c"
+  },
+  "evergoods-transit-duffel-25l-sketch-front.svg": {
+    "raw": "4bc8427a717122516a506f20e562d6c61ae2fcacb3f2a2cdebe3fff7c0defbbe",
+    "frame": [832, 1968, 4692, 3212],
+    "grid": 1,
+    "file": "7cf863003992a8ba0ec1e63a664d568d71500735c34b81005f3f0fb6a134e07f"
+  },
+  "evergoods-transit-duffel-25l-sketch-iso.svg": {
+    "raw": "06cda98b1acc7beeb1df6d5e63a2f0deb8e2e8a8871a04dfa6bf48b4ba25d39d",
+    "frame": [780, 1980, 4560, 3316],
+    "grid": 1,
+    "file": "4a0fdb2c61287d03a0187fb9e772f0b345dd0e5bf89368d7b7f4990b0b2d9bb8"
+  },
+  "evergoods-transit-duffel-25l-sketch-open.svg": {
+    "raw": "5257c16d8febc35f999203372c9aba98caa6d2e5a11c38646971a249dc8967fb",
+    "frame": [339, 1326, 3972, 2193],
+    "grid": 1,
+    "file": "c22ca2ee66c40d238c8afa6cada6465c7378de24d0859e79755a319f5204e1f3"
+  },
+  "evergoods-transit-duffel-25l-sketch-side.svg": {
+    "raw": "383627d55c72285d99780684b18fbe3ab2e4f8d582d02a06fcebaab3cce7eda8",
+    "frame": [2145, 2360, 3510, 4080],
+    "grid": 1,
+    "file": "8da8acad22a1ca5e3347e8eab5fdac8313eb687b223535e12e6afd074b33ccb9"
+  }
+}

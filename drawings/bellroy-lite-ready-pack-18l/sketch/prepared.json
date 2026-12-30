@@ -1,0 +1,26 @@
+{
+  "bellroy-lite-ready-pack-18l-sketch-back.svg": {
+    "raw": "365db0bccdbf6679238a66e80bf3e02254ef5833c3d92ed2d5417dd929ead787",
+    "frame": [50, 480, 2880, 4180],
+    "grid": 1,
+    "file": "00de102c3574a68ca6f2fc09d7acd4e31d51791a0828deadb288602a1c6658d4"
+  },
+  "bellroy-lite-ready-pack-18l-sketch-front.svg": {
+    "raw": "a7b774668454f9d88965d18f82e78d0c93564f193753f97c82b5854e01d11a45",
+    "frame": [680, 430, 2490, 4240],
+    "grid": 1,
+    "file": "35dde11f7bb11e4b8f21b051e2e77f790ea500efe81d32be74ebf036cf92bdf9"
+  },
+  "bellroy-lite-ready-pack-18l-sketch-iso.svg": {
+    "raw": "3efafe6ebc26cbd228b1e6d037a8e29fa68f79575fca686c91c49a7c0caa096b",
+    "frame": [930, 350, 3110, 4290],
+    "grid": 1,
+    "file": "43b7495bd609fd7205bbabba08afd3fc30782d1d01f5a9cca3212436bd1bca7c"
+  },
+  "bellroy-lite-ready-pack-18l-sketch-open.svg": {
+    "raw": "27e327b2b9b5a087aa497882364ce7ed6ef4522c5ebc5fffb64b0c2c172caac8",
+    "frame": [920, 390, 3070, 4290],
+    "grid": 1,
+    "file": "a17909ac6856dae2dbf91d713829ebe4400d1bbf8f2e63817cbee3d289ec3a6f"
+  }
+}

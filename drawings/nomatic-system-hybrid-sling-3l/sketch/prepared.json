@@ -1,0 +1,26 @@
+{
+  "nomatic-system-hybrid-sling-3l-sketch-back.svg": {
+    "raw": "3c6fde275a683f7c7877aa262681b303aea9ea252d4f6128b8e63701b26ef06c",
+    "frame": [0, 0, 4185, 3420],
+    "grid": 1,
+    "file": "9a035f0d32aafcdc0cae38b5833a2c449433ade7ab5f2b22c066c62c5c5ff819"
+  },
+  "nomatic-system-hybrid-sling-3l-sketch-front.svg": {
+    "raw": "aa216bae287484fe3ba944a832efc6e30f2988d5699256a4ff67882a7213ccf4",
+    "frame": [0, 0, 4185, 3375],
+    "grid": 1,
+    "file": "aa2ba15d35a14fd9efcd4c4a0ab38082e0dde9e732533cd24f5010145edc88d0"
+  },
+  "nomatic-system-hybrid-sling-3l-sketch-iso.svg": {
+    "raw": "5a8fcc7437cbcbf306905598ccf2f0e79e6b3f64cc48682177c41bc162502aa2",
+    "frame": [0, 0, 4170, 3065],
+    "grid": 1,
+    "file": "ae0f96de1989c19239b1ddd265431be6c4732cbbba8b5f8d95fc4a06e578b0f3"
+  },
+  "nomatic-system-hybrid-sling-3l-sketch-open.svg": {
+    "raw": "d2bdfcedc05da42f5bbaae03867d267c5d43a65cae2dcd73150152c5b0555751",
+    "frame": [0, 0, 2490, 4326],
+    "grid": 1,
+    "file": "26bb47984903cc12bb10cf9868eda470fd40c0fa5be796a591f6c2a85f777e05"
+  }
+}

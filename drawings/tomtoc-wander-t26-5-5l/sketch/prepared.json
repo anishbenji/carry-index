@@ -1,0 +1,26 @@
+{
+  "tomtoc-wander-t26-5-5l-sketch-back.svg": {
+    "raw": "45bc8dada64a17cc7a6c87e049d3541c311240e9bad15709949593ab2a43048e",
+    "frame": [305, 623, 1156, 610],
+    "grid": 1,
+    "file": "200685970281e74c0f6dc3a5ef559b306d5a183978e26bc624eb9f9324e0d8ee"
+  },
+  "tomtoc-wander-t26-5-5l-sketch-front.svg": {
+    "raw": "aa4d625adb8d7ac1376fe1a8f6d7432e091800093963fb618ad4fc34c192caeb",
+    "frame": [230, 41, 596, 466],
+    "grid": 1,
+    "file": "7c11e3e02ba987ad306d9afba2d7e528d8cd3845d09bc3fcfcd62e5c789bc23b"
+  },
+  "tomtoc-wander-t26-5-5l-sketch-iso.svg": {
+    "raw": "458113bbb6ab8b49aaf1ea18a8a453199d9e42c137dd34fbf9abeaebe0d299de",
+    "frame": [141, 302, 717, 444],
+    "grid": 1,
+    "file": "0d32c1d61e8bb51cccc2080ed7d2e76a8c348dc788c0cdf3c46a387d2bd59c0e"
+  },
+  "tomtoc-wander-t26-5-5l-sketch-open.svg": {
+    "raw": "ea2e254e9110cbbcdc2219eeafc5944dd718b5fca38efbc37ad3f611590b2b34",
+    "frame": [37, 257, 1512, 1076],
+    "grid": 1,
+    "file": "40bb82d6dc77f55f4cae5cfffde67f3359abffbaf415910ce7933f40e59caf2a"
+  }
+}

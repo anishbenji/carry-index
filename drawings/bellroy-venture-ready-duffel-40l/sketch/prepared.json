@@ -1,0 +1,26 @@
+{
+  "bellroy-venture-ready-duffel-40l-sketch-back.svg": {
+    "raw": "2d976ad2f632b4550d5013f1ce9e21bfda17b10e7eb0272ef825bcfc75a3d8c3",
+    "frame": [0, 0, 2140, 2565],
+    "grid": 1,
+    "file": "462c89c430b3c66b90f9c942869e21ee3cd20dd842239c0fd0b0e9eb30c08938"
+  },
+  "bellroy-venture-ready-duffel-40l-sketch-front.svg": {
+    "raw": "88eed961c87df897edcb53a7212cb7af6dd2e64ca1d3052c6053418ab3d7824f",
+    "frame": [0, 0, 2127, 2565],
+    "grid": 1,
+    "file": "11836130ebd97cc2489f7f4403fe9b15f093dc959e628390ee293e3e956fb095"
+  },
+  "bellroy-venture-ready-duffel-40l-sketch-iso.svg": {
+    "raw": "2fec51de763c4758dea82bcf94517a2bf43c5024beeef05e0c7cf0a043584eb9",
+    "frame": [0, 0, 3399, 2573],
+    "grid": 1,
+    "file": "3679cda1f8defe284e18cd107247f811dc3e12cc6db1beb165784c8bb1f9c981"
+  },
+  "bellroy-venture-ready-duffel-40l-sketch-open.svg": {
+    "raw": "2783161cbf3324e289f88f7baedaad620fb923d96be269d1070a242c10d7a5d5",
+    "frame": [0, 0, 2665, 2567],
+    "grid": 1,
+    "file": "c781834e608110d1cd0b2d61513e5a8210480ac2e496b96867cace8c9a14a442"
+  }
+}

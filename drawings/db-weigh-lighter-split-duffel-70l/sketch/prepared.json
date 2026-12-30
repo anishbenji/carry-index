@@ -1,0 +1,26 @@
+{
+  "db-weigh-lighter-split-duffel-70l-sketch-back.svg": {
+    "raw": "6be3485270a74bcaa2541a7e2037effa451461994c33978c881efec9d834abb2",
+    "frame": [0, 0, 1608, 2500],
+    "grid": 3,
+    "file": "f711115e22695b38cb5089bd21506b4b9abd5e33664c15011e6d375badd5a2e6"
+  },
+  "db-weigh-lighter-split-duffel-70l-sketch-front.svg": {
+    "raw": "77e438804db97d9eccbeacdc557a151cb8db6fb8d0d78bb9ef48706b312b0a4e",
+    "frame": [0, 0, 1621, 2500],
+    "grid": 3,
+    "file": "4a194bf125c6f4a9154fc1d4d0274f14525116d097ae30bf9c14281f9126009c"
+  },
+  "db-weigh-lighter-split-duffel-70l-sketch-iso.svg": {
+    "raw": "ae3bd4ecaf4dd90f0fcb3012159c19170c3badf8c79c2516ee632ddca82526d7",
+    "frame": [0, 0, 1843, 2500],
+    "grid": 3,
+    "file": "3fa3d8c3ef990e5408e7f676154a7e23ce7fea72411c6141ae89c2b22a3caef1"
+  },
+  "db-weigh-lighter-split-duffel-70l-sketch-open.svg": {
+    "raw": "a76d00bf91346256f28d9180fd2adbc35d6daeac1aaeea4fbb21e6eeede36e19",
+    "frame": [0, 0, 3354, 2500],
+    "grid": 3,
+    "file": "0c5ad431a37df42b6297c5fbee73a7910c7f1ae17664e1fa7ff1c6ec802343f2"
+  }
+}

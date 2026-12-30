@@ -1,0 +1,20 @@
+{
+  "topo-designs-klettersack-25l-sketch-back.svg": {
+    "raw": "0ecd997ec7a55e54dbcaf4a00d922152e2d60e0abca28388545aba92e08d7123",
+    "frame": [479, 193, 1069, 1679],
+    "grid": 1,
+    "file": "dc819034c849bcf6e63e9fdaff6616726bd85f1c48823000e9034d22be1b2a9c"
+  },
+  "topo-designs-klettersack-25l-sketch-front.svg": {
+    "raw": "0d482fa3f4849d2acdac6a709cd0aba7d225b7a9ad616b6dd0ea8812746b94d1",
+    "frame": [504, 161, 1037, 1733],
+    "grid": 1,
+    "file": "4d08b55b8f6b1fa8b538bf7b9284b266906c9bf1a276ea8c3305da97880a0ff9"
+  },
+  "topo-designs-klettersack-25l-sketch-iso.svg": {
+    "raw": "10b629d32881f92253d16919d5f614642b96101279324e6c6db5f4b5e87b0dc5",
+    "frame": [393, 186, 1200, 1749],
+    "grid": 1,
+    "file": "971e53464a563228a6614a54fff3aca2772899b74f9c0ea5f29b5f7197f346d6"
+  }
+}
