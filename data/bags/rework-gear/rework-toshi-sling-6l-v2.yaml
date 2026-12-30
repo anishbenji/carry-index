@@ -40,7 +40,87 @@ model:
     shows_variant: null
     credit: Carry Journal
     permission: own
-  photos: []
+  photos:
+  - file: "carry-journal/rework-toshi-sling-6l-v2-x-pac-front"
+    caption: "Front"
+    versions: ["rework-toshi-sling-6l-v2-x-pac-x21"]
+    alt: "Front of a black sling, with a flap over the front pocket, webbing zip pulls and a flat top handle"
+    credit_text: "Carry Journal, edited"
+    view: "front"
+    edits: "Background removed, a small edge retouched and colours corrected"
+    widths: [640,1600]
+    trim: {"left":11,"right":11}
+    sha256: {"avif":"26fd5379f25344091d91ceb505ab35250160819e8d22f15e850812d6bb7f971b","webp":"7fcc8f30a0e036ef439126ef17fcb1617a8f87e7a5f332325b4655e145d28c77","avif_large":"f885a535128a52875dc335272cc1bc6d03967211d3d1cc6d5e3917f0ba8dcff1","webp_large":"154c503057f41d3870c653e1134f9c798d9ed40e30921bf01ec0b6e345bd76ec"}
+  - file: "carry-journal/rework-toshi-sling-6l-v2-x-pac-three-quarter"
+    caption: "Three-quarter"
+    versions: ["rework-toshi-sling-6l-v2-x-pac-x21"]
+    alt: "Three-quarter view of the sling, showing its two top zips and a faint diamond pattern in the fabric"
+    credit_text: "Carry Journal, edited"
+    view: "three-quarter"
+    edits: "Background removed and colours corrected"
+    widths: [640,1600]
+    trim: {"left":27,"right":28}
+    sha256: {"avif":"b778567ed3775cfcdd8ffa605ac904a6a4d54f3b694be1a0d1cf6655ae5ca981","webp":"d8a7b06ba45f75f4e243a064bf8f654462747c1103aaebb438cd702bb7129eaf","avif_large":"63cfd366aeb8061884046337bd19ca9ed020ddbf2784402cf442900917a1e054","webp_large":"c0125d9d802b7c16e653564f07860261fb76d94d547d5750ab99d56783b92ef0"}
+  - file: "carry-journal/rework-toshi-sling-6l-v2-x-pac-side"
+    caption: "Side"
+    versions: ["rework-toshi-sling-6l-v2-x-pac-x21"]
+    alt: "Side of the sling, with a webbing loop on the end panel and the shoulder strap lying behind"
+    credit_text: "Carry Journal, edited"
+    view: "side"
+    edits: "Background removed and colours corrected"
+    widths: [640,1600]
+    trim: {"left":65,"right":65}
+    sha256: {"avif":"f8da61c0d619ee434bced6e070783b628781ecfd0ba9892e4d13a773e5b00433","webp":"dd156326fc1ea7e3636053d3fe6716f233c1f9fe8bb2e767a5b64385a3a063f5","avif_large":"8a0d2e09b7f8f70a909d5f82b05af41f26ea3f2b6e3e86a68bcab1a68cfdc655","webp_large":"519afe54b6de81d877c903279d8c3c2e7af4a9685361415d9d556e25e390c80f"}
+  - file: "carry-journal/rework-toshi-sling-6l-v2-x-pac-back"
+    caption: "Back"
+    versions: ["rework-toshi-sling-6l-v2-x-pac-x21"]
+    alt: "Back of the sling, with a zipped pocket across the top and two webbing loops with plastic rings at the base"
+    credit_text: "Carry Journal, edited"
+    view: "back"
+    edits: "Background removed, photo levelled and colours corrected"
+    widths: [640,1600]
+    trim: {"left":15,"right":15}
+    sha256: {"avif":"53a7b4a0edd8e3d4658a64726a37b533b7f39c50f6b1a39c852151b36e468cf8","webp":"efd3cde9f5a180451424d17756ac1cd1c2ca9393b24fb9690bbf816c2fc20ed1","avif_large":"b51dc238723e3ed96bd46a28dc00a5073fe9ca7dac1cd9535ccb1a206050d449","webp_large":"16d770589e49771c5a8439e6a20f3edcd482fc42dc76e1e1c079c41c54a433f7"}
+  - file: "carry-journal/rework-toshi-sling-6l-v2-x-pac-main-open"
+    caption: "Main compartment"
+    versions: ["rework-toshi-sling-6l-v2-x-pac-x21"]
+    alt: "Main compartment with its front folded down, showing the tan lining and slip pockets along the back"
+    credit_text: "Carry Journal, edited"
+    view: "detail"
+    edits: "Background removed, lining light evened out, a loose thread and a small edge retouched and colours corrected"
+    widths: [640,1600]
+    trim: {"left":12,"right":12}
+    sha256: {"avif":"0de9cc2531b04bb31bf3eeee26697d0046a555ef3bd7f54edb69dcc3169149ef","webp":"04b1a5ca570b860bc611123b91aa61bec42289c04678306011c982376b8e574a","avif_large":"ba2289db09dfbc4406fd7fed30f9fa156680a2db1f924814630e7f4607a2a598","webp_large":"a3235f0714b96cf881ec645a3234c97d2b7eef8ac9a1a0612fe0857dae1accb3"}
+  - file: "carry-journal/rework-toshi-sling-6l-v2-x-pac-front-pocket-open"
+    caption: "Front pocket"
+    versions: ["rework-toshi-sling-6l-v2-x-pac-x21"]
+    alt: "Front pocket unzipped from above, with two tan slip pockets and a black webbing strap for keys"
+    credit_text: "Carry Journal, edited"
+    view: "detail"
+    edits: "Background removed and colours corrected"
+    widths: [640,1600]
+    trim: {"left":10,"right":10}
+    sha256: {"avif":"32a65436b726b4077a082f382afa93761b1db548f0defd35ddd25b450f2b9661","webp":"aa0e3cd1ee665112204a496f4be9f8f7dc32ff779af0727d760db7c1f7f2e340","avif_large":"5732eff96760fe199daf63c03d2555c277eea829dfd9e4fe8be48bd954442cd9","webp_large":"8e6f826096cc89b6e36d1df7ed1d97b023b25687f11c763f2c9fb8286e385f87"}
+  - file: "carry-journal/rework-toshi-sling-6l-v2-x-pac-underside-straps"
+    caption: "Underside straps"
+    versions: ["rework-toshi-sling-6l-v2-x-pac-x21"]
+    alt: "Underside of the sling, with two webbing straps across the base and the padded shoulder strap behind"
+    credit_text: "Carry Journal, edited"
+    view: "detail"
+    edits: "Background removed and colours corrected"
+    widths: [640,1600]
+    trim: {"left":7,"right":8}
+    sha256: {"avif":"c295839aea685fe5a5337e6be58d6db2a6a3c459af4d982ad4256f8f094518a5","webp":"0fb4baf1d92a12bbcf4e72856dcb81cb334a862d5e75c95b1317e5195d77f1a8","avif_large":"ccff61b8b0bf1f19c424ef05a32db682f366fbc9b3cd9b32759ec8b0bfd9d7f6","webp_large":"acc1dd94b69388cc44a717ab1b28c54776d62ec614148c5393964a902c95de1f"}
+  - file: "carry-journal/rework-toshi-sling-6l-v2-x-pac-detail-zips"
+    caption: "Fabric and zip pulls"
+    versions: ["rework-toshi-sling-6l-v2-x-pac-x21"]
+    alt: "Close-up of two black metal zip sliders, with webbing pulls hanging across a second zip"
+    credit_text: "Carry Journal, edited"
+    view: "detail"
+    edits: "Cropped and colours corrected"
+    widths: [640,1120]
+    trim: {"left":0,"right":0}
+    sha256: {"avif":"112703b19190d0aebe700b3032af0ba97eafb2450c2fdc376ef941b289d6cd67","webp":"ffde38f0d65633f3aa8617948027f679a9e1c06b5dced866e3915c378f2ba3a9","avif_large":"5ab0259a35d079fe029ce059d21a910925466bb9d961456d1e6a83fc85a377ab","webp_large":"ed65973af9c24b8e2dff3918c6bbc6edb601b00bd15807c1ab17b37ef07637de"}
   reviews: []
   pitch:
     text: "A roomy everyday sling that holds an 11-inch iPad and wears close and flat across the body."

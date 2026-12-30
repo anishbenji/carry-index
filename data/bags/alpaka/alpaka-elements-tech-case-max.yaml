@@ -65,6 +65,7 @@ variants:
     weight:
       metric: { g: 428, from: maker }
       imperial: { lb: 0.94, from: converted }
+      maker_prints: { figure: 0.9 lb, source: alpaka-elements-tech-case-max }
     dims:
       metric: { cm: [15.5, 24, 9.5], from: maker }
       imperial: { in: [6.1, 9.5, 3.7], from: maker }
@@ -96,6 +97,11 @@ variants:
     basis: page
     method: Brand-wide production page.
     fields: [made_in]
+  - date: '2026-12-30'
+    source: alpaka-elements-tech-case-max
+    basis: page
+    method: Maker product page, read in a browser
+    fields: [weight_g]
   card:
     opens: null
     laptop_access: null
