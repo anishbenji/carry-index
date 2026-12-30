@@ -208,4 +208,108 @@ features:
   - matador-18l-personal-item-travel-pack-nylon-420d-recycled
   status: approved
   checked: Copy approved on 16 Dec 2026.
-claims: []
+claims:
+  - id: mpi18-pro-1
+    kind: pro
+    text: "It’s very comfortable for such a small bag, even with a laptop inside."
+    voice: reviewers
+    support: "two reviews"
+    scope: design
+    basis: review
+    sources:
+      - bo-ismono-video-matador-18l-personal-item-travel-pack
+      - pack-hacker-matador-18l-personal-item-travel-pack
+    observed_on:
+      - matador-18l-personal-item-travel-pack-nylon-420d-recycled
+    status: approved
+    wording_note: The owner approved this wording on 30 Dec 2026.
+    source_notes:
+      - source: bo-ismono-video-matador-18l-personal-item-travel-pack
+        version: null
+        about: "Current 18 L in green, used for commuting with a laptop and work kit. Affiliate links. How the bag was supplied is not stated."
+      - source: pack-hacker-matador-18l-personal-item-travel-pack
+        version: "pre-production sample"
+        about: "Pre-production 18 L samples in black, tested for two weeks. How they were supplied is not stated."
+    evidence:
+      status: supported
+      note: "Bo Ismono (10:38): With a laptop and a heavy work load. Pack Hacker (harness): Stayed comfortable with a 16-inch laptop. Best when not heavily loaded."
+      checked: "2026-12-30"
+      method: "Read against the saved captions, the live written reviews and the bag’s record on main."
+  - id: mpi18-pro-2
+    kind: pro
+    text: "It’s easy to pack, and a zipped mesh panel stops things falling out when it’s open."
+    voice: reviewers
+    support: "two reviews"
+    scope: design
+    basis: review
+    sources:
+      - bo-ismono-video-matador-18l-personal-item-travel-pack
+      - pack-hacker-matador-18l-personal-item-travel-pack
+    observed_on:
+      - matador-18l-personal-item-travel-pack-nylon-420d-recycled
+    status: approved
+    wording_note: The owner approved this wording on 30 Dec 2026.
+    source_notes:
+      - source: bo-ismono-video-matador-18l-personal-item-travel-pack
+        version: null
+        about: "Current 18 L in green, used for commuting with a laptop and work kit. Affiliate links. How the bag was supplied is not stated."
+      - source: pack-hacker-matador-18l-personal-item-travel-pack
+        version: "pre-production sample"
+        about: "Pre-production 18 L samples in black, tested for two weeks. How they were supplied is not stated."
+    evidence:
+      status: supported
+      note: "Bo Ismono (20:01): Nothing topples out when it is opened. Pack Hacker (main compartment): Packed clothes and a wash bag."
+      checked: "2026-12-30"
+      method: "Read against the saved captions, the live written reviews and the bag’s record on main."
+  - id: mpi18-pro-3
+    kind: pro
+    text: "The hidden pocket at the back is easy to miss, which makes it a good spot for a passport."
+    voice: reviewers
+    support: "two reviews"
+    scope: design
+    basis: review
+    sources:
+      - bo-ismono-video-matador-18l-personal-item-travel-pack
+      - pack-hacker-matador-18l-personal-item-travel-pack
+    observed_on:
+      - matador-18l-personal-item-travel-pack-nylon-420d-recycled
+    status: approved
+    wording_note: The owner approved this wording on 30 Dec 2026.
+    source_notes:
+      - source: bo-ismono-video-matador-18l-personal-item-travel-pack
+        version: null
+        about: "Current 18 L in green, used for commuting with a laptop and work kit. Affiliate links. How the bag was supplied is not stated."
+      - source: pack-hacker-matador-18l-personal-item-travel-pack
+        version: "pre-production sample"
+        about: "Pre-production 18 L samples in black, tested for two weeks. How they were supplied is not stated."
+    evidence:
+      status: supported
+      note: "Bo Ismono (17:28): Calls it perfectly hidden. Pack Hacker (hidden pocket): Suggests a passport or cash."
+      checked: "2026-12-30"
+      method: "Read against the saved captions, the live written reviews and the bag’s record on main."
+  - id: mpi18-con-1
+    kind: con
+    text: "The laptop doesn’t have much protection if you drop the bag on its base."
+    voice: reviewers
+    support: "two reviews"
+    scope: design
+    basis: review
+    sources:
+      - bo-ismono-video-matador-18l-personal-item-travel-pack
+      - pack-hacker-matador-18l-personal-item-travel-pack
+    observed_on:
+      - matador-18l-personal-item-travel-pack-nylon-420d-recycled
+    status: approved
+    wording_note: The owner approved this wording on 30 Dec 2026.
+    source_notes:
+      - source: bo-ismono-video-matador-18l-personal-item-travel-pack
+        version: null
+        about: "Current 18 L in green, used for commuting with a laptop and work kit. Affiliate links. How the bag was supplied is not stated."
+      - source: pack-hacker-matador-18l-personal-item-travel-pack
+        version: "pre-production sample"
+        about: "Pre-production 18 L samples in black, tested for two weeks. How they were supplied is not stated."
+    evidence:
+      status: supported
+      note: "Bo Ismono (23:06): Says the laptop goes right to the bottom. Pack Hacker (laptop compartment): Finds a modest false bottom."
+      checked: "2026-12-30"
+      method: "Read against the saved captions, the live written reviews and the bag’s record on main."

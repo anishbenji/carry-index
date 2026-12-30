@@ -169,4 +169,138 @@ features:
   - heimplanet-transit-line-travel-pack-28l
   applies_to:
   - heimplanet-transit-line-travel-pack-28l-dyecoshell
-claims: []
+claims:
+  - id: htl28-pro-1
+    kind: pro
+    text: "The materials, stitching and finish all feel solid."
+    voice: reviewers
+    support: "one review of all three, and a second of the materials"
+    scope: general
+    basis: review
+    sources:
+      - always-wander-heimplanet-transit-line-28l
+      - danny-packs-video-heimplanet-transit-line-28l
+    observed_on:
+      - heimplanet-transit-line-travel-pack-28l-dyecoshell
+    status: approved
+    wording_note: The owner approved this wording on 30 Dec 2026.
+    source_notes:
+      - source: always-wander-heimplanet-transit-line-28l
+        version: null
+        about: "Black 28 L reviewed in 2022, after several two-night trips. Free review copy from HEIMPLANET."
+      - source: danny-packs-video-heimplanet-transit-line-28l
+        version: null
+        about: "The 28 L as sold in 2020, in grey, used for a couple of weeks. Free sample from HEIMPLANET."
+    evidence:
+      status: supported
+      note: "Always Wander (materials): Praises the materials, the metal parts, the sewing and the feel of the fabric. Danny Packs (1:25): Calls it very solidly built and names the fabric and zips."
+      checked: "2026-12-30"
+      method: "Read against the saved captions, the live written reviews and the bag’s record on main."
+  - id: htl28-pro-2
+    kind: pro
+    text: "The wide straps keep it comfortable even when it’s packed heavy."
+    voice: reviewers
+    support: "three reviews"
+    scope: design
+    basis: review
+    sources:
+      - pack-hacker-video-heimplanet-transit-line-28l
+      - danny-packs-video-heimplanet-transit-line-28l
+      - always-wander-heimplanet-transit-line-28l
+    observed_on:
+      - heimplanet-transit-line-travel-pack-28l-dyecoshell
+    status: approved
+    wording_note: The owner approved this wording on 30 Dec 2026.
+    source_notes:
+      - source: pack-hacker-video-heimplanet-transit-line-28l
+        version: null
+        about: "The 28 L as sold in 2020, which the review calls V2, used for two weeks. Affiliate links. How the bag was supplied is not stated."
+      - source: danny-packs-video-heimplanet-transit-line-28l
+        version: null
+        about: "The 28 L as sold in 2020, in grey, used for a couple of weeks. Free sample from HEIMPLANET."
+      - source: always-wander-heimplanet-transit-line-28l
+        version: null
+        about: "Black 28 L reviewed in 2022, after several two-night trips. Free review copy from HEIMPLANET."
+    evidence:
+      status: supported
+      note: "Pack Hacker (3:22): Credits the wide straps and load lifters. Danny Packs (5:24): Said of a fuller load. Always Wander (harness): Found the load lifters useful."
+      checked: "2026-12-30"
+      method: "Read against the saved captions, the live written reviews and the bag’s record on main."
+  - id: htl28-pro-3
+    kind: pro
+    text: "There’s room for a weekend away, but it doesn’t feel bulky day to day."
+    voice: reviewers
+    support: "two reviews"
+    scope: design
+    basis: review
+    sources:
+      - mr-meander-heimplanet-transit-line-28l
+      - danny-packs-video-heimplanet-transit-line-28l
+    observed_on:
+      - heimplanet-transit-line-travel-pack-28l-dyecoshell
+    status: approved
+    wording_note: The owner approved this wording on 30 Dec 2026.
+    source_notes:
+      - source: mr-meander-heimplanet-transit-line-28l
+        version: null
+        about: "The reviewer’s own 28 L, bought and used daily for more than a year. Reviewed in 2022."
+      - source: danny-packs-video-heimplanet-transit-line-28l
+        version: null
+        about: "The 28 L as sold in 2020, in grey, used for a couple of weeks. Free sample from HEIMPLANET."
+    evidence:
+      status: supported
+      note: "Mr Meander (size): Also uses it for a night or two away. Danny Packs (4:43): Packed for a weekend and up to a week."
+      checked: "2026-12-30"
+      method: "Read against the saved captions, the live written reviews and the bag’s record on main."
+  - id: htl28-con-1
+    kind: con
+    text: "The big top pocket has no dividers, so small things can get lost in it."
+    voice: reviewers
+    support: "two reviews, one of things getting lost"
+    scope: design
+    basis: review
+    sources:
+      - pack-hacker-video-heimplanet-transit-line-28l
+      - always-wander-heimplanet-transit-line-28l
+    observed_on:
+      - heimplanet-transit-line-travel-pack-28l-dyecoshell
+    status: approved
+    wording_note: The owner approved this wording on 30 Dec 2026.
+    source_notes:
+      - source: pack-hacker-video-heimplanet-transit-line-28l
+        version: null
+        about: "The 28 L as sold in 2020, which the review calls V2, used for two weeks. Affiliate links. How the bag was supplied is not stated."
+      - source: always-wander-heimplanet-transit-line-28l
+        version: null
+        about: "Black 28 L reviewed in 2022, after several two-night trips. Free review copy from HEIMPLANET."
+    evidence:
+      status: supported
+      note: "Pack Hacker (6:37): Small items got lost in the corners; suggests small pouches. Always Wander (front pocket): No dividers inside, which will annoy people who rely on built-in pockets."
+      checked: "2026-12-30"
+      method: "Read against the saved captions, the live written reviews and the bag’s record on main."
+  - id: htl28-con-2
+    kind: con
+    text: "Your back can get warm, as the straps and back panel aren’t mesh."
+    voice: reviewers
+    support: "two reviews"
+    scope: design
+    basis: review
+    sources:
+      - pack-hacker-video-heimplanet-transit-line-28l
+      - danny-packs-video-heimplanet-transit-line-28l
+    observed_on:
+      - heimplanet-transit-line-travel-pack-28l-dyecoshell
+    status: approved
+    wording_note: The owner approved this wording on 30 Dec 2026.
+    source_notes:
+      - source: pack-hacker-video-heimplanet-transit-line-28l
+        version: null
+        about: "The 28 L as sold in 2020, which the review calls V2, used for two weeks. Affiliate links. How the bag was supplied is not stated."
+      - source: danny-packs-video-heimplanet-transit-line-28l
+        version: null
+        about: "The 28 L as sold in 2020, in grey, used for a couple of weeks. Free sample from HEIMPLANET."
+    evidence:
+      status: supported
+      note: "Pack Hacker (3:07): No mesh, so it may get sweaty in hot places or on long carries. Danny Packs (6:50): Their back got sweaty a little sooner. HEIMPLANET’s current photos show plain fabric on the back panel."
+      checked: "2026-12-30"
+      method: "Read against the saved captions, the live written reviews and the bag’s record on main."

@@ -311,3 +311,103 @@ claims:
   - codeofbell-x-pod-ii-x-pac
   - codeofbell-x-pod-ii-ecopak
   status: approved
+- id: cxp2-pro-1
+  kind: pro
+  text: "It’s small enough for every day but opens out to take a light layer."
+  voice: reviewers
+  support: "two reviews"
+  scope: design
+  basis: review
+  sources:
+    - pack-hacker-codeofbell-x-pod-ii
+    - landman-edc-video-codeofbell-x-pod-ii
+  observed_on:
+    - codeofbell-x-pod-ii-x-pac
+    - codeofbell-x-pod-ii-ecopak
+  status: approved
+  wording_note: The owner approved this wording on 30 Dec 2026.
+  source_notes:
+    - source: pack-hacker-codeofbell-x-pod-ii
+      version: null
+      about: "The ECOPAK version, tested for two weeks of travel and cycling. How the bag was supplied is not stated."
+    - source: landman-edc-video-codeofbell-x-pod-ii
+      version: null
+      about: "The black X-Pac version, used for the office, trips and as a camera bag. Free sample from CODEOFBELL."
+  evidence:
+    status: supported
+    note: "Pack Hacker (summary): Starts as a small sling and opens out to take a coat. Landman EDC (11:49): Fitted a pullover, a camera and beach things."
+    checked: "2026-12-30"
+    method: "Read against the saved captions, the live written reviews and the bag’s record on main."
+- id: cxp2-pro-2
+  kind: pro
+  text: "It copes well with light rain."
+  voice: reviewers
+  support: "one review"
+  scope: material
+  basis: review
+  sources:
+    - pack-hacker-video-codeofbell-x-pod-ii
+  observed_on:
+    - codeofbell-x-pod-ii-ecopak
+  applies_to:
+    - codeofbell-x-pod-ii-ecopak
+  status: approved
+  wording_note: The owner approved this wording on 30 Dec 2026.
+  source_notes:
+    - source: pack-hacker-video-codeofbell-x-pod-ii
+      version: null
+      about: "The video of the same two-week test as Pack Hacker’s written review. Counts once with it."
+  evidence:
+    status: supported
+    note: "Pack Hacker (0:55): ECOPAK version, in rain and under a spray. The back is less water-resistant, so not for a long downpour."
+    checked: "2026-12-30"
+    method: "Read against the saved captions, the live written reviews and the bag’s record on main."
+- id: cxp2-con-2
+  kind: con
+  text: "The zip pulls can be noisy."
+  voice: reviewers
+  support: "two reviews"
+  scope: design
+  basis: review
+  sources:
+    - landman-edc-video-codeofbell-x-pod-ii
+    - pack-hacker-video-codeofbell-x-pod-ii
+  observed_on:
+    - codeofbell-x-pod-ii-x-pac
+    - codeofbell-x-pod-ii-ecopak
+  status: approved
+  wording_note: The owner approved this wording on 30 Dec 2026.
+  source_notes:
+    - source: landman-edc-video-codeofbell-x-pod-ii
+      version: null
+      about: "The black X-Pac version, used for the office, trips and as a camera bag. Free sample from CODEOFBELL."
+    - source: pack-hacker-video-codeofbell-x-pod-ii
+      version: null
+      about: "The video of the same two-week test as Pack Hacker’s written review. Counts once with it."
+  evidence:
+    status: supported
+    note: "Landman EDC (8:16): Replaced them with quieter ones. Pack Hacker (13:38): Heard when shaking the bag."
+    checked: "2026-12-30"
+    method: "Read against the saved captions, the live written reviews and the bag’s record on main."
+- id: cxp2-con-3
+  kind: con
+  text: "The unpadded strap can dig in when the bag is opened out and overloaded."
+  voice: reviewers
+  support: "one review"
+  scope: design
+  basis: review
+  sources:
+    - pack-hacker-codeofbell-x-pod-ii
+  observed_on:
+    - codeofbell-x-pod-ii-ecopak
+  status: approved
+  wording_note: The owner approved this wording on 30 Dec 2026.
+  source_notes:
+    - source: pack-hacker-codeofbell-x-pod-ii
+      version: null
+      about: "The ECOPAK version, tested for two weeks of travel and cycling. How the bag was supplied is not stated."
+  evidence:
+    status: supported
+    note: "Pack Hacker (cons): Comfortable with lighter loads."
+    checked: "2026-12-30"
+    method: "Read against the saved captions, the live written reviews and the bag’s record on main."
