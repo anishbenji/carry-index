@@ -25,8 +25,8 @@ const browser = await chromium.launch();
 try {
   const page = await browser.newPage();
   for (const set of all ? allSets(REPO_ROOT, store) : positionals) {
-    const names = await prepareSet(REPO_ROOT, store, set, async (raw, shown) => {
-      const { problems } = await paintDifference(page, raw, shown);
+    const names = await prepareSet(REPO_ROOT, store, set, async (raw, shown, cut) => {
+      const { problems } = await paintDifference(page, raw, shown, cut);
       return problems;
     });
     console.log(`${set}: ${names.length} prepared`);

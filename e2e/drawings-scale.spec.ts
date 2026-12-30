@@ -15,6 +15,7 @@ import {
   exportedListing,
   exportedModels,
   heightLineShare,
+  isState,
   listScale,
   recordedViews,
   setDrawings,
@@ -408,6 +409,10 @@ async function checkDrawing(draw: Locator, slug: string, code: string, where: st
     }),
   );
   for (const gap of gaps) expect(gap, `${where} ${code}: an image clears its label`).toBeGreaterThanOrEqual(-0.5);
+  if (isState(slug)) {
+    await expect(draw.locator(".dim"), `${where} ${code}: no size line`).toHaveCount(0);
+    return placed;
+  }
   const back = views.find((m) => m.view === "back");
   if (!back || tilted(code, "back")) return placed;
   expect(back.line, `${where} ${code}: the back's height line`).toBeDefined();
@@ -550,7 +555,8 @@ for (const { name, items: pages } of inParts(Object.entries(DRAWINGS))) {
             el.getAttribute("alt"),
           ]),
         );
-      expect(named.length, `bag page ${code}: drawings`).toBeGreaterThanOrEqual(2);
+      expect(named.length, `bag page ${code}: drawings`).toBe(setDrawings(key).length);
+      if (!isState(key)) expect(named.length, `bag page ${code}: drawings`).toBeGreaterThanOrEqual(2);
       for (const [view, alt] of named) {
         const label = view?.startsWith("open")
           ? setDrawings(key).find((drawing) => drawing.file.endsWith(`-sketch-${view}.svg`))?.label

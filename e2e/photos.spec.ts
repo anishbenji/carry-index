@@ -10,6 +10,8 @@ import {
   drawingFrames,
   drawnIsoHeight,
   exportedModels,
+  firstView,
+  isState,
   recordedViews,
   setDrawings,
   setPanel,
@@ -137,8 +139,9 @@ async function checkLabelClearance(draw: Locator, key: string, context: string) 
     for (const part of parts)
       for (const edge of ["left", "right", "top", "bottom"] as const)
         expect.soft(part[edge], `${context} ${view}: ${part.name} ${edge}`).toBeGreaterThanOrEqual(ROOM);
-    // No published length fits the ¾ view, and a tilted bag's height line is drawn like its width line.
-    const expected = view === "iso" ? 0 : TILTED[key]?.[view] ? 2 : 1;
+    // No published length fits the ¾ view or a bag's other state, and a tilted bag's height line is drawn like its
+    // width line.
+    const expected = view === "iso" || isState(key) ? 0 : TILTED[key]?.[view] ? 2 : 1;
     expect(lines, `${context} ${view}: lines drawn`).toHaveLength(expected);
     for (const line of lines) expect(line, `${context} ${view} line`).toBeGreaterThan(0);
   }
@@ -268,7 +271,7 @@ for (const { widths, name, items: bags } of LABEL_WIDTHS.flatMap((widths) =>
         }
         const iso = views.find(({ view }) => view === "iso");
         if (iso) {
-          const off = iso.height - drawnIsoHeight(key, views, oneColumn(page));
+          const off = iso.height - drawnIsoHeight(key, views, oneColumn(page), iso.zoom);
           // Its size follows the front's width, rounded up to a whole pixel, and is itself rounded by up to half of one.
           expect.soft(Math.abs(off), `${context}: ¾ beside the front`).toBeLessThanOrEqual(1.5);
         }
@@ -287,7 +290,12 @@ for (const { widths, name, items: bags } of LABEL_WIDTHS.flatMap((widths) =>
         }
         const ruled = views.filter(({ view }) => view === "front" || view === "back");
         const lengths = ruled.map(({ ruler }) => ruler?.length);
-        expect(new Set(lengths).size, `${context}: every height line one length`).toBe(1);
+        if (isState(key))
+          expect(
+            views.filter(({ ruler }) => ruler),
+            `${context}: no height line`,
+          ).toEqual([]);
+        else expect(new Set(lengths).size, `${context}: every height line one length`).toBe(1);
         for (const { view, ruler, height, overlaps } of views) {
           expect.soft(overlaps, `${context} ${view}: labels off the drawings`).toEqual([]);
           const body = BODY_BOXES[code]?.[view as "front" | "side" | "back"];
@@ -452,8 +460,9 @@ for (const { name: part, items: bags } of PARTS) {
       expect(drawings, key).toEqual(expected);
       for (const caption of drawings) expect(caption, key).not.toContain(name);
       expect(captions.slice(expected.length), key).toEqual(photos);
+      const first = `${named}${names[firstView(key)]}`;
       await expect(page.locator(".viewer [role=status]")).toHaveText(
-        `${expected.indexOf(`${named}Front`) + 1} of ${expected.length + photos.length}: ${named}Front`,
+        `${expected.indexOf(first) + 1} of ${expected.length + photos.length}: ${first}`,
       );
     }
   });

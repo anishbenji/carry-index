@@ -12,6 +12,7 @@ import {
   exportedListing,
   exportedModels,
   heightLineShare,
+  isState,
   recordedViews,
 } from "./drawing-catalogue.ts";
 import { setPath, showSet } from "./drawing-set-page.ts";
@@ -21,7 +22,8 @@ import { tiltedPage } from "./tilted-fixture.ts";
 import { sizeOfSet, sizesOf, TILTED, tiltedLines } from "./tilted-lines.ts";
 
 /** A drawing set's views with a level width or depth line: all but the ¾ and those drawn at an angle. */
-const linedViews = (key: string) => recordedViews(key).filter((view) => view !== "iso" && !TILTED[key]?.[view]);
+const linedViews = (key: string) =>
+  isState(key) ? [] : recordedViews(key).filter((view) => view !== "iso" && !TILTED[key]?.[view]);
 /** Each body's middle as a share of its served drawing's width. */
 let CENTRES: Record<string, Record<string, number>> = {};
 // Read here, not with the file: Playwright loads every file just to list the tests.

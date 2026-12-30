@@ -6,29 +6,34 @@ import { sitePages } from "../../build/site.ts";
 import { BackpacksPage } from "../../src/BackpacksPage.tsx";
 import { cardHrefs } from "../../src/Card.tsx";
 import { combinedListings } from "../../src/directory.ts";
-import { drawingPanels, openingKey } from "../../src/drawing-sets.ts";
-import type { DrawingSet } from "../../src/drawings.ts";
+import { drawingPanels, openingKey, pagePanels, setKey } from "../../src/drawing-sets.ts";
+import type { DrawingSet, PageSet } from "../../src/drawings.ts";
 import { BagPage } from "../../src/pages.tsx";
 import { sayBuild } from "../../src/scripts/controls-dom.ts";
 import { CATALOGUE } from "../fixtures.ts";
-import { ONE_SET_BAGS, SET_BAGS, SETS } from "./bags.ts";
+import { LENGTHS, ONE_SET_BAGS, SET_BAGS, SETS, STATE_BAG, STATELESS_BAG } from "./bags.ts";
 
 const [pack, , pouch] = SET_BAGS as [PublicModel, PublicModel, PublicModel];
-const sets: Record<string, DrawingSet> = Object.fromEntries(
-  Object.entries(SETS).map(([key, { code, size }]) => {
-    const view = (name: string, width: number) => ({ src: `/drawings/${code}/${name}.svg`, width, height: size[0] });
-    return [
-      key,
-      {
-        limit: code.includes("pouch") ? 300 : 600,
-        front: view("front", size[1]),
-        side: view("side", size[2]),
-        back: view("back", size[1]),
-        iso: view("iso", size[1]),
-      },
-    ];
-  }),
-);
+const all = Object.entries(SETS).map(([key, { code, size, views }]) => {
+  const view = (name: string, width: number) => ({ src: `/drawings/${code}/${name}.svg`, width, height: size[0] });
+  const limit = code.includes("pouch") ? 300 : 600;
+  if (views?.[0] === "three-quarter") return [key, { limit, lengthMm: LENGTHS[code], iso: view("iso", size[1]) }];
+  return [
+    key,
+    {
+      limit,
+      ...(LENGTHS[code] && { lengthMm: LENGTHS[code] }),
+      front: view("front", size[1]),
+      side: view("side", size[2]),
+      back: view("back", size[1]),
+      iso: view("iso", size[1]),
+    },
+  ];
+});
+const isState = ([key]: (typeof all)[number]) =>
+  STATE_BAG.drawings.some((row) => row.state && key === setKey(STATE_BAG.slug, row));
+const sets: Record<string, DrawingSet> = Object.fromEntries(all.filter((entry) => !isState(entry)));
+const states: Record<string, PageSet> = Object.fromEntries(all.filter(isState));
 const text = (el: Element | null | undefined) => el?.textContent?.replace(/\s+/g, " ").trim();
 function mount<T>(page: () => JSX.Element, read: (doc: Document) => T): T {
   const doc = document.implementation.createHTMLDocument("drawing sets");
@@ -43,7 +48,7 @@ const bagPage = (model: PublicModel) => () => (
   <BagPage
     model={model}
     drawing={sets[openingKey(model)]}
-    panels={drawingPanels(model, sets)}
+    panels={pagePanels(model, sets, states)}
     references={CATALOGUE.references}
   />
 );
@@ -137,6 +142,45 @@ it("draws a card and the sharing image with the set of the version the bag opens
     caption: expect.stringMatching(/^18.L · to scale, 10 cm grid$/),
     height: expect.stringMatching(/^44.cm$/),
   });
+});
+
+it("draws a bag's other states on its page after its own set, at its scale, and prints no size for them", () => {
+  mount(bagPage(STATE_BAG), (doc) => {
+    const [own, larger, worn, ...rest] = panelsOf(doc);
+    expect(rest).toEqual([]);
+    expect(own?.caption).toMatch(/^20.L · to scale, 10 cm grid$/);
+    expect(own?.sizes.join()).toMatch(/24.cm/);
+    expect([larger, worn].map((panel) => [panel?.caption, panel?.sizes])).toEqual([
+      [expect.stringMatching(/^36.L$/), []],
+      ["Backpack", []],
+    ]);
+    const [, wide, tall] = [...doc.querySelectorAll(".media > figure")];
+    expect([wide, tall].map((panel) => panel?.querySelectorAll(".squares").length)).toEqual([0, 0]);
+    expect([...(wide?.querySelectorAll("img") ?? [])].map((img) => img.alt)).toEqual([
+      expect.stringMatching(/^Line-art sketch of the Example Cinch Duffel, 36.L, three-quarter view$/),
+    ]);
+    // 400, 700 and 560 mm at one scale: the widest view, 700 mm, is what holds the page's scale.
+    const [front, iso, back] = ["example-cinch/front", "example-cinch-36l/iso", "example-cinch-backpack/front"].map(
+      (src) => doc.querySelector(`.media img[src*="${src}"]`),
+    );
+    const width = Number(iso?.getAttribute("width"));
+    expect(width).toBeLessThanOrEqual(343);
+    expect(Number(front?.getAttribute("width")) / width).toBeCloseTo(400 / 700, 1);
+    expect(Number(back?.getAttribute("height")) / width).toBeCloseTo(560 / 700, 1);
+  });
+});
+
+it("keeps a bag's other states off every list, and off the page of a bag without them", () => {
+  const [group] = combinedListings([STATE_BAG]);
+  const list = (model: PublicModel) =>
+    mount(
+      () => <BackpacksPage {...(group && { group })} models={[model]} drawings={sets} />,
+      (doc) => doc.body.innerHTML,
+    );
+  expect(list(STATE_BAG)).toBe(list(STATELESS_BAG));
+  expect(openingKey(STATE_BAG)).toBe(STATE_BAG.slug);
+  for (const model of [STATELESS_BAG, ...SET_BAGS])
+    expect(pagePanels(model, sets, states)).toEqual(drawingPanels(model, sets));
 });
 
 it("leaves a bag with one set as it was", () => {

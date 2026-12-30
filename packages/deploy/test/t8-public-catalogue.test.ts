@@ -185,6 +185,7 @@ const model = {
     { view: "open", file: "drawings/example/sketch/example-sketch-open.svg", label: "Pocket" },
     { view: "front", file: "drawings/example-b/sketch/example-b-sketch-front.svg", version: "example-pack-30l" },
     { view: "front", file: "drawings/example-c/sketch/example-c-sketch-front.svg", expanded: true },
+    { view: "front", file: "drawings/example-d/sketch/example-d-sketch-front.svg", state: "Backpack" },
   ],
   claims: { for: [scopedClaim], against: [scopedClaim], notes: [scopedClaim] },
   makerSays: [{ appliesTo: [build.slug], text: "Stands up on its own.", sources: [source], notMaker: true }],

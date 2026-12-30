@@ -97,7 +97,7 @@ const referenceFor = (code: string) => (BODY_CENTRES[code]?.side === null ? "fro
 const { parse } = createRequire(join(REPO, "packages/pipeline/package.json"))("yaml") as {
   parse(text: string): { model: { id: string; drawings?: DrawingRecord[] } };
 };
-type DrawingRecord = { file: string; view: string; version?: string; expanded?: true };
+type DrawingRecord = { file: string; view: string; version?: string; expanded?: true; state?: string };
 const declared = new Map<string, { file: string; view: string }[]>();
 for (const path of readdirSync(join(REPO, "data/bags"), { recursive: true, encoding: "utf8" })) {
   if (!path.endsWith(".yaml")) continue;
@@ -127,12 +127,17 @@ const SYNTHETIC_CENTRES = Object.fromEntries(
 );
 
 function approvals(repo: string, refuse: ReadonlySet<string> = new Set()) {
-  return Object.entries(DRAWINGS).map(([slug, code]) => ({
-    slug,
-    drawings: (["front", "side", "back", "iso"] as const)
-      .filter((view) => existsSync(`${repo}${drawingFile(code, view)}`) && !refuse.has(`${slug} ${view}`))
-      .map((view) => ({ view: CATALOGUE_VIEW[view], file: drawingFile(code, view) })),
-  }));
+  return Object.entries(DRAWINGS).map(([key, code]) => {
+    // A state's rows say so, and its bag has the slug before it.
+    const [, bag = "", state] = /^([^#]+)#([A-Z0-9].*)$/.exec(key) ?? [];
+    return {
+      slug: state ? bag : key,
+      code,
+      drawings: (["front", "side", "back", "iso"] as const)
+        .filter((view) => existsSync(`${repo}${drawingFile(code, view)}`) && !refuse.has(`${key} ${view}`))
+        .map((view) => ({ view: CATALOGUE_VIEW[view], file: drawingFile(code, view), ...(state && { state }) })),
+    };
+  });
 }
 
 function servedAddress(files: ReadonlyMap<string, string>, file: string): string {
@@ -142,14 +147,20 @@ function servedAddress(files: ReadonlyMap<string, string>, file: string): string
 }
 
 /** The approvals of one drawing set, so a test of one set does not serve every other. */
-const only = (code: string, all = approvals(REPO)) => all.filter(({ slug }) => DRAWINGS[slug] === code);
+const only = (code: string, all = approvals(REPO)) => all.filter((bag) => bag.code === code);
 
-let committed: ReturnType<typeof loadDrawings>["sets"] | undefined;
+type Loaded = ReturnType<typeof loadDrawings>;
+/** A bag's own sets and those of its other states together. */
+const everySet = ({ sets, states }: Pick<Loaded, "sets" | "states">) => ({ ...sets, ...states });
+const isState = (key: string) => /#[A-Z0-9]/.test(key);
+
+let committed: Loaded | undefined;
 /** Every committed set with its figures. Its drawings are read and checked but not served, so its addresses are not the site's. */
-const committedSets = () => {
-  committed ??= loadDrawings(REPO, approvals(REPO), BODY_BOXES, BODY_CENTRES).sets;
+const loadCommitted = () => {
+  committed ??= loadDrawings(REPO, approvals(REPO), BODY_BOXES, BODY_CENTRES);
   return committed;
 };
+const committedSets = () => loadCommitted().sets;
 // Four tests read these sets; no one of them should pay for reading every drawing inside its own time limit.
 beforeAll(() => void committedSets());
 
@@ -783,12 +794,37 @@ describe("drawingAddress", () => {
 const frameless = (svg: string) =>
   svg.replace(/^<svg\b[^>]*>/, (root) => root.replace(/\s(?:viewBox|width|height)="[^"]*"/g, ""));
 
+/** A path's points, with 100 on each curve in place of its handles. */
+function pointsOn(d: string): number[] {
+  let [x, y, handleX, handleY] = [0, 0, 0, 0];
+  return absolutePoints(d).flatMap(({ cmd, pts }) => {
+    const [endX = x, endY = y] = pts.slice(-2);
+    const [qx = 0, qy = 0] = pts;
+    const handles =
+      cmd === "S"
+        ? [2 * x - handleX, 2 * y - handleY, ...pts]
+        : cmd === "Q"
+          ? [(x + 2 * qx) / 3, (y + 2 * qy) / 3, (endX + 2 * qx) / 3, (endY + 2 * qy) / 3]
+          : pts;
+    const [x1 = 0, y1 = 0, x2 = 0, y2 = 0] = handles;
+    const curve = cmd === "C" || cmd === "S" || cmd === "Q";
+    const on = (t: number, [a, b, c, e]: readonly [number, number, number, number]) =>
+      (1 - t) ** 3 * a + 3 * (1 - t) ** 2 * t * b + 3 * (1 - t) * t ** 2 * c + t ** 3 * e;
+    const drawn = curve
+      ? Array.from({ length: 101 }, (_, k) => [on(k / 100, [x, x1, x2, endX]), on(k / 100, [y, y1, y2, endY])]).flat()
+      : pts;
+    [handleX, handleY] = curve && cmd !== "Q" ? [x2, y2] : [endX, endY];
+    [x, y] = [endX, endY];
+    return drawn;
+  });
+}
+
 /** How far inside `frame` the ink of `svg` ends on each side: its paths' points and half their strokes. */
 function margins(svg: string, [x, y, width, height]: ViewBox): number[] {
   const inked = [...svg.matchAll(/<path\b([^>]*)>/g)].flatMap(([, attributes = ""]) => {
     const half = Number(/\sstroke-width="([^"]*)"/.exec(attributes)?.[1] ?? 0) / 2;
     if (!half && /\sfill="(?:none|#fff(?:fff)?)"/i.test(attributes)) return [];
-    const points = absolutePoints(/\sd="([^"]*)"/.exec(attributes)?.[1] ?? "").flatMap(({ pts }) => pts);
+    const points = pointsOn(/\sd="([^"]*)"/.exec(attributes)?.[1] ?? "");
     return points.map((n, i) => ({ n, half, down: i % 2 === 1 }));
   });
   const edge = (down: boolean, side: 1 | -1) =>
@@ -802,7 +838,14 @@ describe("inkFrame: the frame a page draws a drawing in", () => {
   it("ends at the ink, half its strokes included, out to whole units", () => {
     expect(inkFrame(svg('<path d="M10 20L30 20L30 60Z"/>'))).toEqual([10, 20, 20, 40]);
     expect(inkFrame(svg('<path stroke-width="5" d="M10 20L30.2 60"/>'))).toEqual([7, 17, 26, 46]);
-    expect(inkFrame(svg('<path d="M-4,20 C-9 10 30 10 30 60Z"/>', "-10 0 100 200"))).toEqual([-9, 10, 39, 50]);
+    // A curve ends short of its handles.
+    expect(inkFrame(svg('<path d="M-4,20 C-9 10 30 10 30 60Z"/>', "-10 0 100 200"))).toEqual([-5, 14, 35, 46]);
+    expect(inkFrame(svg('<path stroke-width="4" d="M50 20C90 20 90 60 50 60S10 100 50 100"/>'))).toEqual([
+      18, 18, 64, 84,
+    ]);
+    expect(inkFrame(svg('<path d="M50 20S90 60 50 60"/>'))).toEqual([50, 20, 18, 40]);
+    expect(inkFrame(svg('<path d="M10 20C20 30 30 40 40 50L10 50"/>'))).toEqual([10, 20, 30, 30]);
+    expect(inkFrame(svg('<path stroke-width="4" d="M10 50Q50 10 90 50S90 90 50 70"/>'))).toEqual([8, 28, 84, 50]);
   });
 
   it("counts no white ground and no unpainted path, and counts white drawn with a stroke", () => {
@@ -870,8 +913,10 @@ describe("loadDrawings", () => {
     "loads the declared views of mapped bag $slug from the repository, cleaned, with their sizes",
     ({ slug, mapped }) => {
       const models = catalogue.models.filter((model) => model.slug === slug);
-      const { sets, files, pictures } = loadDrawings(REPO, models);
+      const { files, pictures, ...loaded } = loadDrawings(REPO, models);
+      const sets = everySet(loaded);
       expect(Object.keys(sets)).toEqual(mapped.map(([key]) => key));
+      expect(Object.keys(loaded.states)).toEqual(Object.keys(sets).filter(isState));
       expect([...pictures.keys()]).toEqual(mapped.map(([key]) => (sets[key]?.iso ?? sets[key]?.front)?.src));
       let count = 0;
       for (const [key, code] of mapped) {
@@ -880,9 +925,11 @@ describe("loadDrawings", () => {
           [];
         const set = sets[key];
         const address = (view: View) => servedAddress(files, drawingFile(code, view));
-        expect(set?.front.src).toBe(address("front"));
+        expect(set?.front?.src).toBe(expectedViews(code).includes("front") ? address("front") : undefined);
+        // Only a state may be a ¾ alone.
+        expect(set?.front !== undefined || isState(key)).toBe(true);
         expect(set?.side?.src).toBe(referenceFor(code) === "front" ? undefined : address("side"));
-        expect(set?.front.width).toBeGreaterThan(0);
+        expect((set?.front ?? set?.iso)?.width).toBeGreaterThan(0);
         expect(set?.back?.src).toBe(expectedViews(code).includes("back") ? address("back") : undefined);
         expect(set?.iso?.src).toBe(expectedViews(code).includes("iso") ? address("iso") : undefined);
         for (const [i, extra] of extras.entries()) {
@@ -1126,9 +1173,10 @@ describe("loadDrawings without the extra views", () => {
         }
       }
       prepareFixtures(repo);
-      const { sets, files, pictures } = loadDrawings(repo, approvals(`${repo}/`), {}, SYNTHETIC_CENTRES);
+      const { files, pictures, ...loaded } = loadDrawings(repo, approvals(`${repo}/`), {}, SYNTHETIC_CENTRES);
+      const sets = everySet(loaded);
       expect(files.size).toBe(Object.keys(DRAWINGS).length * 2);
-      expect([...pictures.keys()]).toEqual(Object.values(sets).map(({ front }) => front.src));
+      expect([...pictures.keys()]).toEqual(Object.keys(DRAWINGS).map((key) => sets[key]?.front?.src));
       for (const set of Object.values(sets)) expect([set.back, set.iso]).toEqual([undefined, undefined]);
       const [code] = Object.values(DRAWINGS);
       const approved = approvals(`${repo}/`);
@@ -1405,7 +1453,8 @@ describe("loadDrawings reads only the catalogue's approved drawings (35 r8, P1)"
   it("assembles every mapped bag's set from its own files when the build loads them all in one call", async () => {
     const { repo, done } = await fullRepo();
     try {
-      const { sets, files } = loadDrawings(repo, approvals(repo), {}, SYNTHETIC_CENTRES);
+      const { files, ...loaded } = loadDrawings(repo, approvals(repo), {}, SYNTHETIC_CENTRES);
+      const sets = everySet(loaded);
       expect(new Set(Object.keys(sets))).toEqual(new Set(Object.keys(DRAWINGS)));
       for (const [mapped, mappedCode] of Object.entries(DRAWINGS)) {
         const set = sets[mapped];
@@ -2051,7 +2100,7 @@ describe("loadDrawings: body boxes", () => {
   });
 
   it("draws the body of every front, side and back exactly as tall as its height line", () => {
-    const sets = committedSets();
+    const sets = everySet(loadCommitted());
     for (const [slug, code] of Object.entries(DRAWINGS)) {
       const set = sets[slug];
       if (!set) throw new Error(`no set for ${slug}`);
@@ -2186,7 +2235,7 @@ describe("loadDrawings: the body tables must match the drawings", () => {
 
   it("checks the body middles of a set that has no body boxes", () => {
     const { mmtm, ...rest } = BODY_CENTRES;
-    if (!mmtm) throw new Error("the Momentum has no body middles");
+    if (!mmtm?.front) throw new Error("the Momentum has no body middles");
     const wrong = { ...rest, mmtm: { ...mmtm, front: [mmtm.front[0], mmtm.front[1] + 1] as const } };
     expect(() => loadDrawings(REPO, only("mmtm"), {}, wrong)).toThrow(/mmtm-sketch-front\.svg/);
   });
@@ -2194,7 +2243,7 @@ describe("loadDrawings: the body tables must match the drawings", () => {
 
 describe("loadDrawings: base alignment", () => {
   it("gives every level front, side and back its body's base in the trimmed frame, and a ¾ or a tilted view none", () => {
-    const sets = committedSets();
+    const sets = everySet(loadCommitted());
     for (const [slug, code] of Object.entries(DRAWINGS)) {
       for (const view of ["front", "side", "back", "iso"] as const) {
         const drawing = sets[slug]?.[view];

@@ -12,7 +12,8 @@ import {
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { rawProblem } from "../../../tools/drawings/against-raw.ts";
+import { absolutePoints, rawProblem } from "../../../tools/drawings/against-raw.ts";
+import { cutAtItsFrame } from "../../../tools/drawings/paint.ts";
 import type { Paint } from "../../../tools/drawings/prepare.ts";
 import { allSets, prepareDrawing, prepareSet } from "../../../tools/drawings/prepare.ts";
 import {
@@ -117,6 +118,20 @@ describe("a set's rows", () => {
   });
 });
 
+describe("absolutePoints", () => {
+  it("reads curves whole, among relative steps", () => {
+    expect(absolutePoints("M1 2Q3 4 5 6C1 1 2 2 9 9S3 3 4 4l1 1ZL7 7")).toEqual([
+      { cmd: "M", pts: [1, 2] },
+      { cmd: "Q", pts: [3, 4, 5, 6] },
+      { cmd: "C", pts: [1, 1, 2, 2, 9, 9] },
+      { cmd: "S", pts: [3, 3, 4, 4] },
+      { cmd: "L", pts: [5, 5] },
+      { cmd: "Z", pts: [] },
+      { cmd: "L", pts: [7, 7] },
+    ]);
+  });
+});
+
 describe("rawProblem", () => {
   /** `text` with the numbers of its first path's first point after `M` or `m` replaced. */
   const shifted = (text: string, by: number) =>
@@ -150,6 +165,14 @@ describe("rawProblem", () => {
     const cut = svg("M90 40 330 40 330 390 30 390 30 100Z");
     const whole = svg("M30 40 330 40 330 390 30 390Z");
     expect(rawProblem(whole, gridDrawing(cut), { grid: 3 })).toMatch(/more than 1\/3/);
+  });
+
+  it("refuses a curve in place of a grid line, even one whose first handle is where the line ends", () => {
+    const line = svg("M30 40 330 40 330 390 30 390Z");
+    for (const curve of ["C990 120 9 9 999 999", "S990 120 999 999", "Q990 120 999 999"]) {
+      const text = svg(`M90 120${curve}L990 1170 90 1170Z`, "30 60 1200 1200");
+      expect(rawProblem(line, text, { grid: 3 }), curve).toMatch(/curve/);
+    }
   });
 
   it("refuses an outline left open where the raw one is closed", () => {
@@ -290,8 +313,10 @@ describe("with a store", () => {
       raw("bag", "iso", ROUND);
       const paint = vi.fn<Paint>(async (_, shown) => (shown === servedDrawing(ROUND) ? ["a line moved"] : []));
       await expect(prepareSet(repo, store, "bag", paint)).rejects.toThrow(/bag-sketch-iso\.svg: a line moved/);
-      expect(paint).toHaveBeenCalledWith(SQUARE, servedDrawing(SQUARE));
-      expect(paint).toHaveBeenCalledWith(ROUND, servedDrawing(ROUND));
+      for (const drawing of [SQUARE, ROUND]) {
+        const { text, row } = prepareDrawing(drawing);
+        expect(paint).toHaveBeenCalledWith(drawing, servedDrawing(drawing), cutAtItsFrame(text, row));
+      }
       expect(existsSync(sketch("bag"))).toBe(false);
     });
 

@@ -7,7 +7,7 @@ export function absolutePoints(
   d: string,
   add = (a: number, b: number) => a + b,
 ): Array<{ cmd: string; pts: number[] }> {
-  const tokens = d.match(/[MLQZmlqz]|[-+]?(?:\d+\.?\d*|\.\d+)/g) ?? [];
+  const tokens = d.match(/[MLQCSZmlqcsz]|[-+]?(?:\d+\.?\d*|\.\d+)/g) ?? [];
   const out: Array<{ cmd: string; pts: number[] }> = [];
   let x = 0;
   let y = 0;
@@ -29,7 +29,7 @@ export function absolutePoints(
     } else if (cmd === "M") cmd = "L";
     else if (cmd === "m") cmd = "l";
     const rel = cmd === cmd.toLowerCase();
-    const count = cmd.toUpperCase() === "Q" ? 4 : 2;
+    const count = { Q: 4, S: 4, C: 6 }[cmd.toUpperCase()] ?? 2;
     const args = tokens.slice(i, i + count).map(Number);
     i += count;
     const pts = args.map((v, k) => (rel ? add(k % 2 === 0 ? x : y, v) : v));
@@ -94,6 +94,7 @@ function pathProblem(before: string, after: string, grid: PreparedRow["grid"]): 
     const moved = want.findIndex(({ pts }, n) => pts.some((v, k) => !(Math.abs(v - (got[n]?.pts[k] ?? NaN)) <= 0.05)));
     return moved < 0 ? undefined : `its point ${moved + 1} is more than 0.05 of a unit away`;
   }
+  if (/[CSQ]/i.test(after)) return "it has a curve, and the grid draws lines only";
   const [inputs, outputs] = [outlines(before), outlines(after)];
   if (outputs.length !== inputs.length) return `it has ${outputs.length} outlines, not ${inputs.length}`;
   for (const [k, input] of inputs.entries()) {
