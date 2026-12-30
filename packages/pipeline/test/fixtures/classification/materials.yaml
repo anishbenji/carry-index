@@ -6,5 +6,3 @@ test-uhmwpe:
   uhmwpe_role: face
   uhmwpe_content:
     published: false
-  in_uhmwpe_section:
-    decision: in

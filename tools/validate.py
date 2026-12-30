@@ -693,7 +693,7 @@ def main():
             if b['model']['category'] != s['category']:
                 continue
             for v in b['variants']:
-                if any(materials[m]['in_uhmwpe_section']['decision'] == 'in' for m in v['fabric']['shell'] if m in materials):
+                if any(materials[m].get('fibre') == 'UHMWPE' for m in v['fabric']['shell'] if m in materials):
                     ids.append(v['id'])
         membership[s['id']] = ids
 

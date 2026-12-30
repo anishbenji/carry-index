@@ -43,16 +43,11 @@ test-400a:
   name: TEST 400A
   family: TEST A
   fibre: UHMWPE
-  in_uhmwpe_section:
-    decision: in
-    draft:
-      why_here: CJ-CANARY-material-draft
+  note: CJ-CANARY-material-note
 test-200b:
   name: TEST 200B
   family: TEST B
   fibre: UHMWPE
-  in_uhmwpe_section:
-    decision: in
 test-nylon:
   name: Test nylon 500D
   family: nylon
@@ -117,7 +112,7 @@ title: Example section
 category: backpack
 rule:
   category: backpack
-  shell_material: in_uhmwpe_section.decision == in
+  shell_material: any fibre == UHMWPE
   tests:
   - The fibre does real work.
   - The maker sells it as a test fabric.
@@ -3175,7 +3170,7 @@ describe("a key of a keyed file is shown by its length in every message, whateve
     const model = MODEL.replace("    shell: [test-400a]\n", `    shell: [${KEY}]\n`);
     const noFabric = run({ materials: `${MATERIALS}${KEY}:\n  name: X\n  family: unclassified\n` }, [model, SECOND]);
     expect(noFabric).toBe("material (a key of 15 characters) maps to no listed fabric");
-    const noFamily = `${MATERIALS}${KEY}:\n  name: X\n  fibre: UHMWPE\n  in_uhmwpe_section:\n    decision: in\n`;
+    const noFamily = `${MATERIALS}${KEY}:\n  name: X\n  fibre: UHMWPE\n`;
     expect(run({ materials: noFamily }, [model, SECOND])).toBe(
       "data/bags/x/model-0.yaml: build example-pack-30l-light: material (a key of 15 characters) has no family in data/materials.yaml",
     );
@@ -3510,12 +3505,10 @@ describe("readPublicExport on the repository's data", () => {
     expect(wrong).toEqual([]);
   });
 
-  it("leaves out only the section's selection and research sentences", () => {
+  it("leaves out no first-person sentence", () => {
     const withheld: Withheld[] = [];
     readPublicExport(repo, (w) => w.reason === "ownership" && withheld.push(w));
-    expect(withheld).toEqual([
-      { file: "data/sections/uhmwpe-backpacks.yaml", field: "scope_note", reason: "ownership" },
-    ]);
+    expect(withheld).toEqual([]);
     expect("leftOut" in catalogue.section, "the section exports leftOut again").toBe(false);
   });
 
@@ -3526,8 +3519,7 @@ describe("readPublicExport on the repository's data", () => {
     };
     // Assert as boolean with fixed message so a failure diff never prints withheld text to public CI logs.
     const scopeNote = withheldSentences(section.scope_note);
-    const scopeNoteKnown = ["Which fabrics count is my call, fabric by fabric.", "Three things I look at:"];
-    expect(isDeepStrictEqual(scopeNote, scopeNoteKnown), "scope_note's withheld sentences changed").toBe(true);
+    expect(isDeepStrictEqual(scopeNote, []), "scope_note's withheld sentences changed").toBe(true);
     const exclusions = section.exclusions.map((e) => withheldSentences(e.reason));
     const exclusionsKnown = [["I found no sign that Able Carry has released a Challenge ULTRA build"]];
     expect(isDeepStrictEqual(exclusions, exclusionsKnown), "exclusions[].reason's withheld sentences changed").toBe(
