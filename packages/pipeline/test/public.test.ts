@@ -2270,6 +2270,14 @@ describe("publicExportFrom: which check a source comes from (round 2, I1)", () =
       expect(paged(later("maker-uk-pack-30l-light", "made_in"))?.madeIn?.source.name).toBe("Example Maker UK");
     });
 
+    it("keeps one of the version's own colour pages, already on the main site", () => {
+      const text = later("example-campaign", "weight_g").replace(
+        "  - name: CJ-CANARY-colourway\n",
+        "$&    page: example-campaign\n",
+      );
+      expect(paged(text)?.weightSource?.url).toBe("https://maker.example.com/campaign");
+    });
+
     it("keeps a review that is the newest reading", () => {
       expect(paged(later("example-review", "weight_g"))?.weightSource?.name).toBe("Example Reviews");
     });
