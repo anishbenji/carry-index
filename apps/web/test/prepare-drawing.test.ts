@@ -29,9 +29,8 @@ import {
   viewBoxOf,
 } from "../build/drawings.ts";
 import type { PreparedRow } from "../build/prepared-drawings.ts";
-import { digest, PREPARED_ROWS, readRows, writeRows } from "../build/prepared-drawings.ts";
+import { digest, measureMark, PREPARED_ROWS, readRows, writeRows } from "../build/prepared-drawings.ts";
 import { edgeBytes } from "../build/site.ts";
-import { BODY_CENTRES, DRAWINGS } from "../src/drawings.ts";
 
 const svg = (d: string, viewBox = "10 20 400 400") =>
   `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${viewBox}"><path fill="#111" fill-rule="evenodd" d="${d}"/></svg>`;
@@ -363,9 +362,12 @@ describe("with a store", () => {
         view,
         file: `drawings/${set}/sketch/${set}-sketch-${name}.svg`,
       }));
-      (DRAWINGS as Record<string, string>)[set] = set;
-      const centres = { ...BODY_CENTRES, [set]: { front: [200, 400], side: null, back: null } } as typeof BODY_CENTRES;
-      const { files } = loadDrawings(repo, [{ slug: set, drawings }], {}, centres);
+      const rowsFile = join(repo, "drawings", set, "sketch", PREPARED_ROWS);
+      const row = readRows(set, readFileSync(rowsFile, "utf8"))[`${set}-sketch-front.svg`];
+      if (!row) throw new Error("the front has no row");
+      const front = { of: measureMark(row), top: 0, bottom: row.frame[3], middle: 200 };
+      const measures = { [set]: { none: ["side" as const, "back" as const], front } };
+      const { files } = loadDrawings(repo, [{ slug: set, drawings }], { folders: { [set]: set }, measures }, {}, {});
       expect(new Set(files.keys())).toEqual(new Set(drawings.map(({ file }) => file)));
     });
 

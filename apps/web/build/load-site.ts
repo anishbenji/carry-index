@@ -1,8 +1,9 @@
 import { spawnSync } from "node:child_process";
 import { readFileSync, rmSync } from "node:fs";
 import { join } from "node:path";
-import type { PublicCatalogue } from "@cj/schema";
+import type { DrawingInputs, PublicCatalogue } from "@cj/schema";
 import { pagePath } from "../src/content-routes.ts";
+import { drawingTables } from "./drawing-tables.ts";
 import { loadDrawings } from "./drawings.ts";
 import { journalPages, loadJournal } from "./journal.ts";
 import { checkLinks, contentPages, keepSourceIds, loadContent, withBags } from "./notes.ts";
@@ -27,26 +28,31 @@ export function loadSite(
   // never be made from a stale, shared or hand-edited file.
   // The exporter also writes the data files it read, so the build graph's private-path check sees them (35 r9).
   const inputsPath = `${exportPath}.inputs.json`;
-  const exported = spawnSync("bun", [options.exporter, exportPath, inputsPath], { stdio: "inherit" });
+  // And the drawings the bags' records declare, with what was measured in each, for this build only.
+  const drawingsPath = `${exportPath}.drawings.json`;
+  const exported = spawnSync("bun", [options.exporter, exportPath, inputsPath, drawingsPath], { stdio: "inherit" });
   if (exported.status !== 0) throw new Error("cj-static-site: the catalogue export failed (see above)");
   let catalogue: PublicCatalogue;
   let dataFiles: unknown;
+  let measured: DrawingInputs;
   try {
     catalogue = JSON.parse(readFileSync(exportPath, "utf8")) as PublicCatalogue;
     dataFiles = JSON.parse(readFileSync(inputsPath, "utf8"));
+    measured = JSON.parse(readFileSync(drawingsPath, "utf8")) as DrawingInputs;
   } catch {
     // Its own output, but never print a parser's message or excerpt (35 r9).
     throw new Error("cj-static-site: the catalogue export's output is not valid JSON");
   } finally {
     rmSync(exportPath, { force: true });
     rmSync(inputsPath, { force: true });
+    rmSync(drawingsPath, { force: true });
   }
   if (!Array.isArray(dataFiles) || !dataFiles.every((file) => typeof file === "string")) {
     throw new Error("cj-static-site: the catalogue export's list of data files is malformed");
   }
   // Only the drawings the validated catalogue approves are read, emitted and shown (35 r8).
   const drawings = options.repo
-    ? loadDrawings(options.repo, catalogue.models)
+    ? loadDrawings(options.repo, catalogue.models, drawingTables(measured))
     : { sets: {}, states: {}, files: new Map<string, string>(), sources: [], pictures: new Map<string, string>() };
   // The notes are read through the guarded reader from the repository root down (35 r9).
   const loaded = options.notes === undefined ? undefined : loadContent(options.notes, options.repo ?? options.notes);
@@ -67,6 +73,6 @@ export function loadSite(
       journal.posts,
     );
   const pages = [...base, ...(notes ? contentPages(notes, catalogue) : []), ...journalPages(journal.posts)];
-  const files = [...(notes?.files ?? []), ...journal.files, ...drawings.sources, ...dataFiles];
+  const files = [...(notes?.files ?? []), ...journal.files, ...drawings.sources, ...measured.files, ...dataFiles];
   return { catalogue, drawings, journal, notes, pages, files, real };
 }

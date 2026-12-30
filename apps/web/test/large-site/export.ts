@@ -1,9 +1,9 @@
 import { spawnSync } from "node:child_process";
 import { readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import type { PublicCatalogue } from "@cj/schema";
+import type { DrawingInputs, PublicCatalogue } from "@cj/schema";
 import type { LargeList } from "./names.ts";
-import { copied, inList, syntheticCode, syntheticSlug } from "./names.ts";
+import { copied, folderOf, inList, syntheticCode, syntheticSlug } from "./names.ts";
 
 const root = fileURLToPath(new URL("../../../../", import.meta.url));
 const args = process.argv.slice(2);
@@ -11,8 +11,11 @@ const exported = spawnSync("bun", [`${root}packages/pipeline/src/cli/export.ts`,
   stdio: ["ignore", "ignore", "inherit"],
 });
 if (exported.status !== 0) process.exit(1);
-const [out = ""] = args;
+const [out = "", , drawingsFile = ""] = args;
 const catalogue = JSON.parse(readFileSync(out, "utf8")) as PublicCatalogue;
+// What the build is handed of the drawings: the real ones, and those of each copy.
+const inputs = drawingsFile ? (JSON.parse(readFileSync(drawingsFile, "utf8")) as DrawingInputs) : undefined;
+const [declared, measures] = [[...(inputs?.declared ?? [])], { ...inputs?.measures }];
 const count = Number(process.env.LARGE_LIST_COUNT);
 const list = (process.env.LARGE_LIST ?? "backpacks") as LargeList;
 // Each count is a list size the evidence needs exactly (21 the fewest numbered pages), with
@@ -37,18 +40,20 @@ for (let n = published.length + 1; n <= count; n++) {
   const name = (slug: string) => `synthetic-${n}-${slug}`;
   const spread = ((n * 37) % 13) * 25 - 150;
   const grams = list === "backpacks" ? spread : n === count ? 3000 : Math.max(0, spread);
+  const code = syntheticCode(n);
+  const drawings = from.drawings.map((drawing) => ({
+    ...drawing,
+    file: drawing.file.replace(/drawings\/[^/]+\/sketch\/.*?-sketch-/, `drawings/${code}/sketch/${code}-sketch-`),
+  }));
+  declared.push({ slug: syntheticSlug(n), drawings });
+  const measured = measures[folderOf(from) ?? ""];
+  if (measured) measures[code] = measured;
   catalogue.models.push({
     ...from,
     slug: syntheticSlug(n),
     name: `Synthetic Pack ${n}`,
     brand: `Example Maker ${String.fromCharCode(65 + (n % 26))}`,
-    drawings: from.drawings.map((drawing) => ({
-      ...drawing,
-      file: drawing.file.replace(/drawings\/[^/]+\/sketch\/.*?-sketch-/, () => {
-        const code = syntheticCode(n);
-        return `drawings/${code}/sketch/${code}-sketch-`;
-      }),
-    })),
+    drawings,
     builds: from.builds.map((build) => ({
       ...build,
       slug: name(build.slug),
@@ -64,3 +69,4 @@ for (let n = published.length + 1; n <= count; n++) {
   });
 }
 writeFileSync(out, JSON.stringify(catalogue));
+if (inputs) writeFileSync(drawingsFile, JSON.stringify({ ...inputs, declared, measures } satisfies DrawingInputs));

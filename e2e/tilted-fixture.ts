@@ -3,27 +3,28 @@ import { fileURLToPath } from "node:url";
 import type { Page } from "@playwright/test";
 import { loadRenderer } from "../apps/web/build/static-site.ts";
 import { buildSwitchCss } from "../apps/web/src/build-switch.ts";
-import type { BodyBox, BodyCentre, Drawing, DrawingSet, ViewBox } from "../apps/web/src/drawings.ts";
+import type { Body, Drawing, DrawingSet, ViewBox } from "../apps/web/src/drawings.ts";
 import { bodyTilt, tiltedCss } from "../apps/web/src/drawings.ts";
 import { CATALOGUE } from "../apps/web/test/fixtures.ts";
 import type { PublicModel } from "../packages/schema/src/public.ts";
 import { inlineTableSheet } from "./comparison-fixture.ts";
 
 export interface TiltedBody {
-  box: BodyBox;
-  centre: BodyCentre;
-  /** Its committed frame and the one it is served in, where they differ. */
-  frames?: { whole: ViewBox; trim: ViewBox };
+  body: Body;
+  /** The frame it was measured in and the one it is served in. */
+  frames: { whole: ViewBox; trim: ViewBox };
 }
 
 const REPO = fileURLToPath(new URL("../", import.meta.url));
 // A live bag with front, back and three-quarter views, whose page has the rules for them.
 const BAG_HOST = "/bags/dsptch-unit-shoulder-bag";
 
+const FRAME: ViewBox = [0, 0, 280, 300];
+const frames = { whole: FRAME, trim: FRAME };
 /** A 400 by 180 mm bag, off its frame's middle and 40 degrees from level, with a strap end past its stated width. */
 const BODIES: Record<"front" | "back", TiltedBody> = {
-  front: { box: [110, 200, [0, 0, 280, 300], 40], centre: [145, 280] },
-  back: { box: [110, 200, [0, 0, 280, 300], -40], centre: [135, 280] },
+  front: { body: { top: 110, bottom: 200, middle: 145, angle: 40 }, frames },
+  back: { body: { top: 110, bottom: 200, middle: 135, angle: -40 }, frames },
 };
 const SKETCHES = {
   front:
@@ -55,14 +56,14 @@ export async function tiltedPage(page: Page, kind: "bag page" | "list card") {
   const drawing = (view: keyof typeof SKETCHES): Drawing => {
     const image = { src: `/drawings/synthetic/sketch/synthetic-sketch-${view}.svg`, width: 280, height: 300 };
     if (view === "iso") return image;
-    const { box, centre } = BODIES[view];
+    const { body } = BODIES[view];
     const tilt = bodyTilt(
-      box,
-      centre,
+      body,
+      FRAME,
       model.builds.map((build) => build.dimensionsMm),
     );
     if (!tilt) throw new Error("The synthetic bag is not tilted");
-    return { ...image, scale: 300 / (box[1] - box[0]), tilt };
+    return { ...image, scale: 300 / (body.bottom - body.top), tilt };
   };
   const front = { ...drawing("front"), aspect: 200 / 90 };
   const set: DrawingSet = { limit: 600, front, back: drawing("back"), iso: drawing("iso") };

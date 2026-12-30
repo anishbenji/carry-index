@@ -56,7 +56,7 @@ export interface DrawnSize {
 /**
  * How large a set is drawn for a version of this published size (ADR-0061): the front's body has the longer of its
  * published height and width at the class's scale, and the ¾'s longest inked side is as long as the front's, or its
- * `ISO_SHARES` share of it. A ¾ in `ISO_BODY_LENGTHS` has its body as long as the front's body instead. A state of the
+ * `ISO_SHARES` share of it. A ¾ whose body was measured has it as long as the front's body instead. A state of the
  * bag has no published size: it is drawn to its `STATE_LENGTHS` row, at the same scale. `times` is the page's scale over
  * a list's.
  */

@@ -1,0 +1,5 @@
+{
+  "none": ["side"],
+  "front": { "of": "f164e8c9", "top": 840, "bottom": 2214, "middle": 1486, "left": 240, "right": 2740 },
+  "back": { "of": "cb09563b", "top": 862, "bottom": 2368, "middle": 1615 }
+}

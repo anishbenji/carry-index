@@ -4,9 +4,9 @@ import { isBackpack } from "../apps/web/build/later-cards.ts";
 import { drawingViews, LIST_VIEW_WIDTH, PAGE_PAIR_WIDTH, PAGE_VIEW_WIDTH } from "../apps/web/src/drawing-scale.ts";
 import { openingKey } from "../apps/web/src/drawing-sets.ts";
 import type { View } from "../apps/web/src/drawings.ts";
-import { BODY_BOXES, BODY_CENTRES, DRAWINGS } from "../apps/web/src/drawings.ts";
 import { formatCm } from "../apps/web/src/listing-view.ts";
 import { modelSummary } from "../apps/web/src/view.ts";
+import { DRAWINGS, MEASURES } from "../apps/web/test/drawing-tables.ts";
 import type { PublicModel } from "../packages/schema/src/public.ts";
 import {
   drawingAt,
@@ -207,7 +207,7 @@ function boxedViews(slug: string, views: readonly View[]): View[] {
   const code = DRAWINGS[slug];
   const set = SETS[slug];
   if (!code || !set) return [];
-  return views.filter((view) => set[view] && BODY_BOXES[code]?.[view]).sort();
+  return views.filter((view) => view !== "iso" && set[view] && MEASURES[code]?.[view]).sort();
 }
 
 const drawn = (measured: readonly Measured[]): View[] => measured.map((m) => m.view).sort();
@@ -235,7 +235,8 @@ function servedBoxes(
   return Object.fromEntries(
     boxedViews(slug, ["front", "side", "back"]).map((view) => {
       const drawing = SETS[slug]?.[view];
-      const [top, bottom] = BODY_BOXES[DRAWINGS[slug] ?? ""]?.[view as "front" | "side" | "back"] ?? [0, 0];
+      const body = MEASURES[DRAWINGS[slug] ?? ""]?.[view as "front" | "side" | "back"];
+      const { top, bottom } = body ?? { top: 0, bottom: 0 };
       if (!drawing) throw new Error(`${slug}: no ${view} drawing`);
       const foot = drawing.height - (drawing.below ?? 0);
       const middle = (drawing.middle ?? drawing.width / 2) / drawing.width;
@@ -297,9 +298,10 @@ async function measure(scope: Locator, slug: string): Promise<Measured[]> {
   return read as Measured[];
 }
 
-const reference = (code: string) => (BODY_CENTRES[code]?.side === null ? "front" : "side");
+const reference = (code: string) => (MEASURES[code]?.none?.includes("side") ? "front" : "side");
 /** A view with its lines along its own axes, which e2e/true-length-lines.spec.ts checks, so it shares no level base. */
-const tilted = (code: string, view: View) => BODY_BOXES[code]?.[view]?.[3] !== undefined;
+const tilted = (code: string, view: View) =>
+  (view === "front" || view === "back") && MEASURES[code]?.[view]?.angle !== undefined;
 const sameRow = (a: Measured, b: Measured) => a.top < b.bottom && b.top < a.bottom;
 
 /** `line` is how tall a height line is over its body (`heightLineShare`). */

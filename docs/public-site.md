@@ -137,17 +137,19 @@ drawn 192 px long on lists.
   the schema's short list. The bag needs a published volume and size. The set may be a three-quarter view alone. Its length is in `STATE_LENGTHS`: the maker's, or measured against the
   published size, with a comment that says which. It is drawn at the opening set's scale, so the two compare by eye. It shows only on the bag's own page, after the other sets, with no size printed.
 
-**Measuring.** `drawings/<set>/sketch/measures.json` records where the body sits in each front, side and back view: its `top`, `bottom`, `middle` and, for a
-bag wider than tall, its `left` and `right`. Side pockets count as body. Handles, straps, buckles, zip pulls, cords and hip belts don't. It is written
-by hand. Each view's `of` is the mark `prepare-cli.ts` prints for the drawing that was measured, so the build stops until a redrawn view is measured
-again. The width, depth and height lines are as long as the sizes they state.
+**Measuring.** `drawings/<set>/sketch/measures.json` records where the body sits in each front, side and back view: its `top`, `bottom` and `middle`. The
+front of a bag wider than tall also has `left` and `right`, and a bag drawn tilted has its `angle`. Side pockets count as body. Handles, straps, buckles,
+zip pulls, cords and hip belts don't. `packages/schema/src/drawing-measures.ts` says what each figure is. The file is written by hand and isn't published.
+Each view's `of` marks the raw drawing and frame that were measured; `prepare-cli.ts` prints it. After a redraw or a new frame, the build stops until the
+view is measured again. The width, depth and height lines are as long as the sizes they state.
 
-**Files.** Each bag has a set in `drawings/<set>/sketch/`. Front is needed, except in a state; a missing side or back is declared before the
+**Files.** Each bag has a set in `drawings/<set>/sketch/`. The bag's record names its drawings, and so says which set is its own. A set in two folders, or a
+folder two sets name, stops the build. Front is needed, except in a state; a missing side, or side and back, is declared before the
 drawing tools run (`"none": ["side"]` in `measures.json`). Raw drawings stay in the private store. The site holds only the prepared files, and serves them
 unchanged:
 
-1. `bun tools/drawings/optimise-cli.ts <set> <store> <signed-off folder>` makes a signed-off set small enough and puts it in the store. Commit and push it
-   there first.
+1. `bun tools/drawings/optimise-cli.ts <set> <store> <signed-off folder>` makes a signed-off set small enough and puts it in the store. Compare the two
+   with `compare-cli.ts`, then commit and push the set there first.
 2. `bun tools/drawings/prepare-cli.ts --store <store> <set>` writes the final files, compares each with its raw one and records both in
    `prepared.json`. It refuses a drawing that looks different or is cut off, and prints each view's `of`.
 3. Measure the views and write `measures.json`.

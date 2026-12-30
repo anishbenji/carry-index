@@ -6,9 +6,14 @@
  * Every drawing is compared with its raw one, and painted beside it in Chromium; when one fails, nothing of its set is
  * written. Preparing gives the same files each time, so this is also the check of committed ones: afterwards
  * `git status` shows no change. The merge check does the same in an empty folder.
+ *
+ * For sets given by name it also prints each view's `of`, which `measures.json` records with what was measured in it.
  */
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { parseArgs } from "node:util";
 import { chromium } from "@playwright/test";
+import { measureMark, PREPARED_ROWS, readRows } from "../../apps/web/build/prepared-drawings.ts";
 import { REPO_ROOT } from "../../packages/checks/src/cli/root.ts";
 import { paintDifference } from "./paint.ts";
 import { allSets, prepareSet } from "./prepare.ts";
@@ -30,6 +35,12 @@ try {
       return problems;
     });
     console.log(`${set}: ${names.length} prepared`);
+    if (all) continue;
+    const rows = readRows(set, readFileSync(join(REPO_ROOT, "drawings", set, "sketch", PREPARED_ROWS), "utf8"));
+    for (const [name, row] of Object.entries(rows)) {
+      const view = /-(front|side|back|iso)\.svg$/.exec(name)?.[1];
+      if (view) console.log(`  ${view}: "of": "${measureMark(row)}"`);
+    }
   }
 } finally {
   await browser.close();
