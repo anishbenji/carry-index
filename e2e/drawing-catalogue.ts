@@ -14,7 +14,7 @@ import { openingKey, pagePanels, setKey } from "../apps/web/src/drawing-sets.ts"
 import type { Drawing, PageSet, View, ViewBox } from "../apps/web/src/drawings.ts";
 import { drawingFile } from "../apps/web/src/drawings.ts";
 import { FABRIC_PAGES, listPath } from "../apps/web/src/routes.ts";
-import { REAL } from "../apps/web/test/drawing-tables.ts";
+import { realDrawings } from "../apps/web/test/real-drawings.ts";
 import type { PublicModel } from "../packages/schema/src/public.ts";
 
 export const CATALOGUE_ENV = "CJ_E2E_CATALOGUE";
@@ -151,7 +151,7 @@ export const recordedViews = (key: string): string[] =>
 export function exportedDrawingSets(): Readonly<Record<string, PageSet>> {
   const models = exportedModels();
   if (cachedSets === undefined) {
-    const { sets, states } = loadDrawings(REPO, [...models], REAL);
+    const { sets, states } = loadDrawings(REPO, [...models], realDrawings().tables);
     cachedSets = { ...sets, ...states };
   }
   return cachedSets;
