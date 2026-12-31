@@ -12,7 +12,38 @@ model:
   use:
     - travel
   build_class: structured
-  drawings: []
+  drawings:
+  - file: drawings/aer-sports-duffel-max-45l/sketch/aer-sports-duffel-max-45l-sketch-front.svg
+    kind: drawing
+    view: front
+    shows_variant: aer-sports-duffel-max-45l-1680d-ballistic-nylon
+    credit: Carry Journal
+    permission: own
+  - file: drawings/aer-sports-duffel-max-45l/sketch/aer-sports-duffel-max-45l-sketch-side.svg
+    kind: drawing
+    view: side
+    shows_variant: aer-sports-duffel-max-45l-1680d-ballistic-nylon
+    credit: Carry Journal
+    permission: own
+  - file: drawings/aer-sports-duffel-max-45l/sketch/aer-sports-duffel-max-45l-sketch-iso.svg
+    kind: drawing
+    view: three-quarter
+    shows_variant: aer-sports-duffel-max-45l-1680d-ballistic-nylon
+    credit: Carry Journal
+    permission: own
+  - file: drawings/aer-sports-duffel-max-45l/sketch/aer-sports-duffel-max-45l-sketch-back.svg
+    kind: drawing
+    view: back
+    shows_variant: aer-sports-duffel-max-45l-1680d-ballistic-nylon
+    credit: Carry Journal
+    permission: own
+  - file: drawings/aer-sports-duffel-max-45l/sketch/aer-sports-duffel-max-45l-sketch-open.svg
+    kind: drawing
+    view: open
+    label: Main compartment
+    shows_variant: aer-sports-duffel-max-45l-1680d-ballistic-nylon
+    credit: Carry Journal
+    permission: own
   photos: []
   reviews:
     - source: pack-hacker-aer-sports-duffel-max-45l

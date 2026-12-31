@@ -13,7 +13,38 @@ model:
     - edc
     - travel
   build_class: structured
-  drawings: []
+  drawings:
+  - file: drawings/tortuga-daily-carry-pro-slim/sketch/tortuga-daily-carry-pro-slim-sketch-front.svg
+    kind: drawing
+    view: front
+    shows_variant: tortuga-daily-carry-pro-slim-epx200
+    credit: Carry Journal
+    permission: own
+  - file: drawings/tortuga-daily-carry-pro-slim/sketch/tortuga-daily-carry-pro-slim-sketch-side.svg
+    kind: drawing
+    view: side
+    shows_variant: tortuga-daily-carry-pro-slim-epx200
+    credit: Carry Journal
+    permission: own
+  - file: drawings/tortuga-daily-carry-pro-slim/sketch/tortuga-daily-carry-pro-slim-sketch-iso.svg
+    kind: drawing
+    view: three-quarter
+    shows_variant: tortuga-daily-carry-pro-slim-epx200
+    credit: Carry Journal
+    permission: own
+  - file: drawings/tortuga-daily-carry-pro-slim/sketch/tortuga-daily-carry-pro-slim-sketch-back.svg
+    kind: drawing
+    view: back
+    shows_variant: tortuga-daily-carry-pro-slim-epx200
+    credit: Carry Journal
+    permission: own
+  - file: drawings/tortuga-daily-carry-pro-slim/sketch/tortuga-daily-carry-pro-slim-sketch-open.svg
+    kind: drawing
+    view: open
+    label: Main compartment
+    shows_variant: tortuga-daily-carry-pro-slim-epx200
+    credit: Carry Journal
+    permission: own
   photos: []
   reviews:
     - source: pack-hacker-tortuga-daily-carry-pro-slim

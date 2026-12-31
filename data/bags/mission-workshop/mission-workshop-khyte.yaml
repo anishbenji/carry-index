@@ -12,7 +12,32 @@ model:
   use:
     - edc
   build_class: structured
-  drawings: []
+  drawings:
+  - file: drawings/mission-workshop-khyte/sketch/mission-workshop-khyte-sketch-front.svg
+    kind: drawing
+    view: front
+    shows_variant: mission-workshop-khyte-ultra-400x
+    credit: Carry Journal
+    permission: own
+  - file: drawings/mission-workshop-khyte/sketch/mission-workshop-khyte-sketch-side.svg
+    kind: drawing
+    view: side
+    shows_variant: mission-workshop-khyte-ultra-400x
+    credit: Carry Journal
+    permission: own
+  - file: drawings/mission-workshop-khyte/sketch/mission-workshop-khyte-sketch-iso.svg
+    kind: drawing
+    view: three-quarter
+    shows_variant: mission-workshop-khyte-ultra-400x
+    credit: Carry Journal
+    permission: own
+  - file: drawings/mission-workshop-khyte/sketch/mission-workshop-khyte-sketch-open.svg
+    kind: drawing
+    view: open
+    label: Flap open
+    shows_variant: mission-workshop-khyte-ultra-400x
+    credit: Carry Journal
+    permission: own
   photos: []
   reviews:
     - source: carryology-mission-workshop-khyte

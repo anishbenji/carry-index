@@ -14,7 +14,32 @@ model:
     - travel
     - edc
   build_class: structured
-  drawings: []
+  drawings:
+  - file: drawings/trakke-storr-25l/sketch/trakke-storr-25l-sketch-front.svg
+    kind: drawing
+    view: front
+    shows_variant: trakke-storr-25l-waxed-canvas
+    credit: Carry Journal
+    permission: own
+  - file: drawings/trakke-storr-25l/sketch/trakke-storr-25l-sketch-side.svg
+    kind: drawing
+    view: side
+    shows_variant: trakke-storr-25l-waxed-canvas
+    credit: Carry Journal
+    permission: own
+  - file: drawings/trakke-storr-25l/sketch/trakke-storr-25l-sketch-iso.svg
+    kind: drawing
+    view: three-quarter
+    shows_variant: trakke-storr-25l-waxed-canvas
+    credit: Carry Journal
+    permission: own
+  - file: drawings/trakke-storr-25l/sketch/trakke-storr-25l-sketch-open.svg
+    kind: drawing
+    view: open
+    label: Main compartment
+    shows_variant: trakke-storr-25l-waxed-canvas
+    credit: Carry Journal
+    permission: own
   photos: []
   reviews:
     - source: pack-hacker-trakke-storr-25l
