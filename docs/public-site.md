@@ -116,13 +116,13 @@ drawn 192 px long on lists.
 | Large | 40 to 60 cm | 10 cm or 4 in |
 | Extra large | over 60, up to 80 cm | 10 cm or 4 in |
 
-- Sizes of one product share the largest one's class (`DRAWING_FAMILIES`). One may be set by hand, with a `reason`.
+- Sizes of one product share the largest one's class (`DRAWING_FAMILIES`). The owner may choose another, with a `reason`.
 - A bag that expands uses the size its page opens on. Its larger size is drawn at the same scale, on its own page
   only.
 - The angled view's longest side is as long as the front's. Where the straps stand differently in the two views, the
-  bodies match instead (`length` in `measures.json`). A share may be set by hand (`ISO_SHARES`).
-- A bag may be drawn at another height than published (`DRAWN_HEIGHTS`), and its page says so.
-- These decisions are in `apps/web/src/drawing-decisions.ts`. [Who may change them](deploy.md#who-merges-what).
+  bodies match instead (`length` in `measures.json`). The owner may choose a share instead (`ISO_SHARES`).
+- A bag may be drawn at another height than published (`DRAWN_HEIGHTS`), with the reason, and its page says so.
+- These choices are in `apps/web/src/drawing-decisions.ts`. [Who may merge them](deploy.md#who-merges-what).
 - A bag's own page draws it up to 1.4 times larger. A list uses one zoom for every bag. On a phone the views stand in one row that
   scrolls sideways.
 - A bag with no published size is drawn without lines, squares or a scale.

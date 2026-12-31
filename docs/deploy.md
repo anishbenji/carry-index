@@ -18,8 +18,8 @@ The merge script applies this page, and runs the script that checks the preview 
 owner's:
 
 - `apps/web/src/routes.ts`, `apps/web/src/content-routes.ts` and `apps/web/build/csp.ts`;
-- any change to `apps/web/src/drawing-decisions.ts`, even with a written yes. The one exception is a whole new `DRAWING_FAMILIES` row without a
-  `reason`, with every existing row unchanged. A content pull request may add one too;
+- a change to the general size rules for drawings ([Scale](public-site.md#drawings)): the classes, one class for all sizes of a product, and how one view
+  follows another;
 - `docs/adr`, `docs/writing.md`, `docs/units.md`, `docs/bag-types.md`, `docs/adding-a-fabric.md`,
   `docs/public-site.md`, `docs/deploy*.md`, `docs/changes/README.md` and any instruction file for agents;
 - a budget, check or lint rule that would let through what it used to refuse;
@@ -30,11 +30,15 @@ bags and to the batch sheet. Besides the files above it may change only:
 
 - `drawings/<set>/sketch/*.svg`, their rows in `prepared.json`, and `measures.json` beside it;
 - `data/bags/**`, the rows a new bag adds to `data/sources.yaml`, `data/brands.yaml` and `data/materials.yaml`, and its lines in
-  `data/published-addresses.json`. **A change to an existing row in those four files is the owner's to merge.**
+  `data/published-addresses.json`. **A change to an existing row in those four files is the owner's to merge;**
+- the rows of these drawings in `apps/web/src/drawing-decisions.ts`.
 
 The merge script prepares every changed drawing again from the raw store with the tool on `main`, and refuses a file that differs.
 
-The yes on the sheet covers what the sheet shows: new addresses, makers and fabric lines, a type or class, and the words.
+**The yes on the sheet is the only one a drawing needs.** The director may merge a drawing, a chosen scale or a chosen height exactly as the owner approved it
+there. A visible change to a live drawing gets a sheet too. A drawing that differs from its sheet isn't merged.
+
+The yes also covers the rest of what the sheet shows: new addresses, makers and fabric lines, a type or class, and the words.
 Anything a reader would see that is not on the sheet needs its own yes. The owner has said yes in advance to batches of For and
 Against lines for bags already live, once another model has checked them line by line. These always need a yes, linked in the pull request:
 
