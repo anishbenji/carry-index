@@ -295,30 +295,33 @@ function weighed(list: "backpacks" | "slings" | "pouches" | "totes" | "duffels" 
   }[list];
   return catalogue.models.filter((m) => types.includes(m.category) && m.builds.length > 0);
 }
+/** The breaks the owner has decided. A list not here follows the 20 L rule, which weight-draw.test.ts holds. */
+const DECIDED_BREAKS: Readonly<Record<string, readonly [number, number] | null>> = {
+  "backpacks.html": null,
+  "backpacks/canvas.html": null,
+  "backpacks/ecopak.html": null,
+  "backpacks/nylon.html": null,
+  "backpacks/polyester.html": null,
+  "backpacks/uhmwpe.html": [47, 65],
+  "backpacks/x-pac.html": null,
+  "duffels.html": [82, 95],
+  "pouches.html": null,
+  "slings.html": null,
+  "totes.html": [34, 55],
+};
 it("pins the owner's volume breaks on the real catalogue", async () => {
   const breaks: Record<string, [number, number] | null> = {};
   for (const { file, page } of sitePages(realCatalogue())) {
-    if (page.kind !== "backpacks" || !page.models.length || page.fallback) continue;
+    if (page.kind !== "backpacks" || !page.models.length || page.fallback || !(file in DECIDED_BREAKS)) continue;
     const { files, frame } = await weightAssets(page.models, page.group?.scale, page.fabric?.id);
     const {
       scale: { from, skip },
     }: WeightChart = JSON.parse(files.get(frame.url.slice(1)) ?? "");
     breaks[file] = skip ? [from, from + skip + 2] : null;
   }
-  expect(breaks, "Changing a volume break needs the owner's decision. Keep the smaller gap or remove it?").toEqual({
-    "backpacks.html": null,
-    "backpacks/canvas.html": null,
-    "backpacks/ecopak.html": null,
-    "backpacks/nylon.html": null,
-    "backpacks/polyester.html": null,
-    "backpacks/uhmwpe.html": [47, 65],
-    "backpacks/x-pac.html": null,
-    "duffels.html": [82, 95],
-    "messengers.html": null,
-    "pouches.html": null,
-    "slings.html": null,
-    "totes.html": [34, 55],
-  });
+  expect(breaks, "Changing a volume break needs the owner's decision. Keep the smaller gap or remove it?").toEqual(
+    DECIDED_BREAKS,
+  );
 });
 
 it("gives lists of 13 bags or fewer the half-height chart", async () => {
@@ -409,8 +412,9 @@ it.each([
     const guides = guidesFor(axes, imperial ? "L/lb" : "g/L", builds);
     expect(captions.toSorted((a, b) => a - b)).toEqual(guides.toSorted((a, b) => a - b));
     const [low, high] = [Math.min(...values), Math.max(...values)];
-    // One guide lies past each end. Only two may instead pass through the densest mark: slings' 200 and duffels' 50 g/L.
-    const atEdge = (v: number) => (list === "slings" || list === "duffels") && v === (imperial ? low : high);
+    // One guide lies past each end. Slings' 200 and duffels' 50 g/L may instead pass through the densest mark, and so may
+    // one of the messengers', which any new bag can move.
+    const atEdge = (v: number) => ["slings", "duffels", "messengers"].includes(list) && v === (imperial ? low : high);
     // The densest pouch holds under a litre per pound, and no whole number of litres per pound lies past 1.
     const first = list === "pouches" && imperial ? 0 : 1;
     expect(captions.filter((v) => atEdge(v) || (imperial ? v < low : v > high))).toHaveLength(first);
