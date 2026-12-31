@@ -49,7 +49,7 @@ model:
   reviews:
     - source: pack-hacker-tortuga-daily-carry-pro-slim
       covers: Two weeks with this size and fabric. Roomier than 17 L suggests and comfortable on testers of different
-        heights; the light fabric looks lumpy when the bag is packed unevenly. Affiliate links.
+        heights; the lightweight fabric looks lumpy when the bag is packed unevenly. Affiliate links.
       used_for: []
   pitch:
     text: A slim work backpack that doubles as a personal item when you fly.
@@ -258,7 +258,7 @@ claims:
       method: A separate checker opened the review and checked the words against it.
   - id: tdcps-con-1
     kind: con
-    text: The light fabric looks lumpy when the bag is packed unevenly.
+    text: The lightweight fabric looks lumpy when the bag is packed unevenly.
     voice: reviewers
     support: one review
     scope: design
