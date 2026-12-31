@@ -1,15 +1,15 @@
 {
   "aer-sports-duffel-max-45l-sketch-back.svg": {
-    "raw": "d96846db541cc86665f44da95dc982247c24727c0bb96e25115978a6475a282e",
-    "frame": [0, 0, 2464, 2256],
+    "raw": "add8615d430f8a60584ca8767a7c359267ecd4ed95df5cb511cf43ed375606f0",
+    "frame": [0, 0, 825, 768],
     "grid": 1,
-    "file": "d2e3e024e37e12277fd5190e8c6426f814ecdec84149000b1827ed9d7aef0b45"
+    "file": "82e834992a7a01fea0249ce023384f825730e3e2c215d3da3437afb60e20df18"
   },
   "aer-sports-duffel-max-45l-sketch-front.svg": {
-    "raw": "8c5692e4b0615f705f627f8551423b6e76c669667a6fc4898acddf21f7f75b71",
-    "frame": [0, 0, 2808, 2652],
+    "raw": "7e21701616c22d4183420f92d6e5fbe032060ac4c9e610ba71bb324ae8b62bf4",
+    "frame": [0, 0, 826, 766],
     "grid": 1,
-    "file": "57580d7bbbd43c9326fbf3da154e50dccb4891cfccf58df76b9a55e4cb3caef3"
+    "file": "d5c588bfd01be65f483286c20beb6140af34ed2c4e9bfe40f61721a2b8b5ac66"
   },
   "aer-sports-duffel-max-45l-sketch-iso.svg": {
     "raw": "d504ccc83e1389fbcea525aca231ee6393ab2d1d3a0c110a60cd825b3e533cdf",
@@ -18,15 +18,15 @@
     "file": "ce789f15bd84708442f6b3b4a76ce52668319d2e4f9c24ea34c3f2751e2fbf21"
   },
   "aer-sports-duffel-max-45l-sketch-open.svg": {
-    "raw": "638867905320c039fee54bce566be1ecfcdab0dcda8f12f3dc92a44c3d1b1ad9",
-    "frame": [0, 0, 3176, 2792],
+    "raw": "89da860e24ef0effa78aa12e9abc5c3b0ccb3275690b5cff548f04762f69c6be",
+    "frame": [0, 0, 808, 694],
     "grid": 1,
-    "file": "a8caf453543e098985c049a5d499b550d374afc2c7335df5924a158bb97e739a"
+    "file": "fb16441af5a1edf478347394ddc681defa59408f6dd0dfb70cc184e9bee82c58"
   },
   "aer-sports-duffel-max-45l-sketch-side.svg": {
-    "raw": "6e65601f0e5c1a956214cc43b8d7a57b04205f03712a397eecd20e3eb1cd7513",
-    "frame": [0, 0, 2000, 2900],
+    "raw": "dbcdbcd9be5ab50c477b103f7472ee698c2751a8ca94773c56f1e935cdaa6f88",
+    "frame": [0, 0, 440, 774],
     "grid": 1,
-    "file": "179349155563437c41b62552b0a8a46c7f54aab989e83c085ce2cf3b161ad757"
+    "file": "9777edaef547eac62241b6d18f541b85f11581abf047f6d1e2e31abc7924c188"
   }
 }
