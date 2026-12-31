@@ -1,0 +1,254 @@
+model:
+  id: bellroy-classic-getaway-bag-28l
+  brand: bellroy
+  label: Classic Getaway Bag 28L
+  family: Classic Getaway Bag
+  category: weekender
+  carry_modes:
+    - hand
+    - shoulder
+  use:
+    - travel
+  build_class: structured
+  category_reason: Bellroy’s page title calls it a large tote bag; its twin handles and wide zip opening make it a weekender.
+  drawings: []
+  photos: []
+  reviews: []
+  pitch:
+    text: A soft weekend bag with long handles and a rear laptop pocket.
+    basis: ours
+    decided: '2027-01-01'
+    source: bellroy-classic-getaway-bag-28l
+variants:
+  - id: bellroy-classic-getaway-bag-28l-canva-weave
+    name: Classic Getaway Bag
+    page: bellroy-classic-getaway-bag-28l
+    link:
+      url: https://bellroy.com/products/classic-getaway-bag
+      kind: product-page
+      affiliate_url: null
+    fabric:
+      shell:
+        - canva-weave
+      shell_as_written: Canva Weave 100% Recycled Polyester Classic
+    volume_l: 28
+    weight_g: 674
+    dims_cm:
+      h: 35
+      w: 55
+      d: 25
+    as_written:
+      weight: 674 g
+      volume: 28 L
+      dims: 35 × 55 × 25 cm
+      laptop: 15” laptop in its case
+    units:
+      weight:
+        metric:
+          g: 674
+          from: maker
+        imperial:
+          lb: 1.49
+          from: converted
+      dims:
+        metric:
+          cm:
+            - 35
+            - 55
+            - 25
+          from: maker
+        imperial:
+          in:
+            - 13.8
+            - 21.7
+            - 9.8
+          from: converted
+    laptop:
+      max_in: 15
+    price:
+      amount: 149
+      currency: USD
+      seller: bellroy
+    colourways:
+      - name: Black
+      - name: Camel
+      - name: Indigo
+      - name: Olive
+      - name: Steel
+    warranty: Bellroy covers faults in materials and workmanship for 6 years.
+    checks:
+      - date: '2027-01-01'
+        source: bellroy-classic-getaway-bag-28l
+        basis: page
+        method: Maker page, US store and US prices, with the product record behind it for grams and centimetres. Inches and
+          pounds are converted.
+        fields:
+          - name
+          - fabric.shell
+          - volume_l
+          - weight_g
+          - dims_cm
+          - price
+          - laptop
+          - colourways
+          - warranty
+    card:
+      opens: null
+      laptop_access:
+        value: own_compartment
+        basis: page
+        source: bellroy-classic-getaway-bag-28l
+        read: '2027-01-01'
+        quote: Rear external zip pocket fits a 15" laptop in its case
+      laptop_fits: null
+      zips: []
+      max_load: null
+      hip_belt: null
+      load_lifters: null
+      frame_sheet: null
+      bottle_pockets:
+        value:
+          count: 2
+          kind: internal
+        basis: page
+        source: bellroy-classic-getaway-bag-28l
+        read: '2027-01-01'
+        quote: Internal dual Pop Pockets fit a water bottle or umbrella
+      hidden_pocket: null
+      luggage_pass_through:
+        value: true
+        basis: page
+        source: bellroy-classic-getaway-bag-28l
+        read: '2027-01-01'
+        quote: Horizontal luggage pass-through with press stud
+features:
+  - id: bellroy-classic-getaway-bag-28l-feature-1
+    text: The rear zip pocket holds a 15-inch laptop in its case, with a slip pocket for your phone.
+    scope: design
+    status: draft
+    sources:
+      - bellroy-classic-getaway-bag-28l
+    applies_to:
+      - bellroy-classic-getaway-bag-28l-canva-weave
+  - id: bellroy-classic-getaway-bag-28l-feature-2
+    text: Pockets inside hold a water bottle or an umbrella.
+    scope: design
+    status: draft
+    sources:
+      - bellroy-classic-getaway-bag-28l
+    applies_to:
+      - bellroy-classic-getaway-bag-28l-canva-weave
+  - id: bellroy-classic-getaway-bag-28l-feature-3
+    text: The key clip tucks into a slip pocket when you don’t need it.
+    scope: design
+    status: draft
+    sources:
+      - bellroy-classic-getaway-bag-28l
+    applies_to:
+      - bellroy-classic-getaway-bag-28l-canva-weave
+claims:
+  - id: bellroy-classic-getaway-bag-28l-pro-1
+    kind: pro
+    text: The wide two-way zip makes it easy to reach and see everything inside.
+    voice: reviewers
+    support: one review
+    scope: design
+    basis: review
+    sources:
+      - makiuto-bellroy-classic-getaway-bag-28l
+    observed_on:
+      - bellroy-classic-getaway-bag-28l-canva-weave
+    status: draft
+    source_notes:
+      - source: makiuto-bellroy-classic-getaway-bag-28l
+        version: null
+        about: Bought by the reviewer. No affiliate links. Read as the written summary of a video.
+    evidence:
+      status: supported
+      note: One review of this bag.
+      checked: '2027-01-01'
+      method: Exact wording matched against the text saved on 1 Jan 2027.
+  - id: bellroy-classic-getaway-bag-28l-pro-2
+    kind: pro
+    text: Its mix of mesh zip pockets and open pockets suits both travel and everyday use.
+    voice: reviewers
+    support: one review
+    scope: design
+    basis: review
+    sources:
+      - makiuto-bellroy-classic-getaway-bag-28l
+    observed_on:
+      - bellroy-classic-getaway-bag-28l-canva-weave
+    status: draft
+    source_notes:
+      - source: makiuto-bellroy-classic-getaway-bag-28l
+        version: null
+        about: Bought by the reviewer. No affiliate links. Read as the written summary of a video.
+    evidence:
+      status: supported
+      note: One review of this bag.
+      checked: '2027-01-01'
+      method: Exact wording matched against the text saved on 1 Jan 2027.
+  - id: bellroy-classic-getaway-bag-28l-con-1
+    kind: con
+    text: The laptop pocket has no padding and no raised base, so a laptop needs its own sleeve.
+    voice: reviewers
+    support: one review
+    scope: design
+    basis: review
+    sources:
+      - makiuto-bellroy-classic-getaway-bag-28l
+    observed_on:
+      - bellroy-classic-getaway-bag-28l-canva-weave
+    status: draft
+    source_notes:
+      - source: makiuto-bellroy-classic-getaway-bag-28l
+        version: null
+        about: Bought by the reviewer. No affiliate links. Read as the written summary of a video.
+    evidence:
+      status: supported
+      note: One review of this bag. The maker describes the pocket as fitting a laptop in its case.
+      checked: '2027-01-01'
+      method: Exact wording matched against the text saved on 1 Jan 2027.
+  - id: bellroy-classic-getaway-bag-28l-con-2
+    kind: con
+    text: The base soaks up water if you set the bag down somewhere damp.
+    voice: reviewers
+    support: one review
+    scope: material
+    basis: review
+    sources:
+      - makiuto-bellroy-classic-getaway-bag-28l
+    observed_on:
+      - bellroy-classic-getaway-bag-28l-canva-weave
+    status: draft
+    source_notes:
+      - source: makiuto-bellroy-classic-getaway-bag-28l
+        version: null
+        about: Bought by the reviewer. No affiliate links. Read as the written summary of a video.
+    evidence:
+      status: supported
+      note: One review of this bag.
+      checked: '2027-01-01'
+      method: Exact wording matched against the text saved on 1 Jan 2027.
+  - id: bellroy-classic-getaway-bag-28l-con-3
+    kind: con
+    text: The unpadded handles get uncomfortable on the shoulder over longer distances.
+    voice: reviewers
+    support: one review
+    scope: design
+    basis: review
+    sources:
+      - makiuto-bellroy-classic-getaway-bag-28l
+    observed_on:
+      - bellroy-classic-getaway-bag-28l-canva-weave
+    status: draft
+    source_notes:
+      - source: makiuto-bellroy-classic-getaway-bag-28l
+        version: null
+        about: Bought by the reviewer. No affiliate links. Read as the written summary of a video.
+    evidence:
+      status: supported
+      note: One review of this bag.
+      checked: '2027-01-01'
+      method: Exact wording matched against the text saved on 1 Jan 2027.

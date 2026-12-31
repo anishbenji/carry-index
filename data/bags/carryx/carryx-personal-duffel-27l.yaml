@@ -1,0 +1,271 @@
+model:
+  id: carryx-personal-duffel-27l
+  brand: carryx
+  label: Personal Duffel 27L
+  family: Personal Duffel
+  category: duffel
+  sub_styles:
+    - gym-duffel
+  carry_modes:
+    - hand
+    - shoulder
+  use:
+    - travel
+  build_class: structured
+  drawings: []
+  photos: []
+  reviews: []
+  pitch:
+    text: A boxy duffel for flights, with a laptop sleeve and a wet pocket.
+    basis: ours
+    decided: '2027-01-01'
+    source: carryx-personal-duffel-27l
+variants:
+  - id: carryx-personal-duffel-27l-n420d-oxford
+    name: Personal Duffel 27L
+    page: carryx-personal-duffel-27l
+    link:
+      url: https://carryx.co/products/personal-duffel-27l
+      kind: product-page
+      affiliate_url: null
+    fabric:
+      shell:
+        - carryx-n420d-oxford
+      base_material: carryx-p1680d-ballistic
+      shell_as_written: P1680D Ballistic + N420D Oxford
+    volume_l: 27
+    weight_g: 1000
+    dims_cm:
+      h: 29
+      w: 43
+      d: 20
+    as_written:
+      weight: 2.2 lbs (1 kg)
+      volume: 27L (25L in main compartment)
+      dims: 17” × 11.5” × 8” (43×29×20 cm)
+      laptop: laptops up to 15.3"
+    units:
+      weight:
+        metric:
+          g: 1000
+          from: maker
+        imperial:
+          lb: 2.2
+          from: maker
+      dims:
+        metric:
+          cm:
+            - 29
+            - 43
+            - 20
+          from: maker
+        imperial:
+          in:
+            - 11.5
+            - 17
+            - 8
+          from: maker
+    laptop:
+      max_in: 15.3
+    price:
+      amount: 120
+      currency: USD
+      seller: carryx
+    colourways:
+      - name: Jet Black
+    made_in: Vietnam
+    warranty: 3-Year Warranty
+    checks:
+      - date: '2027-01-01'
+        source: carryx-personal-duffel-27l
+        basis: page
+        method: Maker product page, US prices
+        fields:
+          - name
+          - fabric.shell
+          - volume_l
+          - weight_g
+          - dims_cm
+          - price
+          - laptop
+          - colourways
+          - warranty
+          - made_in
+        note: The maker prints the long side first; reordered to height, width, depth. The maker says neither what fibre the
+          fabrics are nor which part each covers. Both reviewers name the 420D as nylon and place the 1680D at the bottom.
+    card:
+      opens: null
+      laptop_access: null
+      laptop_fits: null
+      zips:
+        - words: YKK zips
+          basis: page
+          source: carryx-personal-duffel-27l
+          read: '2027-01-01'
+          quote: YKK zippers, aluminum hardware, locking sliders
+      max_load: null
+      hip_belt: null
+      load_lifters: null
+      frame_sheet: null
+      bottle_pockets:
+        value:
+          count: 1
+          kind: external
+        basis: page
+        source: carryx-personal-duffel-27l
+        read: '2027-01-01'
+        quote: Fits bottles up to 20 oz and zips flat when not needed.
+      hidden_pocket: null
+      luggage_pass_through:
+        value: true
+        basis: page
+        source: carryx-personal-duffel-27l
+        read: '2027-01-01'
+        quote: Reinforced luggage pass-through slides securely onto your roller
+features:
+  - id: carryx-personal-duffel-27l-feature-1
+    text: A wet pocket keeps toiletries or damp things away from the rest.
+    scope: design
+    status: draft
+    sources:
+      - carryx-personal-duffel-27l
+    applies_to:
+      - carryx-personal-duffel-27l-n420d-oxford
+  - id: carryx-personal-duffel-27l-feature-2
+    text: The shoulder strap fastens to the bag with magnets when you’re not using it.
+    scope: design
+    status: draft
+    sources:
+      - carryx-personal-duffel-27l
+    applies_to:
+      - carryx-personal-duffel-27l-n420d-oxford
+  - id: carryx-personal-duffel-27l-feature-3
+    text: The rear laptop sleeve and the bottle pocket both go flat when they’re empty.
+    scope: design
+    status: draft
+    sources:
+      - carryx-personal-duffel-27l
+    applies_to:
+      - carryx-personal-duffel-27l-n420d-oxford
+claims:
+  - id: carryx-personal-duffel-27l-pro-1
+    kind: pro
+    text: Its boxy shape makes it easy to pack.
+    voice: reviewers
+    support: two reviews
+    scope: design
+    basis: review
+    sources:
+      - pack-hacker-carryx-personal-duffel-27l
+      - nomads-nation-carryx-personal-duffel-27l
+    observed_on:
+      - carryx-personal-duffel-27l-n420d-oxford
+    status: draft
+    source_notes:
+      - source: pack-hacker-carryx-personal-duffel-27l
+        version: null
+        about: Affiliate links.
+      - source: nomads-nation-carryx-personal-duffel-27l
+        version: null
+        about: The author founded Fyro.
+    evidence:
+      status: supported
+      note: Both find it easy to pack. Pack Hacker credits the shape; Nomads Nation credits the structure and the wide opening.
+      checked: '2027-01-01'
+      method: Exact wording matched against the text saved on 1 Jan 2027.
+  - id: carryx-personal-duffel-27l-pro-2
+    kind: pro
+    text: It’s unusually well organised for a duffel, with lots of separate pockets.
+    voice: reviewers
+    support: two reviews
+    scope: design
+    basis: review
+    sources:
+      - pack-hacker-carryx-personal-duffel-27l
+      - nomads-nation-carryx-personal-duffel-27l
+    observed_on:
+      - carryx-personal-duffel-27l-n420d-oxford
+    status: draft
+    source_notes:
+      - source: pack-hacker-carryx-personal-duffel-27l
+        version: null
+        about: Affiliate links.
+      - source: nomads-nation-carryx-personal-duffel-27l
+        version: null
+        about: The author founded Fyro.
+    evidence:
+      status: supported
+      note: Both say so.
+      checked: '2027-01-01'
+      method: Exact wording matched against the text saved on 1 Jan 2027.
+  - id: carryx-personal-duffel-27l-con-1
+    kind: con
+    text: It’s bulky to carry, most of all on long walks or over one shoulder.
+    voice: reviewers
+    support: two reviews
+    scope: design
+    basis: review
+    sources:
+      - pack-hacker-carryx-personal-duffel-27l
+      - nomads-nation-carryx-personal-duffel-27l
+    observed_on:
+      - carryx-personal-duffel-27l-n420d-oxford
+    status: draft
+    source_notes:
+      - source: pack-hacker-carryx-personal-duffel-27l
+        version: null
+        about: Affiliate links.
+      - source: nomads-nation-carryx-personal-duffel-27l
+        version: null
+        about: The author founded Fyro.
+    evidence:
+      status: supported
+      note: Both find it bulky. The long walks and one shoulder come from Nomads Nation.
+      checked: '2027-01-01'
+      method: Exact wording matched against the text saved on 1 Jan 2027.
+  - id: carryx-personal-duffel-27l-con-2
+    kind: con
+    text: The bottle pocket only suits small or slim bottles.
+    voice: reviewers
+    support: two reviews
+    scope: design
+    basis: review
+    sources:
+      - pack-hacker-carryx-personal-duffel-27l
+      - nomads-nation-carryx-personal-duffel-27l
+    observed_on:
+      - carryx-personal-duffel-27l-n420d-oxford
+    status: draft
+    source_notes:
+      - source: pack-hacker-carryx-personal-duffel-27l
+        version: null
+        about: Affiliate links.
+      - source: nomads-nation-carryx-personal-duffel-27l
+        version: null
+        about: The author founded Fyro.
+    evidence:
+      status: supported
+      note: Both report it.
+      checked: '2027-01-01'
+      method: Exact wording matched against the text saved on 1 Jan 2027.
+  - id: carryx-personal-duffel-27l-con-3
+    kind: con
+    text: The handles get in the way when you open the main compartment.
+    voice: reviewers
+    support: one review
+    scope: design
+    basis: review
+    sources:
+      - pack-hacker-carryx-personal-duffel-27l
+    observed_on:
+      - carryx-personal-duffel-27l-n420d-oxford
+    status: draft
+    source_notes:
+      - source: pack-hacker-carryx-personal-duffel-27l
+        version: null
+        about: Affiliate links.
+    evidence:
+      status: supported
+      note: One review.
+      checked: '2027-01-01'
+      method: Exact wording matched against the text saved on 1 Jan 2027.

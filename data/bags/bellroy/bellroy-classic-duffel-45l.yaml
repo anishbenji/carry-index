@@ -1,0 +1,175 @@
+model:
+  id: bellroy-classic-duffel-45l
+  brand: bellroy
+  label: Classic Duffel 45L
+  family: Classic Duffel
+  category: duffel
+  carry_modes:
+    - hand
+    - shoulder
+  use:
+    - travel
+  build_class: structured
+  drawings: []
+  photos: []
+  reviews: []
+  pitch:
+    text: A roomy duffel for longer trips, in a soft, canvas-like fabric.
+    basis: ours
+    decided: '2027-01-01'
+    source: bellroy-classic-duffel-45l
+variants:
+  - id: bellroy-classic-duffel-45l-canva-weave
+    name: Classic Duffel 45L
+    page: bellroy-classic-duffel-45l
+    link:
+      url: https://bellroy.com/products/classic-duffel?size=45l
+      kind: product-page
+      affiliate_url: null
+    fabric:
+      shell:
+        - canva-weave
+      shell_as_written: Canva Weave 100% Recycled Polyester Classic
+    volume_l: 45
+    weight_g: 912
+    dims_cm:
+      h: 35
+      w: 65
+      d: 24
+    as_written:
+      weight: 912 g
+      volume: 45 L
+      dims: 35 × 65 × 24 cm
+    units:
+      weight:
+        metric:
+          g: 912
+          from: maker
+        imperial:
+          lb: 2.01
+          from: converted
+      dims:
+        metric:
+          cm:
+            - 35
+            - 65
+            - 24
+          from: maker
+        imperial:
+          in:
+            - 13.8
+            - 25.6
+            - 9.4
+          from: converted
+    price:
+      amount: 179
+      currency: USD
+      seller: bellroy
+    colourways:
+      - name: Black
+      - name: Camel
+      - name: Indigo
+      - name: Olive
+    warranty: Bellroy covers faults in materials and workmanship for 6 years.
+    checks:
+      - date: '2027-01-01'
+        source: bellroy-classic-duffel-45l
+        basis: page
+        method: Maker page, US store and US prices, with the product record behind it for grams and centimetres. Inches and
+          pounds are converted.
+        fields:
+          - name
+          - fabric.shell
+          - volume_l
+          - weight_g
+          - dims_cm
+          - price
+          - colourways
+          - warranty
+    card:
+      opens: null
+      laptop_access: null
+      laptop_fits: null
+      zips: []
+      max_load: null
+      hip_belt: null
+      load_lifters: null
+      frame_sheet: null
+      bottle_pockets: null
+      hidden_pocket: null
+      luggage_pass_through:
+        value: true
+        basis: page
+        source: bellroy-classic-duffel-45l
+        read: '2027-01-01'
+        quote: Luggage pass-through
+features:
+  - id: bellroy-classic-duffel-45l-feature-1
+    text: The ends snap down, so nothing blocks the way when you pack.
+    scope: design
+    status: draft
+    sources:
+      - bellroy-classic-duffel-45l
+    applies_to:
+      - bellroy-classic-duffel-45l-canva-weave
+  - id: bellroy-classic-duffel-45l-feature-2
+    text: A flap covers the main zip to protect it.
+    scope: design
+    status: draft
+    sources:
+      - bellroy-classic-duffel-45l
+    applies_to:
+      - bellroy-classic-duffel-45l-canva-weave
+  - id: bellroy-classic-duffel-45l-feature-3
+    text: The outside pocket has a key clip, so your keys are quick to reach.
+    scope: design
+    status: draft
+    sources:
+      - bellroy-classic-duffel-45l
+    applies_to:
+      - bellroy-classic-duffel-45l-canva-weave
+claims:
+  - id: bellroy-classic-duffel-45l-pro-1
+    kind: pro
+    text: Once it’s packed, the ends clip down to give it a trimmer shape.
+    voice: reviewers
+    support: one review of the 35L
+    scope: design
+    basis: sibling
+    sources:
+      - au-review-bellroy-classic-duffel-35l
+    observed_on: []
+    from_build:
+      label: From a review of the 35L
+    status: draft
+    source_notes:
+      - source: au-review-bellroy-classic-duffel-35l
+        version: 35L
+        about: Used for 75 days of travel. The page doesn’t say whether the bag was a gift.
+    evidence:
+      status: supported
+      note: The review is of the 35L. The maker lists the same snap-down ends for both sizes.
+      checked: '2027-01-01'
+      method: Exact wording matched against the text saved on 1 Jan 2027.
+  - id: bellroy-classic-duffel-45l-pro-2
+    kind: pro
+    text: The fabric feels sturdy without being stiff.
+    voice: reviewers
+    support: one review of the 35L
+    scope: material
+    basis: sibling
+    sources:
+      - au-review-bellroy-classic-duffel-35l
+    observed_on: []
+    from_build:
+      label: From a review of the 35L
+    status: draft
+    source_notes:
+      - source: au-review-bellroy-classic-duffel-35l
+        version: 35L
+        about: Used for 75 days of travel. The page doesn’t say whether the bag was a gift.
+    evidence:
+      status: supported
+      note: The review is of the 35L. Both sizes use the same fabric.
+      checked: '2027-01-01'
+      method: Exact wording matched against the text saved on 1 Jan 2027.

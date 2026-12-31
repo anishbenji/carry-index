@@ -1,0 +1,222 @@
+model:
+  id: fjallraven-high-coast-duffel-22
+  brand: fjallraven
+  label: High Coast Duffel 22
+  family: High Coast Duffel
+  category: duffel
+  carry_modes:
+    - hand
+    - shoulder
+    - backpack_straps
+  use:
+    - travel
+  build_class: ultralight
+  drawings: []
+  photos: []
+  reviews: []
+  pitch:
+    text: A light duffel you can also wear on your back.
+    basis: ours
+    decided: '2027-01-01'
+    source: fjallraven-high-coast-duffel-22
+variants:
+  - id: fjallraven-high-coast-duffel-22-recycled-210d
+    name: High Coast Duffel 22
+    page: fjallraven-high-coast-duffel-22
+    link:
+      url: https://www.fjallraven.com/us/en-us/bags-gear/backpacks-bags/travel-bags/high-coast-duffel-22/
+      kind: product-page
+      affiliate_url: null
+    fabric:
+      shell:
+        - fjallraven-210d-recycled-polyamide
+      base_material: fjallraven-210d-recycled-polyamide-ripstop
+      shell_as_written: 210D recycled polyamide (Nylon) with a 10,000mm PU coating
+      lining: 100% polyamide 210D (recycled)
+    volume_l: 22
+    weight_g: 380
+    dims_cm:
+      h: 20
+      w: 50
+      d: 28
+    as_written:
+      weight: 380g
+      volume: 22 litres
+      dims: 'Width: 28cm; Height: 50cm; Depth: 20cm'
+    units:
+      weight:
+        metric:
+          g: 380
+          from: maker
+        imperial:
+          lb: 0.84
+          from: converted
+      dims:
+        metric:
+          cm:
+            - 20
+            - 50
+            - 28
+          from: maker
+        imperial:
+          in:
+            - 7.9
+            - 19.7
+            - 11.0
+          from: converted
+    price:
+      amount: 105
+      currency: USD
+      seller: fjallraven
+    colourways:
+      - name: Clay
+      - name: Black
+      - name: Navy
+      - name: Mellow Yellow
+    checks:
+      - date: '2027-01-01'
+        source: fjallraven-high-coast-duffel-22
+        basis: page
+        method: Maker product page, US prices
+        fields:
+          - name
+          - fabric.shell
+          - volume_l
+          - weight_g
+          - dims_cm
+          - price
+          - colourways
+          - fabric.lining
+        note: The maker measures it standing up, 50 cm high. Turned here to height, width, depth as it lies when carried as
+          a duffel. Clay was seen on the US page; the other colours come from the maker’s Australian page.
+      - date: '2026-12-14'
+        source: fjallraven-au-high-coast-duffel-22
+        basis: page
+        method: The maker’s Australian page
+        fields:
+          - colourways
+          - fabric.shell
+          - fabric.lining
+          - volume_l
+          - weight_g
+          - dims_cm
+    card:
+      opens:
+        value: clamshell
+        words: Full clamshell
+        basis: page
+        source: fjallraven-au-high-coast-duffel-22
+        read: '2026-12-14'
+        quote: Full clamshell opening for great overview of contents
+      laptop_access: null
+      laptop_fits: null
+      zips: []
+      max_load: null
+      hip_belt: null
+      load_lifters: null
+      frame_sheet: null
+      bottle_pockets: null
+      hidden_pocket: null
+      luggage_pass_through: null
+features:
+  - id: fjallraven-high-coast-duffel-22-feature-1
+    text: The webbing handles move to the end of the bag, so you can wear it on your back.
+    scope: design
+    status: draft
+    sources:
+      - fjallraven-high-coast-duffel-22
+    applies_to:
+      - fjallraven-high-coast-duffel-22-recycled-210d
+  - id: fjallraven-high-coast-duffel-22-feature-2
+    text: The padded base and back panel help protect what’s inside.
+    scope: design
+    status: draft
+    sources:
+      - fjallraven-high-coast-duffel-22
+    applies_to:
+      - fjallraven-high-coast-duffel-22-recycled-210d
+claims:
+  - id: fjallraven-high-coast-duffel-22-pro-1
+    kind: pro
+    text: It’s quick to switch between hand, shoulder and backpack carry.
+    voice: reviewers
+    support: one review
+    scope: design
+    basis: review
+    sources:
+      - pack-hacker-fjallraven-high-coast-duffel-22
+    observed_on:
+      - fjallraven-high-coast-duffel-22-recycled-210d
+    status: draft
+    source_notes:
+      - source: pack-hacker-fjallraven-high-coast-duffel-22
+        version: null
+        about: Tested in Patina Green for two weeks. Affiliate links.
+    evidence:
+      status: supported
+      note: One review.
+      checked: '2027-01-01'
+      method: Exact wording matched against the text saved on 1 Jan 2027.
+  - id: fjallraven-high-coast-duffel-22-pro-2
+    kind: pro
+    text: It opens right up, so you can use packing cubes or leave it as one open space.
+    voice: reviewers
+    support: one review
+    scope: design
+    basis: review
+    sources:
+      - pack-hacker-fjallraven-high-coast-duffel-22
+    observed_on:
+      - fjallraven-high-coast-duffel-22-recycled-210d
+    status: draft
+    source_notes:
+      - source: pack-hacker-fjallraven-high-coast-duffel-22
+        version: null
+        about: Tested in Patina Green for two weeks. Affiliate links.
+    evidence:
+      status: supported
+      note: One review.
+      checked: '2027-01-01'
+      method: Exact wording matched against the text saved on 1 Jan 2027.
+  - id: fjallraven-high-coast-duffel-22-con-1
+    kind: con
+    text: The thin, unpadded straps aren’t comfortable for long walks or heavy loads.
+    voice: reviewers
+    support: one review
+    scope: design
+    basis: review
+    sources:
+      - pack-hacker-fjallraven-high-coast-duffel-22
+    observed_on:
+      - fjallraven-high-coast-duffel-22-recycled-210d
+    status: draft
+    source_notes:
+      - source: pack-hacker-fjallraven-high-coast-duffel-22
+        version: null
+        about: Tested in Patina Green for two weeks. Affiliate links.
+    evidence:
+      status: supported
+      note: One review. It also calls the straps thin and unpadded.
+      checked: '2027-01-01'
+      method: Exact wording matched against the text saved on 1 Jan 2027.
+  - id: fjallraven-high-coast-duffel-22-con-2
+    kind: con
+    text: It has so little structure that it’s slightly harder to pack.
+    voice: reviewers
+    support: one review
+    scope: design
+    basis: review
+    sources:
+      - pack-hacker-fjallraven-high-coast-duffel-22
+    observed_on:
+      - fjallraven-high-coast-duffel-22-recycled-210d
+    status: draft
+    source_notes:
+      - source: pack-hacker-fjallraven-high-coast-duffel-22
+        version: null
+        about: Tested in Patina Green for two weeks. Affiliate links.
+    evidence:
+      status: supported
+      note: One review.
+      checked: '2027-01-01'
+      method: Exact wording matched against the text saved on 1 Jan 2027.

@@ -1,0 +1,202 @@
+model:
+  id: bellroy-venture-pouch-1-5l
+  brand: bellroy
+  label: Venture Pouch 1.5L
+  family: Venture Pouch
+  category: pouch
+  sub_styles:
+    - edc-organizer
+  carry_modes: []
+  use:
+    - edc
+    - outdoor
+  build_class: structured
+  drawings: []
+  photos: []
+  reviews: []
+  pitch:
+    text: A small zip pouch for cables, earbuds and a phone.
+    basis: ours
+    decided: '2027-01-01'
+    source: bellroy-venture-pouch-1-5l
+variants:
+  - id: bellroy-venture-pouch-1-5l-baida-nylon
+    name: Venture Pouch
+    page: bellroy-venture-pouch-1-5l
+    link:
+      url: https://bellroy.com/products/venture-pouch
+      kind: product-page
+      affiliate_url: null
+    fabric:
+      shell:
+        - baida-nylon
+      shell_as_written: Baida Nylon
+    volume_l: 1.5
+    weight_g: 106
+    dims_cm:
+      h: 12.5
+      w: 17
+      d: 5
+    as_written:
+      weight: 106 g
+      volume: 1.5 L
+      dims: 12.5 × 17 × 5 cm
+    units:
+      weight:
+        metric:
+          g: 106
+          from: maker
+        imperial:
+          lb: 0.23
+          from: converted
+      dims:
+        metric:
+          cm:
+            - 12.5
+            - 17
+            - 5
+          from: maker
+        imperial:
+          in:
+            - 4.9
+            - 6.7
+            - 2.0
+          from: converted
+    price:
+      amount: 55
+      currency: USD
+      seller: bellroy
+    colourways:
+      - name: Black
+      - name: Chestnut
+      - name: Canyon
+      - name: Deep Ocean
+      - name: Fog
+      - name: Woodlands
+    warranty: Bellroy covers faults in materials and workmanship for 3 years.
+    checks:
+      - date: '2027-01-01'
+        source: bellroy-venture-pouch-1-5l
+        basis: page
+        method: Maker page, US store and US prices, with the product record behind it for grams and centimetres. Inches and
+          pounds are converted.
+        fields:
+          - name
+          - fabric.shell
+          - volume_l
+          - weight_g
+          - dims_cm
+          - price
+          - colourways
+          - warranty
+        note: The product record gives Black a face coating and the other colours none. The page names one material for all.
+    card:
+      opens: null
+      laptop_access: null
+      laptop_fits: null
+      zips:
+        - words: Water-resistant coated zips
+          basis: page
+          source: bellroy-venture-pouch-1-5l
+          read: '2027-01-01'
+          quote: Water-resistant coated zippers
+      max_load: null
+      hip_belt: null
+      load_lifters: null
+      frame_sheet: null
+      bottle_pockets: null
+      hidden_pocket: null
+      luggage_pass_through: null
+features:
+  - id: bellroy-venture-pouch-1-5l-feature-1
+    text: The main compartment has a soft lining and a padded sleeve for your phone.
+    scope: design
+    status: draft
+    sources:
+      - bellroy-venture-pouch-1-5l
+    applies_to:
+      - bellroy-venture-pouch-1-5l-baida-nylon
+  - id: bellroy-venture-pouch-1-5l-feature-2
+    text: Loops on the outside let you clip it to other gear, though a carabiner isn’t included.
+    scope: design
+    status: draft
+    sources:
+      - bellroy-venture-pouch-1-5l
+    applies_to:
+      - bellroy-venture-pouch-1-5l-baida-nylon
+claims:
+  - id: bellroy-venture-pouch-1-5l-pro-1
+    kind: pro
+    text: The split front pocket is handy for cables, earbuds and other small things.
+    voice: reviewers
+    support: two reviews
+    scope: design
+    basis: review
+    sources:
+      - always-wander-bellroy-venture-pouch-1-5l
+      - pack-hacker-bellroy-venture-pouch-1-5l
+    observed_on:
+      - bellroy-venture-pouch-1-5l-baida-nylon
+    status: draft
+    source_notes:
+      - source: always-wander-bellroy-venture-pouch-1-5l
+        version: null
+        about: Bought by the reviewer, in Bronze, a colour no longer sold. Affiliate links.
+      - source: pack-hacker-bellroy-venture-pouch-1-5l
+        version: null
+        about: Tested in Nightsky, a colour no longer sold. Affiliate links.
+    evidence:
+      status: supported
+      note: Always Wander kept cables there. Pack Hacker says each side takes earbuds or a camera battery.
+      checked: '2027-01-01'
+      method: Exact wording matched against the text saved on 1 Jan 2027.
+  - id: bellroy-venture-pouch-1-5l-pro-2
+    kind: pro
+    text: The padded divider keeps your phone safe and apart from the rest.
+    voice: reviewers
+    support: two reviews
+    scope: design
+    basis: review
+    sources:
+      - always-wander-bellroy-venture-pouch-1-5l
+      - pack-hacker-bellroy-venture-pouch-1-5l
+    observed_on:
+      - bellroy-venture-pouch-1-5l-baida-nylon
+    status: draft
+    source_notes:
+      - source: always-wander-bellroy-venture-pouch-1-5l
+        version: null
+        about: Bought by the reviewer, in Bronze, a colour no longer sold. Affiliate links.
+      - source: pack-hacker-bellroy-venture-pouch-1-5l
+        version: null
+        about: Tested in Nightsky, a colour no longer sold. Affiliate links.
+    evidence:
+      status: supported
+      note: Both report it.
+      checked: '2027-01-01'
+      method: Exact wording matched against the text saved on 1 Jan 2027.
+  - id: bellroy-venture-pouch-1-5l-con-1
+    kind: con
+    text: There’s little inside to hold small things in place, so they can end up at the bottom.
+    voice: reviewers
+    support: two reviews
+    scope: design
+    basis: review
+    sources:
+      - pack-hacker-bellroy-venture-pouch-1-5l
+      - always-wander-bellroy-venture-pouch-1-5l
+    observed_on:
+      - bellroy-venture-pouch-1-5l-baida-nylon
+    status: draft
+    source_notes:
+      - source: pack-hacker-bellroy-venture-pouch-1-5l
+        version: null
+        about: Tested in Nightsky, a colour no longer sold. Affiliate links.
+      - source: always-wander-bellroy-venture-pouch-1-5l
+        version: null
+        about: Bought by the reviewer, in Bronze, a colour no longer sold. Affiliate links.
+    evidence:
+      status: supported
+      note: Both find little organisation in the main compartment. Things falling to the bottom comes from Pack Hacker.
+      checked: '2027-01-01'
+      method: Exact wording matched against the text saved on 1 Jan 2027.

@@ -1,0 +1,243 @@
+model:
+  id: tortuga-travel-sling
+  brand: tortuga
+  label: Travel Sling
+  family: Travel Sling
+  category: sling
+  sub_styles:
+    - edc-sling
+  carry_modes:
+    - shoulder
+    - waist
+  use:
+    - travel
+    - edc
+  build_class: structured
+  drawings: []
+  photos: []
+  reviews: []
+  pitch:
+    text: A small travel sling with a moulded back and a magnetic buckle.
+    basis: ours
+    decided: '2027-01-01'
+    source: tortuga-travel-sling
+variants:
+  - id: tortuga-travel-sling-ecopak-epx200
+    name: Travel Sling
+    page: tortuga-travel-sling
+    link:
+      url: https://www.tortugabackpacks.com/products/travel-sling
+      kind: product-page
+      affiliate_url: null
+    fabric:
+      shell:
+        - ecopak-epx200
+      shell_as_written: ECOPAK EPX200
+    volume_l: 2.5
+    weight_g: 227
+    dims_cm:
+      h: 15
+      w: 23.5
+      d: 7
+    as_written:
+      weight: 0.5 lb (227 g)
+      volume: 2.5 liters
+      dims: 9.3 x 5.9 x 2.8 inches (23.5 x 15 x 7 cm)
+    units:
+      weight:
+        metric:
+          g: 227
+          from: maker
+        imperial:
+          lb: 0.5
+          from: maker
+      dims:
+        metric:
+          cm:
+            - 15
+            - 23.5
+            - 7
+          from: maker
+        imperial:
+          in:
+            - 5.9
+            - 9.3
+            - 2.8
+          from: maker
+    price:
+      amount: 95
+      currency: USD
+      seller: tortuga
+    checks:
+      - date: '2027-01-01'
+        source: tortuga-travel-sling
+        basis: page
+        method: Maker product page, US prices
+        fields:
+          - name
+          - fabric.shell
+          - volume_l
+          - weight_g
+          - dims_cm
+          - price
+        note: The maker prints the long side first. Reordered here to height, width, depth as the sling is worn.
+    card:
+      opens: null
+      laptop_access: null
+      laptop_fits: null
+      zips:
+        - words: Coated zips
+          basis: page
+          source: tortuga-travel-sling
+          read: '2027-01-01'
+          quote: Waterproof fabric and coated zippers for weather resistance
+      max_load: null
+      hip_belt: null
+      load_lifters: null
+      frame_sheet: null
+      bottle_pockets: null
+      hidden_pocket: null
+      luggage_pass_through: null
+features:
+  - id: tortuga-travel-sling-feature-1
+    text: A flat zip pocket sits against your body, for things you want kept safe.
+    scope: design
+    status: draft
+    sources:
+      - tortuga-travel-sling
+    applies_to:
+      - tortuga-travel-sling-ecopak-epx200
+  - id: tortuga-travel-sling-feature-2
+    text: Inside there are mesh pockets, a zip pocket and a key ring.
+    scope: design
+    status: draft
+    sources:
+      - tortuga-travel-sling
+    applies_to:
+      - tortuga-travel-sling-ecopak-epx200
+claims:
+  - id: tortuga-travel-sling-pro-1
+    kind: pro
+    text: The firm, padded back helps it lie flat, even with something bulky inside.
+    voice: reviewers
+    support: two reviews
+    scope: design
+    basis: review
+    sources:
+      - savored-journeys-tortuga-travel-sling
+      - nomads-nation-tortuga-travel-sling
+    observed_on:
+      - tortuga-travel-sling-ecopak-epx200
+    status: draft
+    source_notes:
+      - source: savored-journeys-tortuga-travel-sling
+        version: null
+        about: Sent by the maker before release and used for a week. The fabric isn’t named. Affiliate links.
+      - source: nomads-nation-tortuga-travel-sling
+        version: SHELL200 version
+        about: Affiliate links. The author founded Fyro.
+    evidence:
+      status: supported
+      note: Both find the back firm and padded. Only Savored Journeys says it lies flat with bulky things inside.
+      checked: '2027-01-01'
+      method: Exact wording matched against the text saved on 1 Jan 2027.
+  - id: tortuga-travel-sling-pro-2
+    kind: pro
+    text: The magnetic buckle locks firmly and opens quickly once you’re used to it.
+    voice: reviewers
+    support: two reviews
+    scope: design
+    basis: review
+    sources:
+      - nomads-nation-tortuga-travel-sling
+      - wired-tortuga-travel-sling
+    observed_on:
+      - tortuga-travel-sling-ecopak-epx200
+    status: draft
+    source_notes:
+      - source: nomads-nation-tortuga-travel-sling
+        version: SHELL200 version
+        about: Affiliate links. The author founded Fyro.
+      - source: wired-tortuga-travel-sling
+        version: null
+        about: The fabric isn’t named. Affiliate links.
+    evidence:
+      status: supported
+      note: Nomads Nation says it locks firmly and opens quickly. WIRED liked it after getting used to it.
+      checked: '2027-01-01'
+      method: Exact wording matched against the text saved on 1 Jan 2027.
+  - id: tortuga-travel-sling-pro-3
+    kind: pro
+    text: It sits close to the body.
+    voice: reviewers
+    support: two reviews
+    scope: design
+    basis: review
+    sources:
+      - nomads-nation-tortuga-travel-sling
+      - savored-journeys-tortuga-travel-sling
+    observed_on:
+      - tortuga-travel-sling-ecopak-epx200
+    status: draft
+    source_notes:
+      - source: nomads-nation-tortuga-travel-sling
+        version: SHELL200 version
+        about: Affiliate links. The author founded Fyro.
+      - source: savored-journeys-tortuga-travel-sling
+        version: null
+        about: Sent by the maker before release and used for a week. The fabric isn’t named. Affiliate links.
+    evidence:
+      status: supported
+      note: Both describe a close fit.
+      checked: '2027-01-01'
+      method: Exact wording matched against the text saved on 1 Jan 2027.
+  - id: tortuga-travel-sling-con-1
+    kind: con
+    text: It works better across the body than at the waist.
+    voice: reviewers
+    support: two reviews
+    scope: design
+    basis: review
+    sources:
+      - half-half-travel-tortuga-travel-sling
+      - wired-tortuga-travel-sling
+    observed_on:
+      - tortuga-travel-sling-ecopak-epx200
+    status: draft
+    source_notes:
+      - source: half-half-travel-tortuga-travel-sling
+        version: null
+        about: The page doesn’t say how the bag was obtained. Affiliate links.
+      - source: wired-tortuga-travel-sling
+        version: null
+        about: The fabric isn’t named. Affiliate links.
+    evidence:
+      status: supported
+      note: Half Half Travel says to keep it as a crossbody bag. WIRED finds it fine at the waist but a bit bulky.
+      checked: '2027-01-01'
+      method: Exact wording matched against the text saved on 1 Jan 2027.
+  - id: tortuga-travel-sling-con-2
+    kind: con
+    text: A larger tablet doesn’t fit inside.
+    voice: reviewers
+    support: two reviews
+    scope: design
+    basis: review
+    sources:
+      - pack-hacker-tortuga-travel-sling
+      - nomads-nation-tortuga-travel-sling
+    observed_on:
+      - tortuga-travel-sling-ecopak-epx200
+    status: draft
+    source_notes:
+      - source: pack-hacker-tortuga-travel-sling
+        version: SHELL200 version
+        about: An early sample. Affiliate links. A Tortuga co-founder is a paying Pack Hacker member.
+      - source: nomads-nation-tortuga-travel-sling
+        version: SHELL200 version
+        about: Affiliate links. The author founded Fyro.
+    evidence:
+      status: supported
+      note: Both tested the earlier SHELL200 version. Whether its size differed from today’s is not recorded.
+      checked: '2027-01-01'
+      method: Exact wording matched against the text saved on 1 Jan 2027.

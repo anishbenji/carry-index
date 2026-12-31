@@ -1,0 +1,213 @@
+model:
+  id: bellroy-lite-duffel-30l
+  brand: bellroy
+  label: Lite Duffel 30L
+  family: Lite Duffel
+  category: duffel
+  carry_modes:
+    - hand
+    - shoulder
+  use:
+    - travel
+    - outdoor
+  build_class: ultralight
+  drawings: []
+  photos: []
+  reviews: []
+  pitch:
+    text: A light, soft duffel with a zip that opens from each end.
+    basis: ours
+    decided: '2027-01-01'
+    source: bellroy-lite-duffel-30l
+variants:
+  - id: bellroy-lite-duffel-30l-dura-lite-nylon
+    name: Lite Duffel 30L
+    page: bellroy-lite-duffel-30l
+    link:
+      url: https://bellroy.com/products/lite-duffel?size=30l
+      kind: product-page
+      affiliate_url: null
+    fabric:
+      shell:
+        - dura-lite-nylon
+      shell_as_written: Dura Lite Nylon
+    volume_l: 30
+    weight_g: 484
+    dims_cm:
+      h: 42
+      w: 50
+      d: 22
+    as_written:
+      weight: 484 g
+      volume: 30 L
+      dims: 42 × 50 × 22 cm
+    units:
+      weight:
+        metric:
+          g: 484
+          from: maker
+        imperial:
+          lb: 1.07
+          from: converted
+      dims:
+        metric:
+          cm:
+            - 42
+            - 50
+            - 22
+          from: maker
+        imperial:
+          in:
+            - 16.5
+            - 19.7
+            - 8.7
+          from: converted
+    price:
+      amount: 139
+      currency: USD
+      seller: bellroy
+    colourways:
+      - name: Ash
+      - name: Black
+      - name: Clay
+      - name: River Rock
+    warranty: Bellroy covers faults in materials and workmanship for 6 years.
+    checks:
+      - date: '2027-01-01'
+        source: bellroy-lite-duffel-30l
+        basis: page
+        method: Maker page, US store and US prices, with the product record behind it for grams and centimetres. Inches and
+          pounds are converted.
+        fields:
+          - name
+          - fabric.shell
+          - volume_l
+          - weight_g
+          - dims_cm
+          - price
+          - colourways
+          - warranty
+        note: The maker’s height seems to include the carry handles; in its front photo the body looks about 28 cm high.
+    card:
+      opens: null
+      laptop_access: null
+      laptop_fits: null
+      zips:
+        - words: Water-resistant YKK zip
+          basis: page
+          source: bellroy-lite-duffel-30l
+          read: '2027-01-01'
+          quote: Water-resistant YKK zipper with easy-grab pulls
+      max_load: null
+      hip_belt: null
+      load_lifters: null
+      frame_sheet: null
+      bottle_pockets: null
+      hidden_pocket: null
+      luggage_pass_through: null
+features:
+  - id: bellroy-lite-duffel-30l-feature-1
+    text: The main zip opens from each end, and a stiffened rim keeps it steady as you close it.
+    scope: design
+    status: draft
+    sources:
+      - bellroy-lite-duffel-30l
+    applies_to:
+      - bellroy-lite-duffel-30l-dura-lite-nylon
+  - id: bellroy-lite-duffel-30l-feature-2
+    text: The front zip pocket has slip pockets and a key clip.
+    scope: design
+    status: draft
+    sources:
+      - bellroy-lite-duffel-30l
+    applies_to:
+      - bellroy-lite-duffel-30l-dura-lite-nylon
+claims:
+  - id: bellroy-lite-duffel-30l-pro-1
+    kind: pro
+    text: The pockets at each end hold a 750 ml bottle.
+    voice: reviewers
+    support: one review
+    scope: design
+    basis: review
+    sources:
+      - womens-gear-video-bellroy-lite-duffel-30l
+    observed_on:
+      - bellroy-lite-duffel-30l-dura-lite-nylon
+    status: draft
+    source_notes:
+      - source: womens-gear-video-bellroy-lite-duffel-30l
+        version: null
+        about: Shown in Ash. The video doesn’t say whether the bag was a gift. Affiliate links.
+    evidence:
+      status: supported
+      note: One video. A 1 litre bottle was held back by its lid.
+      checked: '2027-01-01'
+      method: Checked against our notes of the whole transcript, read on 1 Jan 2027. A second model confirmed the version
+        shown.
+  - id: bellroy-lite-duffel-30l-pro-2
+    kind: pro
+    text: It’s flexible enough to scrunch down for storage.
+    voice: reviewers
+    support: one review
+    scope: design
+    basis: review
+    sources:
+      - womens-gear-video-bellroy-lite-duffel-30l
+    observed_on:
+      - bellroy-lite-duffel-30l-dura-lite-nylon
+    status: draft
+    source_notes:
+      - source: womens-gear-video-bellroy-lite-duffel-30l
+        version: null
+        about: Shown in Ash. The video doesn’t say whether the bag was a gift. Affiliate links.
+    evidence:
+      status: supported
+      note: One video.
+      checked: '2027-01-01'
+      method: Checked against our notes of the whole transcript, read on 1 Jan 2027. A second model confirmed the version
+        shown.
+  - id: bellroy-lite-duffel-30l-con-1
+    kind: con
+    text: Nothing holds the two handles together, so one slips off your shoulder.
+    voice: reviewers
+    support: one review
+    scope: design
+    basis: review
+    sources:
+      - womens-gear-video-bellroy-lite-duffel-30l
+    observed_on:
+      - bellroy-lite-duffel-30l-dura-lite-nylon
+    status: draft
+    source_notes:
+      - source: womens-gear-video-bellroy-lite-duffel-30l
+        version: null
+        about: Shown in Ash. The video doesn’t say whether the bag was a gift. Affiliate links.
+    evidence:
+      status: supported
+      note: One video.
+      checked: '2027-01-01'
+      method: Checked against our notes of the whole transcript, read on 1 Jan 2027. A second model confirmed the version
+        shown.
+  - id: bellroy-lite-duffel-30l-con-2
+    kind: con
+    text: Only the base is padded, and there’s no laptop pocket.
+    voice: reviewers
+    support: one review
+    scope: design
+    basis: review
+    sources:
+      - womens-gear-video-bellroy-lite-duffel-30l
+    observed_on:
+      - bellroy-lite-duffel-30l-dura-lite-nylon
+    status: draft
+    source_notes:
+      - source: womens-gear-video-bellroy-lite-duffel-30l
+        version: null
+        about: Shown in Ash. The video doesn’t say whether the bag was a gift. Affiliate links.
+    evidence:
+      status: supported
+      note: One video. The maker’s page mentions no laptop pocket either.
+      checked: '2027-01-01'
+      method: Checked against our notes of the whole transcript, read on 1 Jan 2027. A second model confirmed the version
+        shown.
