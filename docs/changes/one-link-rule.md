@@ -1,1 +1,0 @@
-No change to the site. Every link to a shop, maker, review or video now follows one rule for what may come after the "?" in its address, where each shop had its own list. Tracking tags, access tokens and anything unknown still stop the build.
