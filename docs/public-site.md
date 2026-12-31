@@ -159,14 +159,16 @@ unchanged:
 1. If the set leaves out a view on purpose, start `measures.json` with `none`, from the table below. The tools read it.
 2. `bun tools/drawings/optimise-cli.ts <set> <store> <finished folder>` makes a finished set small enough and puts it in the store. Until the owner
    has approved the sheet, `<store>` in steps 2 to 4 is a staging folder outside the raw store.
-3. `bun tools/drawings/compare-cli.ts <set> <store> <finished folder> <sheet.png> [<replaced folder>]` draws both side by side on one sheet. Keep the sheet
-   outside the repository. For a redraw, `drawings/<set>/sketch` as the last folder adds today's drawings, so run this before step 4 replaces them.
+3. `bun tools/drawings/compare-cli.ts <set> <store> <finished folder> <sheet.png> [<replaced folder>]` draws both side by side at a fixed height, to
+   check the smaller file still looks the same. It isn't the approval sheet. Keep the picture outside the repository. For a redraw, `drawings/<set>/sketch` as the last folder adds today's drawings, so run this before step 4 replaces them.
 4. `bun tools/drawings/prepare-cli.ts --store <store> <set>` writes the final files, compares each with its raw one and records both in
    `prepared.json`. It refuses a drawing that looks different or is cut off, and prints each view's `of`.
 5. Measure the views and write or complete `measures.json`.
-6. The build stops on a file that isn't the recorded one.
-7. After the owner's yes, copy the approved set to the raw store and commit it there. **The store is pushed before the pull request merges:** the
-   merge check compares with the pushed copy.
+6. Build the site, which stops on a file that isn't the recorded one, and make the approval sheet from that build: each drawing at its size on the
+   site, with its scale and labels, beside the bag's photo.
+7. After the owner's yes, copy the staging folder's `<set>`, unchanged, to the raw store in place of any older one, and commit it there. Don't copy the
+   prepared files from `drawings/`, and leave no old drawing behind. **The store is pushed before the pull request merges:** the merge check compares
+   with the pushed copy.
 
 | `none` | Drawings the tools need | Measured |
 |---|---|---|
