@@ -12,7 +12,38 @@ model:
   use:
     - travel
   build_class: structured
-  drawings: []
+  drawings:
+    - file: drawings/carryx-personal-duffel-27l/sketch/carryx-personal-duffel-27l-sketch-front.svg
+      kind: drawing
+      view: front
+      shows_variant: carryx-personal-duffel-27l-n420d-oxford
+      credit: Carry Journal
+      permission: own
+    - file: drawings/carryx-personal-duffel-27l/sketch/carryx-personal-duffel-27l-sketch-side.svg
+      kind: drawing
+      view: side
+      shows_variant: carryx-personal-duffel-27l-n420d-oxford
+      credit: Carry Journal
+      permission: own
+    - file: drawings/carryx-personal-duffel-27l/sketch/carryx-personal-duffel-27l-sketch-iso.svg
+      kind: drawing
+      view: three-quarter
+      shows_variant: carryx-personal-duffel-27l-n420d-oxford
+      credit: Carry Journal
+      permission: own
+    - file: drawings/carryx-personal-duffel-27l/sketch/carryx-personal-duffel-27l-sketch-back.svg
+      kind: drawing
+      view: back
+      shows_variant: carryx-personal-duffel-27l-n420d-oxford
+      credit: Carry Journal
+      permission: own
+    - file: drawings/carryx-personal-duffel-27l/sketch/carryx-personal-duffel-27l-sketch-open.svg
+      kind: drawing
+      view: open
+      label: Main compartment
+      shows_variant: carryx-personal-duffel-27l-n420d-oxford
+      credit: Carry Journal
+      permission: own
   photos: []
   reviews: []
   pitch:

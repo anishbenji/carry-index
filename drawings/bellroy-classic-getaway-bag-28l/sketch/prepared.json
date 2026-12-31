@@ -1,0 +1,32 @@
+{
+  "bellroy-classic-getaway-bag-28l-sketch-back.svg": {
+    "raw": "e20591f2ebbd077ba0b81a0b9f273a48471f2343f86fac4fdba6712ad0c41ed4",
+    "frame": [0, 0, 1486, 1354],
+    "grid": 1,
+    "file": "68632239a3aca5e698fa87ae89b3292eeb283e47ef73bc47559e1cce55dbe061"
+  },
+  "bellroy-classic-getaway-bag-28l-sketch-front.svg": {
+    "raw": "44b56c30f7450ef99bd5b80b4324d34a81b70c390f1cdff87b5a200e2c6e4cec",
+    "frame": [0, 0, 1493, 1311],
+    "grid": 1,
+    "file": "73e0cd19326215b59d52026f14ab0a2e0eba2a10a361ed7fbfcf11b4b69ca50c"
+  },
+  "bellroy-classic-getaway-bag-28l-sketch-iso.svg": {
+    "raw": "0db7da40e47d8ecf29981416364aaf1ab15a9dd25c1989f4f7031c7af8539841",
+    "frame": [0, 0, 1315, 1311],
+    "grid": 1,
+    "file": "92e54dfffdd21aac99544dd40c2ff9da75b5fa89d3d577b8e48f7e13c8ce6a41"
+  },
+  "bellroy-classic-getaway-bag-28l-sketch-open.svg": {
+    "raw": "6f577b030895741cefc68cd47a301888355f67e3805f664e330cda45ba5b07ae",
+    "frame": [0, 0, 1325, 957],
+    "grid": 1,
+    "file": "269d583c78ee0dac5434f347027c9d30c7d51e90b91afb72995c84a241c8e9a9"
+  },
+  "bellroy-classic-getaway-bag-28l-sketch-side.svg": {
+    "raw": "fb40336005654c4a1ba25ade179d07f063b4235de596b15dde6662e38b7290d4",
+    "frame": [0, 0, 939, 841],
+    "grid": 1,
+    "file": "d2d95513e39b1a88499b56db732356ae81f2c9acaebf3a8fe23d4c046b3b0b64"
+  }
+}

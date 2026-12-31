@@ -12,7 +12,38 @@ model:
   use:
     - travel
   build_class: structured
-  drawings: []
+  drawings:
+    - file: drawings/bagsmart-blast-pro-38l/sketch/bagsmart-blast-pro-38l-sketch-front.svg
+      kind: drawing
+      view: front
+      shows_variant: bagsmart-blast-pro-38l-diamond-ripstop
+      credit: Carry Journal
+      permission: own
+    - file: drawings/bagsmart-blast-pro-38l/sketch/bagsmart-blast-pro-38l-sketch-side.svg
+      kind: drawing
+      view: side
+      shows_variant: bagsmart-blast-pro-38l-diamond-ripstop
+      credit: Carry Journal
+      permission: own
+    - file: drawings/bagsmart-blast-pro-38l/sketch/bagsmart-blast-pro-38l-sketch-iso.svg
+      kind: drawing
+      view: three-quarter
+      shows_variant: bagsmart-blast-pro-38l-diamond-ripstop
+      credit: Carry Journal
+      permission: own
+    - file: drawings/bagsmart-blast-pro-38l/sketch/bagsmart-blast-pro-38l-sketch-back.svg
+      kind: drawing
+      view: back
+      shows_variant: bagsmart-blast-pro-38l-diamond-ripstop
+      credit: Carry Journal
+      permission: own
+    - file: drawings/bagsmart-blast-pro-38l/sketch/bagsmart-blast-pro-38l-sketch-open.svg
+      kind: drawing
+      view: open
+      label: Main compartment
+      shows_variant: bagsmart-blast-pro-38l-diamond-ripstop
+      credit: Carry Journal
+      permission: own
   photos: []
   reviews: []
   pitch:
@@ -268,6 +299,31 @@ claims:
       - source: eftm-bagsmart-blast-pro-38l
         version: null
         about: Used on a trip. The page doesn’t say whether the bag was a loan or a gift.
+    evidence:
+      status: supported
+      note: Both report it.
+      checked: '2027-01-01'
+      method: Exact wording matched against the text saved on 1 Jan 2027.
+  - id: bagsmart-blast-pro-38l-con-3
+    kind: con
+    text: Only the laptop compartment has a lockable zip; the other pockets don’t.
+    voice: reviewers
+    support: two reviews, one of a gifted bag
+    scope: design
+    basis: review
+    sources:
+      - eftm-bagsmart-blast-pro-38l
+      - kayla-cosmos-bagsmart-blast-pro-38l
+    observed_on:
+      - bagsmart-blast-pro-38l-diamond-ripstop
+    status: draft
+    source_notes:
+      - source: eftm-bagsmart-blast-pro-38l
+        version: null
+        about: Used on a trip. The page doesn’t say whether the bag was a loan or a gift.
+      - source: kayla-cosmos-bagsmart-blast-pro-38l
+        version: null
+        about: The bag was a gift, during a video collaboration with BAGSMART. Used on one flight. Affiliate links.
     evidence:
       status: supported
       note: Both report it.

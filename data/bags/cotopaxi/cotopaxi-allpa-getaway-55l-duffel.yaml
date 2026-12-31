@@ -14,7 +14,32 @@ model:
     - travel
     - outdoor
   build_class: structured
-  drawings: []
+  drawings:
+    - file: drawings/cotopaxi-allpa-getaway-55l-duffel/sketch/cotopaxi-allpa-getaway-55l-duffel-sketch-front.svg
+      kind: drawing
+      view: front
+      shows_variant: cotopaxi-allpa-getaway-55l-duffel-recycled-840d
+      credit: Carry Journal
+      permission: own
+    - file: drawings/cotopaxi-allpa-getaway-55l-duffel/sketch/cotopaxi-allpa-getaway-55l-duffel-sketch-side.svg
+      kind: drawing
+      view: side
+      shows_variant: cotopaxi-allpa-getaway-55l-duffel-recycled-840d
+      credit: Carry Journal
+      permission: own
+    - file: drawings/cotopaxi-allpa-getaway-55l-duffel/sketch/cotopaxi-allpa-getaway-55l-duffel-sketch-iso.svg
+      kind: drawing
+      view: three-quarter
+      shows_variant: cotopaxi-allpa-getaway-55l-duffel-recycled-840d
+      credit: Carry Journal
+      permission: own
+    - file: drawings/cotopaxi-allpa-getaway-55l-duffel/sketch/cotopaxi-allpa-getaway-55l-duffel-sketch-open.svg
+      kind: drawing
+      view: open
+      label: Main compartment
+      shows_variant: cotopaxi-allpa-getaway-55l-duffel-recycled-840d
+      credit: Carry Journal
+      permission: own
   photos: []
   reviews: []
   pitch:

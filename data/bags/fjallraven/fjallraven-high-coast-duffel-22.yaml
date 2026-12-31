@@ -11,7 +11,38 @@ model:
   use:
     - travel
   build_class: ultralight
-  drawings: []
+  drawings:
+    - file: drawings/fjallraven-high-coast-duffel-22/sketch/fjallraven-high-coast-duffel-22-sketch-front.svg
+      kind: drawing
+      view: front
+      shows_variant: fjallraven-high-coast-duffel-22-recycled-210d
+      credit: Carry Journal
+      permission: own
+    - file: drawings/fjallraven-high-coast-duffel-22/sketch/fjallraven-high-coast-duffel-22-sketch-side.svg
+      kind: drawing
+      view: side
+      shows_variant: fjallraven-high-coast-duffel-22-recycled-210d
+      credit: Carry Journal
+      permission: own
+    - file: drawings/fjallraven-high-coast-duffel-22/sketch/fjallraven-high-coast-duffel-22-sketch-iso.svg
+      kind: drawing
+      view: three-quarter
+      shows_variant: fjallraven-high-coast-duffel-22-recycled-210d
+      credit: Carry Journal
+      permission: own
+    - file: drawings/fjallraven-high-coast-duffel-22/sketch/fjallraven-high-coast-duffel-22-sketch-back.svg
+      kind: drawing
+      view: back
+      shows_variant: fjallraven-high-coast-duffel-22-recycled-210d
+      credit: Carry Journal
+      permission: own
+    - file: drawings/fjallraven-high-coast-duffel-22/sketch/fjallraven-high-coast-duffel-22-sketch-open.svg
+      kind: drawing
+      view: open
+      label: Main compartment
+      shows_variant: fjallraven-high-coast-duffel-22-recycled-210d
+      credit: Carry Journal
+      permission: own
   photos: []
   reviews: []
   pitch:

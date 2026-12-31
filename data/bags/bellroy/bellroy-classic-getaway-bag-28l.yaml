@@ -11,7 +11,38 @@ model:
     - travel
   build_class: structured
   category_reason: Bellroy’s page title calls it a large tote bag; its twin handles and wide zip opening make it a weekender.
-  drawings: []
+  drawings:
+    - file: drawings/bellroy-classic-getaway-bag-28l/sketch/bellroy-classic-getaway-bag-28l-sketch-front.svg
+      kind: drawing
+      view: front
+      shows_variant: bellroy-classic-getaway-bag-28l-canva-weave
+      credit: Carry Journal
+      permission: own
+    - file: drawings/bellroy-classic-getaway-bag-28l/sketch/bellroy-classic-getaway-bag-28l-sketch-side.svg
+      kind: drawing
+      view: side
+      shows_variant: bellroy-classic-getaway-bag-28l-canva-weave
+      credit: Carry Journal
+      permission: own
+    - file: drawings/bellroy-classic-getaway-bag-28l/sketch/bellroy-classic-getaway-bag-28l-sketch-iso.svg
+      kind: drawing
+      view: three-quarter
+      shows_variant: bellroy-classic-getaway-bag-28l-canva-weave
+      credit: Carry Journal
+      permission: own
+    - file: drawings/bellroy-classic-getaway-bag-28l/sketch/bellroy-classic-getaway-bag-28l-sketch-back.svg
+      kind: drawing
+      view: back
+      shows_variant: bellroy-classic-getaway-bag-28l-canva-weave
+      credit: Carry Journal
+      permission: own
+    - file: drawings/bellroy-classic-getaway-bag-28l/sketch/bellroy-classic-getaway-bag-28l-sketch-open.svg
+      kind: drawing
+      view: open
+      label: Main compartment
+      shows_variant: bellroy-classic-getaway-bag-28l-canva-weave
+      credit: Carry Journal
+      permission: own
   photos: []
   reviews: []
   pitch:
@@ -136,7 +167,7 @@ features:
     applies_to:
       - bellroy-classic-getaway-bag-28l-canva-weave
   - id: bellroy-classic-getaway-bag-28l-feature-2
-    text: Pop-out pockets inside, one at each end, hold a water bottle or an umbrella.
+    text: Pop-out pockets inside at each end hold a water bottle or an umbrella.
     scope: design
     status: draft
     sources:

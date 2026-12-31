@@ -12,7 +12,38 @@ model:
   use:
     - travel
   build_class: structured
-  drawings: []
+  drawings:
+    - file: drawings/bagsmart-falco-40l/sketch/bagsmart-falco-40l-sketch-front.svg
+      kind: drawing
+      view: front
+      shows_variant: bagsmart-falco-40l-water-resistant-polyester
+      credit: Carry Journal
+      permission: own
+    - file: drawings/bagsmart-falco-40l/sketch/bagsmart-falco-40l-sketch-side.svg
+      kind: drawing
+      view: side
+      shows_variant: bagsmart-falco-40l-water-resistant-polyester
+      credit: Carry Journal
+      permission: own
+    - file: drawings/bagsmart-falco-40l/sketch/bagsmart-falco-40l-sketch-iso.svg
+      kind: drawing
+      view: three-quarter
+      shows_variant: bagsmart-falco-40l-water-resistant-polyester
+      credit: Carry Journal
+      permission: own
+    - file: drawings/bagsmart-falco-40l/sketch/bagsmart-falco-40l-sketch-back.svg
+      kind: drawing
+      view: back
+      shows_variant: bagsmart-falco-40l-water-resistant-polyester
+      credit: Carry Journal
+      permission: own
+    - file: drawings/bagsmart-falco-40l/sketch/bagsmart-falco-40l-sketch-open.svg
+      kind: drawing
+      view: open
+      label: Main compartment
+      shows_variant: bagsmart-falco-40l-water-resistant-polyester
+      credit: Carry Journal
+      permission: own
   photos: []
   reviews: []
   pitch:

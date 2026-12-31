@@ -10,7 +10,25 @@ model:
   use:
     - travel
   build_class: structured
-  drawings: []
+  drawings:
+    - file: drawings/bellroy-classic-duffel-35l/sketch/bellroy-classic-duffel-35l-sketch-front.svg
+      kind: drawing
+      view: front
+      shows_variant: bellroy-classic-duffel-35l-canva-weave
+      credit: Carry Journal
+      permission: own
+    - file: drawings/bellroy-classic-duffel-35l/sketch/bellroy-classic-duffel-35l-sketch-iso.svg
+      kind: drawing
+      view: three-quarter
+      shows_variant: bellroy-classic-duffel-35l-canva-weave
+      credit: Carry Journal
+      permission: own
+    - file: drawings/bellroy-classic-duffel-35l/sketch/bellroy-classic-duffel-35l-sketch-back.svg
+      kind: drawing
+      view: back
+      shows_variant: bellroy-classic-duffel-35l-canva-weave
+      credit: Carry Journal
+      permission: own
   photos: []
   reviews: []
   pitch:

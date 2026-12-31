@@ -11,7 +11,38 @@ model:
     - edc
     - outdoor
   build_class: structured
-  drawings: []
+  drawings:
+    - file: drawings/bellroy-venture-pouch-1-5l/sketch/bellroy-venture-pouch-1-5l-sketch-front.svg
+      kind: drawing
+      view: front
+      shows_variant: bellroy-venture-pouch-1-5l-baida-nylon
+      credit: Carry Journal
+      permission: own
+    - file: drawings/bellroy-venture-pouch-1-5l/sketch/bellroy-venture-pouch-1-5l-sketch-side.svg
+      kind: drawing
+      view: side
+      shows_variant: bellroy-venture-pouch-1-5l-baida-nylon
+      credit: Carry Journal
+      permission: own
+    - file: drawings/bellroy-venture-pouch-1-5l/sketch/bellroy-venture-pouch-1-5l-sketch-iso.svg
+      kind: drawing
+      view: three-quarter
+      shows_variant: bellroy-venture-pouch-1-5l-baida-nylon
+      credit: Carry Journal
+      permission: own
+    - file: drawings/bellroy-venture-pouch-1-5l/sketch/bellroy-venture-pouch-1-5l-sketch-back.svg
+      kind: drawing
+      view: back
+      shows_variant: bellroy-venture-pouch-1-5l-baida-nylon
+      credit: Carry Journal
+      permission: own
+    - file: drawings/bellroy-venture-pouch-1-5l/sketch/bellroy-venture-pouch-1-5l-sketch-open.svg
+      kind: drawing
+      view: open
+      label: Main compartment
+      shows_variant: bellroy-venture-pouch-1-5l-baida-nylon
+      credit: Carry Journal
+      permission: own
   photos: []
   reviews: []
   pitch:

@@ -13,7 +13,32 @@ model:
     - travel
     - edc
   build_class: structured
-  drawings: []
+  drawings:
+    - file: drawings/tortuga-travel-sling/sketch/tortuga-travel-sling-sketch-front.svg
+      kind: drawing
+      view: front
+      shows_variant: tortuga-travel-sling-ecopak-epx200
+      credit: Carry Journal
+      permission: own
+    - file: drawings/tortuga-travel-sling/sketch/tortuga-travel-sling-sketch-iso.svg
+      kind: drawing
+      view: three-quarter
+      shows_variant: tortuga-travel-sling-ecopak-epx200
+      credit: Carry Journal
+      permission: own
+    - file: drawings/tortuga-travel-sling/sketch/tortuga-travel-sling-sketch-back.svg
+      kind: drawing
+      view: back
+      shows_variant: tortuga-travel-sling-ecopak-epx200
+      credit: Carry Journal
+      permission: own
+    - file: drawings/tortuga-travel-sling/sketch/tortuga-travel-sling-sketch-open.svg
+      kind: drawing
+      view: open
+      label: Main compartment
+      shows_variant: tortuga-travel-sling-ecopak-epx200
+      credit: Carry Journal
+      permission: own
   photos: []
   reviews: []
   pitch:
@@ -201,5 +226,26 @@ claims:
     evidence:
       status: supported
       note: Half Half Travel says to keep it as a crossbody bag. WIRED finds it fine at the waist but a bit bulky.
+      checked: '2027-01-01'
+      method: Exact wording matched against the text saved on 1 Jan 2027.
+  - id: tortuga-travel-sling-con-2
+    kind: con
+    text: The flat rear pocket is too slim to hold a phone and a wallet together.
+    voice: reviewers
+    support: one review
+    scope: design
+    basis: review
+    sources:
+      - wired-tortuga-travel-sling
+    observed_on:
+      - tortuga-travel-sling-ecopak-epx200
+    status: draft
+    source_notes:
+      - source: wired-tortuga-travel-sling
+        version: null
+        about: The fabric isn’t named. Affiliate links.
+    evidence:
+      status: supported
+      note: One review.
       checked: '2027-01-01'
       method: Exact wording matched against the text saved on 1 Jan 2027.

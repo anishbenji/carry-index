@@ -13,7 +13,38 @@ model:
     - edc
     - travel
   build_class: ultralight
-  drawings: []
+  drawings:
+    - file: drawings/bagsmart-paz-23l-backpack/sketch/bagsmart-paz-23l-backpack-sketch-front.svg
+      kind: drawing
+      view: front
+      shows_variant: bagsmart-paz-23l-backpack-washed-nylon
+      credit: Carry Journal
+      permission: own
+    - file: drawings/bagsmart-paz-23l-backpack/sketch/bagsmart-paz-23l-backpack-sketch-side.svg
+      kind: drawing
+      view: side
+      shows_variant: bagsmart-paz-23l-backpack-washed-nylon
+      credit: Carry Journal
+      permission: own
+    - file: drawings/bagsmart-paz-23l-backpack/sketch/bagsmart-paz-23l-backpack-sketch-iso.svg
+      kind: drawing
+      view: three-quarter
+      shows_variant: bagsmart-paz-23l-backpack-washed-nylon
+      credit: Carry Journal
+      permission: own
+    - file: drawings/bagsmart-paz-23l-backpack/sketch/bagsmart-paz-23l-backpack-sketch-back.svg
+      kind: drawing
+      view: back
+      shows_variant: bagsmart-paz-23l-backpack-washed-nylon
+      credit: Carry Journal
+      permission: own
+    - file: drawings/bagsmart-paz-23l-backpack/sketch/bagsmart-paz-23l-backpack-sketch-open.svg
+      kind: drawing
+      view: open
+      label: Main compartment
+      shows_variant: bagsmart-paz-23l-backpack-washed-nylon
+      credit: Carry Journal
+      permission: own
   photos: []
   reviews: []
   pitch:
@@ -139,45 +170,25 @@ features:
 claims:
   - id: bagsmart-paz-23l-backpack-pro-1
     kind: pro
-    text: The soft front folds right down, so you can see everything in the main compartment.
+    text: The soft front folds out easily, so you can see everything in the main compartment.
     voice: reviewers
     support: one review
     scope: design
-    basis: review
+    basis: sibling
     sources:
       - pack-hacker-bagsmart-paz-23l-backpack
-    observed_on:
-      - bagsmart-paz-23l-backpack-washed-nylon
+    observed_on: []
+    from_build:
+      label: From a review that lists a slightly smaller size
     status: draft
     source_notes:
       - source: pack-hacker-bagsmart-paz-23l-backpack
-        version: null
+        version: Listed as 41.9 × 30 × 11.9 cm
         about: The page address uses the bag’s earlier name, Vega. Affiliate links.
     evidence:
       status: supported
-      note: One review.
-      checked: '2027-01-01'
-      method: Exact wording matched against the text saved on 1 Jan 2027.
-  - id: bagsmart-paz-23l-backpack-pro-2
-    kind: pro
-    text: The stretchy side pockets take large bottles, though a wide one presses into the bag’s sides.
-    voice: reviewers
-    support: one review
-    scope: design
-    basis: review
-    sources:
-      - pack-hacker-bagsmart-paz-23l-backpack
-    observed_on:
-      - bagsmart-paz-23l-backpack-washed-nylon
-    status: draft
-    source_notes:
-      - source: pack-hacker-bagsmart-paz-23l-backpack
-        version: null
-        about: The page address uses the bag’s earlier name, Vega. Affiliate links.
-    evidence:
-      status: supported
-      note: One review. It also says bottles are held firmly, though not entirely securely. The gifted first look states a
-        40 oz fit without trying a bottle, so it is not counted.
+      note: One review. The review lists 16.5 × 11.8 × 4.7 in and the maker 17.1 × 11.8 × 5.9 in. Whether it tested today’s
+        version isn’t proved.
       checked: '2027-01-01'
       method: Exact wording matched against the text saved on 1 Jan 2027.
   - id: bagsmart-paz-23l-backpack-con-1
@@ -186,19 +197,21 @@ claims:
     voice: reviewers
     support: one review
     scope: design
-    basis: review
+    basis: sibling
     sources:
       - pack-hacker-bagsmart-paz-23l-backpack
-    observed_on:
-      - bagsmart-paz-23l-backpack-washed-nylon
+    observed_on: []
+    from_build:
+      label: From a review that lists a slightly smaller size
     status: draft
     source_notes:
       - source: pack-hacker-bagsmart-paz-23l-backpack
-        version: null
+        version: Listed as 41.9 × 30 × 11.9 cm
         about: The page address uses the bag’s earlier name, Vega. Affiliate links.
     evidence:
       status: supported
-      note: One review. The gifted first look finds the padding there thin but enough, so it is not counted.
+      note: One review. The gifted first look finds the padding there thin but enough, so it is not counted. The review lists
+        16.5 × 11.8 × 4.7 in and the maker 17.1 × 11.8 × 5.9 in. Whether it tested today’s version isn’t proved.
       checked: '2027-01-01'
       method: Exact wording matched against the text saved on 1 Jan 2027.
   - id: bagsmart-paz-23l-backpack-con-2
@@ -207,18 +220,20 @@ claims:
     voice: reviewers
     support: one review
     scope: design
-    basis: review
+    basis: sibling
     sources:
       - pack-hacker-bagsmart-paz-23l-backpack
-    observed_on:
-      - bagsmart-paz-23l-backpack-washed-nylon
+    observed_on: []
+    from_build:
+      label: From a review that lists a slightly smaller size
     status: draft
     source_notes:
       - source: pack-hacker-bagsmart-paz-23l-backpack
-        version: null
+        version: Listed as 41.9 × 30 × 11.9 cm
         about: The page address uses the bag’s earlier name, Vega. Affiliate links.
     evidence:
       status: supported
-      note: One review.
+      note: One review. The review lists 16.5 × 11.8 × 4.7 in and the maker 17.1 × 11.8 × 5.9 in. Whether it tested today’s
+        version isn’t proved.
       checked: '2027-01-01'
       method: Exact wording matched against the text saved on 1 Jan 2027.

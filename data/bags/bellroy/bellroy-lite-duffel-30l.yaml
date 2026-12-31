@@ -11,7 +11,25 @@ model:
     - travel
     - outdoor
   build_class: ultralight
-  drawings: []
+  drawings:
+    - file: drawings/bellroy-lite-duffel-30l/sketch/bellroy-lite-duffel-30l-sketch-front.svg
+      kind: drawing
+      view: front
+      shows_variant: bellroy-lite-duffel-30l-dura-lite-nylon
+      credit: Carry Journal
+      permission: own
+    - file: drawings/bellroy-lite-duffel-30l/sketch/bellroy-lite-duffel-30l-sketch-iso.svg
+      kind: drawing
+      view: three-quarter
+      shows_variant: bellroy-lite-duffel-30l-dura-lite-nylon
+      credit: Carry Journal
+      permission: own
+    - file: drawings/bellroy-lite-duffel-30l/sketch/bellroy-lite-duffel-30l-sketch-back.svg
+      kind: drawing
+      view: back
+      shows_variant: bellroy-lite-duffel-30l-dura-lite-nylon
+      credit: Carry Journal
+      permission: own
   photos: []
   reviews: []
   pitch:
