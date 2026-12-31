@@ -2872,3 +2872,52 @@ baby-ballistic-nylon:
       method: 'Maker materials page: ''100% high-density nylon. Oxford weave. DWR coated. Satin finish.'', with the Global Pouch XL named as its top pick'
       fields: [name, uhmwpe_role]
       note: Gives the fibre as nylon.
+alpaka-840d-ballistic-nylon:
+  name: 840D ballistic nylon
+  maker: ALPAKA; mill not stated
+  family: nylon
+  fibre: nylon
+  construction: Ballistic weave
+  uhmwpe_role: none
+  uhmwpe_content:
+    published: false
+    statement: Not sold as a UHMWPE fabric.
+  note: ALPAKA does not use the CORDURA name for it, and names no coating.
+  checks:
+    - date: '2026-12-31'
+      source: alpaka-7ven-messenger-16-decade-edition
+      basis: page
+      method: Maker product page
+      fields:
+        - name_as_written
+trakke-dry-finish-waxed-canvas:
+  name: Dry-Finish Waxed Canvas
+  maker: Trakke; mill not stated
+  family: canvas
+  fibre: cotton
+  construction: Cotton canvas with a dry wax finish
+  uhmwpe_role: none
+  uhmwpe_content:
+    published: false
+    statement: Not sold as a UHMWPE fabric.
+  note: Trakke calls it Scottish-made on the Storr page and prints no weight. The fibre comes from its sustainability
+    page.
+  checks:
+    - date: '2026-12-31'
+      source: trakke-storr-25l
+      basis: page
+      method: Maker product page
+      fields:
+        - name_as_written
+    - date: '2026-12-31'
+      source: trakke-bannoch-pro-25l
+      basis: page
+      method: Maker product page
+      fields:
+        - name_as_written
+    - date: '2026-12-31'
+      source: trakke-sustainability
+      basis: page
+      method: 'Maker materials statement: ''We use cotton canvas and webbing'''
+      fields:
+        - fibre

@@ -10666,3 +10666,173 @@ one-bag-travels-video-osprey-farpoint-40-2025:
   archived: null
   last_ok: "2026-12-30"
   opened_by: Research pass, public video captions, 30 Dec 2026
+tortuga-daily-carry-pro-slim:
+  url: https://www.tortugabackpacks.com/products/daily-carry-pro-slim
+  kind: maker-page
+  publisher: Tortuga
+  title: Daily Carry Pro Slim
+  archived: null
+  last_ok: '2026-12-31'
+  opened_by: Read in a normal browser on 31 Dec 2026
+pack-hacker-tortuga-daily-carry-pro-slim:
+  url: https://www.packhacker.com/travel-gear/tortuga/daily-carry-pro-slim/
+  kind: review
+  publisher: Pack Hacker
+  title: Tortuga Daily Carry Pro Slim Review
+  published: '2026-11-23'
+  archived: null
+  last_ok: '2026-12-31'
+  opened_by: Fact checker, public page read on 31 Dec 2026
+alpaka-flight-tote-s:
+  url: https://alpakagear.com/products/flight-tote-s
+  kind: maker-page
+  publisher: ALPAKA
+  title: Flight Tote (S)
+  archived: null
+  last_ok: '2026-12-31'
+  opened_by: Read in a normal browser on 31 Dec 2026
+alpaka-7ven-messenger-16-decade-edition:
+  url: https://alpakagear.com/products/7ven-messenger-16-decade-edition
+  kind: maker-page
+  publisher: ALPAKA
+  title: 7ven Messenger 16" - Decade Edition
+  archived: null
+  last_ok: '2026-12-31'
+  opened_by: Read in a normal browser on 31 Dec 2026
+aer-sports-duffel-35l:
+  url: https://aersf.com/products/sports-duffel
+  kind: maker-page
+  publisher: Aer
+  title: Sports Duffel
+  archived: null
+  last_ok: '2026-12-31'
+  opened_by: Read in a normal browser on 31 Dec 2026
+pack-hacker-aer-sports-duffel-35l:
+  url: https://www.packhacker.com/travel-gear/aer/sports-duffel/
+  kind: review
+  publisher: Pack Hacker
+  title: Aer Sports Duffel Review
+  published: '2026-09-09'
+  archived: null
+  last_ok: '2026-12-31'
+  opened_by: Fact checker, public page read on 31 Dec 2026
+aer-sports-duffel-max-45l:
+  url: https://aersf.com/products/sports-duffel-max
+  kind: maker-page
+  publisher: Aer
+  title: Sports Duffel Max
+  archived: null
+  last_ok: '2026-12-31'
+  opened_by: Read in a normal browser on 31 Dec 2026
+pack-hacker-aer-sports-duffel-max-45l:
+  url: https://www.packhacker.com/travel-gear/aer/sports-duffel-max/
+  kind: review
+  publisher: Pack Hacker
+  title: Aer Sports Duffel Max Review
+  published: '2026-09-09'
+  archived: null
+  last_ok: '2026-12-31'
+  opened_by: Fact checker, public page read on 31 Dec 2026
+nomads-nation-aer-sports-duffel-max:
+  url: https://nomadsnation.com/aer-sports-duffel-max-review/
+  kind: review
+  publisher: Nomads Nation
+  title: Aer Sports Duffel Max Review (HONEST Pros & Cons)
+  published: '2026-09-15'
+  archived: null
+  last_ok: '2026-12-31'
+  opened_by: Fact checker, public page read on 31 Dec 2026
+trakke-bannoch-pro-25l:
+  url: https://trakke.co.uk/products/bannoch-pro-backpack
+  kind: maker-page
+  publisher: Trakke
+  title: Bannoch Pro Backpack
+  archived: null
+  last_ok: '2026-12-31'
+  opened_by: Read in a normal browser on 31 Dec 2026
+pack-hacker-trakke-bannoch-pro:
+  url: https://www.packhacker.com/travel-gear/trakke/bannoch-pro-backpack/
+  kind: review
+  publisher: Pack Hacker
+  title: Trakke Bannoch Pro Backpack Review
+  published: '2024-10-04'
+  archived: null
+  last_ok: '2026-12-31'
+  opened_by: Fact checker, public page read on 31 Dec 2026
+nomads-nation-trakke-bannoch-pro:
+  url: https://nomadsnation.com/trakke-bannoch-pro-backpack-review/
+  kind: review
+  publisher: Nomads Nation
+  title: Trakke Bannoch Pro Backpack Review (HONEST Pros & Cons)
+  published: '2026-02-09'
+  archived: null
+  last_ok: '2026-12-31'
+  opened_by: Fact checker, public page read on 31 Dec 2026
+trakke-storr-25l:
+  url: https://trakke.co.uk/products/storr-25l-travel-backpack
+  kind: maker-page
+  publisher: Trakke
+  title: Storr 25L Travel Backpack
+  archived: null
+  last_ok: '2026-12-31'
+  opened_by: Read in a normal browser on 31 Dec 2026
+pack-hacker-trakke-storr-25l:
+  url: https://www.packhacker.com/travel-gear/trakke/storr-travel-backpack-25l/
+  kind: review
+  publisher: Pack Hacker
+  title: Trakke Storr Travel Backpack 25L Review
+  published: '2023-10-02'
+  archived: null
+  last_ok: '2026-12-31'
+  opened_by: Fact checker, public page read on 31 Dec 2026
+danny-packs-trakke-storr-25l:
+  url: https://www.dannypacks.com/blog/trakke-storr-20-backpack-review
+  kind: review
+  publisher: Danny Packs
+  title: Trakke Storr 2.0 Backpack Review
+  published: '2023-10-06'
+  archived: null
+  last_ok: '2026-12-31'
+  opened_by: Fact checker, public page read on 31 Dec 2026
+trakke-aftercare:
+  url: https://trakke.co.uk/pages/aftercare
+  kind: maker-other
+  publisher: Trakke
+  title: Aftercare
+  archived: null
+  last_ok: '2026-12-31'
+  opened_by: Read in a normal browser on 31 Dec 2026
+trakke-sustainability:
+  url: https://trakke.co.uk/pages/sustainability
+  kind: maker-other
+  publisher: Trakke
+  title: Sustainability
+  archived: null
+  last_ok: '2026-12-31'
+  opened_by: Read in a normal browser on 31 Dec 2026
+mission-workshop-khyte:
+  url: https://missionworkshop.com/products/khyte-laptop-messenger-bag
+  kind: maker-page
+  publisher: Mission Workshop
+  title: Khyte
+  archived: null
+  last_ok: '2026-12-31'
+  opened_by: Read in a normal browser on 31 Dec 2026
+carryology-mission-workshop-khyte:
+  url: https://www.carryology.com/reviews-2/mission-workshop-khyte-review/
+  kind: review
+  publisher: Carryology
+  title: Mission Workshop Khyte Review
+  published: '2020-08-12'
+  archived: null
+  last_ok: '2026-12-31'
+  opened_by: Fact checker, public page read on 31 Dec 2026
+matterful-mission-workshop-khyte:
+  url: https://matterful.co/i/mission-workshop-khyte/
+  kind: review
+  publisher: Matterful
+  title: Mission Workshop Khyte Review
+  published: '2021-09-08'
+  archived: null
+  last_ok: '2026-12-31'
+  opened_by: Fact checker, public page read on 31 Dec 2026
