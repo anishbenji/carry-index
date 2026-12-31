@@ -196,7 +196,7 @@ features:
   - id: alpaka-flight-tote-s-feature-1
     text: The front pocket closes with a magnet and has a tether for your keys.
     scope: design
-    status: draft
+    status: approved
     sources:
       - alpaka-flight-tote-s
     applies_to:
@@ -204,7 +204,7 @@ features:
   - id: alpaka-flight-tote-s-feature-2
     text: The straps are woven for extra grip.
     scope: design
-    status: draft
+    status: approved
     sources:
       - alpaka-flight-tote-s
     applies_to:
@@ -221,7 +221,7 @@ claims:
       - alpaka-flight-tote-s
     observed_on:
       - alpaka-flight-tote-s-axoflux-400d
-    status: draft
+    status: approved
     source_notes:
       - source: alpaka-flight-tote-s
         about: A verified buyer of this size, on ALPAKA's own page.
@@ -241,7 +241,7 @@ claims:
       - alpaka-flight-tote-s
     observed_on:
       - alpaka-flight-tote-s-axoflux-400d
-    status: draft
+    status: approved
     source_notes:
       - source: alpaka-flight-tote-s
         about: A verified buyer of this size, on ALPAKA's own page.
@@ -261,7 +261,7 @@ claims:
       - alpaka-flight-tote-s
     observed_on:
       - alpaka-flight-tote-s-axoflux-400d
-    status: draft
+    status: approved
     source_notes:
       - source: alpaka-flight-tote-s
         about: A verified buyer of this size, on ALPAKA's own page.
