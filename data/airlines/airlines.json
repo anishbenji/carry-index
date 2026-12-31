@@ -4663,9 +4663,9 @@
    "gen": []
   },
   "src": "https://www.citilink.co.id/en/baggage-info",
-  "v": "2026-11-13",
+  "v": "2026-12-31",
   "seed": null,
-  "quote": "L + W + H = 115cm Max. Weight 7 kg"
+  "quote": "For our initial tariff, you are allowed to bring one of the main hand baggage and a small object to total weight combined of up to 7 kg. … Airbus A320 : L: 56cm W: 36cm H: 23cm L + W + H = 115cm Max. Weight 7 kg / ATR72-600 : L: 41cm W: 34cm H: 17cm L + W + H = 92cm Max. Weight 7 kg"
  },
  {
   "n": "Condor",
@@ -4982,9 +4982,9 @@
    ]
   },
   "src": "https://www.corendonairlines.com/baggage-allowance/hand-luggage",
-  "v": "2026-11-13",
+  "v": "2026-12-31",
   "seed": "June 1, 2026",
-  "quote": "The cabin baggage must not weigh more than 10 kg and must not exceed the dimensions 55x40x25cm. In the PROMO & LITE fare types, only handbags/personal items (Max. dimensions: 40 x 30 x 20 cm, max. weight: 4 kg, and must fit under the seat) are free of charge."
+  "quote": "The cabin baggage must not weigh more than 10 kg and must not exceed the dimensions 55x40x25cm. In the PROMO & LITE fare types, only handbags/personal items (Max. dimensions: 40 × 30 × 20 cm, max. weight: 4 kg, and must fit under the seat) are free of charge."
  },
  {
   "n": "Croatia Air",
@@ -5439,9 +5439,9 @@
    ]
   },
   "src": "https://www.flyedelweiss.com/us/en/prepare/baggage/free-baggage/hand-baggage.html",
-  "v": "2026-11-13",
+  "v": "2026-12-31",
   "seed": null,
-  "quote": "Size per baggage item 55 x 40 x 23 cm ... Weight per baggage item 8 kg"
+  "quote": "Size per baggage item 55 x 40 x 23 cm / Weight per baggage item 8 kg … Handbag, laptop bag or shoulder bag (maximum 40 x 30 x 15 cm)"
  },
  {
   "n": "EgyptAir",
@@ -5503,7 +5503,7 @@
    ]
   },
   "src": "https://www.egyptair.com/en/fly/baggage/pages/baggage-allowance.aspx",
-  "v": "2026-11-13",
+  "v": "2026-12-31",
   "seed": "August 28, 2025",
   "quote": "1 piece with a maximum weight of 8 kg & Maximum dimensions 118 Cm ( 55 + 40 + 23 )"
  },
@@ -6113,9 +6113,9 @@
    "gen": []
   },
   "src": "https://www.fijiairways.com/en-us/manage/baggage-allowances",
-  "v": "2026-11-13",
+  "v": "2026-12-31",
   "seed": "August 28, 2025",
-  "quote": "Economy Class Total dimensions of the bags must not exceed 118cm (46\") with maximum dimension of 55cm X 40cm X 23cm (including handles and wheels) ... max. 1 piece / 7 kg (15 lbs) ... one of the following personal items may be carried in the cabin, provided it does not exceed 4kg"
+  "quote": "Total dimensions of the bags must not exceed 118cm (46”) with maximum dimension of 55cm X 40cm X 23cm (including handles and wheels). … one of the following personal items may be carried in the cabin, provided it does not exceed 4kg"
  },
  {
   "n": "Finnair",
@@ -6285,7 +6285,7 @@
    "pi": [],
    "gen": []
   },
-  "src": "https://website-prd.flyflair.com/travel-info/baggage/allowance-and-fees",
+  "src": "https://flyflair.com/travel-info/baggage/allowance-and-fees",
   "v": "2026-11-13",
   "seed": null,
   "quote": "23 cm x 40 cm x 55 cm (9 in x 15.5 in x 21.5 in) ... 10 kg (22 lb)"
@@ -6423,9 +6423,9 @@
    ]
   },
   "src": "https://help.flyadeal.com/hc/en-us/articles/360010229700-Carry-On",
-  "v": "2026-11-13",
+  "v": "2026-12-31",
   "seed": null,
-  "quote": "one cabin bag not larger than 55×40×20 cm and up to 7 Kg is allowed"
+  "quote": "Each passenger can bring a small personal item onboard for free, to be placed under the seat and not larger than 30×20×40 cm . … one cabin bag not larger than 55×40×20 cm and up to 7 Kg is allowed."
  },
  {
   "n": "flydubai",
@@ -6564,10 +6564,10 @@
    ],
    "gen": []
   },
-  "src": "https://flynas.com/en/plan-my-trip/cabin-baggage",
-  "v": "2026-11-13",
+  "src": "https://www.flynas.com/en/plan-my-trip/cabin-baggage",
+  "v": "2026-12-31",
   "seed": null,
-  "quote": "Each guest may carry 1 piece of cabin baggage with maximum dimensions (length x width x height) 56 cm x 36 cm x 23 cm"
+  "quote": "Each guest may carry 1 piece of cabin baggage with maximum dimensions (length x width x height) 56 cm x 36 cm x 23 cm Maximum weight of 7kg."
  },
  {
   "n": "FlySafair",
@@ -8873,9 +8873,9 @@
    "gen": []
   },
   "src": "https://www.latamairlines.com/us/en/experience/prepare-your-trip/baggage/carry-on",
-  "v": "2026-11-13",
+  "v": "2026-12-31",
   "seed": "August 28, 2025",
-  "quote": "Small personal item (Included in all fares) ... Height= 45 cm x Length= 35cm x Width=20 cm ... Small bag (Included in Light, Full, Standard ... fares) ... Height= 55 cm x Length= 35 cm x Width=25 cm ... maximum weight for a small bag is 12 kg (26 lb) if you are travelling in the Economy cabin"
+  "quote": "Height= 55 cm x Length= 35 cm x Width=25 cm, including pockets, wheels, handle, etc. (21.7 x 13.8 x 9.8 in). … The maximum weight for a small bag is 12 kg (26 lb) if you are travelling in the Economy cabin, and 16 kg (35 lb) if you are travelling in the Premium Economy or Premium Business cabin. … Height= 45 cm x Length= 35cm x Width=20 cm"
  },
  {
   "n": "Liat Air",
