@@ -1265,7 +1265,7 @@ export function loadDrawings(
     try {
       // One class for the whole bag, from the size each version's page opens on: an expanded drawing shares its scale.
       const opening = (bag?.builds ?? []).map((build) => build.dimensionsMm);
-      if (bag && chosen && !opening.some(Boolean))
+      if (bag?.builds && chosen && !opening.some(Boolean))
         throw new Error(
           `${folders[bag.slug]}: "chosen" in measures.json has no effect while the bag publishes no size: remove it, or record the bag's dimensions`,
         );
