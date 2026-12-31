@@ -428,7 +428,7 @@ claims:
     sources:
       - carryology-mission-workshop-khyte
     observed_on: []
-    status: draft
+    status: approved
     from_build:
       label: From a review of an earlier version
       generation: Reviewed in 2020

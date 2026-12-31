@@ -193,7 +193,7 @@ features:
   - id: aer-sports-duffel-35l-feature-1
     text: The main compartment is ventilated to let used kit breathe.
     scope: design
-    status: draft
+    status: approved
     sources:
       - aer-sports-duffel-35l
     applies_to:
@@ -201,7 +201,7 @@ features:
   - id: aer-sports-duffel-35l-feature-2
     text: You can take the keychain out or move it to another spot.
     scope: design
-    status: draft
+    status: approved
     sources:
       - aer-sports-duffel-35l
     applies_to:
@@ -227,7 +227,7 @@ claims:
       - pack-hacker-aer-sports-duffel-35l
     observed_on:
       - aer-sports-duffel-35l-1680d-ballistic-nylon
-    status: draft
+    status: approved
     source_notes:
       - source: pack-hacker-aer-sports-duffel-35l
         about: Same size and fabric. Affiliate links.
@@ -248,7 +248,7 @@ claims:
       - pack-hacker-aer-sports-duffel-35l
     observed_on:
       - aer-sports-duffel-35l-1680d-ballistic-nylon
-    status: draft
+    status: approved
     source_notes:
       - source: pack-hacker-aer-sports-duffel-35l
         about: Same size and fabric. Affiliate links.
@@ -268,7 +268,7 @@ claims:
       - pack-hacker-aer-sports-duffel-35l
     observed_on:
       - aer-sports-duffel-35l-1680d-ballistic-nylon
-    status: draft
+    status: approved
     source_notes:
       - source: pack-hacker-aer-sports-duffel-35l
         about: Same size and fabric. Affiliate links.
@@ -288,7 +288,7 @@ claims:
       - pack-hacker-aer-sports-duffel-35l
     observed_on:
       - aer-sports-duffel-35l-1680d-ballistic-nylon
-    status: draft
+    status: approved
     source_notes:
       - source: pack-hacker-aer-sports-duffel-35l
         about: Same size and fabric. Affiliate links.
