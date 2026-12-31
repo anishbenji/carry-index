@@ -1,0 +1,255 @@
+model:
+  id: tortuga-daily-carry-pro-slim
+  brand: tortuga
+  label: Daily Carry Pro Slim
+  family: Daily Carry Pro
+  category: backpack
+  sub_styles:
+    - daypack
+  carry_modes:
+    - backpack_straps
+    - hand
+  use:
+    - edc
+    - travel
+  build_class: structured
+  drawings: []
+  photos: []
+  reviews:
+    - source: pack-hacker-tortuga-daily-carry-pro-slim
+      covers: Two weeks with this size and fabric. Roomier than 17 L suggests and comfortable on testers of different
+        heights; the light fabric looks lumpy when the bag is packed unevenly. Affiliate links.
+      used_for: []
+  pitch:
+    text: A slim work backpack that doubles as a personal item when you fly.
+    basis: ours
+    decided: '2026-12-31'
+    source: tortuga-daily-carry-pro-slim
+variants:
+  - id: tortuga-daily-carry-pro-slim-epx200
+    name: Daily Carry Pro Slim
+    page: tortuga-daily-carry-pro-slim
+    link:
+      url: https://www.tortugabackpacks.com/products/daily-carry-pro-slim
+      kind: product-page
+      affiliate_url: null
+    fabric:
+      shell:
+        - ecopak-epx200
+      shell_as_written: 'ECOPAK™ EPX200: Waterproof sailcloth, 100% recycled, PFAS-free'
+      other: YKK® zippers, Woojin buckles
+    volume_l: 17
+    weight_g: 800
+    dims_cm:
+      h: 45
+      w: 27.5
+      d: 14
+    as_written:
+      weight: 1.9 lb (0.8 kg)
+      volume: 17 liters
+      dims: 18 x 11 x 5.5 in (45 x 27.5 x 14 cm)
+      laptop: Up to 16-inch laptop
+    laptop:
+      max_in: 16
+    price:
+      amount: 200
+      currency: USD
+      seller: tortuga
+    colourways:
+      - name: Black
+        shell: ecopak-epx200
+    warranty: Worldwide Warranty, covering the original owner for the bag's practical lifetime against defects in
+      materials and construction
+    checks:
+      - date: '2026-12-31'
+        source: tortuga-daily-carry-pro-slim
+        basis: page
+        method: Maker product page. Read in a normal browser.
+        fields:
+          - name
+          - fabric.shell
+          - volume_l
+          - weight_g
+          - dims_cm
+          - laptop
+          - price
+        note: The size line is H × W × D. 1.9 lb is 862 g, 7.7% above the 0.8 kg printed beside it, so the pounds
+          shown are converted.
+      - date: '2026-12-10'
+        source: tortuga-daily-carry-pro-slim
+        basis: page
+        method: Maker's gallery
+        fields:
+          - colourways
+        note: The page sells one colour and does not name it. The photos show black.
+      - date: '2026-12-25'
+        source: tortuga-warranty
+        basis: page
+        method: Maker's warranty page, as read for the Travel Backpack Pro 40L entry
+        fields:
+          - warranty
+    units:
+      weight:
+        metric:
+          g: 800
+          from: maker
+        imperial:
+          lb: 1.76
+          from: converted
+        maker_prints:
+          figure: 1.9 lb
+          source: tortuga-daily-carry-pro-slim
+      dims:
+        metric:
+          cm:
+            - 45
+            - 27.5
+            - 14
+          from: maker
+        imperial:
+          in:
+            - 18
+            - 11
+            - 5.5
+          from: maker
+    card:
+      opens:
+        value: top
+        words: Top-loading main compartment
+        basis: page
+        source: tortuga-daily-carry-pro-slim
+        read: '2026-12-29'
+        quote: Top-loading design
+      laptop_access:
+        value: own_compartment
+        basis: page
+        source: tortuga-daily-carry-pro-slim
+        read: '2026-12-31'
+        quote: It goes in a padded, fleece-lined sleeve inside a suspended electronics compartment that opens from
+          the top
+      laptop_fits:
+        value:
+          inches: 16
+          device: laptop
+        basis: page
+        source: tortuga-daily-carry-pro-slim
+        read: '2026-12-31'
+        quote: Up to 16-inch laptop
+      zips:
+        - words: YKK® zips, water-resistant and lockable
+          basis: page
+          source: tortuga-daily-carry-pro-slim
+          read: '2026-12-10'
+          quote: Coated, water-resistant YKK® zippers with lockable sliders
+      max_load: null
+      hip_belt:
+        value: none
+        basis: page
+        source: pack-hacker-tortuga-daily-carry-pro-slim
+        read: '2026-12-31'
+        quote: Since there’s no hip belt
+      load_lifters: null
+      frame_sheet: null
+      bottle_pockets:
+        value:
+          count: 2
+          kind: stretch
+        basis: page
+        source: tortuga-daily-carry-pro-slim
+        read: '2026-12-31'
+        quote: two stretch-mesh side pockets hold a water bottle and an umbrella
+      hidden_pocket: null
+      luggage_pass_through:
+        value: true
+        basis: page
+        source: tortuga-daily-carry-pro-slim
+        read: '2026-12-31'
+        quote: 'Trolley Sleeve: Yes'
+features:
+  - id: tortuga-daily-carry-pro-slim-feature-1
+    text: Your laptop has its own fleece-lined sleeve, which you reach from the top without opening the main compartment.
+    scope: design
+    status: draft
+    sources:
+      - tortuga-daily-carry-pro-slim
+    applies_to:
+      - tortuga-daily-carry-pro-slim-epx200
+  - id: tortuga-daily-carry-pro-slim-feature-2
+    text: The mesh side pockets hold a bottle on one side and an umbrella on the other.
+    scope: design
+    status: draft
+    sources:
+      - tortuga-daily-carry-pro-slim
+    applies_to:
+      - tortuga-daily-carry-pro-slim-epx200
+  - id: tortuga-daily-carry-pro-slim-feature-3
+    text: The quick-access pocket at the top has a clip for your keys.
+    scope: design
+    status: draft
+    sources:
+      - tortuga-daily-carry-pro-slim
+    applies_to:
+      - tortuga-daily-carry-pro-slim-epx200
+claims:
+  - id: tdcps-pro-1
+    kind: pro
+    text: It feels roomier than its stated size.
+    voice: reviewers
+    support: one review
+    scope: design
+    basis: review
+    sources:
+      - pack-hacker-tortuga-daily-carry-pro-slim
+    observed_on:
+      - tortuga-daily-carry-pro-slim-epx200
+    status: draft
+    source_notes:
+      - source: pack-hacker-tortuga-daily-carry-pro-slim
+        about: Same version, two weeks of testing. Affiliate links.
+    evidence:
+      status: supported
+      note: 'Pack Hacker: it ''felt roomier than its 17L capacity might suggest'', and its organisation makes ''the
+        17L capacity feel surprisingly generous''.'
+      checked: '2026-12-31'
+      method: A separate checker opened the review and checked the words against it.
+  - id: tdcps-con-1
+    kind: con
+    text: The light fabric looks lumpy when the bag is packed unevenly.
+    voice: reviewers
+    support: one review
+    scope: design
+    basis: review
+    sources:
+      - pack-hacker-tortuga-daily-carry-pro-slim
+    observed_on:
+      - tortuga-daily-carry-pro-slim-epx200
+    status: draft
+    source_notes:
+      - source: pack-hacker-tortuga-daily-carry-pro-slim
+        about: Same version, two weeks of testing. Affiliate links.
+    evidence:
+      status: supported
+      note: 'Pack Hacker: ''The lightweight material can buckle or show the outline of packed items when the bag
+        isn''t filled evenly''. It also says the bag ''gets a bit lumpy''.'
+      checked: '2026-12-31'
+      method: A separate checker opened the review and checked the words against it.
+  - id: tdcps-con-2
+    kind: con
+    text: The laptop sits only just clear of the base when you set the bag down.
+    voice: reviewers
+    support: one review
+    scope: design
+    basis: review
+    sources:
+      - pack-hacker-tortuga-daily-carry-pro-slim
+    observed_on:
+      - tortuga-daily-carry-pro-slim-epx200
+    status: draft
+    source_notes:
+      - source: pack-hacker-tortuga-daily-carry-pro-slim
+        about: Same version, two weeks of testing. Affiliate links.
+    evidence:
+      status: supported
+      note: Pack Hacker gives the gap under the laptop as 'roughly half an inch or less'.
+      checked: '2026-12-31'
+      method: A separate checker opened the review and checked the words against it.

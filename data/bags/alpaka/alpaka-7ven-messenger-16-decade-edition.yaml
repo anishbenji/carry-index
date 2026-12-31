@@ -1,0 +1,197 @@
+model:
+  id: alpaka-7ven-messenger-16-decade-edition
+  brand: alpaka
+  label: 7ven Messenger 16″ - Decade Edition
+  family: 7ven Messenger
+  category: messenger
+  sub_styles:
+    - tech-messenger
+  carry_modes:
+    - shoulder
+    - hand
+  use:
+    - edc
+  build_class: structured
+  drawings: []
+  photos: []
+  reviews: []
+  pitch:
+    text: A limited-edition messenger with separate sleeves for a 16-inch laptop and a tablet.
+    basis: ours
+    decided: '2026-12-31'
+    source: alpaka-7ven-messenger-16-decade-edition
+variants:
+  - id: alpaka-7ven-messenger-16-decade-edition-840d-ballistic-nylon
+    name: 7ven Messenger 16″ - Decade Edition
+    short_name: 840D ballistic nylon
+    release: limited
+    page: alpaka-7ven-messenger-16-decade-edition
+    link:
+      url: https://alpakagear.com/products/7ven-messenger-16-decade-edition
+      kind: product-page
+      affiliate_url: null
+    fabric:
+      shell:
+        - alpaka-840d-ballistic-nylon
+      shell_as_written: 840D ballistic nylon in Black
+      lining: 210D ripstop nylon in Blue
+    volume_l: 18
+    weight_g: 1700
+    dims_cm:
+      h: 30
+      w: 45
+      d: 18.5
+    as_written:
+      weight: 1.7kg (3.7lbs)
+      dims: 'Height: 30cm (11.8”); Width: 45cm (17.7”); Depth: 18.5cm (7.3”)'
+      volume: 18L
+      laptop: 16” laptop sleeve & tablet sleeve
+    laptop:
+      max_in: 16
+    shoulder_strap:
+      cm:
+        - 48
+        - 140
+      in:
+        - 18.9
+        - 55.1
+    price:
+      amount: 229
+      currency: USD
+      seller: alpaka
+    colourways:
+      - name: Black
+    checks:
+      - date: '2026-12-31'
+        source: alpaka-7ven-messenger-16-decade-edition
+        basis: page
+        method: US product page, in USD. Read in a normal browser.
+        fields:
+          - name
+          - release
+          - fabric.shell
+          - fabric.lining
+          - volume_l
+          - weight_g
+          - dims_cm
+          - laptop
+          - colourways
+          - price
+          - shoulder_strap
+        note: The specification prints 18L. A card for the same bag lower on the page prints '16L / Fits 16” MacBook,
+          water bottle'. The specification is used. The page is labelled LIMITED EDITION. It labels its only price
+          'SALE PRICE' and shows no higher one.
+      - date: '2026-12-27'
+        source: alpaka-our-quality
+        basis: page
+        method: Brand-wide production page and owner ruling of 30 Nov 2026
+        fields:
+          - made_in
+      - date: '2026-12-27'
+        source: alpaka-warranty
+        basis: page
+        method: Brand-wide warranty page
+        fields:
+          - warranty
+    units:
+      weight:
+        metric:
+          g: 1700
+          from: maker
+        imperial:
+          lb: 3.7
+          from: maker
+      dims:
+        metric:
+          cm:
+            - 30
+            - 45
+            - 18.5
+          from: maker
+        imperial:
+          in:
+            - 11.8
+            - 17.7
+            - 7.3
+          from: maker
+    made_in: China
+    warranty: Lifetime warranty against manufacturing defects; repair first, else store credit or a replacement
+      of the same value
+    card:
+      opens:
+        value: top
+        words: Flap over an open top
+        basis: ours
+        decided: '2026-12-31'
+        looked_at:
+          - alpaka-7ven-messenger-16-decade-edition
+      laptop_access:
+        value: inside_main
+        basis: ours
+        decided: '2026-12-31'
+        looked_at:
+          - alpaka-7ven-messenger-16-decade-edition
+      laptop_fits:
+        value:
+          inches: 16
+          device: laptop
+        basis: page
+        source: alpaka-7ven-messenger-16-decade-edition
+        read: '2026-12-31'
+        quote: 16” laptop sleeve & tablet sleeve
+      zips:
+        - words: YKK zips
+          basis: page
+          source: alpaka-7ven-messenger-16-decade-edition
+          read: '2026-12-31'
+          quote: YKK zippers
+      max_load: null
+      hip_belt: null
+      load_lifters: null
+      frame_sheet: null
+      bottle_pockets:
+        value:
+          count: 1
+          kind: internal
+        basis: ours
+        decided: '2026-12-31'
+        looked_at:
+          - alpaka-7ven-messenger-16-decade-edition
+      hidden_pocket:
+        value: true
+        basis: page
+        source: alpaka-7ven-messenger-16-decade-edition
+        read: '2026-12-31'
+        quote: Hidden back zipper pocket with multiple sleeves & pen slots
+      luggage_pass_through:
+        value: true
+        basis: page
+        source: alpaka-7ven-messenger-16-decade-edition
+        read: '2026-12-31'
+        quote: Hand-carry strap & luggage pass-through
+features:
+  - id: alpaka-7ven-messenger-16-decade-edition-feature-1
+    text: A magnetic buckle and hook-and-loop tape hold the flap shut.
+    scope: design
+    status: draft
+    sources:
+      - alpaka-7ven-messenger-16-decade-edition
+    applies_to:
+      - alpaka-7ven-messenger-16-decade-edition-840d-ballistic-nylon
+  - id: alpaka-7ven-messenger-16-decade-edition-feature-2
+    text: The hidden zipped pocket on the back has slots for pens.
+    scope: design
+    status: draft
+    sources:
+      - alpaka-7ven-messenger-16-decade-edition
+    applies_to:
+      - alpaka-7ven-messenger-16-decade-edition-840d-ballistic-nylon
+  - id: alpaka-7ven-messenger-16-decade-edition-feature-3
+    text: A keeper stops the spare end of the shoulder strap from dangling.
+    scope: design
+    status: draft
+    sources:
+      - alpaka-7ven-messenger-16-decade-edition
+    applies_to:
+      - alpaka-7ven-messenger-16-decade-edition-840d-ballistic-nylon
+claims: []
