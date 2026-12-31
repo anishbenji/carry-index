@@ -128,10 +128,12 @@ drawn 192 px long on lists.
 - These choices are in `apps/web/src/drawing-decisions.ts`. [Who may merge them](deploy.md#who-merges-what).
 - A bag's own page draws it up to 1.4 times larger. A list uses one zoom for every bag, smaller only on phones under 390 px
   wide. Under 900 px the views stand in one row that scrolls sideways.
-- The build stops on a view wider than 305 px on a list. On a bag's own page it draws all views smaller until the widest is
-  at most 343 px.
-- The squares follow the drawing's scale, and the caption gives their size. Open and packed views have no scale or squares.
-- A bag with no published size is drawn 160 px on its longest side, without lines, squares or a scale.
+- The build stops on a view wider than 305 px on a list. On a bag's own page it draws all the views at scale
+  smaller, by the same amount, until the widest is at most 343 px. Open and packed views have boxes of their own.
+- The squares follow the drawing's scale, and the caption gives their size. Behind an angled view they are only a guide,
+  since a phone may draw that view smaller. Open and packed views have no scale or squares.
+- A bag with no published size has a front view 160 px on its longest side at list size, without lines, squares or a
+  scale.
 - Lines average about 0.6 px wide at list size and never under 0.5 px.
 
 **Which sets a bag has.** One, except:
