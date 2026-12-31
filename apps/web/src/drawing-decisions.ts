@@ -10,12 +10,13 @@ export const DRAWING_FAMILIES: readonly {
   readonly reason?: string;
 }[] = [
   {
-    limit: 600,
+    limit: 400,
     bags: [
       // One a line: side by side, the secret scan takes these two names for a key and its value.
       "orbitkey-daily-tote-16l",
       "orbitkey-daily-tote-21l",
     ],
+    reason: "Owner, 26 Dec 2026: the 21L is 1 cm over the limit, and that alone would shrink both.",
   },
   {
     limit: 400,

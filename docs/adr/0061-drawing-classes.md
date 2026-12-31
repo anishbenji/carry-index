@@ -31,8 +31,9 @@ different sizes on different pages, and "Sketch · to scale" did not say which s
    a person and checked by another model. There is no minimum height: small bags stay true to scale. A bag with no
    published size is drawn 160 px on its longest side, without lines, grid or scale label.
 3. **Families.** Sizes of one product share the largest one's scale. One short list names the families that cross a
-   limit. The owner may set a family's class there, with the reason. A second list, by the owner's word only, names a bag
-   drawn at another height than its published one, with that height: it sets the bag's class, scale and height line, the specs keep the published
+   limit. The owner may set a family's class there, with the reason. The first exception is the Orbitkey Daily Tote 16L
+   and 21L, drawn in the medium class. A second list, by the owner's word only, names a bag drawn at another height than
+   its published one, with that height: it sets the bag's class, scale and height line, the specs keep the published
    figure, and the page says how the bag is drawn. Its one bag is the HEIMPLANET Commuter Pack 18L, drawn rolled at
    about 475 mm (measured from the maker's photos) against a published 640 mm, so in the large class.
 4. **Lists** use one zoom for every bag, so bags can be compared. It is 1 from 390 px wide up, and smaller only on
