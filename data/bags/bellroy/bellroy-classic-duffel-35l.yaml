@@ -105,7 +105,7 @@ variants:
         quote: Luggage pass-through
 features:
   - id: bellroy-classic-duffel-35l-feature-1
-    text: The ends snap down, so nothing blocks the way when you pack.
+    text: The ends unsnap to clear the way while you pack.
     scope: design
     status: draft
     sources:
@@ -113,7 +113,7 @@ features:
     applies_to:
       - bellroy-classic-duffel-35l-canva-weave
   - id: bellroy-classic-duffel-35l-feature-2
-    text: A flap covers the main zip to protect it.
+    text: A storm flap covers the main zip.
     scope: design
     status: draft
     sources:

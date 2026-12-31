@@ -12,7 +12,7 @@ Some of these bags also come in other fabrics. The [polyester article](/fabrics/
 ## BAGSMART {#bagsmart}
 
 - **300D Oxford polyester:** the shell of the backpack in the set *(maker claim)* [^47].
-- **Water-resistant polyester:** the maker doesn’t give its weight *(maker claim)* [^56].
+- **Water-resistant polyester:** listed with no denier *(maker claim)* [^56].
 
 ## Bellroy {#bellroy}
 

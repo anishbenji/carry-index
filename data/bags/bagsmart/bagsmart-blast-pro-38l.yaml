@@ -16,7 +16,7 @@ model:
   photos: []
   reviews: []
   pitch:
-    text: An expandable travel backpack with a vented space for shoes.
+    text: An expandable travel backpack for short trips.
     basis: ours
     decided: '2027-01-01'
     source: bagsmart-blast-pro-38l
@@ -92,9 +92,9 @@ variants:
           - expands_to_l
           - laptop
           - colourways
-        note: The maker prints width, depth, height. Centimetres come from the size picture on the same page. Expanded, the
-          text gives 9.8 in deep and the picture gives 10 in (25.5 cm). The page counts two more colours without naming them
-          in what was read.
+        note: The maker prints width, depth, height. Centimetres were read in a browser on 1 Jan 2027 from the maker’s labelled
+          size picture on the same page. Expanded, the text gives 9.8 in deep and the picture gives 10 in (25.5 cm). The page
+          counts two more colours without naming them in what was read.
     card:
       opens: null
       laptop_access:
@@ -120,7 +120,16 @@ variants:
           - eftm-bagsmart-blast-pro-38l
       load_lifters: null
       frame_sheet: null
-      bottle_pockets: null
+      bottle_pockets:
+        value:
+          count: 1
+          kind: external
+        basis: ours
+        decided: '2027-01-01'
+        looked_at:
+          - heal-nourish-grow-bagsmart-blast-pro-38l
+          - eftm-bagsmart-blast-pro-38l
+          - gohtina-bagsmart-blast-pro-38l
       hidden_pocket: null
       luggage_pass_through:
         value: true
@@ -147,7 +156,7 @@ features:
     applies_to:
       - bagsmart-blast-pro-38l-diamond-ripstop
   - id: bagsmart-blast-pro-38l-feature-3
-    text: The laptop sleeve can be locked.
+    text: The laptop compartment has a lockable zip.
     scope: design
     status: draft
     sources:
@@ -175,10 +184,10 @@ claims:
         about: The bag was a gift. Affiliate links.
       - source: kayla-cosmos-bagsmart-blast-pro-38l
         version: null
-        about: The bag was a gift. Used on one flight.
+        about: The bag was a gift, during a video collaboration with BAGSMART. Used on one flight. Affiliate links.
       - source: gohtina-bagsmart-blast-pro-38l
         version: null
-        about: Sponsored by BAGSMART, which also gave the bag. Three weeks of travel.
+        about: Sponsored by BAGSMART, which also gave the bag. Three weeks of travel. Affiliate links and a discount code.
     evidence:
       status: supported
       note: All three compare it to a suitcase.
@@ -188,13 +197,12 @@ claims:
     kind: pro
     text: With the expansion zip closed, it can fit under a plane seat.
     voice: reviewers
-    support: four reviews, three of them of gifted bags and one of those sponsored
+    support: three reviews, two of them of gifted bags and one of those sponsored
     scope: design
     basis: review
     sources:
       - heal-nourish-grow-bagsmart-blast-pro-38l
       - gohtina-bagsmart-blast-pro-38l
-      - big-world-small-pockets-bagsmart-blast-pro-38l
       - kayla-cosmos-bagsmart-blast-pro-38l
     observed_on:
       - bagsmart-blast-pro-38l-diamond-ripstop
@@ -205,22 +213,19 @@ claims:
         about: Bought by the reviewer and used on two trips. Affiliate links.
       - source: gohtina-bagsmart-blast-pro-38l
         version: null
-        about: Sponsored by BAGSMART, which also gave the bag. Three weeks of travel.
-      - source: big-world-small-pockets-bagsmart-blast-pro-38l
-        version: null
-        about: The bag was a gift. Affiliate links.
+        about: Sponsored by BAGSMART, which also gave the bag. Three weeks of travel. Affiliate links and a discount code.
       - source: kayla-cosmos-bagsmart-blast-pro-38l
         version: null
-        about: The bag was a gift. Used on one flight.
+        about: The bag was a gift, during a video collaboration with BAGSMART. Used on one flight. Affiliate links.
     evidence:
       status: supported
-      note: All four put it under a seat. GohTina used it closed and Kayla Cosmos says to keep it closed. A possible fit,
-        not a promise for every airline.
+      note: All three put it under a seat. Heal Nourish Grow and GohTina did so with it closed, and Kayla Cosmos says to keep
+        it closed. A possible fit, not a promise for every airline.
       checked: '2027-01-01'
       method: Exact wording matched against the text saved on 1 Jan 2027.
   - id: bagsmart-blast-pro-38l-con-1
     kind: con
-    text: Shoes in the shoe compartment take up room in the main one.
+    text: Shoes packed in their own compartment take space from the main one.
     voice: reviewers
     support: two reviews of gifted bags
     scope: design
@@ -237,7 +242,7 @@ claims:
         about: The bag was a gift. Affiliate links.
       - source: kayla-cosmos-bagsmart-blast-pro-38l
         version: null
-        about: The bag was a gift. Used on one flight.
+        about: The bag was a gift, during a video collaboration with BAGSMART. Used on one flight. Affiliate links.
     evidence:
       status: supported
       note: Both report it.

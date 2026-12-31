@@ -114,18 +114,10 @@ features:
       - bellroy-lite-duffel-30l
     applies_to:
       - bellroy-lite-duffel-30l-dura-lite-nylon
-  - id: bellroy-lite-duffel-30l-feature-2
-    text: The front zip pocket has slip pockets and a key clip.
-    scope: design
-    status: draft
-    sources:
-      - bellroy-lite-duffel-30l
-    applies_to:
-      - bellroy-lite-duffel-30l-dura-lite-nylon
 claims:
   - id: bellroy-lite-duffel-30l-pro-1
     kind: pro
-    text: The pockets at each end hold a 750 ml bottle.
+    text: The pockets inside, one at each end, hold a 750 ml bottle.
     voice: reviewers
     support: one review
     scope: design

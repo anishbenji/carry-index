@@ -15,7 +15,7 @@ model:
   photos: []
   reviews: []
   pitch:
-    text: A small zip pouch for cables, earbuds and a phone.
+    text: A small, weather-resistant zip pouch for everyday and outdoor kit.
     basis: ours
     decided: '2027-01-01'
     source: bellroy-venture-pouch-1-5l
@@ -109,7 +109,7 @@ variants:
       luggage_pass_through: null
 features:
   - id: bellroy-venture-pouch-1-5l-feature-1
-    text: The main compartment has a soft lining and a padded sleeve for your phone.
+    text: The divided section for your phone has a soft lining.
     scope: design
     status: draft
     sources:
@@ -177,7 +177,7 @@ claims:
       method: Exact wording matched against the text saved on 1 Jan 2027.
   - id: bellroy-venture-pouch-1-5l-con-1
     kind: con
-    text: There’s little inside to hold small things in place, so they can end up at the bottom.
+    text: The main compartment has little to keep small things apart.
     voice: reviewers
     support: two reviews
     scope: design
@@ -197,6 +197,6 @@ claims:
         about: Bought by the reviewer, in Bronze, a colour no longer sold. Affiliate links.
     evidence:
       status: supported
-      note: Both find little organisation in the main compartment. Things falling to the bottom comes from Pack Hacker.
+      note: Both find little organisation. Pack Hacker adds that small things at the bottom are hard to reach.
       checked: '2027-01-01'
       method: Exact wording matched against the text saved on 1 Jan 2027.

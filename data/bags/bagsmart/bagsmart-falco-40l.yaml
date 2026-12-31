@@ -16,7 +16,7 @@ model:
   photos: []
   reviews: []
   pitch:
-    text: An expandable travel backpack that opens flat for packing.
+    text: An expandable backpack for weekend and business trips.
     basis: ours
     decided: '2027-01-01'
     source: bagsmart-falco-40l
@@ -120,12 +120,13 @@ variants:
       frame_sheet: null
       bottle_pockets:
         value:
-          count: 2
+          count: 1
           kind: external
         basis: ours
         decided: '2027-01-01'
         looked_at:
-          - widescenes-bagsmart-falco-40l
+          - bagsmart-falco-40l
+          - good-housekeeping-bagsmart-falco-40l
       hidden_pocket: null
       luggage_pass_through:
         value: true
@@ -137,14 +138,6 @@ variants:
 features:
   - id: bagsmart-falco-40l-feature-1
     text: It comes with storage bags for clothes, and a shoe bag that doubles as a laundry bag.
-    scope: design
-    status: draft
-    sources:
-      - bagsmart-falco-40l
-    applies_to:
-      - bagsmart-falco-40l-water-resistant-polyester
-  - id: bagsmart-falco-40l-feature-2
-    text: The back has thick, soft padding that lets air through.
     scope: design
     status: draft
     sources:

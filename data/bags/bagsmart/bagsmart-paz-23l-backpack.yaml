@@ -17,7 +17,7 @@ model:
   photos: []
   reviews: []
   pitch:
-    text: A soft, quilted backpack for work and short trips.
+    text: A light backpack for work and overnight trips.
     basis: ours
     decided: '2027-01-01'
     source: bagsmart-paz-23l-backpack
@@ -129,7 +129,7 @@ variants:
           - teacher-inspiration-station-video-bagsmart-paz-23l-backpack
 features:
   - id: bagsmart-paz-23l-backpack-feature-1
-    text: The washed nylon is quilted and cushioned.
+    text: The shell is quilted, which gives it a cushioned feel.
     scope: material
     status: draft
     sources:
@@ -139,14 +139,13 @@ features:
 claims:
   - id: bagsmart-paz-23l-backpack-pro-1
     kind: pro
-    text: A band across the back slides over a suitcase handle.
+    text: The soft front folds right down, so you can see everything in the main compartment.
     voice: reviewers
-    support: two reviews, one of a gifted bag
+    support: one review
     scope: design
     basis: review
     sources:
       - pack-hacker-bagsmart-paz-23l-backpack
-      - teacher-inspiration-station-video-bagsmart-paz-23l-backpack
     observed_on:
       - bagsmart-paz-23l-backpack-washed-nylon
     status: draft
@@ -154,24 +153,20 @@ claims:
       - source: pack-hacker-bagsmart-paz-23l-backpack
         version: null
         about: The page address uses the bag’s earlier name, Vega. Affiliate links.
-      - source: teacher-inspiration-station-video-bagsmart-paz-23l-backpack
-        version: null
-        about: The bag was a gift. A first look, filmed before a trip. Discount code.
     evidence:
       status: supported
-      note: Both show or describe it.
+      note: One review.
       checked: '2027-01-01'
       method: Exact wording matched against the text saved on 1 Jan 2027.
   - id: bagsmart-paz-23l-backpack-pro-2
     kind: pro
-    text: The side pockets take large bottles.
+    text: The stretchy side pockets take large bottles, though a wide one presses into the bag’s sides.
     voice: reviewers
-    support: two reviews, one of a gifted bag
+    support: one review
     scope: design
     basis: review
     sources:
       - pack-hacker-bagsmart-paz-23l-backpack
-      - teacher-inspiration-station-video-bagsmart-paz-23l-backpack
     observed_on:
       - bagsmart-paz-23l-backpack-washed-nylon
     status: draft
@@ -179,50 +174,21 @@ claims:
       - source: pack-hacker-bagsmart-paz-23l-backpack
         version: null
         about: The page address uses the bag’s earlier name, Vega. Affiliate links.
-      - source: teacher-inspiration-station-video-bagsmart-paz-23l-backpack
-        version: null
-        about: The bag was a gift. A first look, filmed before a trip. Discount code.
     evidence:
       status: supported
-      note: Pack Hacker fitted a chunky bottle, which pressed into the sides. The video states a 40 oz fit without showing
-        it.
-      checked: '2027-01-01'
-      method: Exact wording matched against the text saved on 1 Jan 2027.
-  - id: bagsmart-paz-23l-backpack-pro-3
-    kind: pro
-    text: A key clip in the front pocket makes your keys easy to find.
-    voice: reviewers
-    support: two reviews, one of a gifted bag
-    scope: design
-    basis: review
-    sources:
-      - pack-hacker-bagsmart-paz-23l-backpack
-      - teacher-inspiration-station-video-bagsmart-paz-23l-backpack
-    observed_on:
-      - bagsmart-paz-23l-backpack-washed-nylon
-    status: draft
-    source_notes:
-      - source: pack-hacker-bagsmart-paz-23l-backpack
-        version: null
-        about: The page address uses the bag’s earlier name, Vega. Affiliate links.
-      - source: teacher-inspiration-station-video-bagsmart-paz-23l-backpack
-        version: null
-        about: The bag was a gift. A first look, filmed before a trip. Discount code.
-    evidence:
-      status: supported
-      note: Both describe it.
+      note: One review. It also says bottles are held firmly, though not entirely securely. The gifted first look states a
+        40 oz fit without trying a bottle, so it is not counted.
       checked: '2027-01-01'
       method: Exact wording matched against the text saved on 1 Jan 2027.
   - id: bagsmart-paz-23l-backpack-con-1
     kind: con
-    text: There’s little protection under the laptop.
+    text: The laptop sleeve reaches right to the base, with only some stitching to soften a knock.
     voice: reviewers
-    support: two reviews, one of a gifted bag
+    support: one review
     scope: design
     basis: review
     sources:
       - pack-hacker-bagsmart-paz-23l-backpack
-      - teacher-inspiration-station-video-bagsmart-paz-23l-backpack
     observed_on:
       - bagsmart-paz-23l-backpack-washed-nylon
     status: draft
@@ -230,12 +196,9 @@ claims:
       - source: pack-hacker-bagsmart-paz-23l-backpack
         version: null
         about: The page address uses the bag’s earlier name, Vega. Affiliate links.
-      - source: teacher-inspiration-station-video-bagsmart-paz-23l-backpack
-        version: null
-        about: The bag was a gift. A first look, filmed before a trip. Discount code.
     evidence:
       status: supported
-      note: Pack Hacker finds no raised base, only stitching. The video finds a little padding and thinks it is enough.
+      note: One review. The gifted first look finds the padding there thin but enough, so it is not counted.
       checked: '2027-01-01'
       method: Exact wording matched against the text saved on 1 Jan 2027.
   - id: bagsmart-paz-23l-backpack-con-2

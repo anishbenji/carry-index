@@ -14,7 +14,7 @@ model:
   photos: []
   reviews: []
   pitch:
-    text: A roomy duffel for longer trips, in a soft, canvas-like fabric.
+    text: A large travel duffel in a soft, canvas-like fabric.
     basis: ours
     decided: '2027-01-01'
     source: bellroy-classic-duffel-45l
@@ -105,7 +105,7 @@ variants:
         quote: Luggage pass-through
 features:
   - id: bellroy-classic-duffel-45l-feature-1
-    text: The ends snap down, so nothing blocks the way when you pack.
+    text: The ends unsnap to clear the way while you pack.
     scope: design
     status: draft
     sources:
@@ -113,7 +113,7 @@ features:
     applies_to:
       - bellroy-classic-duffel-45l-canva-weave
   - id: bellroy-classic-duffel-45l-feature-2
-    text: A flap covers the main zip to protect it.
+    text: A storm flap covers the main zip.
     scope: design
     status: draft
     sources:
@@ -121,7 +121,7 @@ features:
     applies_to:
       - bellroy-classic-duffel-45l-canva-weave
   - id: bellroy-classic-duffel-45l-feature-3
-    text: The outside pocket has a key clip, so your keys are quick to reach.
+    text: A mesh zip pocket sits raised inside for small things.
     scope: design
     status: draft
     sources:

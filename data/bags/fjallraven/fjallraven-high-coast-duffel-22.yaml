@@ -15,7 +15,7 @@ model:
   photos: []
   reviews: []
   pitch:
-    text: A light duffel you can also wear on your back.
+    text: A light duffel for a weekend away or a visit to the gym.
     basis: ours
     decided: '2027-01-01'
     source: fjallraven-high-coast-duffel-22
@@ -201,7 +201,7 @@ claims:
       method: Exact wording matched against the text saved on 1 Jan 2027.
   - id: fjallraven-high-coast-duffel-22-con-2
     kind: con
-    text: It has so little structure that it’s slightly harder to pack.
+    text: With little structure of its own, it has to be held up while you pack.
     voice: reviewers
     support: one review
     scope: design
@@ -217,6 +217,6 @@ claims:
         about: Tested in Patina Green for two weeks. Affiliate links.
     evidence:
       status: supported
-      note: One review.
+      note: One review, which adds that this isn’t a significant issue.
       checked: '2027-01-01'
       method: Exact wording matched against the text saved on 1 Jan 2027.

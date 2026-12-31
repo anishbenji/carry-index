@@ -37,7 +37,7 @@ Some makers name a nylon of their own, such as Versa Shell or Axoflux. Others us
 
 ## CARRYX {#carryx}
 
-- **N420D Oxford:** the maker gives the name but not the fibre *(maker claim)* [^84]. Two reviews call it nylon *(reviewer)* [^85][^86]. The base is P1680D Ballistic. One of the two calls that polyester and the other calls it nylon *(reviewer)* [^85][^86].
+- **N420D Oxford:** the maker gives the name but not the fibre *(maker claim)* [^84]. Two reviews call it nylon and say the lower part of the bag is P1680D Ballistic *(reviewer)* [^85][^86]. One of the two calls that polyester and the other calls it nylon *(reviewer)* [^85][^86].
 
 ## CODEOFBELL {#codeofbell}
 

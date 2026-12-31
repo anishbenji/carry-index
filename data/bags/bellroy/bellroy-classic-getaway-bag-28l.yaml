@@ -15,7 +15,7 @@ model:
   photos: []
   reviews: []
   pitch:
-    text: A soft weekend bag with long handles and a rear laptop pocket.
+    text: A soft, tote-shaped bag for weekends and short trips.
     basis: ours
     decided: '2027-01-01'
     source: bellroy-classic-getaway-bag-28l
@@ -101,7 +101,12 @@ variants:
         read: '2027-01-01'
         quote: Rear external zip pocket fits a 15" laptop in its case
       laptop_fits: null
-      zips: []
+      zips:
+        - words: Metal OOK zip
+          basis: page
+          source: bellroy-classic-getaway-bag-28l
+          read: '2027-01-01'
+          quote: Dual-directional metal OOK zipper extends wide
       max_load: null
       hip_belt: null
       load_lifters: null
@@ -131,7 +136,7 @@ features:
     applies_to:
       - bellroy-classic-getaway-bag-28l-canva-weave
   - id: bellroy-classic-getaway-bag-28l-feature-2
-    text: Pockets inside hold a water bottle or an umbrella.
+    text: Pop-out pockets inside, one at each end, hold a water bottle or an umbrella.
     scope: design
     status: draft
     sources:
@@ -155,59 +160,59 @@ claims:
     scope: design
     basis: review
     sources:
-      - makiuto-bellroy-classic-getaway-bag-28l
+      - the-mountainborn-video-bellroy-classic-getaway-bag-28l
     observed_on:
       - bellroy-classic-getaway-bag-28l-canva-weave
     status: draft
     source_notes:
-      - source: makiuto-bellroy-classic-getaway-bag-28l
+      - source: the-mountainborn-video-bellroy-classic-getaway-bag-28l
         version: null
-        about: Bought by the reviewer. No affiliate links. Read as the written summary of a video.
+        about: Bought by the reviewer and used for a few months. No affiliate links.
     evidence:
       status: supported
-      note: One review of this bag.
+      note: One review of this bag. It adds that zipping the bag down loses some usable space.
       checked: '2027-01-01'
       method: Exact wording matched against the text saved on 1 Jan 2027.
   - id: bellroy-classic-getaway-bag-28l-pro-2
     kind: pro
-    text: Its mix of mesh zip pockets and open pockets suits both travel and everyday use.
+    text: The divided mesh zip pocket and open slip pockets suit both travel and everyday use.
     voice: reviewers
     support: one review
     scope: design
     basis: review
     sources:
-      - makiuto-bellroy-classic-getaway-bag-28l
+      - the-mountainborn-video-bellroy-classic-getaway-bag-28l
     observed_on:
       - bellroy-classic-getaway-bag-28l-canva-weave
     status: draft
     source_notes:
-      - source: makiuto-bellroy-classic-getaway-bag-28l
+      - source: the-mountainborn-video-bellroy-classic-getaway-bag-28l
         version: null
-        about: Bought by the reviewer. No affiliate links. Read as the written summary of a video.
+        about: Bought by the reviewer and used for a few months. No affiliate links.
     evidence:
       status: supported
-      note: One review of this bag.
+      note: One review of this bag. The maker lists one mesh zip pocket in two sections.
       checked: '2027-01-01'
       method: Exact wording matched against the text saved on 1 Jan 2027.
   - id: bellroy-classic-getaway-bag-28l-con-1
     kind: con
-    text: The laptop pocket has no padding and no raised base, so a laptop needs its own sleeve.
+    text: The laptop pocket is unpadded and leaves little clearance from the ground.
     voice: reviewers
     support: one review
     scope: design
     basis: review
     sources:
-      - makiuto-bellroy-classic-getaway-bag-28l
+      - the-mountainborn-video-bellroy-classic-getaway-bag-28l
     observed_on:
       - bellroy-classic-getaway-bag-28l-canva-weave
     status: draft
     source_notes:
-      - source: makiuto-bellroy-classic-getaway-bag-28l
+      - source: the-mountainborn-video-bellroy-classic-getaway-bag-28l
         version: null
-        about: Bought by the reviewer. No affiliate links. Read as the written summary of a video.
+        about: Bought by the reviewer and used for a few months. No affiliate links.
     evidence:
       status: supported
-      note: One review of this bag. The maker describes the pocket as fitting a laptop in its case.
+      note: One review of this bag. The pocket ends slightly above the bottom, but not enough to protect a heavy laptop.
       checked: '2027-01-01'
       method: Exact wording matched against the text saved on 1 Jan 2027.
   - id: bellroy-classic-getaway-bag-28l-con-2
@@ -218,14 +223,14 @@ claims:
     scope: material
     basis: review
     sources:
-      - makiuto-bellroy-classic-getaway-bag-28l
+      - the-mountainborn-video-bellroy-classic-getaway-bag-28l
     observed_on:
       - bellroy-classic-getaway-bag-28l-canva-weave
     status: draft
     source_notes:
-      - source: makiuto-bellroy-classic-getaway-bag-28l
+      - source: the-mountainborn-video-bellroy-classic-getaway-bag-28l
         version: null
-        about: Bought by the reviewer. No affiliate links. Read as the written summary of a video.
+        about: Bought by the reviewer and used for a few months. No affiliate links.
     evidence:
       status: supported
       note: One review of this bag.
@@ -239,16 +244,16 @@ claims:
     scope: design
     basis: review
     sources:
-      - makiuto-bellroy-classic-getaway-bag-28l
+      - the-mountainborn-video-bellroy-classic-getaway-bag-28l
     observed_on:
       - bellroy-classic-getaway-bag-28l-canva-weave
     status: draft
     source_notes:
-      - source: makiuto-bellroy-classic-getaway-bag-28l
+      - source: the-mountainborn-video-bellroy-classic-getaway-bag-28l
         version: null
-        about: Bought by the reviewer. No affiliate links. Read as the written summary of a video.
+        about: Bought by the reviewer and used for a few months. No affiliate links.
     evidence:
       status: supported
-      note: One review of this bag.
+      note: One review of this bag. The handles have no padding but were comfortable over short distances.
       checked: '2027-01-01'
       method: Exact wording matched against the text saved on 1 Jan 2027.
