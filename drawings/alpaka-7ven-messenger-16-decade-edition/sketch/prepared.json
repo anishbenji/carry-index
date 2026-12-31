@@ -1,0 +1,20 @@
+{
+  "alpaka-7ven-messenger-16-decade-edition-sketch-back.svg": {
+    "raw": "073d612fa825049dd62e2f7b98dedee76d587dc915b8b335e94f2f5afd247fa3",
+    "frame": [213, 1011, 2634, 1722],
+    "grid": 1,
+    "file": "d32bd941ad88ac40bb23a0fa45a2f25c46ed56311a45764dc240d41e7ce8c87c"
+  },
+  "alpaka-7ven-messenger-16-decade-edition-sketch-front.svg": {
+    "raw": "22d2293bfff549f1b96878b4499c791575690323873dda88c19fcebc1a94228f",
+    "frame": [351, 1128, 2418, 1497],
+    "grid": 1,
+    "file": "6caf195a6f337efa95d4f14887d7c6ccd8bc2793805301d1fc8e09623db031f8"
+  },
+  "alpaka-7ven-messenger-16-decade-edition-sketch-iso.svg": {
+    "raw": "c8512d55e42bb602f6436a3fc8ca50a0e91040caad4718c9fbcdaaa886d88d69",
+    "frame": [330, 531, 2445, 2391],
+    "grid": 1,
+    "file": "8e15e98655ce6be277e12fccf62b7e2a621287bb07b22b3ab19bc3c7123ce449"
+  }
+}
