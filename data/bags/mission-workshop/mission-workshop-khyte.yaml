@@ -300,7 +300,7 @@ variants:
       luggage_pass_through: null
 features:
   - id: mission-workshop-khyte-feature-1
-    text: Loosen the strap to swing the bag round and reach inside without taking it off.
+    text: Loosen the shoulder strap to swing the bag round and reach inside without taking it off.
     scope: design
     status: approved
     sources:
