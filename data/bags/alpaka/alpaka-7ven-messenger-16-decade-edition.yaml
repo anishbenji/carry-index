@@ -203,7 +203,7 @@ features:
   - id: alpaka-7ven-messenger-16-decade-edition-feature-1
     text: A magnetic buckle and hook-and-loop tape hold the flap shut.
     scope: design
-    status: draft
+    status: approved
     sources:
       - alpaka-7ven-messenger-16-decade-edition
     applies_to:
@@ -211,7 +211,7 @@ features:
   - id: alpaka-7ven-messenger-16-decade-edition-feature-2
     text: The hidden zipped pocket on the back has sleeves and pen slots.
     scope: design
-    status: draft
+    status: approved
     sources:
       - alpaka-7ven-messenger-16-decade-edition
     applies_to:
@@ -219,7 +219,7 @@ features:
   - id: alpaka-7ven-messenger-16-decade-edition-feature-3
     text: A keeper stops the spare end of the shoulder strap from dangling.
     scope: design
-    status: draft
+    status: approved
     sources:
       - alpaka-7ven-messenger-16-decade-edition
     applies_to:
@@ -236,7 +236,7 @@ claims:
       - gear-diary-alpaka-7ven-messenger-16-decade-edition
     observed_on:
       - alpaka-7ven-messenger-16-decade-edition-840d-ballistic-nylon
-    status: draft
+    status: approved
     source_notes:
       - source: gear-diary-alpaka-7ven-messenger-16-decade-edition
         about: This exact bag. The maker supplied it as a review sample. Affiliate links.
@@ -257,7 +257,7 @@ claims:
       - gear-diary-alpaka-7ven-messenger-16-decade-edition
     observed_on:
       - alpaka-7ven-messenger-16-decade-edition-840d-ballistic-nylon
-    status: draft
+    status: approved
     source_notes:
       - source: gear-diary-alpaka-7ven-messenger-16-decade-edition
         about: This exact bag. The maker supplied it as a review sample. Affiliate links.
@@ -278,7 +278,7 @@ claims:
       - gear-diary-alpaka-7ven-messenger-16-decade-edition
     observed_on:
       - alpaka-7ven-messenger-16-decade-edition-840d-ballistic-nylon
-    status: draft
+    status: approved
     source_notes:
       - source: gear-diary-alpaka-7ven-messenger-16-decade-edition
         about: This exact bag. The maker supplied it as a review sample. Affiliate links.
@@ -299,7 +299,7 @@ claims:
       - gear-diary-alpaka-7ven-messenger-16-decade-edition
     observed_on:
       - alpaka-7ven-messenger-16-decade-edition-840d-ballistic-nylon
-    status: draft
+    status: approved
     source_notes:
       - source: gear-diary-alpaka-7ven-messenger-16-decade-edition
         about: This exact bag. The maker supplied it as a review sample. Affiliate links.
@@ -320,7 +320,7 @@ claims:
       - gear-diary-alpaka-7ven-messenger-16-decade-edition
     observed_on:
       - alpaka-7ven-messenger-16-decade-edition-840d-ballistic-nylon
-    status: draft
+    status: approved
     source_notes:
       - source: gear-diary-alpaka-7ven-messenger-16-decade-edition
         about: This exact bag. The maker supplied it as a review sample. Affiliate links.
@@ -341,7 +341,7 @@ claims:
       - gear-diary-alpaka-7ven-messenger-16-decade-edition
     observed_on:
       - alpaka-7ven-messenger-16-decade-edition-840d-ballistic-nylon
-    status: draft
+    status: approved
     source_notes:
       - source: gear-diary-alpaka-7ven-messenger-16-decade-edition
         about: This exact bag. The maker supplied it as a review sample. Affiliate links.
