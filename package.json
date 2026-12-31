@@ -41,7 +41,7 @@
     "wrangler": "4.168.0"
   },
   "overrides": {
-    "ws": "8.23.0"
+    "ws": "8.23.4"
   },
   "size-limit": [
     {
