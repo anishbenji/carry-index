@@ -159,3 +159,17 @@ it("stops on a choice in the set of a version or of the size a bag expands to", 
     ] as const)
       expect(() => chosen(model, { [code]: choice }), code).toThrow(`${code}: "chosen" in measures.json belongs in`);
 });
+
+it("stops on a choice for a bag that publishes no size, which it could not change", () => {
+  for (const choice of [
+    { class: 400, reason: "x" },
+    { length: 400, reason: "x" },
+  ])
+    for (const model of [pouch, pack]) {
+      const code = tables.folders[model.slug] ?? "";
+      const builds = model.builds.map((build) => ({ ...build, dimensionsMm: null }));
+      const unsized = { ...model, builds: builds as unknown as PublicModel["builds"] };
+      expect(() => chosen(unsized, { [code]: undefined }), code).not.toThrow();
+      expect(() => chosen(unsized, { [code]: choice }), code).toThrow(`${code}: "chosen" in measures.json has no effect`);
+    }
+});
