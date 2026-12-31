@@ -214,7 +214,7 @@ features:
   - id: trakke-storr-25l-feature-2
     text: The side bottle pockets close by themselves.
     scope: design
-    status: draft
+    status: approved
     sources:
       - trakke-storr-25l
     applies_to:
@@ -222,7 +222,7 @@ features:
   - id: trakke-storr-25l-feature-3
     text: The canvas can be waxed again to keep the weather out.
     scope: material
-    status: draft
+    status: approved
     sources:
       - trakke-aftercare
       - trakke-sustainability
@@ -240,7 +240,7 @@ claims:
       - pack-hacker-trakke-storr-25l
       - danny-packs-trakke-storr-25l
     observed_on: []
-    status: draft
+    status: approved
     from_build:
       label: From reviews of the earlier Storr 2.0
       generation: Storr 2.0; the bag on sale is the MK3
@@ -272,7 +272,7 @@ claims:
       - pack-hacker-trakke-storr-25l
       - danny-packs-trakke-storr-25l
     observed_on: []
-    status: draft
+    status: approved
     from_build:
       label: From reviews of the earlier Storr 2.0
       generation: Storr 2.0; the bag on sale is the MK3
@@ -303,7 +303,7 @@ claims:
     sources:
       - pack-hacker-trakke-storr-25l
     observed_on: []
-    status: draft
+    status: approved
     from_build:
       label: From a review of the earlier Storr 2.0
       generation: Storr 2.0; the bag on sale is the MK3
@@ -330,7 +330,7 @@ claims:
     sources:
       - pack-hacker-trakke-storr-25l
     observed_on: []
-    status: draft
+    status: approved
     from_build:
       label: From a review of the earlier Storr 2.0
       generation: Storr 2.0; the bag on sale is the MK3
