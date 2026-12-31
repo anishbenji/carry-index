@@ -35,17 +35,7 @@ import { DRAWING_FAMILIES, DRAWN_HEIGHTS } from "../src/drawing-decisions.ts";
 import { drawingViews, viewHang, viewSize } from "../src/drawing-scale.ts";
 import { setKey } from "../src/drawing-sets.ts";
 import type { DrawingSet, View, ViewBox } from "../src/drawings.ts";
-import {
-  bodyTilt,
-  checkBody,
-  drawingClass,
-  drawingFile,
-  EXTRA_VIEWS,
-  shiftClass,
-  sizeClass,
-  tiltedCss,
-  VIEWS,
-} from "../src/drawings.ts";
+import { checkBody, drawingClass, drawingFile, EXTRA_VIEWS, sizeClass, VIEWS } from "../src/drawings.ts";
 import { drawingKeys } from "./drawing-keys.ts";
 import { changed, DRAWINGS, filled, MEASURES, REAL, RECORDED } from "./drawing-tables.ts";
 import { prepareFixtures } from "./prepare-fixtures.ts";
@@ -1296,7 +1286,7 @@ describe("loadDrawings reads only the catalogue's approved drawings (35 r8, P1)"
     }
   });
 
-  it("gives a tilted front and back their lines' place and scale, and a level one none", async () => {
+  it("gives a front and back the scale, base and middle of the body measured in them, in a trimmed frame too", async () => {
     const { repo, done } = await fullRepo();
     try {
       const { rmSync, writeFileSync } = await import("node:fs");
@@ -1305,28 +1295,19 @@ describe("loadDrawings reads only the catalogue's approved drawings (35 r8, P1)"
       const models = approvals(repo)
         .filter((m) => m.slug === slug)
         .map((m) => ({ ...m, builds: [{ dimensionsMm: { height: 100, width: 200 } }] }));
-      const front = { top: 8, bottom: 12, middle: 6, left: 3, right: 9, angle: 45 };
+      const front = { top: 8, bottom: 12, middle: 6, left: 3, right: 9 };
       const tables = () => filled(repo, { [code]: { none: ["side"], front, back: { top: 4, bottom: 14 } } });
       const set = loadDrawings(repo, models, tables()).sets[slug];
-      expect(set?.front.tilt).toEqual({ angle: 45, base: expect.closeTo(0.1, 10), middle: 0.05, span: 2 });
-      expect(set?.front.scale).toBe(5);
+      expect(set?.front).toMatchObject({ scale: 5, below: 8, middle: 6 });
       expect(set?.back).toMatchObject({ scale: 2 });
-      expect(set?.back?.tilt).toBeUndefined();
-      // A trimmed frame moves the point its lines turn about, and not the place they mark: 1 unit left and 4 down here.
+      // 2 units off the left and 8 off the top.
       writeFileSync(
         repo + drawingFile(code, "front"),
-        SVG.replace(/ d="[^"]*"/, ' d="M0.0 8.0L8.0 8.0L8.0 20.0L0.0 20.0Z"'),
+        SVG.replace(/ d="[^"]*"/, ' d="M2.0 8.0L10.0 8.0L10.0 20.0L2.0 20.0Z"'),
       );
       prepareFixtures(repo);
       const trimmed = loadDrawings(repo, models, tables()).sets[slug]?.front;
-      expect([trimmed?.width, trimmed?.height, trimmed?.scale]).toEqual([8, 12, 3]);
-      const [middle, right] = [Math.SQRT1_2, 0.05 * 20];
-      expect(trimmed?.tilt).toEqual({
-        angle: 45,
-        base: expect.closeTo((2 - 4 * middle - 1 * middle) / 12, 10),
-        middle: expect.closeTo((right + 1 * middle - 4 * middle) / 12, 10),
-        span: 2,
-      });
+      expect(trimmed).toMatchObject({ width: 8, height: 12, scale: 3, below: 8, middle: 4 });
     } finally {
       done();
     }
@@ -2069,31 +2050,6 @@ describe("loadDrawings: the drawing that was measured", () => {
   });
 });
 
-describe("a bag drawn at an angle", () => {
-  const level = { top: 40, bottom: 60, middle: 55 };
-  const body = { ...level, angle: 40 };
-
-  it("keeps its body's place and turn, with the longest published width over the height", () => {
-    const sizes = [{ height: 200, width: 300 }, null, { height: 200, width: 500 }];
-    const tilt = bodyTilt(body, vb(100), sizes);
-    expect(tilt).toEqual({ angle: 40, base: expect.closeTo(0.1, 10), middle: 0.05, span: 2.5 });
-    expect(bodyTilt(level, vb(100), sizes)).toBeUndefined();
-    expect(bodyTilt(body, vb(100), [null])).toBeUndefined();
-  });
-
-  it.each([0, 90, -120, Number.NaN])("refuses %d degrees", (angle) => {
-    expect(() => checkBody({ ...level, angle }, "front", vb(100))).toThrow(/degrees/);
-  });
-
-  it("adds the lines' rules only to a sheet that draws one", () => {
-    const level = { src: "/a.svg", width: 10, height: 10 };
-    const tilt = bodyTilt(body, vb(100), [{ height: 200, width: 300 }]);
-    if (!tilt) throw new Error("not tilted");
-    expect(tiltedCss([undefined, { front: level, side: level }])).toBe("");
-    expect(tiltedCss([{ front: level, back: { ...level, tilt }, iso: level }])).toContain(".tilt-line");
-  });
-});
-
 describe("loadDrawings: the measures must match the drawings", () => {
   it("draws nothing of a view the catalogue refuses, and the others the same without it", () => {
     const refused = only("ct21p", approvals(REPO, new Set(["ctactical-ct21-plus back"])));
@@ -2174,7 +2130,7 @@ describe("loadDrawings: the measures must match the drawings", () => {
 });
 
 describe("loadDrawings: base alignment", () => {
-  it("gives every level front, side and back its body's base in the trimmed frame, and a ¾ or a tilted view none", () => {
+  it("gives every level front, side and back its body's base in the trimmed frame, and a ¾ none", () => {
     const sets = everySet(loadCommitted());
     for (const [slug, code] of Object.entries(DRAWINGS)) {
       for (const view of ["front", "side", "back", "iso"] as const) {
@@ -2184,7 +2140,7 @@ describe("loadDrawings: base alignment", () => {
         const { frame: whole, grid } = committedRow(file);
         const trim = viewBoxOf(readFileSync(`${REPO}${file}`, "utf8")).map((n) => n / grid) as [...ViewBox];
         const body = view === "iso" ? undefined : committedBody(code, view);
-        if (!body || "angle" in body) {
+        if (!body) {
           expect(drawing.below, `${code} ${view}`).toBeUndefined();
           continue;
         }
@@ -2195,43 +2151,6 @@ describe("loadDrawings: base alignment", () => {
         expect(viewSize(drawing, 170).height, `${code} ${view}`).toBe(Math.round(trim[3] * px));
         expect(Math.abs(viewHang(drawing, 170) - (foot - body.bottom) * px), `${code} ${view}`).toBeLessThan(1);
       }
-    }
-  });
-});
-
-describe("tiltedCss and shiftClass", () => {
-  it("returns the digit classes with the rules of a tilted bag's lines, and nothing for a page without one", () => {
-    const level = Object.values(committedSets());
-    const [set] = level;
-    if (!set) throw new Error("no committed set");
-    expect(tiltedCss([undefined, ...level])).toBe("");
-    const tilt = { angle: 45, base: 0.1, middle: 0.05, span: 2 };
-    const css = tiltedCss([set, { ...set, front: { ...set.front, tilt } }]);
-    expect(tiltedCss([{ front: set.front, back: { ...set.front, tilt }, iso: set.front }])).toBe(css);
-    expect(css).toContain(".tilt-line>span{");
-    expect(css).toContain(".ga1{--ga:1}");
-    expect(css).toContain(".gd9{--gd:9}");
-    expect(css).toContain(".gm{--gm:-1}");
-    expect(css).not.toContain(".ga0");
-    expect(css).not.toContain(".gb0");
-    expect(css).not.toContain(".gc0");
-    expect(css).not.toContain(".gd0");
-  });
-
-  it("encodes shifts into digit classes and stops out-of-range or non-finite values", () => {
-    expect(shiftClass(0)).toBeUndefined();
-    expect(shiftClass(-0.004)).toBeUndefined();
-    expect(shiftClass(0.19)).toBe("gc1 gd9");
-    expect(shiftClass(-0.19)).toBe("gc1 gd9 gm");
-    expect(shiftClass(0.2)).toBe("gc2");
-    expect(shiftClass(-0.2)).toBe("gc2 gm");
-    expect(shiftClass(7.06)).toBe("gb7 gd6");
-    expect(shiftClass(9.47)).toBe("gb9 gc4 gd7");
-    expect(shiftClass(10)).toBe("ga1");
-    expect(shiftClass(99.99)).toBe("ga9 gb9 gc9 gd9");
-    expect(shiftClass(-99.99)).toBe("ga9 gb9 gc9 gd9 gm");
-    for (const bad of [100, -100, 99.995, -99.995, Number.NaN, Number.POSITIVE_INFINITY, Number.NEGATIVE_INFINITY]) {
-      expect(() => shiftClass(bad), String(bad)).toThrow(/outside the digit classes/);
     }
   });
 });

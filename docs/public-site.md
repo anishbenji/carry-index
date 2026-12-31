@@ -146,7 +146,7 @@ drawn 192 px long on lists.
   published size, with a comment that says which. It is drawn at the opening set's scale, so the two compare by eye. It shows only on the bag's own page, after the other sets, with no size printed.
 
 **Measuring.** `drawings/<set>/sketch/measures.json` records where the body sits in each front, side and back view, in the raw drawing's units from the top left
-corner of its frame: its `top`, `bottom` and `middle`. The front of a bag wider than tall also has `left` and `right`, and a bag drawn tilted has its `angle`. Side pockets count as body. Handles, straps, buckles,
+corner of its frame: its `top`, `bottom` and `middle`. The front of a bag wider than tall also has `left` and `right`. Side pockets count as body. Handles, straps, buckles,
 zip pulls, cords and hip belts don't. `packages/schema/src/drawing-measures.ts` says what each figure is. The file is written by hand and isn't published.
 Each view's `of` marks the raw drawing and frame that were measured; `prepare-cli.ts` prints it. After a redraw or a new frame, the build stops until the
 view is measured again. It also stops on an approved front, side or back with no figures, a body upside down or outside its frame, a set without a

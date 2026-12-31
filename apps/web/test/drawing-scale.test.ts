@@ -4,7 +4,6 @@ import {
   drawnSize,
   pageScale,
   stackRows,
-  tiltedLines,
   viewHang,
   viewMiddle,
   viewRows,
@@ -353,69 +352,7 @@ it("stands every view's body on its row's line to a pixel, a tall narrow view an
   expect(off).toEqual([]);
 });
 
-describe("the lines of a bag drawn at an angle (tiltedLines)", () => {
-  // A bag 90 units high, its lower edge 45 units below the middle of a 300-unit frame, 200 units long at the drawing's scale.
-  const view = (angle: number, span = 2): Drawing => ({
-    src: "/drawings/x/sketch/x-sketch-front.svg",
-    width: 300,
-    height: 300,
-    scale: 300 / 90,
-    tilt: { angle, base: 0.15, middle: 0, span },
-  });
+it("counts a view in its row as wide as its image", () => {
   const drawn = { bodyPx: 90, linePx: 90, isoPx: 90, rowIsoPx: 90 };
-  const lines = (angle: number, linePx = 90) => {
-    const found = tiltedLines(view(angle), { bodyPx: 90, linePx });
-    if (!found) throw new Error("no lines");
-    return found;
-  };
-
-  it("has none for a level view, whose width is its image's", () => {
-    expect(tiltedLines(set.front, drawn)).toBeUndefined();
-    expect(viewWidth("front", set.front, drawn)).toBe(viewSize(set.front, 90).width);
-  });
-
-  it("keeps the room of the published size where the bag is drawn squatter than it", () => {
-    // 90 px of published height at two times as wide is 180 px of line; 150 px of it is 300, as wide as the image.
-    expect(lines(30).room.left).toBe(0);
-    const { width, room } = lines(30, 150);
-    // And a pixel for the line's own thickness.
-    expect(room.left).toBe(Math.ceil(150 * Math.cos(Math.PI / 6) - width.x + 1));
-    expect(room.left).toBeGreaterThan(0);
-  });
-
-  it("runs the width line along the bag and the height line square to it past the lower end", () => {
-    const { width, height } = lines(30);
-    expect([width.turn, height.turn]).toEqual([30, -60]);
-    // 54 px below the middle and 118 px along, in the bag's own axes: turned 30 degrees about the image's middle.
-    expect(width.x).toBeCloseTo(150 - 54 * Math.sin(Math.PI / 6), 6);
-    expect(width.y).toBeCloseTo(150 + 54 * Math.cos(Math.PI / 6), 6);
-    expect(height.x).toBeCloseTo(150 + 108 * Math.cos(Math.PI / 6), 6);
-    expect(height.y).toBeCloseTo(150 + 108 * Math.sin(Math.PI / 6), 6);
-  });
-
-  it("mirrors a bag that leans the other way, its labels still upright", () => {
-    const [right, left] = [lines(30), lines(-30)];
-    expect([left.width.turn, left.height.turn]).toEqual([-30, 60]);
-    for (const line of ["width", "height"] as const) {
-      expect(left[line].x).toBeCloseTo(300 - right[line].x, 6);
-      expect(left[line].y).toBeCloseTo(right[line].y, 6);
-    }
-    expect(left.room).toEqual({ left: right.room.right, right: right.room.left, bottom: right.room.bottom });
-  });
-
-  it("counts the lines' room in the width a list and a bag page fit", () => {
-    // Four times as wide as high, so its lines pass the image.
-    const tilted = view(50, 4);
-    const room = tiltedLines(tilted, drawn)?.room ?? { left: 0, right: 0 };
-    expect(room.left).toBeGreaterThan(0);
-    expect(viewWidth("front", tilted, drawn)).toBe(300 + room.left + room.right);
-    const views: DrawingSet = { limit: 300, front: tilted, back: view(-50, 4), iso: set.front };
-    const size = { height: 140, width: 100 };
-    const builds = [{ dimensionsMm: size }] as unknown as Parameters<typeof pageScale>[0][number]["builds"];
-    const wide = (times: number) => viewWidth("front", tilted, drawnSize(views, size, times));
-    const times = pageScale([{ set: views, builds }]);
-    expect(wide(times)).toBeLessThanOrEqual(343);
-    expect(wide(times + 0.01)).toBeGreaterThan(343);
-    expect(() => checkDrawnSizes(views, [size], wide(1) - 1)).toThrow("the front view is");
-  });
+  expect(viewWidth("front", set.front, drawn)).toBe(viewSize(set.front, 90).width);
 });

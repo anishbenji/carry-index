@@ -3,7 +3,7 @@ import * as drawings from "../build/drawings.ts";
 
 /**
  * Checking every drawing is a slow step of a build, and its result depends only on the bags' approved drawings, what was
- * measured in them and their builds' sizes, which can tilt a drawing: a build that only moves bags to another fabric
+ * measured in them and their builds' sizes: a build that only moves bags to another fabric
  * draws the same. Until the spy is restored, builds of the same bags share one result; each gets a copy, so none can
  * change another's.
  */
