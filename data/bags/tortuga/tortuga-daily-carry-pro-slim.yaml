@@ -206,7 +206,7 @@ features:
     applies_to:
       - tortuga-daily-carry-pro-slim-epx200
   - id: tortuga-daily-carry-pro-slim-feature-2
-    text: The waterproof shell fabric is recycled and made without PFAS.
+    text: The waterproof shell fabric is made from recycled, PFAS-free ECOPAK EPX200.
     scope: material
     status: draft
     sources:
