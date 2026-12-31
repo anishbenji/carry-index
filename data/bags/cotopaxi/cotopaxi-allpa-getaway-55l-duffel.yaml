@@ -39,9 +39,9 @@ variants:
     volume_l: 55
     weight_g: 1049
     dims_cm:
-      h: 31
+      h: 34
       w: 60
-      d: 34
+      d: 31
     as_written:
       weight: 2lb 5oz (1049g)
       volume: 55L (3052cu in)
@@ -58,15 +58,15 @@ variants:
       dims:
         metric:
           cm:
-            - 31
-            - 60
             - 34
+            - 60
+            - 31
           from: maker
         imperial:
           in:
-            - 12.25
-            - 23.5
             - 13.5
+            - 23.5
+            - 12.25
           from: maker
     price:
       amount: 175
@@ -93,8 +93,9 @@ variants:
           - colourways
           - warranty
           - fabric.lining
-        note: The maker prints the length first and does not say which of the other two sides is the height. 31 cm high and
-          34 cm deep is our reading. The page also prints 3,052 cubic inches, about 50 litres; its 55 L is used.
+        note: The maker prints the length first and does not name the sides. The order, 34 cm high and 31 cm deep, is read
+          from its photos, which show the bag taller than it is deep. The page also prints 3,052 cubic inches, about 50 litres;
+          its 55 L is used.
     card:
       opens: null
       laptop_access: null

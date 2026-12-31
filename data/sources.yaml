@@ -11030,7 +11030,7 @@ pack-hacker-bagsmart-paz-23l-backpack:
 teacher-inspiration-station-video-bagsmart-paz-23l-backpack:
   url: https://www.youtube.com/watch?v=-f1ZG3rRlDs
   kind: video
-  publisher: Teacher Inspiration Station
+  publisher: Teacher Inspiration Station (YouTube)
   title: BAGSMART 23L Backpack Review
   archived: null
   last_ok: '2027-01-01'
@@ -11115,15 +11115,6 @@ bellroy-lite-duffel-30l:
   archived: null
   last_ok: '2027-01-01'
   opened_by: Read in a normal browser on 1 Jan 2027
-womens-gear-video-bellroy-lite-duffel-30l:
-  url: https://www.youtube.com/watch?v=KbZSLy-TH1c
-  kind: video
-  publisher: YouTube
-  title: Bellroy Lite Duffel 30L
-  published: '2025-03-30'
-  archived: null
-  last_ok: '2027-01-01'
-  opened_by: Read in a normal browser on 1 Jan 2027
 bellroy-classic-duffel-35l:
   url: https://bellroy.com/products/classic-duffel?size=35l
   kind: maker-page
@@ -11149,3 +11140,12 @@ au-review-bellroy-classic-duffel-35l:
   archived: null
   last_ok: '2027-01-01'
   opened_by: Read by a script under its own name on 1 Jan 2027
+gearbywomen-video-bellroy-lite-duffel-30l:
+  url: https://www.youtube.com/watch?v=KbZSLy-TH1c
+  kind: video
+  publisher: GearByWomen (YouTube)
+  title: Bellroy Lite Duffel Review (BEST lightweight Duffel?!)
+  published: '2025-03-30'
+  archived: null
+  last_ok: '2027-01-01'
+  opened_by: Read in a normal browser on 1 Jan 2027

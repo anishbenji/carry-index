@@ -15,7 +15,7 @@ model:
   photos: []
   reviews: []
   pitch:
-    text: A light, soft duffel with a zip that opens from each end.
+    text: A light travel duffel for weekends away and active trips.
     basis: ours
     decided: '2027-01-01'
     source: bellroy-lite-duffel-30l
@@ -131,20 +131,20 @@ claims:
     scope: design
     basis: review
     sources:
-      - womens-gear-video-bellroy-lite-duffel-30l
+      - gearbywomen-video-bellroy-lite-duffel-30l
     observed_on:
       - bellroy-lite-duffel-30l-dura-lite-nylon
     status: draft
     source_notes:
-      - source: womens-gear-video-bellroy-lite-duffel-30l
+      - source: gearbywomen-video-bellroy-lite-duffel-30l
         version: null
-        about: Shown in Ash. The video doesn’t say whether the bag was a gift. Affiliate links.
+        about: Shown in Ash. The channel says some items may be free samples, and doesn’t say whether this one was. Affiliate
+          links.
     evidence:
       status: supported
-      note: One video. A 1 litre bottle was held back by its lid.
+      note: One video. The reviewer’s own 1 litre bottle fitted less well because of its lid.
       checked: '2027-01-01'
-      method: Checked against our notes of the whole transcript, read on 1 Jan 2027. A second model confirmed the version
-        shown.
+      method: Exact wording matched against the text saved on 1 Jan 2027.
   - id: bellroy-lite-duffel-30l-pro-2
     kind: pro
     text: It’s flexible enough to scrunch down for storage.
@@ -153,42 +153,42 @@ claims:
     scope: design
     basis: review
     sources:
-      - womens-gear-video-bellroy-lite-duffel-30l
+      - gearbywomen-video-bellroy-lite-duffel-30l
     observed_on:
       - bellroy-lite-duffel-30l-dura-lite-nylon
     status: draft
     source_notes:
-      - source: womens-gear-video-bellroy-lite-duffel-30l
+      - source: gearbywomen-video-bellroy-lite-duffel-30l
         version: null
-        about: Shown in Ash. The video doesn’t say whether the bag was a gift. Affiliate links.
+        about: Shown in Ash. The channel says some items may be free samples, and doesn’t say whether this one was. Affiliate
+          links.
     evidence:
       status: supported
       note: One video.
       checked: '2027-01-01'
-      method: Checked against our notes of the whole transcript, read on 1 Jan 2027. A second model confirmed the version
-        shown.
+      method: Exact wording matched against the text saved on 1 Jan 2027.
   - id: bellroy-lite-duffel-30l-con-1
     kind: con
-    text: Nothing holds the two handles together, so one slips off your shoulder.
+    text: Nothing holds the two handles together, so one can slip off your shoulder.
     voice: reviewers
     support: one review
     scope: design
     basis: review
     sources:
-      - womens-gear-video-bellroy-lite-duffel-30l
+      - gearbywomen-video-bellroy-lite-duffel-30l
     observed_on:
       - bellroy-lite-duffel-30l-dura-lite-nylon
     status: draft
     source_notes:
-      - source: womens-gear-video-bellroy-lite-duffel-30l
+      - source: gearbywomen-video-bellroy-lite-duffel-30l
         version: null
-        about: Shown in Ash. The video doesn’t say whether the bag was a gift. Affiliate links.
+        about: Shown in Ash. The channel says some items may be free samples, and doesn’t say whether this one was. Affiliate
+          links.
     evidence:
       status: supported
       note: One video.
       checked: '2027-01-01'
-      method: Checked against our notes of the whole transcript, read on 1 Jan 2027. A second model confirmed the version
-        shown.
+      method: Exact wording matched against the text saved on 1 Jan 2027.
   - id: bellroy-lite-duffel-30l-con-2
     kind: con
     text: Only the base is padded, and there’s no laptop pocket.
@@ -197,17 +197,17 @@ claims:
     scope: design
     basis: review
     sources:
-      - womens-gear-video-bellroy-lite-duffel-30l
+      - gearbywomen-video-bellroy-lite-duffel-30l
     observed_on:
       - bellroy-lite-duffel-30l-dura-lite-nylon
     status: draft
     source_notes:
-      - source: womens-gear-video-bellroy-lite-duffel-30l
+      - source: gearbywomen-video-bellroy-lite-duffel-30l
         version: null
-        about: Shown in Ash. The video doesn’t say whether the bag was a gift. Affiliate links.
+        about: Shown in Ash. The channel says some items may be free samples, and doesn’t say whether this one was. Affiliate
+          links.
     evidence:
       status: supported
       note: One video. The maker’s page mentions no laptop pocket either.
       checked: '2027-01-01'
-      method: Checked against our notes of the whole transcript, read on 1 Jan 2027. A second model confirmed the version
-        shown.
+      method: Exact wording matched against the text saved on 1 Jan 2027.
