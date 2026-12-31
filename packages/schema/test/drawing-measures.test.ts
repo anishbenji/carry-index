@@ -15,6 +15,7 @@ describe("drawingMeasuresSchema", () => {
     expect(passes({ front: body, side: body }), "a back not drawn yet").toBe(true);
     expect(passes({ ...whole, front: { ...body, left: 1, right: 9 } })).toBe(true);
     expect(passes({ ...whole, iso: { of, length: 21 } })).toBe(true);
+    expect(passes({ none: ["back"], front: body, side: body })).toBe(true);
     expect(passes({ none: ["side"], front: body, back: body })).toBe(true);
     expect(passes({ none: ["side", "back"], front: body, iso: { of, length: 21 } })).toBe(true);
     expect(passes({ none: ["side", "back", "iso"], front: body })).toBe(true);
@@ -22,13 +23,25 @@ describe("drawingMeasuresSchema", () => {
   });
 
   it("refuses any other list of views left out", () => {
-    for (const none of [[], ["front"], ["back"], ["iso"], ["back", "side"], ["side", "iso"], ["side", "side"], ["top"]])
+    for (const none of [
+      [],
+      ["front"],
+      ["iso"],
+      ["back", "iso"],
+      ["back", "side"],
+      ["side", "iso"],
+      ["side", "side"],
+      ["top"],
+    ])
       expect(refusedAt({ none }), none.join()).toContain(none[0] === "top" ? "none.0" : "none");
   });
 
   it("refuses a view that is neither measured nor left out, and one that is both", () => {
     expect(refusedAt({ side: body })).toEqual(["front"]);
     expect(refusedAt({ front: body })).toEqual(["side"]);
+    expect(refusedAt({ none: ["back"], front: body })).toEqual(["side"]);
+    expect(refusedAt({ none: ["back"], side: body })).toEqual(["front"]);
+    expect(refusedAt({ none: ["back"], ...whole })).toEqual(["back"]);
     expect(refusedAt({ none: ["side"], front: body })).toEqual(["back"]);
     expect(refusedAt({ none: ["side"], ...whole })).toEqual(["side"]);
     expect(refusedAt({ none: ["side", "back"], front: body, back: body })).toEqual(["back"]);
@@ -53,6 +66,22 @@ describe("drawingMeasuresSchema", () => {
     expect(refusedAt({ ...whole, iso: body })).toContain("iso");
     for (const length of [0, -1, Number.NaN, Number.POSITIVE_INFINITY])
       expect(refusedAt({ ...whole, iso: { of, length } }), String(length)).toEqual(["iso.length"]);
+  });
+
+  it("takes one choice with its reason, a class or a length", () => {
+    const reason = "Drawn rolled.";
+    for (const choice of [{ class: 400 }, { length: 475 }])
+      for (const set of [whole, { none: ["front", "side", "back"] }])
+        expect(passes({ ...set, chosen: { ...choice, reason } })).toBe(true);
+    for (const both of [{}, { class: 400, length: 475 }])
+      expect(refusedAt({ ...whole, chosen: { ...both, reason } })).toEqual(["chosen"]);
+    for (const wrong of [350, "400", 0])
+      expect(refusedAt({ ...whole, chosen: { class: wrong, reason } }), String(wrong)).toEqual(["chosen.class"]);
+    for (const wrong of [0, -475, 475.5, Number.POSITIVE_INFINITY])
+      expect(refusedAt({ ...whole, chosen: { length: wrong, reason } }), String(wrong)).toContain("chosen.length");
+    for (const blank of [undefined, "", " \n"])
+      expect(refusedAt({ ...whole, chosen: { length: 475, reason: blank } })).toEqual(["chosen.reason"]);
+    expect(refusedAt({ ...whole, chosen: { length: 475, reason, note: "x" } })).toEqual(["chosen"]);
   });
 
   it("refuses a field it does not know", () => {

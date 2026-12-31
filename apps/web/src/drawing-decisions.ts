@@ -2,22 +2,12 @@ import type { DrawingClass } from "./drawings.ts";
 
 /**
  * The sizes of one product that would fall in different classes, by slug, and the one class they share: the largest
- * size's, unless the owner set another (`reason`). Every other product's sizes land in one class anyway.
+ * size's. Every other product's sizes land in one class anyway, or the owner chose it in a bag's `measures.json`.
  */
 export const DRAWING_FAMILIES: readonly {
   readonly limit: DrawingClass;
   readonly bags: readonly string[];
-  readonly reason?: string;
 }[] = [
-  {
-    limit: 400,
-    bags: [
-      // One a line: side by side, the secret scan takes these two names for a key and its value.
-      "orbitkey-daily-tote-16l",
-      "orbitkey-daily-tote-21l",
-    ],
-    reason: "Owner, 26 Dec 2026: the 21L is 1 cm over the limit, and that alone would shrink both.",
-  },
   {
     limit: 400,
     bags: ["bellroy-venture-sling-6l", "bellroy-venture-sling-9l", "bellroy-venture-sling-10l"],
@@ -62,33 +52,3 @@ export const DRAWING_FAMILIES: readonly {
     bags: ["peak-design-outdoor-sling-2l", "peak-design-outdoor-sling-4l", "peak-design-outdoor-sling-7l"],
   },
 ];
-
-/**
- * The bags drawn at another height than the published one, by slug, with that height in mm. It sets the bag's class, its
- * scale and its height line; the specs keep the published figure.
- */
-export const DRAWN_HEIGHTS: Readonly<Record<string, number>> = {
-  // Owner, 27 Dec 2026: drawn rolled, about 475 mm, measured from the maker's photos by the published 280 mm width.
-  // The published 640 mm would draw it a third too wide.
-  "heimplanet-carry-essentials-commuter-pack-18l": 475,
-};
-
-/**
- * A ¾ is drawn with its longest inked side as long as the front's. A bag listed here keeps a size the owner approved
- * instead, given as a share of the front's (ADR-0061).
- */
-export const ISO_SHARES: Readonly<Record<string, number>> = {};
-
-/**
- * How long each state of a bag is drawn, in mm, by drawing folder: the front's body height, or a ¾'s longest inked side
- * where that is its only view. A state has no published size of its own in the catalogue, so its page prints none.
- */
-export const STATE_LENGTHS: Readonly<Record<string, number>> = {
-  // Piorama publishes no length at 46 L. Measured by the width of the front pocket, which is the same at every size: 582 mm
-  // against the published 406 mm at 31 L, and 653 mm against the published 813 mm at 62 L. This is halfway.
-  "piorama-adjustable-bag-a10-46l": 617,
-  // Published.
-  "piorama-adjustable-bag-a10-62l": 813,
-  // Measured against the published 311 mm width; Piorama publishes no size for the bag worn on the back.
-  "piorama-adjustable-bag-a10-backpack": 575,
-};

@@ -7,7 +7,7 @@ import type { PublicModel } from "@cj/schema";
 import { afterAll, beforeAll, expect, it } from "vitest";
 import { loadDrawings } from "../../build/drawings.ts";
 import { changed } from "../drawing-tables.ts";
-import { LENGTHS, ONE_SET_BAGS, SET_BAGS, STATE_BAG } from "./bags.ts";
+import { ONE_SET_BAGS, SET_BAGS, STATE_BAG } from "./bags.ts";
 import { madeUpTables, writeDrawings } from "./inputs.ts";
 
 const [pack, , pouch] = SET_BAGS as [PublicModel, PublicModel, PublicModel];
@@ -20,8 +20,14 @@ beforeAll(() => {
 afterAll(() => rmSync(dir, { recursive: true, force: true }));
 
 type Rows = PublicModel["drawings"];
-const load = (model: PublicModel, drawings: (rows: Rows) => Rows = (rows) => rows, lengths = LENGTHS) =>
-  loadDrawings(dir, [{ ...model, drawings: drawings(model.drawings) }], tables, {}, lengths);
+const load = (model: PublicModel, drawings: (rows: Rows) => Rows = (rows) => rows) =>
+  loadDrawings(dir, [{ ...model, drawings: drawings(model.drawings) }], tables);
+
+/** The bag loaded with other choices in some of its sets' `measures.json`. */
+const chosen = (model: PublicModel, choices: Record<string, object | undefined>) => {
+  const changes = Object.fromEntries(Object.entries(choices).map(([code, choice]) => [code, { chosen: choice }]));
+  return loadDrawings(dir, [model], { ...tables, measures: changed(tables.measures, changes) });
+};
 
 it("loads every set of a bag that has several", () => {
   expect(Object.keys(load(pouch).sets)).toEqual([
@@ -57,7 +63,7 @@ it("stops on a view too wide for a list only at the size a list draws", () => {
   // A body of 60 units in a frame of 440 or 620 makes the front far wider than a phone's row.
   const wide = (code: string) => () => {
     const measures = changed(tables.measures, { [code]: { front: { top: 200, bottom: 260 } } });
-    return loadDrawings(dir, [pack], { ...tables, measures }, {}, LENGTHS);
+    return loadDrawings(dir, [pack], { ...tables, measures });
   };
   expect(wide("example-roll")).toThrow(/example-roll-sketch-front.*px wide on a list, over the 305 px/);
   expect(wide("example-roll-open")).not.toThrow();
@@ -106,16 +112,66 @@ it("stops when a state loses a drawing or its length, and when another set is a 
   expect(() => load(STATE_BAG, (rows) => rows.filter(({ file }) => file !== front))).toThrow(
     /needs each of them whole/,
   );
-  const { "example-cinch-36l": _, ...others } = LENGTHS;
-  const long = (lengths: typeof LENGTHS) => () => load(STATE_BAG, undefined, lengths);
-  expect(long(others)).toThrow(/example-cinch-36l.*STATE_LENGTHS/);
-  for (const wrong of [0, -700, 700.5, Number.POSITIVE_INFINITY])
-    expect(long({ ...others, "example-cinch-36l": wrong }), String(wrong)).toThrow(/example-cinch-36l.*STATE_LENGTHS/);
-  for (const extra of [400, 0, -400])
-    expect(long({ ...LENGTHS, "example-cinch": extra }), String(extra)).toThrow(/example-cinch:.*STATE_LENGTHS/);
+  for (const lost of [undefined, { length: undefined, class: 600 }])
+    expect(() => chosen(STATE_BAG, { "example-cinch-36l": lost })).toThrow(/example-cinch-36l: .*needs its length/);
   const measures = changed(tables.measures, { "example-cinch": { none: ["front", "side", "back"] } });
   const rows = STATE_BAG.drawings.filter(({ view, state }) => state || view !== "front");
-  expect(() => loadDrawings(dir, [{ ...STATE_BAG, drawings: rows }], { ...tables, measures }, {}, LENGTHS)).toThrow(
+  expect(() => loadDrawings(dir, [{ ...STATE_BAG, drawings: rows }], { ...tables, measures })).toThrow(
     /example-cinch.*only a state/,
   );
+});
+
+it("takes the height or the class chosen in the bag's own set for every set of it but a state's", () => {
+  const length = { length: 320, reason: "Drawn rolled." };
+  const drawn = (model: PublicModel, choice: object) => {
+    const { sets, states } = chosen(model, { [tables.folders[model.slug] ?? ""]: choice });
+    return [...Object.values(sets), ...Object.values(states)].map(({ limit, drawnMm, lengthMm }) => [
+      limit,
+      drawnMm ?? lengthMm,
+    ]);
+  };
+  expect(drawn(pack, length)).toEqual([
+    [400, 320],
+    [400, 320],
+  ]);
+  // Its page opens on the version with a set of its own.
+  expect(
+    drawn({ ...pouch, builds: pouch.builds.toReversed() }, { class: 600, reason: "Beside its larger size." }),
+  ).toEqual([
+    [600, undefined],
+    [600, undefined],
+  ]);
+  expect(drawn(STATE_BAG, { class: 800, reason: "Beside its larger size." })).toEqual([
+    [800, undefined],
+    [800, 700],
+    [800, 560],
+  ]);
+});
+
+it("stops on a choice in the set of a version or of the size a bag expands to", () => {
+  for (const choice of [
+    { class: 400, reason: "x" },
+    { length: 400, reason: "x" },
+  ])
+    for (const [model, code] of [
+      [pouch, "example-pouch-white"],
+      [pack, "example-roll-open"],
+    ] as const)
+      expect(() => chosen(model, { [code]: choice }), code).toThrow(`${code}: "chosen" in measures.json belongs in`);
+});
+
+it("stops on a choice for a bag that publishes no size, which it could not change", () => {
+  for (const choice of [
+    { class: 400, reason: "x" },
+    { length: 400, reason: "x" },
+  ])
+    for (const model of [pouch, pack]) {
+      const code = tables.folders[model.slug] ?? "";
+      const builds = model.builds.map((build) => ({ ...build, dimensionsMm: null }));
+      const unsized = { ...model, builds: builds as unknown as PublicModel["builds"] };
+      expect(() => chosen(unsized, { [code]: undefined }), code).not.toThrow();
+      expect(() => chosen(unsized, { [code]: choice }), code).toThrow(
+        `${code}: "chosen" in measures.json has no effect`,
+      );
+    }
 });

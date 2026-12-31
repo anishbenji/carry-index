@@ -1,5 +1,5 @@
 import type { DrawingMeasures } from "@cj/schema";
-import { DRAWING_FAMILIES, DRAWN_HEIGHTS } from "./drawing-decisions.ts";
+import { DRAWING_FAMILIES } from "./drawing-decisions.ts";
 
 /** Required unless the set's `measures.json` leaves one out on purpose (`none`). */
 export const VIEWS = ["front", "side"] as const;
@@ -26,8 +26,6 @@ export interface Drawing {
   middle?: number;
   /** A front's body width over its body height, from its measured edges. Only on a bag wider than tall. */
   aspect?: number;
-  /** A ¾ view's row in `ISO_SHARES`. */
-  share?: number;
   /** A ¾ view's measured body length. */
   body?: number;
 }
@@ -76,20 +74,23 @@ export function sizeClass(mm: number): DrawingClass {
   return limit;
 }
 
-/** The one class every version of a bag is drawn in, or none when it publishes no size. */
+/** The one class every version of a bag is drawn in, or none when it publishes no size. `chosen` is its own set's. */
 export function drawingClass(
   slug: string,
   sizes: readonly ({ height: number; width: number } | null)[],
+  chosen?: DrawingMeasures["chosen"],
 ): DrawingClass | undefined {
-  const sides = sizes.flatMap((size) => (size ? [DRAWN_HEIGHTS[slug] ?? size.height, size.width] : []));
+  const family = DRAWING_FAMILIES.find(({ bags }) => bags.includes(slug));
+  if (family && chosen?.class) throw new Error(`${slug} has a class in its measures.json and in DRAWING_FAMILIES`);
+  const sides = sizes.flatMap((size) => (size ? [chosen?.length ?? size.height, size.width] : []));
   if (!sides.length) return undefined;
   const own = sizeClass(Math.max(...sides));
-  return DRAWING_FAMILIES.find(({ bags }) => bags.includes(slug))?.limit ?? own;
+  return chosen?.class ?? family?.limit ?? own;
 }
 
 /**
  * `limit` is the bag's class (`drawingClass`), the same for all its sets. Absent for a bag that publishes no size.
- * `drawnMm` is its row in `DRAWN_HEIGHTS`, and `lengthMm` a state's in `STATE_LENGTHS`.
+ * `drawnMm` is the height chosen for the bag, and `lengthMm` the length chosen for a state (`chosen` in `measures.json`).
  */
 interface SetSize {
   limit?: DrawingClass;

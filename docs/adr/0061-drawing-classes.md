@@ -7,9 +7,9 @@
 - **Sizes of one product share the largest one's scale.** A bag that expands takes its class from the size its page opens on.
 - One zoom serves a whole list, so bags can be compared by eye. A bag's own page draws it larger.
 - The angled view is as long as the front view. Where straps stand differently, the body is matched instead.
-- A bag drawn at another height than its published one is on a short list, and its page says so.
-- **Files hold what was measured, code holds what was decided.** The measurements are in `measures.json` beside each set's drawings, written by hand and
-  not published. The decisions, exceptions among them, are in one file, `apps/web/src/drawing-decisions.ts`.
+- A bag drawn at another height than its published one has the reason beside its drawings, and its page says so.
+- **What was measured or chosen for a bag stays beside its drawings,** in `measures.json`, written by hand and not published. A choice gives its reason.
+  Code holds only the list of products whose sizes share a class, `apps/web/src/drawing-decisions.ts`.
   [Who may change it](../deploy.md#who-merges-what).
 
 **Files.** A tool prepares each drawing once, at import. This repository holds only the prepared file, which the site serves unchanged, and a row with both files'

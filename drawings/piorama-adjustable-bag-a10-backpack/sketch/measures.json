@@ -1,4 +1,5 @@
 {
+  "chosen": { "length": 575, "reason": "Piorama publishes no size for the bag worn on the back. Measured against the published 311 mm width." },
   "front": { "of": "fba5c5dc", "top": 32, "bottom": 940, "middle": 299 },
   "side": { "of": "a7d01f93", "top": 32, "bottom": 932, "middle": 498 },
   "back": { "of": "de8cb077", "top": 31, "bottom": 926, "middle": 301 }

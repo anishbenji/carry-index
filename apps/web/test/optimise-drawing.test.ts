@@ -250,16 +250,19 @@ describe("optimiseSet", () => {
     Object.fromEntries(readdirSync(out).map((name) => [name, readFileSync(join(out, name), "utf8")]));
   const optimised = simplifyDrawing(view, 0.3);
 
-  it("imports just three views only for an explicitly absent side", () => {
-    const side = sketchName("abc", "side");
-    const three = () => optimiseSet("abc", folder, out, () => 10000, [], ["side"]);
-    rmSync(join(folder, side));
-    rmSync(join(out, side));
-    expect(() => optimiseSet("abc", folder, out, () => 10000)).toThrow(/sketch-side/);
+  it.each(["side", "back"] as const)("imports just three views only for an explicitly absent %s", (left) => {
+    const absent = sketchName("abc", left);
+    const three = () => optimiseSet("abc", folder, out, () => 10000, [], [left]);
+    rmSync(join(folder, absent));
+    rmSync(join(out, absent));
+    expect(() => optimiseSet("abc", folder, out, () => 10000)).toThrow(`${absent}: not in`);
     expect(three().fits).toBe(true);
-    expect(new Set(readdirSync(out))).toEqual(new Set(VIEWS.filter((name) => name !== side)));
-    writeFileSync(join(folder, side), view);
-    expect(three).toThrow(/conflicts/);
+    expect(new Set(readdirSync(out))).toEqual(new Set(VIEWS.filter((name) => name !== absent)));
+    writeFileSync(join(folder, absent), view);
+    expect(three).toThrow(`${absent}: conflicts`);
+    rmSync(join(folder, absent));
+    rmSync(join(folder, sketchName("abc", "iso")));
+    expect(three).toThrow(/sketch-iso/);
   });
 
   it("imports a front and ¾ alone only for an explicitly absent side and back", () => {
@@ -280,9 +283,11 @@ describe("optimiseSet", () => {
     mkdirSync(join(root, "drawings/abc/sketch"), { recursive: true });
     write({ front: { of: "00000000" } });
     expect(absentViews(root, "abc"), "every view drawn, though not all measured yet").toEqual([]);
-    write({ none: ["side", "back"] });
-    expect(absentViews(root, "abc")).toEqual(["side", "back"]);
-    for (const none of ["side", ["back"], ["top"]]) {
+    for (const none of [["back"], ["side", "back"]]) {
+      write({ none });
+      expect(absentViews(root, "abc")).toEqual(none);
+    }
+    for (const none of ["side", ["iso"], ["back", "side"], ["top"]]) {
       write({ none });
       expect(() => absentViews(root, "abc"), JSON.stringify(none)).toThrow("drawings/abc/sketch/measures.json: none");
     }

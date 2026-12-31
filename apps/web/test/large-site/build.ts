@@ -6,7 +6,6 @@ import solid from "@solidjs/vite-plugin";
 import { build } from "vite";
 import { PREPARED_ROWS, readRows, writeRows } from "../../build/prepared-drawings.ts";
 import { staticSite } from "../../build/static-site.ts";
-import { ISO_SHARES } from "../../src/drawing-decisions.ts";
 import viteConfig from "../../vite.config.ts";
 import { copied, folderOf, inList, syntheticCode } from "./names.ts";
 
@@ -61,9 +60,6 @@ for (let n = originals.length + 1; n <= Number(count); n++) {
   });
   writeFileSync(`${inputs}drawings/${copy}/sketch/${PREPARED_ROWS}`, writeRows(Object.fromEntries(copies)));
   drawn.push(copy);
-  // `export.ts` hands the build the copy's measures; this one figure of a drawing is a decision, kept in code.
-  const share = ISO_SHARES[code];
-  if (share) (ISO_SHARES as Record<string, number>)[copy] = share;
 }
 if (!drawn.length) throw new Error("no synthetic drawings");
 

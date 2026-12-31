@@ -116,16 +116,18 @@ drawn 192 px long on lists.
 | Large | 40 to 60 cm | 10 cm or 4 in |
 | Extra large | over 60, up to 80 cm | 10 cm or 4 in |
 
-- Sizes of one product share the largest one's class (`DRAWING_FAMILIES`). The owner may choose another, with a `reason`.
+- Sizes of one product share the largest one's class (`DRAWING_FAMILIES`). The owner may choose another (`class`).
 - A bag that expands uses the size its page opens on. Its larger size is drawn at the same scale, on its own page
   only.
 - The angled view's longest side is as long as the front's. Where straps or handles stand differently in the two views, the
   bodies match instead, each measured along its own long side without straps and handles (`length` in `measures.json`).
-  In a phone's row the angled view is at most 1.75 times as tall as the tallest other view. The owner may choose a share
-  instead (`ISO_SHARES`); no bag has one now.
-- A bag may be drawn at another height than published (`DRAWN_HEIGHTS`), with the reason, and its page says so. That height
+  In a phone's row the angled view is at most 1.75 times as tall as the tallest other view.
+- The owner may have a bag drawn at another height than published (`length`), and its page says so. That height
   sets its class, scale and height line; the specs keep the published size.
-- These choices are in `apps/web/src/drawing-decisions.ts`. [Who may merge them](deploy.md#who-merges-what).
+- **A choice is in the `measures.json` of the bag's own set,** the one all its versions and its larger size follow: `"chosen": { "class": 400, "reason": "…" }`,
+  or `length` in millimetres instead of `class`. It has one of the two, always with the reason. A state's set has only its own `length`. The build
+  stops on a choice anywhere else, one for a bag that publishes no size, a state without one, and a `class` on a bag in
+  `DRAWING_FAMILIES`. [Who may merge one](deploy.md#who-merges-what).
 - A bag's own page draws it up to 1.4 times larger. A list uses one zoom for every bag, smaller only on phones under 390 px
   wide. Under 900 px the views stand in one row that scrolls sideways.
 - The build stops on a view wider than 305 px on a list. On a bag's own page it draws all the views at scale
@@ -142,8 +144,8 @@ drawn 192 px long on lists.
 - a bag with one version may also be drawn **at the size it expands to**, when that size has a source. Then both sizes have a front, side,
   back, three-quarter and open view. The smaller size still sets sorting, ranks, charts and cards;
 - a bag with one version may also be drawn **in another state**, such as worn as a backpack or at a volume in between. Its caption is a volume or a word on
-  the schema's short list. The bag needs a published volume and size. The set may be a three-quarter view alone. Its length is in `STATE_LENGTHS`: the maker's, or measured against the
-  published size, with a comment that says which. It is drawn at the opening set's scale, so the two compare by eye. It shows only on the bag's own page, after the other sets, with no size printed.
+  the schema's short list. The bag needs a published volume and size. The set may be a three-quarter view alone. Its length is `chosen` in its `measures.json`: the maker's, or measured against the
+  published size, with a reason that says which. It is drawn at the opening set's scale, so the two compare by eye. It shows only on the bag's own page, after the other sets, with no size printed.
 
 **Measuring.** `drawings/<set>/sketch/measures.json` records where the body sits in each front, side and back view, in the raw drawing's units from the top left
 corner of its frame: its `top`, `bottom` and `middle`. The front of a bag wider than tall also has `left` and `right`. Side pockets count as body. Handles, straps, buckles,
@@ -173,6 +175,7 @@ unchanged:
 | `none` | Drawings the tools need | Measured |
 |---|---|---|
 | not given | front, side, back, three-quarter | front, side, back |
+| `["back"]` | front, side, three-quarter | front, side |
 | `["side"]` | front, back, three-quarter | front, back |
 | `["side", "back"]` | front, three-quarter | front |
 | `["side", "back", "iso"]` | front | front |
@@ -180,7 +183,7 @@ unchanged:
 
 A set with a side goes on the site once its front and side are approved; its back and three-quarter show where approved. A view that isn't approved is never read.
 
-No other list is allowed, so the back is left out only with the side. A view in `none` can't also be in the import folder, approved or measured. To add it later,
+No other list is allowed. A view in `none` can't also be in the import folder, approved or measured. To add it later,
 take it out of `none`, import it, have it approved and measure it. A set may also have up to three open views, each with a label.
 
 A drawing may use only the shapes and attributes on the tools' list: no styles, scripts, outside links, comments or white shapes. The limits
