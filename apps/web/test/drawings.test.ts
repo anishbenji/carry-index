@@ -1272,6 +1272,29 @@ describe("loadDrawings reads only the catalogue's approved drawings (35 r8, P1)"
     }
   });
 
+  it("accepts a front, side and ¾ for a set that declares its back absent, and no back then", async () => {
+    const { repo, done } = await fullRepo();
+    try {
+      const { rmSync } = await import("node:fs");
+      const bodies = { front: { top: 2, bottom: 18 }, side: { top: 5, bottom: 15 } };
+      const tables = filled(repo, { [code]: { none: ["back"], ...bodies } });
+      const approved = () => approvals(repo).filter((m) => m.slug === slug);
+      expect(() => loadDrawings(repo, approved(), tables)).toThrow(/back view conflicts/);
+      rmSync(repo + drawingFile(code, "back"));
+      prepareFixtures(repo);
+      const { sets, files } = loadDrawings(repo, approved(), tables);
+      const views = (["front", "side", "iso"] as const).map((view) => drawingFile(code, view));
+      expect(new Set(files.keys())).toEqual(new Set(views));
+      expect(sets[slug]?.back).toBeUndefined();
+      expect(sets[slug]?.front).toMatchObject({ scale: 1.25, below: 2 });
+      expect(sets[slug]?.side).toMatchObject({ scale: 2, below: 5 });
+      rmSync(repo + drawingFile(code, "side"));
+      expect(() => loadDrawings(repo, approved(), tables)).toThrow(/sketch-side/);
+    } finally {
+      done();
+    }
+  });
+
   it("accepts a front alone only for a set that declares its side, back and ¾ absent", async () => {
     const { repo, done } = await fullRepo();
     try {

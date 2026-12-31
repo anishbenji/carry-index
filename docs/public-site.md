@@ -175,6 +175,7 @@ unchanged:
 | `none` | Drawings the tools need | Measured |
 |---|---|---|
 | not given | front, side, back, three-quarter | front, side, back |
+| `["back"]` | front, side, three-quarter | front, side |
 | `["side"]` | front, back, three-quarter | front, back |
 | `["side", "back"]` | front, three-quarter | front |
 | `["side", "back", "iso"]` | front | front |
@@ -182,7 +183,7 @@ unchanged:
 
 A set with a side goes on the site once its front and side are approved; its back and three-quarter show where approved. A view that isn't approved is never read.
 
-No other list is allowed, so the back is left out only with the side. A view in `none` can't also be in the import folder, approved or measured. To add it later,
+No other list is allowed. A view in `none` can't also be in the import folder, approved or measured. To add it later,
 take it out of `none`, import it, have it approved and measure it. A set may also have up to three open views, each with a label.
 
 A drawing may use only the shapes and attributes on the tools' list: no styles, scripts, outside links, comments or white shapes. The limits

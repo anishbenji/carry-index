@@ -60,6 +60,23 @@ const panelsOf = (doc: Document) =>
     sizes: [...figure.querySelectorAll(".dim")].map(text),
   }));
 
+it("leaves no empty place on the page of a bag without a back", () => {
+  const [model] = ONE_SET_BAGS as [PublicModel];
+  const { back, ...drawing } = sets[openingKey(model)] as DrawingSet;
+  expect(back).toBeDefined();
+  mount(
+    () => <BagPage model={model} drawing={drawing} references={CATALOGUE.references} />,
+    (doc) => {
+      const rows = [...doc.querySelectorAll(".drawing-strip .dviews")];
+      expect(
+        rows.map((row) => [...row.querySelectorAll(".vw")].map((view) => text(view.querySelector(".vlab")))),
+      ).toEqual([["Front", "Side"], ["¾"]]);
+      for (const view of doc.querySelectorAll(".drawing-strip .vw"))
+        expect(view.querySelectorAll("img")).toHaveLength(1);
+    },
+  );
+});
+
 it("draws each version with its own set, in the switch's panes", () => {
   mount(bagPage(pouch), (doc) => {
     const [own, white, ...rest] = panelsOf(doc);
