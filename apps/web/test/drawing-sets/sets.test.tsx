@@ -6,7 +6,7 @@ import { sitePages } from "../../build/site.ts";
 import { BackpacksPage } from "../../src/BackpacksPage.tsx";
 import { cardHrefs } from "../../src/Card.tsx";
 import { combinedListings } from "../../src/directory.ts";
-import { drawingPanels, openingKey, pagePanels, setKey } from "../../src/drawing-sets.ts";
+import { drawingPanels, openingKey, pagePanels } from "../../src/drawing-sets.ts";
 import type { DrawingSet, PageSet } from "../../src/drawings.ts";
 import { BagPage } from "../../src/pages.tsx";
 import { sayBuild } from "../../src/scripts/controls-dom.ts";
@@ -31,8 +31,7 @@ const all = Object.entries(SETS).map(([key, { code, size, views }]) => {
     },
   ];
 });
-const isState = ([key]: (typeof all)[number]) =>
-  [STATE_BAG, LEVELS_BAG].some(({ slug, drawings }) => drawings.some((row) => row.state && key === setKey(slug, row)));
+const isState = ([key]: (typeof all)[number]) => LENGTHS[SETS[String(key)]?.code ?? ""] !== undefined;
 const sets: Record<string, DrawingSet> = Object.fromEntries(all.filter((entry) => !isState(entry)));
 const states: Record<string, PageSet> = Object.fromEntries(all.filter(isState));
 const text = (el: Element | null | undefined) => el?.textContent?.replace(/\s+/g, " ").trim();

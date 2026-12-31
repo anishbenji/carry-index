@@ -613,6 +613,11 @@ it("exports the sides of a bag's expansion levels, smallest first, and calls onl
   expect(captions(["large", "38 L"], ["heavy", "24 L", ["three-quarter"]])).toHaveLength(2);
   expect(() => captions(["large", "46 L"], ["heavy", "38 L"])).toThrow(/smallest first/);
   for (const volume of ["30 L", "24 L"]) expect(() => captions(["large", volume]), volume).toThrow(/smallest first/);
+  // An open view beside the side doesn't take it out of the levels.
+  expect(captions(["large", "38 L", ["side", "open"]])).toEqual(["38 L side", "38 L open"]);
+  expect(() => captions(["large", "24 L", ["side", "open"]])).toThrow(/smallest first/);
+  expect(() => captions(["large", "46 L", ["side", "open"]], ["heavy", "38 L"])).toThrow(/smallest first/);
+  expect(captions(["large", "Expanded", ["side", "open"]])).toHaveLength(2);
   expect(() => captions(["large", "Expanded"], ["heavy", "46 L"])).toThrow(/Expanded/);
   expect(() => captions(["large", "Expanded", ["front", "side"]])).toThrow(/Expanded/);
 });
@@ -700,6 +705,19 @@ it("exports the size a bag expands to only whole: its size, its check and its dr
     [{ text: MODEL }, /one version/],
   ] as const)
     expect(() => model(parts)).toThrow(reason);
+  const side = (state: string) => drawingSet("heavy", `state: ${state}`, ["side"]);
+  // Beside the full set, a lone side only of another level, and none above the volume the bag expands to.
+  expect(model({ rows: large() + side("38 L") })?.drawings.filter(({ state }) => state)).toHaveLength(1);
+  for (const [state, reason] of [
+    ["45 L", /already drawn/],
+    ["Expanded", /already drawn/],
+    ["46 L", /expands to 45 L/],
+  ] as const)
+    expect(() => model({ rows: large() + side(state) }), state).toThrow(reason);
+  const unsized = { size: "  expands_to_l: 45\n", check: check.replace(", expands_to_dims_cm", "") };
+  for (const state of ["38 L", "45 L", "Expanded"])
+    expect(() => model({ ...unsized, rows: side(state) }), state).not.toThrow();
+  expect(() => model({ ...unsized, rows: side("46 L") })).toThrow(/expands to 45 L/);
   for (const lost of EVERY_VIEW) {
     const rest = EVERY_VIEW.filter((view) => view !== lost);
     // The same view missing from both sizes, then from one of them.

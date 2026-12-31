@@ -1319,7 +1319,8 @@ export function loadDrawings(
       states[slug] = { side, ...extra };
     }
   }
-  // Opening its zips makes a bag deeper and no taller, so an expanded side stands as tall as the bag's own.
+  // Opening its zips makes a bag deeper and no taller, so an expanded side stands as tall as the bag's own. A state is one
+  // where its side is its only view to scale, as `drawingsOf` in the export has it.
   for (const [key, state] of Object.entries(states)) {
     if (state.front || !state.side) continue;
     const slug = bags.get(key)?.slug ?? "";

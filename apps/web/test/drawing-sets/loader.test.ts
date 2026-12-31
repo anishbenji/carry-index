@@ -156,6 +156,23 @@ it("stops when an expanded side is not drawn at the height of the bag's own", ()
   expect(drawnAt(470, 470)).not.toThrow();
 });
 
+it("holds an expanded side with an open view beside it to the same height", () => {
+  const file = (view: string) => `drawings/example-zip-52l/sketch/example-zip-52l-sketch-${view}.svg`;
+  const drawings: Rows = [
+    ...LEVELS_BAG.drawings,
+    { view: "side", file: file("side"), state: "52 L" },
+    { view: "open", file: file("open"), label: "Inside", state: "52 L" },
+  ];
+  const model = { ...LEVELS_BAG, drawings };
+  expect(load(model).states["example-zip-pack#52 L"]).toEqual({
+    limit: 600,
+    lengthMm: 500,
+    side: expect.anything(),
+    open: [expect.objectContaining({ label: "Inside" })],
+  });
+  expect(() => chosen(model, { "example-zip-52l": { length: 499, reason: "Made up." } })).toThrow(/must be 500,/);
+});
+
 it("draws the expanded side of a bag wider than tall as tall as the bag's own, to a fraction of a millimetre", () => {
   const [build] = LEVELS_BAG.builds;
   const wide = { ...LEVELS_BAG, builds: [{ ...build, dimensionsMm: { height: 290, width: 325, depth: 180 } }] };

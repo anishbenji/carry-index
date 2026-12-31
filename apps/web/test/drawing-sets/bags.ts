@@ -48,6 +48,8 @@ export const SETS: Readonly<Record<string, { code: string; size: Size; views?: r
   "example-zip-pack": { code: "example-zip", size: [500, 330, 180] },
   "example-zip-pack#38 L": { code: "example-zip-38l", size: [500, 330, 230], views: ["side"] },
   "example-zip-pack#46 L": { code: "example-zip-46l", size: [500, 330, 280], views: ["side"] },
+  // Not one of the bag's own rows: a level with an open view beside its side.
+  "example-zip-pack#52 L": { code: "example-zip-52l", size: [500, 330, 310], views: ["side", "open"] },
 };
 /** How long each state is drawn, in mm, by its folder. */
 export const LENGTHS: Readonly<Record<string, number>> = {
@@ -55,6 +57,7 @@ export const LENGTHS: Readonly<Record<string, number>> = {
   "example-cinch-backpack": 560,
   "example-zip-38l": 500,
   "example-zip-46l": 500,
+  "example-zip-52l": 500,
 };
 
 const rows = (key: string, only: Pick<PublicModel["drawings"][number], "version" | "expanded" | "state"> = {}) =>

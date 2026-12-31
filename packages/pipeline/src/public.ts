@@ -1510,7 +1510,9 @@ function drawingsOf(
       throw new InputError(`${slug}: a drawing state needs the bag's volume and its size`);
     if (state && new Set(rows.map((d) => (d.view === "open" ? d.file : d.view))).size !== rows.length)
       throw new InputError(`${slug}: a drawing state has a view twice`);
-    if (state && rows.every((d) => d.view === "side")) levels.push(state);
+    // As `loadDrawings` has it: a state whose only view to scale is its side, whatever open views stand beside it.
+    const scaled = rows.filter((d) => d.view !== "open" && d.view !== "packed");
+    if (state && scaled.every((d) => d.view === "side") && scaled.length) levels.push(state);
     if (version && !builds.some((b) => b.slug === version))
       throw new InputError(`${slug}: a drawing names unknown build ${version}`);
     const set = setDrawings(slug, rows, drawingFiles);
@@ -1530,6 +1532,13 @@ function drawingsOf(
   const volumes = [builds[0]?.capacityLitres ?? 0, ...levels.map(Number.parseFloat).filter(Number.isFinite)];
   if (levels.length && volumes.some((litres, i) => i > 0 && litres <= (volumes[i - 1] ?? 0)))
     throw new InputError(`${slug}: a bag's expanded sides go smallest first, each larger than the bag itself`);
+  const largest = builds[0]?.expandsTo?.litres;
+  if (largest && levels.some((level) => Number.parseFloat(level) > largest))
+    throw new InputError(
+      `${slug}: an expanded side is of more than the bag expands to, and it expands to ${largest} L`,
+    );
+  if (sets.has("expanded") && levels.some((level) => level === "Expanded" || Number.parseFloat(level) === largest))
+    throw new InputError(`${slug}: the side of the bag at the size it expands to is already drawn with its full set`);
   const grown = builds.some((b) => b.expandsTo?.size);
   if (grown !== sets.has("expanded"))
     throw new InputError(`${slug}: an expanded size and the drawings of it must be given together`);
