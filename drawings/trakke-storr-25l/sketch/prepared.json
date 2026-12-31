@@ -1,26 +1,38 @@
 {
-  "trakke-storr-25l-sketch-front.svg": {
-    "raw": "e76461e66848bc25b4a1fa9aa3f728f117de5db6a74fa965051e830b85896a7e",
-    "frame": [660, 1140, 1740, 2490],
+  "trakke-storr-25l-sketch-back.svg": {
+    "raw": "fec2e51f4c260b0d40ff1fa76a0074c53ca1ace372ee82fb1556b58d5fdba0ad",
+    "frame": [3, 3, 386, 441],
     "grid": 1,
-    "file": "19e940f80510f0f0ea37135a96777fe65b3cfcc2aea232784164581b8c380f8a"
+    "file": "42230bd4ab37bf38a3b7d180f8da2fe7509e364520c40f62944b0bbd94d90c8a"
+  },
+  "trakke-storr-25l-sketch-front.svg": {
+    "raw": "7c849e14156db3cd4cf7455731cba2fbf676be5f13d19aec542b52dc398cb740",
+    "frame": [220, 380, 580, 830],
+    "grid": 1,
+    "file": "02d576b31bbf0cdb26cd11d8d8cfda53c74dca339d3db7cb14d3b7b0dc21b11d"
   },
   "trakke-storr-25l-sketch-iso.svg": {
-    "raw": "db57e3053bc10185a5804713fd37b33c1e90a59a2266e1f82f9abf1b39c79833",
-    "frame": [720, 840, 1680, 2370],
+    "raw": "c7f6f6010737193bc5c8e2e0f0651b0141821958e960de3f0e0b7289eb0f1897",
+    "frame": [240, 280, 560, 790],
     "grid": 1,
-    "file": "d2f2d5f64d561c62bc96b09efe55b21ac4126f223f89471090412960bedf3a3f"
+    "file": "05325a2220dbec1bf08dd94e0d6df4d2234f638bedd8caeb779fc3438da84f3c"
+  },
+  "trakke-storr-25l-sketch-open-2.svg": {
+    "raw": "a5c043fbb9af62a72246d69d791598032bd795d4a27592fb0f14ee3cfc4cc4fa",
+    "frame": [10, -55, 1180, 2860],
+    "grid": 1,
+    "file": "796da803fb0aa861bf3db5f7b693c7ee5709324e578cc9a80cf4f82765dacf61"
   },
   "trakke-storr-25l-sketch-open.svg": {
-    "raw": "0dde8609c21027f42c3f6c164648e00d4f31dd817ead6a27534e1acde12c01b4",
-    "frame": [225, 360, 2475, 3690],
+    "raw": "1fd7333b5a0e1c426edde456988c2d8c670a64b328cb7e3bccd669aab093be17",
+    "frame": [75, 120, 825, 1230],
     "grid": 1,
-    "file": "ecd752f14762f4c38b3bf00e9e96077eff39b41928b96c32e61496e1d0296efc"
+    "file": "64a3e9a3696794c24aa06ccb27170cd7166126734ddc332839190b0a1ae44d71"
   },
   "trakke-storr-25l-sketch-side.svg": {
-    "raw": "139d677251734bf0fb7c50eb9d221420e07334557410b58ec638732fcea3751e",
-    "frame": [1512, 1200, 1200, 2370],
+    "raw": "a31cd8fb85e87cba64b6c5d2e13f46d0d6d5a319e116751dc1db563c262c41b4",
+    "frame": [504, 400, 400, 790],
     "grid": 1,
-    "file": "6359d04a39c87bfea2abedeaa977dcc667c773c3e6b6e6190551e158d177b05f"
+    "file": "c92af91ced4820ff58451c02f59c2bdfc9d5bdc2e5461a0ae990b2a047cc3123"
   }
 }

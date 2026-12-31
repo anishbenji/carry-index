@@ -1,5 +1,5 @@
 {
-  "none": ["back"],
-  "front": { "of": "c1790a65", "top": 245, "bottom": 2410, "middle": 866 },
-  "side": { "of": "801a742a", "top": 222, "bottom": 2289, "middle": 583 }
+  "front": { "of": "71bc8b56", "top": 82, "bottom": 803, "middle": 286 },
+  "side": { "of": "72609ef2", "top": 74, "bottom": 762, "middle": 193 },
+  "back": { "of": "cda06e93", "top": 38, "bottom": 427, "middle": 191 }
 }
