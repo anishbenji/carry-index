@@ -12,6 +12,265 @@ when that release's production deploy step finished. A release that changes noth
 Changes merged since the last release are described in [docs/changes/](docs/changes/), one file per change, until
 the release that deploys them lists them here.
 
+## [2026.12.31.2] - 2026-12-31
+
+Deployed 00:58 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/52820489384/attempts/2)).
+
+### Fixed
+
+- The Fyro Citta Backpack 18L's front drawing stands upright.
+
+## [2026.12.31.1] - 2026-12-31
+
+Deployed 00:19 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/52813152095/attempts/2)).
+
+### Added
+
+- The Rework Toshi Sling 6L V2's page now has 8 photos of the X-Pac version: front, three-quarter, side, back, the main compartment, the front pocket, the underside straps, and the fabric and zip pulls.
+- The Aer Day Sling 4 Max's page now has 7 photos of the Ultra version: front, three-quarter, side, back, the main compartment, the front pocket, and the fabric and zip pulls.
+
+## [2026.12.30.10] - 2026-12-30
+
+Deployed 23:36 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/52807015160/attempts/1)).
+
+### Added
+
+- Where a maker’s own pounds, ounces, inches or centimetres are too far from the figure we show, the page now says what the maker prints, such as “its page prints 0.6 lb”. It covers 18 bags, among them the ALPAKA Elements Tech Case Mini, Peak Design Outdoor Backpack 18L and Osprey Daylite Duffel 45L.
+
+### Changed
+
+- The Tortuga Superlite Daily, Aer Flight Pack 3 and Topo Designs Rover Pack Mini 10L show the grams their makers print: 700 g, 1,500 g and 430 g. They were our conversions from pounds or ounces.
+- The Osprey Daylite Carry-On 44L shows 2.33 lb, from the pounds Osprey prints; it was 2.34 lb, converted from grams.
+- The weight of the Cotopaxi Allpa 18L Daypack is credited to REI, which prints 1 lb 6 oz.
+
+## [2026.12.30.9] - 2026-12-30
+
+Deployed 22:50 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/52788604824/attempts/2)).
+
+### Changed
+
+- A weight, size, laptop size or opening now links to the bag's page on the brand's main site where that page gives it, instead of a regional store or a shop. The figures are the same.
+
+## [2026.12.30.8] - 2026-12-30
+
+Deployed 18:42 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/52754750630/attempts/1)).
+
+### Added
+
+- The Piorama Adjustable Bag A10's page shows the bag at 46 L and 62 L and worn as a backpack, drawn at the same scale as the bag at 31 L.
+
+## [2026.12.30.7] - 2026-12-30
+
+Deployed 18:07 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/52749345629/attempts/1)).
+
+A bag's page can now show the bag in another state, such as worn as a backpack or partly expanded, beside its usual drawings.
+
+Where a maker's pounds and grams, or inches and centimetres, disagree by more than 4%, a bag's page can now say what the maker prints beside our figure and link to that page. The records that need it follow.
+
+### Added
+
+- Polyester backpacks have a page of their own at `/backpacks/polyester`, with the same filters, sorting, weight chart and comparison table as the other fabrics. The backpacks page and the polyester fabric note link to it.
+
+### Changed
+
+- The links at the foot of every page now include Backpacks, Totes and Duffels, beside Slings and Pouches.
+
+## [2026.12.30.6] - 2026-12-30
+
+Deployed 13:54 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/52709525997/attempts/1)).
+
+A backpack now joins the UHMWPE backpacks when UHMWPE is the recorded fibre of one of its main fabrics, instead of by a mark typed on every fabric. The list keeps the same 35 versions.
+
+Every link to a shop, maker, review or video now follows one rule for what may come after the "?" in its address, where each shop had its own list. Tracking tags, access tokens and anything unknown still stop the build.
+
+### Added
+
+- For and Against points, each with its sources, on eight more bags from Black Ember, CODEOFBELL, EVERGOODS, GORUCK, HEIMPLANET, Matador, Osprey and tomtoc.
+- One more point on the Osprey Farpoint 40: locking the main zip.
+
+## [2026.12.30.5] - 2026-12-30
+
+Deployed 09:04 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/52670174053/attempts/1)).
+
+### Changed
+
+- Air Tahiti applies one size and weight allowance to a cabin bag and personal item together. The airline table shows the shared limits for Economy and Premium.
+- Ten airlines show a 30 December 2026 cabin-baggage check date. Avianca links to its current baggage page.
+- Avianca shows the inches and pounds it prints, and Air Premia the pounds.
+
+## [2026.12.30.4] - 2026-12-30
+
+Deployed 08:29 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/52665813881/attempts/1)).
+
+No change to the site. Each drawing is now made ready for the site once, when it is imported, instead of in every build, and the site publishes that file as it is. The open view of the Cotopaxi Allpa 42L is written a little more exactly, a difference too small to see.
+
+## [2026.12.30.3] - 2026-12-30
+
+Deployed 05:21 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/52637898641/attempts/1)).
+
+The build now refuses a bag drawing with a white or near-white shape or line, which dark mode would turn into a dark block over the lines behind it.
+
+Tests no longer retype the site's bags: which bags and versions exist, which chart marks overlap,
+which bags have no name on a chart, which drawings are crowded. General rules and the bag files replace the lists.
+
+The browser test that follows every link on the content pages now runs in parts, three today, so each takes less time. Each part grows a little with new bags until another is added, at every 150 sets of drawings.
+
+Scripts and page size rules that nothing uses any more are gone: the first data import, an
+older airline report, and the limits for two kinds of page the site does not have.
+
+### Changed
+
+- Bag pages that take their description from EVERGOODS now say "From EVERGOODS", worded as for every other maker.
+
+## [2026.12.30.2] - 2026-12-30
+
+Deployed 00:50 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/52592187913/attempts/1)).
+
+No change to the site. A review site whose own name repeats a word, such as "Half Half Travel", now passes the check for doubled words without being typed into it. A doubled word in our own sentences still stops the build, also right beside such a name.
+
+## [2026.12.30.1] - 2026-12-30
+
+Deployed 00:17 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/52586739032/attempts/1)).
+
+### Changed
+
+- A bag that expands shows its whole range of volumes, such as "35–45 L", in its At a glance line, on the page of all bags
+  and in its sharing picture.
+- The volume filter finds a bag that expands at either size and anywhere between.
+- On a bag that expands, the At a glance line says which volume its weight per litre is for, such as "128.8 g/L at 4 L".
+- On the page of all bags, a volume that does not fit beside the bag's name sits under it at the right edge, in line
+  with the other volumes.
+
+## [2026.12.29.14] - 2026-12-29
+
+Deployed 23:17 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/52575852668/attempts/1)).
+
+### Added
+
+- Six Moon Designs, a new maker, with the All Day Carry V2 35L and 45L.
+- Peak Design Outdoor Sling 2L, 4L and 7L, and ALPAKA Essential Backpack 16L and Essential Backpack Pro 22L.
+- TOM BIHN Bixi and Luminary 15, Topo Designs Global Travel Bag 30L and Aer Travel Pack 4 Remix.
+- tomtoc Navigator-T66 Liteway 28L and 40L, Navigator-T67 38L, Terra-A27 Portable Pouch, and the Light-T12 Electronic Accessory Pouch in 1L and 1.8L, each with its Pro version.
+- BAGSMART Faro 29L, Blast 28L, Faro Light Backpack and Blast 4.5L Hanging Toiletry Bag.
+- Nomatic System Travel Backpack 41L, Travel Duffel Bag 40L, System Hybrid Sling 3L and Travel Pouch 0.4L, and Pioneer Carry Global Pouch XL.
+- Each has its specs, sources and line drawings.
+- Pouches now fill two pages, with a comparison table on a page of its own.
+
+### Changed
+
+- The BAGSMART Blast 38L is now listed as ultralight, beside the new 28L. It was listed as structured.
+- "Nylon by maker" adds Six Moon Designs and tomtoc, BAGSMART's fluor-free CORDURA nylon, Pioneer Carry's Baby Ballistic nylon, and Peak Design's Terra Shell on the Outdoor Slings.
+- "Polyester by maker" adds fabrics from tomtoc, BAGSMART and Nomatic.
+- Links to ALPAKA's shop open the fabric listed on the page, where one shop page sells the bag in several fabrics.
+
+## [2026.12.29.13] - 2026-12-29
+
+Deployed 22:06 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/52561731433/attempts/2)).
+
+A page may now be up to 39,999 bytes if it lists bags and up to 18,000 bytes if it does not, compressed, in place of five separate limits.
+
+The tests that build small versions of the site no longer draw every bag again or write every bag's page, and one that runs late no longer upsets the next.
+
+### Changed
+
+- Japan Airlines’ international cabin baggage rules show a 29 December 2026 check date.
+- The Thai Airways and ITA Airways entries link to the airlines’ current carry-on baggage pages.
+- Korean Air and Turkish Airlines explain that allowances can vary by route. Saudia shows its published inch dimensions and the exception for flights to Saudi Arabia from the US or Canada. Norwegian lists the underseat requirement and the 15 kg shared allowance on Flex. All four show a 29 December 2026 check date.
+- Twelve more airlines show a 29 December 2026 check date. The table clarifies regional allowances for Air Caraïbes and Cayman Airways, Aer Lingus’s within-Europe fares, China Eastern’s underseat reference size, and how Thai Airways’ side limits compare with its total.
+- Air India Express’s entry distinguishes the single domestic cabin bag from the additional underseat item allowed on international flights.
+
+## [2026.12.29.12] - 2026-12-29
+
+Deployed 21:06 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/52551676574/attempts/1)).
+
+### Added
+
+- For and Against points, each with its sources, on 23 more bags from BAGSMART, Cotopaxi, EVERGOODS, GORUCK, Matador, Moment, Osprey, Patagonia, Peak Design, Pioneer Carry, TOM BIHN and tomtoc.
+- Three more points on two Patagonia bags: carrying the Black Hole Duffel 40L on your back, and getting a laptop out of the Black Hole Micro MLC 22L at airport security.
+
+## [2026.12.29.11] - 2026-12-29
+
+Deployed 20:37 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/52545713160/attempts/1)).
+
+The browser tests now hold for a list of pouches on one page or on two.
+
+### Changed
+
+- On backpack pages and lists, a bag past the ten lightest now says which part of the list its weight is in, such as "In the lightest 20% of backpacks listed" or "In the heaviest 30% of backpacks listed".
+- The airline list on a bag page opens with one download fewer.
+- Lists and bag pages download a much smaller file for their airline results.
+
+## [2026.12.29.10] - 2026-12-29
+
+Deployed 20:08 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/52540594313/attempts/1)).
+
+The browser tests that open every bag's page are shared out by the number of bags, at most 25 sets of drawings to a part, and the list of approved test setups names each of them once.
+
+The browser test that swipes a weight chart on a phone now holds the finger still before it
+lifts, so the page always stops where the swipe does.
+
+### Added
+
+- Nomatic, a new maker, with the System Travel Backpack 31L.
+- Peak Design Outdoor Backpack 18L, 25L and 45L, Bellroy Lite Daypack 20L and Lite Ready Pack 18L, and GORUCK GR3 45L.
+- ALPAKA Elements Backpack Pro 24L and EVERGOODS CIVIC Daily Tote 24L.
+- Each has its specs, sources and line drawings.
+
+### Changed
+
+- "Nylon by maker" adds Peak Design's Terra Shell 210D ripstop.
+- "Polyester by maker" adds ALPAKA's Axoflux 600D.
+
+## [2026.12.29.9] - 2026-12-29
+
+Deployed 18:59 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/52528275891/attempts/1)).
+
+### Changed
+
+- The backpacks page keeps up better while it loads on slower phones: the details for the other pages of bags are read
+  in small steps. The page looks the same.
+
+## [2026.12.29.8] - 2026-12-29
+
+Deployed 18:40 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/52525036326/attempts/1)).
+
+A browser test of the bag lists waits for the first card's drawings to finish loading before it checks how they load, and a test that opens every bag's page is shared out by the number of bags, so it takes no longer as bags are added.
+
+### Added
+
+- Polyester by maker (`/fabrics/polyester-makers`): each maker's exact polyester fabrics and the bags on them, with the
+  notes and sources on makers' own polyesters, set out like Nylon by maker.
+
+### Changed
+
+- The polyester note links to each maker on the new page, where its notes on makers' own polyesters and its list of bags
+  now are.
+- On a bag page, a polyester the maker calls its own, such as FortiWeave, links straight to that maker on the new page.
+
+## [2026.12.29.7] - 2026-12-29
+
+Deployed 12:29 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/52466921527/attempts/1)).
+
+This adds releases 2026.12.28.9 to 2026.12.29.6 to the changelog.
+
+Building the catalogue reads each bag's data file once instead of twice, so the build and its checks take less time.
+
+The build now accepts two more kinds of shop link: ALPAKA links that open a chosen version of a bag, and Peak Design links that open the 2, 4 or 7 litre size.
+
+The check for doubled words now lets through the name of one review site, "Half Half Travel"; "half half" anywhere else still stops the build.
+
+The site's packages move to newer releases (Solid, Cloudflare types and the page speed checker).
+
+### Added
+
+- For and Against points, each with its sources, on 27 bags from Able Carry, Aer, ALPAKA, Bellroy, Cotopaxi, Matador, Mission Workshop, Mystery Ranch, Orbitkey, Patagonia, Thule, TOM BIHN and Tortuga.
+
+### Fixed
+
+- The Patagonia Black Hole Micro MLC 22L is now listed with its laptop sleeve inside the main compartment.
+- The summary kept with OutdoorGearLab’s review of the Micro MLC now describes that bag. It quoted praise meant for another one.
+- The Tortuga Daily Carry Pro’s description no longer gives a size for the tablet it holds.
+
 ## [2026.12.29.6] - 2026-12-29
 
 Deployed 08:27 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/52435227870/attempts/2)). A redeploy of the same commit as 2026.12.29.5; no change to the site.
@@ -4936,7 +5195,27 @@ Deployed 15:46 IST. The first deployment, with no pages yet.
   data and only allowed files go out. A release is a build whose production deploy succeeded.
 - Security headers on every response.
 
-[Unreleased]: https://github.com/anishbenji/carry-index/compare/6028331...main
+[Unreleased]: https://github.com/anishbenji/carry-index/compare/fa63c72...main
+[2026.12.31.2]: https://github.com/anishbenji/carry-index/compare/1d53a35...fa63c72
+[2026.12.31.1]: https://github.com/anishbenji/carry-index/compare/201bbd0...1d53a35
+[2026.12.30.10]: https://github.com/anishbenji/carry-index/compare/a019268...201bbd0
+[2026.12.30.9]: https://github.com/anishbenji/carry-index/compare/8d3f0ba...a019268
+[2026.12.30.8]: https://github.com/anishbenji/carry-index/compare/2d42f7a...8d3f0ba
+[2026.12.30.7]: https://github.com/anishbenji/carry-index/compare/cd63efb...2d42f7a
+[2026.12.30.6]: https://github.com/anishbenji/carry-index/compare/8ef6a05...cd63efb
+[2026.12.30.5]: https://github.com/anishbenji/carry-index/compare/8c72229...8ef6a05
+[2026.12.30.4]: https://github.com/anishbenji/carry-index/compare/abe57ea...8c72229
+[2026.12.30.3]: https://github.com/anishbenji/carry-index/compare/3eb0328...abe57ea
+[2026.12.30.2]: https://github.com/anishbenji/carry-index/compare/e639df6...3eb0328
+[2026.12.30.1]: https://github.com/anishbenji/carry-index/compare/844c04b...e639df6
+[2026.12.29.14]: https://github.com/anishbenji/carry-index/compare/1fda90e...844c04b
+[2026.12.29.13]: https://github.com/anishbenji/carry-index/compare/4db16db...1fda90e
+[2026.12.29.12]: https://github.com/anishbenji/carry-index/compare/4e56740...4db16db
+[2026.12.29.11]: https://github.com/anishbenji/carry-index/compare/96bf93d...4e56740
+[2026.12.29.10]: https://github.com/anishbenji/carry-index/compare/eb2dca2...96bf93d
+[2026.12.29.9]: https://github.com/anishbenji/carry-index/compare/552068e...eb2dca2
+[2026.12.29.8]: https://github.com/anishbenji/carry-index/compare/e03851a...552068e
+[2026.12.29.7]: https://github.com/anishbenji/carry-index/compare/6028331...e03851a
 [2026.12.29.6]: https://github.com/anishbenji/carry-index/actions/runs/52435227870/attempts/2
 [2026.12.29.5]: https://github.com/anishbenji/carry-index/compare/78cb565...6028331
 [2026.12.29.4]: https://github.com/anishbenji/carry-index/compare/d6dfff3...78cb565

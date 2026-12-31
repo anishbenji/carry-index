@@ -1,67 +1,23 @@
-import { existsSync, readdirSync, readFileSync } from "node:fs";
-import { createRequire } from "node:module";
+import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import type { DrawingInputs, DrawingMeasures } from "@cj/schema";
-import { inputReader } from "../../../packages/deploy/src/repo-read.ts";
 import type { DrawingTables } from "../build/drawing-tables.ts";
 import type { PreparedRows } from "../build/prepared-drawings.ts";
 import { measureMark, PREPARED_ROWS, readRows } from "../build/prepared-drawings.ts";
-import { setKey } from "../src/drawing-sets.ts";
+import { realDrawings } from "./real-drawings.ts";
 
-const REPO = new URL("../../../", import.meta.url).pathname;
+const { recorded, tables } = realDrawings();
 
-export interface DrawingRecord {
-  file: string;
-  view: string;
-  version?: string;
-  expanded?: true;
-  state?: string;
-}
+/** The drawings every bag's record names, by their set's key. */
+export const RECORDED = recorded;
 
-/**
- * The drawings every bag's record names, by their set's key. Read from the records themselves, not through the export,
- * so that a test holds the export and the build to them.
- */
-export const RECORDED: ReadonlyMap<string, readonly DrawingRecord[]> = (() => {
-  const { parse } = createRequire(join(REPO, "packages/pipeline/package.json"))("yaml") as {
-    parse(text: string): { model: { id: string; drawings?: DrawingRecord[] } };
-  };
-  const rows = new Map<string, DrawingRecord[]>();
-  for (const path of readdirSync(join(REPO, "data/bags"), { recursive: true, encoding: "utf8" }).sort()) {
-    if (!path.endsWith(".yaml")) continue;
-    // The bag comes before its versions, which are most of the file and hold no drawing.
-    const [bag = ""] = readFileSync(join(REPO, "data/bags", path), "utf8").split(/^variants:/m);
-    const { model } = parse(bag);
-    for (const row of model.drawings ?? []) {
-      const key = setKey(model.id, row);
-      rows.set(key, [...(rows.get(key) ?? []), row]);
-    }
-  }
-  return rows;
-})();
+export const REAL: DrawingTables = tables;
 
 /** Each set's folder under `drawings/`, by its key. */
-export const DRAWINGS: Readonly<Record<string, string>> = Object.fromEntries(
-  [...RECORDED].map(([key, [first]]) => [key, first?.file.split("/")[1] ?? ""]),
-);
+export const DRAWINGS = REAL.folders;
 
-/** What was measured in each folder's drawings, read as the build reads it: no links, a size limit. */
-export const MEASURES: Readonly<Record<string, DrawingMeasures>> = (() => {
-  const drawings = inputReader(REPO, "drawings");
-  const read = (code: string): DrawingMeasures => {
-    const path = `${code}/sketch/measures.json`;
-    const text = drawings.read(path);
-    try {
-      return JSON.parse(text);
-    } catch {
-      // The parser's own message repeats some of the file's text.
-      throw new Error(`drawings/${path}: is not valid JSON`);
-    }
-  };
-  return Object.fromEntries(Object.values(DRAWINGS).map((code) => [code, read(code)]));
-})();
-
-export const REAL: DrawingTables = { folders: DRAWINGS, measures: MEASURES };
+/** What was measured in each folder's drawings. */
+export const MEASURES = REAL.measures;
 
 /** The same as the export hands them to the build. A made-up exporter adds its own bags' to these. */
 export const REAL_INPUTS: DrawingInputs = {

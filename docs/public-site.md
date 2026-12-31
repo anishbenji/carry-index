@@ -120,7 +120,8 @@ drawn 192 px long on lists.
 - A bag that expands uses the size its page opens on. Its larger size is drawn at the same scale, on its own page
   only.
 - The angled view's longest side is as long as the front's. Where the straps stand differently in the two views, the
-  bodies match instead (`length` in `measures.json`). The owner may choose a share instead (`ISO_SHARES`).
+  bodies match instead (`length` in `measures.json`). The owner may choose a share instead (`ISO_SHARES`); no bag has
+  one now.
 - A bag may be drawn at another height than published (`DRAWN_HEIGHTS`), with the reason, and its page says so.
 - These choices are in `apps/web/src/drawing-decisions.ts`. [Who may merge them](deploy.md#who-merges-what).
 - A bag's own page draws it up to 1.4 times larger. A list uses one zoom for every bag. On a phone the views stand in one row that

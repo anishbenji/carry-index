@@ -73,19 +73,10 @@ export const DRAWN_HEIGHTS: Readonly<Record<string, number>> = {
 };
 
 /**
- * A ¾ is drawn with its longest inked side as long as the front's. These keep the size the owner approved on 23 and 24
- * Dec 2026 instead, given as a share of the front's (ADR-0061).
+ * A ¾ is drawn with its longest inked side as long as the front's. A bag listed here keeps a size the owner approved
+ * instead, given as a share of the front's (ADR-0061).
  */
-export const ISO_SHARES: Readonly<Record<string, number>> = {
-  "alpaka-pivot-duffel-28l": 1.191,
-  "bellroy-venture-ready-duffel-40l": 0.887,
-  "bellroy-venture-ready-sling-2-5l": 0.754,
-  "bellroy-venture-ready-sling-4l": 0.819,
-  "bellroy-venture-sling-10l": 0.757,
-  "peak-design-travel-duffel-35l": 0.891,
-  "peak-design-travel-duffel-50l": 1.166,
-  "thule-aion-duffel-35l": 0.821,
-};
+export const ISO_SHARES: Readonly<Record<string, number>> = {};
 
 /**
  * How long each state of a bag is drawn, in mm, by drawing folder: the front's body height, or a ¾'s longest inked side
