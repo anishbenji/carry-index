@@ -1,14 +1,14 @@
 [
   {
     "airline": "Aegean Airlines",
-    "checked": "2026-11-15",
-    "evidence": "0276e060259d703335d24b2326b75441d54b24e76107961434086fb34b0af0fc",
+    "checked": "2027-01-01",
+    "evidence": "bdd48442b7418e6bfa9e48d9b8da22eab99ac070a316ca49add9ff29dbfbaa65",
     "co": {
-      "size": "Airbus only",
+      "size": "Airbus · turboprops 55 × 40 × 23 cm (≈21.7 × 15.7 × 9.1 in) · Light fare: this or a personal item, not both",
       "weight": ""
     },
     "pi": {
-      "size": "handbag or laptop case",
+      "size": "handbag or laptop case · Light fare: this or a carry-on, not both",
       "weight": ""
     }
   },

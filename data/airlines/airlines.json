@@ -11,14 +11,16 @@
     25
    ],
    "l": null,
-   "kg": null,
+   "kg": 8,
    "units": {
     "printed": {
      "d": [
       "metric"
      ],
      "l": null,
-     "kg": null
+     "kg": [
+      "metric"
+     ]
     },
     "d_in": [
      22,
@@ -26,11 +28,12 @@
      9.8
     ],
     "l_in": null,
-    "lb": null,
+    "lb": 17.6,
     "converted": [
-     "d_in"
+     "d_in",
+     "lb"
     ],
-    "read": "2026-12-18",
+    "read": "2027-01-01",
     "from": "page"
    }
   },
@@ -60,10 +63,10 @@
    "pi": [],
    "gen": []
   },
-  "src": "https://en.aegeanair.com/travel-info/travelling-with-aegean/baggage/cabin-baggage/",
-  "v": "2026-11-15",
+  "src": "https://en.aegeanair.com/travel-info/travelling-with-aegean/baggage/baggage-allowance/",
+  "v": "2027-01-01",
   "seed": "August 28, 2025",
-  "quote": "Airbus fleet: 56 cm x 45 cm x 25 cm; Turboprop fleet: 55 cm x 40 cm x 23 cm. Personal item: Women's/men's handbag or thin laptop case."
+  "quote": "Personal Item. Women’s/men’s handbag or thin laptop case. 1 personal item placed under the seat … Max dimensions: Airbus fleet: 56 cm x 45 cm x 25 cm. Turboprop fleet:55 cm x 40 cm x 23 cm … 1 carry-on bag up to 8kg … Chrome note: Light allows “1 piece (in total)”, with “OR” before the carry-on bag."
  },
  {
   "n": "Aer Lingus",

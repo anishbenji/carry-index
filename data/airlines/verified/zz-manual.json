@@ -4594,5 +4594,71 @@
   "checked": "2027-01-01",
   "status": "verified",
   "by": "manual (Chrome reading)"
+ },
+ {
+  "name": "Aegean Airlines",
+  "region": [
+   "Europe"
+  ],
+  "carryOn": {
+   "dims_cm": [
+    56,
+    45,
+    25
+   ],
+   "linear_cm": null,
+   "weight_kg": 8,
+   "units": {
+    "printed": {
+     "d": [
+      "metric"
+     ],
+     "l": null,
+     "kg": [
+      "metric"
+     ]
+    },
+    "d_in": [
+     22,
+     17.7,
+     9.8
+    ],
+    "l_in": null,
+    "lb": 17.6,
+    "converted": [
+     "d_in",
+     "lb"
+    ],
+    "read": "2027-01-01",
+    "from": "page"
+   }
+  },
+  "personal": {
+   "dims_cm": null,
+   "linear_cm": null,
+   "weight_kg": null,
+   "underSeatOnly": true,
+   "allowed": true,
+   "units": {
+    "printed": {
+     "d": null,
+     "l": null,
+     "kg": null
+    },
+    "d_in": null,
+    "l_in": null,
+    "lb": null,
+    "converted": [],
+    "read": "2026-11-15",
+    "from": "page"
+   }
+  },
+  "combined_kg": null,
+  "fareNote": "Light fare allows one piece in total, a personal item or a carry-on. Other fares allow two pieces.",
+  "source": "https://en.aegeanair.com/travel-info/travelling-with-aegean/baggage/baggage-allowance/",
+  "quote": "Personal Item. Women’s/men’s handbag or thin laptop case. 1 personal item placed under the seat … Max dimensions: Airbus fleet: 56 cm x 45 cm x 25 cm. Turboprop fleet:55 cm x 40 cm x 23 cm … 1 carry-on bag up to 8kg … Chrome note: Light allows “1 piece (in total)”, with “OR” before the carry-on bag.",
+  "checked": "2027-01-01",
+  "status": "verified",
+  "by": "manual (Chrome reading)"
  }
 ]
