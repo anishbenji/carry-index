@@ -31,7 +31,7 @@ import {
 import type { PreparedRow, PreparedRows } from "../build/prepared-drawings.ts";
 import { digest, measureMark, readRows, writeRows } from "../build/prepared-drawings.ts";
 import { edgeBytes } from "../build/site.ts";
-import { DRAWING_FAMILIES, DRAWN_HEIGHTS } from "../src/drawing-decisions.ts";
+import { DRAWING_FAMILIES } from "../src/drawing-decisions.ts";
 import { drawingViews, viewHang, viewSize } from "../src/drawing-scale.ts";
 import { setKey } from "../src/drawing-sets.ts";
 import type { DrawingSet, View, ViewBox } from "../src/drawings.ts";
@@ -72,6 +72,9 @@ function committedBody<V extends View>(code: string, view: V): NonNullable<Drawi
 }
 /** The real tables with other values in some sets. */
 const real = (changes: Parameters<typeof changed>[1]) => ({ ...REAL, measures: changed(MEASURES, changes) });
+
+/** What the owner chose for the bag, in its own set. */
+const chosenFor = (slug: string) => MEASURES[DRAWINGS[slug] ?? ""]?.chosen;
 
 const vb = (height: number): ViewBox => [0, 0, 100, height];
 
@@ -927,14 +930,17 @@ describe("loadDrawings", () => {
     const longest = (model: (typeof drawn)[number]) =>
       Math.max(
         ...model.builds.flatMap(({ dimensionsMm: size }) =>
-          size ? [DRAWN_HEIGHTS[model.slug] ?? size.height, size.width] : [],
+          size ? [chosenFor(model.slug)?.length ?? size.height, size.width] : [],
         ),
       );
     const classOf = (model: (typeof drawn)[number]) =>
       drawingClass(
         model.slug,
         model.builds.map((build) => build.dimensionsMm),
+        chosenFor(model.slug),
       );
+    // A class the owner chose stands in for the one its size gives.
+    const alone = (model: (typeof drawn)[number]) => chosenFor(model.slug)?.class ?? sizeClass(longest(model));
     const products = new Map<string, typeof drawn>();
     for (const model of drawn) {
       // Sizes of one product differ by its volume, its size or a word such as Max in its name.
@@ -946,18 +952,16 @@ describe("loadDrawings", () => {
       products.set(key, [...(products.get(key) ?? []), model]);
       expect(longest(model), model.slug).toBeLessThanOrEqual((classOf(model) ?? 0) * 1.05);
     }
-    const crossing = [...products.values()].filter(
-      (sizes) => new Set(sizes.map((m) => sizeClass(longest(m)))).size > 1,
-    );
+    const crossing = [...products.values()].filter((sizes) => new Set(sizes.map(alone)).size > 1);
     const listed = (rows: readonly (readonly string[])[]) =>
       rows.map((row) => [...row].sort(byName).join(" ")).sort(byName);
     expect(listed(crossing.map((sizes) => sizes.map((model) => model.slug)))).toEqual(
       listed(DRAWING_FAMILIES.map(({ bags }) => bags)),
     );
-    for (const { limit, bags, reason } of DRAWING_FAMILIES) {
+    for (const { limit, bags } of DRAWING_FAMILIES) {
       const sizes = drawn.filter((model) => bags.includes(model.slug));
       for (const model of sizes) expect(classOf(model), model.slug).toBe(limit);
-      if (!reason) expect(sizeClass(Math.max(...sizes.map(longest))), bags[0]).toBe(limit);
+      expect(sizeClass(Math.max(...sizes.map(longest))), bags[0]).toBe(limit);
     }
   });
 
@@ -1029,7 +1033,7 @@ describe("loadDrawings", () => {
           const { left, right, top = 0, bottom = 0 } = MEASURES[DRAWINGS[key] ?? ""]?.front ?? {};
           if (left === undefined || right === undefined || !size) return [];
           // The height line is as long as the height the bag is drawn at, published or not.
-          const tall = DRAWN_HEIGHTS[slug] ?? size.height;
+          const tall = chosenFor(slug)?.length ?? size.height;
           const ratio = (((right - left) / (bottom - top)) * tall) / size.width;
           return Math.max(ratio, 1 / ratio) > 1.12 ? [[key, build.slug]] : [];
         });
@@ -1050,15 +1054,18 @@ describe("drawing classes", () => {
     expect(drawingClass("made-up", [null])).toBeUndefined();
   });
 
-  it("goes by the height a bag is drawn at where that is not its published one", () => {
+  it("goes by the height or the class chosen for a bag instead of its published size", () => {
     const published = [{ height: 640, width: 280 }];
     expect(drawingClass("made-up", published)).toBe(800);
-    expect(drawingClass("heimplanet-carry-essentials-commuter-pack-18l", published)).toBe(600);
+    expect(drawingClass("made-up", published, { length: 475, reason: "Drawn rolled." })).toBe(600);
+    expect(drawingClass("made-up", published, { class: 600, reason: "Beside its smaller size." })).toBe(600);
   });
 
-  // The other tests read the table, so a changed height would pass them. The owner approved each row and its height.
-  it("draws only the bags the owner approved at another height, each at the height approved", () => {
-    expect(DRAWN_HEIGHTS).toEqual({ "heimplanet-carry-essentials-commuter-pack-18l": 475 });
+  it("stops on a class chosen for a bag that shares its other sizes' class", () => {
+    const [family] = DRAWING_FAMILIES;
+    const size = [{ height: 300, width: 200 }];
+    expect(drawingClass(family?.bags[0] ?? "", size)).toBe(family?.limit);
+    expect(() => drawingClass(family?.bags[0] ?? "", size, { class: 300, reason: "x" })).toThrow(/DRAWING_FAMILIES/);
   });
 
   it("stops on a bag wider than tall whose body's edges are missing or not even about its middle", () => {
@@ -1988,7 +1995,7 @@ describe("checkBody: a view's body fits the drawing it was measured on", () => {
     );
     expect(measured.sort()).toEqual(Object.values(DRAWINGS).sort());
     for (const code of measured) {
-      const { none = [], iso, ...bodies } = MEASURES[code] ?? {};
+      const { none = [], chosen, iso, ...bodies } = MEASURES[code] ?? {};
       // Only a state may be a ¾ alone, with no body to measure.
       if (none.includes("front")) continue;
       expect(bodies[referenceFor(code)], code).toBeDefined();
@@ -2001,7 +2008,7 @@ describe("checkBody: a view's body fits the drawing it was measured on", () => {
 describe("loadDrawings: the drawing that was measured", () => {
   it("records with every measured view the mark of the committed drawing, and measures every body drawn", () => {
     for (const code of Object.values(DRAWINGS)) {
-      const { none: _, ...views } = MEASURES[code] ?? {};
+      const { none, chosen, ...views } = MEASURES[code] ?? {};
       for (const [view, { of }] of Object.entries(views) as [View, { of: string }][])
         expect(of, `${code} ${view}`).toBe(measureMark(committedRow(drawingFile(code, view))));
       expect(new Set(Object.keys(views).filter((view) => view !== "iso")), code).toEqual(
@@ -2064,36 +2071,23 @@ describe("loadDrawings: the measures must match the drawings", () => {
     );
   });
 
-  it("gives a ¾ its approved share, and stops on one for a set that is not mapped or that is not above 0", () => {
-    const models = only("mmtm");
-    const load = (shares: Record<string, number>) => () => loadDrawings(REPO, models, REAL, shares);
-    const iso = (shares: Record<string, number>) => load(shares)().sets[models[0]?.slug ?? ""]?.iso;
-    expect(iso({ mmtm: 0.7 })?.share).toBe(0.7);
-    expect(iso({})).not.toHaveProperty("share");
-    expect(load({ nope: 0.7 })).toThrow('ISO_SHARES lists "nope", a set no bag\'s record names');
-    for (const bad of [0, -1, Number.NaN, Number.POSITIVE_INFINITY])
-      expect(load({ mmtm: bad })).toThrow(/ISO_SHARES row for mmtm/);
-  });
-
   it("gives a ¾ its body's length, and stops on one that cannot match it to the front's body", () => {
     const models = only("mmtm");
     const slug = models[0]?.slug ?? "";
     const of = measureMark(committedRow(drawingFile("mmtm", "iso")));
     const load =
-      (length?: number, change: object = {}, shares: Record<string, number> = {}) =>
+      (length?: number, change: object = {}) =>
       () =>
         loadDrawings(
           REPO,
           models.map((model) => ({ ...model, ...change })),
           real({ mmtm: { iso: length === undefined ? undefined : { of, length } } }),
-          shares,
         ).sets[slug]?.iso;
     const { width = 0, height = 0 } = load()() ?? {};
     const length = Math.round(height / 2);
     expect(load(length)()?.body).toBe(length);
     expect(load()()).not.toHaveProperty("body");
     expect(load(Math.ceil(Math.hypot(width, height)) + 1)).toThrow(/is longer than the drawing/);
-    expect(load(length, {}, { mmtm: 0.7 })).toThrow("mmtm has a ¾ length and a row in ISO_SHARES: keep one");
     for (const view of ["front", "iso"] as const) {
       const drawings = models[0]?.drawings.filter((d) => d.view !== CATALOGUE_VIEW[view]);
       expect(load(length, { drawings }), view).toThrow(`${drawingFile("mmtm", view)}: a bag with a ¾ length needs`);

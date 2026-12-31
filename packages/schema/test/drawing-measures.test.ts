@@ -55,6 +55,22 @@ describe("drawingMeasuresSchema", () => {
       expect(refusedAt({ ...whole, iso: { of, length } }), String(length)).toEqual(["iso.length"]);
   });
 
+  it("takes one choice with its reason, a class or a length", () => {
+    const reason = "Drawn rolled.";
+    for (const choice of [{ class: 400 }, { length: 475 }])
+      for (const set of [whole, { none: ["front", "side", "back"] }])
+        expect(passes({ ...set, chosen: { ...choice, reason } })).toBe(true);
+    for (const both of [{}, { class: 400, length: 475 }])
+      expect(refusedAt({ ...whole, chosen: { ...both, reason } })).toEqual(["chosen"]);
+    for (const wrong of [350, "400", 0])
+      expect(refusedAt({ ...whole, chosen: { class: wrong, reason } }), String(wrong)).toEqual(["chosen.class"]);
+    for (const wrong of [0, -475, 475.5, Number.POSITIVE_INFINITY])
+      expect(refusedAt({ ...whole, chosen: { length: wrong, reason } }), String(wrong)).toContain("chosen.length");
+    for (const blank of [undefined, "", " \n"])
+      expect(refusedAt({ ...whole, chosen: { length: 475, reason: blank } })).toEqual(["chosen.reason"]);
+    expect(refusedAt({ ...whole, chosen: { length: 475, reason, note: "x" } })).toEqual(["chosen"]);
+  });
+
   it("refuses a field it does not know", () => {
     expect(refusedAt({ ...whole, note: "x" })).toEqual([""]);
     expect(refusedAt({ ...whole, front: { ...body, width: 5 } })).toEqual(["front"]);

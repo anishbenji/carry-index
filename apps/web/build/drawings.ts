@@ -1,7 +1,6 @@
 import { createHash } from "node:crypto";
 import type { InputReader } from "../../../packages/deploy/src/repo-read.ts";
 import { inputReader, RepoInputError } from "../../../packages/deploy/src/repo-read.ts";
-import { DRAWN_HEIGHTS, ISO_SHARES, STATE_LENGTHS } from "../src/drawing-decisions.ts";
 import { checkDrawnSizes } from "../src/drawing-scale.ts";
 import { setKey } from "../src/drawing-sets.ts";
 import type { Body, Drawing, DrawingSet, PageSet, ViewBox } from "../src/drawings.ts";
@@ -1123,8 +1122,6 @@ export function loadDrawings(
   repo: string,
   catalogue: readonly DrawnModel[],
   { folders, measures }: DrawingTables,
-  isoShares: typeof ISO_SHARES = ISO_SHARES,
-  stateLengths: typeof STATE_LENGTHS = STATE_LENGTHS,
 ): {
   sets: Record<string, DrawingSet>;
   /** The sets of the bags' states, kept apart so that only a bag's own page can draw one. */
@@ -1135,23 +1132,10 @@ export function loadDrawings(
   pictures: Map<string, string>;
 } {
   const models = catalogue.flatMap((bag) => drawnSets(bag, folders).map((model) => ({ ...model, bag })));
-  // Every set with measures or a decision must be a bag's, so no entry is silently never applied.
+  // Every set with measures must be a bag's, so no entry is silently never applied.
   const codes = new Set(Object.values(folders));
   for (const code of Object.keys(measures))
     if (!codes.has(code)) throw new Error(`drawings/${code}/sketch/measures.json: no bag's record names this set`);
-  for (const [name, table] of [
-    ["ISO_SHARES", isoShares],
-    ["STATE_LENGTHS", stateLengths],
-  ] as const) {
-    for (const code of Object.keys(table)) {
-      if (!codes.has(code)) throw new Error(`${name} lists "${code}", a set no bag's record names`);
-    }
-  }
-  for (const [code, share] of Object.entries(isoShares)) {
-    if (!(share > 0 && Number.isFinite(share)))
-      throw new Error(`the ISO_SHARES row for ${code} must draw its ¾ above 0`);
-    if (measures[code]?.iso) throw new Error(`${code} has a ¾ length and a row in ISO_SHARES: keep one`);
-  }
   // Without its middles a set's width and depth lines would sit under the sketch, straps and all.
   for (const code of codes)
     if (!measures[code]) throw new Error(`drawings/${code}/sketch/measures.json: there is no such file`);
@@ -1190,11 +1174,16 @@ export function loadDrawings(
       listed.some((d) => d.view === CATALOGUE_VIEW[view] && d.file === drawingFile(code, view));
     const measured = measures[code] ?? {};
     const absent = measured.none ?? [];
-    const lengthMm = stateLengths[code];
-    const sized = stateKeys.has(slug) ? Number.isInteger(lengthMm) && Number(lengthMm) > 0 : lengthMm === undefined;
-    if (approved.has(slug) && !sized)
-      throw new Error(`${code}: every state of a bag, and no other set, needs its length in whole mm in STATE_LENGTHS`);
-    if (approved.has(slug) && absent.includes("front") && !stateKeys.has(slug))
+    const bag = bags.get(slug);
+    const isState = stateKeys.has(slug);
+    const lengthMm = isState ? measured.chosen?.length : undefined;
+    if (isState && lengthMm === undefined)
+      throw new Error(`${code}: a state of a bag needs its length as "chosen" in measures.json`);
+    if (bag && bag.slug !== slug && !isState && measured.chosen)
+      throw new Error(`${code}: "chosen" in measures.json belongs in the bag's own set, or a state's`);
+    // The bag's own set chooses for all its sets, whichever its page opens on. A state follows its class, not its height.
+    const chosen = measures[folders[bag?.slug ?? slug] ?? ""]?.chosen;
+    if (approved.has(slug) && absent.includes("front") && !isState)
       throw new Error(`${code}: only a state of a bag may be a ¾ alone`);
     const noSide = absent.includes("side");
     for (const view of absent)
@@ -1275,12 +1264,10 @@ export function loadDrawings(
     }
     try {
       // One class for the whole bag, from the size each version's page opens on: an expanded drawing shares its scale.
-      const bag = bags.get(slug);
       const opening = (bag?.builds ?? []).map((build) => build.dimensionsMm);
-      const limit = drawingClass(bag?.slug ?? slug, opening);
+      const limit = drawingClass(bag?.slug ?? slug, opening, chosen);
       if (limit) set.limit = limit;
-      const drawnMm = DRAWN_HEIGHTS[bag?.slug ?? slug];
-      if (drawnMm && !lengthMm) set.drawnMm = drawnMm;
+      if (chosen?.length && !isState) set.drawnMm = chosen.length;
       if (lengthMm) set.lengthMm = lengthMm;
       if (published.some((size) => size && size.width > size.height)) checkBodyEdges(measured.front);
     } catch (error) {
@@ -1290,8 +1277,6 @@ export function loadDrawings(
       const { left, right, top = 0, bottom = 0 } = measured.front ?? {};
       const isWide = left !== undefined && right !== undefined;
       if (isWide) set.front.aspect = (right - left) / (bottom - top);
-      const share = isoShares[code];
-      if (set.iso && share !== undefined) set.iso.share = share;
       if (set.iso && isoBody !== undefined) {
         // A tall bag's body is as long as its published height; any other's length is its width in the drawing.
         if (!isWide && published.length && !published.some((size) => size && size.height >= size.width))
@@ -1311,7 +1296,7 @@ export function loadDrawings(
         : perspective
           ? { front, ...(back && { back }), iso: perspective, ...extra }
           : { front, ...extra };
-      if (stateKeys.has(slug)) {
+      if (isState) {
         states[slug] = drawn;
         continue;
       }

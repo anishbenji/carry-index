@@ -7,7 +7,6 @@ import { loadDrawings, viewBoxOf } from "../apps/web/build/drawings.ts";
 import { isBackpack } from "../apps/web/build/later-cards.ts";
 import { PREPARED_ROWS, readRows } from "../apps/web/build/prepared-drawings.ts";
 import { combinedListings } from "../apps/web/src/directory.ts";
-import { DRAWN_HEIGHTS } from "../apps/web/src/drawing-decisions.ts";
 import { drawingViews, pageScale } from "../apps/web/src/drawing-scale.ts";
 import type { DrawingPanelSet } from "../apps/web/src/drawing-sets.ts";
 import { openingKey, pagePanels, setKey } from "../apps/web/src/drawing-sets.ts";
@@ -179,9 +178,9 @@ export function drawingFrames(code: string, view: View): { whole: ViewBox; trim:
 
 /**
  * How tall a set's ¾ should be beside the views `painted` with it (ADR-0061): its longest side is as long as the
- * front's, or its approved share of it, or its body is as long as the front's body where its length is recorded. On a
- * phone's row it is at most 1.75 times as tall as the tallest other view. A state's only view is as long as its length
- * (`STATE_LENGTHS`) at its page's scale, times the `zoom` of the screen.
+ * front's, or its body is as long as the front's body where its length is recorded. On a phone's row it is at most 1.75
+ * times as tall as the tallest other view. A state's only view is as long as the length chosen for it at its page's
+ * scale, times the `zoom` of the screen.
  */
 export function drawnIsoHeight(
   slug: string,
@@ -198,7 +197,7 @@ export function drawnIsoHeight(
   const others = painted.filter(({ src }) => src !== iso?.src).map(({ height }) => height);
   const drawn = painted.find(({ src }) => src === front?.src)?.height;
   if (!front || !iso || !drawn) throw new Error(`${slug}: no front and ¾ drawn`);
-  const longest = Math.max(drawn, (drawn * front.width) / front.height) * (iso.share ?? 1);
+  const longest = Math.max(drawn, (drawn * front.width) / front.height);
   const body = (drawn / (front.scale ?? 1)) * Math.max(1, front.aspect ?? 1);
   const height = iso.body ? (body * iso.height) / iso.body : (longest * iso.height) / Math.max(iso.width, iso.height);
   return phone ? Math.min(height, 1.75 * Math.max(...others)) : height;
@@ -207,11 +206,11 @@ export function drawnIsoHeight(
 /** A list's scale for a set, in px on a desktop for each published mm: 192 px for its class's longest side. */
 export const listScale = (key: string): number => 192 / (exportedDrawingSets()[key]?.limit ?? Number.NaN);
 
-/** A published size of a set's bag, with the height the bag is drawn at: its `DRAWN_HEIGHTS` row where it has one. */
-export const sizeDrawn = <S extends { height: number }>(key: string, size: S): S => ({
-  ...size,
-  height: DRAWN_HEIGHTS[key.replace(/#.*/, "")] ?? size.height,
-});
+/** A published size of a set's bag, with the height the bag is drawn at: the one chosen for it, where it has one. */
+export const sizeDrawn = <S extends { height: number }>(key: string, size: S): S => {
+  const { folders, measures } = realDrawings().tables;
+  return { ...size, height: measures[folders[key.replace(/#.*/, "")] ?? ""]?.chosen?.length ?? size.height };
+};
 
 // A converted label can round to a whole centimetre. The line still uses the exact millimetres.
 const sizeOf = (key: string, { dimensionsMm: mm, converted }: PublicBuild) => ({

@@ -45,7 +45,7 @@ export const SETS: Readonly<Record<string, { code: string; size: Size; views?: r
     views: ["front", "side", "back", "three-quarter"],
   },
 };
-/** How long each state is drawn, in mm, by its folder (`STATE_LENGTHS`). */
+/** How long each state is drawn, in mm, by its folder. */
 export const LENGTHS: Readonly<Record<string, number>> = { "example-cinch-36l": 700, "example-cinch-backpack": 560 };
 
 const rows = (key: string, only: Pick<PublicModel["drawings"][number], "version" | "expanded" | "state"> = {}) =>

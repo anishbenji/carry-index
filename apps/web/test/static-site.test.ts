@@ -27,7 +27,6 @@ import { bagStylesheet, buildSwitchCss, hasScopedSources, maxBuilds } from "../s
 import { cardHrefs } from "../src/Card.tsx";
 import { pagePath } from "../src/content-routes.ts";
 import { combinedListings, directoryPages, directorySections, TYPE_SECTIONS } from "../src/directory.ts";
-import { DRAWN_HEIGHTS } from "../src/drawing-decisions.ts";
 import { drawingViews, viewHang } from "../src/drawing-scale.ts";
 import { approvals, approvedDrawing } from "../src/HomePage.tsx";
 import {
@@ -52,7 +51,7 @@ import type { Shape } from "../src/weight/draw.ts";
 import { draw, records } from "../src/weight/draw.ts";
 import { crossedCaptions, fewestNames, guidesFor } from "./density-guides.ts";
 import { drawingKeys } from "./drawing-keys.ts";
-import { DRAWINGS, REAL } from "./drawing-tables.ts";
+import { DRAWINGS, MEASURES, REAL } from "./drawing-tables.ts";
 import { CATALOGUE } from "./fixtures.ts";
 import { nounUses, wordingReport } from "./noun-uses.ts";
 import { shareDrawings } from "./share-drawings.ts";
@@ -2224,7 +2223,7 @@ describe("staticSite", () => {
   }, 30_000);
 
   /**
-   * Checks each drawn card on the lists: its height line is a version's height, or the bag's `DRAWN_HEIGHTS` row, at its
+   * Checks each drawn card on the lists: its height line is a version's height, or the one chosen for the bag, at its
    * class's scale, every body is that tall, or as tall as the version's width makes a wide bag's, and stands on one line
    * with the others of its row, and on the phone's strip with every other. Returns the pages checked.
    */
@@ -2251,8 +2250,8 @@ describe("staticSite", () => {
         const slug = card.getAttribute("data-model") ?? "";
         const versions = (models.find((model) => model.slug === slug)?.builds ?? []).flatMap(({ dimensionsMm: mm }) => {
           if (!mm) return [];
-          // From the table, not the set's `drawnMm`, so a set that lost or changed its row fails.
-          const height = DRAWN_HEIGHTS[slug] ?? mm.height;
+          // From the bag's own measures, not the set's `drawnMm`, so a set that lost it fails.
+          const height = MEASURES[DRAWINGS[slug] ?? ""]?.chosen?.length ?? mm.height;
           const tall = (height * 192) / limit;
           const wide = shape?.aspect && mm.width > height && (mm.width * 192) / limit / shape.aspect;
           return [{ line: Math.round(tall), body: Math.round(wide || tall) }];

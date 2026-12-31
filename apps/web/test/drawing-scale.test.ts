@@ -21,7 +21,6 @@ const set: DrawingSet = {
 
 describe("a set's drawn size (ADR-0061)", () => {
   const sized: DrawingSet = { ...set, limit: 600 };
-  const share = (iso: Drawing | undefined, by: number): Drawing => ({ ...(iso as Drawing), share: by });
 
   it("draws a tall bag's body at its height on its class's scale, its line and other bodies with it", () => {
     // 192 px for 600 mm: 0.32 px a mm. The scale adds what the frame holds around the body.
@@ -47,7 +46,7 @@ describe("a set's drawn size (ADR-0061)", () => {
     expect(drawnSize({ ...set, limit: 400 }, size, 1.4)).toMatchObject({ bodyPx: 168, linePx: 168 });
   });
 
-  it("draws a ¾ with its longest side as long as the front's, or its own share of it", () => {
+  it("draws a ¾ with its longest side as long as the front's", () => {
     const size = { height: 500, width: 300 };
     const longest = (drawings: DrawingSet) => {
       const { width, height } = viewSize(drawings.iso as Drawing, drawnSize(drawings, size).isoPx);
@@ -57,7 +56,6 @@ describe("a set's drawn size (ADR-0061)", () => {
     expect(longest(sized)).toBe(160);
     expect(longest({ ...sized, iso: { src: "/iso.svg", width: 200, height: 100 } })).toBe(160);
     expect(longest({ ...sized, iso: { ...(set.iso as Drawing), scale: 0.8 } })).toBe(160);
-    expect(longest({ ...sized, iso: share(set.iso, 0.75) })).toBe(120);
   });
 
   it("holds a ¾ on a phone's row to 1.75 times the tallest other view", () => {
@@ -70,7 +68,7 @@ describe("a set's drawn size (ADR-0061)", () => {
     };
     const drawn = drawnSize(flat, { height: 156, width: 100 });
     expect(drawn).toMatchObject({ bodyPx: 50, isoPx: 200, rowIsoPx: 105 });
-    const low = drawnSize({ ...flat, iso: share(flat.iso, 0.5) }, { height: 156, width: 100 });
+    const low = drawnSize({ ...flat, iso: { src: "/iso.svg", width: 200, height: 100 } }, { height: 156, width: 100 });
     expect(low.rowIsoPx).toBe(low.isoPx);
   });
 
@@ -162,7 +160,7 @@ describe("a set's drawn size (ADR-0061)", () => {
       limit: 600,
       front: { src: "/front.svg", width, height: 160 },
       back: { src: "/back.svg", width: 100, height: 160 },
-      iso: { src: "/iso.svg", width: 100, height: 100, share: 0.5 },
+      iso: { src: "/iso.svg", width: 50, height: 100 },
     });
     const size = [{ height: 500, width: 400 }];
     expect(() => checkDrawnSizes(strapped(305), size)).not.toThrow();

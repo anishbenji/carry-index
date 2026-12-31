@@ -1,4 +1,5 @@
 {
+  "chosen": { "class": 400, "reason": "The 21L is 1 cm over the limit, and that alone would shrink both sizes." },
   "none": ["side", "back", "iso"],
   "front": { "of": "fb3abfaa", "top": 1049, "bottom": 2372, "middle": 1059, "left": 62, "right": 2056 }
 }
