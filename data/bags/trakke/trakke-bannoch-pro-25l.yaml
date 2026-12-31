@@ -1,0 +1,376 @@
+model:
+  id: trakke-bannoch-pro-25l
+  brand: trakke
+  label: Bannoch Pro 25L
+  family: Bannoch
+  category: backpack
+  sub_styles:
+    - rucksack
+    - daypack
+  carry_modes:
+    - backpack_straps
+    - hand
+  use:
+    - edc
+    - travel
+  build_class: structured
+  drawings:
+  - file: drawings/trakke-bannoch-pro-25l/sketch/trakke-bannoch-pro-25l-sketch-front.svg
+    kind: drawing
+    view: front
+    shows_variant: trakke-bannoch-pro-25l-waxed-canvas
+    credit: Carry Journal
+    permission: own
+  - file: drawings/trakke-bannoch-pro-25l/sketch/trakke-bannoch-pro-25l-sketch-side.svg
+    kind: drawing
+    view: side
+    shows_variant: trakke-bannoch-pro-25l-waxed-canvas
+    credit: Carry Journal
+    permission: own
+  - file: drawings/trakke-bannoch-pro-25l/sketch/trakke-bannoch-pro-25l-sketch-iso.svg
+    kind: drawing
+    view: three-quarter
+    shows_variant: trakke-bannoch-pro-25l-waxed-canvas
+    credit: Carry Journal
+    permission: own
+  - file: drawings/trakke-bannoch-pro-25l/sketch/trakke-bannoch-pro-25l-sketch-back.svg
+    kind: drawing
+    view: back
+    shows_variant: trakke-bannoch-pro-25l-waxed-canvas
+    credit: Carry Journal
+    permission: own
+  - file: drawings/trakke-bannoch-pro-25l/sketch/trakke-bannoch-pro-25l-sketch-open.svg
+    kind: drawing
+    view: open
+    label: Main compartment
+    shows_variant: trakke-bannoch-pro-25l-waxed-canvas
+    credit: Carry Journal
+    permission: own
+  photos: []
+  reviews:
+    - source: pack-hacker-trakke-bannoch-pro
+      covers: This version, in black. Built to last but heavy; the thin straps dig in under a heavy load, and there
+        is no chest strap or hip belt. Affiliate links.
+      used_for: []
+    - source: nomads-nation-trakke-bannoch-pro
+      covers: This version. Measured nearer 27 L when full. The buckles slow access, and there is no chest strap.
+        Affiliate links, and the author runs his own bag brand.
+      used_for: []
+  pitch:
+    text: A waxed canvas rucksack for commuting, day trips and light travel.
+    basis: ours
+    decided: '2026-12-31'
+    source: trakke-bannoch-pro-25l
+variants:
+  - id: trakke-bannoch-pro-25l-waxed-canvas
+    name: Bannoch Pro Backpack
+    page: trakke-bannoch-pro-25l
+    link:
+      url: https://trakke.co.uk/products/bannoch-pro-backpack
+      kind: product-page
+      affiliate_url: null
+    fabric:
+      shell:
+        - trakke-dry-finish-waxed-canvas
+      shell_as_written: 'Outer Fabric: Dry-Finish Waxed Canvas'
+      lining: Dry-Finish Waxed Canvas
+      lining_material: trakke-dry-finish-waxed-canvas
+      other: Cotton webbing; 25mm COBRA buckles and frames
+    volume_l: 25
+    weight_g: 1490
+    dims_cm:
+      h: 52
+      w: 30
+      d: 16
+    as_written:
+      weight: 'Weight: 1.49kg'
+      volume: 'Volume: 25 Litres'
+      dims: 'Dimensions: 30cm x 52cm x 16cm (WxHxD)'
+      laptop: 'Fits: 16” Macbook Pro'
+    laptop:
+      max_in: 16
+    price:
+      amount: 524
+      currency: USD
+      seller: trakke
+    colourways:
+      - name: Black
+      - name: Olive
+      - name: Port
+      - name: Whisky
+    made_in: United Kingdom
+    warranty: Lifetime guarantee against defects in workmanship and materials, repaired for free
+    checks:
+      - date: '2026-12-31'
+        source: trakke-bannoch-pro-25l
+        basis: page
+        method: Maker product page, prices in USD. Read in a normal browser.
+        fields:
+          - name
+          - fabric.shell
+          - volume_l
+          - weight_g
+          - dims_cm
+          - laptop
+          - colourways
+          - price
+          - made_in
+        note: 'Model: BANNOCH PRO MK1. $524 is the regular price. A banner offered 20% off until 3 January. W ×
+          H × D reordered to height, width, depth.'
+      - date: '2026-12-30'
+        source: trakke-bannoch-pro-25l
+        basis: page
+        method: Maker product page
+        fields:
+          - fabric.lining
+      - date: '2026-12-31'
+        source: trakke-aftercare
+        basis: page
+        method: Lifetime guarantee terms. Read in a normal browser.
+        fields:
+          - warranty
+    units:
+      weight:
+        metric:
+          g: 1490
+          from: maker
+        imperial:
+          lb: 3.28
+          from: converted
+      dims:
+        metric:
+          cm:
+            - 52
+            - 30
+            - 16
+          from: maker
+        imperial:
+          in:
+            - 20.5
+            - 11.8
+            - 6.3
+          from: converted
+    card:
+      opens:
+        value: front_panel
+        words: Zipped front panel, or from the top under the lid
+        basis: page
+        source: trakke-bannoch-pro-25l
+        read: '2026-12-31'
+        quote: Zipped Front Loading Panel
+      laptop_access:
+        value: own_compartment
+        basis: page
+        source: trakke-bannoch-pro-25l
+        read: '2026-12-31'
+        quote: External Padded 16" Laptop Sleeve
+      laptop_fits:
+        value:
+          inches: 16
+          device: MacBook Pro
+        basis: page
+        source: trakke-bannoch-pro-25l
+        read: '2026-12-31'
+        quote: 'Fits: 16” Macbook Pro'
+      zips:
+        - words: AquaGuard-coated outside zips
+          basis: page
+          source: pack-hacker-trakke-bannoch-pro
+          read: '2026-12-31'
+          quote: The exterior zippers are protected with an AquaGuard coating
+      max_load: null
+      hip_belt:
+        value: none
+        basis: page
+        source: pack-hacker-trakke-bannoch-pro
+        read: '2026-12-31'
+        quote: the bag does not include a sternum strap or hip belt
+      load_lifters:
+        value: false
+        basis: page
+        source: nomads-nation-trakke-bannoch-pro
+        read: '2026-12-31'
+        quote: There are no load lifters
+      frame_sheet: null
+      bottle_pockets:
+        value:
+          count: 2
+          kind: external
+        basis: page
+        source: trakke-bannoch-pro-25l
+        read: '2026-12-31'
+        quote: Two water bottle pockets
+      hidden_pocket: null
+      luggage_pass_through:
+        value: false
+        basis: page
+        source: nomads-nation-trakke-bannoch-pro
+        read: '2026-12-31'
+        quote: there is no luggage pass through for suitcase travel
+features:
+  - id: trakke-bannoch-pro-25l-feature-1
+    text: Lift the lid to pack from the top, or unzip the front panel.
+    scope: design
+    status: approved
+    sources:
+      - trakke-bannoch-pro-25l
+    applies_to:
+      - trakke-bannoch-pro-25l-waxed-canvas
+  - id: trakke-bannoch-pro-25l-feature-2
+    text: The padded laptop sleeve opens from the outside, so the main compartment can stay shut.
+    scope: design
+    status: approved
+    sources:
+      - trakke-bannoch-pro-25l
+    applies_to:
+      - trakke-bannoch-pro-25l-waxed-canvas
+  - id: trakke-bannoch-pro-25l-feature-3
+    text: The canvas can be waxed again to keep the weather out.
+    scope: material
+    status: approved
+    sources:
+      - trakke-aftercare
+      - trakke-sustainability
+    applies_to:
+      - trakke-bannoch-pro-25l-waxed-canvas
+claims:
+  - id: tbp25-pro-1
+    kind: pro
+    text: Zips down both sides make the main compartment easy to reach.
+    voice: reviewers
+    support: two reviews
+    scope: design
+    basis: review
+    sources:
+      - pack-hacker-trakke-bannoch-pro
+      - nomads-nation-trakke-bannoch-pro
+    observed_on:
+      - trakke-bannoch-pro-25l-waxed-canvas
+    status: approved
+    source_notes:
+      - source: pack-hacker-trakke-bannoch-pro
+        about: Same version, in black. Affiliate links.
+      - source: nomads-nation-trakke-bannoch-pro
+        about: Same version. Affiliate links, and the author runs his own bag brand.
+    evidence:
+      status: supported
+      note: 'Pack Hacker: ''Dual zippered access to main compartment makes on-body access very easy''. Nomads Nation:
+        the dual zips give ''improved packing access and visibility inside''.'
+      checked: '2026-12-31'
+      method: A separate checker opened the review and checked the words against it.
+  - id: tbp25-pro-2
+    kind: pro
+    text: The waxed canvas feels built to last.
+    voice: reviewers
+    support: two reviews
+    scope: design
+    basis: review
+    sources:
+      - pack-hacker-trakke-bannoch-pro
+      - nomads-nation-trakke-bannoch-pro
+    observed_on:
+      - trakke-bannoch-pro-25l-waxed-canvas
+    status: approved
+    source_notes:
+      - source: pack-hacker-trakke-bannoch-pro
+        about: Same version, in black. Affiliate links.
+      - source: nomads-nation-trakke-bannoch-pro
+        about: Same version. Affiliate links, and the author runs his own bag brand.
+    evidence:
+      status: supported
+      note: 'Pack Hacker: ''High-quality and durable materials make this bag feel built to last''. Nomads Nation:
+        ''Premium waxed canvas delivers weather resistance, durability, and tactile feel''.'
+      checked: '2026-12-31'
+      method: A separate checker opened the review and checked the words against it.
+  - id: tbp25-pro-3
+    kind: pro
+    text: Packed full, it holds a little more than its stated size.
+    voice: reviewers
+    support: one review
+    scope: design
+    basis: review
+    sources:
+      - nomads-nation-trakke-bannoch-pro
+    observed_on:
+      - trakke-bannoch-pro-25l-waxed-canvas
+    status: approved
+    source_notes:
+      - source: nomads-nation-trakke-bannoch-pro
+        about: Same version. Affiliate links, and the author runs his own bag brand.
+    evidence:
+      status: supported
+      note: 'Nomads Nation: ''measuring closer to twenty seven liters when fully packed out''.'
+      checked: '2026-12-31'
+      method: A separate checker opened the review and checked the words against it.
+  - id: tbp25-con-1
+    kind: con
+    text: It’s heavy even when empty.
+    voice: reviewers
+    support: two reviews
+    scope: design
+    basis: review
+    sources:
+      - pack-hacker-trakke-bannoch-pro
+      - nomads-nation-trakke-bannoch-pro
+    observed_on:
+      - trakke-bannoch-pro-25l-waxed-canvas
+    status: approved
+    source_notes:
+      - source: pack-hacker-trakke-bannoch-pro
+        about: Same version, in black. Affiliate links.
+      - source: nomads-nation-trakke-bannoch-pro
+        about: Same version. Affiliate links, and the author runs his own bag brand.
+    evidence:
+      status: supported
+      note: 'Pack Hacker: ''Robust materials make the bag heavy even without gear inside''. Nomads Nation: ''Heavy
+        for everyday carry''.'
+      checked: '2026-12-31'
+      method: A separate checker opened the review and checked the words against it.
+  - id: tbp25-con-2
+    kind: con
+    text: Heavy loads get uncomfortable, with light strap padding and no chest strap.
+    voice: reviewers
+    support: two reviews
+    scope: design
+    basis: review
+    sources:
+      - pack-hacker-trakke-bannoch-pro
+      - nomads-nation-trakke-bannoch-pro
+    observed_on:
+      - trakke-bannoch-pro-25l-waxed-canvas
+    status: approved
+    source_notes:
+      - source: pack-hacker-trakke-bannoch-pro
+        about: Same version, in black. Affiliate links.
+      - source: nomads-nation-trakke-bannoch-pro
+        about: Same version. Affiliate links, and the author runs his own bag brand.
+    evidence:
+      status: supported
+      note: 'Pack Hacker: ''light padding''; the straps ''tend to dig into the shoulders with heavier loads''; no
+        ''sternum strap or hip belt''. Nomads Nation: ''limited padding and no sternum strap mean heavier loads
+        can feel tiring''.'
+      checked: '2026-12-31'
+      method: A separate checker opened the review and checked the words against it.
+  - id: tbp25-con-3
+    kind: con
+    text: The laptop sleeve sits close to the base, with little protection if you drop the bag.
+    voice: reviewers
+    support: two reviews
+    scope: design
+    basis: review
+    sources:
+      - pack-hacker-trakke-bannoch-pro
+      - nomads-nation-trakke-bannoch-pro
+    observed_on:
+      - trakke-bannoch-pro-25l-waxed-canvas
+    status: approved
+    source_notes:
+      - source: pack-hacker-trakke-bannoch-pro
+        about: Same version, in black. Affiliate links.
+      - source: nomads-nation-trakke-bannoch-pro
+        about: Same version. Affiliate links, and the author runs his own bag brand.
+    evidence:
+      status: supported
+      note: 'Pack Hacker: the laptop compartment is ''not elevated, which may be a deal breaker''. Nomads Nation: ''There is minimal false bottom elevation''; ''those wanting maximum drop protection may prefer more padded designs''.'
+      checked: '2026-12-31'
+      method: Checked against the saved review, by a separate checker and again after the final wording.

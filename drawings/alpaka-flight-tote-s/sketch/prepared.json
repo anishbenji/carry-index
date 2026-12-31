@@ -1,0 +1,26 @@
+{
+  "alpaka-flight-tote-s-sketch-back.svg": {
+    "raw": "ffa9dd170327929c55002917a266adb2337251277d936e2301cd611a91d3c40b",
+    "frame": [0, 0, 2748, 2328],
+    "grid": 1,
+    "file": "59ee58d7fface1b49617a4936b741855a733c4323679e31f4a32710d6dd48ad7"
+  },
+  "alpaka-flight-tote-s-sketch-front.svg": {
+    "raw": "bdd4cf2b27a48ada90b03ca39132c65426fcd622da4895f837f50d3bbb8a7d7d",
+    "frame": [0, 0, 2673, 2259],
+    "grid": 1,
+    "file": "a2c1332d52132cefd10db368b66781ac4e28354739fd6c395c01b9d18e8b7ae7"
+  },
+  "alpaka-flight-tote-s-sketch-iso.svg": {
+    "raw": "6c73cc82569483a1b31b269feb2883fdd2f1dce95b9cee07da8fee39f0c3d0cc",
+    "frame": [0, 0, 1569, 2571],
+    "grid": 1,
+    "file": "1bd1e9022fb077943387a5cd756e82a248d23e306dfe717de7ac0a0a8f8c80b8"
+  },
+  "alpaka-flight-tote-s-sketch-open.svg": {
+    "raw": "c9b302432f5ced0759a9f333bccd7d7f62d68ec3dc14e0e3da8361bbbf5f8174",
+    "frame": [0, 0, 2169, 2511],
+    "grid": 1,
+    "file": "72b6b70d03b160c1e2e9e259d0731cac7769cb1c819dff14dd5166c675a1923a"
+  }
+}

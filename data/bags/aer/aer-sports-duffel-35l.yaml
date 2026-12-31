@@ -1,0 +1,300 @@
+model:
+  id: aer-sports-duffel-35l
+  brand: aer
+  label: Sports Duffel 35L
+  family: Sports Duffel
+  category: duffel
+  sub_styles:
+    - gym-duffel
+  carry_modes:
+    - hand
+    - shoulder
+  use:
+    - travel
+  build_class: structured
+  drawings:
+  - file: drawings/aer-sports-duffel-35l/sketch/aer-sports-duffel-35l-sketch-front.svg
+    kind: drawing
+    view: front
+    shows_variant: aer-sports-duffel-35l-1680d-ballistic-nylon
+    credit: Carry Journal
+    permission: own
+  - file: drawings/aer-sports-duffel-35l/sketch/aer-sports-duffel-35l-sketch-side.svg
+    kind: drawing
+    view: side
+    shows_variant: aer-sports-duffel-35l-1680d-ballistic-nylon
+    credit: Carry Journal
+    permission: own
+  - file: drawings/aer-sports-duffel-35l/sketch/aer-sports-duffel-35l-sketch-iso.svg
+    kind: drawing
+    view: three-quarter
+    shows_variant: aer-sports-duffel-35l-1680d-ballistic-nylon
+    credit: Carry Journal
+    permission: own
+  - file: drawings/aer-sports-duffel-35l/sketch/aer-sports-duffel-35l-sketch-back.svg
+    kind: drawing
+    view: back
+    shows_variant: aer-sports-duffel-35l-1680d-ballistic-nylon
+    credit: Carry Journal
+    permission: own
+  - file: drawings/aer-sports-duffel-35l/sketch/aer-sports-duffel-35l-sketch-open.svg
+    kind: drawing
+    view: open
+    label: Main compartment
+    shows_variant: aer-sports-duffel-35l-1680d-ballistic-nylon
+    credit: Carry Journal
+    permission: own
+  photos: []
+  reviews:
+    - source: pack-hacker-aer-sports-duffel-35l
+      covers: This size, tested beside the 45 L. Enough room for a weekend and a well-padded strap; the laptop sleeve
+        takes only 11-inch devices. Affiliate links.
+      used_for: []
+    - source: aer-sports-duffel-35l
+      covers: Buyer reviews of this size on Aer's own page. One finds it big for the gym and misses a bottle pocket.
+      used_for: []
+  pitch:
+    text: A gym duffel with pop-out dividers that keep your shoes apart from your kit.
+    basis: ours
+    decided: '2026-12-31'
+    source: aer-sports-duffel-35l
+variants:
+  - id: aer-sports-duffel-35l-1680d-ballistic-nylon
+    name: Sports Duffel
+    page: aer-sports-duffel-35l
+    link:
+      url: https://aersf.com/products/sports-duffel
+      kind: product-page
+      affiliate_url: null
+    fabric:
+      shell:
+        - cordura-1680d-ballistic-nylon
+      shell_as_written: 1680D CORDURA® ballistic nylon exterior (bluesign® approved)
+      lining: Lightweight ripstop nylon interior (bluesign® approved)
+      other: YKK® zippers; Duraflex® hardware
+    volume_l: 35
+    weight_g: 862
+    dims_cm:
+      h: 31
+      w: 46
+      d: 23
+    as_written:
+      weight: 1.9 lbs
+      volume: 35 L
+      dims: 'Length: 18" (46 cm); Height: 12.25" (31 cm); Depth: 9" (23 cm)'
+      laptop: Suspended padded sleeve for laptops up to 11"
+    laptop:
+      max_in: 11
+    price:
+      amount: 129
+      currency: USD
+      seller: aer
+    colourways:
+      - name: Black
+    warranty: Lifetime warranty against defects in materials and workmanship
+    checks:
+      - date: '2026-12-31'
+        source: aer-sports-duffel-35l
+        basis: page
+        method: Maker product page, US store. Read in a normal browser.
+        fields:
+          - name
+          - fabric.shell
+          - fabric.lining
+          - volume_l
+          - weight_g
+          - dims_cm
+          - laptop
+          - colourways
+          - price
+        note: Aer prints length × height × depth; reordered to height, width, depth. The US page gives no kilograms.
+      - date: '2026-12-30'
+        source: aer-warranty
+        basis: page
+        method: Brand-wide warranty page
+        fields:
+          - warranty
+    units:
+      weight:
+        metric:
+          g: 862
+          from: converted
+        imperial:
+          lb: 1.9
+          from: maker
+      dims:
+        metric:
+          cm:
+            - 31
+            - 46
+            - 23
+          from: maker
+        imperial:
+          in:
+            - 12.25
+            - 18
+            - 9
+          from: maker
+    card:
+      opens:
+        value: top
+        words: Zipped top; the end wings unclip to open it wider
+        basis: ours
+        decided: '2026-12-31'
+        looked_at:
+          - aer-sports-duffel-35l
+          - pack-hacker-aer-sports-duffel-35l
+      laptop_access:
+        value: inside_main
+        basis: ours
+        decided: '2026-12-31'
+        looked_at:
+          - aer-sports-duffel-35l
+          - pack-hacker-aer-sports-duffel-35l
+      laptop_fits:
+        value:
+          inches: 11
+          device: laptop
+        basis: page
+        source: aer-sports-duffel-35l
+        read: '2026-12-31'
+        quote: Suspended padded sleeve for laptops up to 11"
+      zips:
+        - words: YKK zips
+          basis: page
+          source: aer-sports-duffel-35l
+          read: '2026-12-31'
+          quote: YKK® zippers
+      max_load: null
+      hip_belt: null
+      load_lifters: null
+      frame_sheet: null
+      bottle_pockets:
+        value:
+          count: 0
+          kind: none
+        basis: page
+        source: pack-hacker-aer-sports-duffel-35l
+        read: '2026-12-31'
+        quote: Lacks any water bottle pockets
+      hidden_pocket:
+        value: true
+        basis: page
+        source: aer-sports-duffel-35l
+        read: '2026-12-31'
+        quote: Hidden smart tracker pocket
+      luggage_pass_through:
+        value: true
+        basis: page
+        source: aer-sports-duffel-35l
+        read: '2026-12-31'
+        quote: Luggage handle pass-through
+features:
+  - id: aer-sports-duffel-35l-feature-1
+    text: The main compartment is ventilated to let used kit breathe.
+    scope: design
+    status: approved
+    sources:
+      - aer-sports-duffel-35l
+    applies_to:
+      - aer-sports-duffel-35l-1680d-ballistic-nylon
+  - id: aer-sports-duffel-35l-feature-2
+    text: You can take the keychain out or move it to another spot.
+    scope: design
+    status: approved
+    sources:
+      - aer-sports-duffel-35l
+    applies_to:
+      - aer-sports-duffel-35l-1680d-ballistic-nylon
+  - id: aer-sports-duffel-35l-feature-3
+    text: A strap inside one end holds a water bottle upright.
+    scope: design
+    status: approved
+    sources:
+      - aer-sports-duffel-35l
+    applies_to:
+      - aer-sports-duffel-35l-1680d-ballistic-nylon
+    checked: 'Photo 10 in the gallery shows a bottle held by the strap; page opened in a normal browser on 31 Dec 2026.'
+claims:
+  - id: asd35-pro-1
+    kind: pro
+    text: The dividers move aside to make room for different kit.
+    voice: reviewers
+    support: one review
+    scope: design
+    basis: review
+    sources:
+      - pack-hacker-aer-sports-duffel-35l
+    observed_on:
+      - aer-sports-duffel-35l-1680d-ballistic-nylon
+    status: approved
+    source_notes:
+      - source: pack-hacker-aer-sports-duffel-35l
+        about: Same size and fabric. Affiliate links.
+    evidence:
+      status: supported
+      note: 'Pack Hacker: ''Flexible internal dividers can be moved out of the way to accommodate different types
+        and amounts of gear''.'
+      checked: '2026-12-31'
+      method: A separate checker opened the review and checked the words against it.
+  - id: asd35-pro-2
+    kind: pro
+    text: There’s enough room for a weekend away.
+    voice: reviewers
+    support: one review
+    scope: design
+    basis: review
+    sources:
+      - pack-hacker-aer-sports-duffel-35l
+    observed_on:
+      - aer-sports-duffel-35l-1680d-ballistic-nylon
+    status: approved
+    source_notes:
+      - source: pack-hacker-aer-sports-duffel-35l
+        about: Same size and fabric. Affiliate links.
+    evidence:
+      status: supported
+      note: 'Pack Hacker: ''it has enough capacity to work as a weekender''.'
+      checked: '2026-12-31'
+      method: A separate checker opened the review and checked the words against it.
+  - id: asd35-pro-3
+    kind: pro
+    text: The shoulder strap is thickly padded.
+    voice: reviewers
+    support: one review
+    scope: design
+    basis: review
+    sources:
+      - pack-hacker-aer-sports-duffel-35l
+    observed_on:
+      - aer-sports-duffel-35l-1680d-ballistic-nylon
+    status: approved
+    source_notes:
+      - source: pack-hacker-aer-sports-duffel-35l
+        about: Same size and fabric. Affiliate links.
+    evidence:
+      status: supported
+      note: 'Pack Hacker: ''generously padded crossbody strap'', ''around an inch thick''.'
+      checked: '2026-12-31'
+      method: A separate checker opened the review and checked the words against it.
+  - id: asd35-con-2
+    kind: con
+    text: The laptop sleeve is really only big enough for a tablet with a keyboard.
+    voice: reviewers
+    support: one review
+    scope: design
+    basis: review
+    sources:
+      - pack-hacker-aer-sports-duffel-35l
+    observed_on:
+      - aer-sports-duffel-35l-1680d-ballistic-nylon
+    status: approved
+    source_notes:
+      - source: pack-hacker-aer-sports-duffel-35l
+        about: Same size and fabric. Affiliate links.
+    evidence:
+      status: supported
+      note: 'Pack Hacker: ''Only rated for 11-inch devices, you''re only realistically fitting an iPad Pro with
+        a Magic Keyboard''.'
+      checked: '2026-12-31'
+      method: A separate checker opened the review and checked the words against it.
