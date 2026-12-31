@@ -4,11 +4,11 @@
     "checked": "2027-01-01",
     "evidence": "bdd48442b7418e6bfa9e48d9b8da22eab99ac070a316ca49add9ff29dbfbaa65",
     "co": {
-      "size": "Airbus · turboprops 55 × 40 × 23 cm · Light fare: one piece total, carry-on or personal item",
+      "size": "Airbus · turboprops 55 × 40 × 23 cm (≈21.7 × 15.7 × 9.1 in) · Light fare: this or a personal item, not both",
       "weight": ""
     },
     "pi": {
-      "size": "handbag or laptop case · Light fare: one piece total, carry-on or personal item",
+      "size": "handbag or laptop case · Light fare: this or a carry-on, not both",
       "weight": ""
     }
   },
