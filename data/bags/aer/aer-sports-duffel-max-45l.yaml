@@ -215,6 +215,14 @@ features:
       - aer-sports-duffel-max-45l
     applies_to:
       - aer-sports-duffel-max-45l-1680d-ballistic-nylon
+  - id: aer-sports-duffel-max-45l-feature-4
+    text: A strap inside one end holds a water bottle upright.
+    scope: design
+    status: approved
+    sources:
+      - aer-sports-duffel-max-45l-bottle-strap-photo
+    applies_to:
+      - aer-sports-duffel-max-45l-1680d-ballistic-nylon
 claims:
   - id: asdm45-pro-1
     kind: pro
@@ -332,25 +340,5 @@ claims:
     evidence:
       status: supported
       note: 'Pack Hacker: ''a bit small for a 45L bag''; ''we’d only still put up to a 13-inch laptop inside''. Aer rates the sleeve for laptops up to 14 inches.'
-      checked: '2026-12-31'
-      method: Checked against the saved review, by a separate checker and again after the final wording.
-  - id: asdm45-con-3
-    kind: con
-    text: The lack of a bottle pocket feels like a miss on a sports bag.
-    voice: reviewers
-    support: one review
-    scope: design
-    basis: review
-    sources:
-      - pack-hacker-aer-sports-duffel-max-45l
-    observed_on:
-      - aer-sports-duffel-max-45l-1680d-ballistic-nylon
-    status: draft
-    source_notes:
-      - source: pack-hacker-aer-sports-duffel-max-45l
-        about: Same size and fabric. Affiliate links.
-    evidence:
-      status: supported
-      note: 'Pack Hacker: ''there’s no dedicated water bottle pocket, which seems a miss in a sports-focused bag''.'
       checked: '2026-12-31'
       method: Checked against the saved review, by a separate checker and again after the final wording.
