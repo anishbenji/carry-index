@@ -31,7 +31,7 @@ bags and to the batch sheet. Besides the files above it may change only:
 - `drawings/<set>/sketch/*.svg`, their rows in `prepared.json`, and `measures.json` beside it;
 - `data/bags/**`, the rows a new bag adds to `data/sources.yaml`, `data/brands.yaml` and `data/materials.yaml`, and its lines in
   `data/published-addresses.json`. **A change to an existing row in those four files is the owner's to merge;**
-- the rows of these drawings in `apps/web/src/drawing-decisions.ts`.
+- a new row in `apps/web/src/drawing-decisions.ts`, when these drawings add a product whose sizes fall in different classes.
 
 The merge script prepares every changed drawing again from the raw store with the tool on `main`, and refuses a file that differs.
 

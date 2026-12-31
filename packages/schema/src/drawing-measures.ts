@@ -12,6 +12,19 @@ export const absentViewsSchema = z
   .array(z.enum(VIEWS))
   .refine((none) => ["side", "side,back", "side,back,iso", "front,side,back"].includes(none.join()));
 
+/**
+ * What the owner chose for a bag instead of what its published size gives, with the reason. In a bag's own set, `class`
+ * is its drawing class and `length` the height it is drawn at, in mm. In a state's set, `length` is how long the state is
+ * drawn: the front's body height, or a ¾'s longest inked side where that is its only view.
+ */
+const chosen = z
+  .strictObject({
+    class: z.literal([300, 400, 600, 800]).optional(),
+    length: z.int().positive().optional(),
+    reason: z.string().regex(/\S/),
+  })
+  .refine((choice) => (choice.class === undefined) !== (choice.length === undefined));
+
 /** Which drawing was measured: `measureMark` of its row in `prepared.json`. */
 const of = z.string().regex(/^[0-9a-f]{8}$/);
 
@@ -28,12 +41,13 @@ const of = z.string().regex(/^[0-9a-f]{8}$/);
 const body = z.strictObject({ of, top: z.number(), bottom: z.number(), middle: z.number() });
 
 /**
- * What a person measured in one drawing set: `drawings/<set>/sketch/measures.json`. A redraw, or the same drawing in
+ * What a person measured in one drawing set, and what the owner chose for it: `drawings/<set>/sketch/measures.json`. A redraw, or the same drawing in
  * another frame, must be measured again.
  */
 export const drawingMeasuresSchema = z
   .strictObject({
     none: absentViewsSchema.optional(),
+    chosen: chosen.optional(),
     front: body
       .extend({
         /** The body's edges, only and always for a bag wider than tall, whose width its drawing is scaled by. */

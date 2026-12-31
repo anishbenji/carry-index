@@ -5,9 +5,7 @@ import solid from "@solidjs/vite-plugin";
 import { build } from "vite";
 import { minifyCss } from "../../build/minify-css.ts";
 import { staticSite } from "../../build/static-site.ts";
-import { STATE_LENGTHS } from "../../src/drawing-decisions.ts";
 import viteConfig from "../../vite.config.ts";
-import { LENGTHS } from "./bags.ts";
 import { writeDrawings } from "./inputs.ts";
 
 const [dir = ""] = process.argv.slice(2);
@@ -21,7 +19,6 @@ const inputs = `${dir}/inputs/`;
 mkdirSync(`${inputs}data`, { recursive: true });
 cpSync(`${repo}data/published-addresses.json`, `${inputs}data/published-addresses.json`);
 writeDrawings(inputs);
-Object.assign(STATE_LENGTHS, LENGTHS);
 const css = (name: string) => minifyCss(`${app}src/${name}`, readFileSync(`${app}src/${name}`));
 const viewer = [viteConfig.plugins].flat(2).filter((p) => p && "name" in p && p.name === "cj-viewer-style");
 

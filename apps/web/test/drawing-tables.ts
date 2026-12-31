@@ -26,10 +26,10 @@ export const REAL_INPUTS: DrawingInputs = {
   files: [],
 };
 
-type Change = Partial<Record<"none" | "front" | "side" | "back" | "iso", object | undefined>>;
+type Change = Partial<Record<"none" | "chosen" | "front" | "side" | "back" | "iso", object | undefined>>;
 
 /**
- * `measures` with other values in some sets: each view given takes the fields given and keeps its others, and one given
+ * `measures` with other values in some sets: each view given, and `chosen`, takes the fields given and keeps its others, and one given
  * as undefined goes, as does each view `none` lists.
  */
 export function changed(
@@ -47,7 +47,10 @@ export function changed(
   return out;
 }
 
-/** Tables for made-up drawings under `repo`, in the real sets' folders: each body fills its drawing's raw frame. */
+/**
+ * Tables for made-up drawings under `repo`, in the real sets' folders: each body fills its drawing's raw frame. What was
+ * chosen for a set stays, since a state needs its length.
+ */
 export function filled(repo: string, changes: Readonly<Record<string, Change>> = {}): DrawingTables {
   const measures: Record<string, DrawingMeasures> = {};
   for (const code of Object.values(DRAWINGS)) {
@@ -58,7 +61,8 @@ export function filled(repo: string, changes: Readonly<Record<string, Change>> =
       const [, , width, height] = row?.frame ?? [0, 0, 10, 20];
       return { of: row ? measureMark(row) : "00000000", top: 0, bottom: height, middle: width / 2 };
     };
-    measures[code] = { front: body("front"), side: body("side"), back: body("back") };
+    const chosen = MEASURES[code]?.chosen;
+    measures[code] = { ...(chosen && { chosen }), front: body("front"), side: body("side"), back: body("back") };
   }
   return { folders: DRAWINGS, measures: changed(measures, changes) };
 }

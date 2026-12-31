@@ -39,7 +39,8 @@ The standard for every word a reader sees on Carry Journal: pages, fabric notes,
 - **For and Against lead with verdicts several reviews share.** No prices.
 - A point covers every version, unless it is about the fabric or that version really differs.
 - A point only a reviewer or shop makes never goes under "Maker says".
-- **A description or feature line says what sets the bag apart,** and credits its source by name.
+- **A description or feature line says what sets the bag apart.** The bag's page credits a description's source by name, after its words. A feature line
+  has no numbers, no comparison with a named bag and no source's name; its source is recorded with it in the bag's file.
 - Home, About, footer and journal words go to the owner first. Reviews and articles carry the owner's name.
 - No affiliate links. If one is ever added, its page says so.
 - Say where information comes from. Never protest our independence.

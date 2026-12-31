@@ -55,10 +55,9 @@ export interface DrawnSize {
 
 /**
  * How large a set is drawn for a version of this published size (ADR-0061): the front's body has the longer of its
- * published height and width at the class's scale, and the ¾'s longest inked side is as long as the front's, or its
- * `ISO_SHARES` share of it. A ¾ whose body was measured has it as long as the front's body instead. A state of the
- * bag has no published size: it is drawn to its `STATE_LENGTHS` row, at the same scale. `times` is the page's scale over
- * a list's.
+ * published height and width at the class's scale, and the ¾'s longest inked side is as long as the front's. A ¾ whose
+ * body was measured has it as long as the front's body instead. A state of the bag has no published size: it is drawn to
+ * the length chosen for it, at the same scale. `times` is the page's scale over a list's.
  */
 export function drawnSize(
   set: PageSet,
@@ -85,14 +84,14 @@ export function drawnSize(
   if (iso && first) {
     const height = iso.body
       ? (bodyPx * Math.max(1, front.aspect ?? 1) * iso.height) / iso.body
-      : (Math.max(first.width, first.height) * (iso.share ?? 1) * iso.height) / Math.max(iso.width, iso.height);
+      : (Math.max(first.width, first.height) * iso.height) / Math.max(iso.width, iso.height);
     const most = ROW_ISO_MOST * Math.max(...drawn.map((view) => view.height));
     [isoPx, rowIsoPx] = [height, Math.min(height, most)].map((px) => px / (iso.scale ?? 1)) as [number, number];
   }
   return { ...(pxPerMm && { pxPerMm }), linePx, bodyPx, isoPx, rowIsoPx };
 }
 
-/** `builds` with the height `set` is drawn at (`DRAWN_HEIGHTS`), which its height line's label must read. */
+/** `builds` with the height `set` is drawn at (`drawnMm`), which its height line's label must read. */
 export const drawnBuilds = (set: PageSet | undefined, builds: readonly PublicBuild[]): readonly PublicBuild[] => {
   const height = set?.drawnMm;
   if (!height) return builds;

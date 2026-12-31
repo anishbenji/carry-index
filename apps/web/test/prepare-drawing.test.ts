@@ -367,7 +367,7 @@ describe("with a store", () => {
       if (!row) throw new Error("the front has no row");
       const front = { of: measureMark(row), top: 0, bottom: row.frame[3], middle: 200 };
       const measures = { [set]: { none: ["side" as const, "back" as const], front } };
-      const { files } = loadDrawings(repo, [{ slug: set, drawings }], { folders: { [set]: set }, measures }, {}, {});
+      const { files } = loadDrawings(repo, [{ slug: set, drawings }], { folders: { [set]: set }, measures });
       expect(new Set(files.keys())).toEqual(new Set(drawings.map(({ file }) => file)));
     });
 
