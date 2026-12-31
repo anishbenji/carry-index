@@ -14,21 +14,28 @@ declare module "vitest" {
 
 const repo = join(import.meta.dirname, "../../..");
 
-/** Vitest's global setup: exports the repository's own data once a run, since that reads every bag's record. */
+/**
+ * Vitest's global setup: exports the repository's own data once for all the test files that read it, since that reads
+ * every bag's record. A rerun in watch mode exports it again, so that a changed record is never tested from old data.
+ */
 export default function setup(project: TestProject): () => void {
   const dir = mkdtempSync(join(tmpdir(), "real-catalogue-"));
-  const remove = () => rmSync(dir, { recursive: true, force: true });
-  try {
-    const file = join(dir, "catalogue.json");
+  const file = join(dir, "catalogue.json");
+  const exportData = () => {
     execFileSync("bun", [join(repo, "packages/pipeline/src/cli/export.ts"), file], {
       cwd: repo,
       stdio: ["ignore", "ignore", "inherit"],
     });
-    project.provide("catalogueFile", file);
+  };
+  const remove = () => rmSync(dir, { recursive: true, force: true });
+  try {
+    exportData();
   } catch (error) {
     remove();
     throw error;
   }
+  project.provide("catalogueFile", file);
+  project.onTestsRerun(exportData);
   return remove;
 }
 
