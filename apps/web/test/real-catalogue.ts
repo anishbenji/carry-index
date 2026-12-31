@@ -22,7 +22,9 @@ export default function setup(project: TestProject): () => void {
   const dir = mkdtempSync(join(tmpdir(), "real-catalogue-"));
   const file = join(dir, "catalogue.json");
   const exportData = () => {
-    execFileSync("bun", [join(repo, "packages/pipeline/src/cli/export.ts"), file], {
+    // The three files a site build asks for (`build/load-site.ts`), which cost no more than the catalogue alone.
+    const files = [file, `${file}.inputs.json`, `${file}.drawings.json`];
+    execFileSync("bun", [join(repo, "packages/pipeline/src/cli/export.ts"), ...files], {
       cwd: repo,
       stdio: ["ignore", "ignore", "inherit"],
     });
