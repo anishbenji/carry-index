@@ -27,6 +27,9 @@ export default defineConfig({
   fullyParallel: true,
   forbidOnly: true,
   retries: 0,
+  // A trial from January 2027. Playwright takes half the cores, so two of the four on GitHub's machines; two tests at
+  // once kept about 2.3 busy on a Mac. Back to its own choice if three make tests time out or fail now and then.
+  ...(process.env.CI ? { workers: 3 } : {}),
   reporter: [["list"]],
   // A fixed time zone outside the United States, so the default units are metric wherever the suite runs (units rule
   // 7); a test that needs a United States one sets its own. The switch is KEEP_DRAWING in e2e/launch.ts, written out
