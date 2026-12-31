@@ -1,4 +1,5 @@
 {
+  "proportions": { "versions": ["bellroy-lite-sling-7l-dura-lite-nylon", "bellroy-lite-sling-7l-dura-lite-ripstop"], "reason": "Drawn as the front of the maker's photos has it, wider for its height than published." },
   "front": { "of": "e16f2712", "top": 642, "bottom": 2550, "middle": 2655, "left": 966, "right": 4335 },
   "side": { "of": "19a20945", "top": 133, "bottom": 5579, "middle": 1722 },
   "back": { "of": "f9b521f9", "top": 40, "bottom": 2290, "middle": 2690 },

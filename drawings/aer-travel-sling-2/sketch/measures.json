@@ -1,5 +1,6 @@
 {
   "none": ["side"],
+  "proportions": { "versions": ["aer-travel-sling-2-cordura-1680d", "aer-travel-sling-2-x-pac-vx42"], "reason": "Drawn as the maker's photo shows it." },
   "front": { "of": "b6cf435b", "top": 174, "bottom": 2440.5, "middle": 1976.5, "left": 106, "right": 3847 },
   "back": { "of": "38c3a486", "top": 191, "bottom": 2455, "middle": 1808 }
 }
