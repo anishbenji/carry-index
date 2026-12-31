@@ -1,0 +1,32 @@
+{
+  "mission-workshop-khyte-sketch-back.svg": {
+    "raw": "4323e2cfe5a4982ab34449be96b7eaf64aee9c63e8c6e1a46ce12f6f2c2af5f9",
+    "frame": [17, 7, 1023, 770],
+    "grid": 1,
+    "file": "aea0c0bf6737c86bf5c737e1478fec68b1921b5741b7b9ed1881d6d3b608b7f7"
+  },
+  "mission-workshop-khyte-sketch-front.svg": {
+    "raw": "f7f019ffd78f28202929b8f9a21e1c82dc49749b49a0adef9e1c86fcf664b555",
+    "frame": [66, 323, 1068, 699],
+    "grid": 1,
+    "file": "8b48f832bc55ebed677601c9692b17764dc988b8eb4571b32bccdf4fe17acdd1"
+  },
+  "mission-workshop-khyte-sketch-iso.svg": {
+    "raw": "2661e8293623997e7bf844d526077c00a92971ee4539e9280f81b41f8c5c5a43",
+    "frame": [128, 451, 997, 716],
+    "grid": 1,
+    "file": "de58582a1be93cde28aeef7c7a5c35c9bd99819b5c70eb9780a1f9245d33eb06"
+  },
+  "mission-workshop-khyte-sketch-open.svg": {
+    "raw": "54df43f2622832f2e4f8d465f33d5e73dae303e0463fb0bdbfea5de3e0d47d68",
+    "frame": [168, 60, 936, 1096],
+    "grid": 1,
+    "file": "31a814ad4eeab15b991a9427c63c2bd43aefb11012150b75c93500867eb42382"
+  },
+  "mission-workshop-khyte-sketch-side.svg": {
+    "raw": "d9305cb05ebf724c0147db2b034e49d02a28a51c55c9e941b58f40348dcd24a6",
+    "frame": [919, 361, 705, 985],
+    "grid": 1,
+    "file": "a75effc3c50a920f2c5534ebb52dd029899d20443a8f25ccd55e4d870fa017e1"
+  }
+}

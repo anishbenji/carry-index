@@ -1,0 +1,345 @@
+model:
+  id: aer-sports-duffel-max-45l
+  brand: aer
+  label: Sports Duffel Max 45L
+  family: Sports Duffel
+  category: duffel
+  sub_styles:
+    - gym-duffel
+  carry_modes:
+    - hand
+    - shoulder
+  use:
+    - travel
+  build_class: structured
+  drawings:
+  - file: drawings/aer-sports-duffel-max-45l/sketch/aer-sports-duffel-max-45l-sketch-front.svg
+    kind: drawing
+    view: front
+    shows_variant: aer-sports-duffel-max-45l-1680d-ballistic-nylon
+    credit: Carry Journal
+    permission: own
+  - file: drawings/aer-sports-duffel-max-45l/sketch/aer-sports-duffel-max-45l-sketch-side.svg
+    kind: drawing
+    view: side
+    shows_variant: aer-sports-duffel-max-45l-1680d-ballistic-nylon
+    credit: Carry Journal
+    permission: own
+  - file: drawings/aer-sports-duffel-max-45l/sketch/aer-sports-duffel-max-45l-sketch-iso.svg
+    kind: drawing
+    view: three-quarter
+    shows_variant: aer-sports-duffel-max-45l-1680d-ballistic-nylon
+    credit: Carry Journal
+    permission: own
+  - file: drawings/aer-sports-duffel-max-45l/sketch/aer-sports-duffel-max-45l-sketch-back.svg
+    kind: drawing
+    view: back
+    shows_variant: aer-sports-duffel-max-45l-1680d-ballistic-nylon
+    credit: Carry Journal
+    permission: own
+  - file: drawings/aer-sports-duffel-max-45l/sketch/aer-sports-duffel-max-45l-sketch-open.svg
+    kind: drawing
+    view: open
+    label: Main compartment
+    shows_variant: aer-sports-duffel-max-45l-1680d-ballistic-nylon
+    credit: Carry Journal
+    permission: own
+  photos: []
+  reviews:
+    - source: pack-hacker-aer-sports-duffel-max-45l
+      covers: This size. Taller and wider than the 35 L, with room for bulky kit; would put at most a 13-inch laptop
+        in the sleeve. Affiliate links.
+      used_for: []
+    - source: nomads-nation-aer-sports-duffel-max
+      covers: An early sample of this size. Held close to 42 to 43 L in the reviewer's test and weighed 2.3 lb;
+        a 13-inch laptop stopped it closing when full. Affiliate links, and the author runs his own bag brand.
+      used_for: []
+  pitch:
+    text: A large gym duffel for bulky sports kit and shoes.
+    basis: ours
+    decided: '2026-12-31'
+    source: aer-sports-duffel-max-45l
+variants:
+  - id: aer-sports-duffel-max-45l-1680d-ballistic-nylon
+    name: Sports Duffel Max
+    page: aer-sports-duffel-max-45l
+    link:
+      url: https://aersf.com/products/sports-duffel-max
+      kind: product-page
+      affiliate_url: null
+    fabric:
+      shell:
+        - cordura-1680d-ballistic-nylon
+      shell_as_written: 1680D CORDURA® ballistic nylon exterior (bluesign® approved)
+      lining: Lightweight ripstop nylon interior (bluesign® approved)
+      other: YKK® zippers; Duraflex® hardware
+    volume_l: 45
+    weight_g: 953
+    dims_cm:
+      h: 35
+      w: 48
+      d: 23
+    as_written:
+      weight: 2.1 lbs
+      volume: 45 L
+      dims: 'Length: 19" (48 cm); Height: 13.75" (35 cm); Depth: 9" (23 cm)'
+      laptop: Suspended padded sleeve for laptops up to 14"
+    laptop:
+      max_in: 14
+    price:
+      amount: 139
+      currency: USD
+      seller: aer
+    colourways:
+      - name: Black
+    warranty: Lifetime warranty against defects in materials and workmanship
+    checks:
+      - date: '2026-12-31'
+        source: aer-sports-duffel-max-45l
+        basis: page
+        method: Maker product page, US store. Read in a normal browser.
+        fields:
+          - name
+          - fabric.shell
+          - fabric.lining
+          - volume_l
+          - weight_g
+          - dims_cm
+          - laptop
+          - colourways
+          - price
+        note: Aer prints length × height × depth; reordered to height, width, depth. The US page gives no kilograms.
+      - date: '2026-12-30'
+        source: aer-warranty
+        basis: page
+        method: Brand-wide warranty page
+        fields:
+          - warranty
+    units:
+      weight:
+        metric:
+          g: 953
+          from: converted
+        imperial:
+          lb: 2.1
+          from: maker
+      dims:
+        metric:
+          cm:
+            - 35
+            - 48
+            - 23
+          from: maker
+        imperial:
+          in:
+            - 13.75
+            - 19
+            - 9
+          from: maker
+    card:
+      opens:
+        value: top
+        words: Zipped top; the end wings unclip to open it wider
+        basis: ours
+        decided: '2026-12-31'
+        looked_at:
+          - aer-sports-duffel-max-45l
+          - pack-hacker-aer-sports-duffel-max-45l
+      laptop_access:
+        value: inside_main
+        basis: ours
+        decided: '2026-12-31'
+        looked_at:
+          - aer-sports-duffel-max-45l
+          - pack-hacker-aer-sports-duffel-max-45l
+      laptop_fits:
+        value:
+          inches: 14
+          device: laptop
+        basis: page
+        source: aer-sports-duffel-max-45l
+        read: '2026-12-31'
+        quote: Suspended padded sleeve for laptops up to 14"
+      zips:
+        - words: YKK zips
+          basis: page
+          source: aer-sports-duffel-max-45l
+          read: '2026-12-31'
+          quote: YKK® zippers
+      max_load: null
+      hip_belt: null
+      load_lifters: null
+      frame_sheet: null
+      bottle_pockets:
+        value:
+          count: 0
+          kind: none
+        basis: page
+        source: pack-hacker-aer-sports-duffel-max-45l
+        read: '2026-12-31'
+        quote: there's no dedicated water bottle pocket
+      hidden_pocket:
+        value: true
+        basis: page
+        source: aer-sports-duffel-max-45l
+        read: '2026-12-31'
+        quote: Hidden smart tracker pocket
+      luggage_pass_through:
+        value: true
+        basis: page
+        source: aer-sports-duffel-max-45l
+        read: '2026-12-31'
+        quote: Luggage handle pass-through
+features:
+  - id: aer-sports-duffel-max-45l-feature-1
+    text: Pop-out dividers keep your shoes apart from your kit.
+    scope: design
+    status: approved
+    sources:
+      - aer-sports-duffel-max-45l
+    applies_to:
+      - aer-sports-duffel-max-45l-1680d-ballistic-nylon
+  - id: aer-sports-duffel-max-45l-feature-2
+    text: The main compartment is ventilated to let used kit breathe.
+    scope: design
+    status: approved
+    sources:
+      - aer-sports-duffel-max-45l
+    applies_to:
+      - aer-sports-duffel-max-45l-1680d-ballistic-nylon
+  - id: aer-sports-duffel-max-45l-feature-3
+    text: You can take the keychain out or move it to another spot.
+    scope: design
+    status: approved
+    sources:
+      - aer-sports-duffel-max-45l
+    applies_to:
+      - aer-sports-duffel-max-45l-1680d-ballistic-nylon
+  - id: aer-sports-duffel-max-45l-feature-4
+    text: A strap inside one end holds a water bottle upright.
+    scope: design
+    status: approved
+    sources:
+      - aer-sports-duffel-max-45l
+    applies_to:
+      - aer-sports-duffel-max-45l-1680d-ballistic-nylon
+    checked: 'Photo 10 in the gallery shows a bottle held by the strap; page opened in a normal browser on 31 Dec 2026.'
+claims:
+  - id: asdm45-pro-1
+    kind: pro
+    text: The ballistic nylon shell feels ready for rough use.
+    voice: reviewers
+    support: two reviews
+    scope: design
+    basis: review
+    sources:
+      - pack-hacker-aer-sports-duffel-max-45l
+      - nomads-nation-aer-sports-duffel-max
+    observed_on:
+      - aer-sports-duffel-max-45l-1680d-ballistic-nylon
+    status: approved
+    source_notes:
+      - source: pack-hacker-aer-sports-duffel-max-45l
+        about: Same size and fabric. Affiliate links.
+      - source: nomads-nation-aer-sports-duffel-max
+        version: early sample
+        about: An early sample of this size and fabric. Affiliate links, and the author runs his own bag brand.
+    evidence:
+      status: supported
+      note: 'Pack Hacker: the ballistic nylon ''feels right at home at places and events where it can get roughed up''. Nomads Nation: ''Exterior felt thick and abrasion resistant''.'
+      checked: '2026-12-31'
+      method: Checked against the saved review, by a separate checker and again after the final wording.
+  - id: asdm45-pro-2
+    kind: pro
+    text: The flexible dividers adapt to different kinds of kit.
+    voice: reviewers
+    support: two reviews
+    scope: design
+    basis: review
+    sources:
+      - pack-hacker-aer-sports-duffel-max-45l
+      - nomads-nation-aer-sports-duffel-max
+    observed_on:
+      - aer-sports-duffel-max-45l-1680d-ballistic-nylon
+    status: approved
+    source_notes:
+      - source: pack-hacker-aer-sports-duffel-max-45l
+        about: Same size and fabric. Affiliate links.
+      - source: nomads-nation-aer-sports-duffel-max
+        version: early sample
+        about: An early sample of this size and fabric. Affiliate links, and the author runs his own bag brand.
+    evidence:
+      status: supported
+      note: 'Pack Hacker: the dividers ''make packing and organization quite flexible''. Nomads Nation: they ''separate
+        shoes, sports balls, packing cubes, and tech pouches without limiting flexibility''.'
+      checked: '2026-12-31'
+      method: A separate checker opened the review and checked the words against it.
+  - id: asdm45-pro-3
+    kind: pro
+    text: The padded shoulder strap is comfortable.
+    voice: reviewers
+    support: two reviews
+    scope: design
+    basis: review
+    sources:
+      - pack-hacker-aer-sports-duffel-max-45l
+      - nomads-nation-aer-sports-duffel-max
+    observed_on:
+      - aer-sports-duffel-max-45l-1680d-ballistic-nylon
+    status: approved
+    source_notes:
+      - source: pack-hacker-aer-sports-duffel-max-45l
+        about: Same size and fabric. Affiliate links.
+      - source: nomads-nation-aer-sports-duffel-max
+        version: early sample
+        about: An early sample of this size and fabric. Affiliate links, and the author runs his own bag brand.
+    evidence:
+      status: supported
+      note: 'Pack Hacker: ''a padded crossbody strap''; ''the substantial crossbody strap makes carrying a fully loaded bag comfortable''. Nomads Nation: ''Broad mesh padding cushions the shoulder''.'
+      checked: '2026-12-31'
+      method: Checked against the saved review, by a separate checker and again after the final wording.
+  - id: asdm45-con-1
+    kind: con
+    text: There’s only one pocket on the outside.
+    voice: reviewers
+    support: two reviews
+    scope: design
+    basis: review
+    sources:
+      - pack-hacker-aer-sports-duffel-max-45l
+      - nomads-nation-aer-sports-duffel-max
+    observed_on:
+      - aer-sports-duffel-max-45l-1680d-ballistic-nylon
+    status: approved
+    source_notes:
+      - source: pack-hacker-aer-sports-duffel-max-45l
+        about: Same size and fabric. Affiliate links.
+      - source: nomads-nation-aer-sports-duffel-max
+        version: early sample
+        about: An early sample of this size and fabric. Affiliate links, and the author runs his own bag brand.
+    evidence:
+      status: supported
+      note: 'Pack Hacker: ''Exterior storage is limited to a single rear zippered pocket''. Nomads Nation: ''Limited
+        exterior organization''.'
+      checked: '2026-12-31'
+      method: A separate checker opened the review and checked the words against it.
+  - id: asdm45-con-2
+    kind: con
+    text: The laptop sleeve is small for the bag, and a 13-inch laptop is about the limit.
+    voice: reviewers
+    support: one review
+    scope: design
+    basis: review
+    sources:
+      - pack-hacker-aer-sports-duffel-max-45l
+    observed_on:
+      - aer-sports-duffel-max-45l-1680d-ballistic-nylon
+    status: approved
+    source_notes:
+      - source: pack-hacker-aer-sports-duffel-max-45l
+        about: Same size and fabric. Affiliate links.
+    evidence:
+      status: supported
+      note: 'Pack Hacker: ''a bit small for a 45L bag''; ''we’d only still put up to a 13-inch laptop inside''. Aer rates the sleeve for laptops up to 14 inches.'
+      checked: '2026-12-31'
+      method: Checked against the saved review, by a separate checker and again after the final wording.

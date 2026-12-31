@@ -213,3 +213,8 @@ nomatic:
 six-moon-designs:
   name: Six Moon Designs
   site: https://www.sixmoondesigns.com
+trakke:
+  name: Trakke
+  site: https://trakke.co.uk
+  country: UK
+  country_checked: true
