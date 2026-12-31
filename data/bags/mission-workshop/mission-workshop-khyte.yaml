@@ -55,7 +55,7 @@ model:
         buckles and rear laptop pocket. Affiliate links.
       used_for: []
   pitch:
-    text: A weatherproof laptop messenger with a detachable chest strap to steady it as you ride.
+    text: A large weatherproof laptop messenger with a detachable stabiliser strap.
     basis: ours
     decided: '2026-12-31'
     source: mission-workshop-khyte
@@ -418,3 +418,30 @@ claims:
       note: 'Carryology: ''Fidlock buckles for quick interior access''.'
       checked: '2026-12-31'
       method: A separate checker opened the review and checked the words against it.
+  - id: mwk-con-1
+    kind: con
+    text: It’s expensive, and more so once you add accessories.
+    voice: reviewers
+    support: one review
+    scope: design
+    basis: review
+    sources:
+      - carryology-mission-workshop-khyte
+    observed_on: []
+    status: draft
+    from_build:
+      label: From a review of an earlier version
+      generation: Reviewed in 2020
+      size: Same size, 24 L
+      fabric: Not stated
+      found: The maker's list prices are higher now than when it was reviewed.
+      decided: '2026-12-31'
+    source_notes:
+      - source: carryology-mission-workshop-khyte
+        version: 2020 bag
+        about: An August 2020 test. The page does not say which fabric was tested.
+    evidence:
+      status: supported
+      note: 'Carryology: ''The Khyte is an expensive bag to be sure''; ''Becomes a considerably expensive bag once you start adding accessories''.'
+      checked: '2026-12-31'
+      method: Words quoted from the review page; not yet checked a second time.
