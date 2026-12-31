@@ -157,15 +157,16 @@ folder two sets name, stops the build. Raw drawings stay in the private store. T
 unchanged:
 
 1. If the set leaves out a view on purpose, start `measures.json` with `none`, from the table below. The tools read it.
-2. `bun tools/drawings/optimise-cli.ts <set> <store> <signed-off folder>` makes a signed-off set small enough and puts it in the store.
-3. `bun tools/drawings/compare-cli.ts <set> <store> <signed-off folder> <sheet.png> [<replaced folder>]` draws both side by side on one sheet. Keep the sheet
+2. `bun tools/drawings/optimise-cli.ts <set> <store> <finished folder>` makes a finished set small enough and puts it in the store. Until the owner
+   has approved the sheet, `<store>` in steps 2 to 4 is a staging folder outside the raw store.
+3. `bun tools/drawings/compare-cli.ts <set> <store> <finished folder> <sheet.png> [<replaced folder>]` draws both side by side on one sheet. Keep the sheet
    outside the repository. For a redraw, `drawings/<set>/sketch` as the last folder adds today's drawings, so run this before step 4 replaces them.
-   Then commit the set in the store. The next steps read that local copy, so they can go on at once. **The store is pushed before the pull request
-   merges:** the merge check compares with the pushed copy.
 4. `bun tools/drawings/prepare-cli.ts --store <store> <set>` writes the final files, compares each with its raw one and records both in
    `prepared.json`. It refuses a drawing that looks different or is cut off, and prints each view's `of`.
 5. Measure the views and write or complete `measures.json`.
 6. The build stops on a file that isn't the recorded one.
+7. After the owner's yes, copy the approved set to the raw store and commit it there. **The store is pushed before the pull request merges:** the
+   merge check compares with the pushed copy.
 
 | `none` | Drawings the tools need | Measured |
 |---|---|---|
