@@ -1,26 +1,32 @@
 {
   "aer-sports-duffel-35l-sketch-back.svg": {
-    "raw": "cc99b9cb6538fd82f7050375dd6a150151d7ac847c5e1227af34eb9637908732",
-    "frame": [1108, 120, 2688, 2552],
+    "raw": "325aafca14f741cea1a99a394081761adb7f4f0752ff230037e41f208aa07219",
+    "frame": [181, 267, 1516, 1428],
     "grid": 1,
-    "file": "480de2f77634b387f2e071d1c31891a7e1dbbceb782442f956ce8008b4709d74"
+    "file": "8ef0840e95ed11f9d48759ce7f3d09aece6c252ef780d2cfdb5635d7828c0bfb"
   },
   "aer-sports-duffel-35l-sketch-front.svg": {
-    "raw": "40e0d028a4ce6a443d6000317cbdef32dde812f1450302af5ae79e2f2487f357",
-    "frame": [2316, 1200, 2568, 2400],
+    "raw": "41be18afa02a1f8eea8dc2d4d958322afcafb3f34c477d16647f5ad600293786",
+    "frame": [176, 272, 1520, 1430],
     "grid": 1,
-    "file": "6325ccba5563793bd49a478b1109e4460ca79c861c47d355ed49e1f6b9c1284c"
+    "file": "6ff7bafeb9d8dc8713c38339f5d8433ac59160e130679cb25739eab9cd2274fe"
   },
   "aer-sports-duffel-35l-sketch-iso.svg": {
-    "raw": "211daf2b47a60a0d9eba965715e587203c172ef262b097d63ff74c6fd547e4d6",
-    "frame": [510, 390, 2565, 2769],
+    "raw": "cd6d09e37df5c729af1bffcf8f4ba86e386bdaad90df65b880340f2789ba2e6e",
+    "frame": [178, 181, 1516, 1636],
     "grid": 1,
-    "file": "8bd0c5a6dc0d8e2da16742d7a079748bf1c6612f0dc63b9715db670fffaf4c7f"
+    "file": "0edfd0c12970a9b14be1085dd843cfbe4c3804e0f95f4ce7b2251418ae179134"
   },
   "aer-sports-duffel-35l-sketch-open.svg": {
-    "raw": "6292208711ea176768aea5f35df3ea32a23ae985d4bb2892009a22fb2bd5b5e9",
-    "frame": [492, 141, 2502, 2037],
+    "raw": "02850f23320d69cb7fcd70854bcb7b8a043a215b0183108aa8eac11196bb58d8",
+    "frame": [125, 300, 1630, 1410],
     "grid": 1,
-    "file": "b8393d062fbcaab19390dd48649717d0c99c89e179e88b6a8911d652d7c8b275"
+    "file": "309bafdd285540d2ae42cf829673bcbfeb973a361f8db54e1b68ba0d2dea12f7"
+  },
+  "aer-sports-duffel-35l-sketch-side.svg": {
+    "raw": "3991078653a8993cb7a48b319c9c8333ca3cd30161e2a4426dfee4eab87a3376",
+    "frame": [556, 267, 828, 1430],
+    "grid": 1,
+    "file": "5a11dbe33526d942fbcffeda932342320f60a5def30f353822d4cf3b51a48e23"
   }
 }

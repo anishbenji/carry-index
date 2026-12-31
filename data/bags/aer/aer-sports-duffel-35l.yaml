@@ -19,6 +19,12 @@ model:
     shows_variant: aer-sports-duffel-35l-1680d-ballistic-nylon
     credit: Carry Journal
     permission: own
+  - file: drawings/aer-sports-duffel-35l/sketch/aer-sports-duffel-35l-sketch-side.svg
+    kind: drawing
+    view: side
+    shows_variant: aer-sports-duffel-35l-1680d-ballistic-nylon
+    credit: Carry Journal
+    permission: own
   - file: drawings/aer-sports-duffel-35l/sketch/aer-sports-duffel-35l-sketch-iso.svg
     kind: drawing
     view: three-quarter
