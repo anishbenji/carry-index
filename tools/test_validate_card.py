@@ -14,20 +14,31 @@ import tempfile
 import unittest
 from unittest import mock
 
-import yaml
-
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from validate import today_in_india  # noqa: E402
+from validator_fixture import REPO, ValidatorCase, catalogue  # noqa: E402
 
-REPO = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
-EVERGOODS = os.path.join('data', 'bags', 'evergoods', 'evergoods-civic-travel-bag-26l.yaml')
-ULA = os.path.join('data', 'bags', 'ula-equipment', 'ula-cicada-22l.yaml')
-SOURCES = os.path.join('data', 'sources.yaml')
 CANARY = 'CANARY-card-redaction-9a8b7c'
 
 
-def set_unsourced_bottle_pockets(doc, decided, source='evergoods-civic-travel-bag-ultra'):
-    doc['variants'][0]['card']['bottle_pockets'] = {
+def carded():
+    """The made-up catalogue with one version, its card filled in, and a pitch with a source of its own."""
+    data = catalogue(listed=1)
+    page = {'basis': 'page', 'source': 'sample-page', 'read': '2026-01-01'}
+    data['bag']['variants'][0]['card'].update({
+        'opens': {**page, 'value': 'clamshell', 'words': 'Full clamshell opening', 'quote': 'Full clamshell opening'},
+        'zips': [{**page, 'words': 'Coated zippers', 'quote': 'Coated zippers'}],
+        'max_load': {**page, 'value': {'metric': '11 kg', 'imperial': '25 lb'}, 'quote': 'MAX LOAD: 25 LBS | 11 KG'},
+    })
+    data['sources']['sample-pitch'] = {'kind': 'maker-page', 'publisher': 'Sample Maker', 'url': 'https://example.com/pitch'}
+    data['sources']['synthetic-own'] = {'kind': 'own', 'publisher': 'Synthetic'}
+    data['bag']['model']['pitch'] = {'text': 'A pack that opens like a suitcase.', 'basis': 'ours', 'decided': '2026-01-01',
+                                     'source': 'sample-pitch'}
+    return data
+
+
+def set_unsourced_bottle_pockets(bag, decided, source='sample-page'):
+    bag['variants'][0]['card']['bottle_pockets'] = {
         'value': {'count': 2, 'kind': 'stretch'},
         'basis': 'ours',
         'decided': decided,
@@ -35,42 +46,7 @@ def set_unsourced_bottle_pockets(doc, decided, source='evergoods-civic-travel-ba
     }
 
 
-class ValidatorCardTest(unittest.TestCase):
-    def setUp(self):
-        self.root = tempfile.mkdtemp(prefix='cj-card-')
-        shutil.copytree(os.path.join(REPO, 'data'), os.path.join(self.root, 'data'),
-                        ignore=shutil.ignore_patterns('my-notes.yaml', 'my-bags.yaml'))
-        shutil.copytree(os.path.join(REPO, 'schema'), os.path.join(self.root, 'schema'))
-        os.makedirs(os.path.join(self.root, 'tools'))
-        shutil.copy(os.path.join(REPO, 'tools', 'validate.py'), os.path.join(self.root, 'tools'))
-        self.report = os.path.join(self.root, 'report.md')
-
-    def tearDown(self):
-        shutil.rmtree(self.root)
-
-    def reset(self):
-        self.tearDown()
-        self.setUp()
-
-    def run_validator(self, today=None):
-        cmd = [sys.executable, os.path.join(self.root, 'tools', 'validate.py'), '--report', self.report]
-        if today is not None:
-            cmd.extend(['--today', today])
-        return subprocess.run(cmd, capture_output=True, text=True)
-
-    def edit_yaml(self, relpath, mutate):
-        path = os.path.join(self.root, relpath)
-        with open(path, encoding='utf-8') as f:
-            doc = yaml.safe_load(f)
-        mutate(doc)
-        with open(path, 'w', encoding='utf-8') as f:
-            yaml.safe_dump(doc, f, sort_keys=False, allow_unicode=True)
-
-    def add_own_source(self):
-        def add(doc):
-            doc['synthetic-own'] = {'kind': 'own', 'publisher': 'Synthetic'}
-        self.edit_yaml(SOURCES, add)
-
+class ValidatorCardTest(ValidatorCase):
     def test_discontinued_offer(self):
         replay = 'https://web.archive.org/web/20230924230000/https://example.com/pack'
         for case, message in [
@@ -79,9 +55,8 @@ class ValidatorCardTest(unittest.TestCase):
                 ('price', 'no price'), ('link', 'no link'), ('check', 'price check'),
                 ('missing-link', 'no link out'), ('missing-price', 'missing launch-critical field price')]:
             with self.subTest(case=case):
-                self.reset()
+                data = carded()
                 def change(doc):
-                    # Built here, so the cases hold however many versions the bag itself gains.
                     v = doc['variants'][0]
                     other = {**copy.deepcopy(v), 'id': 'synthetic-comparison', 'short_name': 'synthetic', 'record': 'comparison'}
                     doc['variants'] = [v, other]
@@ -102,17 +77,26 @@ class ValidatorCardTest(unittest.TestCase):
                     if case != 'check':
                         v['checks'] = [{**c, 'fields': rest} for c in v['checks']
                                        if (rest := [f for f in c['fields'] if f != 'price'])]
-                self.edit_yaml(EVERGOODS, change)
-                source = {'publisher': 'Example', 'kind': {'review': 'review', 'full': 'retailer'}.get(case, 'maker-page'),
-                          'url': 'https://example.com/pack' if case == 'live' else replay}
-                self.edit_yaml(SOURCES, lambda doc: doc.update({'former-offer': source}))
-                result = self.run_validator()
-                self.assertEqual(result.returncode, int(message is not None), result.stdout + result.stderr)
+                change(data['bag'])
+                data['sources']['former-offer'] = {
+                    'publisher': 'Example', 'kind': {'review': 'review', 'full': 'retailer'}.get(case, 'maker-page'),
+                    'url': 'https://example.com/pack' if case == 'live' else replay}
                 if message:
-                    self.assertIn(message, result.stdout + result.stderr)
+                    # A comparison version breaks the other rules for an old offer too, and a link left on names another page.
+                    also = {'comparison': ['synthetic-comparison: '], 'link': ['is not the page its link opens']}
+                    self.assert_refused(data, message, *also.get(case, []))
+                else:
+                    self.assert_accepted(data)
 
     def test_catalogue_as_committed_passes(self):
-        result = self.run_validator()
+        with tempfile.TemporaryDirectory(prefix='cj-card-') as root:
+            for name in ('data', 'schema'):
+                shutil.copytree(os.path.join(REPO, name), os.path.join(root, name),
+                                ignore=shutil.ignore_patterns('my-notes.yaml', 'my-bags.yaml'))
+            os.makedirs(os.path.join(root, 'tools'))
+            shutil.copy(os.path.join(REPO, 'tools', 'validate.py'), os.path.join(root, 'tools'))
+            result = subprocess.run([sys.executable, os.path.join(root, 'tools', 'validate.py'),
+                                     '--report', os.path.join(root, 'report.md')], capture_output=True, text=True)
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
 
     def test_today_is_indias_date_while_utc_is_still_on_the_day_before(self):
@@ -124,16 +108,15 @@ class ValidatorCardTest(unittest.TestCase):
 
     def test_a_record_dated_today_in_india_passes_on_a_machine_on_utc(self):
         today = today_in_india().isoformat()
-        self.edit_yaml(EVERGOODS, lambda d: d['variants'][0]['card']['opens'].update({'read': today}))
+        data = carded()
+        data['bag']['variants'][0]['card']['opens']['read'] = today
         with mock.patch.dict(os.environ, {'TZ': 'UTC'}):
-            result = self.run_validator()
-        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+            self.assert_accepted(data)
 
     def test_missing_card_on_listed_build_is_rejected(self):
-        self.edit_yaml(EVERGOODS, lambda d: d['variants'][0].pop('card'))
-        result = self.run_validator()
-        self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
-        self.assertIn('a listed build needs a card block', result.stdout)
+        data = carded()
+        del data['bag']['variants'][0]['card']
+        self.assert_refused(data, 'a listed build needs a card block')
 
     def test_own_and_unknown_sources_rejected_on_card_zips_and_pitch(self):
         today = today_in_india().isoformat()
@@ -147,48 +130,41 @@ class ValidatorCardTest(unittest.TestCase):
         )
         for label, mutate, expected in cases:
             with self.subTest(label):
-                self.reset()
-                self.add_own_source()
-                self.edit_yaml(EVERGOODS, mutate)
-                result = self.run_validator()
-                self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
-                self.assertIn(expected, result.stdout)
+                data = carded()
+                mutate(data['bag'])
+                self.assert_refused(data, expected)
 
     def test_malformed_values_report_schema_error_and_write_report_without_crashing(self):
         cases = (
-            ('numeric max_load', ULA, lambda d: d['variants'][0]['card']['max_load'].update({'value': {'metric': 11}}), 'max_load'),
-            ('unquoted read date', ULA, lambda d: d['variants'][0]['card']['max_load'].update({'read': datetime.date(2026, 12, 7)}), 'max_load'),
-            ('zero-width space in quote', ULA, lambda d: d['variants'][0]['card']['max_load'].update({'quote': 'MAX LOAD: 25 LBS |\u200b 11 KG'}), 'max_load'),
-            ('numeric zip quote', EVERGOODS, lambda d: d['variants'][0]['card']['zips'][0].update({'quote': 12345}), 'zips'),
-            ('source without a body', SOURCES, lambda d: d.update({'ula-ultra-cicada': None}), 'ula-ultra-cicada'),
-            ('pitch source without a body', SOURCES, lambda d: d.update({'evergoods-civic-travel-bag-ultra': None}), 'evergoods-civic-travel-bag-ultra'),
+            ('numeric max_load', 'bag', lambda d: d['variants'][0]['card']['max_load'].update({'value': {'metric': 11}}), 'max_load'),
+            ('unquoted read date', 'bag', lambda d: d['variants'][0]['card']['max_load'].update({'read': datetime.date(2026, 12, 7)}), 'max_load'),
+            ('zero-width space in quote', 'bag', lambda d: d['variants'][0]['card']['max_load'].update({'quote': 'MAX LOAD: 25 LBS |\u200b 11 KG'}), 'max_load'),
+            ('numeric zip quote', 'bag', lambda d: d['variants'][0]['card']['zips'][0].update({'quote': 12345}), 'zips'),
+            ('source without a body', 'sources', lambda d: d.update({'sample-page': None}), 'sample-page'),
+            ('pitch source without a body', 'sources', lambda d: d.update({'sample-pitch': None}), 'sample-pitch'),
         )
-        for label, bag, mutate, field in cases:
+        for label, part, mutate, field in cases:
             with self.subTest(label):
-                self.reset()
-                self.edit_yaml(bag, mutate)
-                result = self.run_validator()
-                self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+                data = carded()
+                mutate(data[part])
+                result = self.assert_refused(data, field)
                 self.assertNotIn('Traceback', result.stderr)
-                self.assertIn(field, result.stdout)
-                self.assertTrue(os.path.exists(self.report))
+                self.assertIsNotNone(result.report)
 
     def test_impossible_calendar_dates_are_rejected(self):
         cases = (
             ('card read', lambda d: d['variants'][0]['card']['opens'].update({'read': '2026-11-31'})),
             ('card decided', lambda d: set_unsourced_bottle_pockets(d, '2026-02-29')),
-            ('card failed', lambda d: d['variants'][0]['card'].__setitem__('opens', {'failed': '2026-11-31', 'source': 'evergoods-civic-travel-bag-ultra'})),
+            ('card failed', lambda d: d['variants'][0]['card'].__setitem__('opens', {'failed': '2026-11-31', 'source': 'sample-page'})),
             ('zips read', lambda d: d['variants'][0]['card']['zips'][0].update({'read': '2026-11-31'})),
             ('pitch decided', lambda d: d['model']['pitch'].update({'decided': '2026-11-31'})),
         )
         for label, mutate in cases:
             with self.subTest(label):
-                self.reset()
-                self.edit_yaml(EVERGOODS, mutate)
-                result = self.run_validator()
-                self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+                data = carded()
+                mutate(data['bag'])
+                result = self.assert_refused(data, 'not a valid calendar date')
                 self.assertNotIn('Traceback', result.stderr)
-                self.assertIn('not a valid calendar date', result.stdout)
 
     def test_future_card_and_pitch_dates_rejected_relative_to_today(self):
         tomorrow = (today_in_india() + datetime.timedelta(days=1)).isoformat()
@@ -199,19 +175,15 @@ class ValidatorCardTest(unittest.TestCase):
         )
         for label, mutate in cases:
             with self.subTest(label):
-                self.reset()
-                self.edit_yaml(EVERGOODS, mutate)
-                result = self.run_validator()
-                self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
-                self.assertIn('future', result.stdout)
+                data = carded()
+                mutate(data['bag'])
+                self.assert_refused(data, 'future')
 
     def test_rejected_card_quote_is_not_echoed(self):
-        self.edit_yaml(EVERGOODS, lambda d: d['variants'][0]['card']['opens'].update({'quote': f'<b>{CANARY}</b>'}))
-        result = self.run_validator()
-        self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
-        with open(self.report, encoding='utf-8') as f:
-            report = f.read()
-        for name, text in (('stdout', result.stdout), ('stderr', result.stderr), ('report', report)):
+        data = carded()
+        data['bag']['variants'][0]['card']['opens']['quote'] = f'<b>{CANARY}</b>'
+        result = self.assert_refused(data, 'opens')
+        for name, text in (('stdout', result.stdout), ('stderr', result.stderr), ('report', result.report)):
             self.assertNotIn(CANARY, text, name)
 
 
