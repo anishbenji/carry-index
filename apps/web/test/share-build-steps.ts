@@ -11,13 +11,15 @@ const REAL_EXPORT = join(import.meta.dirname, "../../../packages/pipeline/src/cl
 /**
  * `node:child_process` for a file that builds the site many times. A catalogue exporter's files depend only on the
  * repository, so each exporter runs once and every later build is given copies of what it wrote. The real catalogue's
- * are the ones Vitest's global setup exported for this run (`real-catalogue.ts`).
+ * are the ones Vitest's global setup exported for this run (`real-catalogue.ts`). A call with any option but `stdio`,
+ * the one a build gives, runs for real.
  */
 export function sharingExports(real: typeof childProcess): typeof childProcess {
   const written = new Map<string, Buffer[]>();
-  const share = (command: string, args: readonly string[], run: () => unknown) => {
+  const share = (command: string, args: readonly string[], options: object | undefined, run: () => unknown) => {
     const [exporter = "", ...outs] = args;
-    if (command !== "bun" || !exporter.endsWith("export.ts")) return run();
+    const asBuilt = Object.keys(options ?? {}).every((option) => option === "stdio");
+    if (command !== "bun" || !exporter.endsWith("export.ts") || !asBuilt) return run();
     if (exporter === REAL_EXPORT && !written.has(exporter)) {
       const file = inject("catalogueFile");
       written.set(
@@ -41,10 +43,10 @@ export function sharingExports(real: typeof childProcess): typeof childProcess {
   };
   return {
     ...real,
-    spawnSync: ((command: string, args: string[], options: object) =>
-      share(command, args, () => real.spawnSync(command, args, options))) as typeof real.spawnSync,
-    execFileSync: ((command: string, args: string[], options: object) =>
-      share(command, args, () => real.execFileSync(command, args, options))) as typeof real.execFileSync,
+    spawnSync: ((command: string, args: string[], options?: object) =>
+      share(command, args, options, () => real.spawnSync(command, args, options))) as typeof real.spawnSync,
+    execFileSync: ((command: string, args: string[], options?: object) =>
+      share(command, args, options, () => real.execFileSync(command, args, options))) as typeof real.execFileSync,
   };
 }
 

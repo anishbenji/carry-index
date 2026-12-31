@@ -24,6 +24,8 @@ export default function setup(project: TestProject): () => void {
   const exportData = () => {
     // The three files a site build asks for (`build/load-site.ts`), which cost no more than the catalogue alone.
     const files = [file, `${file}.inputs.json`, `${file}.drawings.json`];
+    // So that a rerun whose export leaves one out fails, and never reads the last run's.
+    for (const old of files) rmSync(old, { force: true });
     execFileSync("bun", [join(repo, "packages/pipeline/src/cli/export.ts"), ...files], {
       cwd: repo,
       stdio: ["ignore", "ignore", "inherit"],

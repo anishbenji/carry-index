@@ -1,5 +1,5 @@
 // @vitest-environment node
-import { execFileSync } from "node:child_process";
+import { execFileSync, spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -263,7 +263,7 @@ let exported: string | undefined;
 function realCatalogue(): PublicCatalogue {
   if (exported === undefined) {
     const catFile = join(outFolder(), "export.catalogue.json");
-    execFileSync("bun", [join(repo, "packages/pipeline/src/cli/export.ts"), catFile], { cwd: repo });
+    execFileSync("bun", [join(repo, "packages/pipeline/src/cli/export.ts"), catFile]);
     exported = readFileSync(catFile, "utf8");
   }
   return JSON.parse(exported) as PublicCatalogue;
@@ -673,6 +673,13 @@ function checkListings(
 }
 
 describe("staticSite", () => {
+  it("is given a shared export only for a call like the build's own", () => {
+    const statusWith = (options: object) =>
+      spawnSync("bun", [REAL_EXPORT, join(outFolder(), "own.json")], options).status;
+    expect(statusWith({ stdio: "ignore" })).toBe(0);
+    expect(statusWith({ stdio: "ignore", cwd: join(outFolder(), "missing") })).not.toBe(0);
+  });
+
   it("refuses a bundle with any script chunk: the site ships no script (N2 JavaScript budgets)", async () => {
     const { emitted, generate } = await started(undefined, MADE_UP);
     const bundle: Bundle = { [sheet.fileName]: sheet, "assets/main-AbCdEfGh.js": { type: "chunk", code: "go();\n" } };
@@ -795,7 +802,7 @@ describe("staticSite", () => {
     const { sources, generate } = await started(undefined, { ...MADE_UP, exporter });
     await generate({ ...PLAIN });
     const catFile = join(outFolder(), "later.catalogue.json");
-    execFileSync("bun", [exporter, catFile], { cwd: repo });
+    execFileSync("bun", [exporter, catFile]);
     const catalogue = JSON.parse(readFileSync(catFile, "utf8")) as PublicCatalogue;
     const win = new Window();
     try {
@@ -2318,7 +2325,7 @@ describe("staticSite", () => {
     const { sources, generate } = await started(undefined, { exporter, content: "drawings" });
     await generate({ ...WITH_LISTING });
     const file = join(outFolder(), "restricted.catalogue.json");
-    execFileSync("bun", [exporter, file], { cwd: repo });
+    execFileSync("bun", [exporter, file]);
     const seen = cardHeights(sources, JSON.parse(readFileSync(file, "utf8")) as PublicCatalogue);
     expect(seen).toEqual(expect.arrayContaining(["backpacks", "backpacks/uhmwpe"]));
   }, 30_000);
