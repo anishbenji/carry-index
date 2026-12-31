@@ -2,7 +2,7 @@ migration:
   source: Ultra Carry Index page, Rev AE (v20)
   migrated: '2026-11-13'
   claims: Anish read every line on 13 Nov 2026, one question at a time; approved lines are the ones he kept as shown. Lines from another build name the build. Old wording and search results are under legacy.claims.
-  photos: model.photos lists every photo the old page used, as its code and footer describe them; permission is none for all
+  photos: The img/ rows record the old page’s photos. Those rows are excluded from the gallery.
   sources_search: Claims and spec gaps were searched on 13 Nov 2026; see evidence on each claim and reports/sources-search-2026-11-13.md
   proposals: Applied on 13 Nov 2026 by tools/migrate/apply_decisions.py, following Anish's rulings of that day.
   availability: Removed on 13 Nov 2026. Each build links out instead; the old strings stay under legacy.
@@ -49,6 +49,96 @@ model:
     credit: Carry Journal
     permission: own
   photos:
+  - file: "carry-journal/civic-travel-bag-26l-ultra-front"
+    caption: "Front"
+    versions: ["civic-travel-bag-26l-ultra"]
+    alt: "Front of a black backpack in creased fabric, with a zip across the top of the front panel and a square patch near the base"
+    credit_text: "Carry Journal, edited"
+    view: "front"
+    edits: "Background and a prop under the base removed, the base edge it hid redrawn, and colours corrected"
+    widths: [640,1600]
+    trim: {"left":189,"right":190}
+    sha256: {"avif":"955d555b6f436052b594a5943f650af500c373afd54ff1f82fc8abcbf83bbe9c","webp":"05720db6e12d20b176011cc0f0e84f17142f39b865065ff0deffb365e096e6fc","avif_large":"ae6bc791dc9daa48aea6b09dc86a23304d2507075d550264b93cb9b167ad646a","webp_large":"e3da5277a0e5973af64d047253d45032f08c34df23ac95ccd0ef2d614eb46672"}
+  - file: "carry-journal/civic-travel-bag-26l-ultra-three-quarter"
+    caption: "Three-quarter"
+    versions: ["civic-travel-bag-26l-ultra"]
+    alt: "Three-quarter view of the backpack, showing the long side zip, a stretch side pocket and the front pocket’s zip"
+    credit_text: "Carry Journal, edited"
+    view: "three-quarter"
+    edits: "Background removed, one of the owner’s strap keepers removed and colours corrected"
+    widths: [640,1600]
+    trim: {"left":140,"right":140}
+    sha256: {"avif":"3e8dfb469e81d9af60c5ae65bb7f6c664585c5451f0f23c7d9fe299c3eac2d2c","webp":"327e6b2d965dbaf53499a909a2f74870e070019be7a0cb05fa0384e1f226ba58","avif_large":"d342711cb7a5fb6920f9d161f6c0abccd006ee23233a00bbf065bcd93a3573ef","webp_large":"23c4406765cb8e73ab5ba11911f8adf13674f2d1f007bcc1690fb7302f701f55"}
+  - file: "carry-journal/civic-travel-bag-26l-ultra-side"
+    caption: "Side"
+    versions: ["civic-travel-bag-26l-ultra"]
+    alt: "Side of the backpack, with a long grab handle, two zips and a deep stretch pocket on the lower half"
+    credit_text: "Carry Journal, edited"
+    view: "side"
+    edits: "Background removed, one of the owner’s strap keepers removed with the webbing beneath rebuilt, and colours corrected"
+    widths: [640,1600]
+    trim: {"left":180,"right":180}
+    sha256: {"avif":"c8abd0c6d5ca3df9012a93e570d2d7fd7e6e0b67f8312328c41f303fc1319e8b","webp":"5395fe3e1c73931fcde425738afede6e43f8faf4a7da9804f8302f3e632eedba","avif_large":"c826c2c871c1ad657e0c22242f29a9059bc3fdbe07176377c2d65ad21751fcd3","webp_large":"efcc04829d8f0f7466d9676563cfb0e40581e8d6a7fc6851fbcea10153111b2b"}
+  - file: "carry-journal/civic-travel-bag-26l-ultra-back"
+    caption: "Back"
+    versions: ["civic-travel-bag-26l-ultra"]
+    alt: "Back of the backpack, with a padded back panel, two wide shoulder straps and an unclipped chest strap"
+    credit_text: "Carry Journal, edited"
+    view: "back"
+    edits: "Background and a prop removed, the base edge redrawn, strap keepers removed and webbing rebuilt, and colours corrected"
+    widths: [640,1600]
+    trim: {"left":124,"right":125}
+    sha256: {"avif":"becaded2d48cb8f2aa395f727571af9540e17d1a28944308e1203821c08b1333","webp":"ed80c23a751125d5f0ea15b330264af5fd9df0f5d33ae5e7671c547616cb6bb5","avif_large":"aeff584606963dc04ed20a2909d7fcfd535047610b03462bddb726f78e127ef0","webp_large":"8de3beb42c05c29e20ab1af08d642074e6368bd2968a45595f655ac04bcdce1d"}
+  - file: "carry-journal/civic-travel-bag-26l-ultra-top-zips-open"
+    caption: "Top, two zips open"
+    versions: ["civic-travel-bag-26l-ultra"]
+    alt: "The backpack from above with two zips open, showing the white lining on either side of the grab handle"
+    credit_text: "Carry Journal, edited"
+    view: "detail"
+    edits: "Background removed, light evened out and colours corrected; right edge and left zip pull end where the photo did"
+    widths: [640,1600]
+    trim: {"left":66,"right":66}
+    sha256: {"avif":"157a50fceb84976ee7cfcda51301bf00857f0f16f2632b5ae855c657ed582692","webp":"4ea6f730610f13b89a6a64f7dede7e8d0493f36b0a91726e4438566b74ea2892","avif_large":"e145b1084f6434a815232c3b4c617bc380407aba0cb9a4669ee8173506a88cfe","webp_large":"d2468ff5d2db334ebfd527cf69b669cae3f12075496c1e78536114acf654a17e"}
+  - file: "carry-journal/civic-travel-bag-26l-ultra-main-open"
+    caption: "Main compartment"
+    versions: ["civic-travel-bag-26l-ultra"]
+    alt: "Main compartment opened flat, with a white lining, a large slip pocket in the back half and a mesh pocket in the front half"
+    credit_text: "Carry Journal, edited"
+    view: "detail"
+    edits: "Background removed, lining lightened and colours corrected"
+    widths: [640,1600]
+    trim: {"left":233,"right":233}
+    sha256: {"avif":"5c9e58f429cbd3eb8b3b1d3565584bbcf83febd3c2f7f492a50ea1e631449f47","webp":"2879f413ff060e3bd97262dd3064135daf5ea28e5cb4ca86c4c6d498d60942dd","avif_large":"a4ac8112e644d6a4a11690cf360f6d065949c2406c52f8671ea8a8a0283a99d4","webp_large":"79724fc80f2bd0890f394344651238dbc2df354d91f4742aa1d700975539a989"}
+  - file: "carry-journal/civic-travel-bag-26l-ultra-front-pocket-open"
+    caption: "Front pocket"
+    versions: ["civic-travel-bag-26l-ultra"]
+    alt: "Front pocket open at the side, showing a white lining, a mesh pocket and a black webbing strap with a small hook"
+    credit_text: "Carry Journal, edited"
+    view: "detail"
+    edits: "Background removed, photo turned upright, lining lightened and colours corrected"
+    widths: [640,1600]
+    trim: {"left":216,"right":217}
+    sha256: {"avif":"da7d596f4237bbbf12af3a280d36102494184db6d56b481df8bff33dd755b8f7","webp":"b26f001f57b13d8fcba7f17049172caa025a9e03c8819b6d6b61889f12ca0dc5","avif_large":"db3e02daa35076cd770fa9eb5ba7df050cd1f96a8dbe78e4ffaca863d33ed0f0","webp_large":"c3feba6f7ca5a7022fa0d8cb8dc6b1ba542b67e66c48a91213297aa20cebbae5"}
+  - file: "carry-journal/civic-travel-bag-26l-ultra-laptop-open"
+    caption: "Laptop compartment"
+    versions: ["civic-travel-bag-26l-ultra"]
+    alt: "Laptop compartment unzipped along the side, with a white lining and a white tag inside"
+    credit_text: "Carry Journal, edited"
+    view: "detail"
+    edits: "Background, a strap keeper’s edge and the tag’s order number and stamp removed, lining lightened, colours corrected"
+    widths: [640,1600]
+    trim: {"left":184,"right":185}
+    sha256: {"avif":"bbd790859b1dae4836f9b10f41cffe0438b1e717babec3581cb403015b580ef5","webp":"c5720cb60b4348e53fa153cd157a468b3f9ec3add59c230bdf8296da589a32bc","avif_large":"ac92b99304ce77071f1c63cb17893ee44075eb0fb23a08ee88095297d748a4ec","webp_large":"9bc13b7084595fffe4a1ee454a9c7cdffcba59923f8055e14c5ad5353906bb8d"}
+  - file: "carry-journal/civic-travel-bag-26l-ultra-detail-zips"
+    caption: "Fabric and zip pulls"
+    versions: ["civic-travel-bag-26l-ultra"]
+    alt: "Close-up of two black metal zip sliders with knotted webbing pulls, against black fabric with a visible weave"
+    credit_text: "Carry Journal, edited"
+    view: "detail"
+    edits: "Cropped and colours corrected"
+    widths: [640,1120]
+    trim: {"left":0,"right":0}
+    sha256: {"avif":"43370e7ff974308ce93b8994d723e25ba667c4fad3bfad01d2c0128db058d59b","webp":"9e99e2df980bd6fda8d10035a333494661c42c000287b1c34ea3202e0182093c","avif_large":"d9a57c5aa58b0c9d7257abe9cc7263e3d647db860a16cda46084425713062855","webp_large":"0e69f05634b7d637ad5fab855a41cd9de9fc49c6bddd52c01fb8758af50db2e9"}
   - file: img/maker/fc906142-CIVIC-TRAVEL-BAG-CTB26-ULTRA-BLACK-MAGIC-FRONT-_1.png
     role: card main
     view: front
