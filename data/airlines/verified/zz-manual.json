@@ -4527,5 +4527,71 @@
   "checked": "2027-01-01",
   "status": "verified",
   "seedDiff": "Not in seed."
+ },
+ {
+  "name": "China Southern Airlines",
+  "region": [
+   "Asia"
+  ],
+  "carryOn": {
+   "dims_cm": [
+    55,
+    40,
+    20
+   ],
+   "linear_cm": null,
+   "weight_kg": 8,
+   "units": {
+    "printed": {
+     "d": [
+      "metric",
+      "imperial"
+     ],
+     "l": null,
+     "kg": [
+      "metric"
+     ]
+    },
+    "d_in": [
+     22,
+     16,
+     8
+    ],
+    "l_in": null,
+    "lb": 17.6,
+    "converted": [
+     "lb"
+    ],
+    "read": "2026-11-15",
+    "from": "page"
+   }
+  },
+  "personal": {
+   "dims_cm": null,
+   "linear_cm": null,
+   "weight_kg": null,
+   "underSeatOnly": true,
+   "allowed": true,
+   "units": {
+    "printed": {
+     "d": null,
+     "l": null,
+     "kg": null
+    },
+    "d_in": null,
+    "l_in": null,
+    "lb": null,
+    "converted": [],
+    "read": "2026-11-15",
+    "from": "page"
+   }
+  },
+  "combined_kg": null,
+  "fareNote": "Economy, one piece, domestic and international.",
+  "source": "https://www.csair.com/mcms/mcmsNewSite/en/us/#/tourguide/luggage_service/carryon_luggage/notice_to_passengers",
+  "quote": "Maximum Weight per Piece 8kg. The length, width and height of each carry-on shall not exceed :55 * 40 * 20 cm (or 22 * 16 * 8 inches). Free extra item: A small computer bag, camera bag, briefcase or handbag, which must be placed under the front seat",
+  "checked": "2027-01-01",
+  "status": "verified",
+  "by": "Claude web check 15 Nov 2026 (WebFetch); airline's own page"
  }
 ]
