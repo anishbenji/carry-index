@@ -140,7 +140,8 @@ it("names the airline summary and its digest on the pages that read it, not in a
 });
 
 // 500 is the most bags the data format takes. The made-up ones are the real makers' ranges again, for new makers and with
-// every word of a name new, and more of them have two makers. The test holds them to at least a real bag's cost.
+// every word of a name new, and more of them have two makers. The test holds them to at least a real bag's cost, which
+// moves with every bag added, so their names are longer than real ones to stay well above it.
 it("keeps /sources/makers within its budget at 500 bags, and lists each under every maker of it", async () => {
   const result = loadRouteBudgets(join(root, "../.."));
   if (!result.ok) throw new Error(result.problems.join("\n"));
@@ -168,7 +169,7 @@ it("keeps /sources/makers within its budget at 500 bags, and lists each under ev
     if (!base) throw new Error("no bags");
     const maker = `${Math.floor(n / published)} ${base.brand}`;
     const brand = renamed(maker, 3);
-    const name = base.name.replace(/[A-Za-z]{3,}/g, (word) => renamed(`${maker} ${word}`, 2));
+    const name = base.name.replace(/[A-Za-z]{3,}/g, (word) => renamed(`${maker} ${word}`, 4));
     const slug =
       `${brand} ${name}`
         .toLowerCase()
@@ -191,10 +192,14 @@ it("keeps /sources/makers within its budget at 500 bags, and lists each under ev
   const built = readFileSync(join(outDir, page.file), "utf8");
   expect(built).toMatch(list);
   const size = (html: string) => Math.max(...Object.values(compressed(html)));
-  const at500 = size(built.replace(list, () => full));
   const now = size(built);
-  const realBag = (now - size(built.replace(list, ""))) / published;
-  expect((at500 - now) / models.length, "a made-up bag costs less than a real one").toBeGreaterThanOrEqual(realBag);
+  // With 500 real bags there is nothing to add, and the built page is the one to measure.
+  const at500 = models.length > 0 ? size(built.replace(list, () => full)) : now;
+  const realBags = now - size(built.replace(list, ""));
+  // Each side is a cost per bag times both counts, so nothing is divided or rounded.
+  expect((at500 - now) * published, "a made-up bag costs less than a real one").toBeGreaterThanOrEqual(
+    realBags * models.length,
+  );
   expect(at500).toBeLessThanOrEqual(largestPassingSize(budget));
 }, 60_000);
 
