@@ -19,7 +19,7 @@ model:
   reviews:
     - source: pack-hacker-trakke-storr-25l
       covers: The earlier Storr 2.0 in this size, in black, October 2023. A size between a day bag and a larger
-        travel pack, with no chest strap or hip belt. Affiliate links.
+        travel pack. It has no chest strap or hip belt, which the reviewer found fine at this size. Affiliate links.
       used_for: []
     - source: danny-packs-trakke-storr-25l
       covers: The earlier Storr 2.0 in this size, October 2023. A versatile size for daily carry and light travel.
@@ -174,7 +174,7 @@ features:
     applies_to:
       - trakke-storr-25l-waxed-canvas
   - id: trakke-storr-25l-feature-2
-    text: You can reach your laptop from outside without opening the main compartment.
+    text: The side bottle pockets close by themselves.
     scope: design
     status: draft
     sources:
@@ -182,14 +182,6 @@ features:
     applies_to:
       - trakke-storr-25l-waxed-canvas
   - id: trakke-storr-25l-feature-3
-    text: The side pockets for bottles close by themselves.
-    scope: design
-    status: draft
-    sources:
-      - trakke-storr-25l
-    applies_to:
-      - trakke-storr-25l-waxed-canvas
-  - id: trakke-storr-25l-feature-4
     text: The canvas can be waxed again to keep the weather out.
     scope: material
     status: draft
@@ -231,31 +223,35 @@ claims:
         versatile size for EDC and minimal travel''.'
       checked: '2026-12-31'
       method: A separate checker opened the review and checked the words against it.
-  - id: ts25-con-1
-    kind: con
-    text: There’s no chest strap.
+  - id: ts25-pro-2
+    kind: pro
+    text: It feels well made, in tough waxed canvas.
     voice: reviewers
-    support: one review
+    support: two reviews
     scope: design
     basis: review
     sources:
       - pack-hacker-trakke-storr-25l
+      - danny-packs-trakke-storr-25l
     observed_on: []
     status: draft
     from_build:
-      label: From a review of the earlier Storr 2.0
+      label: From reviews of the earlier Storr 2.0
       generation: Storr 2.0; the bag on sale is the MK3
       size: Same size, 25 L
       fabric: Dry-finish waxed canvas
-      found: Trakke's current photos of the MK3, worn and from the side, show no chest strap.
+      found: The current MK3 keeps the dry-finish waxed canvas.
       decided: '2026-12-31'
     source_notes:
       - source: pack-hacker-trakke-storr-25l
         version: Storr 2.0
         about: The earlier 25 L Storr, in black, in October 2023. Affiliate links.
+      - source: danny-packs-trakke-storr-25l
+        version: Storr 2.0
+        about: The earlier 25 L Storr, in October 2023. A short written summary beside a video. Affiliate links.
     evidence:
       status: supported
-      note: 'Pack Hacker: ''There is no sternum strap or hip belt, which feels fine on the 25-liter model we have
-        on hand.'''
+      note: 'Pack Hacker: ''Durable and water-resistant waxed canvas exterior''. Danny Packs: ''Great build quality'';
+        ''rugged waxed canvas''.'
       checked: '2026-12-31'
       method: A separate checker opened the review and checked the words against it.

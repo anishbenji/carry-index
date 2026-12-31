@@ -177,14 +177,6 @@ features:
     applies_to:
       - alpaka-flight-tote-s-axoflux-400d
   - id: alpaka-flight-tote-s-feature-2
-    text: A webbing loop on the shoulder strap gives you somewhere to clip a small pouch.
-    scope: design
-    status: draft
-    sources:
-      - alpaka-flight-tote-s
-    applies_to:
-      - alpaka-flight-tote-s-axoflux-400d
-  - id: alpaka-flight-tote-s-feature-3
     text: The straps are woven for extra grip.
     scope: design
     status: draft

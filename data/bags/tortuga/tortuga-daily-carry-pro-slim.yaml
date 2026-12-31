@@ -175,16 +175,8 @@ features:
     applies_to:
       - tortuga-daily-carry-pro-slim-epx200
   - id: tortuga-daily-carry-pro-slim-feature-2
-    text: The mesh side pockets hold a bottle on one side and an umbrella on the other.
-    scope: design
-    status: draft
-    sources:
-      - tortuga-daily-carry-pro-slim
-    applies_to:
-      - tortuga-daily-carry-pro-slim-epx200
-  - id: tortuga-daily-carry-pro-slim-feature-3
-    text: The quick-access pocket at the top has a clip for your keys.
-    scope: design
+    text: The waterproof shell fabric is recycled and made without PFAS.
+    scope: material
     status: draft
     sources:
       - tortuga-daily-carry-pro-slim
@@ -192,6 +184,27 @@ features:
       - tortuga-daily-carry-pro-slim-epx200
 claims:
   - id: tdcps-pro-1
+    kind: pro
+    text: It’s comfortable to carry all day, on people of different heights.
+    voice: reviewers
+    support: one review
+    scope: design
+    basis: review
+    sources:
+      - pack-hacker-tortuga-daily-carry-pro-slim
+    observed_on:
+      - tortuga-daily-carry-pro-slim-epx200
+    status: draft
+    source_notes:
+      - source: pack-hacker-tortuga-daily-carry-pro-slim
+        about: Same version, two weeks of testing. Affiliate links.
+    evidence:
+      status: supported
+      note: 'Pack Hacker: ''comfortable, breathable harness system with flexible, contoured shoulder straps that
+        work for different body types''. Testers at 5''6" and 6''1" found it comfortable.'
+      checked: '2026-12-31'
+      method: A separate checker opened the review and checked the words against it.
+  - id: tdcps-pro-2
     kind: pro
     text: It feels roomier than its stated size.
     voice: reviewers
@@ -235,7 +248,7 @@ claims:
       method: A separate checker opened the review and checked the words against it.
   - id: tdcps-con-2
     kind: con
-    text: The laptop sits only just clear of the base when you set the bag down.
+    text: The laptop sleeve sits only just clear of the base.
     voice: reviewers
     support: one review
     scope: design
@@ -250,6 +263,7 @@ claims:
         about: Same version, two weeks of testing. Affiliate links.
     evidence:
       status: supported
-      note: Pack Hacker gives the gap under the laptop as 'roughly half an inch or less'.
+      note: 'Pack Hacker: ''The laptop compartment has a minimal false bottom'', with ''roughly half an inch or
+        less'' under the laptop. It did not hear the laptop hit the ground.'
       checked: '2026-12-31'
       method: A separate checker opened the review and checked the words against it.

@@ -14,7 +14,11 @@ model:
   build_class: structured
   drawings: []
   photos: []
-  reviews: []
+  reviews:
+    - source: gear-diary-alpaka-7ven-messenger-16-decade-edition
+      covers: This exact bag, supplied by ALPAKA as a review sample, December 2026. Praises the build and the pockets;
+        finds it heavy, and the flap slow to open. Affiliate links.
+      used_for: []
   pitch:
     text: A limited-edition messenger with separate sleeves for a 16-inch laptop and a tablet.
     basis: ours
@@ -80,7 +84,8 @@ variants:
           - shoulder_strap
         note: The specification prints 18L. A card for the same bag lower on the page prints '16L / Fits 16” MacBook,
           water bottle'. The specification is used. The page is labelled LIMITED EDITION. It labels its only price
-          'SALE PRICE' and shows no higher one.
+          'SALE PRICE' and shows no higher one. Gear Diary also gives 18 litres. ALPAKA lists one water bottle pocket;
+          its photo shows a bottle inside, and Gear Diary found one more on each side.
       - date: '2026-12-27'
         source: alpaka-our-quality
         basis: page
@@ -151,12 +156,12 @@ variants:
       frame_sheet: null
       bottle_pockets:
         value:
-          count: 1
-          kind: internal
-        basis: ours
-        decided: '2026-12-31'
-        looked_at:
-          - alpaka-7ven-messenger-16-decade-edition
+          count: 3
+          kind: external_and_internal
+        basis: page
+        source: gear-diary-alpaka-7ven-messenger-16-decade-edition
+        read: '2026-12-31'
+        quote: you’ll find matching bottle pockets on each side of the bag
       hidden_pocket:
         value: true
         basis: page
@@ -179,7 +184,7 @@ features:
     applies_to:
       - alpaka-7ven-messenger-16-decade-edition-840d-ballistic-nylon
   - id: alpaka-7ven-messenger-16-decade-edition-feature-2
-    text: The hidden zipped pocket on the back has slots for pens.
+    text: The hidden zipped pocket on the back has sleeves and pen slots.
     scope: design
     status: draft
     sources:
@@ -194,4 +199,130 @@ features:
       - alpaka-7ven-messenger-16-decade-edition
     applies_to:
       - alpaka-7ven-messenger-16-decade-edition-840d-ballistic-nylon
-claims: []
+claims:
+  - id: a7md-pro-1
+    kind: pro
+    text: A 16-inch laptop and a full day’s kit go in, with room left for lunch.
+    voice: reviewers
+    support: one review
+    scope: design
+    basis: review
+    sources:
+      - gear-diary-alpaka-7ven-messenger-16-decade-edition
+    observed_on:
+      - alpaka-7ven-messenger-16-decade-edition-840d-ballistic-nylon
+    status: draft
+    source_notes:
+      - source: gear-diary-alpaka-7ven-messenger-16-decade-edition
+        about: This exact bag. The maker supplied it as a review sample. Affiliate links.
+    evidence:
+      status: supported
+      note: 'Gear Diary packed a 16-inch MacBook Pro, a leather portfolio, notebook, headphones, chargers, a bottle
+        and an umbrella: ''Still plenty of room for lunch & all of the daily bits and pieces''.'
+      checked: '2026-12-31'
+      method: A separate checker opened the review and checked the words against it.
+  - id: a7md-pro-2
+    kind: pro
+    text: There’s a place for everything, with important things kept apart from what you grab often.
+    voice: reviewers
+    support: one review
+    scope: design
+    basis: review
+    sources:
+      - gear-diary-alpaka-7ven-messenger-16-decade-edition
+    observed_on:
+      - alpaka-7ven-messenger-16-decade-edition-840d-ballistic-nylon
+    status: draft
+    source_notes:
+      - source: gear-diary-alpaka-7ven-messenger-16-decade-edition
+        about: This exact bag. The maker supplied it as a review sample. Affiliate links.
+    evidence:
+      status: supported
+      note: 'Gear Diary: ''Well-organized layout with a place for everything''. The rear panel keeps ''important
+        stuff safe and secure, separate from your quick-grab items''.'
+      checked: '2026-12-31'
+      method: A separate checker opened the review and checked the words against it.
+  - id: a7md-pro-3
+    kind: pro
+    text: It’s built to take rough use, with padding between the shell and the lining.
+    voice: reviewers
+    support: one review
+    scope: design
+    basis: review
+    sources:
+      - gear-diary-alpaka-7ven-messenger-16-decade-edition
+    observed_on:
+      - alpaka-7ven-messenger-16-decade-edition-840d-ballistic-nylon
+    status: draft
+    source_notes:
+      - source: gear-diary-alpaka-7ven-messenger-16-decade-edition
+        about: This exact bag. The maker supplied it as a review sample. Affiliate links.
+    evidence:
+      status: supported
+      note: 'Gear Diary: ''Bombproof build''; ''overbuilt for durability in every corner''; ''extra padding layered
+        in between'' the shell and the lining.'
+      checked: '2026-12-31'
+      method: A separate checker opened the review and checked the words against it.
+  - id: a7md-con-1
+    kind: con
+    text: It’s heavy even when empty, so think twice if you have shoulder trouble.
+    voice: reviewers
+    support: one review
+    scope: design
+    basis: review
+    sources:
+      - gear-diary-alpaka-7ven-messenger-16-decade-edition
+    observed_on:
+      - alpaka-7ven-messenger-16-decade-edition-840d-ballistic-nylon
+    status: draft
+    source_notes:
+      - source: gear-diary-alpaka-7ven-messenger-16-decade-edition
+        about: This exact bag. The maker supplied it as a review sample. Affiliate links.
+    evidence:
+      status: supported
+      note: 'Gear Diary: ''Heavy build may not work for everyone''; ''something to consider if you prefer a lighter
+        bag or have shoulder issues''.'
+      checked: '2026-12-31'
+      method: A separate checker opened the review and checked the words against it.
+  - id: a7md-con-2
+    kind: con
+    text: The buckle and noisy hook-and-loop tape slow you down at the flap.
+    voice: reviewers
+    support: one review
+    scope: design
+    basis: review
+    sources:
+      - gear-diary-alpaka-7ven-messenger-16-decade-edition
+    observed_on:
+      - alpaka-7ven-messenger-16-decade-edition-840d-ballistic-nylon
+    status: draft
+    source_notes:
+      - source: gear-diary-alpaka-7ven-messenger-16-decade-edition
+        about: This exact bag. The maker supplied it as a review sample. Affiliate links.
+    evidence:
+      status: supported
+      note: 'Gear Diary: the double closure ''can slow you down if you’re trying to get into the bag quickly. The
+        Velcro seal is also noisy''.'
+      checked: '2026-12-31'
+      method: A separate checker opened the review and checked the words against it.
+  - id: a7md-con-3
+    kind: con
+    text: Small things can get stuck in the top of the flap pocket.
+    voice: reviewers
+    support: one review
+    scope: design
+    basis: review
+    sources:
+      - gear-diary-alpaka-7ven-messenger-16-decade-edition
+    observed_on:
+      - alpaka-7ven-messenger-16-decade-edition-840d-ballistic-nylon
+    status: draft
+    source_notes:
+      - source: gear-diary-alpaka-7ven-messenger-16-decade-edition
+        about: This exact bag. The maker supplied it as a review sample. Affiliate links.
+    evidence:
+      status: supported
+      note: 'Gear Diary: the zip goes over the top of the bag, ''creating an odd little space where things can get
+        stuck''.'
+      checked: '2026-12-31'
+      method: A separate checker opened the review and checked the words against it.

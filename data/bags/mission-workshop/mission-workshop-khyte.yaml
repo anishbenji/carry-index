@@ -11,21 +11,20 @@ model:
     - hand
   use:
     - edc
-    - travel
   build_class: structured
   drawings: []
   photos: []
   reviews:
     - source: carryology-mission-workshop-khyte
-      covers: An August 2020 test; the page does not say which fabric. Holds more than expected. Found the strap
-        supplied in 2020 inadequate and mostly used an optional one; the maker now describes a quick-adjust strap.
+      covers: An August 2020 test; the page does not say which fabric. Found the strap supplied in 2020 inadequate
+        and mostly used an optional one; the maker now describes a quick-adjust strap.
       used_for: []
     - source: matterful-mission-workshop-khyte
       covers: A short summary from September 2021; the page does not say which fabric. Praises the build, magnetic
         buckles and rear laptop pocket. Affiliate links.
       used_for: []
   pitch:
-    text: A weatherproof laptop messenger with a chest strap to steady it as you ride.
+    text: A weatherproof laptop messenger with a detachable chest strap to steady it as you ride.
     basis: ours
     decided: '2026-12-31'
     source: mission-workshop-khyte
@@ -288,7 +287,7 @@ features:
       - mission-workshop-khyte-vx21
       - mission-workshop-khyte-ultra-400x
   - id: mission-workshop-khyte-feature-3
-    text: Rails on the front let you add a separately sold pouch.
+    text: Rails on the front let you add pouches, sold separately.
     scope: design
     status: draft
     sources:
@@ -298,6 +297,38 @@ features:
       - mission-workshop-khyte-ultra-400x
 claims:
   - id: mwk-pro-1
+    kind: pro
+    text: It feels tough and weatherproof.
+    voice: reviewers
+    support: two reviews
+    scope: design
+    basis: review
+    sources:
+      - carryology-mission-workshop-khyte
+      - matterful-mission-workshop-khyte
+    observed_on: []
+    status: draft
+    from_build:
+      label: From reviews of earlier versions
+      generation: Reviewed in 2020 and 2021
+      size: Same size, 24 L
+      fabric: Not stated
+      found: The maker still describes a two-layer weatherproof build.
+      decided: '2026-12-31'
+    source_notes:
+      - source: carryology-mission-workshop-khyte
+        version: 2020 bag
+        about: An August 2020 test. The page does not say which fabric was tested.
+      - source: matterful-mission-workshop-khyte
+        version: 2021 bag
+        about: A short summary from September 2021. The page does not say which fabric it covers. Affiliate links.
+    evidence:
+      status: supported
+      note: 'Carryology: ''Built to Last''; ''almost certainly weatherproof''. Matterful: ''Extremely durable and
+        tough''; ''Weather resistant outside, a totally waterproof liner inside''.'
+      checked: '2026-12-31'
+      method: A separate checker opened the review and checked the words against it.
+  - id: mwk-pro-2
     kind: pro
     text: The laptop compartment at the back is roomy.
     voice: reviewers
@@ -329,9 +360,9 @@ claims:
         on the back with a water sealed zip''.'
       checked: '2026-12-31'
       method: A separate checker opened the review and checked the words against it.
-  - id: mwk-pro-2
+  - id: mwk-pro-3
     kind: pro
-    text: It holds more than you’d expect.
+    text: The magnetic buckles make the main flap quick to open.
     voice: reviewers
     support: one review
     scope: design
@@ -342,10 +373,10 @@ claims:
     status: draft
     from_build:
       label: From a review of an earlier version
-      generation: Reviewed in 2020 and 2021
+      generation: Reviewed in 2020
       size: Same size, 24 L
       fabric: Not stated
-      found: Carryology lists 24 L (1465 cu. in.), the volume the maker still prints.
+      found: The maker still lists two magnetic Fidlock V-Buckles.
       decided: '2026-12-31'
     source_notes:
       - source: carryology-mission-workshop-khyte
@@ -353,6 +384,6 @@ claims:
         about: An August 2020 test. The page does not say which fabric was tested.
     evidence:
       status: supported
-      note: 'Carryology: ''you can fill a Mission Workshop bag with a lot more stuff than you would probably expect''.'
+      note: 'Carryology: ''Fidlock buckles for quick interior access''.'
       checked: '2026-12-31'
       method: A separate checker opened the review and checked the words against it.

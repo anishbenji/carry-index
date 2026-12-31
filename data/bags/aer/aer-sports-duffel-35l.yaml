@@ -168,14 +168,6 @@ features:
     applies_to:
       - aer-sports-duffel-35l-1680d-ballistic-nylon
   - id: aer-sports-duffel-35l-feature-2
-    text: A pocket on the back keeps your wallet and keys apart from your kit.
-    scope: design
-    status: draft
-    sources:
-      - aer-sports-duffel-35l
-    applies_to:
-      - aer-sports-duffel-35l-1680d-ballistic-nylon
-  - id: aer-sports-duffel-35l-feature-3
     text: You can take the keychain out or move it to another spot.
     scope: design
     status: draft
@@ -185,6 +177,27 @@ features:
       - aer-sports-duffel-35l-1680d-ballistic-nylon
 claims:
   - id: asd35-pro-1
+    kind: pro
+    text: The dividers move aside to make room for different kit.
+    voice: reviewers
+    support: one review
+    scope: design
+    basis: review
+    sources:
+      - pack-hacker-aer-sports-duffel-35l
+    observed_on:
+      - aer-sports-duffel-35l-1680d-ballistic-nylon
+    status: draft
+    source_notes:
+      - source: pack-hacker-aer-sports-duffel-35l
+        about: Same size and fabric. Affiliate links.
+    evidence:
+      status: supported
+      note: 'Pack Hacker: ''Flexible internal dividers can be moved out of the way to accommodate different types
+        and amounts of gear''.'
+      checked: '2026-12-31'
+      method: A separate checker opened the review and checked the words against it.
+  - id: asd35-pro-2
     kind: pro
     text: There’s enough room for a weekend away.
     voice: reviewers
@@ -204,7 +217,7 @@ claims:
       note: 'Pack Hacker: ''it has enough capacity to work as a weekender''.'
       checked: '2026-12-31'
       method: A separate checker opened the review and checked the words against it.
-  - id: asd35-pro-2
+  - id: asd35-pro-3
     kind: pro
     text: The shoulder strap is thickly padded.
     voice: reviewers

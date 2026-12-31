@@ -10679,7 +10679,7 @@ pack-hacker-tortuga-daily-carry-pro-slim:
   kind: review
   publisher: Pack Hacker
   title: Tortuga Daily Carry Pro Slim Review
-  published: '2026-11-23'
+  published: '2026-11-12'
   archived: null
   last_ok: '2026-12-31'
   opened_by: Fact checker, public page read on 31 Dec 2026
@@ -10712,7 +10712,7 @@ pack-hacker-aer-sports-duffel-35l:
   kind: review
   publisher: Pack Hacker
   title: Aer Sports Duffel Review
-  published: '2026-09-09'
+  published: '2026-09-08'
   archived: null
   last_ok: '2026-12-31'
   opened_by: Fact checker, public page read on 31 Dec 2026
@@ -10729,7 +10729,7 @@ pack-hacker-aer-sports-duffel-max-45l:
   kind: review
   publisher: Pack Hacker
   title: Aer Sports Duffel Max Review
-  published: '2026-09-09'
+  published: '2026-09-08'
   archived: null
   last_ok: '2026-12-31'
   opened_by: Fact checker, public page read on 31 Dec 2026
@@ -10836,3 +10836,12 @@ matterful-mission-workshop-khyte:
   archived: null
   last_ok: '2026-12-31'
   opened_by: Fact checker, public page read on 31 Dec 2026
+gear-diary-alpaka-7ven-messenger-16-decade-edition:
+  url: https://geardiary.com/2026/12/14/alpaka-gear-7ven-messenger-review/
+  kind: review
+  publisher: Gear Diary
+  title: 'Alpaka Gear 7ven Messenger 16″ – Decade Edition: A Workhorse Messenger Bag with All the Bells and Whistles!'
+  published: '2026-12-14'
+  archived: null
+  last_ok: '2026-12-31'
+  opened_by: Public page read in a normal browser on 31 Dec 2026

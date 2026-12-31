@@ -24,7 +24,7 @@ model:
         a 13-inch laptop stopped it closing when full. Affiliate links, and the author runs his own bag brand.
       used_for: []
   pitch:
-    text: A roomy gym duffel with a padded sleeve for a 14-inch laptop.
+    text: A large gym duffel for bulky sports kit and shoes.
     basis: ours
     decided: '2026-12-31'
     source: aer-sports-duffel-max-45l
@@ -210,7 +210,109 @@ claims:
         is unapologetically huge''.'
       checked: '2026-12-31'
       method: A separate checker opened the review and checked the words against it.
+  - id: asdm45-pro-2
+    kind: pro
+    text: The flexible dividers adapt to different kinds of kit.
+    voice: reviewers
+    support: two reviews
+    scope: design
+    basis: review
+    sources:
+      - pack-hacker-aer-sports-duffel-max-45l
+      - nomads-nation-aer-sports-duffel-max
+    observed_on:
+      - aer-sports-duffel-max-45l-1680d-ballistic-nylon
+    status: draft
+    source_notes:
+      - source: pack-hacker-aer-sports-duffel-max-45l
+        about: Same size and fabric. Affiliate links.
+      - source: nomads-nation-aer-sports-duffel-max
+        version: early sample
+        about: An early sample of this size and fabric. Affiliate links, and the author runs his own bag brand.
+    evidence:
+      status: supported
+      note: 'Pack Hacker: the dividers ''make packing and organization quite flexible''. Nomads Nation: they ''separate
+        shoes, sports balls, packing cubes, and tech pouches without limiting flexibility''.'
+      checked: '2026-12-31'
+      method: A separate checker opened the review and checked the words against it.
+  - id: asdm45-pro-3
+    kind: pro
+    text: The wide shoulder strap is comfortable.
+    voice: reviewers
+    support: two reviews
+    scope: design
+    basis: review
+    sources:
+      - pack-hacker-aer-sports-duffel-max-45l
+      - nomads-nation-aer-sports-duffel-max
+    observed_on:
+      - aer-sports-duffel-max-45l-1680d-ballistic-nylon
+    status: draft
+    source_notes:
+      - source: pack-hacker-aer-sports-duffel-max-45l
+        about: Same size and fabric. Affiliate links.
+      - source: nomads-nation-aer-sports-duffel-max
+        version: early sample
+        about: An early sample of this size and fabric. Affiliate links, and the author runs his own bag brand.
+    evidence:
+      status: supported
+      note: 'Pack Hacker: ''the substantial crossbody strap makes carrying a fully loaded bag comfortable''. Nomads
+        Nation: ''a grippy shoulder strap keep shorter gear hauls surprisingly comfortable'', and calls the strap
+        wide.'
+      checked: '2026-12-31'
+      method: A separate checker opened the review and checked the words against it.
   - id: asdm45-con-1
+    kind: con
+    text: There’s only one pocket on the outside.
+    voice: reviewers
+    support: two reviews
+    scope: design
+    basis: review
+    sources:
+      - pack-hacker-aer-sports-duffel-max-45l
+      - nomads-nation-aer-sports-duffel-max
+    observed_on:
+      - aer-sports-duffel-max-45l-1680d-ballistic-nylon
+    status: draft
+    source_notes:
+      - source: pack-hacker-aer-sports-duffel-max-45l
+        about: Same size and fabric. Affiliate links.
+      - source: nomads-nation-aer-sports-duffel-max
+        version: early sample
+        about: An early sample of this size and fabric. Affiliate links, and the author runs his own bag brand.
+    evidence:
+      status: supported
+      note: 'Pack Hacker: ''Exterior storage is limited to a single rear zippered pocket''. Nomads Nation: ''Limited
+        exterior organization''.'
+      checked: '2026-12-31'
+      method: A separate checker opened the review and checked the words against it.
+  - id: asdm45-con-2
+    kind: con
+    text: The laptop sleeve is a weak point, and a 13-inch laptop is about the limit.
+    voice: reviewers
+    support: two reviews
+    scope: design
+    basis: review
+    sources:
+      - pack-hacker-aer-sports-duffel-max-45l
+      - nomads-nation-aer-sports-duffel-max
+    observed_on:
+      - aer-sports-duffel-max-45l-1680d-ballistic-nylon
+    status: draft
+    source_notes:
+      - source: pack-hacker-aer-sports-duffel-max-45l
+        about: Same size and fabric. Affiliate links.
+      - source: nomads-nation-aer-sports-duffel-max
+        version: early sample
+        about: An early sample of this size and fabric. Affiliate links, and the author runs his own bag brand.
+    evidence:
+      status: supported
+      note: 'Pack Hacker: ''a bit small for a 45L bag''; ''we’d only still put up to a 13-inch laptop inside''.
+        Nomads Nation: ''the biggest weakness''; a 13-inch MacBook Pro fitted, but stopped the full bag closing.
+        Aer rates the sleeve for laptops up to 14 inches.'
+      checked: '2026-12-31'
+      method: A separate checker opened the review and checked the words against it.
+  - id: asdm45-con-3
     kind: con
     text: There’s no water bottle pocket.
     voice: reviewers
@@ -228,27 +330,5 @@ claims:
     evidence:
       status: supported
       note: 'Pack Hacker: ''there''s no dedicated water bottle pocket''.'
-      checked: '2026-12-31'
-      method: A separate checker opened the review and checked the words against it.
-  - id: asdm45-con-2
-    kind: con
-    text: With the bag packed full, a 13-inch laptop can stop it closing.
-    voice: reviewers
-    support: one review
-    scope: design
-    basis: review
-    sources:
-      - nomads-nation-aer-sports-duffel-max
-    observed_on:
-      - aer-sports-duffel-max-45l-1680d-ballistic-nylon
-    status: draft
-    source_notes:
-      - source: nomads-nation-aer-sports-duffel-max
-        version: early sample
-        about: An early sample of this size and fabric. Affiliate links, and the author runs his own bag brand.
-    evidence:
-      status: supported
-      note: 'Nomads Nation: ''A 13-inch MacBook Pro fit, but prevented closure when fully packed''. Aer rates the
-        sleeve for laptops up to 14 inches.'
       checked: '2026-12-31'
       method: A separate checker opened the review and checked the words against it.
