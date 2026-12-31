@@ -1,5 +1,6 @@
 {
-  "none": ["side"], "proportions": { "versions": ["alpaka-7ven-messenger-16-decade-edition-840d-ballistic-nylon"], "reason": "Drawn as the front of the maker's photo has it, 20 % wider for its height than published." },
+  "none": ["side"],
+  "proportions": { "versions": ["alpaka-7ven-messenger-16-decade-edition-840d-ballistic-nylon"], "reason": "Drawn as the front of the maker's photo has it, 20 % wider for its height than published." },
   "front": { "of": "75e64d91", "top": 206, "bottom": 1443, "middle": 1200, "left": 85, "right": 2315 },
   "back": { "of": "2e417e99", "top": 262, "bottom": 1686, "middle": 1398 },
   "iso": { "of": "eb075c2a", "length": 2070 }
