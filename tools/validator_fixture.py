@@ -89,8 +89,14 @@ class ValidatorCase(unittest.TestCase):
             for name, path in {**paths, 'bag': BAG}.items():
                 with open(os.path.join(root, path), 'w', encoding='utf-8') as f:
                     yaml.safe_dump(data[name], f, allow_unicode=True, sort_keys=False)
-            return subprocess.run([sys.executable, os.path.join(root, 'tools', 'validate.py'),
-                                   '--report', os.path.join(root, 'report.md')], capture_output=True, text=True)
+            report = os.path.join(root, 'report.md')
+            result = subprocess.run([sys.executable, os.path.join(root, 'tools', 'validate.py'),
+                                     '--report', report], capture_output=True, text=True)
+            result.report = None
+            if os.path.exists(report):
+                with open(report, encoding='utf-8') as f:
+                    result.report = f.read()
+            return result
 
     def assert_accepted(self, data):
         result = self.validate(data)
@@ -104,3 +110,4 @@ class ValidatorCase(unittest.TestCase):
             self.assertTrue(any(text in error for error in errors), f'{text!r} not in {result.stdout}{result.stderr}')
         # An error nobody expected could be the only reason for the refusal.
         self.assertEqual([error for error in errors if not any(text in error for text in texts)], [])
+        return result

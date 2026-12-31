@@ -4033,7 +4033,7 @@ describe("T10 ci.yml's browser tests and Lighthouse build and check the site the
     const tests = endToEndStep();
     expect(tests?.env).toStrictEqual({
       SHARD: expr("matrix.shard"),
-      PWTEST_SHARD_WEIGHTS: "200:216:137:380:479:350:390:498",
+      PWTEST_SHARD_WEIGHTS: "292:154:253:368:470:406:390:416",
     });
     expect(tests?.run ?? "").not.toMatch(/\$\{\{/);
   });
