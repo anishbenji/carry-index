@@ -14,7 +14,6 @@ import {
 } from "../src/directory.ts";
 import { openingKey, pagePanels } from "../src/drawing-sets.ts";
 import type { DrawingSet, PageSet } from "../src/drawings.ts";
-import { tiltedCss } from "../src/drawings.ts";
 import { formatCapacity, markEstimate } from "../src/format.ts";
 import { LANDING_DESCRIPTION } from "../src/landing.ts";
 import { joinAnd, makerLine } from "../src/listing-view.ts";
@@ -760,17 +759,15 @@ export function assembleSite(options: {
     const most = maxBuilds(models.filter((other) => hasScopedSources(other) === scoped));
     return model.builds.length > 6 ? most : Math.min(6, most);
   };
-  const setsOf = (page: Extract<StaticPage, { kind: "bag" }>) =>
-    page.panels ? page.panels.map(({ set }) => set) : [page.drawing];
   const bagPageRules = (page: Extract<StaticPage, { kind: "bag" }>): string => {
     const count = switchSize(page.model);
     return (
       (options.perBagSwitch ? bagStylesheet("", count, hasScopedSources(page.model)) : "") +
-      (page.drawing || page.model.photos?.length ? tiltedCss(setsOf(page)) + photoRules([page.model], count) : "") +
+      (page.drawing || page.model.photos?.length ? photoRules([page.model], count) : "") +
       (page.panels ? panelRules(page.model) : "")
     );
   };
-  // Distinct bag-page rule suffixes, longest first: the photos' and a tilted bag's rules ("" when a bag has neither).
+  // Distinct bag-page rule suffixes, longest first: the photos' rules ("" when a bag has none).
   const bagExtraRules = [
     ...new Set(options.pages.flatMap(({ page }) => (page.kind === "bag" ? [bagPageRules(page)] : []))),
   ].sort((a, b) => b.length - a.length);

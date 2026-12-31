@@ -2,8 +2,8 @@ import AxeBuilder from "@axe-core/playwright";
 import type { Locator, Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
 import type { View } from "../apps/web/src/drawings.ts";
-import { BODY_BOXES, DRAWINGS } from "../apps/web/src/drawings.ts";
 import { curlyQuotes } from "../apps/web/src/markdown.ts";
+import { DRAWINGS, MEASURES } from "../apps/web/test/drawing-tables.ts";
 import {
   approvedViews,
   bagOfSet,
@@ -23,7 +23,6 @@ import { setPath, showSet } from "./drawing-set-page.ts";
 import { inParts } from "./parts.ts";
 import { PHOTO_PAGE, syntheticGallery } from "./photos-fixture.ts";
 import { gotoReady, oneColumn, watch } from "./ready.ts";
-import { sizeOfSet, TILTED, tiltedLines } from "./tilted-lines.ts";
 
 const KEY_BREAKPOINTS = new Set([320, 390, 1280]);
 
@@ -139,9 +138,8 @@ async function checkLabelClearance(draw: Locator, key: string, context: string) 
     for (const part of parts)
       for (const edge of ["left", "right", "top", "bottom"] as const)
         expect.soft(part[edge], `${context} ${view}: ${part.name} ${edge}`).toBeGreaterThanOrEqual(ROOM);
-    // No published length fits the ¾ view or a bag's other state, and a tilted bag's height line is drawn like its
-    // width line.
-    const expected = view === "iso" || isState(key) ? 0 : TILTED[key]?.[view] ? 2 : 1;
+    // No published length fits the ¾ view or a bag's other state.
+    const expected = view === "iso" || isState(key) ? 0 : 1;
     expect(lines, `${context} ${view}: lines drawn`).toHaveLength(expected);
     for (const line of lines) expect(line, `${context} ${view} line`).toBeGreaterThan(0);
   }
@@ -249,7 +247,6 @@ for (const { widths, name, items: bags } of LABEL_WIDTHS.flatMap((widths) =>
     test.setTimeout(120_000);
     expect(bags.length).toBeGreaterThan(0);
     for (const [key, code] of bags) {
-      const { slug } = bagOfSet(key);
       for (const width of widths) {
         await openAtWidth(page, setPath(key), width);
         const draw = await showSet(page, key);
@@ -275,19 +272,6 @@ for (const { widths, name, items: bags } of LABEL_WIDTHS.flatMap((widths) =>
           // Its size follows the front's width, rounded up to a whole pixel, and is itself rounded by up to half of one.
           expect.soft(Math.abs(off), `${context}: ¾ beside the front`).toBeLessThanOrEqual(1.5);
         }
-        // Bounds of a turned line hold more than the line, so true-length-lines.spec.ts measures a tilted bag's.
-        if (TILTED[key]) {
-          await expect(draw.locator(".tilt-line .dim:visible"), context).toHaveCount(4);
-          const turned = await page.evaluate(tiltedLines, {
-            bodies: { [slug]: TILTED[key] ?? {} },
-            sizes: { [slug]: sizeOfSet(key) },
-          });
-          expect(
-            turned.map(({ view, inked, touching }) => ({ view, inked, touching })),
-            `${context}: size labels clear of the bag`,
-          ).toEqual(["front", "back"].map((view) => ({ view, inked: 0, touching: 0 })));
-          continue;
-        }
         const ruled = views.filter(({ view }) => view === "front" || view === "back");
         const lengths = ruled.map(({ ruler }) => ruler?.length);
         if (isState(key))
@@ -298,10 +282,10 @@ for (const { widths, name, items: bags } of LABEL_WIDTHS.flatMap((widths) =>
         else expect(new Set(lengths).size, `${context}: every height line one length`).toBe(1);
         for (const { view, ruler, height, overlaps } of views) {
           expect.soft(overlaps, `${context} ${view}: labels off the drawings`).toEqual([]);
-          const body = BODY_BOXES[code]?.[view as "front" | "side" | "back"];
+          const body = MEASURES[code]?.[view as "front" | "side" | "back"];
           if (!ruler || !body) continue;
           const { whole, trim } = drawingFrames(code, view as View);
-          const base = ((body[1] - (trim[1] - whole[1])) / trim[3]) * height;
+          const base = ((body.bottom - (trim[1] - whole[1])) / trim[3]) * height;
           expect.soft(Math.abs(ruler.foot - base), `${context} ${view}: height line's foot`).toBeLessThanOrEqual(1);
         }
       }

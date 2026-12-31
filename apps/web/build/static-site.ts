@@ -2,15 +2,12 @@ import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { isBuiltin } from "node:module";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import type { PublicCatalogue } from "@cj/schema";
 import solid from "@solidjs/vite-plugin";
 import type { Plugin } from "vite";
 import { createRunnableDevEnvironment, resolveConfig, version as viteVersion } from "vite";
 import { listingStylesheet, maxBuilds } from "../src/build-switch.ts";
 import { pagePath } from "../src/content-routes.ts";
 import { combinedListings, directoryPages, shortAddressRules, TYPE_SECTIONS } from "../src/directory.ts";
-import { openingKey } from "../src/drawing-sets.ts";
-import { tiltedCss } from "../src/drawings.ts";
 import type { renderBody } from "../src/render.tsx";
 import { listPath, NOT_FOUND_FILE } from "../src/routes.ts";
 import { BOOT_SCRIPT_MAX_BYTES, bootScript, footerBootScript } from "../src/scripts/boot.ts";
@@ -539,7 +536,7 @@ export function staticSite(options: StaticSiteOptions): Plugin {
       }
       const [font] = fonts;
       // The listing sheet takes the build switch rules, written for as many builds as the listing's largest model has,
-      // the drawings' base alignment rules and the chart's rules, all worked out from the same models the
+      // the cards' heights and the chart's rules, all worked out from the same models the
       // listing page draws.
       let listingCss: string | undefined;
       let largeListCss: string | undefined;
@@ -554,10 +551,8 @@ export function staticSite(options: StaticSiteOptions): Plugin {
         const onFabrics = fabricLists(catalogue.models);
         const short = onFabrics.filter((list) => list.models.length <= CARDS_IN_HTML);
         const long = onFabrics.filter((list) => list.models.length > CARDS_IN_HTML);
-        const modelsOf = (lists: typeof onFabrics) => lists.flatMap((list) => list.models);
         const heightsOf = (lists: typeof onFabrics) =>
           lists.map(({ fabric }) => cardHeightsCss(listPath({ fabric }))).join("");
-        const { sets } = drawings;
         const plotFile = resolve(options.root, "src/weight/plot.css");
         const plotCss = plots.size ? minifyCss(plotFile, readFileSync(plotFile)) : "";
         for (const { file, page } of pages) {
@@ -566,31 +561,20 @@ export function staticSite(options: StaticSiteOptions): Plugin {
             file,
             listingStylesheet(
               text(listingSheet.source),
-              tiltedCss(page.models.map((model) => sets[openingKey(model)])) +
-                cardHeightsCss(page.group.path) +
-                (page.models.length > CARDS_IN_HTML ? LATER_CSS : ""),
+              cardHeightsCss(page.group.path) + (page.models.length > CARDS_IN_HTML ? LATER_CSS : ""),
               plots.has(file) ? plotCss : "",
               maxBuilds(page.models),
             ),
           );
         }
         const builds = maxBuilds(onBackpacks);
-        const sheet = (models: PublicCatalogue["listing"], chartCss: string, rules = "") =>
-          listingStylesheet(
-            text(listingSheet.source),
-            tiltedCss(models.map((model) => sets[openingKey(model)])) + rules,
-            chartCss,
-            builds,
-          );
-        listingCss = sheet([], "");
+        const sheet = (chartCss: string, rules = "") =>
+          listingStylesheet(text(listingSheet.source), rules, chartCss, builds);
+        listingCss = sheet("");
         // Two sheets however many fabric pages there are: the header names every sheet, and must stay one short line.
-        if (short.length) fabricListCss = sheet(modelsOf(short), plotCss, heightsOf(short));
+        if (short.length) fabricListCss = sheet(plotCss, heightsOf(short));
         if (onBackpacks.length)
-          largeListCss = sheet(
-            [...onBackpacks, ...modelsOf(long)],
-            plotCss,
-            heightsOf(long) + (onBackpacks.length > CARDS_IN_HTML ? LATER_CSS : ""),
-          );
+          largeListCss = sheet(plotCss, heightsOf(long) + (onBackpacks.length > CARDS_IN_HTML ? LATER_CSS : ""));
       }
       const script = scriptFiles.get("weight-chart");
       if (script)
@@ -663,7 +647,7 @@ export function staticSite(options: StaticSiteOptions): Plugin {
           .filter((address) => !published.includes(address));
         if (unlisted.length > 0) {
           this.error(
-            `cj-static-site: the build writes pages data/published-addresses.json does not list: ${unlisted.join(", ")}. Add each one there once it is approved; AGENTS.md says which a content pull request may add`,
+            `cj-static-site: the build writes pages data/published-addresses.json does not list: ${unlisted.join(", ")}. Add each one there once it is approved; docs/deploy.md says who may add one`,
           );
         }
       }

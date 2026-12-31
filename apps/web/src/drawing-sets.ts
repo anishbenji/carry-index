@@ -6,7 +6,7 @@ import { litresOf, modelSummary, versionName } from "./view.ts";
 type Row = Pick<PublicModel["drawings"][number], "version" | "expanded" | "state">;
 
 /**
- * The name of a drawing row's set in `DRAWINGS` and among the loaded sets: the bag's slug for its own set,
+ * The name of a drawing row's set: the bag's slug for its own set,
  * `<slug>#<version>` for one true of that version only, `<slug>#expanded` for the bag at the size it expands to and
  * `<slug>#<state>` for the bag in another state.
  */

@@ -9,7 +9,7 @@ Kit Watch is the private app. Both apps share this repository.
 - [`apps/`](apps/): Carry Journal (`web`) and Kit Watch (`kit`) front ends.
 - [`content/`](content/): fabric articles and their research notes.
 - [`data/`](data/): public bag, fabric, source and airline data.
-- [`docs/`](docs/): plans, decisions, writing rules and release notes.
+- [`docs/`](docs/): the rules, the decision records and release notes.
 - [`drawings/`](drawings/): bag line drawings and generator code.
 - [`e2e/`](e2e/): browser tests.
 - [`packages/`](packages/): shared schemas, data pipeline, checks and deployment code.
@@ -37,10 +37,9 @@ bun run copy-check
 The pre-push hook checks the privacy rules before a push.
 The copy check reads the built public pages, so build first.
 
-## Plans and decisions
+## Rules and decisions
 
-[`docs/brief/`](docs/brief/) holds the plans for both apps.
-Start with the [unified brief](docs/brief/unified-brief.md).
+[`AGENTS.md`](AGENTS.md) holds the rules for this repository and says which document covers what.
 [`docs/adr/`](docs/adr/) holds the decision records.
 
 ## Licence

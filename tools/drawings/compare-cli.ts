@@ -13,7 +13,7 @@ import { drawingFile } from "../../apps/web/src/drawings.ts";
 import { REPO_ROOT } from "../../packages/checks/src/cli/root.ts";
 import { approvedUnscaledFiles } from "../../packages/pipeline/src/public.ts";
 import { inkDifference } from "./optimise.ts";
-import { readSketch, setArguments, sketchName, sketchViews, UNSCALED_VIEWS } from "./sketches.ts";
+import { absentViews, readSketch, setArguments, sketchName, sketchViews, UNSCALED_VIEWS } from "./sketches.ts";
 
 /**
  * The height in CSS pixels of the tallest bag's drawing on a listing card. Every set is compared at twice this, whatever
@@ -70,6 +70,7 @@ if (import.meta.main) {
     folder,
     out,
     UNSCALED_VIEWS.filter((view) => approved.has(drawingFile(set, view))),
+    absentViews(REPO_ROOT, set),
   );
   const { chromium } = await import("@playwright/test");
   const browser = await chromium.launch();

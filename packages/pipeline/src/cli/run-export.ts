@@ -1,4 +1,5 @@
 import { resolve } from "node:path";
+import type { DrawingInputs } from "@cj/schema";
 import { RepoInputError } from "../../../deploy/src/repo-read.ts";
 import { buildFit } from "../airline-data.ts";
 import { InputError } from "../input-errors.ts";
@@ -9,7 +10,7 @@ const LEFT_OUT = { ownership: "an ownership sentence", "no-source": "a value no 
 
 /**
  * The export command's work, for the repository at `root` and the arguments after the script name (`<outFile>
- * [<inputsFile>]`); returns the exit code. A failure prints one line (35 r9): the message of an `InputError` or the
+ * [<inputsFile> [<drawingsFile>]]`); returns the exit code. A failure prints one line (35 r9): the message of an `InputError` or the
  * guarded reader's `RepoInputError`, which hold only file names, field paths, codes and places, or else only the
  * error's kind. Never a stack, a cause or a parser's excerpt, since this runs in public CI logs.
  */
@@ -18,19 +19,23 @@ export function runExport(
   args: readonly string[],
   io: { log: (line: string) => void; error: (line: string) => void },
 ): number {
-  const [out, inputs, ...rest] = args;
+  const [out, inputs, drawings, ...rest] = args;
   const bad = (arg: string | undefined) => arg === undefined || arg === "" || arg.startsWith("-");
-  if (out === undefined || bad(out) || (inputs !== undefined && bad(inputs)) || rest.length > 0) {
-    io.error("usage: export.ts <outFile> [<inputsFile>]");
+  if (out === undefined || [out, inputs, drawings].some((arg) => arg !== undefined && bad(arg)) || rest.length > 0) {
+    io.error("usage: export.ts <outFile> [<inputsFile> [<drawingsFile>]]");
     return 2;
   }
   try {
     let read: readonly string[] = [];
+    let drawn: DrawingInputs | undefined;
     const data = readPublicExport(
       root,
       ({ file, field, reason }) => io.log(`catalogue export: left out ${LEFT_OUT[reason]}: ${file} ${field}`),
       (files) => {
         read = files;
+      },
+      (inputs) => {
+        drawn = inputs;
       },
     );
     writeAtomically(resolve(out), `${JSON.stringify(data, null, 2)}\n`);
@@ -39,6 +44,7 @@ export function runExport(
       const fitFiles = buildFit(root, resolve(out), data);
       writeAtomically(resolve(inputs), `${JSON.stringify([...read, ...fitFiles])}\n`);
     }
+    if (drawings !== undefined) writeAtomically(resolve(drawings), `${JSON.stringify(drawn)}\n`);
     const builds = data.models.reduce((n, model) => n + model.builds.length, 0);
     const listed = data.listing.reduce((n, model) => n + model.builds.length, 0);
     io.log(`catalogue export: ${data.models.length} models, ${builds} builds, ${listed} in the section listing`);

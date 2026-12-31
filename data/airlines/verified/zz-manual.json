@@ -233,9 +233,9 @@
   "fareNote": "",
   "source": "https://www.flypeach.com/en/lm/ai/airports/baggage/carry_on_bag",
   "quote": "Size Sum of the three dimensions should be less than 115 cm Number of bag 1 bag per passenger in addition to 1 personal item (Total: 2 items) Weight Up to 7 kg for 2 items",
-  "checked": "2026-11-13",
+  "checked": "2026-12-31",
   "status": "verified",
-  "by": "manual (apply.mjs)",
+  "by": "manual (Chrome reading)",
   "combinedUnits": {
    "printed": {
     "kg": [
@@ -429,9 +429,9 @@
   "fareNote": "",
   "source": "https://www.piac.com.pk/experience/baggage/baggage-guide",
   "quote": "Economy 07 KG MAX (38L, 22W & 55H) 115 cms",
-  "checked": "2026-11-13",
+  "checked": "2026-12-31",
   "status": "verified",
-  "by": "manual (apply.mjs)"
+  "by": "manual (Chrome reading)"
  },
  {
   "name": "SunExpress Airlines",
@@ -511,9 +511,9 @@
   "fareNote": "",
   "source": "https://www.sunexpress.com/en-gb/information/luggage-info/hand-baggage/",
   "quote": "4 kg Hand Baggage Included within SunLight Fare (1 Piece) Max. 30 x 40 x 20 cm ... 8 kg Hand Baggage Included within SunValue, SunEco+, SunComfort (1 Piece) max. 55 x 40 x 23 cm",
-  "checked": "2026-11-13",
+  "checked": "2026-12-31",
   "status": "verified",
-  "by": "manual (apply.mjs)"
+  "by": "manual (page capture)"
  },
  {
   "name": "EgyptAir",
@@ -566,9 +566,9 @@
   "fareNote": "",
   "source": "https://www.egyptair.com/en/fly/baggage/pages/baggage-allowance.aspx",
   "quote": "1 piece with a maximum weight of 8 kg & Maximum dimensions 118 Cm ( 55 + 40 + 23 )",
-  "checked": "2026-11-13",
+  "checked": "2026-12-31",
   "status": "verified",
-  "by": "manual (apply.mjs)"
+  "by": "manual (page capture)"
  },
  {
   "name": "Air Serbia",
@@ -944,10 +944,10 @@
   "combined_kg": null,
   "fareNote": "",
   "source": "https://www.corendonairlines.com/baggage-allowance/hand-luggage",
-  "quote": "The cabin baggage must not weigh more than 10 kg and must not exceed the dimensions 55x40x25cm. In the PROMO & LITE fare types, only handbags/personal items (Max. dimensions: 40 x 30 x 20 cm, max. weight: 4 kg, and must fit under the seat) are free of charge.",
-  "checked": "2026-11-13",
+  "quote": "The cabin baggage must not weigh more than 10 kg and must not exceed the dimensions 55x40x25cm. In the PROMO & LITE fare types, only handbags/personal items (Max. dimensions: 40 × 30 × 20 cm, max. weight: 4 kg, and must fit under the seat) are free of charge.",
+  "checked": "2026-12-31",
   "status": "verified",
-  "by": "manual (apply.mjs)"
+  "by": "manual (Chrome reading)"
  },
  {
   "name": "Enter Air",
@@ -980,19 +980,44 @@
    }
   },
   "personal": {
-   "dims_cm": null,
+   "dims_cm": [
+    40,
+    30,
+    15
+   ],
    "linear_cm": null,
    "weight_kg": null,
    "underSeatOnly": false,
-   "allowed": true
+   "allowed": true,
+   "units": {
+    "printed": {
+     "d": [
+      "metric"
+     ],
+     "l": null,
+     "kg": null
+    },
+    "d_in": [
+     15.7,
+     11.8,
+     5.9
+    ],
+    "l_in": null,
+    "lb": null,
+    "converted": [
+     "d_in"
+    ],
+    "read": "2026-12-31",
+    "from": "page"
+   }
   },
   "combined_kg": null,
   "fareNote": "",
   "source": "https://help.enterair.pl/faq-bagaz/",
-  "quote": "maksymalny limit dla bagażu podręcznego wynosi 5 kg (suma trzech wymiarów nie może przekraczać 115 cm, np. 55x40x20 cm)",
-  "checked": "2026-11-13",
+  "quote": "Podczas rejsów Enter Air standardowo maksymalny limit dla bagażu podręcznego wynosi 5 kg (suma trzech wymiarów nie może przekraczać 115 cm, np. 55x40x20 cm) … dla wszystkich taryf bagaż podręczny jest ograniczony do 1 sztuki bagażu podręcznego (o maksymalnych wymiarach 55x40x25 cm i wadze nieprzekraczającej 5 kg) i 1 sztuki wyposażenia osobistego (…) (o maksymalnych wymiarach 40x30x15 cm)",
+  "checked": "2026-12-31",
   "status": "verified",
-  "by": "manual (apply.mjs)"
+  "by": "manual (Chrome reading)"
  },
  {
   "name": "Fiji Airways",
@@ -1062,10 +1087,10 @@
   "combined_kg": null,
   "fareNote": "",
   "source": "https://www.fijiairways.com/en-us/manage/baggage-allowances",
-  "quote": "Economy Class Total dimensions of the bags must not exceed 118cm (46\") with maximum dimension of 55cm X 40cm X 23cm (including handles and wheels) ... max. 1 piece / 7 kg (15 lbs) ... one of the following personal items may be carried in the cabin, provided it does not exceed 4kg",
-  "checked": "2026-11-13",
+  "quote": "Total dimensions of the bags must not exceed 118cm (46”) with maximum dimension of 55cm X 40cm X 23cm (including handles and wheels). … one of the following personal items may be carried in the cabin, provided it does not exceed 4kg",
+  "checked": "2026-12-31",
   "status": "verified",
-  "by": "manual (apply.mjs)"
+  "by": "manual (Chrome reading)"
  },
  {
   "name": "LATAM Airlines",
@@ -1140,10 +1165,10 @@
   "combined_kg": null,
   "fareNote": "",
   "source": "https://www.latamairlines.com/us/en/experience/prepare-your-trip/baggage/carry-on",
-  "quote": "Small personal item (Included in all fares) ... Height= 45 cm x Length= 35cm x Width=20 cm ... Small bag (Included in Light, Full, Standard ... fares) ... Height= 55 cm x Length= 35 cm x Width=25 cm ... maximum weight for a small bag is 12 kg (26 lb) if you are travelling in the Economy cabin",
-  "checked": "2026-11-13",
+  "quote": "Height= 55 cm x Length= 35 cm x Width=25 cm, including pockets, wheels, handle, etc. (21.7 x 13.8 x 9.8 in). … The maximum weight for a small bag is 12 kg (26 lb) if you are travelling in the Economy cabin, and 16 kg (35 lb) if you are travelling in the Premium Economy or Premium Business cabin. … Height= 45 cm x Length= 35cm x Width=20 cm",
+  "checked": "2026-12-31",
   "status": "verified",
-  "by": "manual (apply.mjs)"
+  "by": "manual (Chrome reading)"
  },
  {
   "name": "Viva",
@@ -1219,9 +1244,9 @@
   "fareNote": "",
   "source": "https://www.vivaaerobus.com/en-us/info/get-ready-to-fly/baggage-policies",
   "quote": "Your personal item must fit under the seat in front of you during the flight and cannot exceed the following dimensions: 18 x 14 x 8 inches. Carry-on ... 22in long x 16in wide x 10in tall, including wheels and handles. When traveling on Switch fare ... the maximum weight allowed is 22 lbs; for Smart ... up to 33 lbs.",
-  "checked": "2026-11-13",
+  "checked": "2026-12-31",
   "status": "verified",
-  "by": "manual (apply.mjs)"
+  "by": "manual (Chrome reading)"
  },
  {
   "name": "Norse Atlantic Airways",
@@ -1295,9 +1320,9 @@
   "fareNote": "",
   "source": "https://flynorse.com/en-US/support/bags-info",
   "quote": "Personal item ... Economy: 40 x 30 x 15 cm / 15.5 x 11.5 x 5.5 in ... Carry-on ... Maximum 56 x 45 x 25 cm / 22 x 18 x 10 in ... Economy: Maximum 10kg / 22lbs",
-  "checked": "2026-11-13",
+  "checked": "2026-12-31",
   "status": "verified",
-  "by": "manual (apply.mjs)"
+  "by": "manual (Chrome reading)"
  },
  {
   "name": "Porter Airlines",
@@ -1315,23 +1340,22 @@
    "units": {
     "printed": {
      "d": [
-      "metric"
+      "metric",
+      "imperial"
      ],
      "l": null,
      "kg": null
     },
     "d_in": [
-     21.7,
-     15.7,
-     9.1
+     21.5,
+     15.5,
+     9
     ],
     "l_in": null,
     "lb": null,
-    "converted": [
-     "d_in"
-    ],
-    "read": "2026-11-14",
-    "from": "quote"
+    "converted": [],
+    "read": "2026-12-31",
+    "from": "page"
    }
   },
   "personal": {
@@ -1347,32 +1371,31 @@
    "units": {
     "printed": {
      "d": [
-      "metric"
+      "metric",
+      "imperial"
      ],
      "l": null,
      "kg": null
     },
     "d_in": [
-     16.9,
+     17,
      13,
-     6.3
+     6
     ],
     "l_in": null,
     "lb": null,
-    "converted": [
-     "d_in"
-    ],
-    "read": "2026-11-14",
-    "from": "quote"
+    "converted": [],
+    "read": "2026-12-31",
+    "from": "page"
    }
   },
   "combined_kg": null,
-  "fareNote": "",
+  "fareNote": "Basic fare: personal item only",
   "source": "https://www.flyporter.com/en-us/travel-information/baggage/carry-on-allowance",
-  "quote": "personal item ... Size allowance 33 x 43 x 16 cm ... Standard carry-on baggage ... Size allowance 55 x 40 x 23 cm",
-  "checked": "2026-11-13",
+  "quote": "33 by 43 by 16 centimeters or 13 by 17 by 6 inches … 55 by 40 by 23 centimeters or 21.5 by 15.5 by 9 inches … if you are travelling on a Basic fare you are only permitted one personal item, with all other articles to be checked.",
+  "checked": "2026-12-31",
   "status": "verified",
-  "by": "manual (apply.mjs)"
+  "by": "manual (Chrome reading)"
  },
  {
   "name": "Smartwings",
@@ -1451,9 +1474,9 @@
   "fareNote": "",
   "source": "https://www.smartwings.com/en/what-is-the-baggage-allowance",
   "quote": "Cabin bag is an unregistered bag with max. dimensions of 55x40x23 cm and weight of up to 8 kg ... Small personal bag shall mean a lady purse or a laptop with max. dimensions of 40x30x15 cm and weight of up to 3 kg",
-  "checked": "2026-11-13",
+  "checked": "2026-12-31",
   "status": "verified",
-  "by": "manual (apply.mjs)"
+  "by": "manual (Chrome reading)"
  },
  {
   "name": "Avianca",
@@ -1605,9 +1628,9 @@
   "fareNote": "",
   "source": "https://help.vueling.com/hc/en-gb/articles/19798835176081-Hand-Luggage-Allowance-Cabin-bags-allowance",
   "quote": "1 free underseat cabin bag size (max. 40x30x20 cm) + 1 piece of luggage in the overhead locker (max. 10 kg and 55x40x20 cm)",
-  "checked": "2026-11-13",
+  "checked": "2026-12-31",
   "status": "verified",
-  "by": "manual (apply.mjs)"
+  "by": "manual (Chrome reading)"
  },
  {
   "name": "Air Seychelles",
@@ -2815,6 +2838,896 @@
   "quote": "Must not exceed the size of 55x40x25 cm … The above additional items, unless otherwise specified, in packed form shall not exceed 5 kg in weight and 40x30x10 cm in size. … Chrome note: 10 kg in Economy, 1 piece; Business 2 pieces of 10 kg; charter flights 5 kg",
   "checked": "2026-12-30",
   "status": "verified",
+  "by": "manual (Chrome reading)"
+ },
+ {
+  "name": "Jeju Air",
+  "region": [
+   "Asia"
+  ],
+  "carryOn": {
+   "dims_cm": [
+    55,
+    40,
+    20
+   ],
+   "linear_cm": null,
+   "weight_kg": null,
+   "units": {
+    "printed": {
+     "d": [
+      "metric"
+     ],
+     "l": null,
+     "kg": null
+    },
+    "d_in": [
+     21.7,
+     15.7,
+     7.9
+    ],
+    "l_in": null,
+    "lb": null,
+    "converted": [
+     "d_in"
+    ],
+    "read": "2026-11-14",
+    "from": "quote"
+   }
+  },
+  "personal": {
+   "dims_cm": [
+    40,
+    30,
+    15
+   ],
+   "linear_cm": null,
+   "weight_kg": null,
+   "underSeatOnly": false,
+   "allowed": true,
+   "units": {
+    "printed": {
+     "d": [
+      "metric"
+     ],
+     "l": null,
+     "kg": null
+    },
+    "d_in": [
+     15.7,
+     11.8,
+     5.9
+    ],
+    "l_in": null,
+    "lb": null,
+    "converted": [
+     "d_in"
+    ],
+    "read": "2026-12-31",
+    "from": "page"
+   }
+  },
+  "combined_kg": 10,
+  "fareNote": "",
+  "source": "https://www.jejuair.net/en/linkService/boardingProcessGuide/cabinBaggage.do",
+  "quote": "Carry-on baggage and personal items combined must not exceed 10KG (22lbs). … Carry-on luggage up to 21 inches (dimensions not exceeding 40 x 20 x 55 CM) … Personal belongings: Within 40CM x 30CM x 15CM",
+  "checked": "2026-12-31",
+  "status": "verified",
+  "seedDiff": "Not in seed.",
+  "combinedUnits": {
+   "printed": {
+    "kg": [
+     "metric",
+     "imperial"
+    ]
+   },
+   "lb": 22,
+   "converted": [],
+   "read": "2026-11-14",
+   "from": "quote"
+  },
+  "by": "manual (Chrome reading)"
+ },
+ {
+  "name": "Jin Air",
+  "region": [
+   "Asia"
+  ],
+  "carryOn": {
+   "dims_cm": [
+    55,
+    40,
+    20
+   ],
+   "linear_cm": 115,
+   "weight_kg": 10,
+   "units": {
+    "printed": {
+     "d": null,
+     "l": [
+      "metric"
+     ],
+     "kg": [
+      "metric"
+     ]
+    },
+    "d_in": [
+     21.7,
+     15.7,
+     7.9
+    ],
+    "l_in": 45.3,
+    "lb": 22,
+    "converted": [
+     "d_in",
+     "l_in",
+     "lb"
+    ],
+    "read": "2026-11-14",
+    "from": "quote"
+   }
+  },
+  "personal": {
+   "dims_cm": [
+    40,
+    30,
+    15
+   ],
+   "linear_cm": null,
+   "weight_kg": null,
+   "underSeatOnly": true,
+   "allowed": true,
+   "units": {
+    "printed": {
+     "d": [
+      "metric"
+     ],
+     "l": null,
+     "kg": null
+    },
+    "d_in": [
+     15.7,
+     11.8,
+     5.9
+    ],
+    "l_in": null,
+    "lb": null,
+    "converted": [
+     "d_in"
+    ],
+    "read": "2026-12-31",
+    "from": "page"
+   }
+  },
+  "combined_kg": null,
+  "fareNote": "",
+  "source": "https://www.jinair.com/ready/carryBaggage",
+  "quote": "Weight: Up to 10kg ※ 12kg Carry-on Baggage Allowance - Domestic Routes: Gimpo/Cheongju/Gwangju/Busan–Jeju … Sum of three dimensions up to 115cm, with individual dimensions not exceeding 40cm in width, 20cm in depth, and 55cm in height (Including handles and wheels) … one laptop bag, briefcase, or handbag that can fit under the seat in front of you is permitted (within 40 cm × 30 cm × 15 cm)",
+  "checked": "2026-12-31",
+  "status": "verified",
+  "seedDiff": "Not in seed.",
+  "by": "manual (Chrome reading)"
+ },
+ {
+  "name": "Citilink",
+  "region": [
+   "Asia"
+  ],
+  "carryOn": {
+   "dims_cm": [
+    56,
+    36,
+    23
+   ],
+   "linear_cm": 115,
+   "weight_kg": null,
+   "units": {
+    "printed": {
+     "d": null,
+     "l": [
+      "metric"
+     ],
+     "kg": null
+    },
+    "d_in": [
+     22,
+     14.2,
+     9.1
+    ],
+    "l_in": 45.3,
+    "lb": null,
+    "converted": [
+     "d_in",
+     "l_in"
+    ],
+    "read": "2026-11-14",
+    "from": "quote"
+   }
+  },
+  "personal": {
+   "dims_cm": null,
+   "linear_cm": null,
+   "weight_kg": null,
+   "underSeatOnly": false,
+   "allowed": true
+  },
+  "combined_kg": 7,
+  "fareNote": "",
+  "source": "https://www.citilink.co.id/en/baggage-info",
+  "quote": "For our initial tariff, you are allowed to bring one of the main hand baggage and a small object to total weight combined of up to 7 kg. … Airbus A320 : L: 56cm W: 36cm H: 23cm L + W + H = 115cm Max. Weight 7 kg / ATR72-600 : L: 41cm W: 34cm H: 17cm L + W + H = 92cm Max. Weight 7 kg",
+  "checked": "2026-12-31",
+  "status": "verified",
+  "seedDiff": "Not in seed.",
+  "combinedUnits": {
+   "printed": {
+    "kg": [
+     "metric"
+    ]
+   },
+   "lb": 15.4,
+   "converted": [
+    "lb"
+   ],
+   "read": "2026-11-14",
+   "from": "quote"
+  },
+  "by": "manual (Chrome reading)"
+ },
+ {
+  "name": "Edelweiss",
+  "region": [
+   "Europe"
+  ],
+  "carryOn": {
+   "dims_cm": [
+    55,
+    40,
+    23
+   ],
+   "linear_cm": null,
+   "weight_kg": 8,
+   "units": {
+    "printed": {
+     "d": [
+      "metric"
+     ],
+     "l": null,
+     "kg": [
+      "metric"
+     ]
+    },
+    "d_in": [
+     21.7,
+     15.7,
+     9.1
+    ],
+    "l_in": null,
+    "lb": 17.6,
+    "converted": [
+     "d_in",
+     "lb"
+    ],
+    "read": "2026-11-14",
+    "from": "quote"
+   }
+  },
+  "personal": {
+   "dims_cm": [
+    40,
+    30,
+    15
+   ],
+   "linear_cm": null,
+   "weight_kg": null,
+   "underSeatOnly": false,
+   "allowed": true,
+   "units": {
+    "printed": {
+     "d": null,
+     "l": null,
+     "kg": null
+    },
+    "d_in": [
+     15.7,
+     11.8,
+     5.9
+    ],
+    "l_in": null,
+    "lb": null,
+    "converted": [
+     "d_in"
+    ],
+    "read": "2026-11-14",
+    "from": "quote"
+   }
+  },
+  "combined_kg": null,
+  "fareNote": "",
+  "source": "https://www.flyedelweiss.com/us/en/prepare/baggage/free-baggage/hand-baggage.html",
+  "quote": "Size per baggage item 55 x 40 x 23 cm / Weight per baggage item 8 kg … Handbag, laptop bag or shoulder bag (maximum 40 x 30 x 15 cm)",
+  "checked": "2026-12-31",
+  "status": "verified",
+  "seedDiff": "Not in seed.",
+  "by": "manual (Chrome reading)"
+ },
+ {
+  "name": "flyadeal",
+  "region": [
+   "Middle East"
+  ],
+  "carryOn": {
+   "dims_cm": [
+    55,
+    40,
+    20
+   ],
+   "linear_cm": null,
+   "weight_kg": 7,
+   "units": {
+    "printed": {
+     "d": [
+      "metric"
+     ],
+     "l": null,
+     "kg": [
+      "metric"
+     ]
+    },
+    "d_in": [
+     21.7,
+     15.7,
+     7.9
+    ],
+    "l_in": null,
+    "lb": 15.4,
+    "converted": [
+     "d_in",
+     "lb"
+    ],
+    "read": "2026-11-14",
+    "from": "quote"
+   }
+  },
+  "personal": {
+   "dims_cm": [
+    40,
+    30,
+    20
+   ],
+   "linear_cm": null,
+   "weight_kg": null,
+   "underSeatOnly": true,
+   "allowed": true,
+   "units": {
+    "printed": {
+     "d": null,
+     "l": null,
+     "kg": null
+    },
+    "d_in": [
+     15.7,
+     11.8,
+     7.9
+    ],
+    "l_in": null,
+    "lb": null,
+    "converted": [
+     "d_in"
+    ],
+    "read": "2026-11-14",
+    "from": "quote"
+   }
+  },
+  "combined_kg": null,
+  "fareNote": "",
+  "source": "https://help.flyadeal.com/hc/en-us/articles/360010229700-Carry-On",
+  "quote": "Each passenger can bring a small personal item onboard for free, to be placed under the seat and not larger than 30×20×40 cm . … one cabin bag not larger than 55×40×20 cm and up to 7 Kg is allowed.",
+  "checked": "2026-12-31",
+  "status": "verified",
+  "seedDiff": "Not in seed.",
+  "by": "manual (Chrome reading)"
+ },
+ {
+  "name": "flynas",
+  "region": [
+   "Middle East"
+  ],
+  "carryOn": {
+   "dims_cm": [
+    56,
+    36,
+    23
+   ],
+   "linear_cm": null,
+   "weight_kg": 7,
+   "units": {
+    "printed": {
+     "d": [
+      "metric"
+     ],
+     "l": null,
+     "kg": null
+    },
+    "d_in": [
+     22,
+     14.2,
+     9.1
+    ],
+    "l_in": null,
+    "lb": 15.4,
+    "converted": [
+     "d_in",
+     "lb"
+    ],
+    "read": "2026-11-14",
+    "from": "quote"
+   }
+  },
+  "personal": {
+   "dims_cm": null,
+   "linear_cm": null,
+   "weight_kg": null,
+   "underSeatOnly": false,
+   "allowed": true
+  },
+  "combined_kg": null,
+  "fareNote": "",
+  "source": "https://www.flynas.com/en/plan-my-trip/cabin-baggage",
+  "quote": "Each guest may carry 1 piece of cabin baggage with maximum dimensions (length x width x height) 56 cm x 36 cm x 23 cm Maximum weight of 7kg.",
+  "checked": "2026-12-31",
+  "status": "verified",
+  "seedDiff": "Not in seed.",
+  "by": "manual (Chrome reading)"
+ },
+ {
+  "name": "Flair Airlines",
+  "region": [
+   "North America"
+  ],
+  "carryOn": {
+   "dims_cm": [
+    55,
+    40,
+    23
+   ],
+   "linear_cm": null,
+   "weight_kg": 10,
+   "units": {
+    "printed": {
+     "d": [
+      "metric",
+      "imperial"
+     ],
+     "l": null,
+     "kg": [
+      "metric",
+      "imperial"
+     ]
+    },
+    "d_in": [
+     21.5,
+     15.5,
+     9
+    ],
+    "l_in": null,
+    "lb": 22,
+    "converted": [],
+    "read": "2026-11-14",
+    "from": "quote"
+   }
+  },
+  "personal": {
+   "dims_cm": [
+    43,
+    33,
+    15
+   ],
+   "linear_cm": null,
+   "weight_kg": 7,
+   "underSeatOnly": true,
+   "allowed": true,
+   "units": {
+    "printed": {
+     "d": null,
+     "l": null,
+     "kg": null
+    },
+    "d_in": [
+     16.9,
+     13,
+     5.9
+    ],
+    "l_in": null,
+    "lb": 15.4,
+    "converted": [
+     "d_in",
+     "lb"
+    ],
+    "read": "2026-11-14",
+    "from": "quote"
+   }
+  },
+  "combined_kg": null,
+  "fareNote": "",
+  "source": "https://flyflair.com/travel-info/baggage/allowance-and-fees",
+  "quote": "23 cm x 40 cm x 55 cm (9 in x 15.5 in x 21.5 in) ... 10 kg (22 lb)",
+  "checked": "2026-11-13",
+  "status": "verified",
+  "seedDiff": "Not in seed."
+ },
+ {
+  "name": "Sichuan Airlines",
+  "region": [
+   "Asia"
+  ],
+  "carryOn": {
+   "dims_cm": [
+    55,
+    40,
+    20
+   ],
+   "linear_cm": null,
+   "weight_kg": 8,
+   "units": {
+    "printed": {
+     "d": [
+      "metric"
+     ],
+     "l": null,
+     "kg": [
+      "metric"
+     ]
+    },
+    "d_in": [
+     21.7,
+     15.7,
+     7.9
+    ],
+    "l_in": null,
+    "lb": 17.6,
+    "converted": [
+     "d_in",
+     "lb"
+    ],
+    "read": "2026-11-14",
+    "from": "quote"
+   }
+  },
+  "personal": {
+   "dims_cm": null,
+   "linear_cm": null,
+   "weight_kg": null,
+   "underSeatOnly": false,
+   "allowed": true
+  },
+  "combined_kg": null,
+  "fareNote": "",
+  "source": "https://www.sichuanair.com/baggage-service/carry-on-baggage.html",
+  "quote": "每件手提行李的三边尺寸分别不超过20×40×55厘米，且重量不超过8公斤",
+  "checked": "2026-12-31",
+  "status": "verified",
+  "seedDiff": "Not in seed.",
+  "by": "manual (Chrome reading)"
+ },
+ {
+  "name": "Thai Lion Air",
+  "region": [
+   "Asia"
+  ],
+  "carryOn": {
+   "dims_cm": [
+    56,
+    36,
+    23
+   ],
+   "linear_cm": null,
+   "weight_kg": 7,
+   "units": {
+    "printed": {
+     "d": [
+      "metric"
+     ],
+     "l": null,
+     "kg": [
+      "metric"
+     ]
+    },
+    "d_in": [
+     22,
+     14.2,
+     9.1
+    ],
+    "l_in": null,
+    "lb": 15.4,
+    "converted": [
+     "d_in",
+     "lb"
+    ],
+    "read": "2026-11-14",
+    "from": "quote"
+   }
+  },
+  "personal": {
+   "dims_cm": null,
+   "linear_cm": null,
+   "weight_kg": null,
+   "underSeatOnly": false,
+   "allowed": true
+  },
+  "combined_kg": null,
+  "fareNote": "",
+  "source": "https://www.lionairthai.com/terms",
+  "quote": "The cabin bag shall not exceed the dimensions of 56cm X 36cm X 23cm and must not weigh more than 7kg.",
+  "checked": "2026-12-31",
+  "status": "verified",
+  "seedDiff": "Not in seed.",
+  "by": "manual (Chrome reading)"
+ },
+ {
+  "name": "Trinity Airways",
+  "region": [
+   "Asia"
+  ],
+  "carryOn": {
+   "dims_cm": [
+    55,
+    40,
+    20
+   ],
+   "linear_cm": 115,
+   "weight_kg": null,
+   "units": {
+    "printed": {
+     "d": [
+      "metric"
+     ],
+     "l": [
+      "metric",
+      "imperial"
+     ],
+     "kg": null
+    },
+    "d_in": [
+     21.7,
+     15.7,
+     7.9
+    ],
+    "l_in": 45,
+    "lb": null,
+    "converted": [
+     "d_in"
+    ],
+    "read": "2026-11-14",
+    "from": "quote"
+   }
+  },
+  "personal": {
+   "dims_cm": [
+    40,
+    30,
+    15
+   ],
+   "linear_cm": null,
+   "weight_kg": null,
+   "underSeatOnly": false,
+   "allowed": true,
+   "units": {
+    "printed": {
+     "d": null,
+     "l": null,
+     "kg": null
+    },
+    "d_in": [
+     15.7,
+     11.8,
+     5.9
+    ],
+    "l_in": null,
+    "lb": null,
+    "converted": [
+     "d_in"
+    ],
+    "read": "2026-11-14",
+    "from": "quote"
+   }
+  },
+  "combined_kg": 10,
+  "fareNote": "",
+  "source": "https://www.trinityairways.com/app/serviceInfo/contents/1148",
+  "quote": "세 변의 합이 115cm(45in)이내 ※ 최대크기 가로 40cm × 세로 20cm x 높이 55cm 이내 (손잡이, 바퀴 포함) … 총 무게 10kg 이내",
+  "checked": "2026-12-31",
+  "status": "verified",
+  "seedDiff": "Not in seed.",
+  "combinedUnits": {
+   "printed": {
+    "kg": [
+     "metric"
+    ]
+   },
+   "lb": 22,
+   "converted": [
+    "lb"
+   ],
+   "read": "2026-11-14",
+   "from": "quote"
+  },
+  "by": "manual (Chrome reading)"
+ },
+ {
+  "name": "Widerøe",
+  "region": [
+   "Europe"
+  ],
+  "carryOn": {
+   "dims_cm": [
+    55,
+    40,
+    20
+   ],
+   "linear_cm": null,
+   "weight_kg": null,
+   "units": {
+    "printed": {
+     "d": [
+      "metric"
+     ],
+     "l": null,
+     "kg": null
+    },
+    "d_in": [
+     21.7,
+     15.7,
+     7.9
+    ],
+    "l_in": null,
+    "lb": null,
+    "converted": [
+     "d_in"
+    ],
+    "read": "2026-11-14",
+    "from": "quote"
+   }
+  },
+  "personal": {
+   "dims_cm": [
+    40,
+    30,
+    15
+   ],
+   "linear_cm": null,
+   "weight_kg": null,
+   "underSeatOnly": false,
+   "allowed": true,
+   "units": {
+    "printed": {
+     "d": null,
+     "l": null,
+     "kg": null
+    },
+    "d_in": [
+     15.7,
+     11.8,
+     5.9
+    ],
+    "l_in": null,
+    "lb": null,
+    "converted": [
+     "d_in"
+    ],
+    "read": "2026-11-14",
+    "from": "quote"
+   }
+  },
+  "combined_kg": 8,
+  "fareNote": "",
+  "source": "https://help.wideroe.no/hc/en-gb/articles/29531904831378-Baggage-Rules",
+  "quote": "one piece of hand luggage (max 55x40x20 cm) ... All cabin baggage must in total not exceed 8 kg.",
+  "checked": "2026-12-31",
+  "status": "verified",
+  "seedDiff": "Not in seed.",
+  "combinedUnits": {
+   "printed": {
+    "kg": [
+     "metric"
+    ]
+   },
+   "lb": 17.6,
+   "converted": [
+    "lb"
+   ],
+   "read": "2026-11-14",
+   "from": "quote"
+  },
+  "by": "manual (Chrome reading)"
+ },
+ {
+  "name": "ZIPAIR",
+  "region": [
+   "Asia",
+   "North America"
+  ],
+  "carryOn": {
+   "dims_cm": [
+    55,
+    40,
+    25
+   ],
+   "linear_cm": null,
+   "weight_kg": null,
+   "units": {
+    "printed": {
+     "d": [
+      "metric"
+     ],
+     "l": null,
+     "kg": null
+    },
+    "d_in": [
+     21.7,
+     15.7,
+     9.8
+    ],
+    "l_in": null,
+    "lb": null,
+    "converted": [
+     "d_in"
+    ],
+    "read": "2026-11-14",
+    "from": "quote"
+   }
+  },
+  "personal": {
+   "dims_cm": [
+    45,
+    35,
+    25
+   ],
+   "linear_cm": null,
+   "weight_kg": null,
+   "underSeatOnly": false,
+   "allowed": true,
+   "units": {
+    "printed": {
+     "d": [
+      "metric"
+     ],
+     "l": null,
+     "kg": null
+    },
+    "d_in": [
+     17.7,
+     13.8,
+     9.8
+    ],
+    "l_in": null,
+    "lb": null,
+    "converted": [
+     "d_in"
+    ],
+    "read": "2026-11-14",
+    "from": "quote"
+   }
+  },
+  "combined_kg": 7,
+  "fareNote": "",
+  "source": "https://www.zipair.net/en/service/baggage",
+  "quote": "1st piece: 55 cm x 40 cm x 25 cm, 2nd piece: 35 cm x 45 cm x 25 cm ... The total weight of all carry-on baggage must not exceed 7 kg.",
+  "checked": "2026-12-31",
+  "status": "verified",
+  "seedDiff": "Not in seed.",
+  "combinedUnits": {
+   "printed": {
+    "kg": [
+     "metric"
+    ]
+   },
+   "lb": 15.4,
+   "converted": [
+    "lb"
+   ],
+   "read": "2026-11-14",
+   "from": "quote"
+  },
   "by": "manual (Chrome reading)"
  }
 ]

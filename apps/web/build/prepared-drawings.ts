@@ -4,9 +4,9 @@ import type { ViewBox } from "../src/drawings.ts";
 
 /** What a prepared drawing no longer shows, and which files belong together. */
 export interface PreparedRow {
-  /** SHA-256 of the cleaned raw drawing it was made from; `BODY_FINGERPRINTS` holds the start of it. */
+  /** SHA-256 of the cleaned raw drawing it was made from. */
   raw: string;
-  /** The raw drawing's viewBox, which the body tables are measured in. */
+  /** The raw drawing's viewBox, which a view's body is measured in. */
   frame: ViewBox;
   /** How many units of the prepared file one raw unit is. */
   grid: 1 | 3;
@@ -20,6 +20,13 @@ export type PreparedRows = Readonly<Record<string, PreparedRow>>;
 export const PREPARED_ROWS = "prepared.json";
 
 export const digest = (text: string): string => createHash("sha256").update(text).digest("hex");
+
+/**
+ * What a view's `of` in `measures.json` must be: which raw drawing was measured, and in which frame. A redraw changes it,
+ * one inside the same frame too, and so does a change of any of the frame's four numbers.
+ */
+export const measureMark = ({ raw, frame }: Pick<PreparedRow, "raw" | "frame">): string =>
+  digest(`${raw} ${frame.join(" ")}`).slice(0, 8);
 
 /** The one way a set's rows are written, so a file that reads the same but differs was not written by the tool. */
 export function writeRows(rows: PreparedRows): string {

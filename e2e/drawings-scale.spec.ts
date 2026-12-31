@@ -4,9 +4,9 @@ import { isBackpack } from "../apps/web/build/later-cards.ts";
 import { drawingViews, LIST_VIEW_WIDTH, PAGE_PAIR_WIDTH, PAGE_VIEW_WIDTH } from "../apps/web/src/drawing-scale.ts";
 import { openingKey } from "../apps/web/src/drawing-sets.ts";
 import type { View } from "../apps/web/src/drawings.ts";
-import { BODY_BOXES, BODY_CENTRES, DRAWINGS } from "../apps/web/src/drawings.ts";
 import { formatCm } from "../apps/web/src/listing-view.ts";
 import { modelSummary } from "../apps/web/src/view.ts";
+import { DRAWINGS, MEASURES } from "../apps/web/test/drawing-tables.ts";
 import type { PublicModel } from "../packages/schema/src/public.ts";
 import {
   drawingAt,
@@ -21,13 +21,13 @@ import {
   setDrawings,
   setPanel,
   sizeDrawn,
+  sizeOfSet,
 } from "./drawing-catalogue.ts";
 import { LABELS, viewsInRow } from "./drawing-row.ts";
 import { backpackCards } from "./drawing-scroll.ts";
 import { setPath, showSet } from "./drawing-set-page.ts";
 import { inParts } from "./parts.ts";
 import { cardPages } from "./ready.ts";
-import { sizeOfSet } from "./tilted-lines.ts";
 
 const LISTING = "/backpacks/uhmwpe";
 const MODELS = exportedModels();
@@ -207,7 +207,7 @@ function boxedViews(slug: string, views: readonly View[]): View[] {
   const code = DRAWINGS[slug];
   const set = SETS[slug];
   if (!code || !set) return [];
-  return views.filter((view) => set[view] && BODY_BOXES[code]?.[view]).sort();
+  return views.filter((view) => view !== "iso" && set[view] && MEASURES[code]?.[view]).sort();
 }
 
 const drawn = (measured: readonly Measured[]): View[] => measured.map((m) => m.view).sort();
@@ -235,7 +235,8 @@ function servedBoxes(
   return Object.fromEntries(
     boxedViews(slug, ["front", "side", "back"]).map((view) => {
       const drawing = SETS[slug]?.[view];
-      const [top, bottom] = BODY_BOXES[DRAWINGS[slug] ?? ""]?.[view as "front" | "side" | "back"] ?? [0, 0];
+      const body = MEASURES[DRAWINGS[slug] ?? ""]?.[view as "front" | "side" | "back"];
+      const { top, bottom } = body ?? { top: 0, bottom: 0 };
       if (!drawing) throw new Error(`${slug}: no ${view} drawing`);
       const foot = drawing.height - (drawing.below ?? 0);
       const middle = (drawing.middle ?? drawing.width / 2) / drawing.width;
@@ -262,7 +263,7 @@ async function measure(scope: Locator, slug: string): Promise<Measured[]> {
       if (!box) continue;
       const drawn = el.getBoundingClientRect();
       const vw = el.closest(".vw");
-      const line = shown(vw?.querySelector(".im:not(.tilted) > .dh > span"))?.getBoundingClientRect();
+      const line = shown(vw?.querySelector(".im > .dh > span"))?.getBoundingClientRect();
       const width = shown(vw?.querySelector(":scope > .dw"));
       // The images beside it, for a page that stacks its rows and for a strip that holds them all in one. The ¾ stands
       // on its own label.
@@ -297,15 +298,12 @@ async function measure(scope: Locator, slug: string): Promise<Measured[]> {
   return read as Measured[];
 }
 
-const reference = (code: string) => (BODY_CENTRES[code]?.side === null ? "front" : "side");
-/** A view with its lines along its own axes, which e2e/true-length-lines.spec.ts checks, so it shares no level base. */
-const tilted = (code: string, view: View) => BODY_BOXES[code]?.[view]?.[3] !== undefined;
+const reference = (code: string) => (MEASURES[code]?.none?.includes("side") ? "front" : "side");
 const sameRow = (a: Measured, b: Measured) => a.top < b.bottom && b.top < a.bottom;
 
 /** `line` is how tall a height line is over its body (`heightLineShare`). */
 function check(views: Measured[], code: string, where: string, line: number): number {
   for (const m of views) {
-    if (tilted(code, m.view)) continue;
     const label = `${where} ${code} ${m.view}`;
     if (m.line) {
       expect(Math.abs(m.line.base - m.base), `${label}: its height line on its body's base`).toBeLessThanOrEqual(1);
@@ -319,10 +317,10 @@ function check(views: Measured[], code: string, where: string, line: number): nu
       expect(Math.abs(m.gap - 10), `${label}: ${m.gap} px from its row's ink to its width line`).toBeLessThanOrEqual(1);
   }
   const side = views.find((m) => m.view === reference(code));
-  if (!side || tilted(code, side.view)) return 0;
+  if (!side) return 0;
   let placed = 0;
   for (const m of views) {
-    if (m === side || tilted(code, m.view)) continue;
+    if (m === side) continue;
     const label = `${where} ${code} ${m.view}`;
     if (sameRow(m, side)) {
       expect(Math.abs(m.base - side.base), `${label}: body base against the side view's`).toBeLessThanOrEqual(1);
@@ -386,9 +384,7 @@ const FULL_ROW_OFF = 35;
  * move nearer (`beside`, the px a full row still leaves).
  */
 function checkUnder(views: Measured[], code: string, where: string, most = 1.5, beside?: number): void {
-  const [front, side, back] = ["front", "side", "back"].map((view) =>
-    views.find((m) => m.view === view && !tilted(code, m.view)),
-  );
+  const [front, side, back] = ["front", "side", "back"].map((view) => views.find((m) => m.view === view));
   if (!front || !back || sameRow(front, back) || (side && sameRow(side, back))) return;
   const off = Math.abs(back.middle - front.middle);
   const [left, right] = back.middle > front.middle ? [back, front] : [front, back];
@@ -414,7 +410,7 @@ async function checkDrawing(draw: Locator, slug: string, code: string, where: st
     return placed;
   }
   const back = views.find((m) => m.view === "back");
-  if (!back || tilted(code, "back")) return placed;
+  if (!back) return placed;
   expect(back.line, `${where} ${code}: the back's height line`).toBeDefined();
   if (!views.some((m) => m !== back && sameRow(m, back))) await checkLoneBack(draw, `${where} ${code}`);
   return placed;
@@ -615,12 +611,11 @@ for (const width of [390, 1280])
           checkUnder(views, DRAWINGS[slug] ?? "", label, 1.5 * zoom);
           const spare = await card.locator(".vw").evaluateAll((views) =>
             views.map((view) => {
-              // A tilted view's lines run beside its image, in the room the build gives them.
-              const drawing = view.querySelector(".tilted, .im")?.getBoundingClientRect().width ?? 0;
+              const drawing = view.querySelector(".im")?.getBoundingClientRect().width ?? 0;
               // On a phone's row a view keeps its own room, and one narrower than its size label is as wide as that.
               const own = getComputedStyle(view);
               // With the spacers that put it under the body's middle.
-              const parts = innerWidth < 900 ? view.querySelectorAll(".dw:not(.tilt-line *) > *") : [];
+              const parts = innerWidth < 900 ? view.querySelectorAll(".dw > *") : [];
               const label = [...parts].reduce((sum, part) => sum + part.getBoundingClientRect().width, 0);
               const room = Number.parseFloat(own.paddingLeft) + Number.parseFloat(own.paddingRight);
               return view.getBoundingClientRect().width - room - Math.max(drawing, label);

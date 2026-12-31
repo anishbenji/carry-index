@@ -5,7 +5,6 @@ import { applies, hasScopedClaims, paneList } from "./build-switch.ts";
 import type { ChecklistRow, CreditedText } from "./card-facts.ts";
 import { checklistRows, laptopFacts, specFacts } from "./card-facts.ts";
 import { entryTokens, versionTokens } from "./directory.ts";
-import type { DrawnSize } from "./drawing-scale.ts";
 import {
   DRAWING_PAIR_WIDTH,
   drawingViews,
@@ -18,7 +17,6 @@ import {
   pageScale,
   rowWidth,
   stackRows,
-  tiltedLines,
   viewHang,
   viewMiddle,
   viewRows,
@@ -27,7 +25,6 @@ import {
 import type { DrawingPanelSet } from "./drawing-sets.ts";
 import { drawingPanels } from "./drawing-sets.ts";
 import type { Drawing, DrawingSet, PageSet } from "./drawings.ts";
-import { shiftClass } from "./drawings.ts";
 import {
   ESTIMATE,
   fabricGrade,
@@ -601,53 +598,6 @@ function DimRule(props: {
   );
 }
 
-/**
- * A tilted view's image (`children`), the room its lines need beside and below it, and the lines (`tiltedLines`): each a
- * width line's rule, turned about its middle, which a strut from the panel's top left puts in place.
- */
-function TiltedView(props: {
-  builds: readonly PublicBuild[];
-  multi: Panes;
-  drawing: Drawing;
-  size: DrawnSize;
-  children: JSX.Element;
-}) {
-  const { bodyPx, pxPerMm } = props.size;
-  const lines = tiltedLines(props.drawing, props.size);
-  const tenth = (px: number) => Math.round(px * 10) / 10;
-  return (
-    <Show when={lines}>
-      {(found) => (
-        <div class="tilted">
-          <svg width={found().room.left} height="1" aria-hidden="true" />
-          <div class="im">{props.children}</div>
-          <svg
-            width={found().room.right}
-            height={viewSize(props.drawing, bodyPx).height + found().room.bottom}
-            aria-hidden="true"
-          />
-          <For each={["width", "height"] as const}>
-            {(dim) => (
-              <span class="tilt-line" aria-hidden="true">
-                <svg width={tenth(found().room.left + found()[dim].x)} height={tenth(found()[dim].y)} />
-                <span class={shiftClass(found()[dim].turn)}>
-                  <DimRule
-                    builds={props.builds}
-                    multi={props.multi}
-                    dim={dim}
-                    kind="dw"
-                    line={pxPerMm ? { pxPerMm, shiftPx: 0 } : undefined}
-                  />
-                </span>
-              </span>
-            )}
-          </For>
-        </div>
-      )}
-    </Show>
-  );
-}
-
 /** The side of a class's grid squares: 5 cm for the two smaller, 10 for the two larger; 2 and 4 in. */
 const squareMm = (limit: number): number => (limit > 400 ? 100 : 50);
 
@@ -729,14 +679,13 @@ function DrawingPanel(props: {
   const lowest = Math.max(...hangs);
   const headed = rows.flatMap((row) => {
     const [key, drawing] = row[0] ?? [];
-    if (!drawing || drawing.tilt || (key !== "front" && key !== "back")) return [];
+    if (!drawing || (key !== "front" && key !== "back")) return [];
     const over = lineOver(row, size, props.builds);
     return [{ row, left: viewMiddle(drawing, bodyPx), width: rowWidth(row, size), over }];
   });
   const stack = headed.length ? stackRows(headed, most, stacked) : [];
   const places = rows.map((row) => stack[headed.findIndex((head) => head.row === row)]);
-  const line = (key: string, drawing: Drawing) =>
-    key === "iso" || drawing.tilt ? undefined : bodyLine(drawing, bodyPx, pxPerMm);
+  const line = (key: string, drawing: Drawing) => (key === "iso" ? undefined : bodyLine(drawing, bodyPx, pxPerMm));
   const named = props.panel ? `${props.panel.name} · ` : "";
   const subject = props.panel ? `${props.model.name}, ${props.panel.name}` : props.model.name;
   /** A view's image and the space that keeps its place before it loads: a ¾ too tall for a phone's row has two. */
@@ -777,45 +726,37 @@ function DrawingPanel(props: {
           <For each={row}>
             {([key, drawing]) => (
               <div class={`vw view-${key}`}>
-                {drawing.tilt ? (
-                  <TiltedView builds={labelled} multi={props.multi} drawing={drawing} size={size}>
-                    {image(key, drawing)}
-                  </TiltedView>
-                ) : (
-                  <>
-                    <div class="im">
-                      <Show when={key === "front" || key === "back"}>
-                        <DimRule
-                          builds={labelled}
-                          multi={props.multi}
-                          dim="height"
-                          kind="dh"
-                          strutPx={size.linePx}
-                          hang={viewHang(drawing, bodyPx)}
-                          lead={row[0]?.[0] === key ? places[i()]?.line : undefined}
-                        />
-                        {/* A bag drawn squatter than its published size: its line passes the image. */}
-                        <Show when={size.linePx + viewHang(drawing, bodyPx) > viewSize(drawing, bodyPx).height}>
-                          <svg class="line-space" height={size.linePx + viewHang(drawing, bodyPx)} aria-hidden="true" />
-                        </Show>
-                      </Show>
-                      {image(key, drawing)}
-                    </div>
-                    <HangRoom px={(hangs[i()] ?? 0) - viewHang(drawing, bodyPx)} cls={key === "iso" ? "on-wide" : ""} />
-                    <Show when={key !== "iso"}>
-                      <HangRoom px={lowest - (hangs[i()] ?? 0)} cls="on-strip" />
+                <div class="im">
+                  <Show when={key === "front" || key === "back"}>
+                    <DimRule
+                      builds={labelled}
+                      multi={props.multi}
+                      dim="height"
+                      kind="dh"
+                      strutPx={size.linePx}
+                      hang={viewHang(drawing, bodyPx)}
+                      lead={row[0]?.[0] === key ? places[i()]?.line : undefined}
+                    />
+                    {/* A bag drawn squatter than its published size: its line passes the image. */}
+                    <Show when={size.linePx + viewHang(drawing, bodyPx) > viewSize(drawing, bodyPx).height}>
+                      <svg class="line-space" height={size.linePx + viewHang(drawing, bodyPx)} aria-hidden="true" />
                     </Show>
-                    <Show when={key === "front" || key === "side" || key === "back"}>
-                      <DimRule
-                        builds={props.builds}
-                        multi={props.multi}
-                        dim={key === "side" ? "depth" : "width"}
-                        kind="dw"
-                        line={line(key, drawing)}
-                      />
-                    </Show>
-                  </>
-                )}
+                  </Show>
+                  {image(key, drawing)}
+                </div>
+                <HangRoom px={(hangs[i()] ?? 0) - viewHang(drawing, bodyPx)} cls={key === "iso" ? "on-wide" : ""} />
+                <Show when={key !== "iso"}>
+                  <HangRoom px={lowest - (hangs[i()] ?? 0)} cls="on-strip" />
+                </Show>
+                <Show when={key === "front" || key === "side" || key === "back"}>
+                  <DimRule
+                    builds={props.builds}
+                    multi={props.multi}
+                    dim={key === "side" ? "depth" : "width"}
+                    kind="dw"
+                    line={line(key, drawing)}
+                  />
+                </Show>
                 <ViewLabel line={line(key, drawing)}>{viewName(key)}</ViewLabel>
                 <Show when={page?.slides}>
                   <span class="fig-cap slide-cap">{caption()}</span>
