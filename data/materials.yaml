@@ -2919,4 +2919,6 @@ trakke-dry-finish-waxed-canvas:
       source: trakke-sustainability
       basis: page
       method: 'Maker materials statement: ''We use cotton canvas and webbing'''
+      fields:
+        - uhmwpe_role
       note: Gives the fibre as cotton.
