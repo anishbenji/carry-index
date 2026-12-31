@@ -25,6 +25,15 @@ const chosen = z
   })
   .refine((choice) => (choice.class === undefined) !== (choice.length === undefined));
 
+/**
+ * The versions drawn by this set, by their slugs, whose front is more than 12 % off the published proportions, and why. A
+ * test holds the list to exactly those.
+ */
+const proportions = z.strictObject({
+  versions: z.array(z.string().regex(/\S/)).min(1),
+  reason: z.string().regex(/\S/),
+});
+
 /** Which drawing was measured: `measureMark` of its row in `prepared.json`. */
 const of = z.string().regex(/^[0-9a-f]{8}$/);
 
@@ -48,6 +57,7 @@ export const drawingMeasuresSchema = z
   .strictObject({
     none: absentViewsSchema.optional(),
     chosen: chosen.optional(),
+    proportions: proportions.optional(),
     front: body
       .extend({
         /** The body's edges, only and always for a bag wider than tall, whose width its drawing is scaled by. */

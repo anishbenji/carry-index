@@ -1,5 +1,6 @@
 {
   "none": ["side"],
+  "proportions": { "versions": ["niid-neo-n1l-neo-shield"], "reason": "Drawn as the maker's photo shows it." },
   "front": { "of": "73ca2392", "top": 141, "bottom": 2358.5, "middle": 2548, "left": 217, "right": 4879 },
   "back": { "of": "9a11e85a", "top": 134.5, "bottom": 2343, "middle": 2398 }
 }

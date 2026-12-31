@@ -1,5 +1,6 @@
 {
   "none": ["side", "back"],
+  "proportions": { "versions": ["bellroy-classic-sling-7l-canva-weave"], "reason": "Drawn as the maker's photo shows it." },
   "front": { "of": "00d27fdc", "top": 28, "bottom": 552, "middle": 706, "left": 215, "right": 1197 },
   "iso": { "of": "52e1005d", "length": 1017 }
 }

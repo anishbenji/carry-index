@@ -5,7 +5,7 @@ import { createHash } from "node:crypto";
 import { existsSync, mkdtempSync, readdirSync, readFileSync, readSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import type { DrawingMeasures, PublicCatalogue } from "@cj/schema";
+import type { DrawingMeasures, PublicBuild, PublicCatalogue } from "@cj/schema";
 import { beforeAll, describe, expect, it } from "vitest";
 import { inputReader } from "../../../packages/deploy/src/repo-read.ts";
 import { absolutePoints } from "../../../tools/drawings/against-raw.ts";
@@ -75,6 +75,45 @@ const real = (changes: Parameters<typeof changed>[1]) => ({ ...REAL, measures: c
 
 /** What the owner chose for the bag, in its own set. */
 const chosenFor = (slug: string) => MEASURES[DRAWINGS[slug] ?? ""]?.chosen;
+
+/**
+ * The versions drawn more than 12 % off their published proportions that their set does not record (`proportions` in its
+ * `measures.json`), and the recorded ones that are not, each after its set's folder. Both must be empty.
+ */
+function proportionFaults(
+  models: readonly {
+    slug: string;
+    builds: readonly Pick<PublicBuild, "slug" | "dimensionsMm" | "expandsTo">[];
+    drawings: readonly Parameters<typeof setKey>[1][];
+  }[],
+  { folders, measures }: Pick<typeof REAL, "folders" | "measures">,
+): { unrecorded: string[]; needless: string[] } {
+  // Each version against the set it is drawn by: its own, or else the bag's; and the expanded set against that size.
+  const off = models.flatMap(({ slug, builds, drawings }) =>
+    builds.flatMap((build) => {
+      const own = drawings.find(({ version }) => version === build.slug);
+      const sizes = [[setKey(slug, own ?? {}), build.dimensionsMm] as const];
+      if (drawings.some(({ expanded }) => expanded))
+        sizes.push([setKey(slug, { expanded: true }), build.expandsTo?.size?.mm ?? null]);
+      return sizes.flatMap(([key, size]) => {
+        const code = folders[key] ?? "";
+        const { left, right, top = 0, bottom = 0 } = measures[code]?.front ?? {};
+        if (left === undefined || right === undefined || !size) return [];
+        // The height line is as long as the height the bag is drawn at, published or not.
+        const tall = measures[folders[slug] ?? ""]?.chosen?.length ?? size.height;
+        const ratio = (((right - left) / (bottom - top)) * tall) / size.width;
+        return Math.max(ratio, 1 / ratio) > 1.12 ? [`${code}: ${build.slug}`] : [];
+      });
+    }),
+  );
+  const recorded = Object.entries(measures).flatMap(([code, { proportions }]) =>
+    (proportions?.versions ?? []).map((version) => `${code}: ${version}`),
+  );
+  return {
+    unrecorded: off.filter((each) => !recorded.includes(each)),
+    needless: recorded.filter((each, i) => !off.includes(each) || recorded.indexOf(each) !== i),
+  };
+}
 
 const vb = (height: number): ViewBox => [0, 0, 100, height];
 
@@ -976,70 +1015,60 @@ describe("loadDrawings", () => {
     expect(edged.sort(byName)).toEqual([...new Set(sets)].sort(byName));
   });
 
-  it("draws every bag wider than tall within 12 % of its published proportions, but the ones named", () => {
-    // Its height line shows the difference. Compare a new one with its photo before you add it here.
-    const known = {
-      "aer-travel-sling-2": ["aer-travel-sling-2-cordura-1680d", "aer-travel-sling-2-x-pac-vx42"],
-      "bellroy-classic-sling-7l": ["bellroy-classic-sling-7l-canva-weave"],
-      // Drawn as the front of the maker's photos has them, wider for their height than published.
-      "bellroy-lite-sling-7l": ["bellroy-lite-sling-7l-dura-lite-nylon", "bellroy-lite-sling-7l-dura-lite-ripstop"],
-      "bellroy-lite-sling-mini-4l": [
-        "bellroy-lite-sling-mini-4l-dura-lite-nylon",
-        "bellroy-lite-sling-mini-4l-dura-lite-ripstop",
-      ],
-      "bellroy-transit-sling-5l": ["bellroy-transit-sling-5l-recycled-dura-weave"],
-      "bellroy-venture-ready-duffel-40l": ["bellroy-venture-ready-duffel-40l-baida-nylon"],
-      "carryology-essentials-sling": ["carryology-essentials-sling-baida-nylon"],
-      "dsptch-unit-shoulder-bag": [
-        "dsptch-unit-shoulder-bag-cordura-500d",
-        "dsptch-unit-shoulder-bag-epx200",
-        "dsptch-unit-shoulder-bag-epx400",
-        "dsptch-unit-shoulder-bag-ultra",
-        "dsptch-unit-shoulder-bag-x50",
-      ],
-      // Drawn as its photo has it, taller than the 60 mm published for these two; the X-Pac's 64 mm is near enough.
-      "evergoods-civic-access-pouch-0-5l": ["civic-access-pouch-0-5l", "civic-access-pouch-0-5l-waxed-canvas"],
-      "evergoods-civic-access-sling-2l": [
-        "evergoods-civic-access-sling-2l-ballistic-840d",
-        "evergoods-civic-access-sling-2l-x-pac-x42",
-      ],
-      "evergoods-civic-daily-tote-24l": ["evergoods-civic-daily-tote-24l-840d-ballistic-nylon"],
-      "evergoods-transit-duffel-25l": ["transit-duffel-25l-nylon", "transit-duffel-25l-x-pac"],
-      "evergoods-transit-duffel-35l": ["transit-duffel-35l-nylon", "transit-duffel-35l-x-pac"],
-      "niid-neo-n1l": ["niid-neo-n1l-neo-shield"],
-      // Taller for its width in the maker's photo than its published size.
-      "patagonia-black-hole-duffel-40l": ["patagonia-black-hole-duffel-40l-900d"],
-      "peak-design-travel-duffel-50l": ["travel-duffel-50l-versa-shell-600d", "travel-duffel-50l-x-pac-vx21"],
-      "peak-design-travel-duffel-65l": ["travel-duffel-65l-versa-shell-600d"],
-      "peak-design-travel-duffel-80l": ["travel-duffel-80l-versa-shell-600d"],
-      // Drawn as the front of the maker's photo has them, wider for their height than published.
-      "pioneer-carry-commuter-zip-wallet": [
-        "pioneer-carry-commuter-zip-wallet-10xd",
-        "pioneer-carry-commuter-zip-wallet-3xd",
-      ],
-      "pioneer-carry-safari-sling": ["pioneer-carry-safari-sling-mandarin-840"],
-      "piorama-adjustable-bag-a10": ["piorama-adjustable-bag-a10"],
-      "thule-aion-sling-2l": ["thule-aion-sling-2l-waxed-p600-canvas"],
-      "tomtoc-wander-t26-5-5l": ["tomtoc-wander-t26-5-5l-cordura-ballistic", "tomtoc-wander-t26-5-5l-x-pac"],
-    };
-    // Each version against the set it is drawn by: its own, or else the bag's; and the expanded set against that size.
-    const off = catalogue.models.flatMap(({ slug, builds, drawings }) =>
-      builds.flatMap((build) => {
-        const own = drawings.find(({ version }) => version === build.slug);
-        const sizes = [[setKey(slug, own ?? {}), build.dimensionsMm] as const];
-        if (drawings.some(({ expanded }) => expanded))
-          sizes.push([setKey(slug, { expanded: true }), build.expandsTo?.size?.mm ?? null]);
-        return sizes.flatMap(([key, size]) => {
-          const { left, right, top = 0, bottom = 0 } = MEASURES[DRAWINGS[key] ?? ""]?.front ?? {};
-          if (left === undefined || right === undefined || !size) return [];
-          // The height line is as long as the height the bag is drawn at, published or not.
-          const tall = chosenFor(slug)?.length ?? size.height;
-          const ratio = (((right - left) / (bottom - top)) * tall) / size.width;
-          return Math.max(ratio, 1 / ratio) > 1.12 ? [[key, build.slug]] : [];
-        });
-      }),
-    );
-    expect(off.sort()).toEqual(Object.entries(known).flatMap(([set, versions]) => versions.map((each) => [set, each])));
+  it("draws every bag wider than tall within 12 % of its published proportions, but the versions its set records", () => {
+    // Its height line shows the difference. Compare a new one with its photo before you record it in `measures.json`.
+    expect(proportionFaults(catalogue.models, REAL)).toEqual({ unrecorded: [], needless: [] });
+  });
+});
+
+describe("the record of a drawing that departs from its published proportions", () => {
+  const size = (width: number) => ({ height: 100, width, depth: 50 });
+  const sling = {
+    slug: "example-sling",
+    builds: [
+      { slug: "example-sling-black", dimensionsMm: size(200) },
+      { slug: "example-sling-white", dimensionsMm: size(230) },
+    ],
+    drawings: [{}],
+  };
+  // Its body is 200 wide for a height of 100.
+  const front = { of: "00000000", top: 0, bottom: 100, left: 0, right: 200, middle: 100 };
+  const faults = (versions: string[] | undefined, model: Parameters<typeof proportionFaults>[0][number] = sling) =>
+    proportionFaults([model], {
+      folders: { "example-sling": "sling", "example-sling#example-sling-white": "sling-white" },
+      measures: { sling: { front, ...(versions && { proportions: { versions, reason: "As its photo shows it." } }) } },
+    });
+  const none = { unrecorded: [], needless: [] };
+
+  it("stops on a version over 12 % off that its set does not record, and passes one it does", () => {
+    expect(faults(undefined)).toEqual({ ...none, unrecorded: ["sling: example-sling-white"] });
+    expect(faults(["example-sling-white"])).toEqual(none);
+  });
+
+  it("stops on a record that no version needs: one within 12 %, one the bag does not have, and one given twice", () => {
+    for (const needless of ["example-sling-black", "example-sling-gold", "example-sling-white"])
+      expect(faults(["example-sling-white", needless])).toEqual({ ...none, needless: [`sling: ${needless}`] });
+    const near = { ...sling, builds: [{ slug: "example-sling-white", dimensionsMm: size(224) }] };
+    expect(faults(undefined, near)).toEqual(none);
+    expect(faults(["example-sling-white"], near)).toEqual({ ...none, needless: ["sling: example-sling-white"] });
+  });
+
+  it("holds a version to the record of the set it is drawn by", () => {
+    const own = { ...sling, drawings: [{}, { version: "example-sling-white" }] };
+    const drawn = (code: string) =>
+      proportionFaults([own], {
+        folders: { "example-sling": "sling", "example-sling#example-sling-white": "sling-white" },
+        measures: {
+          sling: { front },
+          "sling-white": { front },
+          [code]: { front, proportions: { versions: ["example-sling-white"], reason: "As its photo shows it." } },
+        },
+      });
+    expect(drawn("sling-white")).toEqual(none);
+    expect(drawn("sling")).toEqual({
+      unrecorded: ["sling-white: example-sling-white"],
+      needless: ["sling: example-sling-white"],
+    });
   });
 });
 
@@ -2018,7 +2047,7 @@ describe("checkBody: a view's body fits the drawing it was measured on", () => {
     );
     expect(measured.sort()).toEqual(Object.values(DRAWINGS).sort());
     for (const code of measured) {
-      const { none = [], chosen, iso, ...bodies } = MEASURES[code] ?? {};
+      const { none = [], chosen, proportions, iso, ...bodies } = MEASURES[code] ?? {};
       // Only a state may be a ¾ alone, with no body to measure.
       if (none.includes("front")) continue;
       expect(bodies[referenceFor(code)], code).toBeDefined();
@@ -2031,7 +2060,7 @@ describe("checkBody: a view's body fits the drawing it was measured on", () => {
 describe("loadDrawings: the drawing that was measured", () => {
   it("records with every measured view the mark of the committed drawing, and measures every body drawn", () => {
     for (const code of Object.values(DRAWINGS)) {
-      const { none, chosen, ...views } = MEASURES[code] ?? {};
+      const { none, chosen, proportions, ...views } = MEASURES[code] ?? {};
       for (const [view, { of }] of Object.entries(views) as [View, { of: string }][])
         expect(of, `${code} ${view}`).toBe(measureMark(committedRow(drawingFile(code, view))));
       expect(new Set(Object.keys(views).filter((view) => view !== "iso")), code).toEqual(
