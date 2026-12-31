@@ -12,10 +12,10 @@
     "file": "02d576b31bbf0cdb26cd11d8d8cfda53c74dca339d3db7cb14d3b7b0dc21b11d"
   },
   "trakke-storr-25l-sketch-iso.svg": {
-    "raw": "c7f6f6010737193bc5c8e2e0f0651b0141821958e960de3f0e0b7289eb0f1897",
+    "raw": "da6b1cc3892d23c2077196eeb6cce7bad699b1d2fd551f64bd713d9893cbd1c2",
     "frame": [240, 280, 560, 790],
     "grid": 1,
-    "file": "05325a2220dbec1bf08dd94e0d6df4d2234f638bedd8caeb779fc3438da84f3c"
+    "file": "77c7c94f0ef6789ab5898ce9f376de28ad7b0016ca7ba761806d4bff1694cdf5"
   },
   "trakke-storr-25l-sketch-open-2.svg": {
     "raw": "901fd47f7e7206f1868eb585db23961293726b3070b930b4da3734045493febe",
@@ -30,9 +30,9 @@
     "file": "64a3e9a3696794c24aa06ccb27170cd7166126734ddc332839190b0a1ae44d71"
   },
   "trakke-storr-25l-sketch-side.svg": {
-    "raw": "a31cd8fb85e87cba64b6c5d2e13f46d0d6d5a319e116751dc1db563c262c41b4",
-    "frame": [504, 400, 400, 790],
+    "raw": "75e8a27ba96979a51dd63dc3e4c4c2a1d659d0ba56aa068d02c1e50e43322f9e",
+    "frame": [408, 400, 496, 790],
     "grid": 1,
-    "file": "c92af91ced4820ff58451c02f59c2bdfc9d5bdc2e5461a0ae990b2a047cc3123"
+    "file": "0771e67609c0134d94913c17823e755abed374d3e8e318a47758403d0fbd04af"
   }
 }
