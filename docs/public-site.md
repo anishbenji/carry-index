@@ -126,8 +126,8 @@ drawn 192 px long on lists.
   sets its class, scale and height line; the specs keep the published size.
 - **A choice is in the `measures.json` of the bag's own set,** the one all its versions and its larger size follow: `"chosen": { "class": 400, "reason": "…" }`,
   or `length` in millimetres instead of `class`. It has one of the two, always with the reason. A state's set has only its own `length`. The build
-  stops on a choice anywhere else, a state without one, and a `class` on a bag in `DRAWING_FAMILIES`. [Who may merge
-  one](deploy.md#who-merges-what).
+  stops on a choice anywhere else, one for a bag that publishes no size, a state without one, and a `class` on a bag in
+  `DRAWING_FAMILIES`. [Who may merge one](deploy.md#who-merges-what).
 - A bag's own page draws it up to 1.4 times larger. A list uses one zoom for every bag, smaller only on phones under 390 px
   wide. Under 900 px the views stand in one row that scrolls sideways.
 - The build stops on a view wider than 305 px on a list. On a bag's own page it draws all the views at scale

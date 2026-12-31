@@ -170,6 +170,8 @@ it("stops on a choice for a bag that publishes no size, which it could not chang
       const builds = model.builds.map((build) => ({ ...build, dimensionsMm: null }));
       const unsized = { ...model, builds: builds as unknown as PublicModel["builds"] };
       expect(() => chosen(unsized, { [code]: undefined }), code).not.toThrow();
-      expect(() => chosen(unsized, { [code]: choice }), code).toThrow(`${code}: "chosen" in measures.json has no effect`);
+      expect(() => chosen(unsized, { [code]: choice }), code).toThrow(
+        `${code}: "chosen" in measures.json has no effect`,
+      );
     }
 });
