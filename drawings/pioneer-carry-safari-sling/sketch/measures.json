@@ -1,5 +1,6 @@
 {
   "none": ["side"],
+  "proportions": { "versions": ["pioneer-carry-safari-sling-mandarin-840"], "reason": "Drawn as the maker's photo shows it." },
   "front": { "of": "e4f5a22a", "top": 38, "bottom": 1180, "middle": 1342, "left": 406, "right": 2278 },
   "back": { "of": "1a5d445b", "top": 950, "bottom": 2272, "middle": 1196 }
 }

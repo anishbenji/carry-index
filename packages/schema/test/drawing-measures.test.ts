@@ -68,6 +68,17 @@ describe("drawingMeasuresSchema", () => {
       expect(refusedAt({ ...whole, iso: { of, length } }), String(length)).toEqual(["iso.length"]);
   });
 
+  it("takes the versions drawn off their published proportions only with a reason", () => {
+    const [versions, reason] = [["example-sling-black"], "Drawn as its photo shows it."];
+    expect(passes({ ...whole, proportions: { versions, reason } })).toBe(true);
+    for (const blank of [undefined, "", " \n"])
+      expect(refusedAt({ ...whole, proportions: { versions, reason: blank } })).toEqual(["proportions.reason"]);
+    for (const wrong of [undefined, [], "example-sling-black"])
+      expect(refusedAt({ ...whole, proportions: { versions: wrong, reason } })).toEqual(["proportions.versions"]);
+    expect(refusedAt({ ...whole, proportions: { versions: [""], reason } })).toEqual(["proportions.versions.0"]);
+    expect(refusedAt({ ...whole, proportions: { versions, reason, share: 1.2 } })).toEqual(["proportions"]);
+  });
+
   it("takes one choice with its reason, a class or a length", () => {
     const reason = "Drawn rolled.";
     for (const choice of [{ class: 400 }, { length: 475 }])
