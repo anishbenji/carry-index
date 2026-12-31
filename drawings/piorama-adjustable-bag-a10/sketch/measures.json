@@ -1,4 +1,5 @@
 {
   "none": ["side", "back"],
+  "proportions": { "versions": ["piorama-adjustable-bag-a10"], "reason": "Drawn as the maker's photo shows it." },
   "front": { "of": "2f5c60f1", "top": 53, "bottom": 386, "middle": 325, "left": 32, "right": 617 }
 }

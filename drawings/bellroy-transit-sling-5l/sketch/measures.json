@@ -1,5 +1,6 @@
 {
   "none": ["side"],
+  "proportions": { "versions": ["bellroy-transit-sling-5l-recycled-dura-weave"], "reason": "Drawn as the maker's photo shows it." },
   "front": { "of": "8177b52c", "top": 222, "bottom": 2540.7, "middle": 2238.1, "left": 461, "right": 4015 },
   "back": { "of": "08892bbf", "top": 905.7, "bottom": 2542.9, "middle": 2070.4 }
 }
