@@ -302,7 +302,7 @@ features:
   - id: mission-workshop-khyte-feature-1
     text: Loosen the strap to swing the bag round and reach inside without taking it off.
     scope: design
-    status: draft
+    status: approved
     sources:
       - mission-workshop-khyte
     applies_to:
@@ -311,7 +311,7 @@ features:
   - id: mission-workshop-khyte-feature-2
     text: The front pocket has a microfibre lining for your phone and glasses, and its flap shuts with a magnet.
     scope: design
-    status: draft
+    status: approved
     sources:
       - mission-workshop-khyte
     applies_to:
@@ -320,7 +320,7 @@ features:
   - id: mission-workshop-khyte-feature-3
     text: Rails on the front let you add pouches, sold separately.
     scope: design
-    status: draft
+    status: approved
     sources:
       - mission-workshop-khyte
     applies_to:
@@ -338,7 +338,7 @@ claims:
       - carryology-mission-workshop-khyte
       - matterful-mission-workshop-khyte
     observed_on: []
-    status: draft
+    status: approved
     from_build:
       label: From reviews of earlier versions
       generation: Reviewed in 2020 and 2021
@@ -370,7 +370,7 @@ claims:
       - carryology-mission-workshop-khyte
       - matterful-mission-workshop-khyte
     observed_on: []
-    status: draft
+    status: approved
     from_build:
       label: From reviews of earlier versions
       generation: Reviewed in 2020 and 2021
@@ -401,7 +401,7 @@ claims:
     sources:
       - carryology-mission-workshop-khyte
     observed_on: []
-    status: draft
+    status: approved
     from_build:
       label: From a review of an earlier version
       generation: Reviewed in 2020
