@@ -206,7 +206,7 @@ features:
   - id: trakke-storr-25l-feature-1
     text: The sling clips into the front pocket or the main compartment, or you can wear it by itself.
     scope: design
-    status: draft
+    status: approved
     sources:
       - trakke-storr-25l
     applies_to:
