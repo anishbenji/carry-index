@@ -706,18 +706,20 @@ it("exports the size a bag expands to only whole: its size, its check and its dr
   ] as const)
     expect(() => model(parts)).toThrow(reason);
   const side = (state: string) => drawingSet("heavy", `state: ${state}`, ["side"]);
-  // Beside the full set, a lone side only of another level, and none above the volume the bag expands to.
-  expect(model({ rows: large() + side("38 L") })?.drawings.filter(({ state }) => state)).toHaveLength(1);
+  // Beside the full set, a lone side only of another level. That may be a larger one, whose size its maker doesn't give.
+  for (const state of ["38 L", "46 L"])
+    expect(
+      model({ rows: large() + side(state) })?.drawings.filter((d) => d.state),
+      state,
+    ).toHaveLength(1);
   for (const [state, reason] of [
     ["45 L", /already drawn/],
     ["Expanded", /already drawn/],
-    ["46 L", /expands to 45 L/],
   ] as const)
     expect(() => model({ rows: large() + side(state) }), state).toThrow(reason);
   const unsized = { size: "  expands_to_l: 45\n", check: check.replace(", expands_to_dims_cm", "") };
-  for (const state of ["38 L", "45 L", "Expanded"])
+  for (const state of ["38 L", "45 L", "46 L", "Expanded"])
     expect(() => model({ ...unsized, rows: side(state) }), state).not.toThrow();
-  expect(() => model({ ...unsized, rows: side("46 L") })).toThrow(/expands to 45 L/);
   for (const lost of EVERY_VIEW) {
     const rest = EVERY_VIEW.filter((view) => view !== lost);
     // The same view missing from both sizes, then from one of them.

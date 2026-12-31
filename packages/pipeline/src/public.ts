@@ -1533,10 +1533,6 @@ function drawingsOf(
   if (levels.length && volumes.some((litres, i) => i > 0 && litres <= (volumes[i - 1] ?? 0)))
     throw new InputError(`${slug}: a bag's expanded sides go smallest first, each larger than the bag itself`);
   const largest = builds[0]?.expandsTo?.litres;
-  if (largest && levels.some((level) => Number.parseFloat(level) > largest))
-    throw new InputError(
-      `${slug}: an expanded side is of more than the bag expands to, and it expands to ${largest} L`,
-    );
   if (sets.has("expanded") && levels.some((level) => level === "Expanded" || Number.parseFloat(level) === largest))
     throw new InputError(`${slug}: the side of the bag at the size it expands to is already drawn with its full set`);
   const grown = builds.some((b) => b.expandsTo?.size);
