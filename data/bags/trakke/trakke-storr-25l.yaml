@@ -36,7 +36,7 @@ model:
   - file: drawings/trakke-storr-25l/sketch/trakke-storr-25l-sketch-open.svg
     kind: drawing
     view: open
-    label: Main compartment
+    label: Front pocket
     shows_variant: trakke-storr-25l-waxed-canvas
     credit: Carry Journal
     permission: own
