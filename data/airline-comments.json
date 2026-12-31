@@ -1744,7 +1744,7 @@
   },
   {
     "airline": "Pakistan International Airlines",
-    "checked": "2026-11-13",
+    "checked": "2026-12-31",
     "evidence": "99af3082a2d43a5e36dd13cc723474f6ae4f8ae443f47720365a647bc30b191a",
     "co": {
       "size": "",
@@ -1797,10 +1797,10 @@
   },
   {
     "airline": "Porter Airlines",
-    "checked": "2026-11-13",
-    "evidence": "8c6cadffaea61cf19a0b063e0b1a92831688a65b5f3e574ff56b01321a0ecc4a",
+    "checked": "2026-12-31",
+    "evidence": "71b162537bdbc1c4ad9a8edc5d01e07f6dc4706ccfc06cc2146edf301ab03587",
     "co": {
-      "size": "",
+      "size": "Basic fare: personal item only",
       "weight": ""
     },
     "pi": {
@@ -2005,7 +2005,7 @@
   },
   {
     "airline": "Sichuan Airlines",
-    "checked": "2026-11-13",
+    "checked": "2026-12-31",
     "evidence": "2f5c685d3a31e25552e4c3343a4c01c3e97dcf4031d2f5d6e1beb3c368602ddf",
     "co": {
       "size": "Economy",
@@ -2057,7 +2057,7 @@
   },
   {
     "airline": "Smartwings",
-    "checked": "2026-11-13",
+    "checked": "2026-12-31",
     "evidence": "f1b739d204219c2b80dc7d61d83b006251e7b1cb1e53a1d5178728005a3021b3",
     "co": {
       "size": "Economy",
@@ -2161,7 +2161,7 @@
   },
   {
     "airline": "SunExpress Airlines",
-    "checked": "2026-11-13",
+    "checked": "2026-12-31",
     "evidence": "2fd32717f8c71b0183392807f778ebbba5555e8460c2a9da7ac5317e29dfc2a5",
     "co": {
       "size": "paid on SunLight",
@@ -2291,7 +2291,7 @@
   },
   {
     "airline": "Trinity Airways",
-    "checked": "2026-11-13",
+    "checked": "2026-12-31",
     "evidence": "ae47f39f7e961a5a8febc9df29c3d54ee019ba7b7a12e963983ead2acf45ae3b",
     "co": {
       "size": "Economy",
@@ -2460,7 +2460,7 @@
   },
   {
     "airline": "Viva",
-    "checked": "2026-11-13",
+    "checked": "2026-12-31",
     "evidence": "2b0d33ca700ab1e68c46707b09d5c463f88cd5c4e52c48234265009c6899d26a",
     "co": {
       "size": "Switch",
@@ -2525,7 +2525,7 @@
   },
   {
     "airline": "Widerøe",
-    "checked": "2026-11-13",
+    "checked": "2026-12-31",
     "evidence": "90dd917ddc20a4092998972a7adf6aca2a16b3b564bf3b290b7e1a0df8504a97",
     "co": {
       "size": "paid on Mini",
@@ -2564,7 +2564,7 @@
   },
   {
     "airline": "ZIPAIR",
-    "checked": "2026-11-13",
+    "checked": "2026-12-31",
     "evidence": "e01cf64e59a3a7d16fc347cc8ecdae62a87d5d2fad44ad674af42b4a21c69c43",
     "co": {
       "size": "standard allowance",
