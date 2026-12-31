@@ -430,7 +430,7 @@
   },
   {
     "airline": "Allegiant Air",
-    "checked": "2026-11-15",
+    "checked": "2027-01-01",
     "evidence": "6616df06aa496339da39b28990164d4a980d77699ec3da5d6b1aaac06a72e557",
     "co": {
       "size": "check fare",
@@ -599,7 +599,7 @@
   },
   {
     "airline": "Batik Air",
-    "checked": "2026-11-15",
+    "checked": "2027-01-01",
     "evidence": "b41553467d9a94aee402036c8b667017a2198d0ec7a2ccd6f5a782951c87799b",
     "co": {
       "size": "",
@@ -755,7 +755,7 @@
   },
   {
     "airline": "Cebu Pacific",
-    "checked": "2026-11-15",
+    "checked": "2027-01-01",
     "evidence": "a293a7d6caf2b2b512dfd24ee200e33e7f4a6c9aedc1c2cd1d122dba52f661e8",
     "co": {
       "size": "Cebu Pacific 5J",
@@ -963,7 +963,7 @@
   },
   {
     "airline": "EL AL",
-    "checked": "2026-11-15",
+    "checked": "2027-01-01",
     "evidence": "cdbb82711a0ae9969af302676175b9649d829a8d332824b6ffeb7c38e17a3a72",
     "co": {
       "size": "Classic",
