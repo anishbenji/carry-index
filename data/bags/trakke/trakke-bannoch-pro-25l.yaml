@@ -347,7 +347,7 @@ claims:
       method: A separate checker opened the review and checked the words against it.
   - id: tbp25-con-3
     kind: con
-    text: The laptop sleeve has little protection from the base of the bag.
+    text: The laptop sleeve sits close to the base, with little protection if you drop the bag.
     voice: reviewers
     support: two reviews
     scope: design
@@ -365,7 +365,6 @@ claims:
         about: Same version. Affiliate links, and the author runs his own bag brand.
     evidence:
       status: supported
-      note: 'Pack Hacker: the laptop compartment is ''not elevated, which may be a deal breaker''. Nomads Nation:
-        ''The false bottom protection is minimal, so extra care is needed''.'
+      note: 'Pack Hacker: the laptop compartment is ''not elevated, which may be a deal breaker''. Nomads Nation: ''There is minimal false bottom elevation''; ''those wanting maximum drop protection may prefer more padded designs''.'
       checked: '2026-12-31'
-      method: A separate checker opened the review and checked the words against it.
+      method: Checked against the saved review, by a separate checker and again after the final wording.

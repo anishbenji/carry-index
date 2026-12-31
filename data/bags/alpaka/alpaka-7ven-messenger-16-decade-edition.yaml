@@ -283,7 +283,7 @@ claims:
       method: A separate checker opened the review and checked the words against it.
   - id: a7md-con-1
     kind: con
-    text: It’s heavy even when empty, so think twice if you have shoulder trouble.
+    text: It’s heavy even when empty, which may not suit you if you have shoulder trouble.
     voice: reviewers
     support: one review
     scope: design
@@ -301,10 +301,10 @@ claims:
       note: 'Gear Diary: ''Heavy build may not work for everyone''; ''something to consider if you prefer a lighter
         bag or have shoulder issues''.'
       checked: '2026-12-31'
-      method: A separate checker opened the review and checked the words against it.
+      method: Checked against the saved review, by a separate checker and again after the final wording.
   - id: a7md-con-2
     kind: con
-    text: The buckle and noisy hook-and-loop tape slow you down at the flap.
+    text: The buckle and noisy hook-and-loop tape can slow you down when you’re in a hurry.
     voice: reviewers
     support: one review
     scope: design
@@ -322,10 +322,10 @@ claims:
       note: 'Gear Diary: the double closure ''can slow you down if you’re trying to get into the bag quickly. The
         Velcro seal is also noisy''.'
       checked: '2026-12-31'
-      method: A separate checker opened the review and checked the words against it.
+      method: Checked against the saved review, by a separate checker and again after the final wording.
   - id: a7md-con-3
     kind: con
-    text: Small things can get stuck in the top of the flap pocket.
+    text: Things can get stuck in the top of the flap pocket when the bag is tossed around.
     voice: reviewers
     support: one review
     scope: design
@@ -340,7 +340,6 @@ claims:
         about: This exact bag. The maker supplied it as a review sample. Affiliate links.
     evidence:
       status: supported
-      note: 'Gear Diary: the zip goes over the top of the bag, ''creating an odd little space where things can get
-        stuck''.'
+      note: 'Gear Diary: the zip goes over the top of the bag, ''creating an odd little space where things can get stuck''; ''things sometimes get stuck in there if I am tossing the bag around''. The review calls it ''perfectly manageable''.'
       checked: '2026-12-31'
-      method: A separate checker opened the review and checked the words against it.
+      method: Checked against the saved review, by a separate checker and again after the final wording.

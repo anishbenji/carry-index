@@ -280,3 +280,57 @@ claims:
         ''rugged waxed canvas''.'
       checked: '2026-12-31'
       method: A separate checker opened the review and checked the words against it.
+  - id: ts25-con-1
+    kind: con
+    text: The main compartment has little built-in organisation, so you may want pouches or packing cubes.
+    voice: reviewers
+    support: one review
+    scope: design
+    basis: review
+    sources:
+      - pack-hacker-trakke-storr-25l
+    observed_on: []
+    status: draft
+    from_build:
+      label: From a review of the earlier Storr 2.0
+      generation: Storr 2.0; the bag on sale is the MK3
+      size: Same size, 25 L
+      fabric: Dry-finish waxed canvas
+      found: 'The current MK3''s page still shows two zip pockets inside the main compartment, as on the 2.0, and points to clip the sling to.'
+      decided: '2026-12-31'
+    source_notes:
+      - source: pack-hacker-trakke-storr-25l
+        version: Storr 2.0
+        about: The earlier 25 L Storr, in black, in October 2023. Affiliate links.
+    evidence:
+      status: supported
+      note: 'Pack Hacker: ''Not much internal organization''; ''we recommend using packing cubes and other organizers like a tech pouch''; ''On the lid, there are two zippered pockets''. Trakke, on the MK3: ''INTERIOR FRONT - TWO SECURE ACCESS POCKETS''.'
+      checked: '2026-12-31'
+      method: Checked against the saved review, by a separate checker and again after the final wording.
+  - id: ts25-con-2
+    kind: con
+    text: The waxed canvas picks up dust and pet hair, and takes time to clean.
+    voice: reviewers
+    support: one review
+    scope: design
+    basis: review
+    sources:
+      - pack-hacker-trakke-storr-25l
+    observed_on: []
+    status: draft
+    from_build:
+      label: From a review of the earlier Storr 2.0
+      generation: Storr 2.0; the bag on sale is the MK3
+      size: Same size, 25 L
+      fabric: Dry-finish waxed canvas
+      found: 'The current MK3 keeps the dry-finish waxed canvas.'
+      decided: '2026-12-31'
+    source_notes:
+      - source: pack-hacker-trakke-storr-25l
+        version: Storr 2.0
+        about: The earlier 25 L Storr, in black, in October 2023. Affiliate links.
+    evidence:
+      status: supported
+      note: 'Pack Hacker: ''it attracts light-colored pet hair. The material is fairly easy to clean but takes some time''; ''Pet hair and dust accumulate on the exterior''.'
+      checked: '2026-12-31'
+      method: Checked against the saved review, by a separate checker and again after the final wording.
