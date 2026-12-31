@@ -21,6 +21,12 @@ model:
     shows_variant: trakke-bannoch-pro-25l-waxed-canvas
     credit: Carry Journal
     permission: own
+  - file: drawings/trakke-bannoch-pro-25l/sketch/trakke-bannoch-pro-25l-sketch-side.svg
+    kind: drawing
+    view: side
+    shows_variant: trakke-bannoch-pro-25l-waxed-canvas
+    credit: Carry Journal
+    permission: own
   - file: drawings/trakke-bannoch-pro-25l/sketch/trakke-bannoch-pro-25l-sketch-iso.svg
     kind: drawing
     view: three-quarter
