@@ -119,14 +119,19 @@ drawn 192 px long on lists.
 - Sizes of one product share the largest one's class (`DRAWING_FAMILIES`). The owner may choose another, with a `reason`.
 - A bag that expands uses the size its page opens on. Its larger size is drawn at the same scale, on its own page
   only.
-- The angled view's longest side is as long as the front's. Where the straps stand differently in the two views, the
-  bodies match instead (`length` in `measures.json`). The owner may choose a share instead (`ISO_SHARES`); no bag has
-  one now.
-- A bag may be drawn at another height than published (`DRAWN_HEIGHTS`), with the reason, and its page says so.
+- The angled view's longest side is as long as the front's. Where straps or handles stand differently in the two views, the
+  bodies match instead, each measured along its own long side without straps and handles (`length` in `measures.json`).
+  In a phone's row the angled view is at most 1.75 times as tall as the tallest other view. The owner may choose a share
+  instead (`ISO_SHARES`); no bag has one now.
+- A bag may be drawn at another height than published (`DRAWN_HEIGHTS`), with the reason, and its page says so. That height
+  sets its class, scale and height line; the specs keep the published size.
 - These choices are in `apps/web/src/drawing-decisions.ts`. [Who may merge them](deploy.md#who-merges-what).
-- A bag's own page draws it up to 1.4 times larger. A list uses one zoom for every bag. On a phone the views stand in one row that
-  scrolls sideways.
-- A bag with no published size is drawn without lines, squares or a scale.
+- A bag's own page draws it up to 1.4 times larger. A list uses one zoom for every bag, smaller only on phones under 390 px
+  wide. Under 900 px the views stand in one row that scrolls sideways.
+- The build stops on a view wider than 305 px on a list. On a bag's own page it draws all views smaller until the widest is
+  at most 343 px.
+- The squares follow the drawing's scale, and the caption gives their size. Open and packed views have no scale or squares.
+- A bag with no published size is drawn 160 px on its longest side, without lines, squares or a scale.
 - Lines average about 0.6 px wide at list size and never under 0.5 px.
 
 **Which sets a bag has.** One, except:
