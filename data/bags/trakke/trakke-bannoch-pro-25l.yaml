@@ -211,7 +211,7 @@ features:
   - id: trakke-bannoch-pro-25l-feature-1
     text: Lift the lid to pack from the top, or unzip the front panel.
     scope: design
-    status: draft
+    status: approved
     sources:
       - trakke-bannoch-pro-25l
     applies_to:
@@ -219,7 +219,7 @@ features:
   - id: trakke-bannoch-pro-25l-feature-2
     text: The padded laptop sleeve opens from the outside, so the main compartment can stay shut.
     scope: design
-    status: draft
+    status: approved
     sources:
       - trakke-bannoch-pro-25l
     applies_to:
@@ -227,7 +227,7 @@ features:
   - id: trakke-bannoch-pro-25l-feature-3
     text: The canvas can be waxed again to keep the weather out.
     scope: material
-    status: draft
+    status: approved
     sources:
       - trakke-aftercare
       - trakke-sustainability
@@ -246,7 +246,7 @@ claims:
       - nomads-nation-trakke-bannoch-pro
     observed_on:
       - trakke-bannoch-pro-25l-waxed-canvas
-    status: draft
+    status: approved
     source_notes:
       - source: pack-hacker-trakke-bannoch-pro
         about: Same version, in black. Affiliate links.
@@ -270,7 +270,7 @@ claims:
       - nomads-nation-trakke-bannoch-pro
     observed_on:
       - trakke-bannoch-pro-25l-waxed-canvas
-    status: draft
+    status: approved
     source_notes:
       - source: pack-hacker-trakke-bannoch-pro
         about: Same version, in black. Affiliate links.
@@ -293,7 +293,7 @@ claims:
       - nomads-nation-trakke-bannoch-pro
     observed_on:
       - trakke-bannoch-pro-25l-waxed-canvas
-    status: draft
+    status: approved
     source_notes:
       - source: nomads-nation-trakke-bannoch-pro
         about: Same version. Affiliate links, and the author runs his own bag brand.
@@ -314,7 +314,7 @@ claims:
       - nomads-nation-trakke-bannoch-pro
     observed_on:
       - trakke-bannoch-pro-25l-waxed-canvas
-    status: draft
+    status: approved
     source_notes:
       - source: pack-hacker-trakke-bannoch-pro
         about: Same version, in black. Affiliate links.
@@ -338,7 +338,7 @@ claims:
       - nomads-nation-trakke-bannoch-pro
     observed_on:
       - trakke-bannoch-pro-25l-waxed-canvas
-    status: draft
+    status: approved
     source_notes:
       - source: pack-hacker-trakke-bannoch-pro
         about: Same version, in black. Affiliate links.
@@ -363,7 +363,7 @@ claims:
       - nomads-nation-trakke-bannoch-pro
     observed_on:
       - trakke-bannoch-pro-25l-waxed-canvas
-    status: draft
+    status: approved
     source_notes:
       - source: pack-hacker-trakke-bannoch-pro
         about: Same version, in black. Affiliate links.
