@@ -7,7 +7,7 @@ import { hasVolume, listedBags } from "./charted-bags.ts";
 import { placed, still } from "./placed.ts";
 import { gotoReady, watch } from "./ready.ts";
 
-const LISTS = ["/backpacks", "/backpacks/uhmwpe", "/slings", "/pouches", "/totes", "/duffels"];
+const LISTS = ["/backpacks", "/backpacks/uhmwpe", "/slings", "/pouches", "/totes", "/duffels", "/messengers"];
 const POPUP_FILES = /\/assets\/(?:popup|chart-details)-/;
 
 async function openChart(page: Page, path = "/backpacks") {

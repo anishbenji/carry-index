@@ -182,15 +182,17 @@ test.each([
   }
 });
 
-const PASSES = ["pass", "numbered", "shrunk", "totes", "duffels"];
+const PASSES = ["pass", "numbered", "shrunk", "totes", "duffels", "messengers"];
 test.each([
   ...PASSES,
   "missing",
   "totes-missing",
   "duffels-missing",
+  "messengers-missing",
   "alias",
   "hip-alias",
   "duffels-alias",
+  "messengers-alias",
   "query",
   "unrelated",
   "slash",
@@ -210,11 +212,12 @@ test.each([
     ["/hip-packs", "/slings#type=hip-pack"],
     ["/hip-packs/", "/slings#type=hip-pack"],
   ]);
-  // Main still sends /totes and /duffels to their sections; a build with the page has no such rule.
-  const own = /^(totes|duffels)/.exec(fault)?.slice(1) ?? [];
-  const weekenders = own.includes("duffels") ? ["weekenders"] : [];
-  for (const id of weekenders) for (const slash of ["", "/"]) aliases.set(`/${id}${slash}`, "/duffels#type=weekender");
-  const baseline = ["slings", "crossbodies", "hip-packs", ...weekenders, ...own]
+  // Main still sends /totes, /duffels and /messengers to their sections; a build with the page has no such rule.
+  const own = /^(totes|duffels|messengers)/.exec(fault)?.slice(1) ?? [];
+  const shared = { duffels: { weekenders: "weekender" }, messengers: { briefcases: "briefcase" } }[own[0] ?? ""] ?? {};
+  for (const [id, type] of Object.entries(shared))
+    for (const slash of ["", "/"]) aliases.set(`/${id}${slash}`, `/${own[0]}#type=${type}`);
+  const baseline = ["slings", "crossbodies", "hip-packs", ...Object.keys(shared), ...own]
     .flatMap((name) => ["", "/"].map((slash) => `/${name}${slash} /bags#${name} 302\n`))
     .join("");
   const shrunk = fault.startsWith("shrunk");
@@ -229,7 +232,13 @@ test.each([
       [...aliases]
         .filter(
           ([path]) =>
-            path !== { alias: "/crossbodies/", "hip-alias": "/hip-packs/", "duffels-alias": "/weekenders/" }[fault],
+            path !==
+            {
+              alias: "/crossbodies/",
+              "hip-alias": "/hip-packs/",
+              "duffels-alias": "/weekenders/",
+              "messengers-alias": "/briefcases/",
+            }[fault],
         )
         .map(([path, target]) => `${path} ${target} 302\n`)
         .join("") + (shrunk ? retired("/slings") : ""),

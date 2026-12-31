@@ -15,6 +15,7 @@
         "pouches.html",
         "totes.html",
         "duffels.html",
+        "messengers.html",
         "backpacks.html",
         "backpacks/uhmwpe.html",
         "backpacks/nylon.html",
@@ -32,7 +33,8 @@
         "slings/page/*.html",
         "pouches/page/*.html",
         "totes/page/*.html",
-        "duffels/page/*.html"
+        "duffels/page/*.html",
+        "messengers/page/*.html"
       ],
       "html": "39999 B",
       "failAt": 1,
@@ -53,7 +55,8 @@
         "slings/compare.html",
         "pouches/compare.html",
         "totes/compare.html",
-        "duffels/compare.html"
+        "duffels/compare.html",
+        "messengers/compare.html"
       ],
       "html": "39999 B",
       "failAt": 1,
