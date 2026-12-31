@@ -13,7 +13,32 @@ model:
     - edc
     - travel
   build_class: structured
-  drawings: []
+  drawings:
+  - file: drawings/alpaka-flight-tote-s/sketch/alpaka-flight-tote-s-sketch-front.svg
+    kind: drawing
+    view: front
+    shows_variant: alpaka-flight-tote-s-axoflux-400d
+    credit: Carry Journal
+    permission: own
+  - file: drawings/alpaka-flight-tote-s/sketch/alpaka-flight-tote-s-sketch-iso.svg
+    kind: drawing
+    view: three-quarter
+    shows_variant: alpaka-flight-tote-s-axoflux-400d
+    credit: Carry Journal
+    permission: own
+  - file: drawings/alpaka-flight-tote-s/sketch/alpaka-flight-tote-s-sketch-back.svg
+    kind: drawing
+    view: back
+    shows_variant: alpaka-flight-tote-s-axoflux-400d
+    credit: Carry Journal
+    permission: own
+  - file: drawings/alpaka-flight-tote-s/sketch/alpaka-flight-tote-s-sketch-open.svg
+    kind: drawing
+    view: open
+    label: Main compartment
+    shows_variant: alpaka-flight-tote-s-axoflux-400d
+    credit: Carry Journal
+    permission: own
   photos: []
   reviews:
     - source: alpaka-flight-tote-s
