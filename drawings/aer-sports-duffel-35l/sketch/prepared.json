@@ -1,0 +1,26 @@
+{
+  "aer-sports-duffel-35l-sketch-back.svg": {
+    "raw": "cc99b9cb6538fd82f7050375dd6a150151d7ac847c5e1227af34eb9637908732",
+    "frame": [1108, 120, 2688, 2552],
+    "grid": 1,
+    "file": "480de2f77634b387f2e071d1c31891a7e1dbbceb782442f956ce8008b4709d74"
+  },
+  "aer-sports-duffel-35l-sketch-front.svg": {
+    "raw": "40e0d028a4ce6a443d6000317cbdef32dde812f1450302af5ae79e2f2487f357",
+    "frame": [2316, 1200, 2568, 2400],
+    "grid": 1,
+    "file": "6325ccba5563793bd49a478b1109e4460ca79c861c47d355ed49e1f6b9c1284c"
+  },
+  "aer-sports-duffel-35l-sketch-iso.svg": {
+    "raw": "211daf2b47a60a0d9eba965715e587203c172ef262b097d63ff74c6fd547e4d6",
+    "frame": [510, 390, 2565, 2769],
+    "grid": 1,
+    "file": "8bd0c5a6dc0d8e2da16742d7a079748bf1c6612f0dc63b9715db670fffaf4c7f"
+  },
+  "aer-sports-duffel-35l-sketch-open.svg": {
+    "raw": "6292208711ea176768aea5f35df3ea32a23ae985d4bb2892009a22fb2bd5b5e9",
+    "frame": [492, 141, 2502, 2037],
+    "grid": 1,
+    "file": "b8393d062fbcaab19390dd48649717d0c99c89e179e88b6a8911d652d7c8b275"
+  }
+}
