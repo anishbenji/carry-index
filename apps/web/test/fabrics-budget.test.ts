@@ -192,10 +192,14 @@ it("keeps /sources/makers within its budget at 500 bags, and lists each under ev
   const built = readFileSync(join(outDir, page.file), "utf8");
   expect(built).toMatch(list);
   const size = (html: string) => Math.max(...Object.values(compressed(html)));
-  const at500 = size(built.replace(list, () => full));
   const now = size(built);
-  const realBag = (now - size(built.replace(list, ""))) / published;
-  expect(at500 - now, "a made-up bag costs less than a real one").toBeGreaterThanOrEqual(realBag * models.length);
+  // With 500 real bags there is nothing to add, and the built page is the one to measure.
+  const at500 = models.length > 0 ? size(built.replace(list, () => full)) : now;
+  const realBags = now - size(built.replace(list, ""));
+  // Each side is a cost per bag times both counts, so nothing is divided or rounded.
+  expect((at500 - now) * published, "a made-up bag costs less than a real one").toBeGreaterThanOrEqual(
+    realBags * models.length,
+  );
   expect(at500).toBeLessThanOrEqual(largestPassingSize(budget));
 }, 60_000);
 
