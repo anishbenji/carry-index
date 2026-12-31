@@ -200,7 +200,7 @@ features:
   - id: tortuga-daily-carry-pro-slim-feature-1
     text: Your laptop has its own fleece-lined sleeve, which you reach from the top without opening the main compartment.
     scope: design
-    status: draft
+    status: approved
     sources:
       - tortuga-daily-carry-pro-slim
     applies_to:
@@ -208,7 +208,7 @@ features:
   - id: tortuga-daily-carry-pro-slim-feature-2
     text: The waterproof shell fabric is made from recycled, PFAS-free ECOPAK EPX200.
     scope: material
-    status: draft
+    status: approved
     sources:
       - tortuga-daily-carry-pro-slim
     applies_to:
@@ -225,7 +225,7 @@ claims:
       - pack-hacker-tortuga-daily-carry-pro-slim
     observed_on:
       - tortuga-daily-carry-pro-slim-epx200
-    status: draft
+    status: approved
     source_notes:
       - source: pack-hacker-tortuga-daily-carry-pro-slim
         about: Same version, two weeks of testing. Affiliate links.
@@ -246,7 +246,7 @@ claims:
       - pack-hacker-tortuga-daily-carry-pro-slim
     observed_on:
       - tortuga-daily-carry-pro-slim-epx200
-    status: draft
+    status: approved
     source_notes:
       - source: pack-hacker-tortuga-daily-carry-pro-slim
         about: Same version, two weeks of testing. Affiliate links.
@@ -267,7 +267,7 @@ claims:
       - pack-hacker-tortuga-daily-carry-pro-slim
     observed_on:
       - tortuga-daily-carry-pro-slim-epx200
-    status: draft
+    status: approved
     source_notes:
       - source: pack-hacker-tortuga-daily-carry-pro-slim
         about: Same version, two weeks of testing. Affiliate links.
@@ -288,7 +288,7 @@ claims:
       - pack-hacker-tortuga-daily-carry-pro-slim
     observed_on:
       - tortuga-daily-carry-pro-slim-epx200
-    status: draft
+    status: approved
     source_notes:
       - source: pack-hacker-tortuga-daily-carry-pro-slim
         about: Same version, two weeks of testing. Affiliate links.
