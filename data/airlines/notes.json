@@ -456,10 +456,10 @@
  },
  "Enter Air": {
   "co": [
-   "Only a 115 cm total is set; 55 × 40 × 20 cm is the page’s example"
+   "FAQ gives a 115 cm total in one answer and 55 × 40 × 25 cm in another"
   ],
   "pi": [
-   "Not covered on the checked page"
+   "One personal item up to 40 × 30 × 15 cm"
   ],
   "gen": [
    "Page is in Polish"
@@ -577,12 +577,15 @@
  },
  "Jeju Air": {
   "pi": [
-   "One personal item (laptop, briefcase, handbag) allowed; no size given; counts toward the 10 kg"
+   "One personal item up to 40 × 30 × 15 cm counts toward the shared 10 kg"
   ]
  },
  "Jin Air": {
   "pi": [
-   "No personal item size or weight published"
+   "One personal item up to 40 × 30 × 15 cm under the seat"
+  ],
+  "co": [
+   "12 kg on routes between Jeju and Gimpo, Cheongju, Gwangju or Busan"
   ]
  },
  "Air Busan": {
