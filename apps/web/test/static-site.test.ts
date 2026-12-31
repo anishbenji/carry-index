@@ -1,7 +1,7 @@
 // @vitest-environment node
-import { execFileSync } from "node:child_process";
+import { execFileSync, spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -60,6 +60,11 @@ import { paneOf } from "./switch-to.ts";
 // Placing every name on a full chart is slow work, and these tests check where names land, not how fast. On a busy
 // machine the usual 5 s limit fails them for no fault in the chart.
 vi.setConfig({ testTimeout: 20_000 });
+// Each build below would export its catalogue, load the page code and compress the same list pages again, with the same
+// result.
+vi.mock("node:child_process", async (load) => (await import("./share-build-steps.ts")).sharingExports(await load()));
+vi.mock("vite", async (load) => (await import("./share-build-steps.ts")).sharingPageCode(await load()));
+vi.mock("node:zlib", async (load) => (await import("./share-build-steps.ts")).sharingCompression(await load()));
 
 const app = fileURLToPath(new URL("../", import.meta.url));
 const repo = fileURLToPath(new URL("../../../", import.meta.url));
@@ -192,23 +197,26 @@ const WITH_SCRIPTS: Bundle = {
 };
 const WITH_LISTING: Bundle = { [sheet.fileName]: sheet, [listingSheet.fileName]: listingSheet };
 
-type Site = { emitted: string[]; sources: Map<string, string>; kept: string[] };
+type Site = { emitted: string[]; sources: Map<string, string>; kept: string[]; servedListing: string | undefined };
 const sites = new Map<string, Promise<Site>>();
 /**
- * The finished site of a bundle, and the bundle's files the build kept. Tests that give the same input share one build,
- * and each gets a copy, so none can change another's.
+ * The finished site of a bundle, the bundle's files the build kept, and the listing sheet it wrote beside the site. Tests
+ * that give the same input share one build, and each gets a copy, so none can change another's.
  */
 async function siteOf(bundle: Bundle = PLAIN, allowedScripts?: readonly string[]): Promise<Site> {
   const key = JSON.stringify([bundle, allowedScripts ?? null]);
   const build = async () => {
-    const { emitted, sources, generate } = await started(allowedScripts);
+    const { emitted, sources, generate, out } = await started(allowedScripts);
     const own = structuredClone(bundle);
     await generate(own);
-    return { emitted, sources, kept: Object.keys(own) };
+    const listing = join(out, "client.sheets/listing.css");
+    const servedListing = existsSync(listing) ? readFileSync(listing, "utf8") : undefined;
+    return { emitted, sources, kept: Object.keys(own), servedListing };
   };
   const ready = sites.get(key) ?? build();
   sites.set(key, ready);
-  return structuredClone(await ready);
+  const { emitted, sources, kept, servedListing } = await ready;
+  return { emitted: [...emitted], sources: new Map(sources), kept: [...kept], servedListing };
 }
 
 /** The most versions of one listed backpack, which the version rules in either backpack list's sheet cover. */
@@ -255,7 +263,7 @@ let exported: string | undefined;
 function realCatalogue(): PublicCatalogue {
   if (exported === undefined) {
     const catFile = join(outFolder(), "export.catalogue.json");
-    execFileSync("bun", [join(repo, "packages/pipeline/src/cli/export.ts"), catFile], { cwd: repo });
+    execFileSync("bun", [join(repo, "packages/pipeline/src/cli/export.ts"), catFile]);
     exported = readFileSync(catFile, "utf8");
   }
   return JSON.parse(exported) as PublicCatalogue;
@@ -673,6 +681,13 @@ function checkListings(
 }
 
 describe("staticSite", () => {
+  it("is given a shared export only for a call like the build's own", () => {
+    const statusWith = (options: object) =>
+      spawnSync("bun", [REAL_EXPORT, join(outFolder(), "own.json")], options).status;
+    expect(statusWith({ stdio: "ignore" })).toBe(0);
+    expect(statusWith({ stdio: "ignore", cwd: join(outFolder(), "missing") })).not.toBe(0);
+  });
+
   it("refuses a bundle with any script chunk: the site ships no script (N2 JavaScript budgets)", async () => {
     const { emitted, generate } = await started(undefined, MADE_UP);
     const bundle: Bundle = { [sheet.fileName]: sheet, "assets/main-AbCdEfGh.js": { type: "chunk", code: "go();\n" } };
@@ -795,7 +810,7 @@ describe("staticSite", () => {
     const { sources, generate } = await started(undefined, { ...MADE_UP, exporter });
     await generate({ ...PLAIN });
     const catFile = join(outFolder(), "later.catalogue.json");
-    execFileSync("bun", [exporter, catFile], { cwd: repo });
+    execFileSync("bun", [exporter, catFile]);
     const catalogue = JSON.parse(readFileSync(catFile, "utf8")) as PublicCatalogue;
     const win = new Window();
     try {
@@ -1762,8 +1777,7 @@ describe("staticSite", () => {
   }, 30_000);
 
   it("inlines the listing sheet into the listing and bag pages and the shared sheet into the others", async () => {
-    const { sources, generate, out } = await started();
-    await generate(structuredClone(WITH_LISTING));
+    const { sources, servedListing: shared = "" } = await siteOf(WITH_LISTING);
     const list = onePageList();
     const listingHtml = sources.get(list.file) ?? "";
     const styleStart = listingHtml.indexOf("<style>") + "<style>".length;
@@ -1783,7 +1797,6 @@ describe("staticSite", () => {
     // /bags takes the listing sheet without the rules added for its cards, and with those of its page links.
     const bagsSheet = bagsFiles().length > 1 ? `${listingSheet.source}${BAGS_PAGE_LINKS_CSS}` : listingSheet.source;
     for (const file of bagsFiles()) expect(sheetOf(file), file).toBe(bagsSheet);
-    const shared = readFileSync(join(out, "client.sheets/listing.css"), "utf8");
     expect(shared).toContain(listingSheet.source);
     expect(shared).toContain(".card:has(.bsw input");
     for (const [file, html] of sources) {
@@ -2332,7 +2345,7 @@ describe("staticSite", () => {
     const { sources, generate } = await started(undefined, { exporter, content: "drawings" });
     await generate({ ...WITH_LISTING });
     const file = join(outFolder(), "restricted.catalogue.json");
-    execFileSync("bun", [exporter, file], { cwd: repo });
+    execFileSync("bun", [exporter, file]);
     const seen = cardHeights(sources, JSON.parse(readFileSync(file, "utf8")) as PublicCatalogue);
     expect(seen).toEqual(expect.arrayContaining(["backpacks", "backpacks/uhmwpe"]));
   }, 30_000);

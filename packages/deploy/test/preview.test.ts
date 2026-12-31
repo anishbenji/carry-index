@@ -304,3 +304,60 @@ test.each([
     site.cleanup();
   }
 });
+
+const both = (rule: (slash: string) => string) => rule("") + rule("/");
+const OLD_PAGE = both((slash) => `/messengers${slash} /bags/page/2#messengers 302\n`);
+const OLD_SHARED = both((slash) => `/briefcases${slash} /bags/page/2#briefcases 302\n`);
+const NEW_SHARED = both((slash) => `/briefcases${slash} /messengers#type=briefcase 302\n`);
+test.each([
+  ["no page and the old redirects", false, OLD_PAGE + OLD_SHARED, undefined],
+  ["the page and its redirects", true, NEW_SHARED, undefined],
+  ["no page and no redirects", false, "", "missing short-address redirect from main"],
+  ["no page and one old redirect missing", false, OLD_PAGE, "missing short-address redirect from main"],
+  ["no page and the new redirects", false, OLD_PAGE + NEW_SHARED, "missing combined listing"],
+  ["the page and the old redirects", true, OLD_PAGE + OLD_SHARED, "invalid combined listing redirects"],
+  ["the page hidden by its old redirect", true, OLD_PAGE + NEW_SHARED, "invalid combined listing redirects"],
+  ["the page and the shared type's old redirect", true, OLD_SHARED, "invalid combined listing redirects"],
+  ["the page and no redirects", true, "", "invalid combined listing redirects"],
+  [
+    "the page and one slash without a redirect",
+    true,
+    "/briefcases /messengers#type=briefcase 302\n",
+    "invalid combined listing redirects",
+  ],
+  [
+    "the page and a wrong target",
+    true,
+    NEW_SHARED.replaceAll("type=briefcase", "type=messenger"),
+    "invalid combined listing redirects",
+  ],
+] as const)("a site with %s, while main still has the old redirects", async (_, page, rules, problem) => {
+  const site = minimalSite({ _redirects: rules });
+  try {
+    const body = '<main id="backpacks"></main>';
+    const fabrics = ["uhmwpe", "nylon", "polyester", "x-pac", "canvas", "ecopak"].map((id) => `backpacks/${id}`);
+    const pages = ["index", "bags", "bags/page/2", "backpacks", ...fabrics, "bags/aer-city-pack-2", "fabrics/ultra"];
+    for (const path of [...pages, ...(page ? ["messengers"] : [])]) writeTree(site.root, { [`${path}.html`]: body });
+    const targets = new Map(rules.split("\n").map((rule) => rule.split(" ") as [string, string]));
+    const run = smoke(
+      site.root,
+      "https://example.com",
+      async (url) => {
+        const target = targets.get(url.pathname);
+        if (target)
+          return new Response(null, { status: 302, headers: { location: target.replace("#", `${url.search}#`) } });
+        if (!existsSync(join(site.root, `${url.pathname === "/" ? "index" : url.pathname}.html`)))
+          return new Response(null, { status: 404 });
+        const headers = new Headers({ "x-robots-tag": "noindex" });
+        for (const line of MINIMAL_HEADERS.split("\n").filter((line) => line.startsWith("  ")))
+          headers.set(line.slice(2, line.indexOf(":")), line.slice(line.indexOf(":") + 2));
+        return new Response(body, { headers });
+      },
+      OLD_PAGE + OLD_SHARED,
+    );
+    if (problem) await expect(run).rejects.toThrow(problem);
+    else expect(await run).toBe(page ? 2 : 4);
+  } finally {
+    site.cleanup();
+  }
+});
