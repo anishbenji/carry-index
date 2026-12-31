@@ -195,7 +195,7 @@ it("keeps /sources/makers within its budget at 500 bags, and lists each under ev
   const at500 = size(built.replace(list, () => full));
   const now = size(built);
   const realBag = (now - size(built.replace(list, ""))) / published;
-  expect((at500 - now) / models.length, "a made-up bag costs less than a real one").toBeGreaterThanOrEqual(realBag);
+  expect(at500 - now, "a made-up bag costs less than a real one").toBeGreaterThanOrEqual(realBag * models.length);
   expect(at500).toBeLessThanOrEqual(largestPassingSize(budget));
 }, 60_000);
 
