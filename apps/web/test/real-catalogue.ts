@@ -22,7 +22,8 @@ export default function setup(project: TestProject): () => void {
   const dir = mkdtempSync(join(tmpdir(), "real-catalogue-"));
   const file = join(dir, "catalogue.json");
   const exportData = () => {
-    // The three files a site build asks for (`build/load-site.ts`), which cost no more than the catalogue alone.
+    // The three files a site build asks for (`build/load-site.ts`), about a quarter of a second more than the catalogue
+    // alone. They bring in the airline limits, so a mistake there stops every web test, as it stops the build.
     const files = [file, `${file}.inputs.json`, `${file}.drawings.json`];
     // So that a rerun whose export leaves one out fails, and never reads the last run's.
     for (const old of files) rmSync(old, { force: true });
