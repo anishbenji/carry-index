@@ -15,6 +15,7 @@ describe("drawingMeasuresSchema", () => {
     expect(passes({ front: body, side: body }), "a back not drawn yet").toBe(true);
     expect(passes({ ...whole, front: { ...body, left: 1, right: 9 } })).toBe(true);
     expect(passes({ ...whole, iso: { of, length: 21 } })).toBe(true);
+    expect(passes({ none: ["back"], front: body, side: body })).toBe(true);
     expect(passes({ none: ["side"], front: body, back: body })).toBe(true);
     expect(passes({ none: ["side", "back"], front: body, iso: { of, length: 21 } })).toBe(true);
     expect(passes({ none: ["side", "back", "iso"], front: body })).toBe(true);
@@ -22,13 +23,25 @@ describe("drawingMeasuresSchema", () => {
   });
 
   it("refuses any other list of views left out", () => {
-    for (const none of [[], ["front"], ["back"], ["iso"], ["back", "side"], ["side", "iso"], ["side", "side"], ["top"]])
+    for (const none of [
+      [],
+      ["front"],
+      ["iso"],
+      ["back", "iso"],
+      ["back", "side"],
+      ["side", "iso"],
+      ["side", "side"],
+      ["top"],
+    ])
       expect(refusedAt({ none }), none.join()).toContain(none[0] === "top" ? "none.0" : "none");
   });
 
   it("refuses a view that is neither measured nor left out, and one that is both", () => {
     expect(refusedAt({ side: body })).toEqual(["front"]);
     expect(refusedAt({ front: body })).toEqual(["side"]);
+    expect(refusedAt({ none: ["back"], front: body })).toEqual(["side"]);
+    expect(refusedAt({ none: ["back"], side: body })).toEqual(["front"]);
+    expect(refusedAt({ none: ["back"], ...whole })).toEqual(["back"]);
     expect(refusedAt({ none: ["side"], front: body })).toEqual(["back"]);
     expect(refusedAt({ none: ["side"], ...whole })).toEqual(["side"]);
     expect(refusedAt({ none: ["side", "back"], front: body, back: body })).toEqual(["back"]);
