@@ -2,7 +2,7 @@
 
 The privacy-wall deploy gate (design v2, ADR-0049): Worker definitions and the config emitter, the seal, the
 Wrangler runner, and the three wall checks. `node packages/deploy/src/bin.ts check|compare|deploy|triggers <siteDir>`;
-the commands, their order and their tests are described in `test/README.md` and `docs/spike/toolchain.md`.
+the commands, their order and their tests are described in `test/README.md` and `docs/deploy.md`.
 
 ## Dependencies
 
