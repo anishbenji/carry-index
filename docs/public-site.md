@@ -145,7 +145,12 @@ drawn 192 px long on lists.
   back, three-quarter and open view. The smaller size still sets sorting, ranks, charts and cards;
 - a bag with one version may also be drawn **in another state**, such as worn as a backpack or at a volume in between. Its caption is a volume or a word on
   the schema's short list. The bag needs a published volume and size. The set may be a three-quarter view alone. Its length is `chosen` in its `measures.json`: the maker's, or measured against the
-  published size, with a reason that says which. It is drawn at the opening set's scale, so the two compare by eye. It shows only on the bag's own page, after the other sets, with no size printed.
+  published size, with a reason that says which. It is drawn at the opening set's scale, so the two compare by eye. It shows only on the bag's own page, after the other sets, with no size printed;
+- a bag with one version whose zips open to a larger volume may show **its side alone at each larger volume**, as a state. The smallest comes first. The bag
+  needs an approved side of its own, and each expanded side is drawn as tall as that one, because the zips add depth and no height: its `length` is the height the
+  bag's own side is drawn at, never the expanded depth. The build stops without either. The two sides may face opposite ways, and neither is mirrored. The caption
+  is "Expanded" where the maker publishes one larger volume. Where it publishes several, each side has its own volume, such as "46 L", even if only one is drawn. A
+  volume that is missing or shared needs a new word on the schema's list, approved by the owner.
 
 **Measuring.** `drawings/<set>/sketch/measures.json` records where the body sits in each front, side and back view, in the raw drawing's units from the top left
 corner of its frame: its `top`, `bottom` and `middle`. The front of a bag wider than tall also has `left` and `right`. Side pockets count as body. Handles, straps, buckles,
@@ -182,6 +187,7 @@ unchanged:
 | `["side", "back"]` | front, three-quarter | front |
 | `["side", "back", "iso"]` | front | front |
 | `["front", "side", "back"]`, only for a state | three-quarter | nothing |
+| `["front", "back", "iso"]`, only for an expanded side | side | side |
 
 A set with a side goes on the site once its front and side are approved; its back and three-quarter show where approved. A view that isn't approved is never read.
 

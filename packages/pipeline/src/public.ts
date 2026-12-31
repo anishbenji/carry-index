@@ -1480,7 +1480,8 @@ const EXPANDED_VIEWS = ["front", "side", "back", "three-quarter", "open"] as con
  * A bag's drawings: its own set, then any set true of one version only (`version`), the bag at the size it expands to
  * (`expanded`) and, for a bag with one version, the bag in each other `state`. Sets are shown beside each other, so with a second one every drawing of the bag must be owned and on file. The bag's two sizes come
  * together or not at all: an outside size needs its drawings, the drawings need the size, and both sizes need the same
- * views, every one of `EXPANDED_VIEWS` among them.
+ * views, every one of `EXPANDED_VIEWS` among them. A state may be the side alone, of the bag opened to a larger volume: those
+ * go from the smallest up, each under its volume, or `Expanded` where the bag has only one.
  */
 function drawingsOf(
   slug: string,
@@ -1495,6 +1496,7 @@ function drawingsOf(
   const lost = sets.size && declared.find((d) => d.permission !== "own" || !drawingFiles.has(d.file));
   if (lost) throw new InputError(`${slug}: ${lost.file} must be owned and on file`);
   const shown = setDrawings(slug, own, drawingFiles);
+  const levels: string[] = [];
   for (const name of sets) {
     const rows = others.filter((d) => setOf(d) === name);
     const [{ version, expanded, state }] = rows as [DrawingRow];
@@ -1508,6 +1510,7 @@ function drawingsOf(
       throw new InputError(`${slug}: a drawing state needs the bag's volume and its size`);
     if (state && new Set(rows.map((d) => (d.view === "open" ? d.file : d.view))).size !== rows.length)
       throw new InputError(`${slug}: a drawing state has a view twice`);
+    if (state && rows.every((d) => d.view === "side")) levels.push(state);
     if (version && !builds.some((b) => b.slug === version))
       throw new InputError(`${slug}: a drawing names unknown build ${version}`);
     const set = setDrawings(slug, rows, drawingFiles);
@@ -1522,6 +1525,11 @@ function drawingsOf(
   }
   if (sets.size && (!own.length || builds.every((b) => sets.has(b.slug))))
     throw new InputError(`${slug}: the bag's own drawings must be true of at least one version`);
+  if (sets.has("Expanded") && levels.join() !== "Expanded")
+    throw new InputError(`${slug}: only a bag's one expanded side is called Expanded, and several go by their volumes`);
+  const volumes = [builds[0]?.capacityLitres ?? 0, ...levels.map(Number.parseFloat).filter(Number.isFinite)];
+  if (levels.length && volumes.some((litres, i) => i > 0 && litres <= (volumes[i - 1] ?? 0)))
+    throw new InputError(`${slug}: a bag's expanded sides go smallest first, each larger than the bag itself`);
   const grown = builds.some((b) => b.expandsTo?.size);
   if (grown !== sets.has("expanded"))
     throw new InputError(`${slug}: an expanded size and the drawings of it must be given together`);

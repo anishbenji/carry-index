@@ -593,6 +593,30 @@ it("exports the drawings of a bag's other states, each under its own caption, on
   }
 });
 
+it("exports the sides of a bag's expansion levels, smallest first, and calls only a lone one Expanded", () => {
+  const heavyFrom = MODEL.indexOf("- id: example-pack-30l-heavy");
+  const nylonFrom = MODEL.indexOf("- id: example-pack-30l-nylon");
+  const one = (MODEL.slice(0, heavyFrom) + MODEL.slice(nylonFrom))
+    .replace(/^features:[\s\S]*/m, "")
+    .replace("    permission: none", "    permission: own");
+  const captions = (...sides: [code: string, state: string, views?: string[]][]) => {
+    const rows = sides.map(([code, state, views = ["side"]]) => drawingSet(code, `state: ${state}`, views)).join("");
+    const { models } = exported(input({ drawings: SET_FILES }, [one.replace("  photos:", `${rows}  photos:`)]));
+    return models[0]?.drawings.flatMap(({ state, view }) => (state ? [`${state} ${view}`] : []));
+  };
+  expect(captions(["large", "Expanded"])).toEqual(["Expanded side"]);
+  // Only one of its several levels can be drawn, so it keeps its volume.
+  expect(captions(["large", "46 L"])).toEqual(["46 L side"]);
+  expect(captions(["large", "38 L"], ["heavy", "46 L"])).toEqual(["38 L side", "46 L side"]);
+  expect(captions(["large", "Expanded"], ["heavy", "Backpack", ["front", "side"]])).toHaveLength(3);
+  // A set with more views than its side is not one of the levels.
+  expect(captions(["large", "38 L"], ["heavy", "24 L", ["three-quarter"]])).toHaveLength(2);
+  expect(() => captions(["large", "46 L"], ["heavy", "38 L"])).toThrow(/smallest first/);
+  for (const volume of ["30 L", "24 L"]) expect(() => captions(["large", volume]), volume).toThrow(/smallest first/);
+  expect(() => captions(["large", "Expanded"], ["heavy", "46 L"])).toThrow(/Expanded/);
+  expect(() => captions(["large", "Expanded", ["front", "side"]])).toThrow(/Expanded/);
+});
+
 it.each([
   "Order EX-1042",
   "Example Person",
@@ -605,6 +629,7 @@ it.each([
   "46L",
   "BACKPACK",
   "backpack",
+  "expanded",
   "Backpack ",
   "",
 ])("refuses the drawing state %j, a volume or a listed word being the only ones, and does not repeat it", (caption) => {
