@@ -1,21 +1,12 @@
-# ADR-0006: Public name Carry Journal on carryjournal.com
+# 0006: Name, licences and byline
 
-- **Status:** Accepted
-- **Date:** 2026-11-25
-- **Source:** `docs/brief/decisions.md`, entry "N12: Public name and main domain"
+**Decision.** The site is called **Carry Journal**, in one form everywhere, at carryjournal.com. "Carry Index" is the internal name
+only and never appears on the site. The private app is called Kit Watch.
 
-## Context
+What others may reuse is stated in one place, [LICENSE-NOTICE.md](../../LICENSE-NOTICE.md).
 
-'The Carry Index' clashes with an existing carryindex.com. An older diagram mentioned mycarryjournal.com.
+Published reviews and articles carry the owner's real full name, on the page and in its search-engine data. There are no affiliate
+links; if one is ever added, its page says so.
 
-## Decision
-
-The public site is called "Carry Journal" in one fixed form everywhere. carryjournal.com is the main domain; mycarryjournal.com, if owned, permanently redirects to it. "Carry Index" stays an internal name.
-
-## Consequences
-
-'Carry Journal' in one fixed form everywhere public. carryjournal.com is canonical; mycarryjournal.com, if owned, redirects permanently. 'Carry Index' stays internal (the repo, the project).
-
-## Why
-
-Accepted the recommendation (short, matches the domain; "The Carry Index" clashes with an existing carryindex.com).
+**Why.** "The Carry Index" clashes with an existing site, and readers and search engines should see one name. Readers should also
+know who wrote a review.

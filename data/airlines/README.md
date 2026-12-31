@@ -6,10 +6,10 @@
 |---|---|
 | `willmybagfit-seed.psv` | starting figures for every airline, read from willmybagfit.com/flightfit on 2 Nov 2026 (unverified) |
 | `verified/verified-A/B/C.json` | 45 airlines checked on their own websites, 2 Nov 2026 (India/Gulf, Asia-Pacific, Europe/Americas) |
-| `verified/zz-d-web-2026-11-15.json` | 38 airlines read on their own sites by Claude on 15 Nov 2026 (WebFetch, a few Firecrawl): the willmybagfit-only airlines, the checker's pending ones and the US/Mexico unit fixes. Built by `web-check-2026-11-15/make_verified_f.py` from the raw readings beside it. Sorts after zz-checker (so it wins over older checker readings) and before zz-manual (so your approvals still win) |
+| `verified/zz-d-web-2026-11-15.json` | 38 airlines read on their own sites on 15 Nov 2026: the willmybagfit-only airlines, the checker's pending ones and the US/Mexico unit fixes. Built by `web-check-2026-11-15/make_verified_f.py` from the raw readings beside it. Sorts after zz-checker (so it wins over older checker readings) and before zz-manual (so the owner's approvals still win) |
 | `verified/zz-d-web-2026-11-15b.json` | 13 more airlines read in Chrome on the Mac, 15 Nov 2026 (sites that block automated reading; some figures only in images, read from screenshots). Raw readings in `web-check-2026-11-15/chrome-readings.json` |
 | `verified/zz-checker.json` | written by the monthly checker (`tools/airline-checker`) |
-| `verified/zz-manual.json` | changes you approved with `apply.mjs` |
+| `verified/zz-manual.json` | changes the owner approved, recorded with `apply.mjs` |
 | `notes.json` | other criteria and limitations per airline: carry-on, personal item, fares & cabins |
 | `build_airlines.py` | merges the above; also holds the multi-region list, the "no limit" list and the airlines that no longer fly (`DEFUNCT`, left out) |
 
@@ -54,33 +54,43 @@ carries `cku` for the shared weight `ckg`. Records without them have none: the p
   the figures have changed since it was read
 - Fill from stored quotes: `node tools/airline-checker/units.mjs` (see that folder's README)
 
-## Weekly updates (D551)
+## Rules
+
+- **An update goes out without the owner unless a limit, fare or route changes.** Then the owner decides, and the airline keeps its last approved
+  limits until they do. Who merges it: [deploying](../../docs/deploy.md#who-merges-what).
+- **A check older than 60 days is marked as old** on the bag pages. It never blocks a deploy. An airline with no check date is judged like any other and marked
+  "Undated".
+- **The checker runs every day in the main checkout** and writes here. Who may write there: [AGENTS.md](../../AGENTS.md#leave-alone).
+
+## Weekly updates
 
 Weekly or after an announcement, fetch origin and start a clean worktree at origin/main.
-Run `bun tools/airline-lane.mjs prepare ~/code/the-carry-index` there after the daily check.
+Run `bun tools/airline-lane.mjs prepare <main checkout>` there after the daily check.
 Repeat with `--write` to take routine rows after the local seed rebuild agrees. Add one change note.
 The comparison keeps limits and reviewed comments fixed. The checker sees a short excerpt and can miss
 fare or route changes elsewhere on the page.
 
-Read each held and pending page. Send the owner old and new limits or scope with the source link,
+Read each held and pending page. If a site refuses automated reads, stop, and ask for the page to be opened in a normal
+browser ([the rule](../../AGENTS.md#privacy-safety-and-money)). Send the owner old and new limits or scope with the source link,
 and group wording-only changes for one decision. Without approval keep the old rows and dates.
 
 ### Clearing a held or pending airline
 
-1. Record the owner's yes in the decision log. For a first verification, check both bags and the
+1. Record the owner's yes. For a first verification, check both bags and the
    combined weight before asking. A first date makes the limits count towards fit.
-2. In the **main checkout**, run `cd ~/code/the-carry-index/tools/airline-checker` and then
+2. In the **main checkout**, in `tools/airline-checker`, run
    `node apply.mjs accept "Airline name" src="https://example.com/bags" quote="Exact airline wording"`.
    Substitute the real name, airline URL and quote. For wording alone, leave the figures out.
    For changed limits append the approved overrides, for example `co=55x40x20 cokg=7`
    (see the [checker keys](../../tools/airline-checker/README.md)). This records a manual decision,
-   clears any pending entry and rebuilds the local rows. A held airline needs no pending entry.
+   clears any pending entry and rebuilds the local rows. It is the one command besides the checker that writes tracked
+   files there, and only the software director runs it. A held airline needs no pending entry.
 3. In a separate clean worktree at fresh origin/main, replace or add only that airline's entries from
    the main checkout in `verified/zz-manual.json` and, if changed, `verified/zz-checker.json` by
    `name`. Copy its rebuilt row into `airlines.json` by `n`. Never copy the whole batch.
 4. Check the matching `airline` in `data/airline-comments.json` against the approved rules.
    Run `bun run build`. If it reports a stale digest, put the reported hash in that airline's
    `evidence` and rerun until the build passes.
-5. Add one change note and open a separate approval PR with a line like `D552: Airline name`
-   per approved airline. Check each decision against the log. Once merged, rerun preparation
+5. Add one change note and open a separate approval PR with one line for each approved airline: the number of the
+   owner's recorded decision, a colon and the airline's name. Check each number against that record. Once merged, rerun preparation
    from fresh origin/main to confirm the airline has cleared.
