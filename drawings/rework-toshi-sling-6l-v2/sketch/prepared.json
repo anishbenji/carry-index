@@ -1,32 +1,32 @@
 {
   "rework-toshi-sling-6l-v2-sketch-back.svg": {
-    "raw": "f8205590b4c11cc48d4be5ccf1c6349eaded883c6822f73ec706ed6cacea1ab6",
-    "frame": [0, 0, 1262, 806],
-    "grid": 3,
-    "file": "36dda66eddda2a0494f7d147efd80e25f651cc379750495ea6b200a8027e3d2f"
+    "raw": "7259e5485b59d5f4c6fed857def40ac92ad2e114900186b17d0d31ee9acc92a7",
+    "frame": [282, 1044, 4242, 2718],
+    "grid": 1,
+    "file": "a1feb79e3f98bb024d98798cc9a5fbc71c4133e2234ddedcf051ddb0414c1263"
   },
   "rework-toshi-sling-6l-v2-sketch-front.svg": {
-    "raw": "0a8bfd898d7cd5d3f61b0abef767e4c3adbeb68a19fcd20e74bacb12671d563b",
-    "frame": [0, 0, 1306, 858],
-    "grid": 3,
-    "file": "716fd12fafa71a5b911a10383e39eaf55ea69fae3f6a904d08672264e8e5a5b5"
+    "raw": "22bed7a733d98e737cd2c23811dbcf41b017915a1c42c6804f2464a8f34e02e8",
+    "frame": [255, 984, 4293, 2817],
+    "grid": 1,
+    "file": "9b022e7fe23bdf93cce649f4c9c2df65d873691af38d8925895ccca6fe9296ea"
   },
   "rework-toshi-sling-6l-v2-sketch-iso.svg": {
-    "raw": "d602617028cc18acd236419052c8b0626766ce7374ded213ccf32406b6c767b4",
-    "frame": [0, 0, 1078, 880],
+    "raw": "f94b71f05f0c3ad8d219c86a52053ad7b9d7699f6c6e37bb4bb291697dd43d03",
+    "frame": [330, 930, 4134, 2940],
     "grid": 1,
-    "file": "5822f02cfea86412dd766bf54c1a408dc8041150f676e15194dee498d8a785a7"
+    "file": "ab9eca382d2ce65f9db0e10612b6dcbf58713f069fdfe527d4690dcce42fb844"
   },
   "rework-toshi-sling-6l-v2-sketch-open.svg": {
-    "raw": "cf6e3a6bc387e2e24477e1812e33e72b2259477ea6cec68e9af9e2177ccdac2d",
-    "frame": [0, 0, 4035, 2500],
+    "raw": "7d0b7e780f610b8ac52e9bb484c11ae1ef5d81a2a051b12674472cfc7f3e6c65",
+    "frame": [258, 786, 4281, 3222],
     "grid": 1,
-    "file": "97b01e99949f1f6fc6aa9a77771584ac660b0f420df244453560ee893da7cdc7"
+    "file": "a8409c59c2e2b93b17db06094e2be5b868e72f2b4d82dd966d1099f15e7ea2e6"
   },
   "rework-toshi-sling-6l-v2-sketch-side.svg": {
-    "raw": "996790b1b62ebd031c7d3bc070f285cde015cd53aa660cdafccf3ef6374dd5a3",
-    "frame": [0, 0, 512, 848],
+    "raw": "783c8fc662a619ea6c4be6e70083bc7222a21243606de1f8857a17f141769d2a",
+    "frame": [2367, 915, 1959, 2751],
     "grid": 1,
-    "file": "ed721b3ed9acda6ac52b186e3235cec4c6c07d5c469906dd44eb9358013ec704"
+    "file": "be25a5a5ab8c6a7d0170c6d85f43d250d309214fc30a7eab5912fbbd24f933df"
   }
 }
