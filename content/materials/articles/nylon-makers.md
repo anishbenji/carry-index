@@ -8,7 +8,7 @@ Some makers name a nylon of their own, such as Versa Shell or Axoflux. Others us
 
 **Axoflux:** a recycled, PFAS-free fabric family. The 210D and 400D ripstops are recycled nylon. The 300D and 600D are polyester *(maker claim)* [^1][^2][^3][^4]. ALPAKA also makes a washed 400D nylon, used on the Flow Totepack *(maker claim)* [^5]. Some Flight Slings are lined with a nylon version, Axoflux X-Grid 210D *(maker claim)* [^6].
 
-- **840D ballistic nylon:** a ballistic weave for the shell of the [7ven Messenger 16″ - Decade Edition](/bags/alpaka-7ven-messenger-16-decade-edition) *(maker claim)* [^82].
+- **840D ballistic nylon:** a ballistic weave *(maker claim)* [^82].
 
 ## Arc\'teryx {#arc-teryx}
 
