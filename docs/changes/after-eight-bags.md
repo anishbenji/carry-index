@@ -5,4 +5,3 @@
 ### Fixed
 
 - The Trakke Bannoch Pro's back view shows the dots of its mesh panels, which were missing.
-- The Trakke Bannoch Pro's and Storr's warranties link to pages that say repairs are free.
