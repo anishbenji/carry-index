@@ -31,6 +31,13 @@ model:
     shows_variant: alpaka-7ven-messenger-16-decade-edition-840d-ballistic-nylon
     credit: Carry Journal
     permission: own
+  - file: drawings/alpaka-7ven-messenger-16-decade-edition/sketch/alpaka-7ven-messenger-16-decade-edition-sketch-open.svg
+    kind: drawing
+    view: open
+    label: Front pocket
+    shows_variant: alpaka-7ven-messenger-16-decade-edition-840d-ballistic-nylon
+    credit: Carry Journal
+    permission: own
   photos: []
   reviews:
     - source: gear-diary-alpaka-7ven-messenger-16-decade-edition
