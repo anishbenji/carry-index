@@ -3810,7 +3810,7 @@
   "quote": "Economy: 7 kg / 15 lb; Height: 55 cm / 21 in, Length: 40 cm / 15 in, Width: 20 cm / 7 in; total dimensions must not exceed 115 cm / 45 in. Personal item/handbag: not more than 3 kg / 6 lb; 40 cm/15 in x 30 cm/11 in x 20 cm/7 in each.",
   "checked": "2027-01-01",
   "status": "verified",
-  "by": "Claude web check 15 Nov 2026 (WebFetch); airline's own page"
+  "by": "manual (Chrome reading)"
  },
  {
   "name": "Allegiant Air",
@@ -3883,7 +3883,7 @@
   "quote": "Personal item: Maximum dimensions are 8 in. x 14 in. x 18 in. (20cm x 35cm x 45cm). Carry-on bag: Maximum size is 10 in. x 16 in. x 22 in. (25cm x 40cm x 55cm)",
   "checked": "2027-01-01",
   "status": "verified",
-  "by": "Claude web check 15 Nov 2026 (WebFetch); airline's own page"
+  "by": "manual (Chrome reading)"
  },
  {
   "name": "American Airlines",
@@ -3956,7 +3956,7 @@
   "quote": "Personal item: Dimensions should not exceed 18 x 14 x 8 inches (45 x 35 x 20 cm). Carry-on bag: Cannot exceed 22 x 14 x 9 inches (56 x 36 x 23 cm) including handles and wheels",
   "checked": "2027-01-01",
   "status": "verified",
-  "by": "Claude web check 15 Nov 2026 (WebFetch); airline's own page"
+  "by": "manual (Chrome reading)"
  },
  {
   "name": "Batik Air",
@@ -4022,7 +4022,7 @@
   "quote": "Economy class - One (1) piece cabin bag, additional ONE of the following personal items carried, such as overcoat, laptop bag ... with total maximum combined weight of 7 kgs. ... Cabin Baggage Dimensions - must not exceed 56 x 36 x 23 cm with a linear dimension of 115 cm.",
   "checked": "2027-01-01",
   "status": "verified",
-  "by": "Claude, read in Chrome on Anish's Mac, 15 Nov 2026; airline's own page",
+  "by": "manual (Chrome reading)",
   "combinedUnits": {
    "printed": {
     "kg": [
@@ -4113,7 +4113,7 @@
   "quote": "The personal item must fit under the seat directly in front of you and should not exceed the maximum dimension of 17 x 13 x 8 inches ... Carry-on bags must fit in the overhead bin, with the maximum dimensions of 22 x 14 x 9 inches (including handles and wheels), and weigh no more than 35 pounds.",
   "checked": "2027-01-01",
   "status": "verified",
-  "by": "Claude, read in Chrome on Anish's Mac, 15 Nov 2026; airline's own page"
+  "by": "manual (Chrome reading)"
  },
  {
   "name": "Cathay Pacific",
@@ -4186,7 +4186,7 @@
   "quote": "Cabin baggage: 1 piece(s) + 1 small item. Total weight limit 7kg / 15lbs. Cabin baggage size limit 36cm x 23cm x 56cm (14in x 9in x 22in). Small item size limit 40cm x 15cm x 30cm (16in x 6in x 12in) ... can fit under the seat in front.",
   "checked": "2027-01-01",
   "status": "verified",
-  "by": "Claude, read in Chrome on Anish's Mac, 15 Nov 2026; airline's own page",
+  "by": "manual (Chrome reading)",
   "combinedUnits": {
    "printed": {
     "kg": [
@@ -4273,7 +4273,7 @@
   "quote": "Hand carry item (overhead bin): 56cm (H) x 36cm (L) x 23cm (W). Personal item (under the seat in front): 20cm (H) x 35cm (L) x 20cm (W). The total weight of your hand carry item and personal item must not exceed: Cebu Pacific (5J): 10kg combined; Cebgo (DG): 7kg combined",
   "checked": "2027-01-01",
   "status": "verified",
-  "by": "Claude web check 15 Nov 2026 (WebFetch); airline's own page",
+  "by": "manual (Chrome reading)",
   "combinedUnits": {
    "printed": {
     "kg": [
@@ -4368,7 +4368,7 @@
   "quote": "Cabin Baggage: ... must not exceed 56 x 36 x 23 cm (22 x 14 x 9 inches) or a total of 115 cm / 45 inches, and the weight of each item must not exceed 7 kg (15 lbs). Personal Items: ... must not exceed 40 x 30 x 15 cm (16 x 12 x 6 inches) or total linear dimensions of 85 cm / 34 inches.",
   "checked": "2027-01-01",
   "status": "verified",
-  "by": "Claude, read in Chrome on Anish's Mac, 15 Nov 2026; airline's own page"
+  "by": "manual (Chrome reading)"
  },
  {
   "name": "EL AL",
@@ -4449,7 +4449,7 @@
   "quote": "The maximum carry-on bag size on EL AL flights is up to 56 cm (length), 45 cm (width), and 25 cm (depth), not exceeding a total dimension of 115 cm. Personal bag dimensions should not exceed 18x38x30 cm. Classic - entitled to one carry-on, maximum 8 kg.",
   "checked": "2027-01-01",
   "status": "verified",
-  "by": "Claude web check 15 Nov 2026 (Firecrawl); airline's own page"
+  "by": "manual (Chrome reading)"
  },
  {
   "name": "Riyadh Air",
@@ -4524,9 +4524,10 @@
   "fareNote": "",
   "source": "https://www.riyadhair.com/en/help/baggage-allowance",
   "quote": "Economy class 1 piece (56 x 36 x 23 cm) Maximum weight - 7 kg (15 lb)",
-  "checked": "2027-01-01",
+  "checked": "2026-12-31",
   "status": "verified",
-  "seedDiff": "Not in seed."
+  "seedDiff": "Not in seed.",
+  "by": "manual (Chrome reading)"
  },
  {
   "name": "China Southern Airlines",
@@ -4592,6 +4593,6 @@
   "quote": "Maximum Weight per Piece 8kg. The length, width and height of each carry-on shall not exceed :55 * 40 * 20 cm (or 22 * 16 * 8 inches). Free extra item: A small computer bag, camera bag, briefcase or handbag, which must be placed under the front seat",
   "checked": "2027-01-01",
   "status": "verified",
-  "by": "Claude web check 15 Nov 2026 (WebFetch); airline's own page"
+  "by": "manual (Chrome reading)"
  }
 ]
