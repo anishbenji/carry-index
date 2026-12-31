@@ -314,6 +314,7 @@ it("pins the owner's volume breaks on the real catalogue", async () => {
     "backpacks/uhmwpe.html": [47, 65],
     "backpacks/x-pac.html": null,
     "duffels.html": [82, 95],
+    "messengers.html": null,
     "pouches.html": null,
     "slings.html": null,
     "totes.html": [34, 55],
