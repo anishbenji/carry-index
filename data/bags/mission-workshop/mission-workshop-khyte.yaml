@@ -1,0 +1,358 @@
+model:
+  id: mission-workshop-khyte
+  brand: mission-workshop
+  label: Khyte
+  family: Khyte
+  category: messenger
+  sub_styles:
+    - tech-messenger
+  carry_modes:
+    - shoulder
+    - hand
+  use:
+    - edc
+    - travel
+  build_class: structured
+  drawings: []
+  photos: []
+  reviews:
+    - source: carryology-mission-workshop-khyte
+      covers: An August 2020 test; the page does not say which fabric. Holds more than expected. Found the strap
+        supplied in 2020 inadequate and mostly used an optional one; the maker now describes a quick-adjust strap.
+      used_for: []
+    - source: matterful-mission-workshop-khyte
+      covers: A short summary from September 2021; the page does not say which fabric. Praises the build, magnetic
+        buckles and rear laptop pocket. Affiliate links.
+      used_for: []
+  pitch:
+    text: A weatherproof laptop messenger with a chest strap to steady it as you ride.
+    basis: ours
+    decided: '2026-12-31'
+    source: mission-workshop-khyte
+variants:
+  - id: mission-workshop-khyte-vx21
+    name: Khyte
+    short_name: X-Pac VX21
+    page: mission-workshop-khyte
+    link:
+      url: https://missionworkshop.com/products/khyte-laptop-messenger-bag
+      kind: product-page
+      affiliate_url: null
+    fabric:
+      shell:
+        - x-pac-vx21
+      shell_as_written: VX-21 from Dimension Polyant®
+      lining: 210D Ripstop Nylon with TPU
+    volume_l: 24
+    weight_g: 1190
+    dims_cm:
+      h: 35.6
+      w: 53.3
+      d: 15.2
+    as_written:
+      weight: 2.62 lbs (1.19 Kg)
+      volume: 1465 cu. in. (24 L)
+      dims: 21" x 14" x 6"
+      laptop: Fits up to 16" MacBook Pro; 14.5" wide x 10" deep
+    laptop:
+      max_in: 16
+    price:
+      amount: 465
+      currency: USD
+      seller: mission-workshop
+    colourways:
+      - name: Black VX
+        shell: x-pac-vx21
+      - name: Gray VX
+        shell: x-pac-vx21
+      - name: Olive VX
+        shell: x-pac-vx21
+    made_in: USA
+    warranty: Mission Workshop covers defects in materials and workmanship.
+    checks:
+      - date: '2026-12-31'
+        source: mission-workshop-khyte
+        basis: page
+        method: Maker product page, US prices. Read in a normal browser.
+        fields:
+          - name
+          - fabric.shell
+          - fabric.lining
+          - volume_l
+          - weight_g
+          - dims_cm
+          - laptop
+          - colourways
+          - price
+          - made_in
+        note: The page prints one weight, volume and size for every fabric. The size line is W × H × D. The page
+          also sells Black Camo in MultiCam® Black Cordura® and gives no denier or fibre for it, so it is not listed.
+      - date: '2026-12-31'
+        source: mission-workshop-guarantee
+        basis: page
+        method: Guarantee terms. Read in a normal browser.
+        fields:
+          - warranty
+        note: Applies to the original owner with proof of purchase.
+    units:
+      weight:
+        metric:
+          g: 1190
+          from: maker
+        imperial:
+          lb: 2.62
+          from: maker
+      dims:
+        metric:
+          cm:
+            - 35.6
+            - 53.3
+            - 15.2
+          from: converted
+        imperial:
+          in:
+            - 14
+            - 21
+            - 6
+          from: maker
+    card:
+      opens:
+        value: top
+        words: Flap over an open top
+        basis: ours
+        decided: '2026-12-31'
+        looked_at:
+          - mission-workshop-khyte
+      laptop_access:
+        value: own_compartment
+        basis: page
+        source: mission-workshop-khyte
+        read: '2026-12-31'
+        quote: Dedicated padded waterproof laptop compartment
+      laptop_fits:
+        value:
+          inches: 16
+          device: MacBook Pro
+        basis: page
+        source: mission-workshop-khyte
+        read: '2026-12-31'
+        quote: Fits up to 16" MacBook Pro
+      zips:
+        - words: YKK AquaGuard zips
+          basis: page
+          source: mission-workshop-khyte
+          read: '2026-12-31'
+          quote: YKK Aquaguard Zippers
+      max_load: null
+      hip_belt: null
+      load_lifters: null
+      frame_sheet: null
+      bottle_pockets: null
+      hidden_pocket: null
+      luggage_pass_through: null
+  - id: mission-workshop-khyte-ultra-400x
+    name: Khyte
+    short_name: ULTRA 400X
+    release: limited
+    page: mission-workshop-khyte
+    link:
+      url: https://missionworkshop.com/products/khyte-laptop-messenger-bag
+      kind: product-page
+      affiliate_url: null
+    fabric:
+      shell:
+        - ultra-400x
+      shell_as_written: Ultra 400X from Challenge Sailcloth
+      lining: 210D Ripstop Nylon with TPU
+    volume_l: 24
+    weight_g: 1190
+    dims_cm:
+      h: 35.6
+      w: 53.3
+      d: 15.2
+    as_written:
+      weight: 2.62 lbs (1.19 Kg)
+      volume: 1465 cu. in. (24 L)
+      dims: 21" x 14" x 6"
+      laptop: Fits up to 16" MacBook Pro; 14.5" wide x 10" deep
+    laptop:
+      max_in: 16
+    price:
+      amount: 495
+      currency: USD
+      seller: mission-workshop
+    colourways:
+      - name: Black Ultra
+        shell: ultra-400x
+    made_in: USA
+    warranty: Mission Workshop covers defects in materials and workmanship.
+    checks:
+      - date: '2026-12-31'
+        source: mission-workshop-khyte
+        basis: page
+        method: Maker product page, US prices. Read in a normal browser.
+        fields:
+          - name
+          - release
+          - fabric.shell
+          - fabric.lining
+          - volume_l
+          - weight_g
+          - dims_cm
+          - laptop
+          - colourways
+          - price
+          - made_in
+        note: The page prints one weight, volume and size for every fabric. The size line is W × H × D. The page
+          says 'a limited number of Khytes are available in Challenge Ultra 400X'. Price read with Black Ultra chosen.
+      - date: '2026-12-31'
+        source: mission-workshop-guarantee
+        basis: page
+        method: Guarantee terms. Read in a normal browser.
+        fields:
+          - warranty
+        note: Applies to the original owner with proof of purchase.
+    units:
+      weight:
+        metric:
+          g: 1190
+          from: maker
+        imperial:
+          lb: 2.62
+          from: maker
+      dims:
+        metric:
+          cm:
+            - 35.6
+            - 53.3
+            - 15.2
+          from: converted
+        imperial:
+          in:
+            - 14
+            - 21
+            - 6
+          from: maker
+    card:
+      opens:
+        value: top
+        words: Flap over an open top
+        basis: ours
+        decided: '2026-12-31'
+        looked_at:
+          - mission-workshop-khyte
+      laptop_access:
+        value: own_compartment
+        basis: page
+        source: mission-workshop-khyte
+        read: '2026-12-31'
+        quote: Dedicated padded waterproof laptop compartment
+      laptop_fits:
+        value:
+          inches: 16
+          device: MacBook Pro
+        basis: page
+        source: mission-workshop-khyte
+        read: '2026-12-31'
+        quote: Fits up to 16" MacBook Pro
+      zips:
+        - words: YKK AquaGuard zips
+          basis: page
+          source: mission-workshop-khyte
+          read: '2026-12-31'
+          quote: YKK Aquaguard Zippers
+      max_load: null
+      hip_belt: null
+      load_lifters: null
+      frame_sheet: null
+      bottle_pockets: null
+      hidden_pocket: null
+      luggage_pass_through: null
+features:
+  - id: mission-workshop-khyte-feature-1
+    text: Loosen the strap to swing the bag round and reach inside without taking it off.
+    scope: design
+    status: draft
+    sources:
+      - mission-workshop-khyte
+    applies_to:
+      - mission-workshop-khyte-vx21
+      - mission-workshop-khyte-ultra-400x
+  - id: mission-workshop-khyte-feature-2
+    text: The front pocket has a microfibre lining for your phone and glasses, and its flap shuts with a magnet.
+    scope: design
+    status: draft
+    sources:
+      - mission-workshop-khyte
+    applies_to:
+      - mission-workshop-khyte-vx21
+      - mission-workshop-khyte-ultra-400x
+  - id: mission-workshop-khyte-feature-3
+    text: Rails on the front let you add a separately sold pouch.
+    scope: design
+    status: draft
+    sources:
+      - mission-workshop-khyte
+    applies_to:
+      - mission-workshop-khyte-vx21
+      - mission-workshop-khyte-ultra-400x
+claims:
+  - id: mwk-pro-1
+    kind: pro
+    text: The laptop compartment at the back is roomy.
+    voice: reviewers
+    support: two reviews
+    scope: design
+    basis: review
+    sources:
+      - carryology-mission-workshop-khyte
+      - matterful-mission-workshop-khyte
+    observed_on: []
+    status: draft
+    from_build:
+      label: From reviews of earlier versions
+      generation: Reviewed in 2020 and 2021
+      size: Same size, 24 L
+      fabric: Not stated
+      found: Mission Workshop's current photos show the laptop going into the same compartment on the back.
+      decided: '2026-12-31'
+    source_notes:
+      - source: carryology-mission-workshop-khyte
+        version: 2020 bag
+        about: An August 2020 test. The page does not say which fabric was tested.
+      - source: matterful-mission-workshop-khyte
+        version: 2021 bag
+        about: A short summary from September 2021. The page does not say which fabric it covers. Affiliate links.
+    evidence:
+      status: supported
+      note: 'Carryology: ''the rear-access laptop compartment is a great size''. Matterful: ''Large laptop compartment
+        on the back with a water sealed zip''.'
+      checked: '2026-12-31'
+      method: A separate checker opened the review and checked the words against it.
+  - id: mwk-pro-2
+    kind: pro
+    text: It holds more than you’d expect.
+    voice: reviewers
+    support: one review
+    scope: design
+    basis: review
+    sources:
+      - carryology-mission-workshop-khyte
+    observed_on: []
+    status: draft
+    from_build:
+      label: From a review of an earlier version
+      generation: Reviewed in 2020 and 2021
+      size: Same size, 24 L
+      fabric: Not stated
+      found: Carryology lists 24 L (1465 cu. in.), the volume the maker still prints.
+      decided: '2026-12-31'
+    source_notes:
+      - source: carryology-mission-workshop-khyte
+        version: 2020 bag
+        about: An August 2020 test. The page does not say which fabric was tested.
+    evidence:
+      status: supported
+      note: 'Carryology: ''you can fill a Mission Workshop bag with a lot more stuff than you would probably expect''.'
+      checked: '2026-12-31'
+      method: A separate checker opened the review and checked the words against it.

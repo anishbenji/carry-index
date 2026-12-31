@@ -1,0 +1,261 @@
+model:
+  id: trakke-storr-25l
+  brand: trakke
+  label: Storr 25L
+  family: Storr
+  category: backpack
+  sub_styles:
+    - travel-pack
+    - daypack
+  carry_modes:
+    - backpack_straps
+    - hand
+  use:
+    - travel
+    - edc
+  build_class: structured
+  drawings: []
+  photos: []
+  reviews:
+    - source: pack-hacker-trakke-storr-25l
+      covers: The earlier Storr 2.0 in this size, in black, October 2023. A size between a day bag and a larger
+        travel pack, with no chest strap or hip belt. Affiliate links.
+      used_for: []
+    - source: danny-packs-trakke-storr-25l
+      covers: The earlier Storr 2.0 in this size, October 2023. A versatile size for daily carry and light travel.
+        Affiliate links.
+      used_for: []
+  pitch:
+    text: A waxed canvas backpack for work and short trips, with a small sling included.
+    basis: ours
+    decided: '2026-12-31'
+    source: trakke-storr-25l
+variants:
+  - id: trakke-storr-25l-waxed-canvas
+    name: Storr 25L Travel Backpack
+    page: trakke-storr-25l
+    link:
+      url: https://trakke.co.uk/products/storr-25l-travel-backpack
+      kind: product-page
+      affiliate_url: null
+    fabric:
+      shell:
+        - trakke-dry-finish-waxed-canvas
+      shell_as_written: 'Outer Fabric: Dry-Finish Waxed Canvas'
+      lining: Dry-Finish Waxed Canvas
+      lining_material: trakke-dry-finish-waxed-canvas
+      other: Cotton webbing; stainless steel hardware; AustriAlpin COBRA Frame adjusters
+    volume_l: 25
+    weight_g: 1260
+    dims_cm:
+      h: 50
+      w: 30
+      d: 14
+    as_written:
+      weight: 'Weight: 1.26kg / 2.78lb'
+      volume: Volume - 25 Litres
+      dims: 'Dimensions: 30 x 50 x 14 cm'
+      laptop: 16"
+    laptop:
+      max_in: 16
+    price:
+      amount: 524
+      currency: USD
+      seller: trakke
+    colourways:
+      - name: Black
+      - name: Olive
+      - name: Port
+      - name: Whisky
+    made_in: United Kingdom
+    warranty: Lifetime guarantee against defects in workmanship and materials, repaired for free
+    checks:
+      - date: '2026-12-31'
+        source: trakke-storr-25l
+        basis: page
+        method: Maker product page, prices in USD. Read in a normal browser.
+        fields:
+          - name
+          - fabric.shell
+          - fabric.lining
+          - volume_l
+          - weight_g
+          - dims_cm
+          - laptop
+          - colourways
+          - price
+          - made_in
+        note: 'Model: MK3. Volume includes the front pocket. $524 is the regular price. A banner offered 20% off
+          until 3 January. The size line is W × H × D. The size table prints 13", 16" and 16"+ for the 20L, 25L
+          and 35L, in that order.'
+      - date: '2026-12-31'
+        source: trakke-aftercare
+        basis: page
+        method: Lifetime guarantee terms. Read in a normal browser.
+        fields:
+          - warranty
+    units:
+      weight:
+        metric:
+          g: 1260
+          from: maker
+        imperial:
+          lb: 2.78
+          from: maker
+      dims:
+        metric:
+          cm:
+            - 50
+            - 30
+            - 14
+          from: maker
+        imperial:
+          in:
+            - 19.7
+            - 11.8
+            - 5.5
+          from: converted
+    card:
+      opens:
+        value: clamshell
+        words: Clamshell
+        basis: page
+        source: trakke-storr-25l
+        read: '2026-12-31'
+        quote: The clamshell opening makes packing easy
+      laptop_access:
+        value: own_compartment
+        basis: page
+        source: trakke-storr-25l
+        read: '2026-12-31'
+        quote: External Laptop Access
+      laptop_fits:
+        value:
+          inches: 16
+          device: laptop
+        basis: ours
+        decided: '2026-12-31'
+        looked_at:
+          - trakke-storr-25l
+          - pack-hacker-trakke-storr-25l
+      zips:
+        - words: YKK AquaGuard zips
+          basis: page
+          source: trakke-storr-25l
+          read: '2026-12-31'
+          quote: YKK Aquaguard water-resistant zippers
+      max_load: null
+      hip_belt:
+        value: none
+        basis: ours
+        decided: '2026-12-31'
+        looked_at:
+          - trakke-storr-25l
+          - pack-hacker-trakke-storr-25l
+      load_lifters: null
+      frame_sheet: null
+      bottle_pockets:
+        value:
+          count: 2
+          kind: external
+        basis: ours
+        decided: '2026-12-31'
+        looked_at:
+          - trakke-storr-25l
+      hidden_pocket: null
+      luggage_pass_through: null
+features:
+  - id: trakke-storr-25l-feature-1
+    text: Clip the sling inside to keep small things together, or wear it by itself.
+    scope: design
+    status: draft
+    sources:
+      - trakke-storr-25l
+    applies_to:
+      - trakke-storr-25l-waxed-canvas
+  - id: trakke-storr-25l-feature-2
+    text: You can reach your laptop from outside without opening the main compartment.
+    scope: design
+    status: draft
+    sources:
+      - trakke-storr-25l
+    applies_to:
+      - trakke-storr-25l-waxed-canvas
+  - id: trakke-storr-25l-feature-3
+    text: The side pockets for bottles close by themselves.
+    scope: design
+    status: draft
+    sources:
+      - trakke-storr-25l
+    applies_to:
+      - trakke-storr-25l-waxed-canvas
+  - id: trakke-storr-25l-feature-4
+    text: The canvas can be waxed again to keep the weather out.
+    scope: material
+    status: draft
+    sources:
+      - trakke-aftercare
+      - trakke-sustainability
+    applies_to:
+      - trakke-storr-25l-waxed-canvas
+claims:
+  - id: ts25-pro-1
+    kind: pro
+    text: The size works for both daily carry and short trips.
+    voice: reviewers
+    support: two reviews
+    scope: design
+    basis: review
+    sources:
+      - pack-hacker-trakke-storr-25l
+      - danny-packs-trakke-storr-25l
+    observed_on: []
+    status: draft
+    from_build:
+      label: From reviews of the earlier Storr 2.0
+      generation: Storr 2.0; the bag on sale is the MK3
+      size: Same size, 25 L
+      fabric: Dry-finish waxed canvas
+      found: Pack Hacker lists the 2.0 at 30 x 50 x 14 cm and 25 L, the figures Trakke prints for the MK3.
+      decided: '2026-12-31'
+    source_notes:
+      - source: pack-hacker-trakke-storr-25l
+        version: Storr 2.0
+        about: The earlier 25 L Storr, in black, in October 2023. Affiliate links.
+      - source: danny-packs-trakke-storr-25l
+        version: Storr 2.0
+        about: The earlier 25 L Storr, in October 2023. A short written summary beside a video. Affiliate links.
+    evidence:
+      status: supported
+      note: 'Pack Hacker: ''a happy medium between a day bag and a larger travel pack''. Danny Packs: ''25L is a
+        versatile size for EDC and minimal travel''.'
+      checked: '2026-12-31'
+      method: A separate checker opened the review and checked the words against it.
+  - id: ts25-con-1
+    kind: con
+    text: There’s no chest strap.
+    voice: reviewers
+    support: one review
+    scope: design
+    basis: review
+    sources:
+      - pack-hacker-trakke-storr-25l
+    observed_on: []
+    status: draft
+    from_build:
+      label: From a review of the earlier Storr 2.0
+      generation: Storr 2.0; the bag on sale is the MK3
+      size: Same size, 25 L
+      fabric: Dry-finish waxed canvas
+      found: Trakke's current photos of the MK3, worn and from the side, show no chest strap.
+      decided: '2026-12-31'
+    source_notes:
+      - source: pack-hacker-trakke-storr-25l
+        version: Storr 2.0
+        about: The earlier 25 L Storr, in black, in October 2023. Affiliate links.
+    evidence:
+      status: supported
+      note: 'Pack Hacker: ''There is no sternum strap or hip belt, which feels fine on the 25-liter model we have
+        on hand.'''
+      checked: '2026-12-31'
+      method: A separate checker opened the review and checked the words against it.
