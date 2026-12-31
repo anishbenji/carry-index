@@ -989,10 +989,10 @@
   },
   {
     "airline": "Enter Air",
-    "checked": "2026-11-13",
-    "evidence": "9afa5157abd39dced9eff075bda28bc18afbfb3ef357b3435b1fdd31ad7d9ef1",
+    "checked": "2026-12-31",
+    "evidence": "bdf5b74215c7c779ebe66b6c07d7401e5acb3a7f15be55074b28e744a928f257",
     "co": {
-      "size": "",
+      "size": "FAQ also gives 55 × 40 × 25 cm",
       "weight": ""
     },
     "pi": {
@@ -1379,8 +1379,8 @@
   },
   {
     "airline": "Jeju Air",
-    "checked": "2026-11-13",
-    "evidence": "2145205c9256d3b9f6b1a20d1e292c663e40135be3fff2ec72ac39200b7739b0",
+    "checked": "2026-12-31",
+    "evidence": "6b2dd0fd26ea5f45cc1f4e83666beb207e97e03a20ab81e50c9e3bcfd990a25f",
     "co": {
       "size": "",
       "weight": ""
@@ -1445,14 +1445,14 @@
   },
   {
     "airline": "Jin Air",
-    "checked": "2026-11-13",
-    "evidence": "53df9c8208d0ddc54f32d7b0af87025f4344e4c6b380b737383647a2e18b8df1",
+    "checked": "2026-12-31",
+    "evidence": "4757b01a3e077fbc543e8f80e21e526b6504f1e8669f39d3533e53ad14a17c81",
     "co": {
       "size": "",
-      "weight": ""
+      "weight": "12 kg on routes between Jeju and Gimpo, Cheongju, Gwangju or Busan"
     },
     "pi": {
-      "size": "",
+      "size": "under the seat",
       "weight": ""
     }
   },

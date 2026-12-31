@@ -980,19 +980,44 @@
    }
   },
   "personal": {
-   "dims_cm": null,
+   "dims_cm": [
+    40,
+    30,
+    15
+   ],
    "linear_cm": null,
    "weight_kg": null,
    "underSeatOnly": false,
-   "allowed": true
+   "allowed": true,
+   "units": {
+    "printed": {
+     "d": [
+      "metric"
+     ],
+     "l": null,
+     "kg": null
+    },
+    "d_in": [
+     15.7,
+     11.8,
+     5.9
+    ],
+    "l_in": null,
+    "lb": null,
+    "converted": [
+     "d_in"
+    ],
+    "read": "2026-12-31",
+    "from": "page"
+   }
   },
   "combined_kg": null,
   "fareNote": "",
   "source": "https://help.enterair.pl/faq-bagaz/",
-  "quote": "maksymalny limit dla bagażu podręcznego wynosi 5 kg (suma trzech wymiarów nie może przekraczać 115 cm, np. 55x40x20 cm)",
-  "checked": "2026-11-13",
+  "quote": "Podczas rejsów Enter Air standardowo maksymalny limit dla bagażu podręcznego wynosi 5 kg (suma trzech wymiarów nie może przekraczać 115 cm, np. 55x40x20 cm) … dla wszystkich taryf bagaż podręczny jest ograniczony do 1 sztuki bagażu podręcznego (o maksymalnych wymiarach 55x40x25 cm i wadze nieprzekraczającej 5 kg) i 1 sztuki wyposażenia osobistego (…) (o maksymalnych wymiarach 40x30x15 cm)",
+  "checked": "2026-12-31",
   "status": "verified",
-  "by": "manual (apply.mjs)"
+  "by": "manual (Chrome reading)"
  },
  {
   "name": "Fiji Airways",
@@ -2815,6 +2840,174 @@
   "quote": "Must not exceed the size of 55x40x25 cm … The above additional items, unless otherwise specified, in packed form shall not exceed 5 kg in weight and 40x30x10 cm in size. … Chrome note: 10 kg in Economy, 1 piece; Business 2 pieces of 10 kg; charter flights 5 kg",
   "checked": "2026-12-30",
   "status": "verified",
+  "by": "manual (Chrome reading)"
+ },
+ {
+  "name": "Jeju Air",
+  "region": [
+   "Asia"
+  ],
+  "carryOn": {
+   "dims_cm": [
+    55,
+    40,
+    20
+   ],
+   "linear_cm": null,
+   "weight_kg": null,
+   "units": {
+    "printed": {
+     "d": [
+      "metric"
+     ],
+     "l": null,
+     "kg": null
+    },
+    "d_in": [
+     21.7,
+     15.7,
+     7.9
+    ],
+    "l_in": null,
+    "lb": null,
+    "converted": [
+     "d_in"
+    ],
+    "read": "2026-11-14",
+    "from": "quote"
+   }
+  },
+  "personal": {
+   "dims_cm": [
+    40,
+    30,
+    15
+   ],
+   "linear_cm": null,
+   "weight_kg": null,
+   "underSeatOnly": false,
+   "allowed": true,
+   "units": {
+    "printed": {
+     "d": [
+      "metric"
+     ],
+     "l": null,
+     "kg": null
+    },
+    "d_in": [
+     15.7,
+     11.8,
+     5.9
+    ],
+    "l_in": null,
+    "lb": null,
+    "converted": [
+     "d_in"
+    ],
+    "read": "2026-12-31",
+    "from": "page"
+   }
+  },
+  "combined_kg": 10,
+  "fareNote": "",
+  "source": "https://www.jejuair.net/en/linkService/boardingProcessGuide/cabinBaggage.do",
+  "quote": "Carry-on baggage and personal items combined must not exceed 10KG (22lbs). … Carry-on luggage up to 21 inches (dimensions not exceeding 40 x 20 x 55 CM) … Personal belongings: Within 40CM x 30CM x 15CM",
+  "checked": "2026-12-31",
+  "status": "verified",
+  "seedDiff": "Not in seed.",
+  "combinedUnits": {
+   "printed": {
+    "kg": [
+     "metric",
+     "imperial"
+    ]
+   },
+   "lb": 22,
+   "converted": [],
+   "read": "2026-11-14",
+   "from": "quote"
+  },
+  "by": "manual (Chrome reading)"
+ },
+ {
+  "name": "Jin Air",
+  "region": [
+   "Asia"
+  ],
+  "carryOn": {
+   "dims_cm": [
+    55,
+    40,
+    20
+   ],
+   "linear_cm": 115,
+   "weight_kg": 10,
+   "units": {
+    "printed": {
+     "d": null,
+     "l": [
+      "metric"
+     ],
+     "kg": [
+      "metric"
+     ]
+    },
+    "d_in": [
+     21.7,
+     15.7,
+     7.9
+    ],
+    "l_in": 45.3,
+    "lb": 22,
+    "converted": [
+     "d_in",
+     "l_in",
+     "lb"
+    ],
+    "read": "2026-11-14",
+    "from": "quote"
+   }
+  },
+  "personal": {
+   "dims_cm": [
+    40,
+    30,
+    15
+   ],
+   "linear_cm": null,
+   "weight_kg": null,
+   "underSeatOnly": true,
+   "allowed": true,
+   "units": {
+    "printed": {
+     "d": [
+      "metric"
+     ],
+     "l": null,
+     "kg": null
+    },
+    "d_in": [
+     15.7,
+     11.8,
+     5.9
+    ],
+    "l_in": null,
+    "lb": null,
+    "converted": [
+     "d_in"
+    ],
+    "read": "2026-12-31",
+    "from": "page"
+   }
+  },
+  "combined_kg": null,
+  "fareNote": "",
+  "source": "https://www.jinair.com/ready/carryBaggage",
+  "quote": "Weight: Up to 10kg ※ 12kg Carry-on Baggage Allowance - Domestic Routes: Gimpo/Cheongju/Gwangju/Busan–Jeju … Sum of three dimensions up to 115cm, with individual dimensions not exceeding 40cm in width, 20cm in depth, and 55cm in height (Including handles and wheels) … one laptop bag, briefcase, or handbag that can fit under the seat in front of you is permitted (within 40 cm × 30 cm × 15 cm)",
+  "checked": "2026-12-31",
+  "status": "verified",
+  "seedDiff": "Not in seed.",
   "by": "manual (Chrome reading)"
  }
 ]
