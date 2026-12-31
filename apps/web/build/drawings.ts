@@ -4,9 +4,8 @@ import { inputReader, RepoInputError } from "../../../packages/deploy/src/repo-r
 import { DRAWN_HEIGHTS, ISO_SHARES, STATE_LENGTHS } from "../src/drawing-decisions.ts";
 import { checkDrawnSizes } from "../src/drawing-scale.ts";
 import { setKey } from "../src/drawing-sets.ts";
-import type { Body, Drawing, DrawingSet, PageSet, Tilt, ViewBox } from "../src/drawings.ts";
+import type { Body, Drawing, DrawingSet, PageSet, ViewBox } from "../src/drawings.ts";
 import {
-  bodyTilt,
   checkBody,
   checkBodyEdges,
   drawingClass,
@@ -1099,26 +1098,14 @@ function drawnSets(
  * A view as the page draws it, in the part `trim` of its committed frame `whole`: its body exactly as tall as its height
  * line, and where that body's base and middle stand in the part.
  */
-function trimmedDrawing(
-  src: string,
-  whole: ViewBox,
-  trim: ViewBox,
-  { body, tilt }: { body?: Body | undefined; tilt?: Tilt } = {},
-): Drawing {
+function trimmedDrawing(src: string, whole: ViewBox, trim: ViewBox, body?: Body): Drawing {
   const [left, top] = [trim[0] - whole[0], trim[1] - whole[1]];
   const [, , width, height] = trim;
   const drawing: Drawing = { src, width, height, scale: height / (body ? body.bottom - body.top : whole[3]) };
-  if (tilt) {
-    // Its body was measured turned about the middle of the committed frame, and its lines turn about this one's.
-    const turn = (tilt.angle * Math.PI) / 180;
-    const [x, y] = [whole[2] / 2 - left - width / 2, whole[3] / 2 - top - height / 2];
-    drawing.tilt = {
-      ...tilt,
-      base: (tilt.base * whole[3] + y * Math.cos(turn) - x * Math.sin(turn)) / height,
-      middle: (tilt.middle * whole[3] + x * Math.cos(turn) + y * Math.sin(turn)) / height,
-    };
-  } else if (body && body.angle === undefined) drawing.below = Math.max(0, top + height - body.bottom);
-  if (body) drawing.middle = body.middle - left;
+  if (body) {
+    drawing.below = Math.max(0, top + height - body.bottom);
+    drawing.middle = body.middle - left;
+  }
   return drawing;
 }
 
@@ -1277,8 +1264,7 @@ export function loadDrawings(
         } else if (view === "packed") set.packed = trimmedDrawing(src, viewBox, trim);
         else {
           if (body) checkBody(body, view, viewBox);
-          const tilt = body && bodyTilt(body, viewBox, published);
-          set[view] = trimmedDrawing(src, viewBox, trim, { body, ...(tilt && { tilt }) });
+          set[view] = trimmedDrawing(src, viewBox, trim, body);
           if (view === (isApproved("iso") ? "iso" : "front")) pictures.set(src, inRawFrame(text, row));
         }
       } catch (error) {

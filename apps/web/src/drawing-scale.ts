@@ -162,7 +162,7 @@ export function lineOver(
   builds: readonly Pick<PublicBuild, "dimensionsMm">[],
 ): number {
   const [view, drawing] = row.at(-1) ?? [];
-  if (!drawing || view === "iso" || drawing.tilt) return 0;
+  if (!drawing || view === "iso") return 0;
   const longest = Math.max(0, ...builds.map((b) => b.dimensionsMm?.[view === "side" ? "depth" : "width"] ?? 0));
   const end = viewMiddle(drawing, bodyPx) + (longest * pxPerMm) / 2;
   return Math.max(0, Math.ceil(end - viewSize(drawing, bodyPx).width));
@@ -171,69 +171,15 @@ export function lineOver(
 /** The width a row's views take: their own, and the room a ¾ or a back's height line keeps from the view before it. */
 export const rowWidth = (row: readonly [string, Drawing][], size: DrawnSize): number =>
   row.reduce((sum, [view, drawing], i) => {
-    const before = i === 0 || drawing.tilt ? 0 : view === "iso" ? DRAWING_ISO_GAP : view === "back" ? RULE_ROOM : 0;
+    const before = i === 0 ? 0 : view === "iso" ? DRAWING_ISO_GAP : view === "back" ? RULE_ROOM : 0;
     return sum + viewWidth(view, drawing, size) + before;
   }, 0);
 
-/** One of a tilted view's lines: its middle, in px from the image's top left, and its label's turn in degrees. */
-export interface TiltedLine {
-  x: number;
-  y: number;
-  turn: number;
-}
+/** The width a view's image takes in its row. */
+export const viewWidth = (view: string, drawing: Drawing, size: DrawnSize): number =>
+  viewSize(drawing, drawnHeight(view, size)).width;
 
-/**
- * Where a tilted view's lines run, as long as the sizes they state: the width line under the bag along its long edge, the
- * height line square to it past the bag's lower end, each label outside its line. `room` is how far the lines pass the
- * image. Undefined for a level view.
- */
-export function tiltedLines(
-  drawing: Drawing,
-  { bodyPx, linePx }: Pick<DrawnSize, "bodyPx" | "linePx">,
-): { width: TiltedLine; height: TiltedLine; room: { left: number; right: number; bottom: number } } | undefined {
-  const { tilt } = drawing;
-  if (!tilt) return undefined;
-  const image = viewSize(drawing, bodyPx);
-  const cos = Math.cos((tilt.angle * Math.PI) / 180);
-  const sin = Math.sin((tilt.angle * Math.PI) / 180);
-  // From a point seen level, px from the image's middle, back to the image as drawn.
-  const drawn = (along: number, down: number) => ({
-    x: image.width / 2 + along * cos - down * sin,
-    y: image.height / 2 + along * sin + down * cos,
-  });
-  const lower = Math.sign(tilt.angle);
-  const middle = tilt.middle * image.height;
-  const base = tilt.base * image.height;
-  const reach = (tilt.span * linePx) / 2;
-  // In shares of the bag's height, so a small drawing keeps its proportions. A sling's strap ends pass its stated width.
-  const under = base + 0.1 * linePx;
-  const beside = middle + lower * (reach + 0.2 * linePx);
-  const ends = [
-    drawn(middle - reach, under),
-    drawn(middle + reach, under),
-    drawn(beside, base - (bodyPx + linePx) / 2),
-    drawn(beside, base - (bodyPx - linePx) / 2),
-  ];
-  // With the thickness of a line, which its turn puts on either side.
-  const past = (by: readonly number[]) => Math.ceil(Math.max(0, ...by.map((px) => px + 1)));
-  return {
-    width: { ...drawn(middle, under), turn: tilt.angle },
-    height: { ...drawn(beside, base - bodyPx / 2), turn: tilt.angle - lower * 90 },
-    room: {
-      left: past(ends.map(({ x }) => -x)),
-      right: past(ends.map(({ x }) => x - image.width)),
-      bottom: past(ends.map(({ y }) => y - image.height)),
-    },
-  };
-}
-
-/** The width a view takes in its row: its image's, and what a tilted view's lines add beside it. */
-export function viewWidth(view: string, drawing: Drawing, size: DrawnSize): number {
-  const room = tiltedLines(drawing, size)?.room;
-  return viewSize(drawing, drawnHeight(view, size)).width + (room ? room.left + room.right : 0);
-}
-
-/** How far a view's ink hangs under its body's base at `heightPx`, in px: 0 for a ¾ or a tilted view. */
+/** How far a view's ink hangs under its body's base at `heightPx`, in px: 0 for a ¾. */
 export const viewHang = (drawing: Drawing, heightPx: number): number =>
   Math.round(((drawing.below ?? 0) * viewSize(drawing, heightPx).height) / drawing.height);
 

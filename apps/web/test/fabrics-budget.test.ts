@@ -19,8 +19,6 @@ import * as inputs from "../build/load-site.ts";
 import { contentPages, loadContent } from "../build/notes.ts";
 import { CSS_BUDGET_BYTES } from "../build/site.ts";
 import { loadRenderer } from "../build/static-site.ts";
-import { openingKey } from "../src/drawing-sets.ts";
-import { tiltedCss } from "../src/drawings.ts";
 import { backpackFallbacks } from "../src/routes.ts";
 import config, { siteOptions } from "../vite.config.ts";
 import { shareDrawings } from "./share-drawings.ts";
@@ -202,11 +200,11 @@ it("keeps /sources/makers within its budget at 500 bags, and lists each under ev
 
 /**
  * The two real backpacks outside UHMWPE that add the most to a list: each one's card as built, with the sizes its
- * drawings are given in it, and its rules in the sheet, compressed.
+ * drawings are given in it, compressed.
  */
 function heaviest(): string[] {
   if (!real) throw new Error("the real site was not built first");
-  const { catalogue, drawings } = real;
+  const { catalogue } = real;
   const all = catalogue.models.filter(isBackpack);
   const listed = new Set(fabricLists(catalogue.models)[0]?.models.map(({ slug }) => slug));
   const cards = new Map(
@@ -226,7 +224,7 @@ function heaviest(): string[] {
     .map((model) => {
       const card = cards.get(model.slug);
       if (!card) throw new Error(`${model.slug}: no card on the built backpacks pages`);
-      return { slug: model.slug, size: compressed(card + tiltedCss([drawings.sets[openingKey(model)]])).gzip };
+      return { slug: model.slug, size: compressed(card).gzip };
     })
     .sort((a, b) => b.size - a.size)
     .slice(0, 2)
