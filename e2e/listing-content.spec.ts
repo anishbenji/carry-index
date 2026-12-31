@@ -8,7 +8,7 @@ import { cardFigures } from "./card-figures.ts";
 import { bagPageFixture, comparisonFixture } from "./comparison-fixture.ts";
 import { exportedDrawingSets, exportedModels, setPanel } from "./drawing-catalogue.ts";
 import { ONE_PAGE_LIST } from "./one-page.ts";
-import { cardPages, comparisonOf, onlySplit, splitPages, watch } from "./ready.ts";
+import { cardPages, comparisonOf, gotoReady, onlySplit, splitPages, watch } from "./ready.ts";
 
 const LISTING = "/backpacks/uhmwpe";
 
@@ -294,7 +294,8 @@ test("every approved listing view loads in order on scroll and bag drawings load
     Object.entries(sets).find(([key, set]) => set.side && set.back && set.iso && !setPanel(key)) ?? [];
   const sideSrc = set?.side?.src;
   if (!slug || !sideSrc) throw new Error("Expected a bag with a side, a back and a ¾ drawing");
-  await page.goto(`/bags/${slug}`);
+  // The page's script, not Chrome, brings a drawing that partly shows into the row, so the Tab below waits for it.
+  await gotoReady(page, `/bags/${slug}`);
   await page.locator(`img[src="${sideSrc}"]`).scrollIntoViewIfNeeded();
   await expect.poll(() => fetched.has(sideSrc)).toBe(true);
   const back = page.locator('img[src*="-sketch-back.svg?v="]');
