@@ -188,7 +188,11 @@ describe("T3 only allow-listed files upload", () => {
     const accepted = ["2", "9", "10", "123"].map((n) => `fabrics/example-makers/page/${n}.html`);
     expect(await problemsFor(Object.fromEntries(accepted.map((path) => [path, HTML])))).toEqual([]);
     const refused = [
+      "fabrics/-example-makers/page/2.html",
       "fabrics/-makers.html/page/2.html",
+      "fabrics/-makers/page/2.html",
+      "fabrics/example--makers/page/2.html",
+      "fabrics/example--one-makers/page/2.html",
       "fabrics/example-makers/compare.html",
       "fabrics/example-makers/page/-2.html",
       "fabrics/example-makers/page/0.html",
