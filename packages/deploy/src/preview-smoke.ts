@@ -32,6 +32,15 @@ const fallbackPages = (dir: string) =>
   readdirSync(dir, { recursive: true, encoding: "utf8" })
     .filter((file) => BACKPACK_FALLBACK_FILE.test(file))
     .map((file) => `/${file.slice(0, -".html".length)}`);
+/** The fabrics' makers' pages this build has, each of which may run on to numbered pages. */
+const makersPages = (dir: string) => {
+  const fabrics = join(dir, "fabrics");
+  if (!existsSync(fabrics)) return [];
+  return readdirSync(fabrics)
+    .filter((file) => file.endsWith("-makers.html"))
+    .sort()
+    .map((file) => `/fabrics/${file.slice(0, -".html".length)}`);
+};
 function builtPages(dir: string) {
   return [...pages, ...combinedLists(dir), ...fallbackPages(dir)];
 }
@@ -155,7 +164,7 @@ export async function smoke(dir: string, origin: string, read: Read, mainRedirec
     count++;
   }
 
-  for (const list of ["/bags", "/backpacks", ...combinedLists(dir)]) {
+  for (const list of ["/bags", "/backpacks", ...combinedLists(dir), ...makersPages(dir)]) {
     let next = 2;
     while (built(dir, `${list}/page/${next}`) || redirects.includes(`${list}/page/${next} `)) next++;
     const missing = await read(new URL(`${list}/page/${next}`, origin));

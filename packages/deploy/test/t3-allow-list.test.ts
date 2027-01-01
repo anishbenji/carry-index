@@ -184,6 +184,30 @@ describe("T3 only allow-listed files upload", () => {
     );
   });
 
+  test("T3 a fabric's makers' page takes numbered pages from 2 up, and no other fabric page does", async () => {
+    const accepted = ["2", "9", "10", "123"].map((n) => `fabrics/example-makers/page/${n}.html`);
+    expect(await problemsFor(Object.fromEntries(accepted.map((path) => [path, HTML])))).toEqual([]);
+    const refused = [
+      "fabrics/-makers.html/page/2.html",
+      "fabrics/example-makers/compare.html",
+      "fabrics/example-makers/page/-2.html",
+      "fabrics/example-makers/page/0.html",
+      "fabrics/example-makers/page/02.html",
+      "fabrics/example-makers/page/1.html",
+      "fabrics/example-makers/page/2/index.html",
+      "fabrics/example-makers/page/2x.html",
+      "fabrics/example-makers/page/two.html",
+      "fabrics/example/page/2.html",
+      "fabrics/example/x-makers/page/2.html",
+      "fabrics/makers/page/2.html",
+      "journal/example-makers/page/2.html",
+      "x/fabrics/example-makers/page/2.html",
+    ];
+    expect(await problemsFor(Object.fromEntries(refused.map((path) => [path, HTML])))).toEqual(
+      refused.map((path) => ({ path, rule: "no-matching-row" })),
+    );
+  });
+
   test("T3 the reviewed WOFF2 font in assets/ is accepted (ADR-0050: one self-hosted font file)", async () => {
     expect(await problemsFor({ "assets/example-latin-AbCd_9-z.woff2": REVIEWED_FONT })).toEqual([]);
   });
