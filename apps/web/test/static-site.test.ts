@@ -1175,14 +1175,27 @@ describe("staticSite", () => {
     for (const [id, family] of Object.entries(families)) {
       // These bags have a page of their own.
       const own = id === "nylon" || id === "x-pac" || id === "ultra" || id === "polyester";
-      const doc = parse(`fabrics/${id}${own ? "-makers" : ""}.html`);
-      const list = [...doc.querySelectorAll(own ? "main h2, main li" : "section:has(> h2#fabric-bags) :is(h3, li)")];
+      // A makers' page is cut into as many numbered pages as its bags need.
+      const docs = [parse(`fabrics/${id}${own ? "-makers" : ""}.html`)];
+      while (own && sources.has(`fabrics/${id}-makers/page/${docs.length + 1}.html`))
+        docs.push(parse(`fabrics/${id}-makers/page/${docs.length + 1}.html`));
+      const opened = new Map<string, string>();
+      const list = docs.flatMap((doc, at) => {
+        const all = [...doc.querySelectorAll(own ? "main h2, main li" : "section:has(> h2#fabric-bags) :is(h3, li)")];
+        const end = all.findIndex((el) => el.id === "fabric-bags");
+        const path = `/fabrics/${id}-makers${at === 0 ? "" : `/page/${at + 1}`}`;
+        return (end === -1 ? all : all.slice(0, end)).map((el) => ({ el, path }));
+      });
       const makers: string[] = [];
       const rows: { row: string; text: string; label: string | null; before: string; after: string }[] = [];
-      for (const el of list) {
-        if (el.id === "fabric-bags") break;
+      let section = "";
+      for (const { el, path } of list) {
         if (el.tagName !== "LI") {
-          makers.push(el.textContent ?? "");
+          // A maker with more bags than a page holds is named again on the next page.
+          if (makers.at(-1) !== el.textContent) makers.push(el.textContent ?? "");
+          section = `${path}#${el.id}`;
+          sections.set(section, []);
+          if (!opened.has(el.textContent ?? "")) opened.set(el.textContent ?? "", section);
           continue;
         }
         const style = el.querySelector("strong")?.textContent?.replace(/:$/, "");
@@ -1192,6 +1205,7 @@ describe("staticSite", () => {
           nodes.findIndex((node) => node.nodeType === 3 && node.textContent?.includes(" Used on ")) + 1,
         );
         for (const a of bags.filter((node) => node.nodeName === "A") as Element[]) {
+          sections.get(section)?.push(a.getAttribute("href")?.replace(/#.*/, "") ?? "");
           rows.push({
             row: `${makers.at(-1)} | ${style} | ${a.getAttribute("href")}`,
             text: a.textContent ?? "",
@@ -1256,32 +1270,30 @@ describe("staticSite", () => {
       }
       listedOn.set(id, [...new Set(rows.map(({ row }) => row.split(" | ")[2]?.replace(/#.*/, "") ?? ""))]);
       if (!own) continue;
-      for (const h2 of doc.querySelectorAll("main h2:not(#fabric-bags, #sources)")) {
-        const under = rows.filter(({ row }) => row.startsWith(`${h2.textContent} | `));
-        const hrefs = under.map(({ row }) => row.split(" | ")[2]?.replace(/#.*/, "") ?? "");
-        sections.set(`/fabrics/${id}-makers#${h2.id}`, hrefs);
-      }
       // The note names each maker, and each name opens that maker on the page.
       const links = [...parse(`fabrics/${id}.html`).querySelectorAll("h2:is(#makers, #house) + p a")];
       expect(
         links.map((a) => [a.textContent, a.getAttribute("href")]),
         id,
-      ).toEqual(
-        [...doc.querySelectorAll("main h2:not(#fabric-bags, #sources)")].map((h2) => [
-          h2.textContent,
-          `/fabrics/${id}-makers#${h2.id}`,
-        ]),
-      );
+      ).toEqual([...opened]);
     }
-    // A bag page's fabric opens a note that lists the bag, itself or on its makers page, or its maker's section there.
+    // A bag page's fabric opens a note that lists the bag, itself or on its makers page, or its maker's section there,
+    // on the numbered page that lists the bag.
     for (const m of models) {
+      const cells = [...parse(`bags/${m.slug}.html`).querySelectorAll(".specs dt")].filter(
+        (dt) => dt.textContent === "Fabric",
+      );
+      const shown = cells.flatMap((dt) => [...(dt.nextElementSibling?.querySelectorAll("a") ?? [])]);
       for (const b of m.builds) {
         for (const f of b.shellFabrics) {
-          const path = bagFabricPath(f.style, b);
-          const id = path?.match(/^\/fabrics\/([a-z-]+)/)?.[1];
-          if (path === undefined || id === undefined) continue;
-          const bags = id.endsWith("-makers") ? sections.get(path) : listedOn.get(id);
-          expect(bags, `${m.slug} ${b.slug} ${id}`).toContain(bagHref(m));
+          if (bagFabricPath(f.style, b) === undefined) continue;
+          const where = `${m.slug} ${b.slug} ${f.style}`;
+          const paths = shown.filter((a) => a.textContent === f.style).map((a) => a.getAttribute("href") ?? "");
+          expect(paths.length, where).toBeGreaterThan(0);
+          for (const path of paths) {
+            const bags = sections.get(path) ?? listedOn.get(/^\/fabrics\/([a-z-]+)/.exec(path)?.[1] ?? "");
+            expect(bags, `${where} ${path}`).toContain(bagHref(m));
+          }
         }
       }
     }

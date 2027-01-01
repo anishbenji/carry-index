@@ -13,7 +13,8 @@ import {
 import { fabricGrade, formatFabric, NNBSP } from "./format.ts";
 import { cardKeys, figuresText, makerLine, singleCurrency } from "./listing-view.ts";
 import { VolumeSpread, WeightSpread } from "./measures.tsx";
-import { bagPath, bagsPagePath, versionPath } from "./routes.ts";
+import { PageLinks } from "./PageLinks.tsx";
+import { BAGS_PATH, bagPath, bagsPagePath, versionPath } from "./routes.ts";
 import { NO_VOLUME } from "./scripts/listing-rules.ts";
 import { formatPounds } from "./scripts/units.ts";
 import { isEstimated, modelSummary, poundsOf, statusText, versionName, volumeRange } from "./view.ts";
@@ -169,17 +170,7 @@ export function BagsPage(props: {
         </For>
       </div>
       <Show when={pages.length > 1}>
-        <nav aria-label="Bag pages" data-pages>
-          <For each={pages.map((_, i) => i + 1)}>
-            {(n) => (
-              <>
-                <a href={bagsPagePath(n)} aria-current={n === number ? "page" : undefined}>
-                  Page {n}
-                </a>{" "}
-              </>
-            )}
-          </For>
-        </nav>
+        <PageLinks label="Bag pages" base={BAGS_PATH} count={pages.length} number={number} />
       </Show>
     </>
   );
