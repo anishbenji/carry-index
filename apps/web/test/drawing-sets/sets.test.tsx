@@ -6,18 +6,19 @@ import { sitePages } from "../../build/site.ts";
 import { BackpacksPage } from "../../src/BackpacksPage.tsx";
 import { cardHrefs } from "../../src/Card.tsx";
 import { combinedListings } from "../../src/directory.ts";
-import { drawingPanels, openingKey, pagePanels, setKey } from "../../src/drawing-sets.ts";
+import { drawingPanels, openingKey, pagePanels } from "../../src/drawing-sets.ts";
 import type { DrawingSet, PageSet } from "../../src/drawings.ts";
 import { BagPage } from "../../src/pages.tsx";
 import { sayBuild } from "../../src/scripts/controls-dom.ts";
 import { CATALOGUE } from "../fixtures.ts";
-import { LENGTHS, ONE_SET_BAGS, SET_BAGS, SETS, STATE_BAG, STATELESS_BAG } from "./bags.ts";
+import { LENGTHS, LEVELS_BAG, ONE_SET_BAGS, SET_BAGS, SETS, STATE_BAG, STATELESS_BAG } from "./bags.ts";
 
 const [pack, , pouch] = SET_BAGS as [PublicModel, PublicModel, PublicModel];
 const all = Object.entries(SETS).map(([key, { code, size, views }]) => {
   const view = (name: string, width: number) => ({ src: `/drawings/${code}/${name}.svg`, width, height: size[0] });
   const limit = code.includes("pouch") ? 300 : 600;
   if (views?.[0] === "three-quarter") return [key, { limit, lengthMm: LENGTHS[code], iso: view("iso", size[1]) }];
+  if (views?.[0] === "side") return [key, { limit, lengthMm: LENGTHS[code], side: view("side", size[2]) }];
   return [
     key,
     {
@@ -30,8 +31,7 @@ const all = Object.entries(SETS).map(([key, { code, size, views }]) => {
     },
   ];
 });
-const isState = ([key]: (typeof all)[number]) =>
-  STATE_BAG.drawings.some((row) => row.state && key === setKey(STATE_BAG.slug, row));
+const isState = ([key]: (typeof all)[number]) => LENGTHS[SETS[String(key)]?.code ?? ""] !== undefined;
 const sets: Record<string, DrawingSet> = Object.fromEntries(all.filter((entry) => !isState(entry)));
 const states: Record<string, PageSet> = Object.fromEntries(all.filter(isState));
 const text = (el: Element | null | undefined) => el?.textContent?.replace(/\s+/g, " ").trim();
@@ -187,6 +187,36 @@ it("draws a bag's other states on its page after its own set, at its scale, and 
   });
 });
 
+it("draws a bag's expanded sides after its usual drawings, smallest first, as tall as its own side", () => {
+  mount(bagPage(LEVELS_BAG), (doc) => {
+    const [own, ...levels] = panelsOf(doc);
+    expect(own?.caption).toMatch(/^30.L · to scale, 10 cm grid$/);
+    expect(levels.map(({ caption, sizes }) => [caption, sizes])).toEqual([
+      [expect.stringMatching(/^38.L$/), []],
+      [expect.stringMatching(/^46.L$/), []],
+    ]);
+    const sides = [...doc.querySelectorAll(".media .view-side img")];
+    expect(sides.map((img) => img.getAttribute("alt"))).toEqual([
+      expect.stringMatching(/^Line-art sketch of the Example Zip Pack, 30.L, side view$/),
+      expect.stringMatching(/^Line-art sketch of the Example Zip Pack, 38.L, side view$/),
+      expect.stringMatching(/^Line-art sketch of the Example Zip Pack, 46.L, side view$/),
+    ]);
+    expect(new Set(sides.map((img) => img.getAttribute("height"))).size).toBe(1);
+    const widths = sides.map((img) => Number(img.getAttribute("width")));
+    expect(widths).toEqual(widths.toSorted((a, b) => a - b));
+  });
+});
+
+it("calls a bag's only expanded side Expanded", () => {
+  const drawings = LEVELS_BAG.drawings.flatMap((row) =>
+    row.state === "46 L" ? [] : [row.state ? { ...row, state: "Expanded" } : row],
+  );
+  const lone = { [`${LEVELS_BAG.slug}#Expanded`]: states[`${LEVELS_BAG.slug}#38 L`] as PageSet };
+  const panels = pagePanels({ ...LEVELS_BAG, drawings }, sets, lone);
+  expect(panels.map(({ name }) => name)).toEqual([expect.stringMatching(/^30.L$/), "Expanded"]);
+  expect(panels[1]?.set).toBe(Object.values(lone)[0]);
+});
+
 it("keeps a bag's other states off every list, and off the page of a bag without them", () => {
   const [group] = combinedListings([STATE_BAG]);
   const list = (model: PublicModel) =>
@@ -195,6 +225,8 @@ it("keeps a bag's other states off every list, and off the page of a bag without
       (doc) => doc.body.innerHTML,
     );
   expect(list(STATE_BAG)).toBe(list(STATELESS_BAG));
+  const levelless = { ...LEVELS_BAG, drawings: LEVELS_BAG.drawings.filter(({ state }) => !state) };
+  expect(list(LEVELS_BAG)).toBe(list(levelless));
   expect(openingKey(STATE_BAG)).toBe(STATE_BAG.slug);
   for (const model of [STATELESS_BAG, ...SET_BAGS])
     expect(pagePanels(model, sets, states)).toEqual(drawingPanels(model, sets));

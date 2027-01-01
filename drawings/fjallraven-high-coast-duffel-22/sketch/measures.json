@@ -1,5 +1,5 @@
 {
-  "proportions": { "versions": ["fjallraven-high-coast-duffel-22-recycled-210d"], "reason": "The maker's photo shows the lid domed above the published 20 cm, so the body is taller for its width." },
+  "chosen": { "length": 230, "reason": "The maker's photo shows the lid domed above the published 20 cm. This is the body, measured from that photo by the published width." },
   "front": { "of": "afb4730d", "top": 66, "bottom": 522.6, "middle": 575.3, "left": 78.6, "right": 1072 },
   "side": { "of": "19c4e492", "top": 18.7, "bottom": 447.7, "middle": 366 },
   "back": { "of": "2a13e65f", "top": 72, "bottom": 543.5, "middle": 541 }

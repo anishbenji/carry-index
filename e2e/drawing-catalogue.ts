@@ -111,9 +111,11 @@ export function setDrawings(key: string): PublicModel["drawings"] {
 /** Whether a set is of the bag in another state, whose size no source gives: its panel draws no size line. */
 export const isState = (key: string): boolean => setDrawings(key).some(({ state }) => state !== undefined);
 
-/** The view a set opens with: its front, or a state's ¾ where that is its only drawing. */
-export const firstView = (key: string): "front" | "iso" =>
-  isState(key) && recordedViews(key).join() === "iso" ? "iso" : "front";
+/** The view a set opens with: its front, or a state's ¾ or side where that is its only drawing. */
+export function firstView(key: string): "front" | "side" | "iso" {
+  const [only, ...rest] = isState(key) ? recordedViews(key) : [];
+  return !rest.length && (only === "iso" || only === "side") ? only : "front";
+}
 
 /** The panel a bag's page shows a set in; undefined for a bag with one set, whose panel names no version. */
 export function setPanel(key: string): DrawingPanelSet | undefined {
