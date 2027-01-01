@@ -38,6 +38,7 @@ import type { DrawingPanelSet } from "./drawing-sets.ts";
 import type { DrawingSet } from "./drawings.ts";
 
 import { formatCapacity, formatFabric, formatRange, markEstimate, shownBase, shownFabrics } from "./format.ts";
+import type { MakerSections } from "./listing-view.ts";
 import {
   bagReferences,
   CLASS_NAMES,
@@ -717,6 +718,7 @@ export function BagPage(props: {
   references: PublicCatalogue["references"];
   rank?: BagRank | undefined;
   airlines?: string | undefined;
+  makerSections?: MakerSections | undefined;
 }) {
   const section = TYPE_SECTIONS[props.model.category];
   const s = modelSummary(props.model);
@@ -771,6 +773,7 @@ export function BagPage(props: {
           panels={props.panels}
           rank={props.rank}
           airlines={props.airlines}
+          makerSections={props.makerSections}
         />
       </section>
       <Show when={n > 1}>
