@@ -48,7 +48,7 @@ model:
   photos: []
   reviews: []
   pitch:
-    text: A light backpack for work and overnight trips.
+    text: A light, good-value overnight backpack with a distinctive slanted zip and tote-style handles.
     basis: ours
     decided: '2027-01-01'
     source: bagsmart-paz-23l-backpack
@@ -162,7 +162,7 @@ features:
   - id: bagsmart-paz-23l-backpack-feature-1
     text: The shell is quilted, which gives it a cushioned feel.
     scope: material
-    status: draft
+    status: approved
     sources:
       - bagsmart-paz-23l-backpack
     applies_to:
@@ -180,7 +180,7 @@ claims:
     observed_on: []
     from_build:
       label: From a review that lists a slightly smaller size
-    status: draft
+    status: approved
     source_notes:
       - source: pack-hacker-bagsmart-paz-23l-backpack
         version: Listed as 41.9 × 30 × 11.9 cm
@@ -203,7 +203,7 @@ claims:
     observed_on: []
     from_build:
       label: From a review that lists a slightly smaller size
-    status: draft
+    status: approved
     source_notes:
       - source: pack-hacker-bagsmart-paz-23l-backpack
         version: Listed as 41.9 × 30 × 11.9 cm
@@ -226,7 +226,7 @@ claims:
     observed_on: []
     from_build:
       label: From a review that lists a slightly smaller size
-    status: draft
+    status: approved
     source_notes:
       - source: pack-hacker-bagsmart-paz-23l-backpack
         version: Listed as 41.9 × 30 × 11.9 cm

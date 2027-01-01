@@ -162,7 +162,7 @@ features:
   - id: carryx-personal-duffel-27l-feature-1
     text: A wet pocket keeps toiletries or damp things away from the rest.
     scope: design
-    status: draft
+    status: approved
     sources:
       - carryx-personal-duffel-27l
     applies_to:
@@ -170,7 +170,7 @@ features:
   - id: carryx-personal-duffel-27l-feature-2
     text: The shoulder strap fastens to the bag with magnets when you’re not using it.
     scope: design
-    status: draft
+    status: approved
     sources:
       - carryx-personal-duffel-27l
     applies_to:
@@ -178,7 +178,7 @@ features:
   - id: carryx-personal-duffel-27l-feature-3
     text: The rear laptop sleeve and the bottle pocket both go flat when they’re empty.
     scope: design
-    status: draft
+    status: approved
     sources:
       - carryx-personal-duffel-27l
     applies_to:
@@ -186,7 +186,29 @@ features:
 claims:
   - id: carryx-personal-duffel-27l-pro-1
     kind: pro
-    text: Its boxy shape makes it easy to pack.
+    text: It’s good value for a structured travel duffel.
+    voice: reviewers
+    support: one review
+    scope: design
+    basis: review
+    sources:
+      - pack-hacker-carryx-personal-duffel-27l
+    observed_on:
+      - carryx-personal-duffel-27l-n420d-oxford
+    status: approved
+    source_notes:
+      - source: pack-hacker-carryx-personal-duffel-27l
+        version: null
+        about: Affiliate links.
+    evidence:
+      status: supported
+      note: Pack Hacker calls it inexpensive, and adds that it looks it. Good value is our reading of that. Nomads Nation
+        lists the price without judging it, so it isn’t counted.
+      checked: '2027-01-01'
+      method: Exact wording matched against the text saved on 1 Jan 2027.
+  - id: carryx-personal-duffel-27l-pro-2
+    kind: pro
+    text: It makes the most of the personal item size many US airlines allow.
     voice: reviewers
     support: two reviews
     scope: design
@@ -196,7 +218,7 @@ claims:
       - nomads-nation-carryx-personal-duffel-27l
     observed_on:
       - carryx-personal-duffel-27l-n420d-oxford
-    status: draft
+    status: approved
     source_notes:
       - source: pack-hacker-carryx-personal-duffel-27l
         version: null
@@ -206,10 +228,11 @@ claims:
         about: Affiliate links. The author founded Fyro.
     evidence:
       status: supported
-      note: Both find it easy to pack. Pack Hacker credits the shape; Nomads Nation credits the structure and the wide opening.
+      note: Both say it makes the most of the space and passes as a personal item. Pack Hacker found it fits most major airlines
+        it checked, but not United or Ryanair.
       checked: '2027-01-01'
       method: Exact wording matched against the text saved on 1 Jan 2027.
-  - id: carryx-personal-duffel-27l-pro-2
+  - id: carryx-personal-duffel-27l-pro-3
     kind: pro
     text: It’s better organised than most duffels, with separate pockets inside and out.
     voice: reviewers
@@ -221,7 +244,7 @@ claims:
       - nomads-nation-carryx-personal-duffel-27l
     observed_on:
       - carryx-personal-duffel-27l-n420d-oxford
-    status: draft
+    status: approved
     source_notes:
       - source: pack-hacker-carryx-personal-duffel-27l
         version: null
@@ -246,7 +269,7 @@ claims:
       - nomads-nation-carryx-personal-duffel-27l
     observed_on:
       - carryx-personal-duffel-27l-n420d-oxford
-    status: draft
+    status: approved
     source_notes:
       - source: pack-hacker-carryx-personal-duffel-27l
         version: null
@@ -271,7 +294,7 @@ claims:
       - nomads-nation-carryx-personal-duffel-27l
     observed_on:
       - carryx-personal-duffel-27l-n420d-oxford
-    status: draft
+    status: approved
     source_notes:
       - source: pack-hacker-carryx-personal-duffel-27l
         version: null
@@ -295,7 +318,7 @@ claims:
       - pack-hacker-carryx-personal-duffel-27l
     observed_on:
       - carryx-personal-duffel-27l-n420d-oxford
-    status: draft
+    status: approved
     source_notes:
       - source: pack-hacker-carryx-personal-duffel-27l
         version: null

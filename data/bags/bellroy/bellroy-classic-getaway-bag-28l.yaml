@@ -161,7 +161,7 @@ features:
   - id: bellroy-classic-getaway-bag-28l-feature-1
     text: The rear zip pocket holds a 15-inch laptop in its case, with a slip pocket for your phone.
     scope: design
-    status: draft
+    status: approved
     sources:
       - bellroy-classic-getaway-bag-28l
     applies_to:
@@ -169,7 +169,7 @@ features:
   - id: bellroy-classic-getaway-bag-28l-feature-2
     text: Pop-out pockets inside at each end hold a water bottle or an umbrella.
     scope: design
-    status: draft
+    status: approved
     sources:
       - bellroy-classic-getaway-bag-28l
     applies_to:
@@ -177,7 +177,7 @@ features:
   - id: bellroy-classic-getaway-bag-28l-feature-3
     text: The key clip tucks into a slip pocket when you don’t need it.
     scope: design
-    status: draft
+    status: approved
     sources:
       - bellroy-classic-getaway-bag-28l
     applies_to:
@@ -194,7 +194,7 @@ claims:
       - the-mountainborn-video-bellroy-classic-getaway-bag-28l
     observed_on:
       - bellroy-classic-getaway-bag-28l-canva-weave
-    status: draft
+    status: approved
     source_notes:
       - source: the-mountainborn-video-bellroy-classic-getaway-bag-28l
         version: null
@@ -215,7 +215,7 @@ claims:
       - the-mountainborn-video-bellroy-classic-getaway-bag-28l
     observed_on:
       - bellroy-classic-getaway-bag-28l-canva-weave
-    status: draft
+    status: approved
     source_notes:
       - source: the-mountainborn-video-bellroy-classic-getaway-bag-28l
         version: null
@@ -236,7 +236,7 @@ claims:
       - the-mountainborn-video-bellroy-classic-getaway-bag-28l
     observed_on:
       - bellroy-classic-getaway-bag-28l-canva-weave
-    status: draft
+    status: approved
     source_notes:
       - source: the-mountainborn-video-bellroy-classic-getaway-bag-28l
         version: null
@@ -257,7 +257,7 @@ claims:
       - the-mountainborn-video-bellroy-classic-getaway-bag-28l
     observed_on:
       - bellroy-classic-getaway-bag-28l-canva-weave
-    status: draft
+    status: approved
     source_notes:
       - source: the-mountainborn-video-bellroy-classic-getaway-bag-28l
         version: null
@@ -278,7 +278,7 @@ claims:
       - the-mountainborn-video-bellroy-classic-getaway-bag-28l
     observed_on:
       - bellroy-classic-getaway-bag-28l-canva-weave
-    status: draft
+    status: approved
     source_notes:
       - source: the-mountainborn-video-bellroy-classic-getaway-bag-28l
         version: null

@@ -47,7 +47,7 @@ model:
   photos: []
   reviews: []
   pitch:
-    text: An expandable travel backpack for short trips.
+    text: A travel backpack that expands from a personal item to a full carry-on.
     basis: ours
     decided: '2027-01-01'
     source: bagsmart-blast-pro-38l
@@ -173,7 +173,7 @@ features:
   - id: bagsmart-blast-pro-38l-feature-1
     text: The shoe compartment has vents and stows away when you don’t need it.
     scope: design
-    status: draft
+    status: approved
     sources:
       - bagsmart-blast-pro-38l
     applies_to:
@@ -181,7 +181,7 @@ features:
   - id: bagsmart-blast-pro-38l-feature-2
     text: The inside divider keeps shoes and clothes apart, or folds away for one big space.
     scope: design
-    status: draft
+    status: approved
     sources:
       - bagsmart-blast-pro-38l
     applies_to:
@@ -189,7 +189,7 @@ features:
   - id: bagsmart-blast-pro-38l-feature-3
     text: The laptop compartment has a lockable zip.
     scope: design
-    status: draft
+    status: approved
     sources:
       - bagsmart-blast-pro-38l
     applies_to:
@@ -208,7 +208,7 @@ claims:
       - gohtina-bagsmart-blast-pro-38l
     observed_on:
       - bagsmart-blast-pro-38l-diamond-ripstop
-    status: draft
+    status: approved
     source_notes:
       - source: big-world-small-pockets-bagsmart-blast-pro-38l
         version: null
@@ -237,7 +237,7 @@ claims:
       - kayla-cosmos-bagsmart-blast-pro-38l
     observed_on:
       - bagsmart-blast-pro-38l-diamond-ripstop
-    status: draft
+    status: approved
     source_notes:
       - source: heal-nourish-grow-bagsmart-blast-pro-38l
         version: null
@@ -254,6 +254,32 @@ claims:
         it closed. A possible fit, not a promise for every airline.
       checked: '2027-01-01'
       method: Exact wording matched against the text saved on 1 Jan 2027.
+  - id: bagsmart-blast-pro-38l-pro-3
+    kind: pro
+    text: It’s very good value for a full-featured travel backpack.
+    voice: reviewers
+    support: two reviews of gifted bags
+    scope: design
+    basis: review
+    sources:
+      - natetested-bagsmart-blast-pro-38l
+      - ally-travels-bagsmart-blast-pro-38l
+    observed_on:
+      - bagsmart-blast-pro-38l-diamond-ripstop
+    status: approved
+    source_notes:
+      - source: natetested-bagsmart-blast-pro-38l
+        version: null
+        about: The brand sent the bag, in a kit with its 43L roller. Affiliate links and a discount code.
+      - source: ally-travels-bagsmart-blast-pro-38l
+        version: null
+        about: The bag was a gift. Affiliate links.
+    evidence:
+      status: supported
+      note: 'Both call it a budget choice with plenty of compartments. NateTested judges it together with the 43L roller from
+        the same kit, and its score is for the roller. EFTM disagrees on price: it says the bag is not cheap.'
+      checked: '2027-01-01'
+      method: Exact wording matched against the text saved on 1 Jan 2027.
   - id: bagsmart-blast-pro-38l-con-1
     kind: con
     text: Shoes packed in their own compartment take space from the main one.
@@ -266,7 +292,7 @@ claims:
       - kayla-cosmos-bagsmart-blast-pro-38l
     observed_on:
       - bagsmart-blast-pro-38l-diamond-ripstop
-    status: draft
+    status: approved
     source_notes:
       - source: ally-travels-bagsmart-blast-pro-38l
         version: null
@@ -291,7 +317,7 @@ claims:
       - eftm-bagsmart-blast-pro-38l
     observed_on:
       - bagsmart-blast-pro-38l-diamond-ripstop
-    status: draft
+    status: approved
     source_notes:
       - source: heal-nourish-grow-bagsmart-blast-pro-38l
         version: null
@@ -316,7 +342,7 @@ claims:
       - kayla-cosmos-bagsmart-blast-pro-38l
     observed_on:
       - bagsmart-blast-pro-38l-diamond-ripstop
-    status: draft
+    status: approved
     source_notes:
       - source: eftm-bagsmart-blast-pro-38l
         version: null

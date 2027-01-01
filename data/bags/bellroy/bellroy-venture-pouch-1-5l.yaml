@@ -142,7 +142,7 @@ features:
   - id: bellroy-venture-pouch-1-5l-feature-1
     text: The divided section for your phone has a soft lining.
     scope: design
-    status: draft
+    status: approved
     sources:
       - bellroy-venture-pouch-1-5l
     applies_to:
@@ -150,7 +150,7 @@ features:
   - id: bellroy-venture-pouch-1-5l-feature-2
     text: Loops on the outside let you clip it to other gear, though a carabiner isn’t included.
     scope: design
-    status: draft
+    status: approved
     sources:
       - bellroy-venture-pouch-1-5l
     applies_to:
@@ -168,7 +168,7 @@ claims:
       - pack-hacker-bellroy-venture-pouch-1-5l
     observed_on:
       - bellroy-venture-pouch-1-5l-baida-nylon
-    status: draft
+    status: approved
     source_notes:
       - source: always-wander-bellroy-venture-pouch-1-5l
         version: null
@@ -193,7 +193,7 @@ claims:
       - pack-hacker-bellroy-venture-pouch-1-5l
     observed_on:
       - bellroy-venture-pouch-1-5l-baida-nylon
-    status: draft
+    status: approved
     source_notes:
       - source: always-wander-bellroy-venture-pouch-1-5l
         version: null
@@ -218,7 +218,7 @@ claims:
       - always-wander-bellroy-venture-pouch-1-5l
     observed_on:
       - bellroy-venture-pouch-1-5l-baida-nylon
-    status: draft
+    status: approved
     source_notes:
       - source: pack-hacker-bellroy-venture-pouch-1-5l
         version: null

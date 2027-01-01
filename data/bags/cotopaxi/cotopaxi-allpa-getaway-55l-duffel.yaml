@@ -137,7 +137,7 @@ features:
   - id: cotopaxi-allpa-getaway-55l-duffel-feature-1
     text: The padded backpack straps come off when you’d rather carry it by hand.
     scope: design
-    status: draft
+    status: approved
     sources:
       - cotopaxi-allpa-getaway-55l-duffel
     applies_to:
@@ -145,7 +145,7 @@ features:
   - id: cotopaxi-allpa-getaway-55l-duffel-feature-2
     text: It packs into its own sack, which doubles as a packing cube.
     scope: design
-    status: draft
+    status: approved
     sources:
       - cotopaxi-allpa-getaway-55l-duffel
     applies_to:
@@ -153,7 +153,7 @@ features:
   - id: cotopaxi-allpa-getaway-55l-duffel-feature-3
     text: Loops run along both sides for clipping on extra kit.
     scope: design
-    status: draft
+    status: approved
     sources:
       - cotopaxi-allpa-getaway-55l-duffel
     applies_to:
@@ -171,7 +171,7 @@ claims:
       - better-trail-cotopaxi-allpa-getaway-55l-duffel
     observed_on:
       - cotopaxi-allpa-getaway-55l-duffel-recycled-840d
-    status: draft
+    status: approved
     source_notes:
       - source: cleverhiker-cotopaxi-allpa-getaway-55l-duffel
         version: null
@@ -197,7 +197,7 @@ claims:
       - better-trail-cotopaxi-allpa-getaway-55l-duffel
     observed_on:
       - cotopaxi-allpa-getaway-55l-duffel-recycled-840d
-    status: draft
+    status: approved
     source_notes:
       - source: cleverhiker-cotopaxi-allpa-getaway-55l-duffel
         version: null
@@ -222,7 +222,7 @@ claims:
       - better-trail-cotopaxi-allpa-getaway-55l-duffel
     observed_on:
       - cotopaxi-allpa-getaway-55l-duffel-recycled-840d
-    status: draft
+    status: approved
     source_notes:
       - source: cleverhiker-cotopaxi-allpa-getaway-55l-duffel
         version: null
@@ -247,7 +247,7 @@ claims:
       - better-trail-cotopaxi-allpa-getaway-55l-duffel
     observed_on:
       - cotopaxi-allpa-getaway-55l-duffel-recycled-840d
-    status: draft
+    status: approved
     source_notes:
       - source: cleverhiker-cotopaxi-allpa-getaway-55l-duffel
         version: null
@@ -271,7 +271,7 @@ claims:
       - cleverhiker-cotopaxi-allpa-getaway-55l-duffel
     observed_on:
       - cotopaxi-allpa-getaway-55l-duffel-recycled-840d
-    status: draft
+    status: approved
     source_notes:
       - source: cleverhiker-cotopaxi-allpa-getaway-55l-duffel
         version: null
@@ -292,7 +292,7 @@ claims:
       - cleverhiker-cotopaxi-allpa-getaway-55l-duffel
     observed_on:
       - cotopaxi-allpa-getaway-55l-duffel-recycled-840d
-    status: draft
+    status: approved
     source_notes:
       - source: cleverhiker-cotopaxi-allpa-getaway-55l-duffel
         version: null

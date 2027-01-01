@@ -125,7 +125,7 @@ features:
   - id: bellroy-classic-duffel-35l-feature-1
     text: The ends unsnap to clear the way while you pack.
     scope: design
-    status: draft
+    status: approved
     sources:
       - bellroy-classic-duffel-35l
     applies_to:
@@ -133,7 +133,7 @@ features:
   - id: bellroy-classic-duffel-35l-feature-2
     text: A storm flap covers the main zip.
     scope: design
-    status: draft
+    status: approved
     sources:
       - bellroy-classic-duffel-35l
     applies_to:
@@ -141,7 +141,7 @@ features:
   - id: bellroy-classic-duffel-35l-feature-3
     text: Webbing loops on the outside take carabiners or charms.
     scope: design
-    status: draft
+    status: approved
     sources:
       - bellroy-classic-duffel-35l
     applies_to:
@@ -158,7 +158,7 @@ claims:
       - au-review-bellroy-classic-duffel-35l
     observed_on:
       - bellroy-classic-duffel-35l-canva-weave
-    status: draft
+    status: approved
     source_notes:
       - source: au-review-bellroy-classic-duffel-35l
         version: null
@@ -179,7 +179,7 @@ claims:
       - au-review-bellroy-classic-duffel-35l
     observed_on:
       - bellroy-classic-duffel-35l-canva-weave
-    status: draft
+    status: approved
     source_notes:
       - source: au-review-bellroy-classic-duffel-35l
         version: null
@@ -200,7 +200,7 @@ claims:
       - au-review-bellroy-classic-duffel-35l
     observed_on:
       - bellroy-classic-duffel-35l-canva-weave
-    status: draft
+    status: approved
     source_notes:
       - source: au-review-bellroy-classic-duffel-35l
         version: null

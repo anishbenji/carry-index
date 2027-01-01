@@ -153,7 +153,7 @@ features:
   - id: fjallraven-high-coast-duffel-22-feature-1
     text: The webbing handles move to the end of the bag, so you can wear it on your back.
     scope: design
-    status: draft
+    status: approved
     sources:
       - fjallraven-high-coast-duffel-22
     applies_to:
@@ -161,7 +161,7 @@ features:
   - id: fjallraven-high-coast-duffel-22-feature-2
     text: The padded base and back panel help protect what’s inside.
     scope: design
-    status: draft
+    status: approved
     sources:
       - fjallraven-high-coast-duffel-22
     applies_to:
@@ -178,7 +178,7 @@ claims:
       - pack-hacker-fjallraven-high-coast-duffel-22
     observed_on:
       - fjallraven-high-coast-duffel-22-recycled-210d
-    status: draft
+    status: approved
     source_notes:
       - source: pack-hacker-fjallraven-high-coast-duffel-22
         version: null
@@ -199,7 +199,7 @@ claims:
       - pack-hacker-fjallraven-high-coast-duffel-22
     observed_on:
       - fjallraven-high-coast-duffel-22-recycled-210d
-    status: draft
+    status: approved
     source_notes:
       - source: pack-hacker-fjallraven-high-coast-duffel-22
         version: null
@@ -220,7 +220,7 @@ claims:
       - pack-hacker-fjallraven-high-coast-duffel-22
     observed_on:
       - fjallraven-high-coast-duffel-22-recycled-210d
-    status: draft
+    status: approved
     source_notes:
       - source: pack-hacker-fjallraven-high-coast-duffel-22
         version: null
@@ -241,7 +241,7 @@ claims:
       - pack-hacker-fjallraven-high-coast-duffel-22
     observed_on:
       - fjallraven-high-coast-duffel-22-recycled-210d
-    status: draft
+    status: approved
     source_notes:
       - source: pack-hacker-fjallraven-high-coast-duffel-22
         version: null

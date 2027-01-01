@@ -125,7 +125,7 @@ features:
   - id: bellroy-classic-duffel-45l-feature-1
     text: The ends unsnap to clear the way while you pack.
     scope: design
-    status: draft
+    status: approved
     sources:
       - bellroy-classic-duffel-45l
     applies_to:
@@ -133,7 +133,7 @@ features:
   - id: bellroy-classic-duffel-45l-feature-2
     text: A storm flap covers the main zip.
     scope: design
-    status: draft
+    status: approved
     sources:
       - bellroy-classic-duffel-45l
     applies_to:
@@ -141,7 +141,7 @@ features:
   - id: bellroy-classic-duffel-45l-feature-3
     text: A mesh zip pocket sits raised inside for small things.
     scope: design
-    status: draft
+    status: approved
     sources:
       - bellroy-classic-duffel-45l
     applies_to:
@@ -159,7 +159,7 @@ claims:
     observed_on: []
     from_build:
       label: From a review of the 35L
-    status: draft
+    status: approved
     source_notes:
       - source: au-review-bellroy-classic-duffel-35l
         version: 35L
@@ -181,7 +181,7 @@ claims:
     observed_on: []
     from_build:
       label: From a review of the 35L
-    status: draft
+    status: approved
     source_notes:
       - source: au-review-bellroy-classic-duffel-35l
         version: 35L

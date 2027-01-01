@@ -127,7 +127,7 @@ features:
   - id: tortuga-travel-sling-feature-1
     text: A flat zip pocket sits against your body, for things you want kept safe.
     scope: design
-    status: draft
+    status: approved
     sources:
       - tortuga-travel-sling
     applies_to:
@@ -144,7 +144,7 @@ claims:
       - savored-journeys-tortuga-travel-sling
     observed_on:
       - tortuga-travel-sling-ecopak-epx200
-    status: draft
+    status: approved
     source_notes:
       - source: savored-journeys-tortuga-travel-sling
         version: null
@@ -167,7 +167,7 @@ claims:
     observed_on: []
     from_build:
       label: From a review of the earlier SHELL200 version
-    status: draft
+    status: approved
     source_notes:
       - source: nomads-nation-tortuga-travel-sling
         version: SHELL200 version
@@ -190,7 +190,7 @@ claims:
       - savored-journeys-tortuga-travel-sling
     observed_on:
       - tortuga-travel-sling-ecopak-epx200
-    status: draft
+    status: approved
     source_notes:
       - source: nomads-nation-tortuga-travel-sling
         version: SHELL200 version
@@ -215,7 +215,7 @@ claims:
       - wired-tortuga-travel-sling
     observed_on:
       - tortuga-travel-sling-ecopak-epx200
-    status: draft
+    status: approved
     source_notes:
       - source: half-half-travel-tortuga-travel-sling
         version: null
@@ -239,7 +239,7 @@ claims:
       - wired-tortuga-travel-sling
     observed_on:
       - tortuga-travel-sling-ecopak-epx200
-    status: draft
+    status: approved
     source_notes:
       - source: wired-tortuga-travel-sling
         version: null

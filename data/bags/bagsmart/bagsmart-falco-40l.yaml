@@ -47,7 +47,7 @@ model:
   photos: []
   reviews: []
   pitch:
-    text: An expandable backpack for weekend and business trips.
+    text: A low-cost expandable backpack for weekend trips.
     basis: ours
     decided: '2027-01-01'
     source: bagsmart-falco-40l
@@ -170,7 +170,7 @@ features:
   - id: bagsmart-falco-40l-feature-1
     text: It comes with storage bags for clothes, and a shoe bag that doubles as a laundry bag.
     scope: design
-    status: draft
+    status: approved
     sources:
       - bagsmart-falco-40l
     applies_to:
@@ -188,7 +188,7 @@ claims:
       - widescenes-bagsmart-falco-40l
     observed_on:
       - bagsmart-falco-40l-water-resistant-polyester
-    status: draft
+    status: approved
     source_notes:
       - source: good-housekeeping-bagsmart-falco-40l
         version: null
@@ -213,7 +213,7 @@ claims:
       - widescenes-bagsmart-falco-40l
     observed_on:
       - bagsmart-falco-40l-water-resistant-polyester
-    status: draft
+    status: approved
     source_notes:
       - source: good-housekeeping-bagsmart-falco-40l
         version: null
@@ -237,7 +237,7 @@ claims:
       - widescenes-bagsmart-falco-40l
     observed_on:
       - bagsmart-falco-40l-water-resistant-polyester
-    status: draft
+    status: approved
     source_notes:
       - source: widescenes-bagsmart-falco-40l
         version: null
@@ -259,7 +259,7 @@ claims:
       - widescenes-bagsmart-falco-40l
     observed_on:
       - bagsmart-falco-40l-water-resistant-polyester
-    status: draft
+    status: approved
     source_notes:
       - source: good-housekeeping-bagsmart-falco-40l
         version: null
