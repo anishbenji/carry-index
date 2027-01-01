@@ -132,8 +132,12 @@ export async function smoke(dir: string, origin: string, read: Read, mainRedirec
   // As bags are added, a list can get back a numbered or comparison page whose address main forwards. A rule kept for it
   // would hide the page.
   const restored = new Set(fallbackPages(dir).flatMap((path) => [path, `${path}/`]));
-  const gone = (rule: string) => !kept.has(onAnyPage(rule)) && !restored.has(rule.split(" ")[0] ?? "");
-  if (redirectRules(mainRedirects).some(gone)) throw new Error("missing short-address redirect from main");
+  const dropped = redirectRules(mainRedirects)
+    .filter((rule) => !kept.has(onAnyPage(rule)))
+    .map((rule) => rule.split(" ")[0] ?? "");
+  if (dropped.some((from) => !restored.has(from))) throw new Error("missing short-address redirect from main");
+  // Cloudflare then answers the address with a slash, by sending it on to the page.
+  const slashes = dropped.filter((from) => from.endsWith("/")).map((from) => `${from} ${from.slice(0, -1)} 307`);
   for (const path of builtPages(dir)) {
     const url = new URL(path, origin);
     const response = await read(url);
@@ -152,7 +156,7 @@ export async function smoke(dir: string, origin: string, read: Read, mainRedirec
   }
 
   let count = 0;
-  for (const rule of rulesToCheck) {
+  for (const rule of [...rulesToCheck, ...slashes]) {
     const [from = "", to = "", status] = rule.split(/\s+/);
     const url = new URL(from, origin);
     const target = new URL(to, origin);

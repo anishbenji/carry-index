@@ -424,7 +424,8 @@ test.each([
   const body = '<main id="backpacks"></main>';
   const fabrics = ["uhmwpe", "nylon", "polyester", "x-pac", "canvas", "ecopak"].map((id) => `backpacks/${id}`);
   const pages = ["index", "bags", "backpacks", ...fabrics, "bags/aer-city-pack-2", "fabrics/ultra", to.slice(1)];
-  const run = async (more: string[]) => {
+  const slashed = (url: URL) => ({ status: 307, headers: { location: `${url.pathname.slice(0, -1)}${url.search}` } });
+  const run = async (more: string[], slash: (url: URL) => ResponseInit = slashed) => {
     const site = minimalSite({ _redirects: "" });
     try {
       for (const path of [...pages, ...more]) writeTree(site.root, { [`${path}.html`]: body });
@@ -432,6 +433,7 @@ test.each([
         site.root,
         "https://example.com",
         async (url) => {
+          if (url.pathname === `${from}/`) return new Response(null, slash(url));
           if (!existsSync(join(site.root, `${url.pathname === "/" ? "index" : url.pathname}.html`)))
             return new Response(null, { status: 404 });
           const headers = new Headers({ "x-robots-tag": "noindex" });
@@ -445,7 +447,15 @@ test.each([
       site.cleanup();
     }
   };
-  expect(await run([from.slice(1)])).toBe(0);
+  // The old address with a slash must still lead to the page, query and all.
+  expect(await run([from.slice(1)])).toBe(1);
+  for (const slash of [
+    () => ({ status: 404 }),
+    () => ({ status: 200 }),
+    () => ({ status: 307, headers: { location: from } }),
+    ({ search }: URL) => ({ status: 307, headers: { location: `${to}${search}` } }),
+  ])
+    await expect(run([from.slice(1)], slash)).rejects.toThrow("redirect 1 failed");
   await expect(run([])).rejects.toThrow("missing short-address redirect from main");
   // Another page of the same list does not stand in for it.
   await expect(run([`${to.slice(1)}/page/3`])).rejects.toThrow("missing short-address redirect from main");
