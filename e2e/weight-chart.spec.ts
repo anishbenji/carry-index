@@ -13,7 +13,7 @@ import { ONE_PAGE_LIST } from "./one-page.ts";
 import { still } from "./placed.ts";
 import { gotoReady, paged, watch } from "./ready.ts";
 
-const LISTS = ["/backpacks", "/backpacks/uhmwpe", "/slings", "/pouches", "/totes", "/duffels"];
+const LISTS = ["/backpacks", "/backpacks/uhmwpe", "/slings", "/pouches", "/totes", "/duffels", "/messengers"];
 
 /** The guides the chart on `path` draws for the versions the exported catalogue lists there. */
 function guides(path: string, unit: GuideUnit): number[] {
@@ -292,6 +292,7 @@ for (const path of [
   "/pouches",
   "/totes",
   "/duffels",
+  "/messengers",
   ...FABRIC_PAGES.map(({ id }) => `/backpacks/${id}`),
 ])
   test(`the chart on ${path} loads its own data file and no other, only as it comes near`, { tag: "@once" }, async ({

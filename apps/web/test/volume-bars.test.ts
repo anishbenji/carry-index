@@ -267,6 +267,7 @@ describe("the chart's data for a bag with other volumes", () => {
     ["/pouches", "pouch", 1.5, 3],
     ["/totes", "tote", 15, 20],
     ["/duffels", "duffel", 45, 65],
+    ["/messengers", "messenger", 13, 18],
   ] as const)("has the bar on %s for a %s", async (path, category, litres, larger) => {
     const builds: PublicModel["builds"] = [
       version("only", 400, { capacityLitres: litres, expandsTo: { litres: larger, source } }),
