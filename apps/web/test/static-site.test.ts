@@ -2194,17 +2194,19 @@ describe("staticSite", () => {
   }, 30_000);
 
   /**
-   * The figures of seven or more decimals in a page's text and its imperial labels. Six pass: a maker may print an inch
-   * down to its 64ths ("18.015625 in"), which stay as printed, while a conversion nobody rounded runs to about 15.
+   * The figures of ten or more decimals in a page's text and its imperial labels. A maker's own figure stays as printed,
+   * and an inch divided down to its 128ths has seven ("18.0078125 in"). Millimetres over 25.4 repeat without end, so a
+   * conversion nobody rounded runs to about 15.
    */
   const unroundedFigures = (html: string): string[] => {
     const imperial = [...html.matchAll(/ data-i="([^"]*)"/g)].map((match) => match[1]);
-    return [readerText(html), ...imperial].join("\n").match(/\d+\.\d{7,}.{0,4}/g) ?? [];
+    return [readerText(html), ...imperial].join("\n").match(/\d+\.\d{10,}.{0,4}/g) ?? [];
   };
 
   it.each([
     ["18.6875", false],
     ["18.015625", false],
+    ["18.0078125", false],
     [String(475 / 25.4), true],
   ])("takes %s in for an unrounded figure: %s", (figure, unrounded) => {
     const page = (body: string) => `<!doctype html><html lang="en"><head></head><body>${body}</body></html>`;
