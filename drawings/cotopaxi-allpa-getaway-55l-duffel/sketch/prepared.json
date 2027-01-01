@@ -1,0 +1,26 @@
+{
+  "cotopaxi-allpa-getaway-55l-duffel-sketch-front.svg": {
+    "raw": "abd26a94e55e57d57180f596beb7c0ebf9df3a2711931c848a66bba9494a0a4a",
+    "frame": [0, 0, 1138, 955],
+    "grid": 1,
+    "file": "4e637ddd923207711fe1ceb0a0d58fa39332c66fe8013eaf845cd9c06a3f2360"
+  },
+  "cotopaxi-allpa-getaway-55l-duffel-sketch-iso.svg": {
+    "raw": "5588d568bf3700126efd7c52699990d78a5344f05fc0600b2d6f1bc96fde73d5",
+    "frame": [0, 0, 1143, 1005],
+    "grid": 1,
+    "file": "3d55da166a2572f78f0beb7b9eb6b6683ebd5bea63913104041c27c3a51e78b7"
+  },
+  "cotopaxi-allpa-getaway-55l-duffel-sketch-open.svg": {
+    "raw": "519fbbd3ef1e2737b4335d317c39009f72208915380533f3137a2b7b4774abc9",
+    "frame": [0, 0, 1201, 854],
+    "grid": 1,
+    "file": "1a7941bc11c9e2a5e9acd5b28d4ed3d2209d99666da1a26dd0c4bd59fd460819"
+  },
+  "cotopaxi-allpa-getaway-55l-duffel-sketch-side.svg": {
+    "raw": "45d12bc8a38ce3de1274f8091dee960b8209447d2b5f6581f8deb058b0da8e04",
+    "frame": [0, 0, 605, 926],
+    "grid": 1,
+    "file": "40f8dd246dc04fd946c6afed181a0ba4015a953e550e0ce1709cd509b4839bc1"
+  }
+}
