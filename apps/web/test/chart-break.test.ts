@@ -132,6 +132,22 @@ describe("the rule for a break", () => {
     expect([grown.metric, grown.imperial].map(({ rates }) => rates.at(-1))).toEqual([10, 45]);
     expect(grown.metric.rates.slice(0, plain.metric.rates.length)).toEqual(plain.metric.rates);
   });
+
+  it.each([
+    ["backpacks", [45, 640, 75]],
+    ["backpacks", [50, 500, 90]],
+    ["slings", [45, 500, 90]],
+  ] as const)(
+    "has a line on both sides of a light bag that grows a lot, among %s: %j",
+    (name, [litres, grams, grown]) => {
+      const data: WeightChart["models"] = [["a", "a", "a", 0, [[litres, grams, 0, "1 lb"]], "", grams, grown]];
+      const { metric, imperial } = chartScale(records(data), name);
+      expect(Math.min(...metric.rates)).toBeLessThan(grams / grown);
+      expect(Math.max(...metric.rates)).toBeGreaterThanOrEqual(grams / litres);
+      expect(Math.max(...imperial.rates)).toBeGreaterThan(grown / (grams / 453.59237));
+      expect(Math.min(...imperial.rates)).toBeLessThanOrEqual(litres / (grams / 453.59237));
+    },
+  );
 });
 
 describe("a break in the litre axis", () => {
@@ -182,7 +198,7 @@ describe("a break in the litre axis", () => {
 
   const fixed: Bag[] = [
     [20, 1300],
-    [25, 450],
+    [25, 1040],
   ];
   it.each<[string, Bag[], boolean]>([
     [
@@ -197,7 +213,7 @@ describe("a break in the litre axis", () => {
     ],
     [
       "has no caption where bars cross it all the way down, and still says what it omits",
-      [1280, 1160, 1040, 920, 800, 680, 560, 440].map((grams, i): Bag => [40 + (i % 3), grams, 90 - (i % 4)]),
+      [1600, 1520, 1440, 1360, 1280, 1200, 1120, 1040].map((grams, i): Bag => [40 + (i % 3), grams, 70 - (i % 4)]),
       false,
     ],
   ])("%s", async (_, expanding, fits) => {

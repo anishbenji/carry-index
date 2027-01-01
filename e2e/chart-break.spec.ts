@@ -1,4 +1,4 @@
-import type { Page } from "@playwright/test";
+import type { Locator, Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
 import { FABRIC_PAGES } from "../packages/deploy/src/fabric-pages.ts";
 import type { WeightChart } from "../packages/schema/src/weight-chart.ts";
@@ -46,7 +46,10 @@ for (const path of LISTS)
         return {
           chart: box(el),
           strip: strip && box(strip),
-          marks: [...el.querySelectorAll(".build-dot")].map(box),
+          marks: [...el.querySelectorAll(".build-dot")].map((e) => ({
+            ...box(e),
+            bag: Number(e.closest<SVGElement>("[data-point]")?.dataset.point),
+          })),
           bars: [...el.querySelectorAll(".range-bar")].map(box),
           slashes: [...el.querySelectorAll("path")].filter((p) => p.getAttribute("d")?.endsWith("l5 -12m0 12l5 -12"))
             .length,
@@ -54,7 +57,32 @@ for (const path of LISTS)
           names: [...el.querySelectorAll("[data-point] text, .leader")].map(box),
         };
       });
-      // Every version and every volume a bag changes to has its mark, and all are on the chart.
+      // Every version and every volume a bag changes to has its mark at its own place, and all are on the chart.
+      const { x0, dx, low, dy } = scale;
+      const { left, top, right, bottom } = drawn.chart;
+      const [L, T] = [left + 43, top + 25];
+      const across = (litres: number) =>
+        L + ((right - 17 - L) * (litres - x0 - (skip && litres >= to ? skip : 0))) / dx;
+      const down = (grams: number) => T + (bottom - 35 - T) * (1 - (grams - low) / dy);
+      const missing = models.flatMap(([slug, , , , versions, , level = 0, ...others], bag) => {
+        const smallest = Math.min(...versions.map(([litres]) => litres));
+        const marks = drawn.marks.filter((mark) => mark.bag === bag);
+        return [
+          ...versions.map(([litres, grams]) => [litres, grams] as const),
+          ...others.map((l) => [l, level] as const),
+        ]
+          .filter(([litres, grams]) => {
+            // Bags of one volume stand side by side about it, less than half a litre each way.
+            const near = 1 + (litres === smallest ? across(x0 + 0.4) - L : 0);
+            return !marks.some(
+              (m) =>
+                Math.abs((m.left + m.right) / 2 - across(litres)) <= near &&
+                Math.abs((m.top + m.bottom) / 2 - down(grams)) <= 1,
+            );
+          })
+          .map(([litres, grams]) => `${slug} at ${litres} L, ${grams} g`);
+      });
+      expect(missing, `${at}: no mark`).toEqual([]);
       for (const { left, right } of drawn.marks) {
         expect(left, at).toBeGreaterThan(drawn.chart.left);
         expect(right, at).toBeLessThan(drawn.chart.right);
@@ -143,14 +171,7 @@ for (const width of [390, 1440])
   test(`on a slow connection the chart at ${width} shows the first filter before the code that places names is here`, async ({
     page,
   }) => {
-    let arrive = () => {};
-    const slow = new Promise<void>((resolve) => {
-      arrive = resolve;
-    });
-    await page.route(PLACING, async (route) => {
-      await slow;
-      await route.continue();
-    });
+    const arrive = await holdNames(page);
     const { svg } = await openChart(page, "/backpacks", width);
     await page.locator("[data-facets-open]").click();
     await page.locator('[data-volume="20-24"]').click();
@@ -179,4 +200,128 @@ test("without the code that places names the chart still draws, and asks again a
   await page.unroute(PLACING);
   await plot.getByRole("button", { name: "Zoom in" }).click();
   await expect.poll(() => svg.locator("[data-point] text").count()).toBeGreaterThan(0);
+});
+
+/** Holds back the code that places names, as a slow connection does. */
+async function holdNames(page: Page) {
+  let arrive = () => {};
+  const slow = new Promise<void>((resolve) => {
+    arrive = resolve;
+  });
+  await page.route(PLACING, async (route) => {
+    await slow;
+    await route.continue();
+  });
+  return arrive;
+}
+
+/** Each name that stands on another bag's mark, or on another name. */
+const covering = (svg: Locator) =>
+  svg.evaluate((el) => {
+    const parts = (selector: string) =>
+      [...el.querySelectorAll(`[data-point]:not([data-dim]) ${selector}`)].map((e) => {
+        const { left, right, top, bottom } = e.getBoundingClientRect();
+        const bag = e.closest<SVGElement>("[data-point]")?.dataset.m;
+        return { bag, left, right, top, bottom, x: (left + right) / 2, y: (top + bottom) / 2 };
+      });
+    const names = parts("text");
+    return names.flatMap((a) => [
+      ...parts(".build-dot")
+        .filter((b) => b.bag !== a.bag && b.x > a.left && b.x < a.right && b.y > a.top && b.y < a.bottom)
+        .map((b) => `${a.bag} on the mark of ${b.bag}`),
+      // A line of text has a little room above and below its letters.
+      ...names
+        .filter((b) => b.bag !== a.bag && b.x > a.left && b.x < a.right && b.top + 4 < a.bottom && b.bottom - 4 > a.top)
+        .map((b) => `${a.bag} on the name of ${b.bag}`),
+    ]);
+  });
+
+for (const path of ["/slings", "/backpacks"])
+  for (const width of [390, 1440])
+    test(`on a slow connection no name on ${path} at ${width} covers another bag after the first zoom`, async ({
+      page,
+    }) => {
+      const arrive = await holdNames(page);
+      const { plot, svg } = await openChart(page, path, width);
+      for (const control of ["Zoom in", "Zoom in", "Zoom out"]) {
+        await plot.getByRole("button", { name: control }).click();
+        // Names move with their bags while the view does, and are looked at again once it stops.
+        await expect.poll(() => covering(svg)).toEqual([]);
+        expect(await svg.locator("[data-point] text").count()).toBeGreaterThan(0);
+      }
+      await expect(svg).toHaveAttribute("aria-busy", "true");
+      arrive();
+      await expect(svg).toHaveAttribute("aria-busy", "false");
+      expect(await covering(svg)).toEqual([]);
+    });
+
+test("on a slow connection a comparison names the picked bags alone", async ({ page }) => {
+  const arrive = await holdNames(page);
+  const { plot, svg, models } = await openChart(page, "/backpacks", 1440);
+  const named = () =>
+    svg.locator("[data-point]:has(text)").evaluateAll((all) => all.map((e) => (e as SVGElement).dataset.m));
+  const slug = (await named())[0] ?? "";
+  await plot.getByRole("combobox").selectOption(String(models.findIndex(([of]) => of === slug)));
+  await plot.getByRole("button", { name: "Add to compare" }).click();
+  await expect.poll(named).toEqual([slug]);
+  await expect(svg).toHaveAttribute("aria-busy", "true");
+  arrive();
+  await expect(svg).toHaveAttribute("aria-busy", "false");
+  expect(await named()).toEqual([slug]);
+});
+
+test("a click in the space a break leaves in a bar picks nothing, and one on its slashes or its ends picks the bag", async ({
+  page,
+}) => {
+  let found = false;
+  for (const path of LISTS) {
+    const { plot, svg, scale, models } = await openChart(page, path, 1440);
+    const { from, to, skip } = scale;
+    const bag = models.findIndex(
+      ([, , , , [[litres] = [0]], , , ...others]) => litres <= from && Math.max(...others) >= to,
+    );
+    if (!skip || bag < 0) continue;
+    found = true;
+    const point = svg.locator(`[data-point="${bag}"]`);
+    const ends = () =>
+      point.locator(".range-bar").evaluateAll((all) =>
+        all.map((e) => {
+          const { left, right, top, bottom } = e.getBoundingClientRect();
+          return { left, right, y: (top + bottom) / 2 };
+        }),
+      );
+    const space = async () => {
+      const [first, second] = await ends();
+      if (!first || !second) throw Error(`${path}: the bar is not in two`);
+      return { left: first.right, right: second.left, mid: (first.right + second.left) / 2, y: first.y };
+    };
+    await svg.scrollIntoViewIfNeeded();
+    await expect(async () => {
+      const { left, right, mid, y } = await space();
+      if (right - left < 70) {
+        await page.mouse.move(mid, y);
+        await page.keyboard.down("Control");
+        await page.mouse.wheel(0, -60);
+        await page.keyboard.up("Control");
+      }
+      expect(right - left).toBeGreaterThanOrEqual(70);
+    }).toPass();
+    await expect(svg).toHaveAttribute("aria-busy", "false");
+    const pick = plot.getByRole("combobox");
+    const { left, right, mid, y } = await space();
+    for (const [where, x, chosen] of [
+      ["before the slashes", (left + mid) / 2, "-1"],
+      ["past the slashes", (right + mid) / 2, "-1"],
+      ["on a slash", mid - 2.5, String(bag)],
+      ["on the end of the first part", left - 2, String(bag)],
+      ["on the start of the second", right + 2, String(bag)],
+    ] as const) {
+      await page.keyboard.press("Escape");
+      await expect(pick).toHaveValue("-1");
+      await page.mouse.click(x, y);
+      await expect(pick, where).toHaveValue(chosen);
+    }
+    break;
+  }
+  expect(found, "no chart has a break under a bar").toBe(true);
 });

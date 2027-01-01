@@ -211,7 +211,7 @@ async function load(root: Plot) {
     const saved = moving ? labels : key ? cache.get(key) : undefined;
     // A moving chart keeps its names, and needs the code once it stops.
     if (moving) void naming();
-    // On a slow connection a view doesn't wait for it, and keeps the names it can. The first has its picture meanwhile.
+    // On a slow connection a view doesn't wait for it, and keeps the names that still fit. The first has its picture meanwhile.
     const placed =
       saved ??
       (await Promise.race([
@@ -228,11 +228,12 @@ async function load(root: Plot) {
       imperial(),
       dark,
       () => new Promise((resolve) => setTimeout(() => n === serial && resolve())),
-      saved ?? (placed ? undefined : late ? labels.filter(([i]) => !active || active.has(bags[i]?.slug ?? "")) : []),
+      saved ?? (placed ? undefined : late ? labels : []),
       scale,
       zoom.view,
       picks,
       pinch,
+      late,
     );
     if (n !== serial) return;
     const shapes = result.shapes.map(makeShape);
@@ -321,7 +322,7 @@ async function load(root: Plot) {
         id: s.bag.idx,
         d: Math.min(
           ...s.dots.map((d) => length(x - d.x, y - d.y)),
-          ...s.bars.map((b) => 3.65 + length(clamp(x, b.x, b.x + b.w) - x, clamp(y, b.y, b.y + b.h) - y)),
+          ...s.parts.map((b) => 3.65 + length(clamp(x, b.x, b.x + b.w) - x, clamp(y, b.y, b.y + b.h) - y)),
         ),
       }))
       .filter((a) => a.d < 11)

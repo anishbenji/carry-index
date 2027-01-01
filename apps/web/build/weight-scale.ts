@@ -22,8 +22,8 @@ const SCALES = {
     grams: 200,
     pounds: 0.5,
     // Whole L/lb values spaced by slope, with smaller angular gaps towards the light end.
-    metric: [110, 95, 80, 70, 60, 50, 45, 40, 35, 30, 25, 20, 15, 10],
-    imperial: [4, 5, 6, 7, 8, 9, 10, 12, 14, 17, 21, 28, 45],
+    metric: [110, 95, 80, 70, 60, 50, 45, 40, 35, 30, 25, 20, 15, 10, 7, 5],
+    imperial: [4, 5, 6, 7, 8, 9, 10, 12, 14, 17, 21, 28, 45, 65, 90],
   },
   slings: {
     pad: 1,

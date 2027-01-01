@@ -44,6 +44,8 @@ export interface ScreenBag {
   dots: ScreenDot[];
   /** Its bars: upright across its weights, level across its volumes. */
   bars: Box[];
+  /** Those bars as drawn, where a break takes out the middle of one. */
+  parts: Box[];
 }
 
 export interface Box {
@@ -108,6 +110,7 @@ export function layoutScreenBags(
     hasRange: bag.maxG > bag.minG && bag.minL === bag.maxL,
     dots: [],
     bars: [],
+    parts: [],
   }));
 
   // Each side stops short of the midpoint to the next volume.
