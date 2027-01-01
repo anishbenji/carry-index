@@ -54,6 +54,15 @@ export interface DrawnSize {
 }
 
 /**
+ * How tall a front's body is drawn, in mm, for a bag of this size: its height, or for a bag wider than tall what its width
+ * makes it.
+ */
+export function bodyMm({ front, drawnMm }: DrawingSet, size: { height: number; width: number }): number {
+  const tall = drawnMm ?? size.height;
+  return size.width > tall && front.aspect ? size.width / front.aspect : tall;
+}
+
+/**
  * How large a set is drawn for a version of this published size (ADR-0061): the front's body has the longer of its
  * published height and width at the class's scale, and the ¾'s longest inked side is as long as the front's. A ¾ whose
  * body was measured has it as long as the front's body instead. A state of the bag has no published size: it is drawn to
@@ -71,11 +80,12 @@ export function drawnSize(
   const state = scale && set.lengthMm && scale * set.lengthMm;
   if (!front) {
     const longest = state || UNSIZED_PX * times;
+    if (side) return { linePx: 0, bodyPx: Math.round(longest), isoPx: 0, rowIsoPx: 0 };
     const isoPx = (longest * iso.height) / Math.max(iso.width, iso.height) / (iso.scale ?? 1);
     return { linePx: 0, bodyPx: 0, isoPx, rowIsoPx: isoPx };
   }
   let body = state || (UNSIZED_PX * times * front.height) / Math.max(front.width, front.height) / (front.scale ?? 1);
-  if (size && pxPerMm) body = pxPerMm * (size.width > tall && front.aspect ? size.width / front.aspect : tall);
+  if (size && pxPerMm) body = pxPerMm * bodyMm(set, size);
   const bodyPx = Math.round(body);
   const linePx = pxPerMm ? Math.round(tall * pxPerMm) : bodyPx;
   const drawn = [front, side, back].flatMap((view) => (view ? [viewSize(view, bodyPx)] : []));

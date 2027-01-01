@@ -6,16 +6,20 @@ const VIEWS = ["front", "side", "back", "iso"] as const;
 
 /**
  * The views a set leaves out on purpose (`iso` is ¾): only for a signed-off front, side and ¾; front, back and ¾; front
- * and ¾; or front alone. The front anchors scale and alignment. All but `iso` only for a state signed off as a ¾ alone.
+ * and ¾; or front alone. The front anchors scale and alignment. Without it, only for a state signed off as a ¾ alone, or as
+ * the side alone of a bag opened to a larger volume.
  */
 export const absentViewsSchema = z
   .array(z.enum(VIEWS))
-  .refine((none) => ["back", "side", "side,back", "side,back,iso", "front,side,back"].includes(none.join()));
+  .refine((none) =>
+    ["back", "side", "side,back", "side,back,iso", "front,side,back", "front,back,iso"].includes(none.join()),
+  );
 
 /**
  * What the owner chose for a bag instead of what its published size gives, with the reason. In a bag's own set, `class`
  * is its drawing class and `length` the height it is drawn at, in mm. In a state's set, `length` is how long the state is
- * drawn: the front's body height, or a ¾'s longest inked side where that is its only view.
+ * drawn: the front's body height, or a ¾'s longest inked side where that is its only view. For a side alone it is the
+ * height the bag's own side is drawn at, since opening its zips makes a bag deeper and no taller.
  */
 const chosen = z
   .strictObject({
