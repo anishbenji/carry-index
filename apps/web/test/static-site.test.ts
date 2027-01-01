@@ -2201,6 +2201,35 @@ describe("staticSite", () => {
     expect(uses.length + unread.length, wordingReport(uses, unread, inCi(process.env))).toBe(0);
   }, 30_000);
 
+  /**
+   * The figures of ten or more decimals in a page's text and its imperial labels. A maker's own figure stays as printed,
+   * and an inch divided down to its 128ths has seven ("18.0078125 in"). Millimetres over 25.4 repeat without end, so a
+   * conversion nobody rounded runs to about 15.
+   */
+  const unroundedFigures = (html: string): string[] => {
+    const imperial = [...html.matchAll(/ data-i="([^"]*)"/g)].map((match) => match[1]);
+    return [readerText(html), ...imperial].join("\n").match(/\d+\.\d{10,}.{0,4}/g) ?? [];
+  };
+
+  it.each([
+    ["18.6875", false],
+    ["18.015625", false],
+    ["18.0078125", false],
+    [String(475 / 25.4), true],
+  ])("takes %s in for an unrounded figure: %s", (figure, unrounded) => {
+    const page = (body: string) => `<!doctype html><html lang="en"><head></head><body>${body}</body></html>`;
+    for (const body of [`<p>${figure} in</p>`, `<p><span data-i="${figure} in">47.5 cm</span></p>`])
+      expect(unroundedFigures(page(body))).toEqual(unrounded ? [`${figure} in`] : []);
+  });
+
+  it("shows no page's reader an unrounded figure, in either unit system (docs/units.md)", async () => {
+    const { sources } = await siteOf();
+    const pages = [...sources].filter(([file]) => file.endsWith(".html"));
+    expect(pages.some(([file]) => file.startsWith("bags/"))).toBe(true);
+    const unrounded = pages.flatMap(([file, html]) => unroundedFigures(html).map((figure) => `${file}: ${figure}`));
+    expect(unrounded).toEqual([]);
+  }, 30_000);
+
   it("sorts and marks converted single-weight rows (Tortuga Superlite Daily) accurately on built /backpacks markup", async () => {
     const { sources } = await siteOf();
     // Past CARDS_IN_HTML bags the table has a page of its own.

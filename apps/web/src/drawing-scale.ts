@@ -101,14 +101,17 @@ export function drawnSize(
   return { ...(pxPerMm && { pxPerMm }), linePx, bodyPx, isoPx, rowIsoPx };
 }
 
-/** `builds` with the height `set` is drawn at (`drawnMm`), which its height line's label must read. */
+/**
+ * `builds` with the height `set` is drawn at (`drawnMm`), which its height line's label must read. Its inches are ours
+ * even where the maker prints the size in inches, so they are marked converted.
+ */
 export const drawnBuilds = (set: PageSet | undefined, builds: readonly PublicBuild[]): readonly PublicBuild[] => {
   const height = set?.drawnMm;
   if (!height) return builds;
   return builds.map((build) => ({
     ...build,
     dimensionsMm: build.dimensionsMm && { ...build.dimensionsMm, height },
-    dimensionsInches: build.dimensionsInches && { ...build.dimensionsInches, height: height / 25.4 },
+    dimensionsInches: build.dimensionsInches && { ...build.dimensionsInches, height: height / 25.4, converted: true },
   }));
 };
 
