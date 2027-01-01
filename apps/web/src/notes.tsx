@@ -202,7 +202,7 @@ function ArticleView(props: { article: Article; sheets: Sheet[] }) {
             <a href={ownSources ? "#sources" : `${article.sourcesPath}#${HUB_SOURCES_ID}`}>Sources</a>
           )}
         </nav>
-        <Show when={article.numbered}>
+        <Show when={article.numbered?.others.length ? article.numbered : undefined}>
           {(numbered) => (
             <nav class="toc" aria-label={numbered().number > 1 ? "On other pages" : "On later pages"}>
               <For each={numbered().others}>

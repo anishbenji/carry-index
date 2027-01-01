@@ -40,11 +40,11 @@ describe("a bag page's fabric names", () => {
     const grades = ["ULTRA 200X", "ALUULA Graflyte", "DCF"].map((style) => fabricNotePath(style) ?? "");
     const { models } = catalogue();
     const notes = withBags(articles(), models, true);
-    const sections = makerSections(notes);
-    const named = models.flatMap(({ builds }) =>
+    const sections = makerSections(notes, models);
+    const named = models.flatMap(({ slug, builds }) =>
       builds.flatMap((b) =>
         [...b.shellFabrics, ...(b.secondaryFabrics ?? []), ...(b.baseFabric ? [b.baseFabric] : [])].flatMap(
-          ({ style }) => bagFabricPath(style, b, sections) ?? [],
+          ({ style }) => bagFabricPath(style, b, sections(slug)) ?? [],
         ),
       ),
     );

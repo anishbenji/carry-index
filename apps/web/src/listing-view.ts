@@ -155,7 +155,7 @@ export const FAMILY_NOTES: ReadonlyMap<string, string> = new Map([
   ["Ultradyne", `${fabricPath("uhmwpe")}#house`],
 ]);
 
-/** The address of each maker's section on a fabric's makers' page, by `sectionKey`, for the makers that have one. */
+/** Where one bag's page links each maker's section of a fabric's makers' page, by `sectionKey`. */
 export type MakerSections = ReadonlyMap<string, string>;
 export const sectionKey = (fabric: string, maker: string): string => `${fabric}/${maker}`;
 

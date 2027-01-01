@@ -74,12 +74,19 @@ test("a reader goes from page to page by the links at the end, and from a later 
     await expect(pageLinks(page).locator("[aria-current=page]")).toHaveText(new RegExp(`${i + 1}$`));
   }
   await gotoReady(page, BASE);
-  const last = PAGES.at(-1);
-  const maker = last?.makers.at(-1)?.maker ?? "";
-  await page
-    .getByRole("navigation", { name: "On later pages" })
-    .getByRole("link", { name: maker, exact: true })
-    .click();
-  await expect(page).toHaveURL(new RegExp(`${last?.path}#`));
-  await expect(headings(page).filter({ hasText: maker }).last()).toBeInViewport();
+  // The last maker that starts on a later page: one that runs on from page 1 is not among them.
+  const starts = PAGES.flatMap(({ path, makers }, i) =>
+    makers
+      .filter(({ maker }) => !PAGES.slice(0, i).some((page) => page.makers.some((other) => other.maker === maker)))
+      .map(({ maker }) => ({ path, maker })),
+  );
+  const last = starts.at(-1);
+  const later = page.getByRole("navigation", { name: "On later pages" });
+  if (!last || last.path === BASE) {
+    await expect(later).toHaveCount(0);
+    return;
+  }
+  await later.getByRole("link", { name: last.maker, exact: true }).click();
+  await expect(page).toHaveURL(new RegExp(`${last.path}#`));
+  await expect(headings(page).filter({ hasText: last.maker }).last()).toBeInViewport();
 });

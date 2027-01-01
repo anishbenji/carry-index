@@ -98,7 +98,7 @@ the fabric has them. If the bags don't fit, they move to `/fabrics/<id>-makers`.
 - **A maker stays whole.** One that would take a page past 150 starts the next page. Only a maker with more than 150 bags of its
   own runs on to another.
 - **The first page is the index:** it names every maker once, and keeps each maker's old link name. Every link to a maker on the
-  site opens the page that maker is on.
+  site opens the page that maker is on, and a bag's link opens the page that lists the bag.
 - Each page lists only the sources it cites, and a source keeps its link name on every page. Later pages use the first
   page's sharing picture.
 - **A further number needs no yes.** The software director adds its line to the published addresses, in the change that

@@ -17,7 +17,7 @@ import {
   withBags,
 } from "../build/notes.ts";
 import { sharingCards } from "../build/sharing.ts";
-import { assembleSite } from "../build/site.ts";
+import { assembleSite, sitePages } from "../build/site.ts";
 import { shortAddressRules } from "../src/directory.ts";
 import { bagFabricPath } from "../src/listing-view.ts";
 import type { Inline } from "../src/markdown.ts";
@@ -128,7 +128,7 @@ describe("how a makers' page is cut", () => {
     const shown = pages.map(({ blocks }) =>
       blocks.flatMap((block) => (block.kind === "paragraph" ? [inlineText(block.content)] : [])),
     );
-    expect(shown).toEqual([[], ["Above."], ["Below."]]);
+    expect(shown).toEqual([[], ["Above.", "Below."], []]);
     expect(pages.map(headings)).toEqual([["alder"], ["birch"], ["birch", "cedar"]]);
     // The bullet's note is said once, and every bag is listed once.
     const said = pages.flatMap(({ blocks }) => blocks.flatMap(blockInlines)).map(inlineText);
@@ -151,6 +151,42 @@ describe("how a makers' page is cut", () => {
     const { pages } = pagesOf([...bags("Alder", MAKER_BAGS_PER_PAGE + 1), ...bags("Birch", 1)]);
     expect(pages[0]?.toc.map(({ text }) => text)).toEqual(["Alder"]);
     expect(pages[0]?.numbered?.others.map(({ text }) => text)).toEqual(["Birch"]);
+  });
+
+  it("leaves the list of later makers out when no maker starts on a later page", () => {
+    const { pages } = pagesOf(bags("Alder", MAKER_BAGS_PER_PAGE + 1));
+    const navs = pages.map((page) =>
+      [...show(page).querySelectorAll("nav.toc")].map((nav) => nav.getAttribute("aria-label")),
+    );
+    expect(navs).toEqual([["On this page"], ["On this page", "On other pages"]]);
+  });
+
+  it("names each other page differently when one maker fills several", () => {
+    const { pages } = pagesOf([...bags("Alder", 2 * MAKER_BAGS_PER_PAGE + 1), ...bags("Birch", 1)]);
+    expect(pages).toHaveLength(3);
+    for (const { numbered } of pages) {
+      const names = numbered?.others.map(({ text }) => text) ?? [];
+      expect(new Set(names).size).toBe(names.length);
+    }
+  });
+
+  it("links each bag to the page that lists it, when its maker runs on to another", () => {
+    const own = version("House weave");
+    const builds = [{ ...own, shellFabrics: [{ style: "House weave", family: FABRIC, maker: "Alder" }] }];
+    const models = [...bags("Alder", MAKER_BAGS_PER_PAGE + 1, { builds }), ...bags("Birch", 1)];
+    const { pages } = pagesOf(models);
+    const specs = sitePages({ ...CATALOGUE, models }, {}, {}, makerSections(pages, models));
+    const opened = models.slice(0, -1).map(({ slug }) => {
+      const spec = specs.find(({ file }) => file === `bags/${slug}.html`);
+      if (spec?.page.kind !== "bag" || !builds[0]) throw new Error(slug);
+      const [path, id] = bagFabricPath("House weave", builds[0], spec.page.makerSections)?.split("#") ?? [];
+      const blocks = pages.find((page) => page.sheet.path === path)?.blocks ?? [];
+      const at = blocks.findIndex((block) => block.kind === "heading" && block.id === id);
+      const listed = links(blocks.slice(at, at + 2).flatMap(blockInlines)).map(({ href }) => href);
+      expect(listed, slug).toContain(`/bags/${slug}`);
+      return path;
+    });
+    expect(new Set(opened)).toEqual(new Set([BASE, `${BASE}/page/2`]));
   });
 });
 
@@ -201,7 +237,7 @@ describe("three pages of makers", () => {
       for (const source of root.querySelectorAll('[id^="src-"]')) expect(source.tagName, path).toBe("LI");
     }
     // A written name stays, and the maker it would have belonged to takes another.
-    const sections = makerSections(pages);
+    const sections = makerSections(pages, models)("no-such-bag");
     expect(sections.get(`${FABRIC}/Willow`)).toMatch(/#birch$/);
     expect(sections.get(`${FABRIC}/Birch`)).toMatch(/#maker_birch$/);
     expect(sections.get(`${FABRIC}/Sources`)).toMatch(/#maker_sources$/);
@@ -292,7 +328,7 @@ describe("three pages of makers", () => {
 
   it("opens a maker's own fabric on a bag's page at the maker's section", () => {
     const own = (maker: string) => ({ shellFabrics: [{ style: "House weave", family: FABRIC, maker }] });
-    const sections = makerSections(pages);
+    const sections = makerSections(pages, models)("no-such-bag");
     for (const maker of makers) {
       const path = bagFabricPath("House weave", own(maker), sections);
       const [page = "", id] = path?.split("#") ?? [];

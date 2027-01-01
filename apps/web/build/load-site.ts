@@ -78,12 +78,14 @@ export function loadSite(
       ? loadJournal(options.journal, options.repo)
       : { posts: [], files: [] };
   const posts = journal.posts.map((post) => ({ ...post, blocks: followBlocks(post.blocks, post.path, moved) }));
-  const base = sitePages(catalogue, drawings.sets, drawings.states, makerSections(listed));
+  const base = sitePages(catalogue, drawings.sets, drawings.states, makerSections(listed, catalogue.models));
+  // Only the written links: the build's own can open a version on a bag's page, and this check knows no sections there.
   if (notes)
     checkLinks(
       written,
-      [...base.map((page) => pagePath(page.file)), ...notes.articles.map((article) => article.sheet.path)],
+      base.map((page) => pagePath(page.file)),
       journal.posts,
+      listed,
     );
   const pages = [...base, ...(notes ? contentPages(notes, catalogue) : []), ...journalPages(posts)];
   const files = [...(notes?.files ?? []), ...journal.files, ...drawings.sources, ...measured.files, ...dataFiles];

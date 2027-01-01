@@ -164,13 +164,13 @@ function listDescription(models: readonly PublicModel[], what: string): string {
 /**
  * Every page of the site: the listing, one page per model, the directory, and the 404 page. Throws on a slug used twice. `drawings`
  * holds each model's line drawings by slug; a model without one shows none. `states` holds those of the bags' states.
- * `makerSections` is where a bag page links a maker's own fabric.
+ * `makerSections` is where a bag's page links a maker's own fabric, by the bag's slug.
  */
 export function sitePages(
   catalogue: PublicCatalogue,
   drawings: Readonly<Record<string, DrawingSet>> = {},
   states: Readonly<Record<string, PageSet>> = {},
-  makerSections?: MakerSections,
+  makerSections?: (slug: string) => MakerSections,
 ): PageSpec[] {
   const slugs = new Set<string>();
   const backpacks = catalogue.models.filter(isBackpack);
@@ -195,7 +195,7 @@ export function sitePages(
         ...(panels.length > 0 && { panels }),
         references: catalogue.references,
         rank: ranks.get(model.slug),
-        makerSections,
+        makerSections: makerSections?.(model.slug),
       },
     };
   });

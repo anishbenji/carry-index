@@ -466,24 +466,32 @@ export function loadContent(dir: string, root: string = dir): LoadedContent {
 
 /**
  * Fails the build on a same-site link with a query, to a page the site does not build, or to an anchor its target
- * lacks, in an article's prose, its sources or its credit, or in a journal post. Each link is resolved against the URL
+ * lacks, in an article's prose, its sources or its credit, or in a journal post. `built` are the articles with the
+ * sections and pages the build adds. Each link is resolved against the URL
  * of the page it shows on first, so relative and absolute (`https://carryjournal.com/...`) links are checked as the browser follows them.
  * `pages` are the other built paths (the listing and the bag pages), which have no anchors. A message names the
  * article and the link's length, never the link (35 r12, P1).
  */
-export function checkLinks(articles: readonly Article[], pages: readonly string[], posts: readonly Post[] = []): void {
+export function checkLinks(
+  articles: readonly Article[],
+  pages: readonly string[],
+  posts: readonly Post[] = [],
+  built: readonly Article[] = [],
+): void {
+  const targets = [...articles, ...built];
   const anchors = new Map<string, Set<string>>();
   for (const path of [...pages, ABOUT_PATH, SOURCES_PATH, MAKERS_PATH]) anchors.set(path, new Set());
-  for (const article of articles) {
-    const ids = new Set(["sources"]);
+  for (const article of targets) {
+    const ids = anchors.get(article.sheet.path) ?? new Set(["sources"]);
     for (const block of article.blocks) if (block.kind === "heading" && block.id) ids.add(block.id);
+    for (const { id } of article.numbered?.others ?? []) if (id) ids.add(id);
     anchors.set(article.sheet.path, ids);
   }
   if (posts.length > 0) anchors.set(JOURNAL_PATH, new Set());
   for (const post of posts) {
     anchors.set(post.path, new Set(post.blocks.flatMap((b) => (b.kind === "heading" && b.id ? [b.id] : []))));
   }
-  for (const article of articles) {
+  for (const article of targets) {
     const listed = anchors.get(article.sourcesPath);
     if (article.sourcesPath === SOURCES_PATH) listed?.add(HUB_SOURCES_ID);
     for (const [i] of article.sources.entries()) listed?.add(`src-${article.sourceIds?.[i] ?? i + 1}`);
@@ -564,14 +572,13 @@ type MakerSection = MakerBags & { id: string };
 /**
  * The blocks of each numbered page of a makers' page: under each maker its written notes, then its list, where a
  * written bullet ("**Baida Nylon:** …") is the note on the bullet for that exact fabric. A maker that runs on to another
- * page has the notes above its list on the first of its pages and those below it on the last. In the `real` catalogue a
- * note for a maker or fabric no bag has stops the build, so a renamed fabric never loses its note.
+ * page has its other notes on the first of its pages. In the `real` catalogue a note for a maker or fabric no bag has stops the build, so a renamed fabric never loses its note.
  */
 function makerBlocks(pages: readonly MakerSection[][], notes: WrittenNotes, path: string, real: boolean): Block[][] {
   const listed = pages.map((page) => page.map(({ maker, id, models }) => ({ maker, id, items: fabricItems(models) })));
   const parts = grouped(listed.flat(), ({ maker }) => maker);
-  const split = (maker: string) => {
-    const own = notes.get(maker)?.blocks ?? [];
+  const around = (part: (typeof listed)[number][number]) => {
+    const own = parts.get(part.maker)?.[0] === part ? (notes.get(part.maker)?.blocks ?? []) : [];
     const at = own.findIndex(({ kind }) => kind === "list");
     return at < 0 ? { above: own, below: [] } : { above: own.slice(0, at), below: own.slice(at + 1) };
   };
@@ -593,13 +600,12 @@ function makerBlocks(pages: readonly MakerSection[][], notes: WrittenNotes, path
   if (real && left !== undefined) throw new Error(`${path}: no bag from ${left}`);
   return listed.map((page) =>
     page.flatMap((part): Block[] => {
-      const { above, below } = split(part.maker);
-      const all = parts.get(part.maker);
+      const { above, below } = around(part);
       return [
         { kind: "heading", level: 2, id: part.id, content: [text(part.maker)] },
-        ...(all?.[0] === part ? above : []),
+        ...above,
         { kind: "list", ordered: false, start: 1, items: part.items },
-        ...(all?.at(-1) === part ? below : []),
+        ...below,
       ];
     }),
   );
@@ -661,7 +667,11 @@ function numberedPages(
     const others =
       number === 1
         ? [...later].map(([id, maker]) => ({ id, text: maker, href: `${starts.get(id)}#${id}` }))
-        : pages.flatMap((other, at) => (at === i ? [] : [{ text: span(other), href: pathOf(at + 1) }]));
+        : pages.flatMap((other, at) => {
+            // One maker can fill several pages, so its name alone would not tell them apart.
+            const name = other.length === 1 ? `${span(other)}, page ${at + 1}` : span(other);
+            return at === i ? [] : [{ text: name, href: pathOf(at + 1) }];
+          });
     return {
       ...page,
       toc: makers.map(({ maker, id }) => ({ id, text: maker })),
@@ -765,17 +775,25 @@ export function withBags(articles: readonly Article[], models: readonly PublicMo
   });
 }
 
-/** Where each maker's section starts on its fabric's makers' page, for the bag pages' links (`bagFabricPath`). */
-export function makerSections(articles: readonly Article[]): MakerSections {
-  const sections = new Map<string, string>();
-  for (const { sheet, fabric, toc } of articles) {
-    if (!sheet.parent || !fabric) continue;
-    for (const { id, text: maker } of toc) {
-      const key = sectionKey(fabric.id, maker);
-      if (!sections.has(key)) sections.set(key, `${sheet.path}#${id}`);
-    }
-  }
-  return sections;
+/**
+ * For each bag, by its slug, where its page links each maker's section (`bagFabricPath`): on the page of a makers' page
+ * that lists the bag, else where the maker starts.
+ */
+export function makerSections(
+  articles: readonly Article[],
+  models: readonly PublicModel[],
+): (slug: string) => MakerSections {
+  const sections = articles.flatMap(({ sheet, fabric, toc, numbered }) => {
+    if (!sheet.parent || !fabric) return [];
+    const page = makerPages(models, fabric.id)[(numbered?.number ?? 1) - 1] ?? [];
+    return page.map(({ maker, models: listed }, i) => ({
+      to: [sectionKey(fabric.id, maker), `${sheet.path}#${toc[i]?.id}`] as const,
+      slugs: new Set(listed.map(({ slug }) => slug)),
+    }));
+  });
+  const starts = sections.toReversed();
+  // The last address for a maker is the one a map keeps.
+  return (slug) => new Map([...starts, ...sections.filter(({ slugs }) => slugs.has(slug))].map(({ to }) => to));
 }
 
 /** What a numbered makers' page lists past its first page, by the address each maker and source would have on the first. */
