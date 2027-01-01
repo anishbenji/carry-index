@@ -1,5 +1,4 @@
 import type { PublicBuild } from "@cj/schema";
-import type { DrawingPanelSet } from "./drawing-sets.ts";
 import type { Drawing, DrawingSet, PageSet } from "./drawings.ts";
 import { CLASS_LIMIT_PX } from "./drawings.ts";
 
@@ -12,6 +11,10 @@ export const PAGE_PAIR_WIDTH = 331;
 export const PAGE_VIEW_WIDTH = 343;
 /** That pair in a bag's other state, whose rows have no height line to keep 1.25rem more for (`panelRules`). */
 export const PAGE_STATE_PAIR_WIDTH = 351;
+/** What a phone 320 px wide, the narrowest, leaves a panel's widest view: every view shrinks to fit in it (`--z`, card.css). */
+export const PHONE_VIEW_WIDTH = 244;
+/** What a depth's label takes along an upright line, in px: in whole centimetres, and with a decimal. */
+export const DEPTH_LABEL_PX = { whole: 59, decimal: 69 };
 /** What a ¾, and a back beside a front, keep from the view before them, over the row's own gap (listing.css). */
 const DRAWING_ISO_GAP = 8;
 const RULE_ROOM = 22;
@@ -242,7 +245,12 @@ export function stackRows(
  * How much larger than on a list a bag's page draws it: one scale for all its sets, so its versions and sizes compare,
  * to 1.4 and no more than leaves every view within a panel (`PAGE_VIEW_WIDTH`).
  */
-export function pageScale(drawn: readonly Pick<DrawingPanelSet, "set" | "builds">[]): number {
+export function pageScale(
+  drawn: readonly {
+    set: PageSet | undefined;
+    builds: readonly { dimensionsMm: { height: number; width: number } | null }[];
+  }[],
+): number {
   const fits = (times: number) =>
     drawn.every(({ set, builds }) => {
       if (!set) return true;

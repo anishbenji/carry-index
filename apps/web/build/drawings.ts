@@ -1,7 +1,16 @@
 import { createHash } from "node:crypto";
 import type { InputReader } from "../../../packages/deploy/src/repo-read.ts";
 import { inputReader, RepoInputError } from "../../../packages/deploy/src/repo-read.ts";
-import { bodyMm, checkDrawnSizes } from "../src/drawing-scale.ts";
+import {
+  bodyMm,
+  checkDrawnSizes,
+  DEPTH_LABEL_PX,
+  drawnSize,
+  LIST_VIEW_WIDTH,
+  PAGE_VIEW_WIDTH,
+  PHONE_VIEW_WIDTH,
+  pageScale,
+} from "../src/drawing-scale.ts";
 import { setKey } from "../src/drawing-sets.ts";
 import type { Body, Drawing, DrawingSet, PageSet, ViewBox } from "../src/drawings.ts";
 import {
@@ -13,6 +22,7 @@ import {
   OPEN_VIEWS,
   VIEWS,
 } from "../src/drawings.ts";
+import { formatCm } from "../src/listing-view.ts";
 import type { DrawingTables } from "./drawing-tables.ts";
 import type { PreparedRow, PreparedRows } from "./prepared-drawings.ts";
 import { digest, measureMark, PREPARED_ROWS, readRows } from "./prepared-drawings.ts";
@@ -1038,6 +1048,7 @@ const CATALOGUE_VIEW = {
 } as const;
 type CatalogueView = keyof typeof CATALOGUE_VIEW;
 
+type PublicSize = { height: number; width: number; depth?: number };
 type DrawnModel = {
   slug: string;
   drawings: readonly {
@@ -1050,8 +1061,9 @@ type DrawnModel = {
   }[];
   builds?: readonly {
     slug?: string;
-    dimensionsMm: { height: number; width: number } | null;
-    expandsTo?: { size?: { mm: { height: number; width: number } } | undefined } | undefined;
+    dimensionsMm: PublicSize | null;
+    converted?: { dimensions: boolean };
+    expandsTo?: { size?: { mm: PublicSize } | undefined } | undefined;
   }[];
 };
 
@@ -1300,8 +1312,10 @@ export function loadDrawings(
           // The bag's height says nothing of this view, so it is drawn as wide as the front.
           if (!isWide)
             throw new Error("a back drawn lying down needs the front's left and right edges in measures.json");
-          if (published.length && !published.some(Boolean))
-            throw new Error("its upright line is the bag's depth, and the bag publishes no size");
+          // Only the versions that expand are drawn expanded.
+          const sized = listed.some(({ expanded }) => expanded) ? "some" : "every";
+          if (published.length && !published[sized](Boolean))
+            throw new Error("its upright line is the bag's depth, and a version it draws publishes no size");
           checkBodyEdges(measured.front);
           checkBodyEdges(lying);
           const width = (lying.right ?? 0) - (lying.left ?? 0);
@@ -1333,6 +1347,41 @@ export function loadDrawings(
     } else if (set.side) {
       const { front: _front, side, back: _back, iso: _iso, ...extra } = set;
       states[slug] = { side, ...extra };
+    }
+  }
+  for (const { slug, drawings: rows, builds = [], state, bag } of models) {
+    const set = sets[slug];
+    if (state || !set?.back?.upright) continue;
+    // Every version counts as the one the page opens on, since any size of any set can lower the scale they share.
+    const page = pageScale(
+      models
+        .filter((model) => model.bag === bag)
+        .flatMap(({ slug, builds = [] }) =>
+          (builds.length ? builds : [{ dimensionsMm: null }]).map((build) => ({
+            set: sets[slug] ?? states[slug],
+            builds: [build],
+          })),
+        ),
+    );
+    const places: [times: number, widest: number][] = [[page, PAGE_VIEW_WIDTH]];
+    // No list draws the expanded bag.
+    if (!rows.some(({ expanded }) => expanded)) places.push([1, LIST_VIEW_WIDTH]);
+    for (const { dimensionsMm, converted } of builds) {
+      if (!dimensionsMm?.depth) continue;
+      const { depth } = dimensionsMm;
+      const shortest = Math.min(
+        ...places.map(
+          ([times, widest]) =>
+            (Math.round(depth * (drawnSize(set, dimensionsMm, times).pxPerMm ?? 0)) * PHONE_VIEW_WIDTH) / widest,
+        ),
+      );
+      const label = formatCm(depth, converted?.dimensions ?? false);
+      const needed = DEPTH_LABEL_PX[label.includes(".") ? "decimal" : "whole"];
+      // The label would stretch its line past the depth it states.
+      if (shortest < needed)
+        throw new Error(
+          `${drawingFile(folders[slug] ?? "", "back")}: a phone draws its ${label} depth ${Math.floor(shortest)} px long, under the ${needed} px its label needs: leave the back out`,
+        );
     }
   }
   // Opening its zips makes a bag deeper and no taller, so an expanded side stands as tall as the bag's own. A state is one

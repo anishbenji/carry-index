@@ -6,8 +6,13 @@ import { fileURLToPath } from "node:url";
 import AxeBuilder from "@axe-core/playwright";
 import type { Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
+import { DEPTH_LABEL_PX, LIST_VIEW_WIDTH, PAGE_VIEW_WIDTH, PHONE_VIEW_WIDTH } from "../apps/web/src/drawing-scale.ts";
+import { formatCm } from "../apps/web/src/listing-view.ts";
+import { KEEP_DRAWING } from "./launch.ts";
 import { SYNTHETIC_PHOTO } from "./photos-fixture.ts";
-import { gotoReady, watch } from "./ready.ts";
+import { gotoReady, inArchivo, watch } from "./ready.ts";
+
+test.use({ launchOptions: { args: ["--font-render-hinting=none", KEEP_DRAWING] } });
 
 const ROLL = "/bags/example-roll-pack";
 const PLAIN = "/bags/example-roll-pack-plain";
@@ -261,8 +266,10 @@ test("a back that lies down is as wide as the front, and its upright line as lon
   page,
 }) => {
   await serve(page);
-  const measured = (scope: string) =>
-    page.locator(scope).evaluate((panel) => {
+  const measured = async (scope: string) => {
+    // A card further down shows its drawings once the page's first has arrived.
+    for (const view of ["front", "back"]) await expect(page.locator(`${scope} .view-${view} img`)).toBeVisible();
+    return page.locator(scope).evaluate((panel) => {
       const box = (selector: string) => {
         const shown = [...panel.querySelectorAll(selector)].find((el) => el.checkVisibility());
         if (!shown) throw new Error(`no ${selector}`);
@@ -279,6 +286,7 @@ test("a back that lies down is as wide as the front, and its upright line as lon
         label: label?.textContent.replace(/\s+/g, " "),
       };
     });
+  };
   const drawn = async (scope: string, deep: number, at: string) => {
     const { front, back, across, up, line, label } = await measured(scope);
     expect(label, at).toBe(`${deep / 10} cm deep`);
@@ -299,6 +307,45 @@ test("a back that lies down is as wide as the front, and its upright line as lon
     await drawn("div.card .draw", 240, `the slimmer version at ${width} px`);
     await page.goto("/pouches");
     await drawn('[data-model="example-flat-duffel"] .draw', 280, `card at ${width} px`);
+  }
+});
+
+test("the build knows how long a lying back's label is, and how small a narrow phone draws the line beside it", async ({
+  page,
+}) => {
+  await serve(page);
+  await page.setViewportSize({ width: 320, height: 900 });
+  const measured = (scope: string) =>
+    page.locator(`${scope} .view-back .dh:visible`).evaluate(
+      (rule, texts) => {
+        const strut = rule.querySelector("svg");
+        const value = rule.querySelector("[data-i]");
+        const line = rule.querySelector(":scope > span");
+        if (!strut || !value || !line) throw new Error("no label or line");
+        const zoom = strut.getBoundingClientRect().height / Number(strut.getAttribute("height"));
+        // Without its strut a line is only as long as its label.
+        strut.setAttribute("height", "0");
+        const length = (text: string) => {
+          value.textContent = text;
+          return line.getBoundingClientRect().height;
+        };
+        return { zoom, whole: length(texts.whole), decimal: length(texts.decimal) };
+      },
+      { whole: formatCm(300, false), decimal: formatCm(305, false) },
+    );
+  for (const [path, scope, widest] of [
+    ["/pouches", '[data-model="example-flat-duffel"] .draw', LIST_VIEW_WIDTH],
+    [FLAT, "div.card .draw", PAGE_VIEW_WIDTH],
+  ] as const) {
+    await page.goto(path);
+    await inArchivo(page);
+    const { zoom, whole, decimal } = await measured(scope);
+    expect(zoom, `${path}: how small it is drawn`).toBeCloseTo(PHONE_VIEW_WIDTH / widest, 2);
+    for (const [label, px] of Object.entries({ whole, decimal })) {
+      const kept = DEPTH_LABEL_PX[label as keyof typeof DEPTH_LABEL_PX];
+      expect(px, `${path}: ${label} label`).toBeLessThanOrEqual(kept);
+      expect(px, `${path}: ${label} label`).toBeGreaterThan(kept - 1);
+    }
   }
 });
 

@@ -39,16 +39,25 @@ export interface Drawing {
 export type ViewBox = readonly [minX: number, minY: number, width: number, height: number];
 
 /** Where a body sits in a drawing whose raw frame is as big as it was when it was measured. */
-export type Body = Omit<NonNullable<DrawingMeasures["side"]>, "of">;
+export type Body = Omit<NonNullable<DrawingMeasures["side"]>, "of"> & {
+  left?: number | undefined;
+  right?: number | undefined;
+};
 
 /** Throws unless a view's body, as measured, is inside the drawing's raw `frame`, top above bottom. */
-export function checkBody({ top, bottom, middle }: Body, view: View, [, , width, height]: ViewBox): void {
+export function checkBody(
+  { top, bottom, middle, left = 0, right = left }: Body,
+  view: View,
+  [, , width, height]: ViewBox,
+): void {
   if (!(top >= 0 && top < bottom && bottom <= height)) {
     throw new Error(`the ${view} view's body [${top}, ${bottom}] must lie within 0-${height}, top first`);
   }
   if (!(middle > 0 && middle < width)) {
     throw new Error(`the ${view} view's body middle ${middle} must lie within 0-${width}`);
   }
+  if (!(left >= 0 && right <= width))
+    throw new Error(`the ${view} view's left and right edges [${left}, ${right}] must lie within 0-${width}`);
 }
 
 /** Throws unless a front's or a back's edges stand either side of its body's middle, evenly to within 1 % of the body's width. */

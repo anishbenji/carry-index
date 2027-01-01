@@ -194,8 +194,8 @@ it("draws a back that lies down as wide as the front, whatever units it is drawn
 
 it("stops on a back that lies down without a size, the front's edges or edges either side of its middle", () => {
   const { front, back } = tables.measures["example-flat"] ?? {};
-  const loaded = (dimensionsMm: object | null, measures: object = {}) => {
-    const builds = FLAT_BAG.builds.map((build) => ({ ...build, dimensionsMm }));
+  const loaded = (dimensionsMm: object | null, measures: object = {}, second = dimensionsMm) => {
+    const builds = FLAT_BAG.builds.map((build, i) => ({ ...build, dimensionsMm: i ? second : dimensionsMm }));
     return () =>
       loadDrawings(dir, [{ ...FLAT_BAG, builds } as PublicModel], {
         ...tables,
@@ -204,13 +204,63 @@ it("stops on a back that lies down without a size, the front's edges or edges ei
   };
   const size = { height: 300, width: 600, depth: 280 };
   expect(loaded(size)).not.toThrow();
-  expect(loaded(null)).toThrow(/example-flat-sketch-back\.svg: its upright line is the bag's depth, .*no size/);
+  const unsized = /example-flat-sketch-back\.svg: its upright line is the bag's depth, .*no size/;
+  expect(loaded(null)).toThrow(unsized);
+  expect(loaded(null, {}, size), "the version its page opens on").toThrow(unsized);
+  expect(loaded(size, {}, null), "another version").toThrow(unsized);
   // Only a bag wider than tall needs its front's edges for anything else.
   const tall = { ...size, height: 700 };
   expect(loaded(tall, { front: { ...front, left: undefined, right: undefined } })).toThrow(
     /example-flat-sketch-back\.svg: .*front's left and right edges/,
   );
   expect(loaded(size, { back: { ...back, left: 100 } })).toThrow(/example-flat-sketch-back\.svg: .*measure both again/);
+  const middle = back?.middle ?? 0;
+  const wide = { left: -50, right: 2 * middle + 50 };
+  expect(loaded(size, { back: { ...back, ...wide } })).toThrow(/example-flat-sketch-back\.svg: .*must lie within 0-/);
+});
+
+it("stops on a back that lies down whose depth is shorter than its label on the narrowest phone", () => {
+  const loaded = (depth: number, { converted = false, second = 280 } = {}) => {
+    const builds = FLAT_BAG.builds.map((build, i) => ({
+      ...build,
+      dimensionsMm: { height: 300, width: 600, depth: i ? second : depth },
+      converted: { ...build.converted, dimensions: converted },
+    }));
+    return () => loadDrawings(dir, [{ ...FLAT_BAG, builds }], tables);
+  };
+  // 600 mm is 192 px on a list, which a phone 320 px wide draws at 0.8 of its size.
+  expect(loaded(240)).not.toThrow();
+  const short =
+    /example-flat-sketch-back\.svg: a phone draws its 17.cm depth 43 px long, under the 59 px .*leave the back out/;
+  expect(loaded(170)).toThrow(short);
+  expect(loaded(280, { second: 170 }), "a later version").toThrow(short);
+  // A decimal makes the label longer, and a size converted from inches prints none.
+  expect(loaded(245)).toThrow(/24\.5.cm depth 62 px long, under the 69 px/);
+  expect(loaded(245, { converted: true })).not.toThrow();
+});
+
+it("counts the scale a page shares between an expanding bag's sets, and no list for the expanded one", () => {
+  const loaded = (code: string, depth: number, expanded: { height: number; depth: number }) => {
+    const builds = pack.builds.map((build) => ({
+      ...build,
+      dimensionsMm: { height: 440, width: 310, depth },
+      expandsTo: { ...build.expandsTo, size: { ...build.expandsTo?.size, mm: { width: 310, ...expanded } } },
+    }));
+    const { front, back } = tables.measures[code] ?? {};
+    const edges = { left: 0, right: 310 };
+    const measures = changed(tables.measures, {
+      [code]: { front: { ...front, ...edges }, back: { ...back, ...edges, upright: "depth" } },
+    });
+    return () => loadDrawings(dir, [{ ...pack, builds } as PublicModel], { ...tables, measures });
+  };
+  const usual = { height: 620, depth: 210 };
+  expect(loaded("example-roll", 240, usual)).not.toThrow();
+  expect(loaded("example-roll", 240, { ...usual, height: 2400 }), "a page drawn smaller than a list").toThrow(
+    /example-roll-sketch-back\.svg: a phone draws its 24.cm depth/,
+  );
+  // 210 mm is too short for a list, where the same bag closed would be stopped.
+  expect(loaded("example-roll-open", 130, usual)).not.toThrow();
+  expect(loaded("example-roll", 210, usual)).toThrow(/example-roll-sketch-back\.svg: a phone draws its 21.cm depth/);
 });
 
 it("draws the expanded side of a bag wider than tall as tall as the bag's own, to a fraction of a millimetre", () => {

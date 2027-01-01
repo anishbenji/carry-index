@@ -1008,7 +1008,7 @@ describe("loadDrawings", () => {
     }
   });
 
-  it("has the body's edges for the bags wider than tall and no other", () => {
+  it("has the front's edges for the bags wider than tall, those whose back lies down, and no other", () => {
     // Each version counts for the set it is drawn by: its own, or else the bag's.
     const sets = catalogue.models.flatMap(({ slug, builds, drawings }) =>
       builds
@@ -1016,7 +1016,9 @@ describe("loadDrawings", () => {
         .flatMap((build) => DRAWINGS[setKey(slug, drawings.find(({ version }) => version === build.slug) ?? {})] ?? []),
     );
     const edged = Object.keys(MEASURES).filter((code) => MEASURES[code]?.front?.left !== undefined);
-    expect(edged.sort(byName)).toEqual([...new Set(sets)].sort(byName));
+    // Such a back is drawn as wide as the front, however tall the bag is.
+    const lying = Object.keys(MEASURES).filter((code) => MEASURES[code]?.back?.upright);
+    expect(edged.sort(byName)).toEqual([...new Set([...sets, ...lying])].sort(byName));
   });
 
   it("draws every bag wider than tall within 12 % of its published proportions, but the versions its set records", () => {
@@ -2033,6 +2035,18 @@ describe("checkBody: a view's body fits the drawing it was measured on", () => {
   it("refuses a middle outside the drawing", () => {
     for (const middle of [0, 100])
       expect(() => checkBody({ ...body, middle }, "side", vb(200))).toThrow(/side view's body middle .* within 0-100/);
+  });
+
+  it("refuses left and right edges outside the drawing", () => {
+    for (const view of ["front", "back"] as const) {
+      expect(() => checkBody({ ...body, left: 0, right: 100 }, view, vb(200))).not.toThrow();
+      for (const edges of [
+        { left: -50, right: 150 },
+        { left: -1, right: 99 },
+        { left: 1, right: 101 },
+      ])
+        expect(() => checkBody({ ...body, ...edges }, view, vb(200))).toThrow(/left and right edges .* within 0-100/);
+    }
   });
 
   it("has every front, side and back view inside the committed drawing", () => {
