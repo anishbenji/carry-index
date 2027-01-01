@@ -2833,6 +2833,8 @@ describe("unknownAddressLines", () => {
   it.each([
     ["/cdn-cgi/speculation", "speculation rules endpoint"],
     ["/cdn-cgi/speculation?fixture-marker", "other /cdn-cgi/ address"],
+    ["/cdn-cgi/speculation?", "other /cdn-cgi/ address"],
+    ["/assets/later-index-0123abcd.json?", "other /assets/ address"],
     ["/cdn-cgi/speculation/fixture-marker", "other /cdn-cgi/ address"],
     ["/cdn-cgi/fixture-marker", "other /cdn-cgi/ address"],
     ["/assets/later-index-0123abcd.json", "later-cards file name"],
@@ -2919,6 +2921,24 @@ describe("unknownAddressLines", () => {
     const run = load([{ url }]);
     delete run.navigationDiagnostics;
     expect(lines(run)[0]).toContain(" speculationRulesHeader=unavailable ");
+  });
+
+  it("says yes only when every other request in that load answered 200 with the built file's length and bytes", () => {
+    const stray = { url: `${SITE}/cdn-cgi/speculation` };
+    const css = { url: `${SITE}/assets/made-up.css`, resourceType: "Stylesheet" };
+    mkdirSync(join(dir, "assets"), { recursive: true });
+    writeFileSync(join(dir, "assets", "made-up.css"), "{}");
+    const rest = (run: ReturnType<typeof load>) => lines(run)[0]?.split(" ").at(-1);
+    expect(rest(load([stray, css]))).toBe("restMatchesBuild=yes");
+    for (const wrong of [{ statusCode: 404 }, { statusCode: -1 }, { statusCode: 304 }, { resourceSize: 3 }]) {
+      expect(rest(load([stray, { ...css, ...wrong }])), JSON.stringify(wrong)).toBe("restMatchesBuild=no");
+    }
+    expect(rest(load([stray, { ...css, url: `${css.url}?` }]))).toBe("restMatchesBuild=no");
+    expect(rest(load([stray, { url: FOREIGN_FONT, statusCode: -1 }]))).toBe("restMatchesBuild=no");
+    // A render-blocking file with its built body, but no row in the request table to say how it was answered.
+    const unrecorded = load([stray, css], { renderBlocking: [css.url] });
+    unrecorded.loaded = unrecorded.loaded.filter(({ url }) => url !== css.url);
+    expect(rest(unrecorded)).toBe("restMatchesBuild=no");
   });
 
   it("says when the rest of that load was not this build's, at the built length too", () => {
@@ -3718,6 +3738,8 @@ describe("the live command's local warm-up", { timeout: 15_000 }, () => {
     unknown?: string;
     /** The page's body in the live loads, when not the built one. */
     body?: string;
+    /** How the live loads' recorded responses spell the page's address, when not as it was asked for. */
+    spelling?: string;
   }) {
     const dir = mkdtempSync(join(tmpdir(), "carry-lighthouse-warm-up-"));
     folders.push(dir);
@@ -3745,7 +3767,10 @@ describe("the live command's local warm-up", { timeout: 15_000 }, () => {
           : {}),
         requests: [{ url, resourceType: "Document", networkRequestTime: 0, resourceSize: HTML.length }, ...unknown],
         bodies: [
-          { url, sha256: sha256(origin === LIVE ? (tbts.body ?? HTML) : HTML) },
+          {
+            url: origin === LIVE && tbts.spelling !== undefined ? `${ORIGIN}${tbts.spelling}` : url,
+            sha256: sha256(origin === LIVE ? (tbts.body ?? HTML) : HTML),
+          },
           ...unknown.map((row) => ({ url: row.url, sha256: sha256("{}") })),
         ],
       });
@@ -3861,7 +3886,20 @@ describe("the live command's local warm-up", { timeout: 15_000 }, () => {
       3,
     );
     expect(output.match(new RegExp(`restMatchesBuild=${rest}$`, "gm"))).toHaveLength(3);
-    expect(output.includes(`${LIVE}/backpacks with a body that is not the built file`)).toBe(rest === "no");
+    expect(output).not.toContain("fixture-marker");
+  });
+
+  it("prints nothing of how a response spells a built page's address when an unknown address already fails the check", () => {
+    const { status, output } = check({
+      warmUp: 0,
+      live: [5, 0, 0],
+      unknown: "/cdn-cgi/made-up",
+      body: HTML.replace("Backpacks", "Backpackz"),
+      spelling: "/fixture-marker/../backpacks",
+    });
+    expect(status, output).toBe(1);
+    expect(output).toContain("failed after the runs: a file could not be verified");
+    expect(output).toContain("restMatchesBuild=no");
     expect(output).not.toContain("fixture-marker");
   });
 

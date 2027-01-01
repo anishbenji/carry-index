@@ -449,13 +449,12 @@ try {
       );
     }
   }
+  // Pages that match can still load a newer release's script or drawing; check what the runs loaded.
   const allRuns = [...runs.values()].flat();
+  await requireLiveBuild("after the runs", loadedRequests(allRuns));
   const siteDir = live === undefined ? LOCAL_BUILT : parsed.built;
-  // Printed before the live check can stop the command, so its log also says whether the runs got this build's bytes.
   const bodyProblems = receivedBodyProblems(siteDir, base, allRuns, photos);
   for (const problem of bodyProblems) console.error(printable(problem));
-  // Pages that match can still load a newer release's script or drawing; check what the runs loaded.
-  await requireLiveBuild("after the runs", loadedRequests(allRuns));
   if (bodyProblems.length > 0) throw new Error(receivedBodyFailure(allRuns));
   const headLoaded = baseSnapshot ? await siteSnapshot(siteDir) : undefined;
   const headSnapshot = headLoaded?.ok ? headLoaded.snapshot : undefined;

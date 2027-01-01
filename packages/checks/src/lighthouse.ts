@@ -2050,7 +2050,7 @@ const RESOURCE_TYPES: ReadonlySet<string> = new Set([
   "Other",
 ]);
 
-/** What kind of address each pattern is, first match first. Read with the query, so an exact one allows none. */
+/** What kind of address each pattern is, first match first. Read with a `?` if there is one: an exact one allows none. */
 const ADDRESS_KINDS: readonly (readonly [RegExp, string])[] = [
   [new RegExp(`^${SPECULATION_RULES_PATH}$`), "speculation rules endpoint"],
   [/^\/cdn-cgi\//, "other /cdn-cgi/ address"],
@@ -2064,8 +2064,9 @@ const ADDRESS_KINDS: readonly (readonly [RegExp, string])[] = [
  * For the log only: one line per load for each address of `origin` that is neither a built file nor a listed photo,
  * which `checkLiveBuild` and `receivedBodyProblems` fail without naming (`WITHHELD_PATH`). Every word is fixed here or
  * is a whole number: nothing of the address, its query, its type or a header is copied, since the measured site
- * chooses them and the log is public. `restMatchesBuild` is `receivedBodyProblems` of the same load without those
- * addresses, so a stray request can be told from a load that was not this build's.
+ * chooses them and the log is public. `restMatchesBuild` is `yes` only when every other request of the same load is
+ * recorded as answered 200 at its file's length, and `receivedBodyProblems` finds nothing wrong with them, so a stray
+ * request can be told from a load that was not this build's. It never says what was wrong.
  */
 export function unknownAddressLines(
   page: LighthousePage,
@@ -2079,6 +2080,11 @@ export function unknownAddressLines(
     return url !== null && url.origin === origin && "problem" in expectedFile(siteDir, url.pathname, raw, photos);
   };
   const known = ({ url }: { url: string }): boolean => !unknown(url);
+  const answered = (request: LoadedRequest | { url: string }): boolean => {
+    if (!("status" in request) || request.status !== 200) return false;
+    const file = expectedFile(siteDir, URL.parse(request.url)?.pathname ?? "", request.url, photos);
+    return !("problem" in file) && sizeProblem(request.url, request.size, file) === undefined;
+  };
   const list = <T>(values: readonly T[]): string => [...new Set(values)].join(",") || "unavailable";
   const whole = (value: number, least: number): string =>
     Number.isSafeInteger(value) && value >= least ? String(value) : "unavailable";
@@ -2096,13 +2102,15 @@ export function unknownAddressLines(
       documents: run.documents.filter(known),
       lcpImage: lcpImage !== undefined && unknown(lcpImage) ? undefined : lcpImage,
     };
-    const matches = receivedBodyProblems(siteDir, origin, [rest], photos).length === 0;
+    const matches =
+      loadedRequests([rest]).every(answered) && receivedBodyProblems(siteDir, origin, [rest], photos).length === 0;
     const nav = run.navigationDiagnostics;
     return [...addresses].map((url) => {
       const rows = run.loaded.filter((request) => bare(request) === url);
       const named = (run.requested ?? []).filter((request) => bare(request) === url);
-      const { pathname, search } = new URL(url);
-      const kind = ADDRESS_KINDS.find(([pattern]) => pattern.test(pathname + search))?.[1] ?? "unrecognised";
+      // `search` is empty for a bare `?`, which the check refuses all the same.
+      const path = new URL(url).pathname + (url.includes("?") ? "?" : "");
+      const kind = ADDRESS_KINDS.find(([pattern]) => pattern.test(path))?.[1] ?? "unrecognised";
       const types = named.map(({ resourceType: type }) => (RESOURCE_TYPES.has(type) ? type : "unlisted"));
       return [
         `lighthouse: unknown address ${page.name} (${page.path}) run ${i + 1}: ${kind}`,
