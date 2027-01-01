@@ -35,7 +35,7 @@ export const RECORDED_HEADERS = [
 ] as const;
 
 /** The diagnostic headers of the measured page and its files. Only normalized values go into the report. */
-export const DIAGNOSTIC_HEADERS = ["cf-cache-status", "cf-ray", "content-encoding"] as const;
+export const DIAGNOSTIC_HEADERS = ["cf-cache-status", "cf-ray", "content-encoding", "speculation-rules"] as const;
 
 export interface NavigationDiagnostics {
   requestStartedAt: string | null;
@@ -47,7 +47,15 @@ export interface NavigationDiagnostics {
   cacheStatus: string | null;
   edgeLocation: string | null;
   contentEncoding: string | null;
+  /**
+   * Left out when the page came without a `Speculation-Rules` header: our build sets none, so the edge added it.
+   * `known` names only `SPECULATION_RULES_PATH`; `other` is any other value.
+   */
+  speculationRules?: string;
 }
+
+/** Where Cloudflare's Speed Brain has Chromium fetch its rules, by the header it adds to a page. */
+export const SPECULATION_RULES_PATH = "/cdn-cgi/speculation";
 
 /** Where one of the page's own files was answered from: its cache status and Cloudflare location, null when unknown. */
 export interface FileEdge extends Pick<NavigationDiagnostics, "cacheStatus" | "edgeLocation"> {
@@ -74,6 +82,7 @@ export function readNavigationDiagnostics(value: unknown): NavigationDiagnostics
   if (value === null || typeof value !== "object" || Array.isArray(value)) return undefined;
   const fields = value as Record<string, unknown>;
   const connectionReused = typeof fields.connectionReused === "boolean" ? fields.connectionReused : null;
+  const speculationRules = knownValue(fields.speculationRules, ["known", "other"]);
   return {
     requestStartedAt: utcTimestamp(fields.requestStartedAt),
     connectMs: connectionReused === false ? milliseconds(fields.connectMs) : null,
@@ -97,6 +106,7 @@ export function readNavigationDiagnostics(value: unknown): NavigationDiagnostics
     edgeLocation:
       typeof fields.edgeLocation === "string" && /^[A-Z]{3}$/.test(fields.edgeLocation) ? fields.edgeLocation : null,
     contentEncoding: knownValue(fields.contentEncoding, ["br", "gzip", "deflate", "zstd", "compress", "identity"]),
+    ...(speculationRules === null ? {} : { speculationRules }),
   };
 }
 

@@ -179,6 +179,7 @@ workflow from `main`.
 | `not rolling back`, `could not confirm`, `live-after-rollback` | The gate can't tell or can't repair. **Look at the live Worker now:** one version at 100%, no bindings. If it's wrong, roll back by hand |
 | `live-version-*` in the `triggers` job | The live version isn't this build. Run `deploy-public`, then `apply_triggers` on the same commit |
 | A live check says `not the deployed build` or `never matched within 90 s` | An old copy was still being served. Re-run once, then find the cause |
+| A live check says `path not in the sealed build` | A page asked our address for something the build doesn't have. The log's `unknown address` lines give its kind, never its name. If this is the only failure, re-run that one job once. If it fails again, stop and find the cause |
 
 If an error comes in the middle of promotion and the new version may be serving, run the live size, photo and
 Lighthouse checks against it. Leave it live only if it has all the traffic and passes all three.
