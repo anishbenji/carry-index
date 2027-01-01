@@ -3,15 +3,14 @@ model:
   brand: bagsmart
   label: Paz 34L Duffle
   family: Paz
-  category: duffel
-  sub_styles:
-    - gym-duffel
+  category: weekender
   carry_modes:
     - hand
     - shoulder
   use:
     - travel
   build_class: structured
+  category_reason: BAGSMART calls it a duffle; its twin handles and flat base give it the look of a weekender.
   drawings:
     - file: drawings/bagsmart-paz-34l-duffle/sketch/bagsmart-paz-34l-duffle-sketch-front.svg
       kind: drawing
