@@ -1,0 +1,26 @@
+{
+  "tortuga-travel-sling-sketch-back.svg": {
+    "raw": "40e1b0397cca85e1689e1b32b0b93cbe8045f147e83e1a544a2cf476e416f976",
+    "frame": [0, 0, 1519, 752],
+    "grid": 1,
+    "file": "5111fa34bff8b0b69ddf22537625f63cae7aefb312287235bea62e1d817359c3"
+  },
+  "tortuga-travel-sling-sketch-front.svg": {
+    "raw": "18702e4c11ce5578d47b26f486c0fbb4b1eb09a38cffe8d94807ca68529cad01",
+    "frame": [0, 0, 1347, 759],
+    "grid": 1,
+    "file": "b55d792fe08d46d42355e1b7a807676fb75f11ef90e2c5ffebd0226b2e69458d"
+  },
+  "tortuga-travel-sling-sketch-iso.svg": {
+    "raw": "b986d8d21c701a5484ad02be59a581c8bc1669c914956e6ebb1486249991ae3a",
+    "frame": [0, 0, 1036, 721],
+    "grid": 1,
+    "file": "54d92720c3b1f2e560cf8866fb6209a52d47e8a913e8b44c4c92b88dfbb68a40"
+  },
+  "tortuga-travel-sling-sketch-open.svg": {
+    "raw": "f65cbcb02f8675fb7f4f222b3a52fc48509c23e463e4123b7885c0ddd11e4e82",
+    "frame": [0, 0, 997, 853],
+    "grid": 1,
+    "file": "a9ed031100e038b9dafd3fcf782ab3b13d60e6a33ce3c343bd2da2e4171a240c"
+  }
+}

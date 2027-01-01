@@ -2,7 +2,7 @@
 
 Page: `/fabrics/polyester-makers` · written 29 Dec 2026.
 
-## Sources (55, numbered as on the page)
+## Sources (56, numbered as on the page)
 
 1. [ALPAKA — Ark Bifold Cash Wallet](https://alpakagear.com/products/ark-bifold-cash-wallet)
 2. [ALPAKA — Materials](https://alpakagear.com/pages/materials)
@@ -59,3 +59,4 @@ Page: `/fabrics/polyester-makers` · written 29 Dec 2026.
 53. [tomtoc — Navigator-T66 Liteway 28L, Trail Wanderer](https://www.tomtoc.com/products/navigator-t66-liteway-travel-laptop-backpack-28l-trail-wanderer-edition)
 54. [tomtoc — Navigator-T66 Liteway 40L](https://www.tomtoc.com/products/navigator-t66-liteway-40l-travel-backpack)
 55. [tomtoc — Navigator-T66 Liteway 40L, Trail Wanderer](https://www.tomtoc.com/products/navigator-t66-liteway-travel-laptop-backpack-40l-trail-wanderer-edition)
+56. [BAGSMART — Falco 40L](https://www.bagsmart.com/products/40l-expandable-airline-approved-carry-on-backpack)

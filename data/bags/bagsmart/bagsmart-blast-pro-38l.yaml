@@ -1,0 +1,353 @@
+model:
+  id: bagsmart-blast-pro-38l
+  brand: bagsmart
+  label: Blast Pro 38L
+  family: Blast Pro
+  category: backpack
+  sub_styles:
+    - travel-pack
+  carry_modes:
+    - backpack_straps
+    - hand
+  use:
+    - travel
+  build_class: structured
+  drawings:
+    - file: drawings/bagsmart-blast-pro-38l/sketch/bagsmart-blast-pro-38l-sketch-front.svg
+      kind: drawing
+      view: front
+      shows_variant: bagsmart-blast-pro-38l-diamond-ripstop
+      credit: Carry Journal
+      permission: own
+    - file: drawings/bagsmart-blast-pro-38l/sketch/bagsmart-blast-pro-38l-sketch-side.svg
+      kind: drawing
+      view: side
+      shows_variant: bagsmart-blast-pro-38l-diamond-ripstop
+      credit: Carry Journal
+      permission: own
+    - file: drawings/bagsmart-blast-pro-38l/sketch/bagsmart-blast-pro-38l-sketch-iso.svg
+      kind: drawing
+      view: three-quarter
+      shows_variant: bagsmart-blast-pro-38l-diamond-ripstop
+      credit: Carry Journal
+      permission: own
+    - file: drawings/bagsmart-blast-pro-38l/sketch/bagsmart-blast-pro-38l-sketch-back.svg
+      kind: drawing
+      view: back
+      shows_variant: bagsmart-blast-pro-38l-diamond-ripstop
+      credit: Carry Journal
+      permission: own
+    - file: drawings/bagsmart-blast-pro-38l/sketch/bagsmart-blast-pro-38l-sketch-open.svg
+      kind: drawing
+      view: open
+      label: Main compartment
+      shows_variant: bagsmart-blast-pro-38l-diamond-ripstop
+      credit: Carry Journal
+      permission: own
+  photos: []
+  reviews: []
+  pitch:
+    text: A travel backpack that fits under the seat on some flights and expands when you need more room.
+    basis: ours
+    decided: '2027-01-01'
+    source: bagsmart-blast-pro-38l
+variants:
+  - id: bagsmart-blast-pro-38l-diamond-ripstop
+    name: Blast Pro 38L Travel Backpack
+    page: bagsmart-blast-pro-38l
+    link:
+      url: https://www.bagsmart.com/products/blast-pro-travel-backpack-38l
+      kind: product-page
+      affiliate_url: null
+    fabric:
+      shell:
+        - bagsmart-diamond-ripstop-nylon
+      shell_as_written: Diamond Ripstop Nylon with a PFAS-Free Water-Repellent Finish
+    volume_l: 28
+    expands_to_l: 38
+    weight_g: 1202
+    dims_cm:
+      h: 42
+      w: 31
+      d: 20.5
+    as_written:
+      weight: 2.65 lb
+      volume: '28 L (Expanded: 38 L)'
+      dims: 12.2" x 8.1" x 16.5"; picture, 31 cm x 20.5 cm x 42 cm
+      laptop: 15.6"
+    units:
+      weight:
+        metric:
+          g: 1202
+          from: converted
+        imperial:
+          lb: 2.65
+          from: maker
+      dims:
+        metric:
+          cm:
+            - 42
+            - 31
+            - 20.5
+          from: maker
+        imperial:
+          in:
+            - 16.5
+            - 12.2
+            - 8.1
+          from: maker
+    laptop:
+      max_in: 15.6
+    price:
+      amount: 89.99
+      currency: USD
+      seller: bagsmart
+    colourways:
+      - name: Black
+      - name: Oyster
+      - name: Tropic Green
+      - name: Blue
+      - name: Thai Tea
+    checks:
+      - date: '2027-01-01'
+        source: bagsmart-blast-pro-38l
+        basis: page
+        method: Maker product page, US prices
+        fields:
+          - name
+          - fabric.shell
+          - volume_l
+          - weight_g
+          - dims_cm
+          - price
+          - expands_to_l
+          - laptop
+          - colourways
+        note: The maker prints width, depth, height. Centimetres were read in a browser on 1 Jan 2027 from the maker’s labelled
+          size picture on the same page. Expanded, the text gives 9.8 in deep and the picture gives 10 in (25.5 cm). The page
+          counts two more colours without naming them in what was read.
+    card:
+      opens: null
+      laptop_access:
+        value: own_compartment
+        basis: page
+        source: bagsmart-blast-pro-38l
+        read: '2027-01-01'
+        quote: Quick-Access Laptop Compartment
+      laptop_fits: null
+      zips:
+        - words: YKK zips outside
+          basis: page
+          source: bagsmart-blast-pro-38l
+          read: '2027-01-01'
+          quote: Exterior YKK® Zippers
+      max_load: null
+      hip_belt:
+        value: none
+        basis: ours
+        decided: '2027-01-01'
+        looked_at:
+          - heal-nourish-grow-bagsmart-blast-pro-38l
+          - eftm-bagsmart-blast-pro-38l
+      load_lifters: null
+      frame_sheet: null
+      bottle_pockets:
+        value:
+          count: 1
+          kind: external
+        basis: ours
+        decided: '2027-01-01'
+        looked_at:
+          - heal-nourish-grow-bagsmart-blast-pro-38l
+          - eftm-bagsmart-blast-pro-38l
+          - gohtina-bagsmart-blast-pro-38l
+      hidden_pocket: null
+      luggage_pass_through:
+        value: true
+        basis: ours
+        decided: '2027-01-01'
+        looked_at:
+          - heal-nourish-grow-bagsmart-blast-pro-38l
+          - ally-travels-bagsmart-blast-pro-38l
+features:
+  - id: bagsmart-blast-pro-38l-feature-1
+    text: The shoe compartment has vents and stows away when you don’t need it.
+    scope: design
+    status: approved
+    sources:
+      - bagsmart-blast-pro-38l
+    applies_to:
+      - bagsmart-blast-pro-38l-diamond-ripstop
+  - id: bagsmart-blast-pro-38l-feature-2
+    text: The inside divider keeps shoes and clothes apart, or folds away for one big space.
+    scope: design
+    status: approved
+    sources:
+      - bagsmart-blast-pro-38l
+    applies_to:
+      - bagsmart-blast-pro-38l-diamond-ripstop
+  - id: bagsmart-blast-pro-38l-feature-3
+    text: The laptop compartment has a lockable zip.
+    scope: design
+    status: approved
+    sources:
+      - bagsmart-blast-pro-38l
+    applies_to:
+      - bagsmart-blast-pro-38l-diamond-ripstop
+claims:
+  - id: bagsmart-blast-pro-38l-pro-1
+    kind: pro
+    text: The main compartment opens like a suitcase, which makes it easy to pack.
+    voice: reviewers
+    support: three reviews of gifted bags, one of them sponsored
+    scope: design
+    basis: review
+    sources:
+      - big-world-small-pockets-bagsmart-blast-pro-38l
+      - kayla-cosmos-bagsmart-blast-pro-38l
+      - gohtina-bagsmart-blast-pro-38l
+    observed_on:
+      - bagsmart-blast-pro-38l-diamond-ripstop
+    status: approved
+    source_notes:
+      - source: big-world-small-pockets-bagsmart-blast-pro-38l
+        version: null
+        about: The bag was a gift. Affiliate links.
+      - source: kayla-cosmos-bagsmart-blast-pro-38l
+        version: null
+        about: The bag was a gift, during a video collaboration with BAGSMART. Used on one flight. Affiliate links.
+      - source: gohtina-bagsmart-blast-pro-38l
+        version: null
+        about: Sponsored by BAGSMART, which also gave the bag. Three weeks of travel. Affiliate links and a discount code.
+    evidence:
+      status: supported
+      note: All three compare it to a suitcase.
+      checked: '2027-01-01'
+      method: Exact wording matched against the text saved on 1 Jan 2027.
+  - id: bagsmart-blast-pro-38l-pro-2
+    kind: pro
+    text: With the expansion zip closed, it can fit under a plane seat.
+    voice: reviewers
+    support: three reviews, two of them of gifted bags and one of those sponsored
+    scope: design
+    basis: review
+    sources:
+      - heal-nourish-grow-bagsmart-blast-pro-38l
+      - gohtina-bagsmart-blast-pro-38l
+      - kayla-cosmos-bagsmart-blast-pro-38l
+    observed_on:
+      - bagsmart-blast-pro-38l-diamond-ripstop
+    status: approved
+    source_notes:
+      - source: heal-nourish-grow-bagsmart-blast-pro-38l
+        version: null
+        about: Bought by the reviewer and used on two trips. Affiliate links.
+      - source: gohtina-bagsmart-blast-pro-38l
+        version: null
+        about: Sponsored by BAGSMART, which also gave the bag. Three weeks of travel. Affiliate links and a discount code.
+      - source: kayla-cosmos-bagsmart-blast-pro-38l
+        version: null
+        about: The bag was a gift, during a video collaboration with BAGSMART. Used on one flight. Affiliate links.
+    evidence:
+      status: supported
+      note: All three put it under a seat. Heal Nourish Grow and GohTina did so with it closed, and Kayla Cosmos says to keep
+        it closed. A possible fit, not a promise for every airline.
+      checked: '2027-01-01'
+      method: Exact wording matched against the text saved on 1 Jan 2027.
+  - id: bagsmart-blast-pro-38l-pro-3
+    kind: pro
+    text: It’s very good value for a full-featured travel backpack.
+    voice: reviewers
+    support: one review of a gifted bag
+    scope: design
+    basis: review
+    sources:
+      - ally-travels-bagsmart-blast-pro-38l
+    observed_on:
+      - bagsmart-blast-pro-38l-diamond-ripstop
+    status: approved
+    source_notes:
+      - source: ally-travels-bagsmart-blast-pro-38l
+        version: null
+        about: The bag was a gift. Affiliate links.
+    evidence:
+      status: supported
+      note: 'Ally Travels calls it budget-friendly. NateTested calls the whole kit, with the 43L roller, one of the best budget
+        set-ups, so it isn’t counted for the backpack alone. EFTM disagrees on price: it says the bag is not cheap.'
+      checked: '2027-01-01'
+      method: Exact wording matched against the text saved on 1 Jan 2027.
+  - id: bagsmart-blast-pro-38l-con-1
+    kind: con
+    text: Shoes packed in their own compartment take space from the main one.
+    voice: reviewers
+    support: two reviews of gifted bags
+    scope: design
+    basis: review
+    sources:
+      - ally-travels-bagsmart-blast-pro-38l
+      - kayla-cosmos-bagsmart-blast-pro-38l
+    observed_on:
+      - bagsmart-blast-pro-38l-diamond-ripstop
+    status: approved
+    source_notes:
+      - source: ally-travels-bagsmart-blast-pro-38l
+        version: null
+        about: The bag was a gift. Affiliate links.
+      - source: kayla-cosmos-bagsmart-blast-pro-38l
+        version: null
+        about: The bag was a gift, during a video collaboration with BAGSMART. Used on one flight. Affiliate links.
+    evidence:
+      status: supported
+      note: Both report it.
+      checked: '2027-01-01'
+      method: Exact wording matched against the text saved on 1 Jan 2027.
+  - id: bagsmart-blast-pro-38l-con-2
+    kind: con
+    text: There’s no hip belt to take weight off your shoulders.
+    voice: reviewers
+    support: two reviews
+    scope: design
+    basis: review
+    sources:
+      - heal-nourish-grow-bagsmart-blast-pro-38l
+      - eftm-bagsmart-blast-pro-38l
+    observed_on:
+      - bagsmart-blast-pro-38l-diamond-ripstop
+    status: approved
+    source_notes:
+      - source: heal-nourish-grow-bagsmart-blast-pro-38l
+        version: null
+        about: Bought by the reviewer and used on two trips. Affiliate links.
+      - source: eftm-bagsmart-blast-pro-38l
+        version: null
+        about: Used on a trip. The page doesn’t say whether the bag was a loan or a gift.
+    evidence:
+      status: supported
+      note: Both report it.
+      checked: '2027-01-01'
+      method: Exact wording matched against the text saved on 1 Jan 2027.
+  - id: bagsmart-blast-pro-38l-con-3
+    kind: con
+    text: Only the laptop compartment has a lockable zip; the other pockets don’t.
+    voice: reviewers
+    support: two reviews, one of a gifted bag
+    scope: design
+    basis: review
+    sources:
+      - eftm-bagsmart-blast-pro-38l
+      - kayla-cosmos-bagsmart-blast-pro-38l
+    observed_on:
+      - bagsmart-blast-pro-38l-diamond-ripstop
+    status: approved
+    source_notes:
+      - source: eftm-bagsmart-blast-pro-38l
+        version: null
+        about: Used on a trip. The page doesn’t say whether the bag was a loan or a gift.
+      - source: kayla-cosmos-bagsmart-blast-pro-38l
+        version: null
+        about: The bag was a gift, during a video collaboration with BAGSMART. Used on one flight. Affiliate links.
+    evidence:
+      status: supported
+      note: Both report it.
+      checked: '2027-01-01'
+      method: Exact wording matched against the text saved on 1 Jan 2027.

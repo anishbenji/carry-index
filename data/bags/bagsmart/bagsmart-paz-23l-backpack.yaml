@@ -1,0 +1,239 @@
+model:
+  id: bagsmart-paz-23l-backpack
+  brand: bagsmart
+  label: Paz 23L Backpack
+  family: Paz
+  category: backpack
+  sub_styles:
+    - daypack
+  carry_modes:
+    - backpack_straps
+    - hand
+  use:
+    - edc
+    - travel
+  build_class: ultralight
+  drawings:
+    - file: drawings/bagsmart-paz-23l-backpack/sketch/bagsmart-paz-23l-backpack-sketch-front.svg
+      kind: drawing
+      view: front
+      shows_variant: bagsmart-paz-23l-backpack-washed-nylon
+      credit: Carry Journal
+      permission: own
+    - file: drawings/bagsmart-paz-23l-backpack/sketch/bagsmart-paz-23l-backpack-sketch-side.svg
+      kind: drawing
+      view: side
+      shows_variant: bagsmart-paz-23l-backpack-washed-nylon
+      credit: Carry Journal
+      permission: own
+    - file: drawings/bagsmart-paz-23l-backpack/sketch/bagsmart-paz-23l-backpack-sketch-iso.svg
+      kind: drawing
+      view: three-quarter
+      shows_variant: bagsmart-paz-23l-backpack-washed-nylon
+      credit: Carry Journal
+      permission: own
+    - file: drawings/bagsmart-paz-23l-backpack/sketch/bagsmart-paz-23l-backpack-sketch-back.svg
+      kind: drawing
+      view: back
+      shows_variant: bagsmart-paz-23l-backpack-washed-nylon
+      credit: Carry Journal
+      permission: own
+    - file: drawings/bagsmart-paz-23l-backpack/sketch/bagsmart-paz-23l-backpack-sketch-open.svg
+      kind: drawing
+      view: open
+      label: Main compartment
+      shows_variant: bagsmart-paz-23l-backpack-washed-nylon
+      credit: Carry Journal
+      permission: own
+  photos: []
+  reviews: []
+  pitch:
+    text: A light, good-value overnight backpack with a distinctive slanted zip and tote-style handles.
+    basis: ours
+    decided: '2027-01-01'
+    source: bagsmart-paz-23l-backpack
+variants:
+  - id: bagsmart-paz-23l-backpack-washed-nylon
+    name: Paz 23L Backpack
+    page: bagsmart-paz-23l-backpack
+    link:
+      url: https://www.bagsmart.com/products/paz-backpack
+      kind: product-page
+      affiliate_url: null
+    fabric:
+      shell:
+        - bagsmart-washed-nylon
+      shell_as_written: Water-Repellent Washed Nylon
+      lining: Polyester
+    volume_l: 23
+    weight_g: 499
+    dims_cm:
+      h: 43.5
+      w: 30
+      d: 15
+    as_written:
+      weight: 1.1 lb
+      volume: 23 L
+      dims: 11.8" x 5.9" x 17.1"; picture, 30 cm x 15 cm x 43.5 cm
+      laptop: 15.6-inch laptop compartment
+    units:
+      weight:
+        metric:
+          g: 499
+          from: converted
+        imperial:
+          lb: 1.1
+          from: maker
+      dims:
+        metric:
+          cm:
+            - 43.5
+            - 30
+            - 15
+          from: maker
+        imperial:
+          in:
+            - 17.1
+            - 11.8
+            - 5.9
+          from: maker
+    laptop:
+      max_in: 15.6
+    price:
+      amount: 69.99
+      currency: USD
+      seller: bagsmart
+    colourways:
+      - name: Moss
+      - name: Grullo
+      - name: Black
+      - name: Indigo
+      - name: Crepe Pink
+      - name: Currant Red
+      - name: Khaki
+      - name: Sea Foam
+      - name: Umber
+    warranty: 1-Year Warranty
+    checks:
+      - date: '2027-01-01'
+        source: bagsmart-paz-23l-backpack
+        basis: page
+        method: Maker product page, US prices
+        fields:
+          - name
+          - fabric.shell
+          - volume_l
+          - weight_g
+          - dims_cm
+          - price
+          - laptop
+          - colourways
+          - warranty
+          - fabric.lining
+        note: The maker prints width, depth, height. Centimetres come from the size picture on the same page; the height leaves
+          out the handles. The page counts six more colours without naming them in what was read.
+    card:
+      opens: null
+      laptop_access: null
+      laptop_fits: null
+      zips: []
+      max_load: null
+      hip_belt: null
+      load_lifters: null
+      frame_sheet: null
+      bottle_pockets:
+        value:
+          count: 2
+          kind: external
+        basis: ours
+        decided: '2027-01-01'
+        looked_at:
+          - bagsmart-paz-23l-backpack
+          - teacher-inspiration-station-video-bagsmart-paz-23l-backpack
+      hidden_pocket: null
+      luggage_pass_through:
+        value: true
+        basis: ours
+        decided: '2027-01-01'
+        looked_at:
+          - pack-hacker-bagsmart-paz-23l-backpack
+          - teacher-inspiration-station-video-bagsmart-paz-23l-backpack
+features:
+  - id: bagsmart-paz-23l-backpack-feature-1
+    text: The shell is quilted, which gives it a cushioned feel.
+    scope: material
+    status: approved
+    sources:
+      - bagsmart-paz-23l-backpack
+    applies_to:
+      - bagsmart-paz-23l-backpack-washed-nylon
+claims:
+  - id: bagsmart-paz-23l-backpack-pro-1
+    kind: pro
+    text: The soft front folds out easily, so you can see everything in the main compartment.
+    voice: reviewers
+    support: one review
+    scope: design
+    basis: sibling
+    sources:
+      - pack-hacker-bagsmart-paz-23l-backpack
+    observed_on: []
+    from_build:
+      label: From a review that lists a slightly smaller size
+    status: approved
+    source_notes:
+      - source: pack-hacker-bagsmart-paz-23l-backpack
+        version: Listed as 41.9 × 30 × 11.9 cm
+        about: The page address uses the bag’s earlier name, Vega. Affiliate links.
+    evidence:
+      status: supported
+      note: One review. The review lists 16.5 × 11.8 × 4.7 in and the maker 17.1 × 11.8 × 5.9 in. Whether it tested today’s
+        version isn’t proved.
+      checked: '2027-01-01'
+      method: Exact wording matched against the text saved on 1 Jan 2027.
+  - id: bagsmart-paz-23l-backpack-con-1
+    kind: con
+    text: The laptop sleeve reaches right to the base, with only some stitching to soften a knock.
+    voice: reviewers
+    support: one review
+    scope: design
+    basis: sibling
+    sources:
+      - pack-hacker-bagsmart-paz-23l-backpack
+    observed_on: []
+    from_build:
+      label: From a review that lists a slightly smaller size
+    status: approved
+    source_notes:
+      - source: pack-hacker-bagsmart-paz-23l-backpack
+        version: Listed as 41.9 × 30 × 11.9 cm
+        about: The page address uses the bag’s earlier name, Vega. Affiliate links.
+    evidence:
+      status: supported
+      note: One review. The gifted first look finds the padding there thin but enough, so it is not counted. The review lists
+        16.5 × 11.8 × 4.7 in and the maker 17.1 × 11.8 × 5.9 in. Whether it tested today’s version isn’t proved.
+      checked: '2027-01-01'
+      method: Exact wording matched against the text saved on 1 Jan 2027.
+  - id: bagsmart-paz-23l-backpack-con-2
+    kind: con
+    text: The rear grab handle keeps hitting the back of your neck.
+    voice: reviewers
+    support: one review
+    scope: design
+    basis: sibling
+    sources:
+      - pack-hacker-bagsmart-paz-23l-backpack
+    observed_on: []
+    from_build:
+      label: From a review that lists a slightly smaller size
+    status: approved
+    source_notes:
+      - source: pack-hacker-bagsmart-paz-23l-backpack
+        version: Listed as 41.9 × 30 × 11.9 cm
+        about: The page address uses the bag’s earlier name, Vega. Affiliate links.
+    evidence:
+      status: supported
+      note: One review. The review lists 16.5 × 11.8 × 4.7 in and the maker 17.1 × 11.8 × 5.9 in. Whether it tested today’s
+        version isn’t proved.
+      checked: '2027-01-01'
+      method: Exact wording matched against the text saved on 1 Jan 2027.

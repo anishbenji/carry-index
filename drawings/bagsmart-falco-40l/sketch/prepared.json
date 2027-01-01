@@ -1,0 +1,32 @@
+{
+  "bagsmart-falco-40l-sketch-back.svg": {
+    "raw": "2e5fe8fdfa355a8f4cdee9324509467f008b07a6de34bca8c9c2a6c6bb3d5e09",
+    "frame": [0, 0, 743, 1102],
+    "grid": 1,
+    "file": "37a3b7907db596dc0dc9bdc6abc4e9a08391906ba1d58fbfb1b7041af2522366"
+  },
+  "bagsmart-falco-40l-sketch-front.svg": {
+    "raw": "98d3b0564e412509af7093d4b8428fe4609010d633d14b76162bb2503f0bbf7c",
+    "frame": [0, 0, 770, 1088],
+    "grid": 1,
+    "file": "fc5be12692bc56601ea453fbbf792d071e9c2a7f8c3f03fc9801ad2d72234bc6"
+  },
+  "bagsmart-falco-40l-sketch-iso.svg": {
+    "raw": "5d85ab8783050034414b55f3fb76293418c37a05b3bcc885ff5467b704f92b35",
+    "frame": [0, 0, 851, 1080],
+    "grid": 1,
+    "file": "f39037bd10ded698d54c04fc82ab080c670a81b486fdd72e8314e142455db880"
+  },
+  "bagsmart-falco-40l-sketch-open.svg": {
+    "raw": "127e7d547bec669dc3447a1b6b75f5d564cb0d8d6d7cb6a9ea50868cb285fd4f",
+    "frame": [0, 0, 1000, 1500],
+    "grid": 1,
+    "file": "68e6a0cd0308f3b0b528b304be206cf0a6af4746f10b49c4bee4cb0ff9640f47"
+  },
+  "bagsmart-falco-40l-sketch-side.svg": {
+    "raw": "39388a3f8f1f23b54a3584892d8b4396dc07ba5b11a0accda525fa5220e6155b",
+    "frame": [0, 0, 625, 1015],
+    "grid": 1,
+    "file": "e5ba31549ed379aa5a05e8510d1d22b9160969e73a8857ba3984dbf35de788d4"
+  }
+}

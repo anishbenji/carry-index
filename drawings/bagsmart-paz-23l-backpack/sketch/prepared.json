@@ -1,0 +1,32 @@
+{
+  "bagsmart-paz-23l-backpack-sketch-back.svg": {
+    "raw": "d851ec72a9bb01666987123923d310839c78bf7545792518e6129639dac807dc",
+    "frame": [0, 0, 670, 998],
+    "grid": 1,
+    "file": "2fdacb27cbf59e6714f47f1bdefdf450509061aff269b41ce8ed0d46ba47b283"
+  },
+  "bagsmart-paz-23l-backpack-sketch-front.svg": {
+    "raw": "b556674b966ec83b82dd6ef325e150d1c583e98e69a00c18dd8891dcc95e4a15",
+    "frame": [0, 0, 668, 934],
+    "grid": 1,
+    "file": "169d013160bf0b21d8c069f5bb3554b770e82cb99e8e095e642dc74dd01010cc"
+  },
+  "bagsmart-paz-23l-backpack-sketch-iso.svg": {
+    "raw": "aa1ae1f87e233b31f3143c7d5afc7bd8ba94c0cc4d26ddd5391359dff82ca3c2",
+    "frame": [0, 0, 764, 1051],
+    "grid": 1,
+    "file": "e5baa83187d08ea572723282758126806b1675cc08c1cb162c4a43e699d9e615"
+  },
+  "bagsmart-paz-23l-backpack-sketch-open.svg": {
+    "raw": "541c602cd7bf0daacd08940c2135518b960568250752d2cedc77070c4005872e",
+    "frame": [0, 0, 900, 1243],
+    "grid": 1,
+    "file": "3b9627568d62790fbdcab7b2abe6eaa9c45a5d3d39c7772962ef4d143c7dc7cc"
+  },
+  "bagsmart-paz-23l-backpack-sketch-side.svg": {
+    "raw": "509b3e3bf8e7712a228b0dd6f40bd678764c46eba3f06bbc296b188a619c4577",
+    "frame": [0, 0, 770, 1110],
+    "grid": 1,
+    "file": "3286424118cfd9fe96c898f75963816f4fc290f1667f9de2296b871c57d6daf9"
+  }
+}
