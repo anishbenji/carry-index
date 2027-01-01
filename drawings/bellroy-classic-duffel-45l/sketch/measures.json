@@ -1,0 +1,6 @@
+{
+  "product": "Classic Duffel",
+  "none": ["side"],
+  "front": { "of": "d4d38918", "top": 158.4, "bottom": 844.9, "middle": 693, "left": 43.1, "right": 1343 },
+  "back": { "of": "71fd81a4", "top": 158.5, "bottom": 834.8, "middle": 692 }
+}

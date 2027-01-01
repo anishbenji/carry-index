@@ -1,0 +1,7 @@
+{
+  "product": "Classic Duffel",
+  "none": ["side"],
+  "front": { "of": "1d28cbaa", "top": 212.2, "bottom": 863.2, "middle": 643, "left": 43, "right": 1243 },
+  "back": { "of": "c7f6ac88", "top": 211.2, "bottom": 857.6, "middle": 643 },
+  "iso": { "of": "326d5e84", "length": 1200 }
+}
