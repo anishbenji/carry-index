@@ -34,7 +34,7 @@ model:
   photos: []
   reviews: []
   pitch:
-    text: A light, quilted duffel for a long weekend, with its own laptop pocket.
+    text: A light, quilted duffel for a long weekend.
     basis: ours
     decided: '2027-01-01'
     source: bagsmart-paz-34l-duffle
@@ -148,10 +148,18 @@ features:
       - bagsmart-paz-34l-duffle
     applies_to:
       - bagsmart-paz-34l-duffle-quilted-nylon
+  - id: bagsmart-paz-34l-duffle-feature-3
+    text: A zipped compartment at the base keeps shoes separate.
+    scope: design
+    status: draft
+    sources:
+      - bagsmart-paz-34l-duffle
+    applies_to:
+      - bagsmart-paz-34l-duffle-quilted-nylon
 claims:
   - id: bagsmart-paz-34l-duffle-pro-1
     kind: pro
-    text: You can carry it by its short handles, its long handles or a shoulder strap.
+    text: The main opening runs past both sides and snaps down, so it’s wide and easy to pack.
     voice: reviewers
     support: one review
     scope: design
@@ -168,29 +176,7 @@ claims:
         about: The page address uses the bag’s earlier name, Walker. Affiliate links.
     evidence:
       status: supported
-      note: The maker’s photo of today’s bag shows the same three.
-      checked: '2027-01-01'
-      method: Exact wording matched against the text saved on 1 Jan 2027.
-  - id: bagsmart-paz-34l-duffle-pro-2
-    kind: pro
-    text: Shoes go in a compartment of their own.
-    voice: reviewers
-    support: one review
-    scope: design
-    basis: sibling
-    sources:
-      - pack-hacker-bagsmart-paz-34l-duffle
-    observed_on: []
-    from_build:
-      label: From a review of an earlier version
-    status: draft
-    source_notes:
-      - source: pack-hacker-bagsmart-paz-34l-duffle
-        version: Older sample, with different quilting and seams
-        about: The page address uses the bag’s earlier name, Walker. Affiliate links.
-    evidence:
-      status: supported
-      note: The maker’s page lists a dedicated shoe compartment on today’s bag.
+      note: The maker’s photos of today’s bag show the same zip ends.
       checked: '2027-01-01'
       method: Exact wording matched against the text saved on 1 Jan 2027.
   - id: bagsmart-paz-34l-duffle-con-1
@@ -217,7 +203,7 @@ claims:
       method: Exact wording matched against the text saved on 1 Jan 2027.
   - id: bagsmart-paz-34l-duffle-con-2
     kind: con
-    text: You can’t use the shoe compartment’s space for clothes when it’s empty.
+    text: The main compartment can’t take over the shoe compartment’s space when it’s empty.
     voice: reviewers
     support: one review
     scope: design
@@ -234,6 +220,6 @@ claims:
         about: The page address uses the bag’s earlier name, Walker. Affiliate links.
     evidence:
       status: supported
-      note: 'The reviewer’s wish: the main compartment can’t take over the shoe space.'
+      note: The review adds that other gear can go straight into the shoe compartment.
       checked: '2027-01-01'
       method: Exact wording matched against the text saved on 1 Jan 2027.

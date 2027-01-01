@@ -35,7 +35,7 @@ model:
   photos: []
   reviews: []
   pitch:
-    text: A small, boxy backpack with lots of pockets, for light trips with a laptop.
+    text: A small, boxy backpack built to fit under an airline seat.
     basis: ours
     decided: '2027-01-01'
     source: bagsmart-blast-elite-22l
@@ -152,7 +152,7 @@ features:
     applies_to:
       - bagsmart-blast-elite-22l-ripstop-nylon
   - id: bagsmart-blast-elite-22l-feature-2
-    text: There’s an RFID pocket for cards.
+    text: One pocket blocks RFID scanning.
     scope: design
     status: draft
     sources:

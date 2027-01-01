@@ -38,7 +38,7 @@ model:
   photos: []
   reviews: []
   pitch:
-    text: A slim travel briefcase with one side for tech and one for everything else.
+    text: An underseat travel briefcase with one side for tech and one for everything else.
     basis: ours
     decided: '2027-01-01'
     source: waterfield-air-porter-compact
@@ -407,7 +407,7 @@ features:
       - waterfield-air-porter-compact-waxed-canvas
       - waterfield-air-porter-compact-ballistic-nylon
   - id: waterfield-air-porter-compact-feature-2
-    text: The front pocket blocks RFID scanning of your passport and cards.
+    text: The front pocket blocks RFID scanning of your wallet and passport.
     scope: design
     status: draft
     sources:
@@ -429,7 +429,7 @@ features:
 claims:
   - id: waterfield-air-porter-compact-pro-1
     kind: pro
-    text: There’s room for a laptop, work things and a change of clothes.
+    text: It fits a change of clothes and toiletries alongside your work things.
     voice: reviewers
     support: one review of a gifted bag
     scope: design

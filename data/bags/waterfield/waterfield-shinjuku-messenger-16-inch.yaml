@@ -13,7 +13,7 @@ model:
     - edc
   build_class: structured
   category_reason: It has a fold-over flap, a wide shoulder strap and a padded laptop or tablet compartment. The strap has
-    no quick adjuster.
+    no quick-adjust buckle.
   drawings:
     - file: drawings/waterfield-shinjuku-messenger-16-inch/sketch/waterfield-shinjuku-messenger-16-inch-sketch-front.svg
       kind: drawing
@@ -24,7 +24,7 @@ model:
   photos: []
   reviews: []
   pitch:
-    text: A messenger with a leather flap, sized for a 16-inch laptop.
+    text: A slim, full-size messenger with a leather flap and a pleated front pocket.
     basis: ours
     decided: '2027-01-01'
     source: waterfield-shinjuku-messenger-16-inch
@@ -117,7 +117,14 @@ variants:
       hip_belt: null
       load_lifters: null
       frame_sheet: null
-      bottle_pockets: null
+      bottle_pockets:
+        value:
+          count: 1
+          kind: internal_stretch
+        basis: page
+        source: waterfield-shinjuku-messenger-16-inch
+        read: '2027-01-01'
+        quote: Stretch interior pocket holds up to a 3-inch water bottle and retracts when not in use.
       hidden_pocket: null
       luggage_pass_through: null
   - id: waterfield-shinjuku-messenger-16-inch-ballistic-nylon
@@ -208,7 +215,14 @@ variants:
       hip_belt: null
       load_lifters: null
       frame_sheet: null
-      bottle_pockets: null
+      bottle_pockets:
+        value:
+          count: 1
+          kind: internal_stretch
+        basis: page
+        source: waterfield-shinjuku-messenger-16-inch
+        read: '2027-01-01'
+        quote: Stretch interior pocket holds up to a 3-inch water bottle and retracts when not in use.
       hidden_pocket: null
       luggage_pass_through: null
 features:
@@ -242,7 +256,7 @@ features:
 claims:
   - id: waterfield-shinjuku-messenger-16-inch-pro-1
     kind: pro
-    text: It holds a lot for such a slim bag.
+    text: It’s slim, but takes a laptop, tablet, handheld console and accessories without feeling unwieldy.
     voice: reviewers
     support: one review
     scope: design

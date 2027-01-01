@@ -358,7 +358,7 @@ features:
       - waterfield-air-porter-full-waxed-canvas
       - waterfield-air-porter-full-ballistic-nylon
   - id: waterfield-air-porter-full-feature-2
-    text: The front pocket blocks RFID scanning of your passport and cards.
+    text: The front pocket blocks RFID scanning of your wallet and passport.
     scope: design
     status: draft
     sources:
@@ -407,8 +407,8 @@ claims:
     kind: pro
     text: It looks smart enough to take from the plane to the office.
     voice: reviewers
-    support: two reviews, one of a gifted, earlier bag
-    scope: design
+    support: two reviews of waxed canvas bags, one of them gifted and earlier
+    scope: material
     basis: review
     sources:
       - wirecutter-waterfield-air-porter-full

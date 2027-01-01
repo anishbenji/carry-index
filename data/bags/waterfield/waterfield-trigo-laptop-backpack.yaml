@@ -35,7 +35,7 @@ model:
   photos: []
   reviews: []
   pitch:
-    text: A smart laptop backpack in recycled sailcloth fabric, with leather details.
+    text: A smart daypack in recycled ECOPAK with leather details, for commuting and short trips.
     basis: ours
     decided: '2027-01-01'
     source: waterfield-trigo-laptop-backpack
@@ -132,7 +132,14 @@ variants:
       hip_belt: null
       load_lifters: null
       frame_sheet: null
-      bottle_pockets: null
+      bottle_pockets:
+        value:
+          count: 1
+          kind: internal
+        basis: page
+        source: waterfield-trigo-laptop-backpack
+        read: '2027-01-01'
+        quote: Collapsible internal water bottle pocket.
       hidden_pocket: null
       luggage_pass_through:
         value: true
@@ -252,10 +259,10 @@ claims:
       method: Exact wording matched against the text saved on 1 Jan 2027.
   - id: waterfield-trigo-laptop-backpack-con-2
     kind: con
-    text: The shoulder straps don’t have much padding.
+    text: The fabric feels slightly crunchy.
     voice: reviewers
     support: one review
-    scope: design
+    scope: material
     basis: review
     sources:
       - pack-hacker-waterfield-trigo-laptop-backpack
@@ -268,6 +275,6 @@ claims:
         about: Tested in Slate on a 4-day trip. Affiliate links.
     evidence:
       status: supported
-      note: One review, which also calls the straps comfortable and the harness “simple yet effective”.
+      note: One review.
       checked: '2027-01-01'
       method: Exact wording matched against the text saved on 1 Jan 2027.

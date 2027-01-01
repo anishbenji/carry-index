@@ -13,7 +13,7 @@ model:
     - edc
   build_class: structured
   category_reason: It has a fold-over flap, a wide shoulder strap and a padded laptop or tablet compartment. The strap has
-    no quick adjuster.
+    no quick-adjust buckle.
   drawings:
     - file: drawings/waterfield-shinjuku-messenger-full/sketch/waterfield-shinjuku-messenger-full-sketch-front.svg
       kind: drawing
@@ -30,7 +30,7 @@ model:
   photos: []
   reviews: []
   pitch:
-    text: A slim messenger with a leather flap, sized for a 14-inch laptop.
+    text: A very slim messenger with a leather flap and a pleated front pocket.
     basis: ours
     decided: '2027-01-01'
     source: waterfield-shinjuku-messenger-full
@@ -123,7 +123,14 @@ variants:
       hip_belt: null
       load_lifters: null
       frame_sheet: null
-      bottle_pockets: null
+      bottle_pockets:
+        value:
+          count: 1
+          kind: internal_stretch
+        basis: page
+        source: waterfield-shinjuku-messenger-full
+        read: '2027-01-01'
+        quote: Stretch interior pocket holds up to a 3-inch water bottle and retracts when not in use.
       hidden_pocket: null
       luggage_pass_through: null
   - id: waterfield-shinjuku-messenger-full-ballistic-nylon
@@ -214,7 +221,14 @@ variants:
       hip_belt: null
       load_lifters: null
       frame_sheet: null
-      bottle_pockets: null
+      bottle_pockets:
+        value:
+          count: 1
+          kind: internal_stretch
+        basis: page
+        source: waterfield-shinjuku-messenger-full
+        read: '2027-01-01'
+        quote: Stretch interior pocket holds up to a 3-inch water bottle and retracts when not in use.
       hidden_pocket: null
       luggage_pass_through: null
 features:

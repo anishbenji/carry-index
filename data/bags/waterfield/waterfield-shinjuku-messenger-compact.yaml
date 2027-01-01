@@ -13,7 +13,7 @@ model:
     - edc
   build_class: structured
   category_reason: It has a fold-over flap, a wide shoulder strap and a padded laptop or tablet compartment. The strap has
-    no quick adjuster.
+    no quick-adjust buckle.
   drawings:
     - file: drawings/waterfield-shinjuku-messenger-compact/sketch/waterfield-shinjuku-messenger-compact-sketch-front.svg
       kind: drawing
@@ -108,7 +108,14 @@ variants:
       hip_belt: null
       load_lifters: null
       frame_sheet: null
-      bottle_pockets: null
+      bottle_pockets:
+        value:
+          count: 1
+          kind: internal_stretch
+        basis: page
+        source: waterfield-shinjuku-messenger-compact
+        read: '2027-01-01'
+        quote: Stretch interior pocket holds up to a 3-inch water bottle and retracts when not in use.
       hidden_pocket: null
       luggage_pass_through: null
   - id: waterfield-shinjuku-messenger-compact-ballistic-nylon
@@ -190,7 +197,14 @@ variants:
       hip_belt: null
       load_lifters: null
       frame_sheet: null
-      bottle_pockets: null
+      bottle_pockets:
+        value:
+          count: 1
+          kind: internal_stretch
+        basis: page
+        source: waterfield-shinjuku-messenger-compact
+        read: '2027-01-01'
+        quote: Stretch interior pocket holds up to a 3-inch water bottle and retracts when not in use.
       hidden_pocket: null
       luggage_pass_through: null
 features:
@@ -245,8 +259,8 @@ claims:
         about: Bought at full price.
     evidence:
       status: supported
-      note: Both say so. WIRED doesn’t name the size. It lists $229 and an 11-inch iPad; in 2024 that was the Compact’s price,
-        and the Full cost $239.
+      note: Both say so. WIRED doesn’t name the size; its price ($229), 11-inch iPad and photo are the Compact’s. Used for
+        layout and capacity only.
       checked: '2027-01-01'
       method: Exact wording matched against the text saved on 1 Jan 2027.
   - id: waterfield-shinjuku-messenger-compact-pro-2
@@ -268,12 +282,12 @@ claims:
         about: The page doesn’t name the size, or say how the bag was obtained.
     evidence:
       status: supported
-      note: One review, which doesn’t name the size. Its price and tablet point to the Compact.
+      note: One review, which doesn’t name the size; its price, tablet and photo are the Compact’s. Used for layout only.
       checked: '2027-01-01'
       method: Exact wording matched against the text saved on 1 Jan 2027.
   - id: waterfield-shinjuku-messenger-compact-con-1
     kind: con
-    text: The tablet sleeve is tight for an iPad in a protective case.
+    text: The tablet sleeve is too tight for an iPad inside a separate zipped case.
     voice: reviewers
     support: one review
     scope: design
