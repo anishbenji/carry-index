@@ -95,9 +95,12 @@ the fabric has them. If the bags don't fit, they move to `/fabrics/<id>-makers`.
 
 - It names as many bags as fit. **No name covers another bag's mark**, and every bag can still be selected, with a pointer,
   by touch or from the picker.
-- Gaps, gridlines and height come from the bags on the list, never from a typed list. Two neighbouring volumes 20 L apart or more
-  get a break. A list of 13 bags or fewer has a half-height chart.
-- The smaller size sets a bag's mark. A level bar leads to the size it expands to.
+- Gaps, gridlines and height come from the bags on the list, never from a typed list. A list of 13 bags or fewer has a
+  half-height chart.
+- **An empty stretch of litres is cut short when that makes every other litre at least a tenth wider,** the longest first and at
+  most two on a chart. Each cut is a grey strip that says what it omits, with the volumes on both its sides on the axis.
+- The smaller size sets a bag's mark. A level bar leads to the size it expands to, across a cut where there is one, and
+  otherwise stops at the chart's edge.
 - Every value shown is a round number in the unit shown, never converted from the other unit.
 - A still picture shows first. The live chart loads as the reader nears it, one finger always scrolls the page, and everything
   a pointer does the keyboard does too.

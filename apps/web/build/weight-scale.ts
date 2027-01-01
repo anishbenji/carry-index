@@ -38,28 +38,70 @@ const SHOW_VOLUME_BREAK = true;
 const STEPS = [0.02, 0.05, 0.1, 0.2, 0.5, 1, 2, 5, 10, 20, 50];
 export type ScaleName = keyof typeof SCALES;
 
-/** The litres and grams the whole chart covers: where each starts, and how far it runs. */
+/** When an empty stretch of the litre axis is cut short. The last four are shares of the axis as drawn. */
+export const CUT = {
+  /** The shortest stretch cut, in litres. */
+  least: 0,
+  /** How much wider a cut must make every other litre: less isn't worth a break in the scale. */
+  widens: 0.1,
+  /**
+   * The most cuts on a chart, the longest stretches first. Each takes a tenth of the chart's width, and a short list
+   * would otherwise have a break between every two bags, where distances mean nothing.
+   */
+  most: 2,
+  /** The strip left where a stretch is cut, and the room between it and the volume on each side. */
+  strip: 0.04,
+  room: 0.03,
+};
+type Stretch = readonly [from: number, to: number];
+
+/** The litres and grams the whole chart covers: where each starts, how far it runs, and what the axis leaves out. */
 function extent(bags: readonly BagRecord[], scale: Scale, showBreak: boolean) {
-  const x0 = Math.max(0, Math.floor(Math.min(...bags.map((b) => b.minL))) - scale.pad),
+  const marks = bags.flatMap((b) => b.builds.map((d) => d.litres)),
+    others = bags.flatMap((b) => b.sizes),
+    last = Math.max(...marks),
+    x0 = Math.max(0, Math.floor(Math.min(...marks)) - scale.pad),
     low = Math.max(0, Math.floor(Math.min(...bags.map((b) => b.minG)) / 100) * 100 - 50);
-  // Keep two litres above and five below the neighbours, then compress the rest to a two-litre strip.
-  const sizes = bags.flatMap((b) => b.builds.map((d) => d.litres)).sort((a, b) => a - b);
-  const gap = showBreak ? sizes.findLastIndex((v, i) => v - (sizes[i - 1] ?? v) >= 20) : -1;
-  const to = gap < 0 ? 0 : Math.floor(sizes[gap] ?? 0) - 7;
-  // A bag's other volumes never lengthen the axis, but the strip starts after them, so each mark is at its true size.
-  const from = Math.max(
-    gap < 0 ? 0 : Math.ceil(sizes[gap - 1] ?? 0) + 2,
-    ...bags
-      .flatMap((b) => b.sizes)
-      .filter((v) => v < to)
-      .map(Math.ceil),
-  );
-  const skip = to - from;
+  /** The stretches worth cutting on an axis that runs to `end`, and how long it then is. */
+  const shorten = (end: number) => {
+    const volumes = [...marks, ...others].filter((v) => v >= Math.min(...marks) && v <= end).sort((a, b) => a - b);
+    const stretches = volumes
+      .flatMap((to, i): Stretch[] => (i ? [[volumes[i - 1] ?? to, to]] : []))
+      .filter(([from, to]) => to > from && to - from >= CUT.least)
+      .sort(([a, b], [c, d]) => d - c - (b - a));
+    const whole = Math.ceil(end) + scale.pad - x0;
+    const cuts: Stretch[] = [];
+    let kept = whole,
+      length = whole;
+    for (const stretch of showBreak ? stretches.slice(0, CUT.most) : []) {
+      const rest = kept - (stretch[1] - stretch[0]),
+        shorter = rest / (1 - (CUT.strip + 2 * CUT.room) * (cuts.length + 1));
+      if (length < shorter * (1 + CUT.widens)) break;
+      cuts.push(stretch);
+      kept = rest;
+      length = shorter;
+    }
+    return { whole, length, cuts };
+  };
+  // A volume past the last mark lengthens the axis only across a cut. Otherwise its bar ends at the chart's edge.
+  const far = shorten(Math.max(last, ...others)),
+    { whole, length, cuts } = far.cuts.some(([from]) => from >= last) ? far : shorten(last);
+  const round = (v: number) => +v.toFixed(2),
+    unit = length > 20 ? 1 : 0.1,
+    strip = round(CUT.strip * length);
+  const ends = cuts
+    .toSorted(([a], [b]) => a - b)
+    .map(([from, to]): WeightChart["scale"]["cuts"][number] => [
+      round(Math.ceil((from + CUT.room * length) / unit) * unit),
+      round(Math.floor((to - CUT.room * length) / unit) * unit),
+      from,
+      to,
+    ]);
   return {
-    from,
-    skip,
+    cuts: ends,
+    strip,
     x0,
-    dx: Math.ceil(Math.max(...sizes)) + scale.pad - x0 - skip,
+    dx: round(ends.reduce((sum, [a, b]) => sum - (b - a - strip), whole)),
     low,
     dy: Math.ceil(Math.max(...bags.map((b) => b.maxG)) / 100) * 100 + 80 - low,
   };

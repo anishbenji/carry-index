@@ -45,10 +45,12 @@ const guides = z.strictObject({
   night: inks,
 });
 const scale = z.strictObject({
-  from: index,
-  skip: index,
+  /** The omitted stretches, left to right: each one's two ends, then the volumes nearest it on each side. */
+  cuts: z.array(z.tuple([z.number(), z.number(), z.number(), z.number()])),
+  /** How much of the axis, in litres, each omitted stretch still takes. */
+  strip: z.number().positive(),
   x0: index,
-  dx: z.int().positive(),
+  dx: z.number().positive(),
   low: index,
   dy: z.int().positive(),
   fabrics: z.array(z.enum(["Nylon", "X-Pac", "UHMWPE", "ECOPAK", "Canvas", "Polyester"])).length(6),
@@ -77,14 +79,16 @@ export const checkedChart = weightChartSchema
   )
   .refine(({ scale }) => scale.steps.every((v, i) => v > (scale.steps[i - 1] ?? 0)), "Scale steps must increase")
   .refine(({ models, scale }) => {
-    const { from, skip, low, dy, x0, dx } = scale;
-    if (skip ? from <= x0 || from + 2 >= x0 + dx : from !== 0) return false;
-    const shown = (l: number) => !skip || l <= from || l >= from + skip + 2;
+    const { cuts, strip, low, dy, x0, dx } = scale;
+    const end = cuts.reduce((at, [a, b]) => at + b - a - strip, x0 + dx);
+    if (!cuts.every(([a, b, p, q], i) => p > (cuts[i - 1]?.[1] ?? x0) && a > p && b - a > strip && q > b && q <= end))
+      return false;
+    const shown = (l: number) => cuts.every(([a, b]) => l <= a || l >= b);
     // A level bar may run past either end of the axis, so its volumes need only be outside the interval.
     return models.every(
       ([, , , , points, , , ...volumes]) =>
         volumes.every(shown) &&
-        points.every(([l, g]) => g >= low && g <= low + dy && l >= x0 && l <= x0 + dx + skip && shown(l)),
+        points.every(([l, g]) => g >= low && g <= low + dy && l >= x0 && l <= end + 1e-9 && shown(l)),
     );
   }, "Each mark must be on the chart and outside the omitted interval")
   .refine(
