@@ -1129,7 +1129,7 @@ export function productSizes(
       partial.add(product);
       continue;
     }
-    const key = `${model.brand} ${product}`;
+    const key = JSON.stringify([model.brand, product]);
     const bag = { sizes: (model.builds ?? []).map((build) => build.dimensionsMm), chosen };
     products.set(key, [...(products.get(key) ?? []), { slug, product, at, bag }]);
   }

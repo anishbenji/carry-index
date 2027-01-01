@@ -75,6 +75,37 @@ const real = (changes: Parameters<typeof changed>[1]) => ({ ...REAL, measures: c
 
 /** What the owner chose for the bag, in its own set. */
 const chosenFor = (slug: string) => MEASURES[DRAWINGS[slug] ?? ""]?.chosen;
+/**
+ * The bags of one maker whose names differ only as its sizes' do: by a volume, a size or a word such as Max.
+ */
+function namedAlike<T extends { brand: string; name: string }>(models: readonly T[]): T[][] {
+  const products = new Map<string, T[]>();
+  for (const model of models) {
+    const name = model.name.replace(
+      /\b(?:\d+(?:\.\d+)?\s?L?|S|M|L|XL|Small|Medium|Large|Max|Mini|Pro|Plus|Camera Edition|V\d)\b/gi,
+      "",
+    );
+    const key = JSON.stringify([model.brand, name.replace(/\s+/g, " ").trim()]);
+    products.set(key, [...(products.get(key) ?? []), model]);
+  }
+  return [...products.values()];
+}
+
+/** What a load returned that is of none of the bags `slugs`: its sets, and its files, sources and pictures by their folder. */
+function strays({ sets, states, files, sources, pictures }: ReturnType<typeof loadDrawings>, slugs: readonly string[]) {
+  const ofBag = ([key]: [string, unknown]) => slugs.includes(key.replace(/#.*/, ""));
+  const folders = Object.entries(DRAWINGS)
+    .filter(ofBag)
+    .map(([, code]) => code);
+  const paths = [...files.keys(), ...sources, ...pictures.keys()];
+  return [
+    ...Object.entries({ ...sets, ...states })
+      .filter((entry) => !ofBag(entry))
+      .map(([key]) => key),
+    ...paths.filter((path) => !folders.includes(/(?:^|\/)drawings\/([^/]+)\//.exec(path)?.[1] ?? "")),
+  ];
+}
+
 /** The product the bag is one size of, where its own set says so. */
 const productOf = (slug: string) => MEASURES[DRAWINGS[slug] ?? ""]?.product;
 
@@ -926,6 +957,9 @@ describe("loadDrawings", () => {
         (model) => product && model.slug !== slug && productOf(model.slug) === product,
       );
       const all = loadDrawings(REPO, [...models, ...others], REAL);
+      // Checked before this bag's are picked out, which would hide another's.
+      const loadedSlugs = [slug, ...others.map((model) => model.slug)];
+      expect(strays(all, loadedSlugs)).toEqual([]);
       const folders = mapped.map(([, code]) => `drawings/${code}/`);
       const own = <T>(found: Map<string, T>) =>
         new Map([...found].filter(([path]) => folders.some((folder) => path.replace(/^\//, "").startsWith(folder))));
@@ -982,6 +1016,33 @@ describe("loadDrawings", () => {
     },
   );
 
+  it("notices a set, file, source or picture of a bag that was not loaded", () => {
+    const slug = "example-bag";
+    const [[key = "", code = ""] = []] = Object.entries(DRAWINGS);
+    const path = `drawings/${code}/sketch/${code}-sketch-front.svg`;
+    const none = { sets: {}, states: {}, files: new Map(), sources: [], pictures: new Map() };
+    const drawing = { src: `/${path}`, width: 1, height: 1 };
+    for (const [planted, found] of [
+      [{ sets: { [key]: { front: drawing } } }, key],
+      [{ states: { [`${key}#Open`]: { front: drawing } } }, `${key}#Open`],
+      [{ files: new Map([[path, "<svg/>"]]) }, path],
+      [{ sources: [path] }, path],
+      [{ pictures: new Map([[`/${path}`, "<svg/>"]]) }, `/${path}`],
+    ] as const) {
+      const loaded = { ...none, ...planted } as unknown as Loaded;
+      expect(strays(loaded, [slug])).toEqual([found]);
+      expect(strays(loaded, [key])).toEqual([]);
+    }
+  });
+
+  it("takes two bags for sizes of one product only where their maker is one too", () => {
+    const named = (brand: string, name: string) => ({ brand, name });
+    const [small, large] = [named("Example", "Gear Day Pack 20L"), named("Example", "Gear Day Pack 30L")];
+    // The maker and the name read the same one after the other.
+    const other = named("Example Gear", "Day Pack 40L");
+    expect(namedAlike([small, other, large])).toEqual([[small, large], [other]]);
+  });
+
   it("draws the sizes of one product in one class, each no more than 5 % over its class's limit", () => {
     const drawn = catalogue.models.filter((model) => slugs.includes(model.slug));
     const shared = productSizes(catalogue.models, REAL);
@@ -998,18 +1059,8 @@ describe("loadDrawings", () => {
       );
     // A class the owner chose stands in for the one its size gives.
     const alone = (model: (typeof drawn)[number]) => chosenFor(model.slug)?.class ?? sizeClass(longest(model));
-    const products = new Map<string, typeof drawn>();
-    for (const model of drawn) {
-      // Sizes of one product differ by its volume, its size or a word such as Max in its name.
-      const name = model.name.replace(
-        /\b(?:\d+(?:\.\d+)?\s?L?|S|M|L|XL|Small|Medium|Large|Max|Mini|Pro|Plus|Camera Edition|V\d)\b/gi,
-        "",
-      );
-      const key = `${model.brand} ${name.replace(/\s+/g, " ").trim()}`;
-      products.set(key, [...(products.get(key) ?? []), model]);
-      expect(longest(model), model.slug).toBeLessThanOrEqual((classOf(model) ?? 0) * 1.05);
-    }
-    const crossing = [...products.values()].filter((sizes) => new Set(sizes.map(alone)).size > 1);
+    for (const model of drawn) expect(longest(model), model.slug).toBeLessThanOrEqual((classOf(model) ?? 0) * 1.05);
+    const crossing = namedAlike(drawn).filter((sizes) => new Set(sizes.map(alone)).size > 1);
     // The bags whose own sets name one product in their `measures.json`.
     const grouped = [...new Set(shared.values())].map((sizes) =>
       [...shared.keys()].filter((slug) => shared.get(slug) === sizes),

@@ -347,6 +347,14 @@ it("draws the sizes of one product at the largest one's scale, and stops on a pr
   expect(load(two, another), "one name on two makers' bags").toThrow(
     /"Example Duffel" is on no other bag of its maker/,
   );
+  // The maker and the product read the same one after the other.
+  const alike = [
+    { ...pouch, brand: "Example Gear" },
+    { ...FLAT_BAG, brand: "Example" },
+    { ...pack, brand: "Example Gear" },
+  ];
+  const split = { "example-pouch": "Day Pack", "example-roll": "Day Pack", "example-flat": "Gear Day Pack" };
+  expect(load(split, alike)).toThrow(/"Gear Day Pack" is on no other bag of its maker/);
   expect(load({ ...two, "example-pouch-white": "Example Duffel" })).toThrow(/belongs in the bag's own set/);
   const choice = { "example-flat": { chosen: { class: 800, reason: "x" } } };
   expect(load(two, undefined, choice)).toThrow(/example-flat\/.*"product" "Example Duffel" .* and "chosen" another/);
