@@ -99,8 +99,7 @@ the fabric has them. If the bags don't fit, they move to `/fabrics/<id>-makers`.
   half-height chart.
 - **An empty stretch of litres is cut short when that makes every other litre at least a tenth wider,** the longest first and at
   most two on a chart. Each cut is a grey strip that says what it omits, with the volumes on both its sides on the axis.
-- The smaller size sets a bag's mark. A level bar leads to the size it expands to, across a cut where there is one, and
-  otherwise stops at the chart's edge.
+- The smaller size sets a bag's mark. A level bar leads to the size it expands to, and the axis always runs that far.
 - Every value shown is a round number in the unit shown, never converted from the other unit.
 - A still picture shows first. The live chart loads as the reader nears it, one finger always scrolls the page, and everything
   a pointer does the keyboard does too.

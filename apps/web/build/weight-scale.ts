@@ -57,35 +57,30 @@ type Stretch = readonly [from: number, to: number];
 
 /** The litres and grams the whole chart covers: where each starts, how far it runs, and what the axis leaves out. */
 function extent(bags: readonly BagRecord[], scale: Scale, showBreak: boolean) {
-  const marks = bags.flatMap((b) => b.builds.map((d) => d.litres)),
-    others = bags.flatMap((b) => b.sizes),
-    last = Math.max(...marks),
-    x0 = Math.max(0, Math.floor(Math.min(...marks)) - scale.pad),
+  const first = Math.min(...bags.map((b) => b.minL)),
+    x0 = Math.max(0, Math.floor(first) - scale.pad),
     low = Math.max(0, Math.floor(Math.min(...bags.map((b) => b.minG)) / 100) * 100 - 50);
-  /** The stretches worth cutting on an axis that runs to `end`, and how long it then is. */
-  const shorten = (end: number) => {
-    const volumes = [...marks, ...others].filter((v) => v >= Math.min(...marks) && v <= end).sort((a, b) => a - b);
-    const stretches = volumes
-      .flatMap((to, i): Stretch[] => (i ? [[volumes[i - 1] ?? to, to]] : []))
-      .filter(([from, to]) => to > from && to - from >= CUT.least)
-      .sort(([a, b], [c, d]) => d - c - (b - a));
-    const whole = Math.ceil(end) + scale.pad - x0;
-    const cuts: Stretch[] = [];
-    let kept = whole,
-      length = whole;
-    for (const stretch of showBreak ? stretches.slice(0, CUT.most) : []) {
-      const rest = kept - (stretch[1] - stretch[0]),
-        shorter = rest / (1 - (CUT.strip + 2 * CUT.room) * (cuts.length + 1));
-      if (length < shorter * (1 + CUT.widens)) break;
-      cuts.push(stretch);
-      kept = rest;
-      length = shorter;
-    }
-    return { whole, length, cuts };
-  };
-  // A volume past the last mark lengthens the axis only across a cut. Otherwise its bar ends at the chart's edge.
-  const far = shorten(Math.max(last, ...others)),
-    { whole, length, cuts } = far.cuts.some(([from]) => from >= last) ? far : shorten(last);
+  // The axis runs to the largest volume a bag expands to, so every level bar ends at its own volume.
+  const volumes = bags
+    .flatMap((b) => [...b.builds.map((d) => d.litres), ...b.sizes])
+    .filter((v) => v >= first)
+    .sort((a, b) => a - b);
+  const whole = Math.ceil(volumes.at(-1) ?? first) + scale.pad - x0;
+  const stretches = volumes
+    .flatMap((to, i): Stretch[] => (i ? [[volumes[i - 1] ?? to, to]] : []))
+    .filter(([from, to]) => to > from && to - from >= CUT.least)
+    .sort(([a, b], [c, d]) => d - c - (b - a));
+  const cuts: Stretch[] = [];
+  let kept = whole,
+    length = whole;
+  for (const stretch of showBreak ? stretches.slice(0, CUT.most) : []) {
+    const rest = kept - (stretch[1] - stretch[0]),
+      shorter = rest / (1 - (CUT.strip + 2 * CUT.room) * (cuts.length + 1));
+    if (length < shorter * (1 + CUT.widens)) break;
+    cuts.push(stretch);
+    kept = rest;
+    length = shorter;
+  }
   const round = (v: number) => +v.toFixed(2),
     unit = length > 20 ? 1 : 0.1,
     strip = round(CUT.strip * length);
