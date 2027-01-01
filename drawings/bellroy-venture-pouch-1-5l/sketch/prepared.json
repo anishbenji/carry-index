@@ -1,0 +1,32 @@
+{
+  "bellroy-venture-pouch-1-5l-sketch-back.svg": {
+    "raw": "3a9e1953f2f4a801f6cb14ae35f0f9993600a7987a9add4e61765c59843f02ba",
+    "frame": [0, 0, 1345, 673],
+    "grid": 1,
+    "file": "254c4b76156dc3b95e1bbeba66c1caa0004cda5cd38d13130d57811753de606f"
+  },
+  "bellroy-venture-pouch-1-5l-sketch-front.svg": {
+    "raw": "2a871ed9f9457b81eafc189b8b196c4850182a8cc32f31d0226774cdec1c64f0",
+    "frame": [0, 0, 1200, 700],
+    "grid": 1,
+    "file": "d165f423f3ffec9106731e3bc475e3e53016b59fc7b5a8ba5429b7d4e3b8f502"
+  },
+  "bellroy-venture-pouch-1-5l-sketch-iso.svg": {
+    "raw": "0fdea1a6e4b93759354b6a5f1e9ae534c80e97b536ee45afcbc0f75692b5f842",
+    "frame": [0, 0, 1140, 858],
+    "grid": 1,
+    "file": "d54ac4831aa5d402be23f12af8800df6a7f26b5ab22313b00ab34811bd05f4a4"
+  },
+  "bellroy-venture-pouch-1-5l-sketch-open.svg": {
+    "raw": "4d0387aff867b3aed74d7fc6bde5121cdac7eb20c8f0c279d19a78e12e549f60",
+    "frame": [0, 0, 1249, 799],
+    "grid": 1,
+    "file": "3695dfd903a058f263261ee40139a1d4622316eff46ee6f313032af8ff88eca5"
+  },
+  "bellroy-venture-pouch-1-5l-sketch-side.svg": {
+    "raw": "dbfc01b2bb5dee5ffc5953f9ef8949dbe8f95fc431b7c9433bdaf0274db6fbf0",
+    "frame": [0, 0, 515, 659],
+    "grid": 1,
+    "file": "e5b0f752e41487b1f2987f5f4616559696a20beac387a9042aa7586ad8153857"
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "bellroy-classic-duffel-35l-sketch-back.svg": {
+    "raw": "b5fed955ea9f065ee271b514739ac3f2c11d83539ea92f44e1139a7bd4db8f5b",
+    "frame": [0, 0, 1286, 896],
+    "grid": 1,
+    "file": "bb37d864578a9cd3cdff88d70f476f13771f714dca6b3e0ed1c24fd95484b253"
+  },
+  "bellroy-classic-duffel-35l-sketch-front.svg": {
+    "raw": "311e16227aaa3bde0bb04dbcad2b703ade3508ec531c87d9e41e2162d731ca73",
+    "frame": [0, 0, 1286, 901],
+    "grid": 1,
+    "file": "3e8b4bc87a75575e44fa441c4d3d447a588e1e90b57168b6b5e32c1fb702b3c4"
+  },
+  "bellroy-classic-duffel-35l-sketch-iso.svg": {
+    "raw": "0dbb7006ab9b836802606febb36c492cdc9999ab46d07639d1594c93819bcc28",
+    "frame": [0, 0, 1333, 983],
+    "grid": 1,
+    "file": "a6feb9f1540f0ff3327ae11f21d17bdc3676fdab697d24a4f2944ebf1ff363cf"
+  }
+}

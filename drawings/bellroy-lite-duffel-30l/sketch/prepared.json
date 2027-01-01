@@ -1,0 +1,20 @@
+{
+  "bellroy-lite-duffel-30l-sketch-back.svg": {
+    "raw": "e35096fb7d0737cf7ba64751db5bcf9e17eb2f859b60b07d634124eb172c91f7",
+    "frame": [0, 0, 1414, 1131],
+    "grid": 1,
+    "file": "1c090c6bef9d2e626dff26e296dad43fb0700e826733ebfce66bd648ca255287"
+  },
+  "bellroy-lite-duffel-30l-sketch-front.svg": {
+    "raw": "64c309e2dc374d01f6c23f961b2325bb3279ec8d0203a30dddd52cac2538af11",
+    "frame": [0, 0, 1357, 1099],
+    "grid": 1,
+    "file": "76bf63cd1abf87c127a8488db0b76724b4de627aa8015eda9a0f9b423fe5b68a"
+  },
+  "bellroy-lite-duffel-30l-sketch-iso.svg": {
+    "raw": "bf095ef3c458be4aebece8a40fbc796425ed20ae758d918a75ac7e544e61368f",
+    "frame": [0, 0, 1359, 1239],
+    "grid": 1,
+    "file": "55d8786ac3efe124bc19a2a6855e0830f248b69ea5082061d92217a895510aac"
+  }
+}

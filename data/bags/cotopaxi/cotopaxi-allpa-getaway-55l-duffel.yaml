@@ -1,0 +1,304 @@
+model:
+  id: cotopaxi-allpa-getaway-55l-duffel
+  brand: cotopaxi
+  label: Allpa Getaway 55L Duffel
+  family: Allpa Getaway
+  category: duffel
+  sub_styles:
+    - convertible-duffel
+    - packable-duffel
+  carry_modes:
+    - hand
+    - backpack_straps
+  use:
+    - travel
+    - outdoor
+  build_class: structured
+  drawings:
+    - file: drawings/cotopaxi-allpa-getaway-55l-duffel/sketch/cotopaxi-allpa-getaway-55l-duffel-sketch-front.svg
+      kind: drawing
+      view: front
+      shows_variant: cotopaxi-allpa-getaway-55l-duffel-recycled-840d
+      credit: Carry Journal
+      permission: own
+    - file: drawings/cotopaxi-allpa-getaway-55l-duffel/sketch/cotopaxi-allpa-getaway-55l-duffel-sketch-side.svg
+      kind: drawing
+      view: side
+      shows_variant: cotopaxi-allpa-getaway-55l-duffel-recycled-840d
+      credit: Carry Journal
+      permission: own
+    - file: drawings/cotopaxi-allpa-getaway-55l-duffel/sketch/cotopaxi-allpa-getaway-55l-duffel-sketch-iso.svg
+      kind: drawing
+      view: three-quarter
+      shows_variant: cotopaxi-allpa-getaway-55l-duffel-recycled-840d
+      credit: Carry Journal
+      permission: own
+    - file: drawings/cotopaxi-allpa-getaway-55l-duffel/sketch/cotopaxi-allpa-getaway-55l-duffel-sketch-open.svg
+      kind: drawing
+      view: open
+      label: Main compartment
+      shows_variant: cotopaxi-allpa-getaway-55l-duffel-recycled-840d
+      credit: Carry Journal
+      permission: own
+  photos: []
+  reviews: []
+  pitch:
+    text: A large duffel for travel and trips outdoors.
+    basis: ours
+    decided: '2027-01-01'
+    source: cotopaxi-allpa-getaway-55l-duffel
+variants:
+  - id: cotopaxi-allpa-getaway-55l-duffel-recycled-840d
+    name: Allpa Getaway 55L Duffel
+    page: cotopaxi-allpa-getaway-55l-duffel
+    link:
+      url: https://www.cotopaxi.com/products/allpa-getaway-55l-duffel
+      kind: product-page
+      affiliate_url: null
+    fabric:
+      shell:
+        - nylon-840d-recycled-tpu
+        - nylon-840d-recycled-ballistic-ripstop
+      shell_as_written: 100% recycled 840D TPU-coated nylon and 100% recycled 840D ballistic ripstop nylon
+      lining: 100% recycled ripstop polyester
+    volume_l: 55
+    weight_g: 1049
+    dims_cm:
+      h: 34
+      w: 60
+      d: 31
+    as_written:
+      weight: 2lb 5oz (1049g)
+      volume: 55L (3052cu in)
+      dims: 23.5 x 13.5 x 12.25 in (60 x 34 x 31 cm)
+    units:
+      weight:
+        metric:
+          g: 1049
+          from: maker
+        imperial:
+          lb: 2.31
+          shown: 2 lb 5 oz
+          from: maker
+      dims:
+        metric:
+          cm:
+            - 34
+            - 60
+            - 31
+          from: maker
+        imperial:
+          in:
+            - 13.5
+            - 23.5
+            - 12.25
+          from: maker
+    price:
+      amount: 175
+      currency: USD
+      seller: cotopaxi
+    colourways:
+      - name: Crimson
+      - name: Fatigue
+      - name: Blue Spruce and Abyss
+      - name: Cotopaxi Black
+    warranty: Cotopaxi replaces items with a manufacturing defect for the lifetime of the product.
+    checks:
+      - date: '2027-01-01'
+        source: cotopaxi-allpa-getaway-55l-duffel
+        basis: page
+        method: Maker product page, US prices
+        fields:
+          - name
+          - fabric.shell
+          - volume_l
+          - weight_g
+          - dims_cm
+          - price
+          - colourways
+          - warranty
+          - fabric.lining
+        note: The maker prints the length first and does not name the sides. The order, 34 cm high and 31 cm deep, is read
+          from its photos, which show the bag taller than it is deep. The page also prints 3,052 cubic inches, about 50 litres;
+          its 55 L is used.
+    card:
+      opens: null
+      laptop_access: null
+      laptop_fits: null
+      zips: []
+      max_load: null
+      hip_belt: null
+      load_lifters: null
+      frame_sheet: null
+      bottle_pockets: null
+      hidden_pocket: null
+      luggage_pass_through: null
+features:
+  - id: cotopaxi-allpa-getaway-55l-duffel-feature-1
+    text: The padded backpack straps come off when you’d rather carry it by hand.
+    scope: design
+    status: approved
+    sources:
+      - cotopaxi-allpa-getaway-55l-duffel
+    applies_to:
+      - cotopaxi-allpa-getaway-55l-duffel-recycled-840d
+  - id: cotopaxi-allpa-getaway-55l-duffel-feature-2
+    text: It packs into its own sack, which doubles as a packing cube.
+    scope: design
+    status: approved
+    sources:
+      - cotopaxi-allpa-getaway-55l-duffel
+    applies_to:
+      - cotopaxi-allpa-getaway-55l-duffel-recycled-840d
+  - id: cotopaxi-allpa-getaway-55l-duffel-feature-3
+    text: Loops run along both sides for clipping on extra kit.
+    scope: design
+    status: approved
+    sources:
+      - cotopaxi-allpa-getaway-55l-duffel
+    applies_to:
+      - cotopaxi-allpa-getaway-55l-duffel-recycled-840d
+claims:
+  - id: cotopaxi-allpa-getaway-55l-duffel-pro-1
+    kind: pro
+    text: The lid opens wide, so it’s easy to load and unload.
+    voice: reviewers
+    support: two reviews
+    scope: design
+    basis: review
+    sources:
+      - cleverhiker-cotopaxi-allpa-getaway-55l-duffel
+      - better-trail-cotopaxi-allpa-getaway-55l-duffel
+    observed_on:
+      - cotopaxi-allpa-getaway-55l-duffel-recycled-840d
+    status: approved
+    source_notes:
+      - source: cleverhiker-cotopaxi-allpa-getaway-55l-duffel
+        version: null
+        about: Affiliate links.
+      - source: better-trail-cotopaxi-allpa-getaway-55l-duffel
+        version: null
+        about: Used on a six-day trip. Affiliate links.
+    evidence:
+      status: supported
+      note: Both describe a wide opening. Both also say the backpack straps have to be loosened first, which is the first
+        point Against.
+      checked: '2027-01-01'
+      method: Exact wording matched against the text saved on 1 Jan 2027.
+  - id: cotopaxi-allpa-getaway-55l-duffel-pro-2
+    kind: pro
+    text: It has come through checked flights with little wear.
+    voice: reviewers
+    support: two reviews
+    scope: material
+    basis: review
+    sources:
+      - cleverhiker-cotopaxi-allpa-getaway-55l-duffel
+      - better-trail-cotopaxi-allpa-getaway-55l-duffel
+    observed_on:
+      - cotopaxi-allpa-getaway-55l-duffel-recycled-840d
+    status: approved
+    source_notes:
+      - source: cleverhiker-cotopaxi-allpa-getaway-55l-duffel
+        version: null
+        about: Affiliate links.
+      - source: better-trail-cotopaxi-allpa-getaway-55l-duffel
+        version: null
+        about: Used on a six-day trip. Affiliate links.
+    evidence:
+      status: supported
+      note: Both checked it as luggage.
+      checked: '2027-01-01'
+      method: Exact wording matched against the text saved on 1 Jan 2027.
+  - id: cotopaxi-allpa-getaway-55l-duffel-pro-3
+    kind: pro
+    text: The sleeves that hide the carry handles double as pockets for small, slim things.
+    voice: reviewers
+    support: two reviews
+    scope: design
+    basis: review
+    sources:
+      - cleverhiker-cotopaxi-allpa-getaway-55l-duffel
+      - better-trail-cotopaxi-allpa-getaway-55l-duffel
+    observed_on:
+      - cotopaxi-allpa-getaway-55l-duffel-recycled-840d
+    status: approved
+    source_notes:
+      - source: cleverhiker-cotopaxi-allpa-getaway-55l-duffel
+        version: null
+        about: Affiliate links.
+      - source: better-trail-cotopaxi-allpa-getaway-55l-duffel
+        version: null
+        about: Used on a six-day trip. Affiliate links.
+    evidence:
+      status: supported
+      note: Both report it. Better Trail also says the sleeves store slim items.
+      checked: '2027-01-01'
+      method: Exact wording matched against the text saved on 1 Jan 2027.
+  - id: cotopaxi-allpa-getaway-55l-duffel-con-1
+    kind: con
+    text: The backpack straps get in the way of the main compartment if they’re tight.
+    voice: reviewers
+    support: two reviews
+    scope: design
+    basis: review
+    sources:
+      - cleverhiker-cotopaxi-allpa-getaway-55l-duffel
+      - better-trail-cotopaxi-allpa-getaway-55l-duffel
+    observed_on:
+      - cotopaxi-allpa-getaway-55l-duffel-recycled-840d
+    status: approved
+    source_notes:
+      - source: cleverhiker-cotopaxi-allpa-getaway-55l-duffel
+        version: null
+        about: Affiliate links.
+      - source: better-trail-cotopaxi-allpa-getaway-55l-duffel
+        version: null
+        about: Used on a six-day trip. Affiliate links.
+    evidence:
+      status: supported
+      note: Both report it.
+      checked: '2027-01-01'
+      method: Exact wording matched against the text saved on 1 Jan 2027.
+  - id: cotopaxi-allpa-getaway-55l-duffel-con-2
+    kind: con
+    text: The backpack straps are fiddly to take off.
+    voice: reviewers
+    support: one review
+    scope: design
+    basis: review
+    sources:
+      - cleverhiker-cotopaxi-allpa-getaway-55l-duffel
+    observed_on:
+      - cotopaxi-allpa-getaway-55l-duffel-recycled-840d
+    status: approved
+    source_notes:
+      - source: cleverhiker-cotopaxi-allpa-getaway-55l-duffel
+        version: null
+        about: Affiliate links.
+    evidence:
+      status: supported
+      note: One review, which lists it as a drawback.
+      checked: '2027-01-01'
+      method: Exact wording matched against the text saved on 1 Jan 2027.
+  - id: cotopaxi-allpa-getaway-55l-duffel-con-3
+    kind: con
+    text: Water got in at the top during an hour of rain.
+    voice: reviewers
+    support: one review
+    scope: design
+    basis: review
+    sources:
+      - cleverhiker-cotopaxi-allpa-getaway-55l-duffel
+    observed_on:
+      - cotopaxi-allpa-getaway-55l-duffel-recycled-840d
+    status: approved
+    source_notes:
+      - source: cleverhiker-cotopaxi-allpa-getaway-55l-duffel
+        version: null
+        about: Affiliate links.
+    evidence:
+      status: supported
+      note: One review. The maker claims water resistance against light rain only.
+      checked: '2027-01-01'
+      method: Exact wording matched against the text saved on 1 Jan 2027.
