@@ -34,7 +34,9 @@ export const BAGS_PATH = "/bags";
 export const BAGS_FILE = "bags.html";
 /** The most bags a page of `/bags` lists. A longer list has numbered pages (`directoryPages`). */
 export const BAGS_PER_PAGE = 200;
-export const bagsPagePath = (n: number): string => (n > 1 ? `${BAGS_PATH}/page/${n}` : BAGS_PATH);
+/** A numbered page's address; the first page has the list's own. */
+export const numberedPath = (base: string, n: number): string => (n > 1 ? `${base}/page/${n}` : base);
+export const bagsPagePath = (n: number): string => numberedPath(BAGS_PATH, n);
 
 export const HOME_PATH = "/";
 export const HOME_FILE = "index.html";

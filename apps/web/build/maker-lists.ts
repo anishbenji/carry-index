@@ -1,9 +1,9 @@
 import type { PublicBuild, PublicModel } from "@cj/schema";
-import { byText, directorySections, filterModels } from "../src/directory.ts";
+import type { Listed } from "../src/directory.ts";
+import { byText, cutPages, directorySections, filterModels } from "../src/directory.ts";
 import { joinAnd } from "../src/listing-view.ts";
 import type { Block, Inline } from "../src/markdown.ts";
 import { bagPath, versionPath } from "../src/routes.ts";
-import { makerId } from "../src/scripts/listing-rules.ts";
 import { allVersions, buildStatus, versionName } from "../src/view.ts";
 
 /** A bag in one row of a list: the versions of it the row is about. */
@@ -12,7 +12,7 @@ interface Entry {
   builds: PublicBuild[];
 }
 
-function grouped<T>(items: readonly T[], key: (item: T) => string): Map<string, T[]> {
+export function grouped<T>(items: readonly T[], key: (item: T) => string): Map<string, T[]> {
   const by = new Map<string, T[]>();
   for (const item of items) by.set(key(item), [...(by.get(key(item)) ?? []), item]);
   return by;
@@ -80,31 +80,51 @@ function bagLinks(entries: readonly Entry[]): Inline[] {
 }
 
 /**
- * The bags with a version mainly of the fabric: a heading for each maker, then an item for each exact fabric with the bags
- * it is on. On a page of its own (`level` 2) each maker has an anchor.
+ * The fabrics with too many bags to name on their note (its page budget, N2): each has a page of its own for them,
+ * `/fabrics/<id>-makers`. A list, not a measurement: every new address needs a line in `data/published-addresses.json`.
  */
-export function makerLists(models: readonly PublicModel[], fabric: string, level: 2 | 3): Block[] {
-  return byMaker(filterModels(models, `?fabric=${fabric}`)).flatMap(([maker, bags]): Block[] => {
-    const byFabric = new Map<string, Entry[]>();
-    for (const model of bags) {
-      const styles = grouped(model.builds, (build) =>
-        joinAnd([...new Set(build.shellFabrics.map(({ style }) => style))]),
-      );
-      for (const [style, builds] of styles) byFabric.set(style, [...(byFabric.get(style) ?? []), { model, builds }]);
-    }
-    return [
-      { kind: "heading", level, ...(level === 2 && { id: makerId(maker) }), content: [text(maker)] },
-      {
-        kind: "list",
-        ordered: false,
-        start: 1,
-        items: [...byFabric].map(([style, entries]) => [
-          { kind: "strong", content: [text(`${style}:`)] },
-          text(" "),
-          ...bagLinks(entries),
-          text("."),
-        ]),
-      },
-    ];
-  });
+export const MAKER_PAGES: readonly string[] = ["nylon", "x-pac", "ultra", "polyester"];
+
+/** A maker's bags in one fabric: all of them, or those one page lists. */
+export type MakerBags = { maker: string } & Listed;
+
+/**
+ * The most bags one page of a fabric's makers' page lists, so that the longest notes and sources still fit its size
+ * limit. A bag counts once under each of its makers, however many of its versions are listed.
+ */
+export const MAKER_BAGS_PER_PAGE = 150;
+
+/** Each maker, A to Z, with its bags that have a version mainly of the fabric. */
+function makersIn(models: readonly PublicModel[], fabric: string): MakerBags[] {
+  return byMaker(filterModels(models, `?fabric=${fabric}`)).flatMap(([maker, [first, ...rest]]) =>
+    first ? [{ maker, models: [first, ...rest] }] : [],
+  );
 }
+
+/** The makers on each numbered page of a fabric's makers' page. */
+export const makerPages = (models: readonly PublicModel[], fabric: string) =>
+  cutPages(makersIn(models, fabric), MAKER_BAGS_PER_PAGE);
+
+/** An item for each exact fabric, with the bags it is on. */
+export function fabricItems(models: readonly PublicModel[]): Inline[][] {
+  const byFabric = new Map<string, Entry[]>();
+  for (const model of models) {
+    const styles = grouped(model.builds, (build) =>
+      joinAnd([...new Set(build.shellFabrics.map(({ style }) => style))]),
+    );
+    for (const [style, builds] of styles) byFabric.set(style, [...(byFabric.get(style) ?? []), { model, builds }]);
+  }
+  return [...byFabric].map(([style, entries]) => [
+    { kind: "strong", content: [text(`${style}:`)] },
+    text(" "),
+    ...bagLinks(entries),
+    text("."),
+  ]);
+}
+
+/** The bags with a version mainly of the fabric, as a note lists them: a heading for each maker, then its fabrics. */
+export const makerLists = (models: readonly PublicModel[], fabric: string): Block[] =>
+  makersIn(models, fabric).flatMap(({ maker, models: bags }): Block[] => [
+    { kind: "heading", level: 3, content: [text(maker)] },
+    { kind: "list", ordered: false, start: 1, items: fabricItems(bags) },
+  ]);
