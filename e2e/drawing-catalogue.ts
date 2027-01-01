@@ -154,6 +154,15 @@ export function approvedViews(key: string): string[] {
 export const recordedViews = (key: string): string[] =>
   approvedViews(key).map((file) => /-sketch-(\w+)\.svg$/.exec(file)?.[1] ?? file);
 
+/**
+ * Whether a bag is shown by its front alone on purpose: its set's `measures.json` records the side, the back and the ¾ as
+ * left out. A record that only lacks drawings, or has them unapproved, is not one.
+ */
+export function isFrontAlone(key: string): boolean {
+  const { folders, measures } = realDrawings().tables;
+  return !isState(key) && measures[folders[key] ?? ""]?.none?.join() === "side,back,iso";
+}
+
 /** Every set of the site, those of the bags' other states included. */
 export function exportedDrawingSets(): Readonly<Record<string, PageSet>> {
   const models = exportedModels();

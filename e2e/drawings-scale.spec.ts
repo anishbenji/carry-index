@@ -15,6 +15,7 @@ import {
   exportedListing,
   exportedModels,
   heightLineShare,
+  isFrontAlone,
   isState,
   listScale,
   recordedViews,
@@ -557,7 +558,9 @@ for (const { name, items: pages } of inParts(Object.entries(DRAWINGS))) {
           ]),
         );
       expect(named.length, `bag page ${code}: drawings`).toBe(setDrawings(key).length);
-      if (!isState(key)) expect(named.length, `bag page ${code}: drawings`).toBeGreaterThanOrEqual(2);
+      // One drawing is enough only for a bag recorded as shown by its front alone.
+      const least = isFrontAlone(key) ? 1 : 2;
+      if (!isState(key)) expect(named.length, `bag page ${code}: drawings`).toBeGreaterThanOrEqual(least);
       for (const [view, alt] of named) {
         const label = view?.startsWith("open")
           ? setDrawings(key).find((drawing) => drawing.file.endsWith(`-sketch-${view}.svg`))?.label

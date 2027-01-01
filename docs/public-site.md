@@ -204,6 +204,9 @@ unchanged:
 
 A set with a side goes on the site once its front and side are approved; its back and three-quarter show where approved. A view that isn't approved is never read.
 
+A bag may be shown by its front alone, as the owner decided, but only where its own set's `none` is `["side", "back", "iso"]`. The browser tests refuse any other
+bag with a single drawing on its page or its card, so one that is merely unfinished can't pass.
+
 No other list is allowed. A view in `none` can't also be in the import folder, approved or measured. To add it later,
 take it out of `none`, import it, have it approved and measure it. A set may also have up to three open views, each with a label.
 

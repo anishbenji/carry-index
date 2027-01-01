@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { drawnIsoHeight, recordedViews } from "./drawing-catalogue.ts";
+import { drawnIsoHeight, isFrontAlone, recordedViews } from "./drawing-catalogue.ts";
 import { cardPages, gotoReady } from "./ready.ts";
 
 for (const width of [1280, 390])
@@ -14,6 +14,11 @@ for (const width of [1280, 390])
       for (const card of await page.locator("li.card").all()) {
         await card.scrollIntoViewIfNeeded();
         const slug = (await card.getAttribute("data-model")) ?? "";
+        if (isFrontAlone(slug)) {
+          // One view has no gap to another. A bag that merely lacks drawings is measured below, and fails there.
+          await expect(card.locator(".drawing-strip .vlab"), slug).toHaveText(["Front"]);
+          continue;
+        }
         const recorded = recordedViews(slug);
         const noSide = !recorded.includes("side");
         const hasIso = recorded.includes("iso");
