@@ -1,0 +1,32 @@
+{
+  "trakke-bannoch-pro-25l-sketch-back.svg": {
+    "raw": "f2fc90b97865dec380260f227e941ea60d2823f0bb85b6adddaf641607d6d2c1",
+    "frame": [0, 0, 2041, 2600],
+    "grid": 1,
+    "file": "19932e813ebd4aa13d65b3c4fe05f5ee8f03ee547d3c16be0aba9785d2fb034a"
+  },
+  "trakke-bannoch-pro-25l-sketch-front.svg": {
+    "raw": "14b7e303699eaeedd1eacbc401bb466d4dd0af3cd834518700faebec8415dfd8",
+    "frame": [0, 0, 1753, 2506],
+    "grid": 1,
+    "file": "b5a5c43c0099bc05f67581f1df2eec44abda3f9ffea1643c8541a7d628742ac8"
+  },
+  "trakke-bannoch-pro-25l-sketch-iso.svg": {
+    "raw": "90453e9d2347343a4c4f5ed551fb125ddc19c9051910f5f3e7ec7f85f6d010c7",
+    "frame": [0, 0, 1684, 2511],
+    "grid": 1,
+    "file": "dbfafed52de2c67d381688dbc83d3c9da8c647836edf56b17336a0edabc766a3"
+  },
+  "trakke-bannoch-pro-25l-sketch-open.svg": {
+    "raw": "3a85427f806228a3c1704177b2256c363c04a0590da1b6d7b5b73d0452b635fb",
+    "frame": [0, 0, 1400, 2482],
+    "grid": 1,
+    "file": "d23ac235524c2e827eb4e306d85ac3b5c7a458eaecc60437fa2c6184817921ef"
+  },
+  "trakke-bannoch-pro-25l-sketch-side.svg": {
+    "raw": "2267f2580d0be764a888cb30d5f19542ba93e64363bdaf6a1bee09fb16f3940d",
+    "frame": [0, 0, 1745, 2793],
+    "grid": 1,
+    "file": "9bb36a6440654680c6f5ac104e2986f2ac0e14073ba1234bf43fd0f5c2343e65"
+  }
+}

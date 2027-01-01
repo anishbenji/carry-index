@@ -14,7 +14,7 @@ router and no service worker. Reasons: [static pages](adr/0015-static-first.md),
 | `/` | Home. The owner chooses its bags by hand |
 | `/bags`, `/bags/page/N` | The full directory in short rows, 200 a page |
 | `/bags/<slug>` | One bag, whatever its type |
-| `/backpacks`, `/backpacks/<fabric>`, `/slings`, `/pouches`, `/totes`, `/duffels` | List pages, with `/page/N` and `/compare` under each |
+| `/backpacks`, `/backpacks/<fabric>`, `/slings`, `/pouches`, `/totes`, `/duffels`, `/messengers` | List pages, with `/page/N` and `/compare` under each |
 | `/fabrics`, `/fabrics/<id>`, `/fabrics/<id>-makers`, `/fabrics/compare`, `/glossary` | Fabric notes |
 | `/journal`, `/journal/<slug>` | The owner's posts |
 | `/learn`, `/about`, `/sources`, `/sources/makers` | The rest |

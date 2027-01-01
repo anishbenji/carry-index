@@ -59,6 +59,7 @@ const LIST_DRAWINGS: Partial<Record<PublicModel["category"], readonly [file: str
   pouch: ["bag-pouch-paper.svg", 550],
   tote: ["bag-tote-paper.svg", 590],
   duffel: ["bag-duffel-paper.svg", 550],
+  messenger: ["bag-messenger-paper.svg", 550],
 };
 const LINKED = "width:490px;height:540px;right:56px;top:45px";
 /** Centred where the backpack is. */

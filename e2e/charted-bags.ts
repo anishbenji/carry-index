@@ -11,6 +11,7 @@ export function listedBags(path: string): PublicModel[] {
     "/pouches": ["pouch"],
     "/totes": ["tote"],
     "/duffels": ["duffel", "weekender"],
+    "/messengers": ["messenger", "briefcase"],
   }[path] ?? ["backpack"];
   const only = path.split("/")[2];
   const listed = ({ fabric, alsoFabrics = [] }: PublicModel["builds"][number]) =>

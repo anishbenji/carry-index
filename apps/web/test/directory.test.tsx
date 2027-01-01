@@ -403,6 +403,26 @@ describe("the slings links", () => {
       "/weekenders /duffels#type=weekender 302\n",
     );
   });
+
+  it("list a briefcase on the Messengers page, count it there, and link Briefcases to that page's filter", () => {
+    const messenger = bag("messenger", 14, { category: "messenger" });
+    const briefcase = bag("briefcase", 12, { category: "briefcase" });
+    const [group] = combinedListings([messenger, briefcase]);
+    expect([group?.path, group?.models.map(({ slug }) => slug)]).toEqual(["/messengers", ["messenger", "briefcase"]]);
+    const heading = (type: string, typePages?: readonly string[]) =>
+      new DOMParser()
+        .parseFromString(markup([PACK, messenger, briefcase], typePages), "text/html")
+        .querySelector(`#${type}-h a`);
+    const built = ["backpacks", "messengers"];
+    expect(heading("messengers", built)?.getAttribute("href")).toBe("/messengers");
+    expect(heading("briefcases", built)?.getAttribute("href")).toBe("/messengers#type=briefcase");
+    expect(heading("briefcases", built)?.getAttribute("aria-label")).toBe(
+      "Briefcases, on the Messengers and briefcases page",
+    );
+    expect(heading("briefcases", ["backpacks"])).toBeNull();
+    const rules = shortAddressRules([messenger, briefcase], ["/messengers", "/briefcases"], ["messengers.html"]);
+    expect(rules).toBe("/briefcases /messengers#type=briefcase 302\n/briefcases/ /messengers#type=briefcase 302\n");
+  });
 });
 
 describe("the short addresses", () => {

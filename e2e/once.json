@@ -512,6 +512,13 @@
   },
   {
     "file": "chart-popup.spec.ts",
+    "title": "the popup gives every bag on /messengers the facts the catalogue has, and its card's drawing",
+    "tag": "once",
+    "reason": "Reads text and addresses, the same at every width and in dark.",
+    "proof": "Run 31 Dec 2026: with the prices left out of the details it failed desktop-light."
+  },
+  {
+    "file": "chart-popup.spec.ts",
     "title": "the weights and densities follow the units, and a version picked by its dot is marked",
     "tag": "once",
     "reason": "Reads text, the same at every width and in dark.",
@@ -1944,6 +1951,13 @@
     "tag": "once",
     "reason": "Sets 320, 360, 390 and 412 px itself; dark changes colour only.",
     "proof": "Run 25 Dec 2026: without the margin under .plot-zoom it failed desktop-light at 320 px, the arrows 19.7 px into the plot."
+  },
+  {
+    "file": "chart-phone-controls.spec.ts",
+    "title": "on a phone the arrows cover none of the plot of /messengers, and nothing moves as they come",
+    "tag": "once",
+    "reason": "Sets 320, 360, 390 and 412 px itself; dark changes colour only.",
+    "proof": "Run 31 Dec 2026: without the margin under .plot-zoom it failed desktop-light at 320 px, the arrows 19.7 px into the plot."
   },
   {
     "file": "chart-phone-controls.spec.ts",
@@ -3991,6 +4005,13 @@
   },
   {
     "file": "weight-chart.spec.ts",
+    "title": "the chart on /messengers loads its own data file and no other, only as it comes near",
+    "tag": "once",
+    "reason": "Which data files load, and when, was the same in all four setups; width and theme change only how the chart is drawn.",
+    "proof": "Run 31 Dec 2026: loading the chart as the page opens failed desktop-light on this page, its data file fetched before the chart was near."
+  },
+  {
+    "file": "weight-chart.spec.ts",
     "title": "the chart on /backpacks/uhmwpe loads its own data file and no other, only as it comes near",
     "tag": "once",
     "reason": "Which data files load, and when, was the same in all four setups; width and theme change only how the chart is drawn.",
@@ -4401,6 +4422,13 @@
     "tag": "once",
     "reason": "Compares the order of the bags, which no width or theme changes.",
     "proof": "Run 27 Dec 2026: with largest first sorted as smallest first it failed desktop-light."
+  },
+  {
+    "file": "volume-sort.spec.ts",
+    "title": "/messengers sorts by the volume in the record, both ways",
+    "tag": "once",
+    "reason": "Compares the order of the bags, which no width or theme changes.",
+    "proof": "Run 31 Dec 2026: with largest first sorted as smallest first it failed desktop-light."
   },
   {
     "file": "drawings-units.spec.ts",
