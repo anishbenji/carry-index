@@ -159,6 +159,8 @@ it("takes the volume a bag's own set shows only from its published range, and on
   const unsized = [{ ...build, capacityLitres: null, expandsTo: undefined }] as unknown as PublicModel["builds"];
   expect(full("example-fold", 45, { ...FRONT_BACK_BAG, builds: unsized })).toThrow(/range, none to none L/);
   expect(full("example-fold", 70)).toThrow(/70 L, is also that of another drawing/);
+  const lone = { ...FRONT_BACK_BAG, drawings: FRONT_BACK_BAG.drawings.filter(({ state }) => !state) };
+  expect(full("example-fold", 45, lone), "a bag drawn in no other state").toThrow(/45 L, would never be shown/);
   const elsewhere = /is only for the own set of a bag with one version/;
   expect(full("example-fold-70l", 60), "a state").toThrow(elsewhere);
   expect(full("example-roll", 20, pack), "a bag drawn in full at two sizes").toThrow(elsewhere);

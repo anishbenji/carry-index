@@ -158,7 +158,7 @@ drawn 192 px long on lists.
 
 Beside a state, the bag's own set is captioned with the volume sorting uses. Where its drawings show the bag fuller than that, its `measures.json` says so in
 litres, as in `"volume": 62`, and the caption reads "62 L". Sorting, ranks, charts and cards keep the bag's own volume. The build stops on a volume outside the
-bag's published range, on one another of its drawings has, and on a bag with several versions or with full sets at two sizes.
+bag's published range, on one another of its drawings has, on a bag with no state drawn, and on a bag with several versions or with full sets at two sizes.
 
 **Measuring.** `drawings/<set>/sketch/measures.json` records where the body sits in each front, side and back view, in the raw drawing's units from the top left
 corner of its frame: its `top`, `bottom` and `middle`. The front of a bag wider than tall also has `left` and `right`. Side pockets count as body. Handles, straps, buckles,

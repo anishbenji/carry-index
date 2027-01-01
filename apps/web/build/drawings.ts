@@ -1155,7 +1155,9 @@ function checkVolume(litres: number, key: string, { slug, drawings, builds }: Dr
     throw new Error(`${at} is only for the own set of a bag with one version and no full set of it expanded`);
   const own = only?.capacityLitres;
   const [least, most] = [only?.compressesTo?.litres ?? own, only?.expandsTo?.litres ?? own];
-  // A catalogue of drawings alone has no range to check against. The site's own build gives every bag's versions.
+  // The two checks below need the whole bag, which a catalogue of drawings alone doesn't give. The site's own build does.
+  if (builds && !drawings.some(({ state }) => state))
+    throw new Error(`${at} would never be shown: only a bag also drawn in another state captions its own set`);
   if (builds && (!least || !most || litres < least || litres > most))
     throw new Error(`${at} must be in the bag's published range, ${least ?? "none"} to ${most ?? "none"} L`);
   if (drawings.some(({ state }) => state === `${litres} L`)) throw new Error(`${at} is also that of another drawing`);
