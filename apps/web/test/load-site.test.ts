@@ -78,6 +78,24 @@ it("takes a link to a maker no one wrote about, on either address, and opens the
   }
 }, 30_000);
 
+it("reads an encoded maker's name as the plain one, and opens the page the maker is on", () => {
+  const { notes, journal } = siteWith(`${MAKERS}#%62irch`);
+  const hub = notes?.articles.find(({ sheet }) => sheet.id === "index");
+  expect(hrefs(hub?.blocks)).toEqual([`${MAKERS}/page/2#birch`]);
+  expect(hrefs(journal.posts[0]?.blocks)).toEqual([`${MAKERS}/page/2#birch`]);
+}, 30_000);
+
+it("takes a link to the heading over the bags of a numbered page", () => {
+  expect(() => siteWith(`${MAKERS}/page/2#fabric-bags`)).not.toThrow();
+}, 30_000);
+
+it("takes a link to a page's list of sources only where there is one", () => {
+  // Page 2 has the bags of a maker no one wrote about, so it cites nothing.
+  const { notes } = siteWith(`${MAKERS}#sources`);
+  expect(notes?.articles.find(({ sheet }) => sheet.path === `${MAKERS}/page/2`)?.sources).toEqual([]);
+  expect(() => siteWith(`${MAKERS}/page/2#sources`)).toThrow("points at nothing the site builds");
+}, 30_000);
+
 it("still refuses a link to a maker or a page that is not there", () => {
   for (const link of [`${MAKERS}#cedar`, `${MAKERS}/page/2#alder`, `${MAKERS}/page/3`])
     expect(() => siteWith(link), link).toThrow("points at nothing the site builds");

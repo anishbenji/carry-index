@@ -1,11 +1,12 @@
 import { For, Show } from "solid-js";
-import { FABRICS_PATH, fabricPath, HUB_SOURCES_ID, MAKERS_PATH, SOURCES_PATH } from "./content-routes.ts";
+import { articleAnchors, fabricListOf, sourceAnchors } from "./anchors.ts";
+import { FABRICS_PATH, HUB_SOURCES_ID, MAKERS_PATH, SOURCES_PATH } from "./content-routes.ts";
 import { formatDate, isoFromDate } from "./listing-view.ts";
 import { InlineContent, Markdown } from "./MarkdownView.tsx";
 import type { Block, Inline } from "./markdown.ts";
 import { curlyQuotes } from "./markdown.ts";
 import { PageLinks } from "./PageLinks.tsx";
-import { BACKPACKS_PATH, BAGS_PATH, bagPath, FABRIC_PAGES, listPath } from "./routes.ts";
+import { BACKPACKS_PATH, BAGS_PATH, bagPath, listPath } from "./routes.ts";
 import { SkipTarget } from "./SkipTarget.tsx";
 
 /**
@@ -103,12 +104,12 @@ export type ContentPage =
     }
   | { kind: "makers"; makers: Maker[] };
 
-function SourceList(props: { sources: readonly Inline[][]; ids?: readonly number[] | undefined }) {
+function SourceList(props: { sources: readonly Inline[][]; anchors: readonly string[] }) {
   return (
     <ol class="srclist">
       <For each={props.sources}>
         {(source, index) => (
-          <li id={`src-${props.ids?.[index()] ?? index() + 1}`}>
+          <li id={props.anchors[index()]}>
             <InlineContent content={source} />
           </li>
         )}
@@ -143,7 +144,8 @@ function MakerList(props: { makers: readonly Maker[] }) {
 function ArticleView(props: { article: Article; sheets: Sheet[] }) {
   const article = props.article;
   const ownSources = article.sourcesPath === article.sheet.path;
-  const page = FABRIC_PAGES.find(({ id }) => fabricPath(id) === (article.sheet.parent ?? article.sheet.path));
+  const anchors = articleAnchors(article);
+  const page = fabricListOf(article);
   const fabric = page ?? article.fabric;
   return (
     <div class="notes article">
@@ -197,9 +199,9 @@ function ArticleView(props: { article: Article; sheets: Sheet[] }) {
         </Show>
         <nav class="toc" aria-label="On this page">
           <For each={article.toc}>{(entry) => <a href={`#${entry.id}`}>{entry.text}</a>}</For>
-          {fabric && <a href="#fabric-bags">Bags in {fabric.name}</a>}
+          {fabric && <a href={`#${anchors.bags}`}>Bags in {fabric.name}</a>}
           {article.sources.length > 0 && (
-            <a href={ownSources ? "#sources" : `${article.sourcesPath}#${HUB_SOURCES_ID}`}>Sources</a>
+            <a href={ownSources ? `#${anchors.sources}` : `${article.sourcesPath}#${HUB_SOURCES_ID}`}>Sources</a>
           )}
         </nav>
         <Show when={article.numbered?.others.length ? article.numbered : undefined}>
@@ -219,7 +221,7 @@ function ArticleView(props: { article: Article; sheets: Sheet[] }) {
       <Markdown blocks={article.blocks} />
       {fabric && (
         <section class="part">
-          <h2 id="fabric-bags">Bags in {fabric.name}</h2>
+          <h2 id={anchors.bags}>Bags in {fabric.name}</h2>
           {(page || !article.bags) && (
             <p>
               See{" "}
@@ -235,7 +237,7 @@ function ArticleView(props: { article: Article; sheets: Sheet[] }) {
         </section>
       )}
       <Show when={article.sources.length > 0}>
-        <h2 id="sources">Where the numbers come from</h2>
+        <h2 id={anchors.sources}>Where the numbers come from</h2>
         <Show
           when={ownSources}
           fallback={
@@ -250,7 +252,7 @@ function ArticleView(props: { article: Article; sheets: Sheet[] }) {
               "Every figure on this page links to one of these. Dates are the page's own where it shows one.",
             )}
           </p>
-          <SourceList sources={article.sources} ids={article.sourceIds} />
+          <SourceList sources={article.sources} anchors={anchors.sourceList} />
         </Show>
       </Show>
       <Show when={article.credit}>
@@ -397,7 +399,7 @@ export function ContentPageView(props: { page: ContentPage }) {
             </For>
           </ul>
           <h2 id={HUB_SOURCES_ID}>Sources for {page.hubTitle}</h2>
-          <SourceList sources={page.hubSources} />
+          <SourceList sources={page.hubSources} anchors={sourceAnchors({ sources: page.hubSources })} />
           <h2>Thanks</h2>
           <p>
             <InlineContent content={page.thanks} />

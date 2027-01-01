@@ -6,6 +6,7 @@ import { render } from "@solidjs/web";
 import { expect, it } from "vitest";
 import { FABRIC_PAGES } from "../../../packages/deploy/src/fabric-pages.ts";
 import { blockInlines, contentPages, inlines, loadContent, withBags } from "../build/notes.ts";
+import { articleAnchors } from "../src/anchors.ts";
 import { BagsPage } from "../src/BagsPage.tsx";
 import { fabricPath } from "../src/content-routes.ts";
 import { HomePage } from "../src/HomePage.tsx";
@@ -118,6 +119,14 @@ it("has every fabric in the data in each place it should be", () => {
         : [],
     ),
   );
+  // The build checks links against these names, so they must be the ones each page has.
+  for (const article of articles.values()) {
+    const page = show(() => <ContentPageView page={{ kind: "article", article, sheets: [] }} />);
+    // Not the skip link's, nor those that only name a table for a screen reader.
+    const ids = [...page.querySelectorAll("[id]:not(#main, caption)")].map(({ id }) => id);
+    const names = Object.values(articleAnchors(article)).flatMap((anchors) => anchors ?? []);
+    expect(new Set(names), article.sheet.path).toEqual(new Set(ids));
+  }
   const parts = [...articles.values()].filter(({ sheet }) => sheet.parent !== undefined);
   // A page that is cut into numbered pages counts once. The note may link to its first page alone, where a maker that runs
   // on to the next one starts, and the links at the end of that page lead to the rest.

@@ -1,6 +1,7 @@
 import { relative, sep } from "node:path";
 import type { PublicCatalogue, PublicModel } from "@cj/schema";
 import { inputReader } from "../../../packages/deploy/src/repo-read.ts";
+import { articleAnchors, sourceAnchors } from "../src/anchors.ts";
 import {
   ABOUT_FILE,
   ABOUT_PATH,
@@ -465,9 +466,20 @@ export function loadContent(dir: string, root: string = dir): LoadedContent {
 }
 
 /**
+ * Where a link on `page` leads on this site, with its `#` name decoded; nothing for a link to another site. Resolved
+ * against the page's own URL, as the browser resolves it: `ultra#sources` on /fabrics/graflyte is /fabrics/ultra#sources,
+ * and an absolute link to the site's own origin is same-site too.
+ */
+function siteTarget(href: string, page: string) {
+  const url = new URL(href, `${SITE_ORIGIN}${page}`);
+  if (url.origin !== SITE_ORIGIN) return undefined;
+  return { path: url.pathname, search: url.search, id: decodeURIComponent(url.hash.slice(1)) };
+}
+
+/**
  * Fails the build on a same-site link with a query, to a page the site does not build, or to an anchor its target
- * lacks, in an article's prose, its sources or its credit, or in a journal post. `built` are the articles with the
- * sections and pages the build adds. Each link is resolved against the URL
+ * lacks, in an article's prose, its sources or its credit, or in a journal post. `built` are the articles as
+ * the site shows them, with the sections and pages the build adds. Each link is resolved against the URL
  * of the page it shows on first, so relative and absolute (`https://carryjournal.com/...`) links are checked as the browser follows them.
  * `pages` are the other built paths (the listing and the bag pages), which have no anchors. A message names the
  * article and the link's length, never the link (35 r12, P1).
@@ -476,25 +488,18 @@ export function checkLinks(
   articles: readonly Article[],
   pages: readonly string[],
   posts: readonly Post[] = [],
-  built: readonly Article[] = [],
+  built: readonly Article[] = articles,
 ): void {
-  const targets = [...articles, ...built];
-  const anchors = new Map<string, Set<string>>();
+  const anchors = new Map<string, Set<string | undefined>>();
   for (const path of [...pages, ABOUT_PATH, SOURCES_PATH, MAKERS_PATH]) anchors.set(path, new Set());
-  for (const article of targets) {
-    const ids = anchors.get(article.sheet.path) ?? new Set(["sources"]);
-    for (const block of article.blocks) if (block.kind === "heading" && block.id) ids.add(block.id);
-    for (const { id } of article.numbered?.others ?? []) if (id) ids.add(id);
-    anchors.set(article.sheet.path, ids);
+  for (const article of built) {
+    anchors.set(article.sheet.path, new Set(Object.values(articleAnchors(article)).flat()));
+    if (article.sourcesPath === SOURCES_PATH)
+      anchors.set(SOURCES_PATH, new Set([HUB_SOURCES_ID, ...sourceAnchors(article)]));
   }
   if (posts.length > 0) anchors.set(JOURNAL_PATH, new Set());
   for (const post of posts) {
     anchors.set(post.path, new Set(post.blocks.flatMap((b) => (b.kind === "heading" && b.id ? [b.id] : []))));
-  }
-  for (const article of targets) {
-    const listed = anchors.get(article.sourcesPath);
-    if (article.sourcesPath === SOURCES_PATH) listed?.add(HUB_SOURCES_ID);
-    for (const [i] of article.sources.entries()) listed?.add(`src-${article.sourceIds?.[i] ?? i + 1}`);
   }
   const parts: [where: string, page: string, contents: Inline[][]][] = posts.map((post) => [
     post.path,
@@ -520,15 +525,12 @@ export function checkLinks(
     for (const content of contents) {
       for (const inline of inlines(content)) {
         if (inline.kind !== "link") continue;
-        // Resolved against the page's own URL, as the browser resolves it: `ultra#sources` on /fabrics/graflyte
-        // is /fabrics/ultra#sources, and an absolute link to the site's own origin is same-site too.
-        const url = new URL(inline.href, `${SITE_ORIGIN}${page}`);
-        if (url.origin !== SITE_ORIGIN) continue;
+        const to = siteTarget(inline.href, page);
+        if (!to) continue;
         const link = `a same-site link of ${inline.href.length} characters`;
-        if (url.search !== "" || inline.href.includes("?")) throw new Error(`${where}: ${link} carries a query`);
-        const anchor = url.hash === "" ? undefined : decodeURIComponent(url.hash.slice(1));
-        const ids = anchors.get(url.pathname);
-        if (!ids || (anchor !== undefined && !ids.has(anchor))) {
+        if (to.search !== "" || inline.href.includes("?")) throw new Error(`${where}: ${link} carries a query`);
+        const ids = anchors.get(to.path);
+        if (!ids || (to.id !== "" && !ids.has(to.id))) {
           throw new Error(`${where}: ${link} points at nothing the site builds`);
         }
       }
@@ -800,10 +802,11 @@ export function makerSections(
 export function movedSections(articles: readonly Article[]): Map<string, string> {
   const moved = new Map<string, string>();
   const first = new Set<string>();
-  for (const { sheet, numbered, blocks, sourceIds = [] } of articles) {
+  for (const article of articles) {
+    const { sheet, numbered } = article;
     if (!numbered) continue;
-    const ids = blocks.flatMap((block) => (block.kind === "heading" && block.id ? [block.id] : []));
-    for (const id of [...ids, ...sourceIds.map((n) => `src-${n}`)]) {
+    const { headings, sourceList } = articleAnchors(article);
+    for (const id of [...headings, ...sourceList]) {
       const from = `${numbered.base}#${id}`;
       if (numbered.number === 1) first.add(from);
       else if (!first.has(from) && !moved.has(from)) moved.set(from, `${sheet.path}#${id}`);
@@ -816,9 +819,9 @@ export function movedSections(articles: readonly Article[]): Map<string, string>
 function follow(page: string, moved: ReadonlyMap<string, string>, elsewhere = false): Change {
   return (inline) => {
     if (inline.kind !== "link") return inline;
-    const url = new URL(inline.href, `${SITE_ORIGIN}${page}`);
-    if (url.origin !== SITE_ORIGIN) return inline;
-    const here = `${url.pathname}${url.hash}`;
+    const to = siteTarget(inline.href, page);
+    if (!to) return inline;
+    const here = `${to.path}${to.search}${to.id && `#${to.id}`}`;
     const href = moved.get(here) ?? (elsewhere ? here : undefined);
     return href === undefined ? inline : { ...inline, href };
   };

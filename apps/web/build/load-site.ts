@@ -82,9 +82,9 @@ export function loadSite(
   // Only the written links: the build's own can open a version on a bag's page, and this check knows no sections there.
   if (notes)
     checkLinks(
-      written,
+      written.map((article) => followMoved(article, moved)),
       base.map((page) => pagePath(page.file)),
-      journal.posts,
+      posts,
       listed,
     );
   const pages = [...base, ...(notes ? contentPages(notes, catalogue) : []), ...journalPages(posts)];
