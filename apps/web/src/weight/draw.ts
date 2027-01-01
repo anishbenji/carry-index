@@ -388,6 +388,8 @@ export async function draw(
         },
       ]);
     }
+    // The slashes are part of the bar for a reader's pointer.
+    for (const bar of s.bars) if (crosses(bar)) s.parts.push({ x: mid - 5, y: bar.y + bar.h / 2 - 6, w: 10, h: 12 });
     if (p) a.push(["path", { class: "leader", d: `M${p[0]} ${p[1]}L${p[2]} ${p[3]}`, stroke: "currentColor" }]);
     for (const d of s.dots.toReversed()) {
       // No part of the largest mark shows from here.

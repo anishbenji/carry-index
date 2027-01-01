@@ -200,6 +200,36 @@ describe("a break in the litre axis", () => {
     }
   });
 
+  it("keeps the figures under the axis apart where they are drawn, with no round one right beside a bag's own", async () => {
+    for (const volumes of [
+      [10, 15, 20, 24, 28, 32, 36, 52],
+      [12, 18, 24, 31, 52, 54],
+      [5, 9, 13.5, 23],
+    ]) {
+      const data = records(volumes.map((l, i) => [`b${i}`, `b${i}`, `b${i}`, 0, [[l, 900, 0, "2 lb"]]]));
+      const scale = chartScale(data);
+      expect(scale.skip).toBeGreaterThan(0);
+      for (let width = 278; width <= 1100; width += 3) {
+        const { shapes } = await draw(data, width, 560, null, false, false, async () => {}, [], scale);
+        const figures = all(shapes)
+          .flatMap(([tag, { x, y }, text]) =>
+            tag === "text" && y === 560 - 35 + 18 ? [{ x: Number(x), litres: Number(text) }] : [],
+          )
+          .sort((a, b) => a.x - b.x);
+        const at = `${volumes} at ${width} px: ${figures.map(({ litres }) => litres)}`;
+        expect(figures.map(({ litres }) => litres)).toEqual(expect.arrayContaining(scale.beside));
+        const round = figures.filter(({ litres }) => !scale.beside.includes(litres)).map(({ litres }) => litres);
+        const step = Math.min(...round.slice(1).map((l, i) => l - (round[i] ?? 0)));
+        for (const [i, { x, litres }] of figures.slice(1).entries()) {
+          const before = figures[i] ?? { x: 0, litres: 0 };
+          if (before.litres === scale.beside[0]) continue;
+          expect(x - before.x, at).toBeGreaterThanOrEqual(23.9);
+          expect(litres - before.litres, at).toBeGreaterThan(step / 2);
+        }
+      }
+    }
+  });
+
   const fixed: Bag[] = [
     [20, 1300],
     [25, 1040],

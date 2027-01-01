@@ -44,7 +44,7 @@ export interface ScreenBag {
   dots: ScreenDot[];
   /** Its bars: upright across its weights, level across its volumes. */
   bars: Box[];
-  /** Those bars as drawn, where a break takes out the middle of one. */
+  /** Those bars as drawn, with the slashes of one a break takes the middle out of. */
   parts: Box[];
 }
 
