@@ -76,6 +76,7 @@ import {
   differenceInGrams,
   formatCardWeight,
   formatInches,
+  formatLoad,
   formatPounds,
   formatWeightDifference,
 } from "./scripts/units.ts";
@@ -1236,7 +1237,7 @@ function Specs(props: {
             <dt>Maker’s maximum load</dt>
             <dd>
               <ByUnits
-                metric={limit().value.metricAsPrinted ?? formatGrams(limit().value.grams)}
+                metric={limit().value.metricAsPrinted ?? formatLoad(limit().value.pounds)}
                 imperial={
                   limit().value.imperialAsPrinted ??
                   formatPounds({ pounds: limit().value.pounds, asPrinted: null, converted: true })
