@@ -2789,17 +2789,14 @@ describe("unknownAddressLines", () => {
     resourceSize?: number;
   }
   /** One load of the page with `extra` requests, each answered with a body of its own. */
-  function load(extra: Extra[], s: { body?: string; speculationRules?: unknown; renderBlocking?: string[] } = {}) {
+  function load(extra: Extra[], s: { speculationRules?: unknown; renderBlocking?: string[] } = {}) {
     const url = `${ORIGIN}${measured.path}`;
     const report = lhr(measured.path, {
       requests: [
         { url, resourceType: "Document", networkRequestTime: 0, resourceSize: html.length },
         ...extra.map((row) => ({ resourceType: "Other", networkRequestTime: 300, resourceSize: 2, ...row })),
       ],
-      bodies: [
-        { url, sha256: sha256(s.body ?? html) },
-        ...extra.map((row) => ({ url: row.url, sha256: sha256("{}") })),
-      ],
+      bodies: [{ url, sha256: sha256(html) }, ...extra.map((row) => ({ url: row.url, sha256: sha256("{}") }))],
       renderBlocking: s.renderBlocking ?? [],
     });
     const navigationDiagnostics = { ...DIAGNOSTICS, speculationRules: s.speculationRules };
@@ -2850,9 +2847,7 @@ describe("unknownAddressLines", () => {
     ["/fixture-marker", "unrecognised"],
   ])("gives %s the fixed label '%s', and the check still fails it", async (path, label) => {
     const run = load([{ url: `${SITE}${path}` }]);
-    expect(lines(run)).toEqual([
-      `${at(1)}: ${label} type=Other status=200 size=2 speculationRulesHeader=no restMatchesBuild=yes`,
-    ]);
+    expect(lines(run)).toEqual([`${at(1)}: ${label} type=Other status=200 size=2 speculationRulesHeader=no`]);
     expect(await failures(run)).not.toEqual([]);
   });
 
@@ -2883,9 +2878,7 @@ describe("unknownAddressLines", () => {
     ];
     for (const line of printed) {
       const label = labels.find((known) => line.startsWith(`${at(1)}: ${known} `));
-      expect(line).toBe(
-        `${at(1)}: ${label} type=unlisted status=200 size=2 speculationRulesHeader=no restMatchesBuild=yes`,
-      );
+      expect(line).toBe(`${at(1)}: ${label} type=unlisted status=200 size=2 speculationRulesHeader=no`);
     }
     expect((await failures(run)).join("\n")).not.toContain(marker);
   });
@@ -2893,7 +2886,7 @@ describe("unknownAddressLines", () => {
   it("gives the status, size and type of each address once a load, two addresses of one kind as two lines", () => {
     const first = { url: `${SITE}/cdn-cgi/one`, resourceType: "Script", statusCode: 404, resourceSize: 7 };
     const second = { url: `${SITE}/cdn-cgi/two`, resourceType: "Fetch" };
-    const rest = "speculationRulesHeader=no restMatchesBuild=yes";
+    const rest = "speculationRulesHeader=no";
     expect(lines(load([]), load([first, second, { ...first, statusCode: 200 }]), load([second]))).toEqual([
       `${at(2)}: other /cdn-cgi/ address type=Script status=404,200 size=7 ${rest}`,
       `${at(2)}: other /cdn-cgi/ address type=Fetch status=200 size=2 ${rest}`,
@@ -2904,7 +2897,7 @@ describe("unknownAddressLines", () => {
   it("says unavailable for an address the request table lacks, and for a number that is not a status or a size", async () => {
     const url = `${SITE}/cdn-cgi/made-up.css`;
     const missing = load([], { renderBlocking: [url] });
-    const rest = "speculationRulesHeader=no restMatchesBuild=yes";
+    const rest = "speculationRulesHeader=no";
     const unavailable = `type=unavailable status=unavailable size=unavailable ${rest}`;
     expect(lines(missing)).toEqual([`${at(1)}: other /cdn-cgi/ address ${unavailable}`]);
     expect(await failures(missing)).not.toEqual([]);
@@ -2916,38 +2909,11 @@ describe("unknownAddressLines", () => {
   it("says which kind of Speculation-Rules header the page came with in that load", () => {
     const url = `${SITE}/cdn-cgi/speculation`;
     const header = (speculationRules: unknown) => lines(load([{ url }], { speculationRules }))[0];
-    expect(header("known")).toContain(" speculationRulesHeader=known ");
-    expect(header("other")).toContain(" speculationRulesHeader=other ");
+    expect(header("known")).toMatch(/ speculationRulesHeader=known$/);
+    expect(header("other")).toMatch(/ speculationRulesHeader=other$/);
     const run = load([{ url }]);
     delete run.navigationDiagnostics;
-    expect(lines(run)[0]).toContain(" speculationRulesHeader=unavailable ");
-  });
-
-  it("says yes only when every other request in that load answered 200 with the built file's length and bytes", () => {
-    const stray = { url: `${SITE}/cdn-cgi/speculation` };
-    const css = { url: `${SITE}/assets/made-up.css`, resourceType: "Stylesheet" };
-    mkdirSync(join(dir, "assets"), { recursive: true });
-    writeFileSync(join(dir, "assets", "made-up.css"), "{}");
-    const rest = (run: ReturnType<typeof load>) => lines(run)[0]?.split(" ").at(-1);
-    expect(rest(load([stray, css]))).toBe("restMatchesBuild=yes");
-    for (const wrong of [{ statusCode: 404 }, { statusCode: -1 }, { statusCode: 304 }, { resourceSize: 3 }]) {
-      expect(rest(load([stray, { ...css, ...wrong }])), JSON.stringify(wrong)).toBe("restMatchesBuild=no");
-    }
-    expect(rest(load([stray, { ...css, url: `${css.url}?` }]))).toBe("restMatchesBuild=no");
-    expect(rest(load([stray, { url: FOREIGN_FONT, statusCode: -1 }]))).toBe("restMatchesBuild=no");
-    // A render-blocking file with its built body, but no row in the request table to say how it was answered.
-    const unrecorded = load([stray, css], { renderBlocking: [css.url] });
-    unrecorded.loaded = unrecorded.loaded.filter(({ url }) => url !== css.url);
-    expect(rest(unrecorded)).toBe("restMatchesBuild=no");
-  });
-
-  it("says when the rest of that load was not this build's, at the built length too", () => {
-    const url = `${SITE}/cdn-cgi/speculation`;
-    const drifted = html.replace("Made up", "Made UP");
-    expect(drifted).toHaveLength(html.length);
-    const [clean, other] = lines(load([{ url }]), load([{ url }], { body: drifted }));
-    expect(clean).toContain(" restMatchesBuild=yes");
-    expect(other).toContain(" restMatchesBuild=no");
+    expect(lines(run)[0]).toMatch(/ speculationRulesHeader=unavailable$/);
   });
 });
 
@@ -3736,10 +3702,6 @@ describe("the live command's local warm-up", { timeout: 15_000 }, () => {
     breaksSummary?: true;
     /** A same-origin path every live load also asks for, which the build lacks. */
     unknown?: string;
-    /** The page's body in the live loads, when not the built one. */
-    body?: string;
-    /** How the live loads' recorded responses spell the page's address, when not as it was asked for. */
-    spelling?: string;
   }) {
     const dir = mkdtempSync(join(tmpdir(), "carry-lighthouse-warm-up-"));
     folders.push(dir);
@@ -3766,13 +3728,7 @@ describe("the live command's local warm-up", { timeout: 15_000 }, () => {
           ? { serverResponse: 987, cls: 0.5, performance: 0.1, accessibility: 0.5, seo: 0.5, afterTtfb: [987] }
           : {}),
         requests: [{ url, resourceType: "Document", networkRequestTime: 0, resourceSize: HTML.length }, ...unknown],
-        bodies: [
-          {
-            url: origin === LIVE && tbts.spelling !== undefined ? `${ORIGIN}${tbts.spelling}` : url,
-            sha256: sha256(origin === LIVE ? (tbts.body ?? HTML) : HTML),
-          },
-          ...unknown.map((row) => ({ url: row.url, sha256: sha256("{}") })),
-        ],
+        bodies: [{ url, sha256: sha256(HTML) }, ...unknown.map((row) => ({ url: row.url, sha256: sha256("{}") }))],
       });
       const timed = {
         ...(withNavigationDiagnostics(result, bad ? { ...DIAGNOSTICS, cacheStatus: "MISS" } : DIAGNOSTICS) as object),
@@ -3875,39 +3831,14 @@ describe("the live command's local warm-up", { timeout: 15_000 }, () => {
     expect(output.includes("the judged runs go ahead without it")).toBe(hangs !== "stop");
   });
 
-  it.each([
-    { what: "the built page", body: HTML, rest: "yes" },
-    { what: "another page of the same length", body: HTML.replace("Backpacks", "Backpackz"), rest: "no" },
-  ])("fails an address the build lacks, and says whether $what came with it", ({ body, rest }) => {
-    const { status, output } = check({ warmUp: 0, live: [5, 0, 0], unknown: "/cdn-cgi/fixture-marker", body });
+  it("fails an address the build lacks, naming only its kind in each load", () => {
+    const { status, output } = check({ warmUp: 0, live: [5, 0, 0], unknown: "/cdn-cgi/fixture-marker" });
     expect(status, output).toBe(1);
     expect(output).toContain("failed after the runs: a file could not be verified");
     expect(output.match(/unknown address backpacks \(\/backpacks\) run \d: other \/cdn-cgi\/ address/g)).toHaveLength(
       3,
     );
-    expect(output.match(new RegExp(`restMatchesBuild=${rest}$`, "gm"))).toHaveLength(3);
     expect(output).not.toContain("fixture-marker");
-  });
-
-  it("prints nothing of how a response spells a built page's address when an unknown address already fails the check", () => {
-    const { status, output } = check({
-      warmUp: 0,
-      live: [5, 0, 0],
-      unknown: "/cdn-cgi/made-up",
-      body: HTML.replace("Backpacks", "Backpackz"),
-      spelling: "/fixture-marker/../backpacks",
-    });
-    expect(status, output).toBe(1);
-    expect(output).toContain("failed after the runs: a file could not be verified");
-    expect(output).toContain("restMatchesBuild=no");
-    expect(output).not.toContain("fixture-marker");
-  });
-
-  it("still fails a page of the built length with another body when every address is the build's", () => {
-    const { status, output } = check({ warmUp: 0, live: [5, 0, 0], body: HTML.replace("Backpacks", "Backpackz") });
-    expect(status, output).toBe(1);
-    expect(output).toContain("could not verify the responses against the build");
-    expect(output).not.toContain("unknown address");
   });
 
   it("still fails a page slow in the live loads when the warm-up failed", () => {

@@ -2064,9 +2064,7 @@ const ADDRESS_KINDS: readonly (readonly [RegExp, string])[] = [
  * For the log only: one line per load for each address of `origin` that is neither a built file nor a listed photo,
  * which `checkLiveBuild` and `receivedBodyProblems` fail without naming (`WITHHELD_PATH`). Every word is fixed here or
  * is a whole number: nothing of the address, its query, its type or a header is copied, since the measured site
- * chooses them and the log is public. `restMatchesBuild` is `yes` only when every other request of the same load is
- * recorded as answered 200 at its file's length, and `receivedBodyProblems` finds nothing wrong with them, so a stray
- * request can be told from a load that was not this build's. It never says what was wrong.
+ * chooses them and the log is public.
  */
 export function unknownAddressLines(
   page: LighthousePage,
@@ -2079,31 +2077,13 @@ export function unknownAddressLines(
     const url = URL.parse(raw);
     return url !== null && url.origin === origin && "problem" in expectedFile(siteDir, url.pathname, raw, photos);
   };
-  const known = ({ url }: { url: string }): boolean => !unknown(url);
-  const answered = (request: LoadedRequest | { url: string }): boolean => {
-    if (!("status" in request) || request.status !== 200) return false;
-    const file = expectedFile(siteDir, URL.parse(request.url)?.pathname ?? "", request.url, photos);
-    return !("problem" in file) && sizeProblem(request.url, request.size, file) === undefined;
-  };
   const list = <T>(values: readonly T[]): string => [...new Set(values)].join(",") || "unavailable";
   const whole = (value: number, least: number): string =>
     Number.isSafeInteger(value) && value >= least ? String(value) : "unavailable";
   return runs.flatMap((run, i) => {
     const bare = (request: { url: string }): string => request.url.replace(/#.*$/, "");
     const everywhere = [...loadedRequests([run]), ...run.bodies, ...run.documents];
-    const addresses = new Set(everywhere.filter((request) => !known(request)).map(bare));
-    if (addresses.size === 0) return [];
-    const { lcpImage } = run;
-    const rest: RunMetrics = {
-      ...run,
-      loaded: run.loaded.filter(known),
-      neededBeforeLcp: run.neededBeforeLcp.filter(known),
-      bodies: run.bodies.filter(known),
-      documents: run.documents.filter(known),
-      lcpImage: lcpImage !== undefined && unknown(lcpImage) ? undefined : lcpImage,
-    };
-    const matches =
-      loadedRequests([rest]).every(answered) && receivedBodyProblems(siteDir, origin, [rest], photos).length === 0;
+    const addresses = new Set(everywhere.filter(({ url }) => unknown(url)).map(bare));
     const nav = run.navigationDiagnostics;
     return [...addresses].map((url) => {
       const rows = run.loaded.filter((request) => bare(request) === url);
@@ -2119,7 +2099,6 @@ export function unknownAddressLines(
         `status=${list(rows.map(({ status }) => whole(status, -1)))}`,
         `size=${list(rows.map(({ size }) => whole(size, 0)))}`,
         `speculationRulesHeader=${nav === undefined ? "unavailable" : (nav.speculationRules ?? "no")}`,
-        `restMatchesBuild=${matches ? "yes" : "no"}`,
       ].join(" ");
     });
   });
