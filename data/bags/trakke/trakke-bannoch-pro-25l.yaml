@@ -129,6 +129,18 @@ variants:
         method: Lifetime guarantee terms. Read in a normal browser.
         fields:
           - warranty
+      - date: '2026-12-31'
+        source: trakke-sustainability
+        basis: page
+        method: Free repairs. Read in a normal browser.
+        fields:
+          - warranty
+      - date: '2026-12-31'
+        source: trakke-bannoch-pro-25l
+        basis: page
+        method: Lifetime guarantee and free repairs, on the product page. Read in a normal browser.
+        fields:
+          - warranty
     units:
       weight:
         metric:
