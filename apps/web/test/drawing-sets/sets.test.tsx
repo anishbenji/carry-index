@@ -11,26 +11,40 @@ import type { DrawingSet, PageSet } from "../../src/drawings.ts";
 import { BagPage } from "../../src/pages.tsx";
 import { sayBuild } from "../../src/scripts/controls-dom.ts";
 import { CATALOGUE } from "../fixtures.ts";
-import { FLAT_BAG, LENGTHS, LEVELS_BAG, ONE_SET_BAGS, SET_BAGS, SETS, STATE_BAG, STATELESS_BAG } from "./bags.ts";
+import {
+  FLAT_BAG,
+  FRONT_BACK_BAG,
+  LENGTHS,
+  LEVELS_BAG,
+  ONE_SET_BAGS,
+  SET_BAGS,
+  SETS,
+  STATE_BAG,
+  STATELESS_BAG,
+} from "./bags.ts";
 
 const [pack, , pouch] = SET_BAGS as [PublicModel, PublicModel, PublicModel];
-const all = Object.entries(SETS).map(([key, { code, size, views, lying }]) => {
+const all = Object.entries(SETS).map(([key, { code, size, views, lying, volume }]) => {
   const view = (name: string, width: number) => ({ src: `/drawings/${code}/${name}.svg`, width, height: size[0] });
   const limit = code.includes("pouch") ? 300 : 600;
   if (views?.[0] === "three-quarter") return [key, { limit, lengthMm: LENGTHS[code], iso: view("iso", size[1]) }];
   if (views?.[0] === "side") return [key, { limit, lengthMm: LENGTHS[code], side: view("side", size[2]) }];
+  const has = (name: string) => !views || views.some((each) => each === name);
   return [
     key,
     {
       limit,
       ...(LENGTHS[code] && { lengthMm: LENGTHS[code] }),
+      ...(volume && { litres: volume }),
       front: view("front", size[1]),
-      side: view("side", size[2]),
-      back: {
-        ...view("back", size[1]),
-        ...(lying && { height: size[2], scale: size[2] / size[0], upright: "depth" as const }),
-      },
-      iso: view("iso", size[1]),
+      ...(has("side") && { side: view("side", size[2]) }),
+      ...(has("back") && {
+        back: {
+          ...view("back", size[1]),
+          ...(lying && { height: size[2], scale: size[2] / size[0], upright: "depth" as const }),
+        },
+      }),
+      ...(has("three-quarter") && { iso: view("iso", size[1]) }),
     },
   ];
 });
@@ -264,6 +278,43 @@ it("calls a bag's only expanded side Expanded", () => {
   const panels = pagePanels({ ...LEVELS_BAG, drawings }, sets, lone);
   expect(panels.map(({ name }) => name)).toEqual([expect.stringMatching(/^30.L$/), "Expanded"]);
   expect(panels[1]?.set).toBe(Object.values(lone)[0]);
+});
+
+it("draws a front and a back alone on a bag's page and its card, and a front alone as a state", () => {
+  const viewsOf = (root: ParentNode | null | undefined) =>
+    [...(root?.querySelectorAll(".vw img") ?? [])].map((img) => img.getAttribute("src")?.replace(/.*\//, ""));
+  mount(bagPage(FRONT_BACK_BAG), (doc) => {
+    const figures = [...doc.querySelectorAll(".media > figure")];
+    expect(figures.map(viewsOf)).toEqual([["front.svg", "back.svg"], ["front.svg"]]);
+    const [own, full] = panelsOf(doc);
+    expect(own?.caption).toMatch(/^45.L · to scale, 10 cm grid$/);
+    expect(full?.caption).toMatch(/^70.L$/);
+    expect(full?.sizes).toEqual([]);
+  });
+  const [group] = combinedListings([FRONT_BACK_BAG]);
+  mount(
+    () => <BackpacksPage {...(group && { group })} models={[FRONT_BACK_BAG]} drawings={sets} />,
+    (doc) => {
+      const card = doc.querySelector(`[data-model="${FRONT_BACK_BAG.slug}"]`);
+      expect(viewsOf(card)).toEqual(["front.svg", "back.svg"]);
+    },
+  );
+});
+
+it("captions a bag's own set by the volume it shows, and goes by the bag's own volume without one and on a list", () => {
+  const { slug } = FRONT_BACK_BAG;
+  const { litres: _, ...plain } = sets[slug] as DrawingSet;
+  const without = { ...sets, [slug]: plain as DrawingSet };
+  const names = (from: typeof sets) => pagePanels(FRONT_BACK_BAG, from, states).map(({ name }) => name);
+  expect(names(sets)).toEqual([expect.stringMatching(/^45.L$/), expect.stringMatching(/^70.L$/)]);
+  expect(names(without)).toEqual([expect.stringMatching(/^30.L$/), expect.stringMatching(/^70.L$/)]);
+  const [group] = combinedListings([FRONT_BACK_BAG]);
+  const list = (from: typeof sets) =>
+    mount(
+      () => <BackpacksPage {...(group && { group })} models={[FRONT_BACK_BAG]} drawings={from} />,
+      (doc) => doc.body.innerHTML,
+    );
+  expect(list(sets)).toBe(list(without));
 });
 
 it("keeps a bag's other states off every list, and off the page of a bag without them", () => {

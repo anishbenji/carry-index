@@ -25,7 +25,7 @@ const ROW_ISO_MOST = 1.75;
 
 export function drawingViews(set: PageSet | undefined): [string, Drawing][] {
   const order: Readonly<Partial<Record<string, number>>> = { front: 0, side: 1, back: 2, iso: 4 };
-  const { open, packed, limit, drawnMm, lengthMm, ...views } = set ?? {};
+  const { open, packed, limit, drawnMm, lengthMm, litres, ...views } = set ?? {};
   return Object.entries(views)
     .filter((entry): entry is [string, Drawing] => entry[1] !== undefined)
     .sort(([a], [b]) => (order[a] ?? 3) - (order[b] ?? 3));

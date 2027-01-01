@@ -6,13 +6,15 @@ const VIEWS = ["front", "side", "back", "iso"] as const;
 
 /**
  * The views a set leaves out on purpose (`iso` is ¾): only for a signed-off front, side and ¾; front, back and ¾; front
- * and ¾; or front alone. The front anchors scale and alignment. Without it, only for a state signed off as a ¾ alone, or as
+ * and back; front and ¾; or front alone. The front anchors scale and alignment. Without it, only for a state signed off as a ¾ alone, or as
  * the side alone of a bag opened to a larger volume.
  */
 export const absentViewsSchema = z
   .array(z.enum(VIEWS))
   .refine((none) =>
-    ["back", "side", "side,back", "side,back,iso", "front,side,back", "front,back,iso"].includes(none.join()),
+    ["back", "side", "side,iso", "side,back", "side,back,iso", "front,side,back", "front,back,iso"].includes(
+      none.join(),
+    ),
   );
 
 /**
@@ -69,6 +71,11 @@ export const drawingMeasuresSchema = z
       .regex(/^\S(?:.*\S)?$/)
       .optional(),
     chosen: chosen.optional(),
+    /**
+     * In litres, how full the bag's own set shows it, where that is more than the least it holds. Only its page's caption
+     * says so, beside the bag in another state.
+     */
+    volume: z.number().positive().optional(),
     proportions: proportions.optional(),
     front: body
       .extend({
@@ -104,7 +111,7 @@ export const drawingMeasuresSchema = z
   .superRefine((set, ctx) => {
     const none = set.none ?? [];
     // A back or a ¾ that is neither measured nor in `none` may just not be drawn yet.
-    const needed = none.join() === "side" ? (["front", "back"] as const) : (["front", "side"] as const);
+    const needed = none.includes("side") ? (["front", "back"] as const) : (["front", "side"] as const);
     for (const view of VIEWS) {
       const missing = needed.some((each) => each === view) && !none.includes(view) && !set[view];
       if (missing || (none.includes(view) && set[view])) ctx.addIssue({ code: "custom", path: [view] });

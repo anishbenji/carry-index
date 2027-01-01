@@ -1064,7 +1064,9 @@ type DrawnModel = {
     slug?: string;
     dimensionsMm: PublicSize | null;
     converted?: { dimensions: boolean };
-    expandsTo?: { size?: { mm: PublicSize } | undefined } | undefined;
+    capacityLitres?: number | null;
+    compressesTo?: { litres: number } | undefined;
+    expandsTo?: { litres?: number; size?: { mm: PublicSize } | undefined } | undefined;
   }[];
 };
 
@@ -1142,6 +1144,20 @@ export function productSizes(
     for (const { slug } of sizes) shared.set(slug, bags);
   }
   return shared;
+}
+
+/** Throws unless a set showing its bag at `litres` is the bag's own, and its page can say so truthfully. */
+function checkVolume(litres: number, key: string, { slug, drawings, builds = [] }: DrawnModel): void {
+  const at = `"volume" in measures.json, ${litres} L,`;
+  const [only, ...others] = builds;
+  // The sets of a bag with several versions go by those, and two full sets by the two volumes its sizes are of.
+  if (key !== slug || others.length || drawings.some(({ expanded }) => expanded))
+    throw new Error(`${at} is only for the own set of a bag with one version and no full set of it expanded`);
+  const own = only?.capacityLitres;
+  const [least, most] = [only?.compressesTo?.litres ?? own, only?.expandsTo?.litres ?? own];
+  if (!least || !most || litres < least || litres > most)
+    throw new Error(`${at} must be in the bag's published range, ${least ?? "none"} to ${most ?? "none"} L`);
+  if (drawings.some(({ state }) => state === `${litres} L`)) throw new Error(`${at} is also that of another drawing`);
 }
 
 /**
@@ -1325,6 +1341,10 @@ export function loadDrawings(
       if (limit) set.limit = limit;
       if (chosen?.length && !isState) set.drawnMm = chosen.length;
       if (lengthMm) set.lengthMm = lengthMm;
+      if (measured.volume && bag) {
+        checkVolume(measured.volume, slug, bag);
+        set.litres = measured.volume;
+      }
       if (published.some((size) => size && size.width > size.height)) checkBodyEdges(measured.front);
     } catch (error) {
       throw new Error(`${drawingFile(code, "front")}: ${error instanceof Error ? error.message : String(error)}`);
@@ -1365,11 +1385,13 @@ export function loadDrawings(
           throw new Error(`${drawingFile(code, "back")}: ${error instanceof Error ? error.message : String(error)}`);
         }
       const { front, side: profile, back, iso: perspective, ...extra } = set;
-      const drawn: DrawingSet = profile
-        ? { front, side: profile, ...(back && { back }), ...(perspective && { iso: perspective }), ...extra }
-        : perspective
-          ? { front, ...(back && { back }), iso: perspective, ...extra }
-          : { front, ...extra };
+      const drawn: DrawingSet = {
+        front,
+        ...(profile && { side: profile }),
+        ...(back && { back }),
+        ...(perspective && { iso: perspective }),
+        ...extra,
+      };
       if (isState) {
         states[slug] = drawn;
         continue;

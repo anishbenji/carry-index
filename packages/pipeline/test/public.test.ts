@@ -571,6 +571,9 @@ it("exports the drawings of a bag's other states, each under its own caption, on
     ["Backpack", "side"],
     ["Backpack", "three-quarter"],
   ]);
+  // One view is enough for a state, its front too.
+  const full = drawings(drawingSet("large", "state: 46 L", ["front"]));
+  expect(full?.flatMap(({ state, view }) => (state ? [[state, view]] : []))).toEqual([["46 L", "front"]]);
   for (const [rows, reason] of [
     [drawingSet("large", "state: Backpack\n    expanded: true"), /not of a version or of the expanded bag too/],
     [drawingSet("large", "state: Backpack\n    version: example-pack-30l-light"), /not of a version/],

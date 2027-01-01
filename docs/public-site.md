@@ -147,7 +147,7 @@ drawn 192 px long on lists.
 - a bag with one version may also be drawn **at the size it expands to**, when that size has a source. Then both sizes have a front, side,
   back, three-quarter and open view. The smaller size still sets sorting, ranks, charts and cards;
 - a bag with one version may also be drawn **in another state**, such as worn as a backpack or at a volume in between. Its caption is a volume or a word on
-  the schema's short list. The bag needs a published volume and size. The set may be a three-quarter view alone. Its length is `chosen` in its `measures.json`: the maker's, or measured against the
+  the schema's short list. The bag needs a published volume and size. The set may be a three-quarter view alone, or a front alone. Its length is `chosen` in its `measures.json`: the maker's, or measured against the
   published size, with a reason that says which. It is drawn at the opening set's scale, so the two compare by eye. It shows only on the bag's own page, after the other sets, with no size printed;
 - a bag with one version whose zips open to a larger volume may show **its side alone at each larger volume**, as a state. The smallest comes first. None may
   repeat a size already drawn with a full set. The bag needs an approved side of its own. Each expanded side is drawn as tall as that one, because the zips add
@@ -155,6 +155,10 @@ drawn 192 px long on lists.
   sides may face opposite ways, and neither is mirrored. The caption is "Expanded" where the maker publishes one larger volume. Where it publishes several, each
   side has its own volume, such as "46 L", even if only one is drawn. A volume that is missing or shared needs a new word on the schema's list, approved by the
   owner.
+
+Beside a state, the bag's own set is captioned with the volume sorting uses. Where its drawings show the bag fuller than that, its `measures.json` says so in
+litres, as in `"volume": 62`, and the caption reads "62 L". Sorting, ranks, charts and cards keep the bag's own volume. The build stops on a volume outside the
+bag's published range, on one another of its drawings has, and on a bag with several versions or with full sets at two sizes.
 
 **Measuring.** `drawings/<set>/sketch/measures.json` records where the body sits in each front, side and back view, in the raw drawing's units from the top left
 corner of its frame: its `top`, `bottom` and `middle`. The front of a bag wider than tall also has `left` and `right`. Side pockets count as body. Handles, straps, buckles,
@@ -192,6 +196,7 @@ unchanged:
 | not given | front, side, back, three-quarter | front, side, back |
 | `["back"]` | front, side, three-quarter | front, side |
 | `["side"]` | front, back, three-quarter | front, back |
+| `["side", "iso"]` | front, back | front, back |
 | `["side", "back"]` | front, three-quarter | front |
 | `["side", "back", "iso"]` | front | front |
 | `["front", "side", "back"]`, only for a state | three-quarter | nothing |
