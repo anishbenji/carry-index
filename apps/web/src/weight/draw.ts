@@ -237,10 +237,10 @@ export async function draw(
   }
 
   if (strip) {
-    // The strip's caption goes down past the bars that cross it. Names and pointers keep off it: below it, the strip is
-    // as free as the rest of the plot.
+    // The strip's caption goes down past the bars that cross it, and is left out where they leave it no room: the axis and
+    // the chart's description say the same. Names and pointers keep off it: below it, the strip is as free as the rest.
     const ys = screen.flatMap((s) => s.bars.filter(crosses).map((bar) => bar.y));
-    while (band.y < B - 250 && ys.some((y) => y > band.y + 8 && y < band.y + 126)) band.y += 8;
+    while (ys.some((y) => y > band.y + 8 && y < band.y + 126)) band.y += 8;
     band.h = 124;
     band.solid = true;
     const at = band.y + 68;
@@ -249,7 +249,9 @@ export async function draw(
       [
         "g",
         { "font-size": 10 },
-        [["text", { x: mid, y: at, "text-anchor": "middle", transform: `rotate(-90 ${mid} ${at})`, dy: 3 }, notice]],
+        at < B - 50
+          ? [["text", { x: mid, y: at, "text-anchor": "middle", transform: `rotate(-90 ${mid} ${at})`, dy: 3 }, notice]]
+          : [],
       ],
       [
         "path",

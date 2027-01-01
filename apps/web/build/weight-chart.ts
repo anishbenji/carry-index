@@ -136,7 +136,7 @@ export const detailsAsset = (...of: Parameters<typeof chartDetails>) =>
 /** The most bags a half-height chart holds. */
 const SHORT_CHART = 13;
 
-/** The chart's scale, with its break only where every density line keeps its caption, at every width and in both units. */
+/** The chart's scale, with its break only where every density line keeps its caption, at three widths and in both units. */
 async function captionedScale(bags: ReturnType<typeof records>, name: ScaleName, short: boolean) {
   const captions = (scale: ReturnType<typeof chartScale>) =>
     Promise.all(
@@ -144,7 +144,7 @@ async function captionedScale(bags: ReturnType<typeof records>, name: ScaleName,
         [false, true].map(async (imperial) => {
           const height = short ? 560 : width < 500 ? 1000 : 1120;
           const { shapes } = await draw(bags, width, height, null, imperial, false, async () => {}, [], scale);
-          return JSON.stringify(shapes).match(/\d (g\/L|L\/lb)"/g)?.length ?? 0;
+          return new Set<string>(JSON.stringify(shapes).match(/"\d+ (g\/L|L\/lb)"/g));
         }),
       ),
     );
@@ -152,7 +152,8 @@ async function captionedScale(bags: ReturnType<typeof records>, name: ScaleName,
   if (!scale.skip) return scale;
   const whole = chartScale(bags, name, false);
   const [cut, all] = [await captions(scale), await captions(whole)];
-  return cut.every((count, i) => count >= (all[i] ?? 0)) ? scale : whole;
+  // Which lines, not how many: a break can gain one caption and lose another.
+  return all.every((lines, i) => [...lines].every((line) => cut[i]?.has(line))) ? scale : whole;
 }
 
 /**
