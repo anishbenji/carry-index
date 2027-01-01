@@ -14,7 +14,7 @@ router and no service worker. Reasons: [static pages](adr/0015-static-first.md),
 | `/` | Home. The owner chooses its bags by hand |
 | `/bags`, `/bags/page/N` | The full directory in short rows, 200 a page |
 | `/bags/<slug>` | One bag, whatever its type |
-| `/backpacks`, `/backpacks/<fabric>`, `/slings`, `/pouches`, `/totes`, `/duffels` | List pages, with `/page/N` and `/compare` under each |
+| `/backpacks`, `/backpacks/<fabric>`, `/slings`, `/pouches`, `/totes`, `/duffels`, `/messengers` | List pages, with `/page/N` and `/compare` under each |
 | `/fabrics`, `/fabrics/<id>`, `/fabrics/<id>-makers`, `/fabrics/compare`, `/glossary` | Fabric notes |
 | `/journal`, `/journal/<slug>` | The owner's posts |
 | `/learn`, `/about`, `/sources`, `/sources/makers` | The rest |
@@ -290,6 +290,7 @@ GitHub runs them all. On the Mac, run types, lint and the tests for what you cha
 | A record or a drawing | `bun run build`, `bun run size`, and the data validator |
 | Words | `bun run copy-check` |
 | A list or a filter | `apps/web/test/directory.test.tsx`, `e2e/listing-*.spec.ts`, `e2e/numbered-bags.spec.ts`, and the page's own: `e2e/slings.spec.ts`, `e2e/type-pages.spec.ts`, `e2e/fabric-pages.spec.ts` or `e2e/bags.spec.ts` |
+| A new list page | The list's tests above, and `e2e/landing.spec.ts`: the home page links to it |
 | The chart | `e2e/weight-chart.spec.ts` |
 | Drawing scale or layout | `e2e/drawings-scale.spec.ts`, `e2e/drawing-grid.spec.ts` |
 | Photos | `e2e/photos.spec.ts` |

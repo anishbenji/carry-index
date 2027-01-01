@@ -20,6 +20,7 @@ export const TYPE_GROUPS: readonly TypeGroup[] = [
   { types: ["pouch"], title: "Pouches", scale: "slings" },
   { types: ["tote"], title: "Totes and totepacks", scale: "slings" },
   { types: ["duffel", "weekender"], title: "Duffels and weekenders", scale: "slings" },
+  { types: ["messenger", "briefcase"], title: "Messengers and briefcases", scale: "slings" },
 ];
 
 /**

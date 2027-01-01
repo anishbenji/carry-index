@@ -18,12 +18,14 @@ const pages = [
   "/fabrics/ultra",
 ];
 const built = (dir: string, path: string) => existsSync(join(dir, `${path.slice(1)}.html`));
-const combinedLists = (dir: string) => ["/slings", "/pouches", "/totes", "/duffels"].filter((path) => built(dir, path));
+const combinedLists = (dir: string) =>
+  ["/slings", "/pouches", "/totes", "/duffels", "/messengers"].filter((path) => built(dir, path));
 /** The types without a page of their own: their short addresses open the list that shows them with its Type filter on. */
 const SHARED_TYPES = [
   { list: "/slings", id: "crossbodies", type: "crossbody" },
   { list: "/slings", id: "hip-packs", type: "hip-pack" },
   { list: "/duffels", id: "weekenders", type: "weekender" },
+  { list: "/messengers", id: "briefcases", type: "briefcase" },
 ];
 /** The numbered and comparison pages this build has, for every list. */
 const fallbackPages = (dir: string) =>

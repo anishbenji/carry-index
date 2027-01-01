@@ -93,6 +93,7 @@ test("sitemap.xml lists home, the listing, every public bag page and every conte
     ["pouch", "/pouches"],
     ["tote", "/totes"],
     ["duffel", "/duffels"],
+    ["messenger", "/messengers"],
   ] as const) {
     if (models.some((model) => model.category === type && model.builds.length > 0)) canonical.set(path, path);
   }

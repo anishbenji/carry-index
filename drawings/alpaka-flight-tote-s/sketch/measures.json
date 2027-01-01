@@ -1,0 +1,7 @@
+{
+  "product": "Flight Tote",
+  "none": ["side"],
+  "front": { "of": "2964d9b0", "top": 309, "bottom": 2222, "middle": 1338, "left": 38, "right": 2639 },
+  "back": { "of": "a5d0895d", "top": 275, "bottom": 2292, "middle": 1375 },
+  "iso": { "of": "dd607be6", "length": 1539 }
+}

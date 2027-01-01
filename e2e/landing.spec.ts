@@ -42,7 +42,7 @@ for (const [width, text, across] of [
   [390, 16, 3],
   [768, 16, 3],
   [1024, 16, 3],
-  [1280, 16, 6],
+  [1280, 16, 4],
   [320, 32, 1],
   [390, 32, 1],
   [599, 32, 2],
@@ -55,7 +55,8 @@ for (const [width, text, across] of [
     await page.goto("/");
     await page.evaluate(() => document.fonts.load("850 128px Archivo"));
     await page.reload();
-    await expect(page.locator(".counts li")).toHaveCount(6);
+    const total = await page.locator(".counts li").count();
+    expect(total).toBeGreaterThan(across);
     const { rows, names } = await page.locator(".counts").evaluate((list) => {
       const rows = new Map<number, string[]>();
       for (const item of list.children) {
@@ -68,9 +69,11 @@ for (const [width, text, across] of [
       }));
       return { rows: [...rows.values()], names };
     });
-    // A divider stands between two numbers, never at the start of a row.
-    const row = ["0px", ...Array.from({ length: across - 1 }, () => "1px")];
-    expect(rows).toEqual(Array.from({ length: 6 / across }, () => row));
+    // A divider stands between two numbers, never at the start of a row. Only the last row may be short.
+    const dividers = Array.from({ length: total }, (_, index) => (index % across ? "1px" : "0px"));
+    expect(rows).toEqual(
+      Array.from({ length: Math.ceil(total / across) }, (_, row) => dividers.slice(row * across, (row + 1) * across)),
+    );
     const room = await page.locator(".hero h1").evaluate((h1) => h1.getBoundingClientRect().right);
     for (const { lines, right } of names) {
       expect(lines).toBe(1);

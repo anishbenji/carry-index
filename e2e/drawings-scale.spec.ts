@@ -169,7 +169,7 @@ test("every line and label on a list can be seen whole inside its card's drawing
   // On a desktop the panel shows every row at once. On a phone its views stand in one row, each scrolled to in turn.
   for (const width of [1280, 390]) {
     await page.setViewportSize({ width, height: 900 });
-    for (const path of ["/backpacks", "/slings", "/pouches", "/totes", "/duffels"]) {
+    for (const path of ["/backpacks", "/slings", "/pouches", "/totes", "/duffels", "/messengers"]) {
       const measured = { line: 0, label: 0 };
       for (const address of await cardPages(page.request, path)) {
         await page.goto(address);
@@ -600,7 +600,7 @@ for (const width of [390, 1280])
     const cdp = await page.context().newCDPSession(page);
     await cdp.send("Page.setFontSizes", { fontSizes: { standard: 32 } });
     let measured = 0;
-    for (const path of ["/backpacks", "/slings", "/pouches", "/duffels"])
+    for (const path of ["/backpacks", "/slings", "/pouches", "/duffels", "/messengers"])
       for (const address of await cardPages(page.request, path)) {
         await page.goto(address);
         await expect(page.locator("html")).toHaveCSS("font-size", "32px");
