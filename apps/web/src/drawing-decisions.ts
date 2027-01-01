@@ -31,14 +31,6 @@ export const DRAWING_FAMILIES: readonly {
   },
   { limit: 600, bags: ["bellroy-classic-messenger-6l", "bellroy-classic-messenger-13l"] },
   {
-    limit: 600,
-    bags: [
-      "waterfield-shinjuku-messenger-compact",
-      "waterfield-shinjuku-messenger-full",
-      "waterfield-shinjuku-messenger-16-inch",
-    ],
-  },
-  {
     limit: 800,
     bags: [
       "patagonia-black-hole-duffel-40l",
