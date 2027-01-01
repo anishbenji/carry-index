@@ -59,6 +59,7 @@ import {
   safeUrl,
   shardPages,
   speedBudgetMode,
+  unknownAddressLines,
   WITHHELD_PATH,
   waitForOk,
   warnableFailures,
@@ -2768,6 +2769,168 @@ describe("policyDiagnosticLines", () => {
   });
 });
 
+describe("unknownAddressLines", () => {
+  const SITE = "https://example.com";
+  const dir = mkdtempSync(join(tmpdir(), "carry-lighthouse-unknown-"));
+  afterAll(() => rmSync(dir, { recursive: true, force: true }));
+  const measured = page("fabric note");
+  const html = "<!doctype html><title>Made up</title>";
+  const sha256 = (text: string): string => createHash("sha256").update(text).digest("hex");
+  mkdirSync(join(dir, "fabrics"));
+  writeFileSync(join(dir, pageFile(measured.path)), html);
+  writeFileSync(join(dir, "robots.txt"), ROBOTS_TXT);
+  writeFileSync(join(dir, "_headers"), HEADERS);
+  const at = (i: number) => `lighthouse: unknown address ${measured.name} (${measured.path}) run ${i}`;
+
+  interface Extra {
+    url: string;
+    resourceType?: string;
+    statusCode?: number;
+    resourceSize?: number;
+  }
+  /** One load of the page with `extra` requests, each answered with a body of its own. */
+  function load(extra: Extra[], s: { body?: string; speculationRules?: unknown; renderBlocking?: string[] } = {}) {
+    const url = `${ORIGIN}${measured.path}`;
+    const report = lhr(measured.path, {
+      requests: [
+        { url, resourceType: "Document", networkRequestTime: 0, resourceSize: html.length },
+        ...extra.map((row) => ({ resourceType: "Other", networkRequestTime: 300, resourceSize: 2, ...row })),
+      ],
+      bodies: [
+        { url, sha256: sha256(s.body ?? html) },
+        ...extra.map((row) => ({ url: row.url, sha256: sha256("{}") })),
+      ],
+      renderBlocking: s.renderBlocking ?? [],
+    });
+    const navigationDiagnostics = { ...DIAGNOSTICS, speculationRules: s.speculationRules };
+    const text = JSON.stringify(withNavigationDiagnostics(report, navigationDiagnostics));
+    return readRun(JSON.parse(text.replaceAll(ORIGIN, SITE)));
+  }
+  const lines = (...runs: ReturnType<typeof load>[]) => unknownAddressLines(measured, runs, SITE, dir);
+  const live: RawFetch = async (url, encoding) => {
+    const path = new URL(url).pathname;
+    const body = readFileSync(join(dir, path === measured.path ? pageFile(path) : path.slice(1)), "utf8");
+    return { status: 200, contentEncoding: encoding, bytes: body.length, sha256: sha256(body) };
+  };
+  /** What the check itself says of the same loads: its failures do not depend on these lines. */
+  const failures = async (...runs: ReturnType<typeof load>[]) => [
+    ...(await liveBuildProblems(dir, SITE, live, loadedRequests(runs), undefined, undefined, [], [measured])),
+    ...receivedBodyProblems(dir, SITE, runs),
+  ];
+
+  it("says nothing when every address is the build's, a listed photo or another origin's", async () => {
+    const path = "/photos/made-up/pack-front-0123abcd-640.avif";
+    const photo = { bag: "made-up", path, type: "image/avif", sha256: sha256("{}"), maxBytes: 9 };
+    const run = load([
+      { url: `${SITE}${photo.path}`, resourceType: "Image" },
+      { url: FOREIGN_FONT, statusCode: -1 },
+    ]);
+    expect(unknownAddressLines(measured, [run], SITE, dir, [photo])).toEqual([]);
+    expect(lines(load([]))).toEqual([]);
+    expect(await failures(load([]))).toEqual([]);
+  });
+
+  it.each([
+    ["/cdn-cgi/speculation", "speculation rules endpoint"],
+    ["/cdn-cgi/speculation?fixture-marker", "other /cdn-cgi/ address"],
+    ["/cdn-cgi/speculation/fixture-marker", "other /cdn-cgi/ address"],
+    ["/cdn-cgi/fixture-marker", "other /cdn-cgi/ address"],
+    ["/assets/later-index-0123abcd.json", "later-cards file name"],
+    ["/assets/later-data-0123abcd.json", "later-cards file name"],
+    ["/assets/later-data-0123abcd.json.fixture-marker", "other /assets/ address"],
+    ["/assets/later-data-fixture-marker.json", "other /assets/ address"],
+    ["/assets/fixture-marker.js", "other /assets/ address"],
+    ["/photos/fixture-marker.avif", "/photos/ address"],
+    ["/drawings/fixture-marker.svg", "/drawings/ address"],
+    ["/fixture-marker/cdn-cgi/speculation", "unrecognised"],
+    ["/fixture-marker/assets/later-index-0123abcd.json", "unrecognised"],
+    ["/CDN-CGI/speculation", "unrecognised"],
+    ["/fixture-marker", "unrecognised"],
+  ])("gives %s the fixed label '%s', and the check still fails it", async (path, label) => {
+    const run = load([{ url: `${SITE}${path}` }]);
+    expect(lines(run)).toEqual([
+      `${at(1)}: ${label} type=Other status=200 size=2 speculationRulesHeader=no restMatchesBuild=yes`,
+    ]);
+    expect(await failures(run)).not.toEqual([]);
+  });
+
+  it("prints nothing of an address, a resource type or a header that tries to write to the log", async () => {
+    const marker = "fixture-marker";
+    const forged = `%0a::error::${marker}%0d%0a##[error]${marker}`;
+    const tries: Extra[] = [
+      `${SITE}/${forged}`,
+      `${SITE}/cdn-cgi/${forged}`,
+      `${SITE}/cdn-cgi/speculation?token=${marker}#${marker}`,
+      `${SITE}/${marker}/../assets/${forged}.js`,
+      `${SITE}/assets/later-index-0123abcd.json%0a${marker}`,
+      `${SITE}/drawings/..%2F..%2F${marker}`,
+      `${SITE}/photos/%E0%A4%A${marker}`,
+      `https://${marker}:${marker}@example.com/${marker}`,
+    ].map((url) => ({ url, resourceType: `Script\n::error::${marker}` }));
+    const run = load(tries, { speculationRules: `"/${marker}"\n::error::${marker}` });
+    const printed = lines(run);
+    expect(printed).toHaveLength(tries.length);
+    const labels = [
+      "speculation rules endpoint",
+      "later-cards file name",
+      "other /cdn-cgi/ address",
+      "other /assets/ address",
+      "/photos/ address",
+      "/drawings/ address",
+      "unrecognised",
+    ];
+    for (const line of printed) {
+      const label = labels.find((known) => line.startsWith(`${at(1)}: ${known} `));
+      expect(line).toBe(
+        `${at(1)}: ${label} type=unlisted status=200 size=2 speculationRulesHeader=no restMatchesBuild=yes`,
+      );
+    }
+    expect((await failures(run)).join("\n")).not.toContain(marker);
+  });
+
+  it("gives the status, size and type of each address once a load, two addresses of one kind as two lines", () => {
+    const first = { url: `${SITE}/cdn-cgi/one`, resourceType: "Script", statusCode: 404, resourceSize: 7 };
+    const second = { url: `${SITE}/cdn-cgi/two`, resourceType: "Fetch" };
+    const rest = "speculationRulesHeader=no restMatchesBuild=yes";
+    expect(lines(load([]), load([first, second, { ...first, statusCode: 200 }]), load([second]))).toEqual([
+      `${at(2)}: other /cdn-cgi/ address type=Script status=404,200 size=7 ${rest}`,
+      `${at(2)}: other /cdn-cgi/ address type=Fetch status=200 size=2 ${rest}`,
+      `${at(3)}: other /cdn-cgi/ address type=Fetch status=200 size=2 ${rest}`,
+    ]);
+  });
+
+  it("says unavailable for an address the request table lacks, and for a number that is not a status or a size", async () => {
+    const url = `${SITE}/cdn-cgi/made-up.css`;
+    const missing = load([], { renderBlocking: [url] });
+    const rest = "speculationRulesHeader=no restMatchesBuild=yes";
+    const unavailable = `type=unavailable status=unavailable size=unavailable ${rest}`;
+    expect(lines(missing)).toEqual([`${at(1)}: other /cdn-cgi/ address ${unavailable}`]);
+    expect(await failures(missing)).not.toEqual([]);
+    expect(lines(load([{ url, statusCode: 20.5, resourceSize: -3 }]))).toEqual([
+      `${at(1)}: other /cdn-cgi/ address type=Other status=unavailable size=unavailable ${rest}`,
+    ]);
+  });
+
+  it("says which kind of Speculation-Rules header the page came with in that load", () => {
+    const url = `${SITE}/cdn-cgi/speculation`;
+    const header = (speculationRules: unknown) => lines(load([{ url }], { speculationRules }))[0];
+    expect(header("known")).toContain(" speculationRulesHeader=known ");
+    expect(header("other")).toContain(" speculationRulesHeader=other ");
+    const run = load([{ url }]);
+    delete run.navigationDiagnostics;
+    expect(lines(run)[0]).toContain(" speculationRulesHeader=unavailable ");
+  });
+
+  it("says when the rest of that load was not this build's, at the built length too", () => {
+    const url = `${SITE}/cdn-cgi/speculation`;
+    const drifted = html.replace("Made up", "Made UP");
+    expect(drifted).toHaveLength(html.length);
+    const [clean, other] = lines(load([{ url }]), load([{ url }], { body: drifted }));
+    expect(clean).toContain(" restMatchesBuild=yes");
+    expect(other).toContain(" restMatchesBuild=no");
+  });
+});
+
 describe("receivedBodyProblems", () => {
   const folders: string[] = [];
   afterAll(() => {
@@ -3551,6 +3714,10 @@ describe("the live command's local warm-up", { timeout: 15_000 }, () => {
     live: number[];
     hangs?: "start" | "load" | "stop";
     breaksSummary?: true;
+    /** A same-origin path every live load also asks for, which the build lacks. */
+    unknown?: string;
+    /** The page's body in the live loads, when not the built one. */
+    body?: string;
   }) {
     const dir = mkdtempSync(join(tmpdir(), "carry-lighthouse-warm-up-"));
     folders.push(dir);
@@ -3567,13 +3734,20 @@ describe("the live command's local warm-up", { timeout: 15_000 }, () => {
     }
     const report = (origin: string, tbt: number, second: number, bad = false): unknown => {
       const url = `${ORIGIN}${LISTING.path}`;
+      const unknown =
+        tbts.unknown === undefined || origin !== LIVE
+          ? []
+          : [{ url: `${ORIGIN}${tbts.unknown}`, resourceType: "Other", networkRequestTime: 300, resourceSize: 2 }];
       const result = lhr(LISTING.path, {
         tbt,
         ...(bad
           ? { serverResponse: 987, cls: 0.5, performance: 0.1, accessibility: 0.5, seo: 0.5, afterTtfb: [987] }
           : {}),
-        requests: [{ url, resourceType: "Document", networkRequestTime: 0, resourceSize: HTML.length }],
-        bodies: [{ url, sha256: sha256(HTML) }],
+        requests: [{ url, resourceType: "Document", networkRequestTime: 0, resourceSize: HTML.length }, ...unknown],
+        bodies: [
+          { url, sha256: sha256(origin === LIVE ? (tbts.body ?? HTML) : HTML) },
+          ...unknown.map((row) => ({ url: row.url, sha256: sha256("{}") })),
+        ],
       });
       const timed = {
         ...(withNavigationDiagnostics(result, bad ? { ...DIAGNOSTICS, cacheStatus: "MISS" } : DIAGNOSTICS) as object),
@@ -3674,6 +3848,28 @@ describe("the live command's local warm-up", { timeout: 15_000 }, () => {
     expect(status, output).toBe(0);
     expect(events.filter((event) => event.what === "collect").at(-1)?.args).toContain("--numberOfRuns=3");
     expect(output.includes("the judged runs go ahead without it")).toBe(hangs !== "stop");
+  });
+
+  it.each([
+    { what: "the built page", body: HTML, rest: "yes" },
+    { what: "another page of the same length", body: HTML.replace("Backpacks", "Backpackz"), rest: "no" },
+  ])("fails an address the build lacks, and says whether $what came with it", ({ body, rest }) => {
+    const { status, output } = check({ warmUp: 0, live: [5, 0, 0], unknown: "/cdn-cgi/fixture-marker", body });
+    expect(status, output).toBe(1);
+    expect(output).toContain("failed after the runs: a file could not be verified");
+    expect(output.match(/unknown address backpacks \(\/backpacks\) run \d: other \/cdn-cgi\/ address/g)).toHaveLength(
+      3,
+    );
+    expect(output.match(new RegExp(`restMatchesBuild=${rest}$`, "gm"))).toHaveLength(3);
+    expect(output.includes(`${LIVE}/backpacks with a body that is not the built file`)).toBe(rest === "no");
+    expect(output).not.toContain("fixture-marker");
+  });
+
+  it("still fails a page of the built length with another body when every address is the build's", () => {
+    const { status, output } = check({ warmUp: 0, live: [5, 0, 0], body: HTML.replace("Backpacks", "Backpackz") });
+    expect(status, output).toBe(1);
+    expect(output).toContain("could not verify the responses against the build");
+    expect(output).not.toContain("unknown address");
   });
 
   it("still fails a page slow in the live loads when the warm-up failed", () => {
@@ -3990,6 +4186,21 @@ describe("the response bodies gatherer", () => {
       fileEdges: [{ url: `${ORIGIN}/favicon.svg`, cacheStatus: "HIT", edgeLocation: "MAA" }],
     });
     expect(JSON.stringify(report)).not.toMatch(/0123456789abcdef|JFK|SIN/);
+  });
+
+  it.each([
+    [{}, undefined],
+    [{ "Speculation-Rules": '"/cdn-cgi/speculation"' }, "known"],
+    [{ "Speculation-Rules": '"/fixture-marker"' }, "other"],
+    [{ "Speculation-Rules": '"/cdn-cgi/speculation", "/fixture-marker"' }, "other"],
+    [{ "Speculation-Rules": '"/cdn-cgi/speculation"\n"/fixture-marker"' }, "other"],
+  ])("keeps only which kind of Speculation-Rules header the page came with %#", async (headers, expected) => {
+    const { emit, artifact } = await gathering();
+    document(emit, { headers });
+    const gathered = await artifact();
+    const { navigationDiagnostics } = (await navigationAudit(gathered, topDocument)).details;
+    expect((navigationDiagnostics as { speculationRules?: string }).speculationRules).toBe(expected);
+    expect(JSON.stringify(gathered)).not.toMatch(/fixture-marker|cdn-cgi/);
   });
 
   it("does not pair a response with a request start from another URL", async () => {
