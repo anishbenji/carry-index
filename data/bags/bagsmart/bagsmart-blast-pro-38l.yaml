@@ -47,7 +47,7 @@ model:
   photos: []
   reviews: []
   pitch:
-    text: A travel backpack that expands from a personal item to a full carry-on.
+    text: A travel backpack that fits under the seat on some flights and expands when you need more room.
     basis: ours
     decided: '2027-01-01'
     source: bagsmart-blast-pro-38l
