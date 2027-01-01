@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import type { InputReader } from "../../../packages/deploy/src/repo-read.ts";
 import { inputReader, RepoInputError } from "../../../packages/deploy/src/repo-read.ts";
-import { checkDrawnSizes } from "../src/drawing-scale.ts";
+import { bodyMm, checkDrawnSizes } from "../src/drawing-scale.ts";
 import { setKey } from "../src/drawing-sets.ts";
 import type { Body, Drawing, DrawingSet, PageSet, ViewBox } from "../src/drawings.ts";
 import {
@@ -1184,13 +1184,13 @@ export function loadDrawings(
     // The bag's own set chooses for all its sets, whichever its page opens on. A state follows its class, not its height.
     const chosen = measures[folders[bag?.slug ?? slug] ?? ""]?.chosen;
     if (approved.has(slug) && absent.includes("front") && !isState)
-      throw new Error(`${code}: only a state of a bag may be a ¾ alone`);
+      throw new Error(`${code}: only a state of a bag may be a ¾ or a side alone`);
     const noSide = absent.includes("side");
     for (const view of absent)
       if (listed.some((d) => d.view === CATALOGUE_VIEW[view]))
         throw new Error(`${code}: ${view} view conflicts with "none" in measures.json`);
     // The export drops missing files. Distinguish that from an unapproved view without reading its contents.
-    const required = noSide ? [...VIEWS, ...EXTRA_VIEWS].filter((view) => !absent.includes(view)) : VIEWS;
+    const required = (noSide ? [...VIEWS, ...EXTRA_VIEWS] : VIEWS).filter((view) => !absent.includes(view));
     if (approved.has(slug)) {
       for (const view of required) {
         if (
@@ -1314,7 +1314,26 @@ export function loadDrawings(
     } else if (set.iso) {
       const { front: _front, side: _side, back: _back, iso, ...extra } = set;
       states[slug] = { iso, ...extra };
+    } else if (set.side) {
+      const { front: _front, side, back: _back, iso: _iso, ...extra } = set;
+      states[slug] = { side, ...extra };
     }
+  }
+  // Opening its zips makes a bag deeper and no taller, so an expanded side stands as tall as the bag's own. A state is one
+  // where its side is its only view to scale, as `drawingsOf` in the export has it.
+  for (const [key, state] of Object.entries(states)) {
+    if (state.front || !state.side) continue;
+    const slug = bags.get(key)?.slug ?? "";
+    const own = sets[slug];
+    if (!own?.side) throw new Error(`${folders[key]}: an expanded side needs the bag's own side beside it`);
+    const size = sizes.get(slug)?.find(Boolean);
+    if (!size) continue;
+    const height = bodyMm(own, size);
+    if (state.lengthMm !== Math.round(height))
+      throw new Error(
+        `${folders[key]}: the "length" in measures.json must be ${Math.round(height)}, the height in mm the bag's own side is drawn at`,
+      );
+    state.lengthMm = height;
   }
   return { sets, states, files, sources: [...sources], pictures };
 }

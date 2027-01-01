@@ -7,7 +7,7 @@ import type { PublicModel } from "@cj/schema";
 import { afterAll, beforeAll, expect, it } from "vitest";
 import { loadDrawings } from "../../build/drawings.ts";
 import { changed } from "../drawing-tables.ts";
-import { ONE_SET_BAGS, SET_BAGS, STATE_BAG } from "./bags.ts";
+import { LEVELS_BAG, ONE_SET_BAGS, SET_BAGS, STATE_BAG } from "./bags.ts";
 import { madeUpTables, writeDrawings } from "./inputs.ts";
 
 const [pack, , pouch] = SET_BAGS as [PublicModel, PublicModel, PublicModel];
@@ -119,6 +119,73 @@ it("stops when a state loses a drawing or its length, and when another set is a 
   expect(() => loadDrawings(dir, [{ ...STATE_BAG, drawings: rows }], { ...tables, measures })).toThrow(
     /example-cinch.*only a state/,
   );
+});
+
+it("loads a side alone for each volume a bag's zips open to, and shares the picture it shared without them", () => {
+  const { sets, states, pictures } = load(LEVELS_BAG);
+  expect(Object.keys(sets)).toEqual(["example-zip-pack"]);
+  expect(states).toEqual({
+    "example-zip-pack#38 L": { limit: 600, lengthMm: 500, side: expect.anything() },
+    "example-zip-pack#46 L": { limit: 600, lengthMm: 500, side: expect.anything() },
+  });
+  expect(pictures).toEqual(load(LEVELS_BAG, (rows) => rows.filter(({ state }) => !state)).pictures);
+});
+
+it("stops when a bag with an expanded side has no side of its own beside it", () => {
+  const measures = changed(tables.measures, { "example-zip": { none: ["side"], side: undefined } });
+  const drawings = LEVELS_BAG.drawings.filter(({ view, state }) => state || view !== "side");
+  expect(() => loadDrawings(dir, [{ ...LEVELS_BAG, drawings }], { ...tables, measures })).toThrow(
+    /example-zip-38l: .*needs the bag's own side/,
+  );
+});
+
+it("stops when an expanded side is not drawn at the height of the bag's own", () => {
+  const length = (mm: number) => ({ length: mm, reason: "Made up." });
+  for (const mm of [499, 530])
+    expect(() => chosen(LEVELS_BAG, { "example-zip-46l": length(mm) }), String(mm)).toThrow(
+      /example-zip-46l: .*must be 500,/,
+    );
+  // The height the bag is drawn at, not the one its maker publishes.
+  const drawnAt = (own: number, side: number) => () =>
+    chosen(LEVELS_BAG, {
+      "example-zip": length(own),
+      "example-zip-38l": length(side),
+      "example-zip-46l": length(side),
+    });
+  expect(drawnAt(470, 500)).toThrow(/must be 470,/);
+  expect(drawnAt(470, 470)).not.toThrow();
+});
+
+it("holds an expanded side with an open view beside it to the same height", () => {
+  const file = (view: string) => `drawings/example-zip-52l/sketch/example-zip-52l-sketch-${view}.svg`;
+  const drawings: Rows = [
+    ...LEVELS_BAG.drawings,
+    { view: "side", file: file("side"), state: "52 L" },
+    { view: "open", file: file("open"), label: "Inside", state: "52 L" },
+  ];
+  const model = { ...LEVELS_BAG, drawings };
+  expect(load(model).states["example-zip-pack#52 L"]).toEqual({
+    limit: 600,
+    lengthMm: 500,
+    side: expect.anything(),
+    open: [expect.objectContaining({ label: "Inside" })],
+  });
+  expect(() => chosen(model, { "example-zip-52l": { length: 499, reason: "Made up." } })).toThrow(/must be 500,/);
+});
+
+it("draws the expanded side of a bag wider than tall as tall as the bag's own, to a fraction of a millimetre", () => {
+  const [build] = LEVELS_BAG.builds;
+  const wide = { ...LEVELS_BAG, builds: [{ ...build, dimensionsMm: { height: 290, width: 325, depth: 180 } }] };
+  // Its front is drawn 330 across and 300 tall, so at 325 mm across its body is 295.45 mm tall.
+  const front = { ...tables.measures["example-zip"]?.front, top: 200, left: 0, right: 330 };
+  const levels = { chosen: { length: 295, reason: "Made up." } };
+  const measures = changed(tables.measures, {
+    "example-zip": { front },
+    "example-zip-38l": levels,
+    "example-zip-46l": levels,
+  });
+  const load = () => loadDrawings(dir, [wide as PublicModel], { ...tables, measures }).states;
+  expect(load()).toMatchObject({ "example-zip-pack#38 L": { lengthMm: expect.closeTo((325 * 300) / 330, 6) } });
 });
 
 it("takes the height or the class chosen in the bag's own set for every set of it but a state's", () => {

@@ -16,6 +16,8 @@ const POUCH = "/bags/example-edition-pouch";
 const FRONT = "/bags/example-front-pouch";
 /** A duffel drawn in two states: a larger volume by its ¾ alone, and worn on the back. */
 const DUFFEL = "/bags/example-cinch-duffel";
+/** A pack drawn by its side alone at each volume its zips open to. */
+const ZIP = "/bags/example-zip-pack";
 const TYPES: Readonly<Record<string, string>> = {
   ".css": "text/css",
   ".html": "text/html; charset=utf-8",
@@ -155,11 +157,13 @@ test("a bag that expands past its class is drawn at its opening size's scale, an
   await serve(page);
   for (const width of [320, 390, 1280]) {
     await page.setViewportSize({ width, height: 900 });
-    // Front, side, back, ¾ and inside at both sizes, and the duffel's front and ¾, its ¾ at 36 L and its four views worn.
+    // Front, side, back, ¾ and inside at both sizes, and the duffel's front and ¾, its ¾ at 36 L and its four views worn. The zip
+    // pack's five and its two expanded sides.
     for (const [path, count] of [
       [ROLL, 10],
       [PLAIN, 10],
       [DUFFEL, 7],
+      [ZIP, 7],
     ] as const) {
       await page.goto(path);
       const views = page.locator(".media .vw img");
@@ -169,7 +173,7 @@ test("a bag that expands past its class is drawn at its opening size's scale, an
         // A box on part of a pixel can be counted a hair short of whole.
         await expect(view, `${path} at ${width} px, ${await view.getAttribute("alt")}`).toBeInViewport({ ratio: 0.99 });
       }
-      if (width < 1280 || path === DUFFEL) continue;
+      if (width < 1280 || path === DUFFEL || path === ZIP) continue;
       // 440 and 620 mm, 600 mm being 192 px on a list and 1.4 times that on the page.
       const fronts = await page
         .locator(".media .view-front img")
@@ -218,6 +222,37 @@ test("a state's four views stand two to a row on a wide screen, and in one row t
     }
     expect(await sideways(page), at).toBe(0);
   }
+});
+
+test("a bag's expanded sides come last, smallest first, as tall as its own side, and only on its page", async ({
+  page,
+}) => {
+  const asked = await serve(page);
+  for (const width of [320, 390, 900, 1280]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto(ZIP);
+    const at = `at ${width} px`;
+    const sides = page.locator(".media .view-side");
+    await expect(sides, at).toHaveCount(3);
+    for (const [i, name] of [/, 30.L, side view$/, /, 38.L, side view$/, /, 46.L, side view$/].entries())
+      await expect(sides.nth(i).getByRole("img", { name }), at).toHaveCount(1);
+    await expect(page.locator(".media .draw.state .dim"), `${at}: no size of an expanded side`).toHaveCount(0);
+    const boxes = await sides.evaluateAll((views) =>
+      views.map((view) => {
+        const { width = 0, height = 0 } = view.querySelector("img")?.getBoundingClientRect() ?? {};
+        return { width, height: Math.round(height * 10) / 10 };
+      }),
+    );
+    expect(new Set(boxes.map(({ height }) => height)).size, `${at}: ${JSON.stringify(boxes)}`).toBe(1);
+    const widths = boxes.map((box) => box.width);
+    expect(widths, at).toEqual(widths.toSorted((a, b) => a - b));
+    expect(await sideways(page), at).toBe(0);
+  }
+  asked.clear();
+  await page.goto("/backpacks");
+  await page.locator('img[src*="example-zip/"]').first().scrollIntoViewIfNeeded();
+  await expect.poll(() => asked.has("example-zip")).toBe(true);
+  expect([...asked].filter((code) => /^example-zip-/.test(code))).toEqual([]);
 });
 
 test("the full-size viewer holds the chosen version's drawings, named, and gives focus back to the one last seen", async ({
@@ -292,7 +327,7 @@ test("each size of an expanding bag has its own airline results", async ({ page 
 
 test("pages with several drawing sets have no accessibility problems", async ({ page }) => {
   await serve(page);
-  for (const path of [ROLL, PLAIN, POUCH, FRONT, DUFFEL, "/backpacks", "/pouches"]) {
+  for (const path of [ROLL, PLAIN, POUCH, FRONT, DUFFEL, ZIP, "/backpacks", "/pouches"]) {
     await gotoReady(page, path);
     expect((await new AxeBuilder({ page }).analyze()).violations, path).toEqual([]);
   }
