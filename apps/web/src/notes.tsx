@@ -4,6 +4,7 @@ import { formatDate, isoFromDate } from "./listing-view.ts";
 import { InlineContent, Markdown } from "./MarkdownView.tsx";
 import type { Block, Inline } from "./markdown.ts";
 import { curlyQuotes } from "./markdown.ts";
+import { PageLinks } from "./PageLinks.tsx";
 import { BACKPACKS_PATH, BAGS_PATH, bagPath, FABRIC_PAGES, listPath } from "./routes.ts";
 import { SkipTarget } from "./SkipTarget.tsx";
 
@@ -58,6 +59,17 @@ export interface Article {
   fabric?: { id: string; name: string };
   /** The live bags in it, by maker (D115). A page of its own for them has them in `blocks`. */
   bags?: Block[];
+  /** Set on each page of a makers' page that has several. */
+  numbered?: NumberedPage;
+}
+
+export interface NumberedPage {
+  /** The address of the first page. */
+  base: string;
+  number: number;
+  count: number;
+  /** On the first page, each maker on a later one, under the `#` name it would have here; on a later page, the others by what they list. */
+  others: { id?: string; text: string; href: string }[];
 }
 
 export interface Maker {
@@ -190,6 +202,19 @@ function ArticleView(props: { article: Article; sheets: Sheet[] }) {
             <a href={ownSources ? "#sources" : `${article.sourcesPath}#${HUB_SOURCES_ID}`}>Sources</a>
           )}
         </nav>
+        <Show when={article.numbered}>
+          {(numbered) => (
+            <nav class="toc" aria-label={numbered().number > 1 ? "On other pages" : "On later pages"}>
+              <For each={numbered().others}>
+                {(entry) => (
+                  <a id={entry.id} href={entry.href}>
+                    {entry.text}
+                  </a>
+                )}
+              </For>
+            </nav>
+          )}
+        </Show>
       </header>
       <Markdown blocks={article.blocks} />
       {fabric && (
@@ -234,6 +259,9 @@ function ArticleView(props: { article: Article; sheets: Sheet[] }) {
             <InlineContent content={credit()} />
           </p>
         )}
+      </Show>
+      <Show when={article.numbered}>
+        {(numbered) => <PageLinks label={`${article.sheet.label} pages`} {...numbered()} />}
       </Show>
       <nav class="pager" aria-label="Previous and next">
         <Show when={article.prev}>

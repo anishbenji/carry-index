@@ -4,14 +4,10 @@ import { inputReader } from "../../../packages/deploy/src/repo-read.ts";
 import {
   ABOUT_FILE,
   ABOUT_PATH,
-  COMPARE_FABRICS_FILE,
   COMPARE_FABRICS_PATH,
-  FABRICS_FILE,
   FABRICS_PATH,
-  fabricFile,
   fabricPath,
   figureFile,
-  GLOSSARY_FILE,
   GLOSSARY_PATH,
   HUB_SOURCES_ID,
   JOURNAL_FILE,
@@ -24,13 +20,17 @@ import {
   SOURCES_FILE,
   SOURCES_PATH,
 } from "../src/content-routes.ts";
-import { isIsoDate, isoFromDate } from "../src/listing-view.ts";
+import { sectionPages } from "../src/directory.ts";
+import type { MakerSections } from "../src/listing-view.ts";
+import { isIsoDate, isoFromDate, sectionKey } from "../src/listing-view.ts";
 import type { Block, Inline } from "../src/markdown.ts";
 import { inlineText, parseMarkdown } from "../src/markdown.ts";
 import type { Article, Post, Sheet } from "../src/notes.tsx";
-import { FABRIC_PAGES, NOT_FOUND_FILE, UHMWPE_FILE } from "../src/routes.ts";
+import { FABRIC_PAGES, NOT_FOUND_FILE, numberedPath, UHMWPE_FILE } from "../src/routes.ts";
+import { makerId } from "../src/scripts/listing-rules.ts";
 import { cleanFigure, readSvgFile, shortLines } from "./drawings.ts";
-import { byMaker, inlineAnd, makerLists } from "./maker-lists.ts";
+import type { MakerBags } from "./maker-lists.ts";
+import { byMaker, fabricItems, grouped, inlineAnd, MAKER_PAGES, makerLists, makerPages } from "./maker-lists.ts";
 import { NYLON_SOURCE_IDS } from "./nylon-source-ids.ts";
 import { POLYESTER_SOURCE_IDS } from "./polyester-source-ids.ts";
 import type { PageSpec } from "./site.ts";
@@ -71,12 +71,7 @@ export const SHEETS: readonly Sheet[] = [
   { id: "glossary", path: GLOSSARY_PATH, label: "Glossary" },
 ];
 
-const FILES: Readonly<Record<string, string>> = {
-  index: FABRICS_FILE,
-  compare: COMPARE_FABRICS_FILE,
-  glossary: GLOSSARY_FILE,
-};
-const sheetFile = (sheet: Sheet): string => FILES[sheet.id] ?? fabricFile(sheet.id);
+const sheetFile = ({ path }: Sheet): string => `${path.slice(1)}.html`;
 
 const SITE = "Carry Journal";
 const DATE = /\bwritten (\d{1,2} [A-Z][a-z]{2} \d{4})\b/;
@@ -211,10 +206,13 @@ const articleInlines = (article: Article): Inline[][] => [
   ...article.blocks.flatMap(blockInlines),
 ];
 
+/** The `#` names an article's page uses itself: the skip link's target, its bags, its sources and each source. */
+const RESERVED_ID = /^(?:main|fabric-bags|sources|src-\d+)$/;
+
 /**
  * An article from its Markdown: `# Title`, a one-line subtitle, the lede, an optional at-a-glance list of
  * `**Term:** value` items, then sections, each a `## Heading {#anchor}`. Every source reference must name one of the
- * note's sources, and anchors must be unique and leave `sources` and `src-<n>` to the sources list.
+ * note's sources, and anchors must be unique and leave the page's own (`RESERVED_ID`) alone.
  */
 export function articleFromMarkdown(sheet: Sheet, source: string, note: ResearchNote): Article {
   const where = `${sheet.path}`;
@@ -242,7 +240,7 @@ export function articleFromMarkdown(sheet: Sheet, source: string, note: Research
     if (block.level === 1) throw new Error(`${where}: an article has one # heading`);
     if (block.level === 2 && !block.id) throw new Error(`${where}: every ## heading needs an {#anchor}`);
     if (!block.id) continue;
-    if (block.id === "sources" || /^src-\d+$/.test(block.id)) throw new Error(`${where}: #${block.id} is reserved`);
+    if (RESERVED_ID.test(block.id)) throw new Error(`${where}: #${block.id} is reserved`);
     if (ids.has(block.id)) throw new Error(`${where}: the anchor #${block.id} is used twice`);
     ids.add(block.id);
     if (block.level === 2) toc.push({ id: block.id, text: inlineText(block.content) });
@@ -273,35 +271,33 @@ export function articleFromMarkdown(sheet: Sheet, source: string, note: Research
 }
 
 type Refs = Extract<Inline, { kind: "refs" }>;
+type Change = (inline: Inline) => Inline;
 
-/** The inline content with `change` made to every source reference. */
-function rebase(content: readonly Inline[], change: (refs: Refs) => Refs): Inline[] {
-  return content.map((inline) =>
-    inline.kind === "refs"
-      ? change(inline)
-      : "content" in inline
-        ? { ...inline, content: rebase(inline.content, change) }
-        : inline,
-  );
+/** The inline content with `change` made to every node, a node before what it holds. */
+function changed(content: readonly Inline[], change: Change): Inline[] {
+  return content.map((inline) => {
+    const next = change(inline);
+    return "content" in next ? { ...next, content: changed(next.content, change) } : next;
+  });
 }
 
-function rebaseBlock(block: Block, change: (refs: Refs) => Refs): Block {
+function changedBlock(block: Block, change: Change): Block {
   switch (block.kind) {
     case "list":
-      return { ...block, items: block.items.map((item) => rebase(item, change)) };
+      return { ...block, items: block.items.map((item) => changed(item, change)) };
     case "table":
       return {
         ...block,
-        head: block.head.map((cell) => rebase(cell, change)),
-        rows: block.rows.map((row) => row.map((cell) => rebase(cell, change))),
+        head: block.head.map((cell) => changed(cell, change)),
+        rows: block.rows.map((row) => row.map((cell) => changed(cell, change))),
         ...(block.groups
-          ? { groups: block.groups.map((group) => ({ ...group, content: rebase(group.content, change) })) }
+          ? { groups: block.groups.map((group) => ({ ...group, content: changed(group.content, change) })) }
           : {}),
       };
     case "figures":
       return block;
     default:
-      return { ...block, content: rebase(block.content, change) };
+      return { ...block, content: changed(block.content, change) };
   }
 }
 
@@ -314,14 +310,17 @@ function withSourcesOn(article: Article, path: string): Article {
   return { ...withRefs(article, (refs) => ({ ...refs, base: path })), sourcesPath: path };
 }
 
-function withRefs(article: Article, change: (refs: Refs) => Refs): Article {
+function changedText(article: Article, change: Change): Article {
   return {
     ...article,
-    lede: rebase(article.lede, change),
-    glance: article.glance.map((g) => ({ ...g, value: rebase(g.value, change) })),
-    blocks: article.blocks.map((block) => rebaseBlock(block, change)),
+    lede: changed(article.lede, change),
+    glance: article.glance.map((g) => ({ ...g, value: changed(g.value, change) })),
+    blocks: article.blocks.map((block) => changedBlock(block, change)),
   };
 }
+
+const withRefs = (article: Article, change: (refs: Refs) => Refs): Article =>
+  changedText(article, (inline) => (inline.kind === "refs" ? change(inline) : inline));
 
 const KEPT_SOURCE_IDS: ReadonlyMap<string, readonly string[]> = new Map([
   ["nylon", NYLON_SOURCE_IDS],
@@ -529,63 +528,162 @@ export function checkLinks(articles: readonly Article[], pages: readonly string[
   }
 }
 
-/**
- * The fabrics with too many bags to name on their note (its page budget, N2): each has a page of its own for them,
- * `/fabrics/<id>-makers`. A list, not a measurement: every new address needs a line in `data/published-addresses.json`.
- */
-const MAKER_PAGES: readonly string[] = ["nylon", "x-pac", "ultra", "polyester"];
-
 /** A fabric's name inside a sentence. */
 const nameInText = ({ id, label }: Sheet): string => FABRIC_PAGES.find((page) => page.id === id)?.name ?? label;
 
 const text = (value: string): Inline => ({ kind: "text", text: value });
 
-/**
- * A makers page's written notes with the bags from the catalogue: under each maker its notes, then its list, where a
- * written bullet ("**Baida Nylon:** …") is the note on the bullet for that exact fabric. In the `real` catalogue a note
- * for a maker or fabric no bag has stops the build, so a renamed fabric never loses its note.
- */
-function withNotes(written: Article, lists: readonly Block[], real: boolean): Block[] {
+/** A makers' page's written notes, by maker: the `#` name of each and its blocks. */
+function writtenNotes(written: Article | undefined) {
   const notes = new Map<string, { id: string | undefined; blocks: Block[] }>();
-  for (const block of written.blocks) {
+  for (const block of written?.blocks ?? []) {
     if (block.kind === "heading" && block.level === 2) {
       notes.set(inlineText(block.content), { id: block.id, blocks: [] });
     } else [...notes.values()].at(-1)?.blocks.push(block);
   }
-  let maker = "";
-  const blocks = lists.flatMap((block): Block[] => {
-    if (block.kind === "heading") {
-      maker = inlineText(block.content);
-      const id = notes.get(maker)?.id;
-      return [id ? { ...block, id } : block];
-    }
+  return notes;
+}
+type WrittenNotes = ReturnType<typeof writtenNotes>;
+
+/**
+ * The `#` name of each maker's section: the one written for it, else its id. An id that the page uses itself or that is
+ * written for another maker takes `maker_` before it, which neither an id nor a written name can hold.
+ */
+function sectionIds(makers: readonly string[], notes: WrittenNotes): Map<string, string> {
+  const written = new Set([...notes.values()].map(({ id }) => id));
+  return new Map(
+    makers.map((maker) => {
+      const id = makerId(maker);
+      return [maker, notes.get(maker)?.id ?? (RESERVED_ID.test(id) || written.has(id) ? `maker_${id}` : id)];
+    }),
+  );
+}
+
+type MakerSection = MakerBags & { id: string };
+
+/**
+ * The blocks of each numbered page of a makers' page: under each maker its written notes, then its list, where a
+ * written bullet ("**Baida Nylon:** …") is the note on the bullet for that exact fabric. A maker that runs on to another
+ * page has the notes above its list on the first of its pages and those below it on the last. In the `real` catalogue a
+ * note for a maker or fabric no bag has stops the build, so a renamed fabric never loses its note.
+ */
+function makerBlocks(pages: readonly MakerSection[][], notes: WrittenNotes, path: string, real: boolean): Block[][] {
+  const listed = pages.map((page) => page.map(({ maker, id, models }) => ({ maker, id, items: fabricItems(models) })));
+  const parts = grouped(listed.flat(), ({ maker }) => maker);
+  const split = (maker: string) => {
     const own = notes.get(maker)?.blocks ?? [];
-    notes.delete(maker);
-    if (block.kind !== "list") return [...own, block];
-    const items = [...block.items];
     const at = own.findIndex(({ kind }) => kind === "list");
+    return at < 0 ? { above: own, below: [] } : { above: own.slice(0, at), below: own.slice(at + 1) };
+  };
+  for (const [maker, lists] of parts) {
+    const own = notes.get(maker)?.blocks ?? [];
     if (own.filter(({ kind }) => kind === "list").length > 1)
-      throw new Error(`${written.sheet.path}: ${maker} has two lists; its notes on fabrics go in one`);
+      throw new Error(`${path}: ${maker} has two lists; its notes on fabrics go in one`);
     for (const note of own.flatMap((part) => (part.kind === "list" ? part.items : []))) {
       const name = inlineText(note.slice(0, 1));
-      const i = items.findIndex(([style]) => style && inlineText([style]) === name);
-      const [style, , ...bags] = items[i] ?? [];
-      if (!style && !real) continue;
-      if (!style) throw new Error(`${written.sheet.path}: no ${maker} bag has the fabric "${name.replace(/:$/, "")}"`);
-      items[i] = [...note, text(" Used on "), ...bags];
+      const isNamed = ([style]: Inline[]) => style !== undefined && inlineText([style]) === name;
+      const items = lists.find((list) => list.items.some(isNamed))?.items;
+      if (!items && real) throw new Error(`${path}: no ${maker} bag has the fabric "${name.replace(/:$/, "")}"`);
+      if (!items) continue;
+      const i = items.findIndex(isNamed);
+      items[i] = [...note, text(" Used on "), ...(items[i]?.slice(2) ?? [])];
     }
-    const list = { ...block, items };
-    return at < 0 ? [...own, list] : [...own.slice(0, at), list, ...own.slice(at + 1)];
+  }
+  const left = [...notes.keys()].find((maker) => !parts.has(maker));
+  if (real && left !== undefined) throw new Error(`${path}: no bag from ${left}`);
+  return listed.map((page) =>
+    page.flatMap((part): Block[] => {
+      const { above, below } = split(part.maker);
+      const all = parts.get(part.maker);
+      return [
+        { kind: "heading", level: 2, id: part.id, content: [text(part.maker)] },
+        ...(all?.[0] === part ? above : []),
+        { kind: "list", ordered: false, start: 1, items: part.items },
+        ...(all?.at(-1) === part ? below : []),
+      ];
+    }),
+  );
+}
+
+const citedIn = (article: Article): number[] =>
+  articleInlines(article)
+    .flatMap((content) => [...inlines(content)])
+    .flatMap((inline) => (inline.kind === "refs" ? inline.numbers : []));
+
+/**
+ * One of several pages of an article with only the sources it cites, numbered from 1 under the `#src-` ids they have in
+ * the whole list, so an old link never opens a different source. `elsewhere` are the numbers the other pages cite: the
+ * first page also keeps a source that none of them cites.
+ */
+function withOwnSources(page: Article, elsewhere: ReadonlySet<number>): Article {
+  const own = new Set(citedIn(page));
+  const numbers = page.sources.flatMap((_, i) => {
+    const kept = own.has(i + 1) || (page.numbered?.number === 1 && !elsewhere.has(i + 1));
+    return kept ? [i + 1] : [];
   });
-  const [left] = notes.keys();
-  if (real && left !== undefined) throw new Error(`${written.sheet.path}: no bag from ${left}`);
-  return blocks;
+  const idOf = (n: number) => page.sourceIds?.[n - 1] ?? n;
+  return {
+    ...withRefs(page, (refs) => ({
+      ...refs,
+      numbers: refs.numbers.map((n) => numbers.indexOf(n) + 1),
+      ids: refs.numbers.map(idOf),
+    })),
+    sources: numbers.flatMap((n) => page.sources.slice(n - 1, n)),
+    sourceIds: numbers.map(idOf),
+  };
+}
+
+/** The makers a page lists, as its first and last: "Able Carry to DSPTCH". */
+function span(makers: readonly { maker: string }[]): string {
+  const [first, last] = [makers[0]?.maker ?? "", makers.at(-1)?.maker ?? ""];
+  return first === last ? first : `${first} to ${last}`;
+}
+
+/**
+ * A makers' page cut into its numbered pages. The first has the article's opening and names the makers on later pages
+ * too, each under its `#` name, so that an address such as `/fabrics/nylon-makers#maker` still leads to it.
+ */
+function numberedPages(
+  page: Article,
+  pages: readonly MakerSection[][],
+  blocks: readonly Block[][],
+  name: string,
+): Article[] {
+  const base = page.sheet.path;
+  const pathOf = (n: number) => numberedPath(base, n);
+  const starts = sectionPages(pages, pathOf);
+  const later = new Map(
+    pages.flat().flatMap(({ maker, id }) => (starts.get(id) === base ? [] : [[id, maker] as const])),
+  );
+  const cut = pages.map((makers, i): Article => {
+    const number = i + 1;
+    const path = pathOf(number);
+    const others =
+      number === 1
+        ? [...later].map(([id, maker]) => ({ id, text: maker, href: `${starts.get(id)}#${id}` }))
+        : pages.flatMap((other, at) => (at === i ? [] : [{ text: span(other), href: pathOf(at + 1) }]));
+    return {
+      ...page,
+      toc: makers.map(({ maker, id }) => ({ id, text: maker })),
+      blocks: blocks[i] ?? [],
+      sourcesPath: path,
+      numbered: { base, number, count: pages.length, others },
+      ...(number > 1 && {
+        sheet: { ...page.sheet, id: `${page.sheet.id}/${number}`, path },
+        title: `${page.title} · Page ${number}`,
+        lede: [text(`Bags in ${name} from ${span(makers)}.`)],
+        glance: [],
+      }),
+    };
+  });
+  const cited = cut.map(citedIn);
+  return cut.map((one, i) => withOwnSources(one, new Set(cited.filter((_, at) => at !== i).flat())));
 }
 
 /**
  * The articles with the bags in each fabric, by maker, from the catalogue: on the note, or on a page of its own that the
  * note links to, under the heading the note has for it or else last. Nylon's and polyester's pages also have
- * written notes.
+ * written notes. Past `MAKER_BAGS_PER_PAGE` bags such a page has numbered pages.
  */
 export function withBags(articles: readonly Article[], models: readonly PublicModel[], real = true): Article[] {
   return articles.flatMap((article): Article[] => {
@@ -595,27 +693,34 @@ export function withBags(articles: readonly Article[], models: readonly PublicMo
     if (!FABRIC_IDS.has(id)) return [article];
     const own = MAKER_PAGES.includes(id);
     const written = articles.find(({ sheet }) => sheet.id === `${id}-makers`);
-    const bags = makerLists(models, id, own ? 2 : 3);
-    if (!bags.length) return written ? [article, written] : [article];
     const fabric = { id, name: nameInText(article.sheet) };
-    if (!own) return [{ ...article, fabric, bags }];
+    if (!own) {
+      const bags = makerLists(models, id);
+      return bags.length ? [{ ...article, fabric, bags }] : [article];
+    }
+    const cut = makerPages(models, id);
+    if (!cut[0].length) return written ? [article, written] : [article];
 
-    const blocks = written ? withNotes(written, bags, real) : bags;
     const sheet = written?.sheet ?? {
       id: `${id}-makers`,
       path: fabricPath(`${id}-makers`),
       label: `${label} by maker`,
       parent: path,
     };
-    const toc = blocks.flatMap((block) =>
-      block.kind === "heading" && block.id ? [{ id: block.id, text: inlineText(block.content) }] : [],
+    const notes = writtenNotes(written);
+    const ids = sectionIds(
+      cut.flat().map(({ maker }) => maker),
+      notes,
     );
+    const pages = cut.map((page) => page.map((bags) => ({ ...bags, id: ids.get(bags.maker) ?? "" })));
+    const blocks = makerBlocks(pages, notes, sheet.path, real);
+    const starts = sectionPages(pages, (n) => numberedPath(sheet.path, n));
     const link = (href: string, value: string): Inline => ({ kind: "link", href, content: [text(value)] });
     const makers: Block = {
       kind: "paragraph",
       content: [
         text("What each maker uses, and on which bags: "),
-        ...inlineAnd(toc.map((maker) => [link(`${sheet.path}#${maker.id}`, maker.text)])),
+        ...inlineAnd([...ids].map(([maker, at]) => [link(`${starts.get(at)}#${at}`, maker)])),
         text("."),
       ],
     };
@@ -634,8 +739,13 @@ export function withBags(articles: readonly Article[], models: readonly PublicMo
             ],
           }
         : { ...article, blocks: article.blocks.toSpliced(at + 1, 0, makers) };
+    const whole = {
+      toc: [...ids].map(([maker, at]) => ({ id: at, text: maker })),
+      blocks: blocks.flat(),
+      fabric,
+    };
     const page: Article = written
-      ? { ...written, toc, blocks }
+      ? { ...written, ...whole }
       : {
           sheet,
           title: sheet.label,
@@ -646,17 +756,68 @@ export function withBags(articles: readonly Article[], models: readonly PublicMo
             text(" covers how it’s built, its strength and its care."),
           ],
           glance: [],
-          toc,
-          blocks,
+          ...whole,
           sources: [],
           sourcesPath: sheet.path,
           prev: article.sheet,
         };
-    return [
-      { ...note, fabric },
-      { ...page, fabric },
-    ];
+    return [{ ...note, fabric }, ...(pages.length > 1 ? numberedPages(page, pages, blocks, fabric.name) : [page])];
   });
+}
+
+/** Where each maker's section starts on its fabric's makers' page, for the bag pages' links (`bagFabricPath`). */
+export function makerSections(articles: readonly Article[]): MakerSections {
+  const sections = new Map<string, string>();
+  for (const { sheet, fabric, toc } of articles) {
+    if (!sheet.parent || !fabric) continue;
+    for (const { id, text: maker } of toc) {
+      const key = sectionKey(fabric.id, maker);
+      if (!sections.has(key)) sections.set(key, `${sheet.path}#${id}`);
+    }
+  }
+  return sections;
+}
+
+/** What a numbered makers' page lists past its first page, by the address each maker and source would have on the first. */
+export function movedSections(articles: readonly Article[]): Map<string, string> {
+  const moved = new Map<string, string>();
+  const first = new Set<string>();
+  for (const { sheet, numbered, blocks, sourceIds = [] } of articles) {
+    if (!numbered) continue;
+    const ids = blocks.flatMap((block) => (block.kind === "heading" && block.id ? [block.id] : []));
+    for (const id of [...ids, ...sourceIds.map((n) => `src-${n}`)]) {
+      const from = `${numbered.base}#${id}`;
+      if (numbered.number === 1) first.add(from);
+      else if (!first.has(from) && !moved.has(from)) moved.set(from, `${sheet.path}#${id}`);
+    }
+  }
+  return moved;
+}
+
+/** Each written link to a section that has `moved` now opens it there. `page` is the address the text was written for. */
+function follow(page: string, moved: ReadonlyMap<string, string>, elsewhere = false): Change {
+  return (inline) => {
+    if (inline.kind !== "link") return inline;
+    const url = new URL(inline.href, `${SITE_ORIGIN}${page}`);
+    if (url.origin !== SITE_ORIGIN) return inline;
+    const here = `${url.pathname}${url.hash}`;
+    const href = moved.get(here) ?? (elsewhere ? here : undefined);
+    return href === undefined ? inline : { ...inline, href };
+  };
+}
+
+export const followBlocks = (blocks: readonly Block[], page: string, moved: ReadonlyMap<string, string>): Block[] =>
+  blocks.map((block) => changedBlock(block, follow(page, moved)));
+
+export function followMoved(article: Article, moved: ReadonlyMap<string, string>): Article {
+  const { numbered, sheet, sources, credit } = article;
+  // A relative link was written for the first page's address, so on a later page every one is written out in full.
+  const change = follow(numbered?.base ?? sheet.path, moved, (numbered?.number ?? 1) > 1);
+  return {
+    ...changedText(article, change),
+    sources: sources.map((source) => changed(source, change)),
+    credit: credit && changed(credit, change),
+  };
 }
 
 /** The pages for every sheet, then about, sources and the makers list. */
@@ -671,6 +832,9 @@ export function contentPages(
     ...content.articles.map(
       (article): PageSpec => ({
         file: sheetFile(article.sheet),
+        ...(article.numbered && article.numbered.number > 1
+          ? { sharing: `${article.numbered.base.slice(1)}.html` }
+          : {}),
         title: article.sheet.id === "index" ? `Fabric notes · ${SITE}` : `${article.title} · Fabric notes · ${SITE}`,
         description: `${article.title}: ${article.subtitle}. Fabric notes from Carry Journal${article.sources.length ? ", every figure sourced" : ""}.`,
         page: {
