@@ -106,12 +106,16 @@ describe("the rule for a break", () => {
     expect(scale.skip).toBeLessThan((beside[1] ?? 0) - (beside[0] ?? 0));
   });
 
-  it("leaves out whole litres, however short the axis and wherever the bags on each side stand", () => {
+  it("starts and ends at a whole or half litre, however short the axis and wherever the bags on each side stand", () => {
     const { from, to, skip, beside } = scaleOf([1.5, 2.3, 3.7, 12.6]);
     expect(skip).toBeGreaterThan(0);
     expect(beside).toEqual([3.7, 12.6]);
-    expect([from, to].every(Number.isInteger), `${from}–${to}`).toBe(true);
-    // Too short for a whole litre on each side: no break, rather than one at 2.5.
+    expect(
+      [from, to].every((v) => Number.isInteger(2 * v)),
+      `${from}–${to}`,
+    ).toBe(true);
+    // Rounded into the stretch, never out of it: 22.5 L here, not 23.
+    expect(scaleOf([2, 4, 6, 8, 10, 12, 13.5, 23], true)).toMatchObject({ from: 14, to: 22.5 });
     expect(scaleOf([1, 1.2, 2.9], true).skip).toBe(0);
   });
 

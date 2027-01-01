@@ -72,7 +72,8 @@ it("keeps the 7 L/lb guide on phones where two heavy bags of 34 and 40 L take th
   const bags = records(
     marks.map((at, i) => [`bag-${i}`, `Bag ${i}`, `Bag ${i}`, 0, at.map(([l, g]) => [l, g, 0, "1 lb"])]),
   );
-  const scale = chartScale(bags);
+  // The rule would give this list a break: the guides are judged on the whole axis.
+  const scale = chartScale(bags, "backpacks", false);
   expect(scale.skip).toBe(0);
   for (let width = 278; width <= 390; width++) {
     const { unplaced } = await draw(bags, width, 1000, null, true, false, async () => {}, [], scale);
@@ -183,7 +184,7 @@ it.each([false, true])("keeps distinct guides with both a 70 L and a 103 g/L bag
 it.each([
   [[15, 30, 40, 70], 41, 69],
   [[15, 30, 40, 42, 70], 43, 69],
-  [[15, 30, 40, 42, 65, 70, 80], 44, 63],
+  [[15, 30, 40, 42, 65, 70, 80], 43.5, 63.5],
   [[15, 35, 55, 65], 16, 34],
 ] as const)("skips only the longest empty stretch, the first of two as long, in %j", async (litres, from, to) => {
   const bags = records(litres.map((l, i) => [`bag-${i}`, "Bag", "Bag", 0, [[l, 500 + 20 * l, 0, "2 lb"]]]));

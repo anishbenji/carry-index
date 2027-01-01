@@ -64,9 +64,9 @@ function extent(bags: readonly BagRecord[], scale: Scale, showBreak: boolean) {
     .reduce((best, stretch) => (stretch[1] - stretch[0] > best[1] - best[0] ? stretch : best));
   const length = (whole - (next - near)) / (1 - STRIP - 2 * ROOM),
     strip = round(STRIP * length);
-  // Whole litres, rounded into the stretch: every figure on a chart but a bag's own is round.
-  const from = Math.ceil(near + ROOM * length),
-    to = Math.floor(next - ROOM * length),
+  // Whole or half litres, rounded into the stretch: every figure on a chart but a bag's own is round.
+  const from = Math.ceil(2 * (near + ROOM * length)) / 2,
+    to = Math.floor(2 * (next - ROOM * length)) / 2,
     skip = round(to - from - strip);
   return showBreak && whole >= (whole - skip) * (1 + WIDENS)
     ? { from, to, skip, beside: [near, next], x0, dx: round(whole - skip), ...grams }
