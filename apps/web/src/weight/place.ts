@@ -53,6 +53,11 @@ export interface Box {
   h: number;
 }
 
+/** Where a caption stands. No pointer crosses a solid one. */
+export interface Caption extends Box {
+  solid?: boolean;
+}
+
 export interface PlacedLabel {
   bagIdx: number;
   lines: string[];
@@ -228,7 +233,7 @@ export function wrapTwoLines(text: string): [string, string] | null {
 export async function placeLabels(
   screenBags: readonly ScreenBag[],
   plot: PlotRect,
-  captionBoxes: readonly Box[],
+  captionBoxes: readonly Caption[],
   measureText: (text: string) => number,
   pause: () => Promise<void>,
   /** Zoomed in, short pointers find room for as many names in a third of the time. */
@@ -395,6 +400,7 @@ export async function placeLabels(
 
   // Check if leader hits static obstacles (dots or range bars of OTHER bags)
   const leaderHitsStatic = (owner: number, l: Line): boolean =>
+    captionBoxes.some((caption) => caption.solid && segHitsBox(l, caption, 1)) ||
     anyMark(
       Math.min(l.y1, l.y2) - 4,
       Math.max(l.y1, l.y2) + 4,

@@ -45,10 +45,12 @@ const guides = z.strictObject({
   night: inks,
 });
 const scale = z.strictObject({
-  /** The omitted stretches, left to right: each one's two ends, then the volumes nearest it on each side. */
-  cuts: z.array(z.tuple([z.number(), z.number(), z.number(), z.number()])),
-  /** How much of the axis, in litres, each omitted stretch still takes. */
-  strip: z.number().positive(),
+  /** The two ends of the omitted stretch, and how much of the axis it takes out: 0 where nothing is omitted. */
+  from: z.number().nonnegative(),
+  to: z.number().positive(),
+  skip: z.number().nonnegative(),
+  /** The volumes nearest the strip on each side. */
+  beside: z.array(z.number().positive()).max(2),
   x0: index,
   dx: z.number().positive(),
   low: index,
@@ -79,16 +81,16 @@ export const checkedChart = weightChartSchema
   )
   .refine(({ scale }) => scale.steps.every((v, i) => v > (scale.steps[i - 1] ?? 0)), "Scale steps must increase")
   .refine(({ models, scale }) => {
-    const { cuts, strip, low, dy, x0, dx } = scale;
-    const end = cuts.reduce((at, [a, b]) => at + b - a - strip, x0 + dx);
-    if (!cuts.every(([a, b, p, q], i) => p > (cuts[i - 1]?.[1] ?? x0) && a > p && b - a > strip && q > b && q <= end))
-      return false;
-    const shown = (l: number) => cuts.every(([a, b]) => l <= a || l >= b);
-    // A level bar may run past either end of the axis, so its volumes need only be outside the interval.
+    const { from, to, skip, beside, low, dy, x0, dx } = scale;
+    // Sums of hundredths are not exact.
+    const end = x0 + dx + skip + 1e-6;
+    if (skip ? from <= x0 || to - from <= skip || to >= end : from !== 0) return false;
+    if (beside.length !== (skip ? 2 : 0)) return false;
+    const shown = (l: number) => l <= end && (!skip || l <= from || l >= to);
+    // A level bar may start before the axis does, but never runs past its end.
     return models.every(
       ([, , , , points, , , ...volumes]) =>
-        volumes.every(shown) &&
-        points.every(([l, g]) => g >= low && g <= low + dy && l >= x0 && l <= end + 1e-9 && shown(l)),
+        volumes.every(shown) && points.every(([l, g]) => g >= low && g <= low + dy && l >= x0 && shown(l)),
     );
   }, "Each mark must be on the chart and outside the omitted interval")
   .refine(

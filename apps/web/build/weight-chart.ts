@@ -136,6 +136,25 @@ export const detailsAsset = (...of: Parameters<typeof chartDetails>) =>
 /** The most bags a half-height chart holds. */
 const SHORT_CHART = 13;
 
+/** The chart's scale, with its break only where every density line keeps its caption, at every width and in both units. */
+async function captionedScale(bags: ReturnType<typeof records>, name: ScaleName, short: boolean) {
+  const captions = (scale: ReturnType<typeof chartScale>) =>
+    Promise.all(
+      [278, 348, 1082].flatMap((width) =>
+        [false, true].map(async (imperial) => {
+          const height = short ? 560 : width < 500 ? 1000 : 1120;
+          const { shapes } = await draw(bags, width, height, null, imperial, false, async () => {}, [], scale);
+          return JSON.stringify(shapes).match(/\d (g\/L|L\/lb)"/g)?.length ?? 0;
+        }),
+      ),
+    );
+  const scale = chartScale(bags, name);
+  if (!scale.skip) return scale;
+  const whole = chartScale(bags, name, false);
+  const [cut, all] = [await captions(scale), await captions(whole)];
+  return cut.every((count, i) => count >= (all[i] ?? 0)) ? scale : whole;
+}
+
 /**
  * `oneFabric` is the fabric every version listed shares: the readout names each bag's versions in place of it. A version
  * in two fabrics is a point in each at the same place, which the chart draws as one mark.
@@ -166,7 +185,7 @@ export async function weightAssets(models: readonly PublicModel[], scale: ScaleN
     ];
   });
   const bags = records(points);
-  const dimensions = chartScale(bags, scale);
+  const dimensions = await captionedScale(bags, scale, short);
   const files = new Map<string, string>();
   function asset(kind: string, ext: string, text: string) {
     const { file, url, integrity } = hashedAsset(kind, ext, text);
@@ -209,6 +228,8 @@ export async function weightAssets(models: readonly PublicModel[], scale: ScaleN
       expands: bags.some((b) => b.level),
       moved: phone.moved || wide.moved,
       split: phone.split || wide.split,
+      /** The litres the axis leaves out, for a reader who can't see its break. */
+      omits: dimensions.skip ? `${dimensions.from} to ${dimensions.to}` : "",
       phone: phone.url,
       wide: wide.url,
       phoneRays: phone.rays,

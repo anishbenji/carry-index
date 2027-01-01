@@ -97,8 +97,10 @@ the fabric has them. If the bags don't fit, they move to `/fabrics/<id>-makers`.
   by touch or from the picker.
 - Gaps, gridlines and height come from the bags on the list, never from a typed list. A list of 13 bags or fewer has a
   half-height chart.
-- **An empty stretch of litres is cut short when that makes every other litre at least a tenth wider,** the longest first and at
-  most two on a chart. Each cut is a grey strip that says what it omits, with the volumes on both its sides on the axis.
+- **A chart has at most one break, in its longest empty stretch of litres,** and only where that makes every other litre at
+  least a quarter wider and costs no density line its caption. The strip says what it omits, and nothing crosses those words.
+- The density lines run from the densest version to one just past the lightest end of any bar, so an expanded bag can be read
+  against them.
 - The smaller size sets a bag's mark. A level bar leads to the size it expands to, and the axis always runs that far.
 - Every value shown is a round number in the unit shown, never converted from the other unit.
 - A still picture shows first. The live chart loads as the reader nears it, one finger always scrolls the page, and everything

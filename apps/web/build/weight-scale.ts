@@ -22,8 +22,8 @@ const SCALES = {
     grams: 200,
     pounds: 0.5,
     // Whole L/lb values spaced by slope, with smaller angular gaps towards the light end.
-    metric: [110, 95, 80, 70, 60, 50, 45, 40, 35, 30, 25, 20, 15],
-    imperial: [4, 5, 6, 7, 8, 9, 10, 12, 14, 17, 21, 28],
+    metric: [110, 95, 80, 70, 60, 50, 45, 40, 35, 30, 25, 20, 15, 10],
+    imperial: [4, 5, 6, 7, 8, 9, 10, 12, 14, 17, 21, 28, 45],
   },
   slings: {
     pad: 1,
@@ -38,22 +38,12 @@ const SHOW_VOLUME_BREAK = true;
 const STEPS = [0.02, 0.05, 0.1, 0.2, 0.5, 1, 2, 5, 10, 20, 50];
 export type ScaleName = keyof typeof SCALES;
 
-/** When an empty stretch of the litre axis is cut short. The last four are shares of the axis as drawn. */
-export const CUT = {
-  /** The shortest stretch cut, in litres. */
-  least: 0,
-  /** How much wider a cut must make every other litre: less isn't worth a break in the scale. */
-  widens: 0.1,
-  /**
-   * The most cuts on a chart, the longest stretches first. Each takes a tenth of the chart's width, and a short list
-   * would otherwise have a break between every two bags, where distances mean nothing.
-   */
-  most: 2,
-  /** The strip left where a stretch is cut, and the room between it and the volume on each side. */
-  strip: 0.04,
-  room: 0.03,
-};
-type Stretch = readonly [from: number, to: number];
+/** How much wider a break must make every other litre, as drawn: less isn't worth a break in the scale. */
+const WIDENS = 0.25;
+/** The strip left at a break, and the room between it and the volume on each side, as shares of the axis. */
+const STRIP = 0.05;
+const ROOM = 0.025;
+const round = (v: number) => +v.toFixed(2);
 
 /** The litres and grams the whole chart covers: where each starts, how far it runs, and what the axis leaves out. */
 function extent(bags: readonly BagRecord[], scale: Scale, showBreak: boolean) {
@@ -66,46 +56,34 @@ function extent(bags: readonly BagRecord[], scale: Scale, showBreak: boolean) {
     .filter((v) => v >= first)
     .sort((a, b) => a - b);
   const whole = Math.ceil(volumes.at(-1) ?? first) + scale.pad - x0;
-  const stretches = volumes
-    .flatMap((to, i): Stretch[] => (i ? [[volumes[i - 1] ?? to, to]] : []))
-    .filter(([from, to]) => to > from && to - from >= CUT.least)
-    .sort(([a, b], [c, d]) => d - c - (b - a));
-  const cuts: Stretch[] = [];
-  let kept = whole,
-    length = whole;
-  for (const stretch of showBreak ? stretches.slice(0, CUT.most) : []) {
-    const rest = kept - (stretch[1] - stretch[0]),
-      shorter = rest / (1 - (CUT.strip + 2 * CUT.room) * (cuts.length + 1));
-    if (length < shorter * (1 + CUT.widens)) break;
-    cuts.push(stretch);
-    kept = rest;
-    length = shorter;
-  }
-  const round = (v: number) => +v.toFixed(2),
-    unit = length > 20 ? 1 : 0.1,
-    strip = round(CUT.strip * length);
-  const ends = cuts
-    .toSorted(([a], [b]) => a - b)
-    .map(([from, to]): WeightChart["scale"]["cuts"][number] => [
-      round(Math.ceil((from + CUT.room * length) / unit) * unit),
-      round(Math.floor((to - CUT.room * length) / unit) * unit),
-      from,
-      to,
-    ]);
-  return {
-    cuts: ends,
-    strip,
-    x0,
-    dx: round(ends.reduce((sum, [a, b]) => sum - (b - a - strip), whole)),
+  const grams = {
     low,
     dy: Math.ceil(Math.max(...bags.map((b) => b.maxG)) / 100) * 100 + 80 - low,
   };
+  // The longest empty stretch is the only one a break can take out.
+  const [near, next] = volumes
+    .map((v, i) => [volumes[i - 1] ?? v, v] as const)
+    .reduce((best, stretch) => (stretch[1] - stretch[0] > best[1] - best[0] ? stretch : best));
+  const length = (whole - (next - near)) / (1 - STRIP - 2 * ROOM),
+    strip = round(STRIP * length),
+    unit = length > 20 ? 1 : 0.1;
+  // Rounded into the stretch, so the strip's caption reads well.
+  const from = round(Math.ceil((near + ROOM * length) / unit) * unit),
+    to = round(Math.floor((next - ROOM * length) / unit) * unit),
+    skip = round(to - from - strip);
+  return showBreak && whole >= (whole - skip) * (1 + WIDENS)
+    ? { from, to, skip, beside: [near, next], x0, dx: round(whole - skip), ...grams }
+    : { from: 0, to: 1, skip: 0, beside: [], x0, dx: whole, ...grams };
 }
 
 /** Fixed for the full list so a filter never shifts marks or removes a guide. */
 export function chartScale(bags: readonly BagRecord[], name: ScaleName = "backpacks", showBreak = SHOW_VOLUME_BREAK) {
   const scale = SCALES[name];
-  const densities = bags.flatMap((b) => b.builds.map((d) => d.grams / d.litres));
+  // Each bar's ends count too: a bag holds the same weight over more litres once it is expanded.
+  const densities = bags.flatMap((b) => [
+    ...b.builds.map((d) => d.grams / d.litres),
+    ...b.sizes.map((litres) => (b.level ?? b.minG) / litres),
+  ]);
   const guides = (imperial: boolean) => {
     const slope = (v: number) => (imperial ? GRAMS_PER_POUND / v : v),
       listed = imperial ? scale.imperial : scale.metric;
@@ -145,6 +123,7 @@ export function chartScale(bags: readonly BagRecord[], name: ScaleName = "backpa
             "#1b8378",
           ];
       if (rates.length > inks.length) inks.unshift(dark ? "#dc6194" : "#872448");
+      if (rates.length > inks.length) inks.push(dark ? "#3fa7b6" : "#077a8c");
 
       return rates.map(
         (_, index) => inks[Math.round((index * (inks.length - 1)) / (rates.length - 1))] ?? "currentColor",

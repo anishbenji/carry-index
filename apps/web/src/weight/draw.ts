@@ -1,6 +1,6 @@
 import type { WeightChart } from "@cj/schema";
 import { GRAMS_PER_POUND } from "../scripts/units.ts";
-import type { BagRecord, Box, ScreenBag } from "./place.ts";
+import type { BagRecord, Box, Caption, ScreenBag } from "./place.ts";
 import { boxesHit, layoutScreenBags, placeLabels, wrapTwoLines } from "./place.ts";
 
 // Rounded up to tenths of a pixel, measured in Archivo 700 at 12px, starting at space.
@@ -14,9 +14,9 @@ export const measureName = (name: string) =>
 
 export type Shape = [string, Record<string, string | number>, (Shape[] | string)?];
 export const clamp = (x: number, a: number, b: number) => Math.min(b, Math.max(a, x));
-/** Positions inside a strip interpolate only for the moving viewport edges. */
-export const fold = (v: number, { cuts, strip }: WeightChart["scale"]) =>
-  cuts.reduce((at, [a, b]) => at - (b - a - strip) * clamp((v - a) / (b - a), 0, 1), v);
+/** Positions inside the strip interpolate only for the moving viewport edges. */
+export const fold = (v: number, { from, to, skip }: WeightChart["scale"]) =>
+  v - skip * clamp((v - from) / (to - from), 0, 1);
 export function records(models: WeightChart["models"]): BagRecord[] {
   return models.map(([slug, fullName, shortName, classIdx, pts, volume, level, ...sizes], idx) => {
     const builds = pts.map(([litres, grams, fabricIdx, imperial, name]) => ({
@@ -96,40 +96,39 @@ export async function draw(
   let grid = "";
   const axes: Shape[] = [];
   const step = (n: number) => scale.steps.find((k) => k >= n) ?? 100,
-    sx = step((dx * (w > 500 ? 64 : 37)) / w),
+    // Closer where a break has taken part of a phone's width.
+    sx = step((dx * (w > 500 ? 64 : scale.skip ? 35 : 37)) / w),
     u = imperial ? GRAMS_PER_POUND : 1,
     sy = view.ky > 1 ? step((dy * 60) / h / u) : imperial ? scale.pounds : scale.grams;
-  const { cuts, strip } = scale;
-  const real = (v: number) =>
-    cuts.reduce((at, [a, b]) => at + (b - a - strip) * clamp((v - fold(a, scale)) / strip, 0, 1), v);
-  const left = real(x0),
-    edge = real(x0 + dx);
-  /** The strips in view. */
-  const strips = cuts.flatMap(([a, b]) => {
-    const x = X(a),
-      end = X(b);
-    return x < R && end > L
-      ? [{ x, y: T, w: end - x, h, mid: (x + end) / 2, a, b, notice: `${a}–${b} L omitted` }]
-      : [];
-  });
-  for (const { mid } of strips)
-    if (mid > L && mid < R)
-      axes.push(["path", { d: `M${mid - 5} ${B + 17}l5 -12m0 12l5 -12`, stroke: "currentColor", "stroke-width": 2 }]);
-  // The volumes each side of a break come first, so both its sides can be read.
-  const litres = [...new Set(cuts.flatMap((c) => c.slice(2)))],
-    beside = litres.map(X);
+  const { from: a, to: b, skip, beside } = scale;
+  const real = (v: number) => v + skip * clamp((v - a) / (b - a - skip), 0, 1);
+  const edge = real(x0 + dx),
+    start = X(a),
+    end = X(b),
+    mid = (start + end) / 2;
+  const strip = skip && start < R && end > L;
+  const notice = `${a}–${b} L omitted`;
+  /** The two slashes of the break, on the axis and on each bar it cuts. */
+  const slashes = (y: number): Shape => [
+    "path",
+    { d: `M${mid - 5} ${y + 6}l5 -12m0 12l5 -12`, stroke: "currentColor", "stroke-width": 2 },
+  ];
+  if (strip && mid > L && mid < R) axes.push(slashes(B + 11));
+  // The volumes beside the break come first, clear of its slashes, and no other is near enough to crowd them.
+  const litres = [...beside];
   for (let l = 0; l <= edge; l += sx)
-    if (!cuts.some(([a, b]) => l > a && l < b) && beside.every((x) => Math.abs(x - X(l)) > 23)) litres.push(l);
+    if (!beside.some((v, i) => (i ? l > a && l < v : l > v && l < b) || Math.abs(X(v) - X(l)) < 24)) litres.push(l);
   for (const l of litres) {
-    const x = X(l);
+    const x = X(l),
+      clear = 7 + measureName(String(l)) / 2;
     if (x < L || x > R) continue;
     grid += `M${x} ${T}V${B}`;
-    axes.push(txt(x, B + 18, +l.toFixed(2)));
+    axes.push(txt(skip ? (l > a ? Math.max(x, mid + clear) : Math.min(x, mid - clear)) : x, B + 18, +l.toFixed(2)));
   }
   for (let g = 0; g <= (dy + low) / u; g += sy) {
     const y = Y(g * u);
     if (y < T || y > B) continue;
-    grid += `M${L} ${y}${strips.map((s) => `H${Math.max(L, s.x)}M${Math.min(R, s.x + s.w)} ${y}`).join("")}H${R}`;
+    grid += strip ? `M${L} ${y}H${Math.max(L, start)}M${Math.min(R, end)} ${y}H${R}` : `M${L} ${y}H${R}`;
     axes.push(txt(L - 7, y + 4, +g.toFixed(2), "end"));
   }
 
@@ -147,9 +146,13 @@ export async function draw(
   const screen = layoutScreenBags(bags, active, X, Y, w < 500).filter(
     (s) => s.yBot > T && s.yTop < B && s.dots.some((d) => d.x > L) && s.dots.some((d) => d.x < R),
   );
-  const caps: Box[] = [...strips],
+  const caps: Caption[] = [],
     guides: Shape[] = [],
     ticks: Shape[] = [];
+  const band: Caption = { x: start, y: T, w: end - start, h };
+  /** Whether a bar runs across the strip. */
+  const crosses = ({ x, w }: Box) => strip && x < start && x + w > start;
+  if (strip) caps.push(band);
   const guidesForUnit = imperial ? scale.imperial : scale.metric;
   const { rates } = guidesForUnit;
   const inks = dark ? guidesForUnit.night : guidesForUnit.day;
@@ -202,22 +205,23 @@ export async function draw(
     unplaced.push(k);
     return null;
   }
-  /** The stretches of the axis between its breaks. */
-  const parts = [0, ...cuts.map((c) => c[1])].map((from, i) => [from, cuts[i]?.[0] ?? edge] as const);
+  const far = scale.x0 + scale.dx + skip;
   for (const [index, k] of slopes.entries()) {
-    // A line crossing the view only inside a strip has nothing to label.
-    const part = parts.find(
-      ([from, to]) => from < edge && to > left && Y(Math.max(from, left) * k) >= T && Y(Math.min(to, edge) * k) <= B,
-    );
-    if (!part) continue;
-    const limit = Math.min(part[1], edge);
-    const at = caption(Math.min(X(limit), X((low + dy) / k)), Math.max(T, Y(limit * k)), k);
-    if (!at && !cuts.length) continue;
+    const limit = skip && start > L && Y(a * k) < B ? Math.min(edge, a) : edge;
+    // A line crossing the view only inside the strip has nothing to label.
+    if (skip && limit > a && (edge <= b || Y(b * k) < T)) continue;
+    const x = Math.min(R, X((low + dy) / k), skip ? X(limit) : R),
+      y = Math.max(T, Y(limit * k));
+    if (x < L || y > B) continue;
+    const at = caption(x, y, k);
+    if (!at && !skip) continue;
     guides.push([
       "path",
       {
         class: "ray",
-        d: parts.map(([from, to]) => `M${X(from)} ${Y(from * k)}L${X(to)} ${Y(to * k)}`).join(" "),
+        d: skip
+          ? `M${X(0)} ${Y(0)}L${start} ${Y(a * k)} M${end} ${Y(b * k)}L${X(far)} ${Y(far * k)}`
+          : `M${X(0)} ${Y(0)}L${x} ${y}`,
         color: inks[index] ?? "currentColor",
         stroke: "currentColor",
         "stroke-dasharray": "5 5",
@@ -232,25 +236,27 @@ export async function draw(
     caps.push(box);
   }
 
-  for (const { x, w, mid, notice } of strips) {
+  if (strip) {
+    // The strip's caption goes down past the bars that cross it. Names and pointers keep off it: below it, the strip is
+    // as free as the rest of the plot.
+    const ys = screen.flatMap((s) => s.bars.filter(crosses).map((bar) => bar.y));
+    while (band.y < B - 250 && ys.some((y) => y > band.y + 8 && y < band.y + 126)) band.y += 8;
+    band.h = 124;
+    band.solid = true;
+    const at = band.y + 68;
     guides.push(
-      ["rect", { x, y: T, width: w, height: h, fill: "currentColor", opacity: 0.05 }],
+      ["rect", { x: start, y: T, width: end - start, height: h, fill: "currentColor", opacity: 0.05 }],
       [
         "g",
         { "font-size": 10 },
-        [
-          [
-            "text",
-            { x: mid, y: T + 68, "text-anchor": "middle", transform: `rotate(-90 ${mid} ${T + 68})`, dy: 3 },
-            notice,
-          ],
-        ],
+        [["text", { x: mid, y: at, "text-anchor": "middle", transform: `rotate(-90 ${mid} ${at})`, dy: 3 }, notice]],
       ],
-      ["path", { d: `M${x} ${T}v${h}m${w} 0v${-h}`, stroke: "currentColor", opacity: 0.48, "stroke-dasharray": "3 3" }],
+      [
+        "path",
+        { d: `M${start} ${T}v${h}M${end} ${T}v${h}`, stroke: "currentColor", opacity: 0.48, "stroke-dasharray": "3 3" },
+      ],
     );
   }
-  // Names keep off the strip's caption. Below it, the strip is as free as the rest of the plot.
-  for (const s of strips) s.h = 124;
   const tenths = (x = 0) => Math.round(10 * x);
   // A name's place is kept from its bag's first mark, so a saved one moves with its bag.
   const mark = (s?: ScreenBag) => [tenths(s?.dots[0]?.x), tenths(s?.dots[0]?.y)] as const;
@@ -299,7 +305,16 @@ export async function draw(
       at = mark(s),
       p = l?.[5]?.map((n, j) => (n + (at[j % 2] ?? 0)) / 10);
     const a: Shape[] = [];
-    for (const { x, y, w, h } of s.bars) {
+    // A bar stops at each side of the break, with slashes between: its length there says nothing.
+    for (const { x, y, w, h } of s.bars.flatMap((bar) =>
+      crosses(bar)
+        ? [
+            { ...bar, w: start - bar.x },
+            { ...bar, x: end, w: bar.x + bar.w - end },
+          ]
+        : [bar],
+    )) {
+      if (x === end) a.push(slashes(y + h / 2));
       // Its rounded end is 3 px past the plot, which clips it: a flat end shows that the bar goes on.
       const from = Math.max(x, L - 3),
         width = Math.min(w - (from - x), R + 3 - from);
@@ -367,8 +382,8 @@ export async function draw(
   ];
   // Three figures tell the two ends apart at the closest zoom.
   const range = (...ends: number[]) => ends.map((n) => +n.toPrecision(3)).join(" to ");
-  /** An end of the view inside an omitted part is spoken as the end of the part that shows. */
-  const shown = (v: number, side: "a" | "b") => strips.find((s) => v > s.a && v < s.b)?.[side] ?? v;
-  const seen = `Bags in view: ${screen.filter((s) => s.active).length}, ${range(shown(left, "b"), shown(edge, "a"))} L${strips.map((s) => `, ${s.notice}`).join("")}, ${range(low / u, (low + dy) / u)} ${imperial ? "lb" : "g"}`;
+  /** An end of the view inside the omitted part is spoken as `side`, the end of the part that shows. */
+  const shown = (v: number, side: number) => (strip && v > a && v < b ? side : v);
+  const seen = `Bags in view: ${screen.filter((s) => s.active).length}, ${range(shown(real(x0), b), shown(edge, a))} L${strip ? `, ${notice}` : ""}, ${range(low / u, (low + dy) / u)} ${imperial ? "lb" : "g"}`;
   return { shapes, screen, packed, plot, unplaced, seen };
 }
