@@ -82,7 +82,8 @@ for (const [width, text, across] of [
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
   });
 
-for (const width of [320, 360, 390])
+// 360 px is the first width with the larger numbers, which need all of it.
+for (const width of [320, 346, 359, 360, 390])
   test(`the home counts have room for three digits each at ${width} px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 844 });
     await page.goto("/");
@@ -103,6 +104,7 @@ for (const width of [320, 360, 390])
     });
     expect(lefts).toBe(3);
     expect(right).toBeLessThanOrEqual(room ?? 0);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
   });
 
 test("the home line-up stays at one scale and switches weight without changing volume or order", async ({ page }) => {
