@@ -361,3 +361,102 @@ test.each([
     site.cleanup();
   }
 });
+
+test.each([
+  ["passes with two pages", 2, true, {}],
+  ["passes with one page", 1, true, {}],
+  ["passes once a page is gone and its address forwards", 1, true, { forwards: true }],
+  ["refuses an answer past the last page", 2, false, { answers: 3 }],
+  ["refuses an answer past a forwarded page", 1, false, { forwards: true, answers: 3 }],
+  ["refuses a numbered page that is not this build's", 2, false, { stale: true }],
+] as const)("a fabric's makers' page %s", async (_, count, passes, fault) => {
+  const {
+    forwards = false,
+    answers = 0,
+    stale = false,
+  } = fault as {
+    forwards?: boolean;
+    answers?: number;
+    stale?: boolean;
+  };
+  const makers = "/fabrics/example-makers";
+  const gone = ["", "/"].map((slash) => `${makers}/page/2${slash} ${makers} 302\n`).join("");
+  const site = minimalSite({ _redirects: forwards ? gone : "" });
+  try {
+    const body = '<main id="backpacks"></main>';
+    const fabrics = ["uhmwpe", "nylon", "polyester", "x-pac", "canvas", "ecopak"].map((id) => `backpacks/${id}`);
+    const numbered = Array.from({ length: count - 1 }, (_, i) => `${makers.slice(1)}/page/${i + 2}`);
+    for (const path of ["index", "bags", "backpacks", ...fabrics, "bags/aer-city-pack-2", "fabrics/ultra"])
+      writeTree(site.root, { [`${path}.html`]: body });
+    for (const path of [makers.slice(1), ...numbered]) writeTree(site.root, { [`${path}.html`]: body });
+    const seen: string[] = [];
+    const run = smoke(
+      site.root,
+      "https://example.com",
+      async (url) => {
+        seen.push(url.pathname);
+        if (url.pathname === `${makers}/page/${answers}`) return new Response(null);
+        if (forwards && url.pathname.startsWith(`${makers}/page/2`))
+          return new Response(null, { status: 302, headers: { location: `${makers}${url.search}` } });
+        if (!existsSync(join(site.root, `${url.pathname === "/" ? "index" : url.pathname}.html`)))
+          return new Response(null, { status: 404 });
+        const headers = new Headers({ "x-robots-tag": "noindex" });
+        for (const line of MINIMAL_HEADERS.split("\n").filter((line) => line.startsWith("  ")))
+          headers.set(line.slice(2, line.indexOf(":")), line.slice(line.indexOf(":") + 2));
+        return new Response(stale && url.pathname.includes("/page/") ? "old" : body, { headers });
+      },
+      "",
+    );
+    if (!passes) return await expect(run).rejects.toThrow();
+    expect(await run).toBe(forwards ? 2 : 0);
+    expect(seen.at(-1)).toBe(`${makers}/page/${forwards ? 3 : count + 1}`);
+  } finally {
+    site.cleanup();
+  }
+});
+
+test.each([
+  ["/fabrics/example-makers/page/2", "/fabrics/example-makers"],
+  ["/bags/page/2", "/bags"],
+  ["/backpacks/page/2", "/backpacks"],
+  ["/backpacks/compare", "/backpacks"],
+])("main's redirect from %s may go only once this build has that page", async (from, to) => {
+  const body = '<main id="backpacks"></main>';
+  const fabrics = ["uhmwpe", "nylon", "polyester", "x-pac", "canvas", "ecopak"].map((id) => `backpacks/${id}`);
+  const pages = ["index", "bags", "backpacks", ...fabrics, "bags/aer-city-pack-2", "fabrics/ultra", to.slice(1)];
+  const slashed = (url: URL) => ({ status: 307, headers: { location: `${url.pathname.slice(0, -1)}${url.search}` } });
+  const run = async (more: string[], slash: (url: URL) => ResponseInit = slashed) => {
+    const site = minimalSite({ _redirects: "" });
+    try {
+      for (const path of [...pages, ...more]) writeTree(site.root, { [`${path}.html`]: body });
+      return await smoke(
+        site.root,
+        "https://example.com",
+        async (url) => {
+          if (url.pathname === `${from}/`) return new Response(null, slash(url));
+          if (!existsSync(join(site.root, `${url.pathname === "/" ? "index" : url.pathname}.html`)))
+            return new Response(null, { status: 404 });
+          const headers = new Headers({ "x-robots-tag": "noindex" });
+          for (const line of MINIMAL_HEADERS.split("\n").filter((line) => line.startsWith("  ")))
+            headers.set(line.slice(2, line.indexOf(":")), line.slice(line.indexOf(":") + 2));
+          return new Response(body, { headers });
+        },
+        both((slash) => `${from}${slash} ${to} 302\n`),
+      );
+    } finally {
+      site.cleanup();
+    }
+  };
+  // The old address with a slash must still lead to the page, query and all.
+  expect(await run([from.slice(1)])).toBe(1);
+  for (const slash of [
+    () => ({ status: 404 }),
+    () => ({ status: 200 }),
+    () => ({ status: 307, headers: { location: from } }),
+    ({ search }: URL) => ({ status: 307, headers: { location: `${to}${search}` } }),
+  ])
+    await expect(run([from.slice(1)], slash)).rejects.toThrow("redirect 1 failed");
+  await expect(run([])).rejects.toThrow("missing short-address redirect from main");
+  // Another page of the same list does not stand in for it.
+  await expect(run([`${to.slice(1)}/page/3`])).rejects.toThrow("missing short-address redirect from main");
+});
