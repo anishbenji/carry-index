@@ -225,15 +225,14 @@ features:
     applies_to:
       - alpaka-7ven-messenger-16-decade-edition-840d-ballistic-nylon
   - id: alpaka-7ven-messenger-16-decade-edition-feature-4
-    text: Besides the outside bottle pockets, there is another one inside the bag.
+    text: There is also a bottle pocket inside the bag.
     scope: design
     status: approved
     sources:
       - alpaka-7ven-messenger-16-decade-edition
-      - gear-diary-alpaka-7ven-messenger-16-decade-edition
     applies_to:
       - alpaka-7ven-messenger-16-decade-edition-840d-ballistic-nylon
-    checked: 'ALPAKA lists a water bottle pocket for bottles up to 8 cm wide, and its photo shows a bottle standing inside the bag. Gear Diary found the matching bottle pockets on each side. Both pages read in a normal browser on 31 Dec 2026.'
+    checked: 'ALPAKA lists a water bottle pocket for bottles up to 8 cm wide, and its photo shows a bottle standing inside the bag. Page read in a normal browser on 31 Dec 2026.'
 claims:
   - id: a7md-pro-1
     kind: pro
