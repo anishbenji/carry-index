@@ -119,7 +119,8 @@ export function sharingCards(app: string, pages: readonly PageSpec[], pictures: 
     if (
       page.kind === "notFound" ||
       (page.kind === "backpacks" && page.fallback) ||
-      (page.kind === "bags" && page.number)
+      (page.kind === "bags" && page.number) ||
+      spec.sharing !== undefined
     )
       continue;
     const linked = linkedBag(page, pictureOf);

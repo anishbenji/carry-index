@@ -31,12 +31,13 @@ export const fabricLists = (models: readonly PublicModel[]) => {
   })).filter((list) => list.models.length > 0);
 };
 
-/** The links between a list's numbered pages, and the button beside its count that asks again for bags that did not load. */
-export const PAGE_LINKS_CSS =
-  ".dir-count .controls{margin:-.75rem 0}" +
+/** The links between numbered pages. */
+export const NUMBERED_LINKS_CSS =
   "[data-pages]{display:flex;flex-wrap:wrap;align-items:center;margin:1rem 0;border-block:1px solid var(--l);padding:.5rem 0}" +
   "[data-pages] a{padding:.5rem .75rem;border-inline-start:1px solid var(--l)}[data-pages] a:first-child{border:0}" +
   "[data-pages] [aria-current]{font-weight:750;text-decoration:none;background:var(--f)}";
+/** The same on a list, and the button beside its count that asks again for bags that did not load. */
+export const PAGE_LINKS_CSS = `.dir-count .controls{margin:-.75rem 0}${NUMBERED_LINKS_CSS}`;
 /** The same on `/bags`, whose links have no `.bpacks` around them to set the space above. They go while a filter is on. */
 export const BAGS_PAGE_LINKS_CSS = `${PAGE_LINKS_CSS}[data-pages]{margin-top:calc(.735rem + .46vw)}[data-pages][hidden]{display:none}`;
 
