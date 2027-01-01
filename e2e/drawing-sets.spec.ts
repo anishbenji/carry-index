@@ -18,6 +18,8 @@ const FRONT = "/bags/example-front-pouch";
 const DUFFEL = "/bags/example-cinch-duffel";
 /** A pack drawn by its side alone at each volume its zips open to. */
 const ZIP = "/bags/example-zip-pack";
+/** A duffel in two depths whose back is drawn lying down. */
+const FLAT = "/bags/example-flat-duffel";
 const TYPES: Readonly<Record<string, string>> = {
   ".css": "text/css",
   ".html": "text/html; charset=utf-8",
@@ -255,6 +257,51 @@ test("a bag's expanded sides come last, smallest first, as tall as its own side,
   expect([...asked].filter((code) => /^example-zip-/.test(code))).toEqual([]);
 });
 
+test("a back that lies down is as wide as the front, and its upright line as long as the bag is deep", async ({
+  page,
+}) => {
+  await serve(page);
+  const measured = (scope: string) =>
+    page.locator(scope).evaluate((panel) => {
+      const box = (selector: string) => {
+        const shown = [...panel.querySelectorAll(selector)].find((el) => el.checkVisibility());
+        if (!shown) throw new Error(`no ${selector}`);
+        const { width, height, bottom } = shown.getBoundingClientRect();
+        return { width, height, bottom };
+      };
+      const label = [...panel.querySelectorAll<HTMLElement>(".view-back .dh")].find((el) => el.checkVisibility());
+      return {
+        front: box(".view-front img"),
+        back: box(".view-back img"),
+        across: box(".view-back .dw span svg"),
+        up: box(".view-front .dh > span"),
+        line: box(".view-back .dh > span"),
+        label: label?.textContent.replace(/\s+/g, " "),
+      };
+    });
+  const drawn = async (scope: string, deep: number, at: string) => {
+    const { front, back, across, up, line, label } = await measured(scope);
+    expect(label, at).toBe(`${deep / 10} cm deep`);
+    // One scale for every line: 600 mm across, 300 mm up the front and the depth up the back.
+    const mm = across.width / 600;
+    expect(Math.abs(up.height - 300 * mm), `${at}: the front's height line`).toBeLessThanOrEqual(1);
+    expect(Math.abs(line.height - deep * mm), `${at}: the back's depth line`).toBeLessThanOrEqual(1);
+    expect(Math.abs(back.width - front.width), `${at}: as wide as the front`).toBeLessThanOrEqual(1.5);
+    expect(Math.abs(back.height - 280 * mm), `${at}: drawn 280 mm deep`).toBeLessThanOrEqual(1);
+    expect(Math.abs(line.bottom - back.bottom), `${at}: the line on the bag's lower edge`).toBeLessThanOrEqual(1);
+    expect(await sideways(page), at).toBe(0);
+  };
+  for (const width of [320, 390, 900, 1280]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto(FLAT);
+    await drawn("div.card .draw", 280, `page at ${width} px`);
+    await page.locator('div.card .bsw input[value="2"]').check();
+    await drawn("div.card .draw", 240, `the slimmer version at ${width} px`);
+    await page.goto("/pouches");
+    await drawn('[data-model="example-flat-duffel"] .draw', 280, `card at ${width} px`);
+  }
+});
+
 test("the full-size viewer holds the chosen version's drawings, named, and gives focus back to the one last seen", async ({
   page,
 }) => {
@@ -327,7 +374,7 @@ test("each size of an expanding bag has its own airline results", async ({ page 
 
 test("pages with several drawing sets have no accessibility problems", async ({ page }) => {
   await serve(page);
-  for (const path of [ROLL, PLAIN, POUCH, FRONT, DUFFEL, ZIP, "/backpacks", "/pouches"]) {
+  for (const path of [ROLL, PLAIN, POUCH, FRONT, DUFFEL, ZIP, FLAT, "/backpacks", "/pouches"]) {
     await gotoReady(page, path);
     expect((await new AxeBuilder({ page }).analyze()).violations, path).toEqual([]);
   }

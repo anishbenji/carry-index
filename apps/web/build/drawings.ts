@@ -1294,6 +1294,22 @@ export function loadDrawings(
           );
         set.iso.body = isoBody;
       }
+      const lying = measured.back?.upright ? measured.back : undefined;
+      if (set.back && lying)
+        try {
+          // The bag's height says nothing of this view, so it is drawn as wide as the front.
+          if (!isWide)
+            throw new Error("a back drawn lying down needs the front's left and right edges in measures.json");
+          if (published.length && !published.some(Boolean))
+            throw new Error("its upright line is the bag's depth, and the bag publishes no size");
+          checkBodyEdges(measured.front);
+          checkBodyEdges(lying);
+          const width = (lying.right ?? 0) - (lying.left ?? 0);
+          set.back.scale = (set.back.height * (set.front.aspect ?? 1)) / width;
+          set.back.upright = lying.upright;
+        } catch (error) {
+          throw new Error(`${drawingFile(code, "back")}: ${error instanceof Error ? error.message : String(error)}`);
+        }
       const { front, side: profile, back, iso: perspective, ...extra } = set;
       const drawn: DrawingSet = profile
         ? { front, side: profile, ...(back && { back }), ...(perspective && { iso: perspective }), ...extra }

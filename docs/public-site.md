@@ -158,6 +158,9 @@ corner of its frame: its `top`, `bottom` and `middle`. The front of a bag wider 
 zip pulls, cords and hip belts don't. Where the front of a bag wider than tall is more than 12 % off a version's published proportions, compare it with
 its photo, then record the version and the reason: `"proportions": { "versions": ["<version's slug>"], "reason": "…" }`. A test stops on a version left out and on one
 that doesn't need it. `packages/schema/src/drawing-measures.ts` says what each figure is. The file is written by hand and isn't published.
+Some duffels have their shoulder straps on the base or the top, so their back is drawn lying down. Its `back` then also has `"upright": "depth"`, `left` and `right`,
+and the front has its `left` and `right` too. That back is drawn as wide as the front, and its upright line is as long as the bag is deep and says so, as in
+"31 cm deep". Each version shows its own depth. The build stops where the bag publishes no size.
 Each view's `of` marks the raw drawing and frame that were measured; `prepare-cli.ts` prints it. After a redraw or a new frame, the build stops until the
 view is measured again. It also stops on an approved front, side or back with no figures, a body upside down or outside its frame, a set without a
 `measures.json`, and one in a folder no record names. The width, depth and height lines are as long as the sizes they state.

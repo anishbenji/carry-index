@@ -115,6 +115,10 @@ export const drawnBuilds = (set: PageSet | undefined, builds: readonly PublicBui
 /** The height `viewSize` takes for one of the views `drawnSize` sized. */
 export const drawnHeight = (view: string, size: DrawnSize): number => (view === "iso" ? size.isoPx : size.bodyPx);
 
+/** How long the upright line of a front or a back is for a version, in px: its height, or its depth for a back lying down. */
+export const uprightPx = (drawing: Drawing, size: DrawnSize, build: Pick<PublicBuild, "dimensionsMm">): number =>
+  drawing.upright ? Math.round((build.dimensionsMm?.depth ?? 0) * (size.pxPerMm ?? 0)) : size.linePx;
+
 /**
  * Throws where a set, drawn on a list for one of its published `sizes`, has a view wider than a phone's row shows whole,
  * or a body longer than its class's limit allows, as a family's exception could make it.

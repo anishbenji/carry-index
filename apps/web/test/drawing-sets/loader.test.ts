@@ -6,8 +6,10 @@ import { join } from "node:path";
 import type { PublicModel } from "@cj/schema";
 import { afterAll, beforeAll, expect, it } from "vitest";
 import { loadDrawings } from "../../build/drawings.ts";
+import { drawnSize, viewSize } from "../../src/drawing-scale.ts";
+import type { Drawing, DrawingSet } from "../../src/drawings.ts";
 import { changed } from "../drawing-tables.ts";
-import { LEVELS_BAG, ONE_SET_BAGS, SET_BAGS, STATE_BAG } from "./bags.ts";
+import { FLAT_BAG, LEVELS_BAG, ONE_SET_BAGS, SET_BAGS, STATE_BAG } from "./bags.ts";
 import { madeUpTables, writeDrawings } from "./inputs.ts";
 
 const [pack, , pouch] = SET_BAGS as [PublicModel, PublicModel, PublicModel];
@@ -171,6 +173,44 @@ it("holds an expanded side with an open view beside it to the same height", () =
     open: [expect.objectContaining({ label: "Inside" })],
   });
   expect(() => chosen(model, { "example-zip-52l": { length: 499, reason: "Made up." } })).toThrow(/must be 500,/);
+});
+
+it("draws a back that lies down as wide as the front, whatever units it is drawn in", () => {
+  const set = load(FLAT_BAG).sets["example-flat-duffel"] as DrawingSet;
+  expect(set.back?.upright).toBe("depth");
+  const size = { height: 300, width: 600 };
+  const { bodyPx } = drawnSize(set, size);
+  const [front, back] = [set.front, set.back as Drawing].map((view) => viewSize(view, bodyPx));
+  // 600 by 300 mm and 600 by 280 mm, 600 mm being 192 px.
+  expect([front, back]).toEqual([
+    { width: 192, height: 96 },
+    { width: 193, height: 90 },
+  ]);
+  const standing = { "example-flat": { back: { ...tables.measures["example-flat"]?.back, upright: undefined } } };
+  const { sets } = loadDrawings(dir, [FLAT_BAG], { ...tables, measures: changed(tables.measures, standing) });
+  const upright = (sets["example-flat-duffel"] as DrawingSet).back;
+  expect([upright?.scale, upright?.upright]).toEqual([1, undefined]);
+});
+
+it("stops on a back that lies down without a size, the front's edges or edges either side of its middle", () => {
+  const { front, back } = tables.measures["example-flat"] ?? {};
+  const loaded = (dimensionsMm: object | null, measures: object = {}) => {
+    const builds = FLAT_BAG.builds.map((build) => ({ ...build, dimensionsMm }));
+    return () =>
+      loadDrawings(dir, [{ ...FLAT_BAG, builds } as PublicModel], {
+        ...tables,
+        measures: changed(tables.measures, { "example-flat": measures }),
+      });
+  };
+  const size = { height: 300, width: 600, depth: 280 };
+  expect(loaded(size)).not.toThrow();
+  expect(loaded(null)).toThrow(/example-flat-sketch-back\.svg: its upright line is the bag's depth, .*no size/);
+  // Only a bag wider than tall needs its front's edges for anything else.
+  const tall = { ...size, height: 700 };
+  expect(loaded(tall, { front: { ...front, left: undefined, right: undefined } })).toThrow(
+    /example-flat-sketch-back\.svg: .*front's left and right edges/,
+  );
+  expect(loaded(size, { back: { ...back, left: 100 } })).toThrow(/example-flat-sketch-back\.svg: .*measure both again/);
 });
 
 it("draws the expanded side of a bag wider than tall as tall as the bag's own, to a fraction of a millimetre", () => {
