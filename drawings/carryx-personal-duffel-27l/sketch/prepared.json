@@ -1,0 +1,32 @@
+{
+  "carryx-personal-duffel-27l-sketch-back.svg": {
+    "raw": "0534de70f54628c064805112e1ef57e86bee8c52bef14345ccd01b375a9961e2",
+    "frame": [0, 0, 1032, 876],
+    "grid": 1,
+    "file": "6dae7fc8d13e4b6ba607af7de400c1027abd88872a6c4dd0a8027afccf9a9e5a"
+  },
+  "carryx-personal-duffel-27l-sketch-front.svg": {
+    "raw": "a5b84656a72237b6949e1f56f8fcb8a19942ea73e223fd986f5a23d275528ae6",
+    "frame": [0, 0, 945, 833],
+    "grid": 1,
+    "file": "97ba53b5cda1b61c29f8ad28ef7b661e0bbcb585ae6160dddaecf2689611aabb"
+  },
+  "carryx-personal-duffel-27l-sketch-iso.svg": {
+    "raw": "f766ee46627b8e12f094f82da0b014f51d69a888524adfeb05186e09e1daa15b",
+    "frame": [0, 0, 922, 1035],
+    "grid": 1,
+    "file": "1e1597c1141485b4df8758eae2b19e26a47a858cc96594f9cebea51fe40b5fdd"
+  },
+  "carryx-personal-duffel-27l-sketch-open.svg": {
+    "raw": "6cc249f1e00a741e1caf0a274030591ce594163b727fb6bc70e3581429193737",
+    "frame": [0, 0, 1160, 768],
+    "grid": 1,
+    "file": "8e695b6159768b0e0e6c4069290dd56ed054fd40ab1dab01ffb2627a9533d3e5"
+  },
+  "carryx-personal-duffel-27l-sketch-side.svg": {
+    "raw": "98237f7a09510bec4b9065cad4ebe02f9ab44aa93fe8f9f5b0c023134bd857cf",
+    "frame": [0, 0, 595, 659],
+    "grid": 1,
+    "file": "4d8ece515de045e3417edbee3219d6bda93ade137f3510aeac419409319bdc15"
+  }
+}
