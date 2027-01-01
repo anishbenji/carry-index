@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024" role="img" aria-labelledby="title">
+  <title id="title">Three-quarter messenger line drawing</title>
+  <style>.paper{fill:#f3f5f4}.lines{fill:none;stroke:#1E1E1C;stroke-linecap:round;stroke-linejoin:round}.outline{stroke-width:10.5}.seam{stroke-width:5.5}.detail{stroke-width:3}.stitch{stroke-dasharray:9 9}.tight{stroke-dasharray:6 6}</style>
+  <rect class="paper" width="1024" height="1024"/>
+  <g class="lines">
+<g id="ground-shadow">
+    <path fill="#1E1E1C" stroke="none" opacity=".11" d="M150 799Q143 758 284 708L761 543Q947 586 849 668L403 855Q259 926 150 799Z"/>
+    <path class="detail" opacity=".46" d="M353 866L540 792M563 783L618 761M188 830L235 861"/>
+</g>
+<g id="shoulder-webbing">
+    <path class="paper outline" d="M52 599C24 514 60 287 164 217C263 150 363 228 491 169C664 89 757 105 842 259L800 282C729 150 656 145 511 213C369 280 264 202 191 257C104 323 86 522 101 557Q112 585 155 513L187 542Q90 687 52 599Z"/>
+    <path fill="#1E1E1C" stroke="none" opacity=".1" d="M58 606C60 519 80 319 183 245C266 185 364 264 505 200C655 131 738 141 812 276L800 282C729 150 656 145 511 213C369 280 264 202 191 257C104 323 86 522 101 557Q112 585 155 513L187 542Q90 687 58 606Z"/>
+    <path class="detail" d="M58 606C60 519 80 319 183 245C266 185 364 264 505 200C655 131 738 141 812 276"/>
+    <path class="detail stitch" d="M53 542C51 441 88 280 170 226C263 163 364 241 496 179C658 104 750 111 832 264"/>
+    <path class="paper seam" d="M218 189Q218 176 228 175C307 162 376 210 482 161Q491 157 495 166L514 210Q518 219 509 223C402 275 305 229 232 242Q222 243 221 233Z"/>
+    <path class="detail stitch" d="M229 185C307 172 381 219 486 171L504 214C395 264 305 219 231 232Z"/>
+    <path class="paper seam" d="M774 238L826 207Q834 202 840 212L876 310L813 319Z"/>
+    <path class="detail" d="M782 248L842 217M796 257L848 228"/>
+</g>
+<g id="gusset">
+    <path class="paper outline" d="M147 465Q145 417 186 401L720 261Q759 249 795 271L880 310Q900 319 896 359L875 610Q873 644 843 657L356 851Q325 865 295 847L183 774Q164 761 163 735Z"/>
+    <path fill="#1E1E1C" stroke="none" opacity=".06" d="M147 465Q145 417 186 401L313 462Q287 478 290 535L304 812Q306 846 330 856L295 847L183 774Q164 761 163 735Z"/>
+    <path class="seam" d="M330 856Q306 846 304 812L290 535Q287 478 313 462"/>
+    <path class="detail stitch" d="M305 849Q290 837 289 807L282 647"/>
+    <path class="seam" d="M303 795L878 575"/>
+    <path class="detail stitch" d="M304 808L876 588"/>
+    <path class="detail" d="M169 752L220 699L289 813M220 699L212 552"/>
+    <path class="paper seam" d="M159 602Q221 651 281 667L288 823L183 757Q174 751 173 736Z"/>
+    <path class="detail stitch" d="M161 617Q220 667 282 680"/>
+    <path class="detail" d="M193 657L198 766M253 693L258 796"/>
+</g>
+<g id="flap">
+    <path fill="#1E1E1C" stroke="none" opacity=".12" d="M303 668L891 469Q890 510 857 525L360 711Q315 731 303 668Z"/>
+    <path class="paper outline" d="M164 414Q174 399 204 393L715 251Q748 242 784 256L869 290Q916 307 910 356L896 462Q892 501 854 514L361 694Q301 717 293 662L274 513Q269 464 239 450Z"/>
+    <path fill="#1E1E1C" stroke="none" opacity=".06" d="M164 414Q174 399 204 393L715 251Q748 242 784 256L869 290Q843 283 811 293L327 434Q278 449 278 504Q268 463 239 450Z"/>
+    <path class="seam" d="M278 514Q273 451 327 434L811 293Q843 283 869 290"/>
+    <path class="detail stitch" d="M293 511Q289 462 333 448L817 306Q903 283 896 356L881 460Q878 490 848 501L356 680Q311 697 307 657Z"/>
+</g>
+<g id="near-strap">
+    <path class="paper seam" d="M165 484L225 513L229 591L172 560Z"/>
+    <path class="detail" d="M176 510L220 577M217 530L179 554"/>
+    <path class="paper seam" d="M154 472Q150 455 165 462L220 489Q231 494 231 508L230 529L160 496Z"/>
+    <path class="paper outline" d="M53 602Q80 623 121 536L169 466L211 488L162 564Q89 681 53 602Z"/>
+    <path class="detail stitch" d="M77 616Q106 599 133 539L149 511"/>
+    <path class="paper seam" d="M134 496L148 472L199 499L185 523Z"/>
+    <path class="detail" d="M141 484L192 511"/>
+</g>
+<g id="closures">
+<g transform="translate(420 658)">
+    <path class="paper seam" d="M-20 -78L20 -92V69L-20 85Z"/>
+    <path class="detail" d="M-16 -68L16 -48M15 -79L-15 -37M-20 -34L20 -47M-20 70L20 54"/>
+    <path class="detail tight" d="M-12 75L13 65"/>
+    <path class="paper seam" d="M-27 -24Q-27 -31 -21 -33L21 -47Q27 -49 27 -42V12Q27 19 21 21L-21 36Q-27 38 -27 31Z"/>
+    <path class="seam" d="M-27 0L27 -18M-27 21L27 2"/>
+    <path fill="#1E1E1C" stroke="none" opacity="1" d="M-26 1L-17 -2V17L-26 20ZM17 -14L26 -17V2L17 5Z"/>
+    <path class="paper detail" d="M-16 -23L16 -34V-24L-16 -13Z"/>
+</g>
+<g transform="translate(773 530) scale(.93)">
+    <path class="paper seam" d="M-20 -78L20 -92V69L-20 85Z"/>
+    <path class="detail" d="M-16 -68L16 -48M15 -79L-15 -37M-20 -34L20 -47M-20 70L20 54"/>
+    <path class="detail tight" d="M-12 75L13 65"/>
+    <path class="paper seam" d="M-27 -24Q-27 -31 -21 -33L21 -47Q27 -49 27 -42V12Q27 19 21 21L-21 36Q-27 38 -27 31Z"/>
+    <path class="seam" d="M-27 0L27 -18M-27 21L27 2"/>
+    <path fill="#1E1E1C" stroke="none" opacity="1" d="M-26 1L-17 -2V17L-26 20ZM17 -14L26 -17V2L17 5Z"/>
+    <path class="paper detail" d="M-16 -23L16 -34V-24L-16 -13Z"/>
+</g>
+</g>
+  </g>
+</svg>

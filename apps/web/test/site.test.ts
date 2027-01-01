@@ -252,13 +252,13 @@ describe("sharing images", () => {
   });
 
   it("shows a list's own drawing, and the site's on a list without one", () => {
-    const types = ["backpack", "sling", "pouch", "tote", "duffel"] as const;
+    const types = ["backpack", "sling", "pouch", "tote", "duffel", "messenger"] as const;
     const models = types.map((category) => ({ ...model, category, slug: `example-${category}` }));
     const drawings = Object.fromEntries(models.map(({ slug }) => [slug, { front: iso, side: iso, iso }]));
     const pages = sitePages({ ...CATALOGUE, models, listing: [] }, drawings);
     const totes = pages.find(({ file }) => file === "totes.html");
     if (totes?.page.kind !== "backpacks" || !totes.page.group) throw new Error("no totes page");
-    const group = { ...totes.page.group, types: ["messenger"] as const };
+    const group = { ...totes.page.group, types: ["satchel"] as const };
     const other = { ...totes, file: "other.html", page: { ...totes.page, group } };
     const { cards } = sharingCards(app, [...pages, other], new Map([[iso.src, "<svg/>"]]));
     const picture = (page: string) => {
@@ -270,6 +270,7 @@ describe("sharing images", () => {
       ["pouches.html", "bag-pouch-paper.svg"],
       ["totes.html", "bag-tote-paper.svg"],
       ["duffels.html", "bag-duffel-paper.svg"],
+      ["messengers.html", "bag-messenger-paper.svg"],
       ["other.html", "bag-site-paper.svg"],
       ["backpacks.html", "bag-site-paper.svg"],
     ] as const)

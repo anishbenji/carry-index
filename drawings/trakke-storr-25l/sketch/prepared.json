@@ -1,0 +1,38 @@
+{
+  "trakke-storr-25l-sketch-back.svg": {
+    "raw": "fec2e51f4c260b0d40ff1fa76a0074c53ca1ace372ee82fb1556b58d5fdba0ad",
+    "frame": [3, 3, 386, 441],
+    "grid": 1,
+    "file": "42230bd4ab37bf38a3b7d180f8da2fe7509e364520c40f62944b0bbd94d90c8a"
+  },
+  "trakke-storr-25l-sketch-front.svg": {
+    "raw": "7c849e14156db3cd4cf7455731cba2fbf676be5f13d19aec542b52dc398cb740",
+    "frame": [220, 380, 580, 830],
+    "grid": 1,
+    "file": "02d576b31bbf0cdb26cd11d8d8cfda53c74dca339d3db7cb14d3b7b0dc21b11d"
+  },
+  "trakke-storr-25l-sketch-iso.svg": {
+    "raw": "da6b1cc3892d23c2077196eeb6cce7bad699b1d2fd551f64bd713d9893cbd1c2",
+    "frame": [240, 280, 560, 790],
+    "grid": 1,
+    "file": "77c7c94f0ef6789ab5898ce9f376de28ad7b0016ca7ba761806d4bff1694cdf5"
+  },
+  "trakke-storr-25l-sketch-open-2.svg": {
+    "raw": "901fd47f7e7206f1868eb585db23961293726b3070b930b4da3734045493febe",
+    "frame": [10, -55, 1180, 2860],
+    "grid": 1,
+    "file": "09c44c5323997ba9ba58ac9e120eb12600df1628c9b40acd7207a8c151fb19ef"
+  },
+  "trakke-storr-25l-sketch-open.svg": {
+    "raw": "1fd7333b5a0e1c426edde456988c2d8c670a64b328cb7e3bccd669aab093be17",
+    "frame": [75, 120, 825, 1230],
+    "grid": 1,
+    "file": "64a3e9a3696794c24aa06ccb27170cd7166126734ddc332839190b0a1ae44d71"
+  },
+  "trakke-storr-25l-sketch-side.svg": {
+    "raw": "75e8a27ba96979a51dd63dc3e4c4c2a1d659d0ba56aa068d02c1e50e43322f9e",
+    "frame": [408, 400, 496, 790],
+    "grid": 1,
+    "file": "0771e67609c0134d94913c17823e755abed374d3e8e318a47758403d0fbd04af"
+  }
+}
