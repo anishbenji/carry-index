@@ -3426,6 +3426,13 @@ describe("pagesToMeasure", () => {
         lead: "text",
         listing: true,
       });
+      writeFileSync(join(site, "messengers.html"), "");
+      expect(pagesToMeasure(true, [], undefined, site).at(-1)).toEqual({
+        name: "messengers",
+        path: "/messengers",
+        lead: "text",
+        listing: true,
+      });
       mkdirSync(join(site, "journal"));
       writeFileSync(join(site, "journal", "example-post.html"), "");
       const pages = pagesToMeasure(false, [], journalPost(site));
