@@ -353,10 +353,10 @@ it("says a zoomed view that ends in the omitted part ends where the marks do", a
   expect(await seen(strip)).toContain(`, ${to} to `);
 });
 
-it("leaves a gap worth just under 15 % at the same scale as the rest of the chart", async () => {
-  // At 77 L it is worth 15.7 %, which chart-break.test.ts holds.
+it("leaves a gap worth just under 18 % at the same scale as the rest of the chart", async () => {
+  // At 79 L it is worth 18.8 %, which chart-break.test.ts holds.
   const bags = records(
-    [10, 20, 30, 40, 50, 60, 76].map((l, i) => [`bag-${i}`, "Bag", "Bag", 0, [[l, 900, 0, "2 lb"]]]),
+    [10, 20, 30, 40, 50, 60, 78].map((l, i) => [`bag-${i}`, "Bag", "Bag", 0, [[l, 900, 0, "2 lb"]]]),
   );
   const result = await draw(
     bags,
@@ -370,7 +370,7 @@ it("leaves a gap worth just under 15 % at the same scale as the rest of the char
     chartScale(bags, "backpacks", true),
   );
   const [a = 0, b = 0, c = 0] = result.screen.map((s) => s.x).slice(-3);
-  expect((c - b) / (b - a)).toBeCloseTo(1.6, 7);
+  expect((c - b) / (b - a)).toBeCloseTo(1.8, 7);
   expect(result.seen).not.toContain("omitted");
 });
 

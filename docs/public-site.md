@@ -111,10 +111,9 @@ the fabric has them. If the bags don't fit, they move to `/fabrics/<id>-makers`.
 - Gaps, gridlines and height come from the bags on the list, never from a typed list. A list of 13 bags or fewer has a
   half-height chart.
 - **A chart has at most one break, in its longest empty stretch of litres,** and only where that makes every other litre at
-  least 15% wider and costs no density line its caption at the three widths the build checks. It starts and ends at whole
+  least 18% wider and costs no density line its caption at the three widths the build checks. It starts and ends at whole
   or half litres. The strip says what it omits, unless bars cross it all the way down, and nothing crosses those words.
-- The density lines run from the densest version to one just past the lightest end of any bar, so an expanded bag can be read
-  against them.
+- Density guides account for the ends of expansion bars. The lightest available guides are 5 g/L and 90 L/lb.
 - The smaller size sets a bag's mark. A level bar leads to the size it expands to, and the axis always runs that far.
 - Every value shown is a round number in the unit shown, never converted from the other unit. A break can start or end at a
   half litre, and the two figures beside it are bags' own volumes.

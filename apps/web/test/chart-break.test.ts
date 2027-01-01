@@ -79,14 +79,14 @@ const tens = [10, 20, 30, 40, 50, 60];
 
 describe("the rule for a break", () => {
   it.each([
-    [76, false],
-    [77, true],
-  ])("needs every other litre to come out at least 15 % wider: a last bag of %i L", (last, broken) => {
+    [78, false],
+    [79, true],
+  ])("needs every other litre to come out at least 18 % wider: a last bag of %i L", (last, broken) => {
     const { from, to, skip, dx, beside } = scaleOf([...tens, last]);
     expect(skip > 0).toBe(broken);
     if (!broken) return expect({ from, beside }).toEqual({ from: 0, beside: [] });
     expect(beside).toEqual([60, last]);
-    expect(scaleOf([...tens, last], false).dx / dx).toBeGreaterThanOrEqual(1.15);
+    expect(scaleOf([...tens, last], false).dx / dx).toBeGreaterThanOrEqual(1.18);
     // Clear of the bag on each side, and worth it after rounding, not only before.
     expect(from).toBeGreaterThan(60);
     expect(to).toBeLessThan(last);

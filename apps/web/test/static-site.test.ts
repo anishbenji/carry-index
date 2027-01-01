@@ -303,7 +303,7 @@ function weighed(list: "backpacks" | "slings" | "pouches" | "totes" | "duffels" 
   }[list];
   return catalogue.models.filter((m) => types.includes(m.category) && m.builds.length > 0);
 }
-it("breaks a chart of the real catalogue in its longest empty stretch alone, and only for 15 % more room", async () => {
+it("breaks a chart of the real catalogue in its longest empty stretch alone, and only for 18 % more room", async () => {
   let charts = 0;
   for (const { file, page } of sitePages(realCatalogue())) {
     if (page.kind !== "backpacks" || !page.models.length || page.fallback) continue;
@@ -323,7 +323,7 @@ it("breaks a chart of the real catalogue in its longest empty stretch alone, and
     expect([beside[0], from, to, beside[1]], `${file}: inside that stretch`).toEqual(
       [beside[0], from, to, beside[1]].sort((a, b) => Number(a) - Number(b)),
     );
-    expect((dx + skip) / dx, `${file}: how much wider every other litre is`).toBeGreaterThanOrEqual(1.15);
+    expect((dx + skip) / dx, `${file}: how much wider every other litre is`).toBeGreaterThanOrEqual(1.18);
   }
   expect(charts).toBeGreaterThan(1);
 });
