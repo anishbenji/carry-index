@@ -208,7 +208,7 @@ claims:
       method: Exact wording matched against the text saved on 1 Jan 2027.
   - id: carryx-personal-duffel-27l-pro-2
     kind: pro
-    text: It makes the most of the personal item size many US airlines allow.
+    text: It makes the most of the personal item size many U.S. airlines allow.
     voice: reviewers
     support: two reviews
     scope: design
