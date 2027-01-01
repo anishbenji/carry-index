@@ -340,6 +340,14 @@ it("draws the sizes of one product at the largest one's scale, and stops on a pr
   const grown = Object.fromEntries(limits(load(two, [pouch, { ...FLAT_BAG, builds: larger }, pack])));
   expect([grown[pouch.slug], grown[FLAT_BAG.slug], grown[pack.slug]]).toEqual([800, 800, 600]);
 
+  // Sizes are told by the product alone, whatever their names.
+  const named = [pouch, FLAT_BAG, pack].map((bag, i) => ({
+    ...bag,
+    name: `Field Messenger ${["Compact", "Full", "16-inch"][i]}`,
+  }));
+  const three = { ...two, "example-roll": "Example Duffel" };
+  expect(new Set(limits(load(three, named)).map(([, limit]) => limit))).toEqual(new Set([600]));
+
   const lone = /example-flat\/sketch\/measures\.json: the "product" "Exmaple Duffel" is on no other bag of its maker/;
   expect(load({ "example-flat": "Exmaple Duffel" })).toThrow(lone);
   expect(load({ ...two, "example-roll": "Example Duffel", "example-flat": "Exmaple Duffel" })).toThrow(lone);

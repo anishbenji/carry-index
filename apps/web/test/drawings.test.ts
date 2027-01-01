@@ -75,14 +75,12 @@ const real = (changes: Parameters<typeof changed>[1]) => ({ ...REAL, measures: c
 
 /** What the owner chose for the bag, in its own set. */
 const chosenFor = (slug: string) => MEASURES[DRAWINGS[slug] ?? ""]?.chosen;
-/**
- * The bags of one maker whose names differ only as its sizes' do: by a volume, a size or a word such as Max.
- */
+/** The bags of one maker whose names differ only as its sizes' do: by a volume, a laptop's inches or a word such as Max. */
 function namedAlike<T extends { brand: string; name: string }>(models: readonly T[]): T[][] {
   const products = new Map<string, T[]>();
   for (const model of models) {
     const name = model.name.replace(
-      /\b(?:\d+(?:\.\d+)?\s?L?|S|M|L|XL|Small|Medium|Large|Max|Mini|Pro|Plus|Camera Edition|V\d)\b/gi,
+      /\b(?:\d+(?:\.\d+)?(?:″|(?:[-\s]inch|\s?L)?\b)|(?:S|M|L|XL|Small|Medium|Large|Compact|Full|Max|Mini|Pro|Plus|Camera Edition|V\d)\b)/gi,
       "",
     );
     const key = JSON.stringify([model.brand, name.replace(/\s+/g, " ").trim()]);
@@ -1041,6 +1039,16 @@ describe("loadDrawings", () => {
     // The maker and the name read the same one after the other.
     const other = named("Example Gear", "Day Pack 40L");
     expect(namedAlike([small, other, large])).toEqual([[small, large], [other]]);
+  });
+
+  it("reads Compact, Full and a laptop's inches as sizes, and no other word", () => {
+    const named = (name: string) => ({ brand: "Example", name });
+    const sizes = ["Compact", "Full", "16-inch", "16 inch", "16″", "14″ 16L", "20L"].map((size) =>
+      named(`Field Messenger ${size}`),
+    );
+    expect(namedAlike(sizes)).toEqual([sizes]);
+    const others = ["Field Messenger Fuller", "Field Messenger Slim", "Field Messenger Inch", "Field Tote Compact"];
+    expect(namedAlike([...sizes, ...others.map(named)])).toHaveLength(1 + others.length);
   });
 
   it("draws the sizes of one product in one class, each no more than 5 % over its class's limit", () => {
