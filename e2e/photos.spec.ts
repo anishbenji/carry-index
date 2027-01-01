@@ -16,6 +16,7 @@ import {
   setDrawings,
   setPanel,
   setsShown,
+  sizeOfSet,
 } from "./drawing-catalogue.ts";
 import { drawingPaint, paintedPixel } from "./drawing-paint.ts";
 import { viewsInRow } from "./drawing-row.ts";
@@ -273,13 +274,21 @@ for (const { widths, name, items: bags } of LABEL_WIDTHS.flatMap((widths) =>
           expect.soft(Math.abs(off), `${context}: ¾ beside the front`).toBeLessThanOrEqual(1.5);
         }
         const ruled = views.filter(({ view }) => view === "front" || view === "back");
-        const lengths = ruled.map(({ ruler }) => ruler?.length);
+        const lying = MEASURES[code]?.back?.upright && ruled.find(({ view }) => view === "back");
+        const lengths = ruled.filter((each) => each !== lying).map(({ ruler }) => ruler?.length);
         if (isState(key))
           expect(
             views.filter(({ ruler }) => ruler),
             `${context}: no height line`,
           ).toEqual([]);
         else expect(new Set(lengths).size, `${context}: every height line one length`).toBe(1);
+        if (lying) {
+          const { mm } = sizeOfSet(key);
+          const deep = (mm?.depth ?? NaN) / (mm?.height ?? NaN);
+          const off = (lying.ruler?.length ?? NaN) - (lengths[0] ?? NaN) * deep;
+          // Both lines are rounded to a whole pixel.
+          expect(Math.abs(off), `${context}: a lying back's depth`).toBeLessThanOrEqual(Math.max(1, 0.5 + deep / 2));
+        }
         for (const { view, ruler, height, overlaps } of views) {
           expect.soft(overlaps, `${context} ${view}: labels off the drawings`).toEqual([]);
           const body = MEASURES[code]?.[view as "front" | "side" | "back"];

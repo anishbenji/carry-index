@@ -50,7 +50,10 @@ function lines({ centres, sizes }: { centres: typeof CENTRES; sizes: typeof SIZE
       const view = rule.closest(".vw");
       const image = view?.querySelector("img");
       const height = draw?.querySelector(".dh");
-      const heights = [...(draw?.querySelectorAll(".dh > span") ?? [])].map((el) => el.getBoundingClientRect().height);
+      // The first is the front's. The upright line of a back that lies down is the bag's depth.
+      const heights = [...(height?.querySelectorAll(":scope > span") ?? [])].map(
+        (el) => el.getBoundingClientRect().height,
+      );
       const line = rule.querySelector(":scope span svg")?.getBoundingClientRect();
       const text = rule.querySelector('[data-i$="in"]');
       if (!draw || !view || !image || !height || !line || !text) throw Error("Incomplete drawing");

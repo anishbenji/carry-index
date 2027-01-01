@@ -6,7 +6,7 @@ import { openingKey } from "../apps/web/src/drawing-sets.ts";
 import type { View } from "../apps/web/src/drawings.ts";
 import { formatCm } from "../apps/web/src/listing-view.ts";
 import { modelSummary } from "../apps/web/src/view.ts";
-import { DRAWINGS, MEASURES } from "../apps/web/test/drawing-tables.ts";
+import { bodyShare, DRAWINGS, MEASURES } from "../apps/web/test/drawing-tables.ts";
 import type { PublicModel } from "../packages/schema/src/public.ts";
 import {
   drawingAt,
@@ -52,6 +52,7 @@ const openingSize = (models: readonly PublicModel[], slug: string): { height: nu
   if (!size) throw new Error(`Missing size for ${slug}`);
   return sizeDrawn(slug, size);
 };
+type PublicSize = PublicModel["builds"][number]["dimensionsMm"] | undefined;
 interface DrawingGeometry {
   src: string | null;
   width: number;
@@ -301,11 +302,15 @@ async function measure(scope: Locator, slug: string): Promise<Measured[]> {
 const reference = (code: string) => (MEASURES[code]?.none?.includes("side") ? "front" : "side");
 const sameRow = (a: Measured, b: Measured) => a.top < b.bottom && b.top < a.bottom;
 
-/** `line` is how tall a height line is over its body (`heightLineShare`). */
-function check(views: Measured[], code: string, where: string, line: number): number {
+/** `size` is the one the set `key` is drawn at. Its depth is the upright line of a back that lies down. */
+function check(views: Measured[], code: string, where: string, key: string, size: PublicSize): number {
+  const share = heightLineShare(key, size);
   for (const m of views) {
     const label = `${where} ${code} ${m.view}`;
     if (m.line) {
+      const lying = m.view === "back" && MEASURES[code]?.back?.upright !== undefined;
+      const deep = lying && size ? size.depth / sizeDrawn(key, size).height : 1;
+      const line = (share * deep) / bodyShare(code, m.view);
       expect(Math.abs(m.line.base - m.base), `${label}: its height line on its body's base`).toBeLessThanOrEqual(1);
       // The line and the body are each rounded to a whole pixel, and a squat body's half pixel counts for more.
       expect(
@@ -327,7 +332,7 @@ function check(views: Measured[], code: string, where: string, line: number): nu
       placed++;
     }
     // Each view's height is rounded to a whole pixel before its zoom.
-    expect(Math.abs(m.body - side.body), `${label}: body height`).toBeLessThanOrEqual(1);
+    expect(Math.abs(m.body - side.body * bodyShare(code, m.view)), `${label}: body height`).toBeLessThanOrEqual(1);
   }
   return placed;
 }
@@ -395,7 +400,7 @@ function checkUnder(views: Measured[], code: string, where: string, most = 1.5, 
 async function checkDrawing(draw: Locator, slug: string, code: string, where: string): Promise<number> {
   const views = await measure(draw.locator(".drawing-strip"), slug);
   expect(drawn(views), `${where} ${code}: the boxed views drawn`).toEqual(boxedViews(slug, ["front", "side", "back"]));
-  const placed = check(views, code, where, heightLineShare(slug, sizeOfSet(slug).mm));
+  const placed = check(views, code, where, slug, sizeOfSet(slug).mm);
   if ((draw.page().viewportSize()?.width ?? 0) >= 900) checkUnder(views, code, where, 1.5, PAGE_ROOM);
   const gaps = await draw.locator(".vw").evaluateAll((views) =>
     views.map((view) => {
@@ -470,7 +475,7 @@ test("each illustrated listing card draws its views in order, bodies on one line
     const mm = build.dimensionsMm && sizeDrawn(key, build.dimensionsMm).height;
     const views = await measure(draw.locator(".drawing-strip"), key);
     expect(drawn(views), `card ${code}: the boxed views drawn`).toEqual(boxedViews(key, ["front", "side", "back"]));
-    placed += check(views, code, "card", heightLineShare(key, build.dimensionsMm));
+    placed += check(views, code, "card", key, build.dimensionsMm);
     const ruler = draw.locator(".dh > span svg").first();
     if (mm && (await ruler.count())) {
       const height = await ruler.evaluate((el) => el.getBoundingClientRect().height);
@@ -503,8 +508,8 @@ for (const width of [320, 359, 375, 390, 393, 430]) {
       if (!code) continue;
       expect(SETS[key], `${key}: a drawing code with no drawing set`).toBeTruthy();
       const draw = page.locator(`#bag-${slug} .draw`);
-      const line = heightLineShare(key, modelSummary(model).versions[0].dimensionsMm);
-      check(await measure(draw.locator(".drawing-strip"), key), code, `${width} px card`, line);
+      const size = modelSummary(model).versions[0].dimensionsMm;
+      check(await measure(draw.locator(".drawing-strip"), key), code, `${width} px card`, key, size);
       const clearance = await draw.locator(".drawing-strip").evaluate((strip) => {
         const bounds = strip.getBoundingClientRect();
         return {
@@ -756,7 +761,7 @@ for (const path of ["/backpacks", LISTING]) {
           const measured = await measure(strip, slug);
           for (const view of ["front", "back"])
             if (recorded.includes(view)) expect(measured.find((m) => m.view === view)?.line, label).toBeDefined();
-          check(measured, code, label, heightLineShare(slug, size));
+          check(measured, code, label, slug, size);
           if (phone) expect(spread(geometry.row), label).toBeLessThanOrEqual(1);
           if (geometry.iso !== undefined)
             expect

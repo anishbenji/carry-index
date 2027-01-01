@@ -226,7 +226,7 @@ export const sizesOf = (models: readonly PublicModel[]) =>
 export const sizeOfSet = (key: string) =>
   sizeOf(key, setPanel(key)?.builds[0] ?? modelSummary(bagOfSet(key)).versions[0]);
 
-/** A height line over the body beside it: a bag wider than tall is drawn by its width, and its line by its height. */
+/** A height line over the front's body: a bag wider than tall is drawn by its width, and its line by its height. */
 export function heightLineShare(key: string, size: { height: number; width: number } | null | undefined): number {
   const aspect = exportedDrawingSets()[key]?.front?.aspect;
   if (!size || !aspect) return 1;
