@@ -190,6 +190,24 @@ it.each([
   }
 });
 
+it("keeps a maker's own inches for the depth of a back lying down, beside a height measured from a drawing", () => {
+  const sizes = {
+    dimensionsMm: { height: 350, width: 550, depth: 323.85 },
+    dimensionsInches: { height: 13.75, width: 21.625, depth: 12.75, converted: false },
+  };
+  const sized = { ...model, builds: model.builds.map((build) => ({ ...build, ...sizes })) };
+  const set = { ...drawing, drawnMm: 300, back: { ...drawing.back, upright: "depth" as const } };
+  for (const Shown of [Card, BagCard]) {
+    const root = document.createElement("div");
+    const dispose = render(() => <Shown model={sized} drawing={set} />, root);
+    const label = (line: string) => root.querySelector(`${line} [data-i]`)?.getAttribute("data-i");
+    expect(label(".view-front .dh")).toBe("11.8\u202fin");
+    expect(label(".view-back .dh")).toBe("12.75\u202fin");
+    expect(label(".view-side .dw")).toBe("12.75\u202fin");
+    dispose();
+  }
+});
+
 /** A drawing's rows of views, each view by its name. */
 const pageRows = (root: Element) =>
   [...root.querySelectorAll(".drawing-strip .dviews")].map((row) =>

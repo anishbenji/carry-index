@@ -734,8 +734,9 @@ function DrawingPanel(props: {
               <div class={`vw view-${key}`}>
                 <div class="im">
                   <Show when={key === "front" || key === "back"}>
+                    {/* Only the height can be ours. A depth stays the maker's own, in the unit they print. */}
                     <DimRule
-                      builds={labelled}
+                      builds={drawing.upright ? props.builds : labelled}
                       multi={props.multi}
                       dim={drawing.upright ?? "height"}
                       kind="dh"
