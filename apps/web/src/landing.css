@@ -90,9 +90,9 @@
 }
 @container counts (width >= 44rem) {
   .counts {
-    grid-template-columns: repeat(6, max-content);
+    grid-template-columns: repeat(4, max-content);
   }
-  .counts > :first-child {
+  .counts > :nth-child(4n + 1) {
     padding-left: 0;
     border: 0;
   }

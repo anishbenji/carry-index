@@ -302,7 +302,7 @@ const CHART_POPUP = /^assets\/popup-[\w-]{8}\.js$/;
 const CHART_FRAME =
   /<div id="vplot" data-src="\/(assets\/weight-chart-[\w-]{8}\.js)" data-json="\/(assets\/weight-chart-[a-f0-9]{8}\.json)"(?: data-integrity="[^"]*" data-details="\/(assets\/chart-details-[a-f0-9]{8}\.json)"(?: data-seal="([^"]*)")?)?/;
 const mayHaveChart = (page: string): boolean =>
-  ["backpacks.html", "slings.html", "pouches.html", "totes.html", "duffels.html"].includes(page) ||
+  ["backpacks.html", "slings.html", "pouches.html", "totes.html", "duffels.html", "messengers.html"].includes(page) ||
   FABRIC_FILE.test(page);
 
 /**
@@ -323,7 +323,7 @@ export function evaluateChartData(siteDir: string): RouteResult {
     const [, , file, popup, seal] = CHART_FRAME.exec(html) ?? [];
     if (!mayHaveChart(page)) {
       lines.push(
-        `chart data: ${page}: only /backpacks, /slings, /pouches, /totes, /duffels and the fabric pages may have a chart: FAIL`,
+        `chart data: ${page}: only /backpacks, /slings, /pouches, /totes, /duffels, /messengers and the fabric pages may have a chart: FAIL`,
       );
       continue;
     }
