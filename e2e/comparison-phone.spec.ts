@@ -32,8 +32,10 @@ for (const path of ["/backpacks/uhmwpe", "/backpacks"]) {
       await table.evaluate((box) => {
         const fabric = box.querySelector("tbody td");
         if (!fabric) throw new Error("No Fabric column");
-        fabric.append(document.createElement("br"), "EPKX450RS");
-        fabric.classList.add("long-word");
+        const code = document.createElement("span");
+        code.className = "long-word";
+        code.textContent = "EPKX450RS";
+        fabric.append(document.createElement("br"), code);
       });
       const failures: string[] = [];
       for (const units of ["metric", "imperial"]) {

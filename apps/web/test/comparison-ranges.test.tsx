@@ -61,10 +61,20 @@ it("marks a fabric with a code too long for the phone table's second column, but
       builds: [{ ...build, shellFabrics: [{ family: "nylon", style }] }],
     })),
     (doc) => {
-      const long = [...doc.querySelectorAll("#table tbody td.long-word")].map((el) => el.textContent);
+      const long = [...doc.querySelectorAll("#table tbody td .long-word")].map((el) => el.textContent);
       expect(long).toEqual(["Madeup ABCX450RS"]);
     },
   );
+});
+
+it("keeps a long fabric code in the rows of a bag's single versions, which the build checks", () => {
+  const shellFabrics = [{ family: "nylon", style: "Madeup ABCX450RS" }];
+  const builds = [version("a", 800, 1.76, { shellFabrics }), version("b", 900, 1.98, { shellFabrics })];
+  listing([{ ...base, builds }], (doc) => {
+    expect(doc.querySelectorAll("template[data-vrows]")).toHaveLength(1);
+    expect(doc.querySelector<HTMLTemplateElement>("template[data-vrows]")?.innerHTML).toContain("long-word");
+    expect(validVersionRows(doc.body.innerHTML)).toBe(true);
+  });
 });
 
 it("keeps flags with the displayed endpoint, including when a metric mark belongs to a different imperial end", () => {

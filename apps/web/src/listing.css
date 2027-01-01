@@ -603,7 +603,7 @@ main > section {
       font-size: 0.78125rem;
     }
     /* A fabric's code of nine letters and digits fits its column whole. */
-    td.long-word {
+    td .long-word {
       font-size: 0.9em;
     }
     .table-scroll :is(th, td) {
