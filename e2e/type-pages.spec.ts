@@ -19,6 +19,13 @@ const LISTS = [
     title: "Duffels and weekenders",
     band: [35, 46],
   },
+  {
+    types: ["messenger", "briefcase"],
+    list: "messengers",
+    name: "Messengers",
+    title: "Messengers and briefcases",
+    band: [10, 20],
+  },
 ] as const;
 const SLINGS = "Slings, crossbodies and hip packs";
 /** The types without a page of their own, whose headings on /bags open another type's list with its Type filter on. */
@@ -26,6 +33,7 @@ const SHARED = [
   { type: "crossbody", id: "crossbodies", name: "Crossbodies", list: "slings", title: SLINGS },
   { type: "hip-pack", id: "hip-packs", name: "Hip packs", list: "slings", title: SLINGS },
   { type: "weekender", id: "weekenders", name: "Weekenders", list: "duffels", title: "Duffels and weekenders" },
+  { type: "briefcase", id: "briefcases", name: "Briefcases", list: "messengers", title: "Messengers and briefcases" },
 ] as const;
 /** The live bags of these types in the order their list opens in. */
 function live(...types: string[]) {
@@ -173,9 +181,7 @@ for (const {
 
 test.describe("without scripts", () => {
   test.use({ javaScriptEnabled: false });
-  test("the Totes, Duffels, Crossbodies, Hip packs and Weekenders headings on /bags still lead to their lists", async ({
-    page,
-  }) => {
+  test("the headings on /bags of types on these lists still lead to them", async ({ page }) => {
     for (const { types, list } of LISTS) {
       await page.goto(bagsPageOf(list));
       await page.locator(`#${list}-h a`).click();

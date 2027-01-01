@@ -291,7 +291,7 @@ const fabricIn = (catalogue: PublicCatalogue, fabric: string): PublicModel[] =>
     .filter((model) => model.builds.length > 0);
 
 /** The bags on a list's weight chart. */
-function weighed(list: "backpacks" | "slings" | "pouches" | "totes" | "duffels") {
+function weighed(list: "backpacks" | "slings" | "pouches" | "totes" | "duffels" | "messengers") {
   const catalogue = realCatalogue();
   if (list === "backpacks") return backpacksIn(catalogue);
   const types: readonly string[] = {
@@ -299,32 +299,37 @@ function weighed(list: "backpacks" | "slings" | "pouches" | "totes" | "duffels")
     pouches: ["pouch"],
     totes: ["tote"],
     duffels: ["duffel", "weekender"],
+    messengers: ["messenger", "briefcase"],
   }[list];
   return catalogue.models.filter((m) => types.includes(m.category) && m.builds.length > 0);
 }
+/** The breaks the owner has decided. A list not here follows the 20 L rule, which weight-draw.test.ts holds. */
+const DECIDED_BREAKS: Readonly<Record<string, readonly [number, number] | null>> = {
+  "backpacks.html": null,
+  "backpacks/canvas.html": null,
+  "backpacks/ecopak.html": null,
+  "backpacks/nylon.html": null,
+  "backpacks/polyester.html": null,
+  "backpacks/uhmwpe.html": [47, 65],
+  "backpacks/x-pac.html": null,
+  "duffels.html": [82, 95],
+  "pouches.html": null,
+  "slings.html": null,
+  "totes.html": [34, 55],
+};
 it("pins the owner's volume breaks on the real catalogue", async () => {
   const breaks: Record<string, [number, number] | null> = {};
   for (const { file, page } of sitePages(realCatalogue())) {
-    if (page.kind !== "backpacks" || !page.models.length || page.fallback) continue;
+    if (page.kind !== "backpacks" || !page.models.length || page.fallback || !(file in DECIDED_BREAKS)) continue;
     const { files, frame } = await weightAssets(page.models, page.group?.scale, page.fabric?.id);
     const {
       scale: { from, skip },
     }: WeightChart = JSON.parse(files.get(frame.url.slice(1)) ?? "");
     breaks[file] = skip ? [from, from + skip + 2] : null;
   }
-  expect(breaks, "Changing a volume break needs the owner's decision. Keep the smaller gap or remove it?").toEqual({
-    "backpacks.html": null,
-    "backpacks/canvas.html": null,
-    "backpacks/ecopak.html": null,
-    "backpacks/nylon.html": null,
-    "backpacks/polyester.html": null,
-    "backpacks/uhmwpe.html": [47, 65],
-    "backpacks/x-pac.html": null,
-    "duffels.html": [82, 95],
-    "pouches.html": null,
-    "slings.html": null,
-    "totes.html": [34, 55],
-  });
+  expect(breaks, "Changing a volume break needs the owner's decision. Keep the smaller gap or remove it?").toEqual(
+    DECIDED_BREAKS,
+  );
 });
 
 it("gives lists of 13 bags or fewer the half-height chart", async () => {
@@ -390,10 +395,12 @@ it.each([
   ["totes", 1082],
   ["duffels", 348],
   ["duffels", 1082],
+  ["messengers", 348],
+  ["messengers", 1082],
 ] as const)("draws the saved labels of the %s chart, and enough of them, at %i drawing pixels", async (list, width) => {
   const models = weighed(list);
   const builds = models.flatMap((m) => m.builds);
-  // Pouches, totes and duffels share the slings' axes and guides.
+  // Every list but the backpacks shares the slings' axes and guides.
   const axes = list === "backpacks" ? list : "slings";
   const { files, frame } = await weightAssets(models, axes);
   const data: WeightChart = JSON.parse(files.get(frame.url.slice(1)) ?? "");
@@ -413,8 +420,9 @@ it.each([
     const guides = guidesFor(axes, imperial ? "L/lb" : "g/L", builds);
     expect(captions.toSorted((a, b) => a - b)).toEqual(guides.toSorted((a, b) => a - b));
     const [low, high] = [Math.min(...values), Math.max(...values)];
-    // One guide lies past each end. Only two may instead pass through the densest mark: slings' 200 and duffels' 50 g/L.
-    const atEdge = (v: number) => (list === "slings" || list === "duffels") && v === (imperial ? low : high);
+    // One guide lies past each end. Slings' 200 and duffels' 50 g/L may instead pass through the densest mark, and so may
+    // one of the messengers', which any new bag can move.
+    const atEdge = (v: number) => ["slings", "duffels", "messengers"].includes(list) && v === (imperial ? low : high);
     // The densest pouch holds under a litre per pound, and no whole number of litres per pound lies past 1.
     const first = list === "pouches" && imperial ? 0 : 1;
     expect(captions.filter((v) => atEdge(v) || (imperial ? v < low : v > high))).toHaveLength(first);
@@ -1031,7 +1039,7 @@ describe("staticSite", () => {
     const pages = [...sources].filter(([file]) => file.endsWith(".html"));
     const lists = pages.flatMap(([file, html]) => (/^[^/]+$/.test(file) && html.includes('id="packs"') ? [file] : []));
     expect(lists.length).toBeGreaterThan(0);
-    const wanted = ["/bags", "/backpacks", "/slings", "/pouches", "/totes", "/duffels"];
+    const wanted = ["/bags", "/backpacks", "/slings", "/pouches", "/totes", "/duffels", "/messengers"];
     expect(new Set(lists.map((file) => `/${file.slice(0, -5)}`))).toEqual(new Set(wanted.slice(1)));
     for (const [file, html] of pages) {
       const nav = /<nav aria-label="Footer">(.*?)<\/nav>/s.exec(html)?.[1] ?? "";
@@ -1076,15 +1084,17 @@ describe("staticSite", () => {
     expect(weekenders?.getAttribute("href")).toBe("/duffels#type=weekender");
     expect(weekenders?.textContent).toBe("Weekenders");
     expect(weekenders?.getAttribute("aria-label")).toBe("Weekenders, on the Duffels and weekenders page");
-    for (const type of ["messengers", "briefcases"]) {
-      expect(bags.querySelector(`#${type}-h`), type).not.toBeNull();
-      expect(bags.querySelector(`#${type}-h a`), type).toBeNull();
-    }
+    expect(bags.querySelector("#messengers-h")?.innerHTML).toBe('<a href="/messengers">Messengers</a>');
+    const briefcases = bags.querySelector("#briefcases-h a");
+    expect(briefcases?.getAttribute("href")).toBe("/messengers#type=briefcase");
+    expect(briefcases?.textContent).toBe("Briefcases");
+    expect(briefcases?.getAttribute("aria-label")).toBe("Briefcases, on the Messengers and briefcases page");
   }, 30_000);
 
   it.each([
     [["tote"], "totes", "Totes", "Totes and totepacks"],
     [["duffel", "weekender"], "duffels", "Duffels", "Duffels and weekenders"],
+    [["messenger", "briefcase"], "messengers", "Messengers", "Messengers and briefcases"],
   ])(
     "lists exactly the live bags of types %s at /%s, reached from /bags, the home page, the sitemap and every footer",
     async (types, list, name, title) => {
@@ -1109,7 +1119,7 @@ describe("staticSite", () => {
       expect(page.querySelector("link[rel=canonical]")?.getAttribute("href")).toBe(`https://carryjournal.com/${list}`);
       expect(sources.get("sitemap.xml")).toContain(`<loc>https://carryjournal.com/${list}</loc>`);
       expect(sources.get("_redirects")).not.toMatch(new RegExp(`^/${list}`, "m"));
-      for (const file of ["index.html", "bags.html", "slings.html", "totes.html", "duffels.html"])
+      for (const file of ["index.html", "bags.html", "slings.html", "totes.html", "duffels.html", "messengers.html"])
         expect(parse(file).querySelector(`footer a[href="/${list}"]`), file).not.toBeNull();
       const count = parse("index.html").querySelector(`.counts a[href="/${list}"]`);
       expect(count?.textContent).toBe(`${live.length} ${name}`);
@@ -1128,6 +1138,7 @@ describe("staticSite", () => {
       ...(pouches ? [["/pouches", "Pouches"]] : []),
       ["/totes", "Totes"],
       ["/duffels", "Duffels"],
+      ["/messengers", "Messengers"],
       ["/bags", "All bags"],
     ]);
     for (const a of links) {
@@ -1410,7 +1421,14 @@ describe("staticSite", () => {
       ["/backpacks", backpacksIn(catalogue)],
       ...combinedListings(catalogue.models).map(({ path, models }) => [path, models] as const),
     ] as const;
-    expect(lists.map(([path]) => path)).toEqual(["/backpacks", "/slings", "/pouches", "/totes", "/duffels"]);
+    expect(lists.map(([path]) => path)).toEqual([
+      "/backpacks",
+      "/slings",
+      "/pouches",
+      "/totes",
+      "/duffels",
+      "/messengers",
+    ]);
     const missing = lists.flatMap(([path, models]) => {
       const builds = models.flatMap((model) => model.builds);
       expect(builds.length, path).toBeGreaterThan(0);
@@ -1636,6 +1654,7 @@ describe("staticSite", () => {
           "pouches.html",
           "totes.html",
           "duffels.html",
+          "messengers.html",
         ].includes(file) ||
           fallback?.[2] === "compare" ||
           (fallback !== null && fallback[1] !== "bags" && numbered(fallback[1] ?? ""))
@@ -1795,7 +1814,7 @@ describe("staticSite", () => {
     // Assert counts/booleans with fixed messages so failures never print page text to public CI logs.
     const failing = pages.filter(([file, html]) => chartReferenceLabelFindings(html, file).length > 0).length;
     expect(failing, "built pages with a chart label that shows a converted value").toBe(0);
-    for (const list of ["backpacks", "slings", "pouches", "totes", "duffels"] as const) {
+    for (const list of ["backpacks", "slings", "pouches", "totes", "duffels", "messengers"] as const) {
       const { files, frame } = await weightAssets(weighed(list), list === "backpacks" ? list : "slings");
       // Without the bags: a name can hold a figure of its own, as in "CIVIC Access Pouch 0.5L".
       const still = (files.get(frame.phone.slice(1)) ?? "").replace(/<g data-point=.*?<\/g>/g, "");
@@ -1934,6 +1953,7 @@ describe("staticSite", () => {
       "home.css",
       "large-list.css",
       "listing.css",
+      "messengers.css",
       "notes.css",
       ...(models.some((m) => m.category === "pouch" && m.builds.length) ? ["pouches.css"] : []),
       "shared.css",
@@ -2247,7 +2267,7 @@ describe("staticSite", () => {
     const setOf = new Map(sets.map((set) => [set.front.src, set]));
     for (const [file, html] of sources) {
       if (
-        !/^(backpacks(\/(uhmwpe|nylon|x-pac|canvas|ecopak))?|slings|pouches|totes|duffels)(\/page\/\d+)?\.html$/.test(
+        !/^(backpacks(\/(uhmwpe|nylon|x-pac|canvas|ecopak))?|slings|pouches|totes|duffels|messengers)(\/page\/\d+)?\.html$/.test(
           file,
         )
       )

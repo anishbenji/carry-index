@@ -100,7 +100,7 @@ const reset = () =>
   [...document.querySelectorAll<HTMLButtonElement>("#facets button")].find((el) => el.textContent === "Reset filters");
 
 it("covers the pages the site has", () => {
-  expect(PAGES).toEqual(["/backpacks", "/slings", "/pouches", "/totes", "/duffels", "/bags"]);
+  expect(PAGES).toEqual(["/backpacks", "/slings", "/pouches", "/totes", "/duffels", "/messengers", "/bags"]);
 });
 
 describe.each(PAGES)("%s", (path) => {
@@ -235,6 +235,7 @@ it("sorts a bag of several versions on /bags by its fabrics, or by the one a fil
 it.each([
   ["/slings", "sling", "crossbody"],
   ["/duffels", "duffel", "weekender"],
+  ["/messengers", "messenger", "briefcase"],
 ] as const)(
   "%s opens from %s's shared type address beside the other filters, and Reset clears the type",
   (path, first, type) => {
