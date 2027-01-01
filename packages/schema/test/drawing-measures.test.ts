@@ -20,6 +20,7 @@ describe("drawingMeasuresSchema", () => {
     expect(passes({ none: ["side", "back"], front: body, iso: { of, length: 21 } })).toBe(true);
     expect(passes({ none: ["side", "back", "iso"], front: body })).toBe(true);
     expect(passes({ none: ["front", "side", "back"] })).toBe(true);
+    expect(passes({ none: ["front", "back", "iso"], side: body })).toBe(true);
   });
 
   it("refuses any other list of views left out", () => {
@@ -28,6 +29,8 @@ describe("drawingMeasuresSchema", () => {
       ["front"],
       ["iso"],
       ["back", "iso"],
+      ["front", "back"],
+      ["front", "iso"],
       ["back", "side"],
       ["side", "iso"],
       ["side", "side"],
@@ -43,6 +46,8 @@ describe("drawingMeasuresSchema", () => {
     expect(refusedAt({ none: ["back"], side: body })).toEqual(["front"]);
     expect(refusedAt({ none: ["back"], ...whole })).toEqual(["back"]);
     expect(refusedAt({ none: ["side"], front: body })).toEqual(["back"]);
+    expect(refusedAt({ none: ["front", "back", "iso"] })).toEqual(["side"]);
+    expect(refusedAt({ none: ["front", "back", "iso"], ...whole })).toEqual(["front", "back"]);
     expect(refusedAt({ none: ["side"], ...whole })).toEqual(["side"]);
     expect(refusedAt({ none: ["side", "back"], front: body, back: body })).toEqual(["back"]);
     expect(refusedAt({ none: ["side", "back", "iso"], front: body, iso: { of, length: 21 } })).toEqual(["iso"]);

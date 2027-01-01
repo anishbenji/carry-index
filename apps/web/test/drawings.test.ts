@@ -922,7 +922,9 @@ describe("loadDrawings", () => {
       const sets = everySet(loaded);
       expect(Object.keys(sets)).toEqual(mapped.map(([key]) => key));
       expect(Object.keys(loaded.states)).toEqual(Object.keys(sets).filter(isState));
-      expect([...pictures.keys()]).toEqual(mapped.map(([key]) => (sets[key]?.iso ?? sets[key]?.front)?.src));
+      // A state's lone side is no picture to share.
+      const pictured = mapped.filter(([key, code]) => !(isState(key) && expectedViews(code).join() === "side"));
+      expect([...pictures.keys()]).toEqual(pictured.map(([key]) => (sets[key]?.iso ?? sets[key]?.front)?.src));
       let count = 0;
       for (const [key, code] of mapped) {
         const extras =
@@ -931,10 +933,10 @@ describe("loadDrawings", () => {
         const set = sets[key];
         const address = (view: View) => servedAddress(files, drawingFile(code, view));
         expect(set?.front?.src).toBe(expectedViews(code).includes("front") ? address("front") : undefined);
-        // Only a state may be a ¾ alone.
+        // Only a state may be a ¾ or a side alone.
         expect(set?.front !== undefined || isState(key)).toBe(true);
         expect(set?.side?.src).toBe(referenceFor(code) === "front" ? undefined : address("side"));
-        expect((set?.front ?? set?.iso)?.width).toBeGreaterThan(0);
+        expect((set?.front ?? set?.iso ?? set?.side)?.width).toBeGreaterThan(0);
         expect(set?.back?.src).toBe(expectedViews(code).includes("back") ? address("back") : undefined);
         expect(set?.iso?.src).toBe(expectedViews(code).includes("iso") ? address("iso") : undefined);
         for (const [i, extra] of extras.entries()) {
@@ -956,7 +958,9 @@ describe("loadDrawings", () => {
         }
       }
       // A sharing card is drawn in the raw drawing's whole frame.
-      const shown = mapped.map(([, code]) => drawingFile(code, expectedViews(code).includes("iso") ? "iso" : "front"));
+      const shown = pictured.map(([, code]) =>
+        drawingFile(code, expectedViews(code).includes("iso") ? "iso" : "front"),
+      );
       expect([...pictures.values()].map(frameless)).toEqual(shown.map((file) => frameless(files.get(file) ?? "")));
       expect([...pictures.values()].map(viewBoxOf)).toEqual(
         shown.map((file) => committedRow(file).frame.map((n) => n * committedRow(file).grid)),
