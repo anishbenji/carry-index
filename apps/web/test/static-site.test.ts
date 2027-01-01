@@ -37,6 +37,7 @@ import {
   formatDate,
   groupReferences,
   referenceName,
+  sectionKey,
 } from "../src/listing-view.ts";
 import { FAMILIES } from "../src/pages.tsx";
 import { panelRules, photoRules } from "../src/photos.ts";
@@ -1176,17 +1177,25 @@ describe("staticSite", () => {
     const STATUS = /(?:^|, )(limited edition|discontinued)(?=, |$)/g;
     const listedOn = new Map<string, string[]>();
     const sections = new Map<string, string[]>();
+    const makersAt = new Map<string, string>();
     for (const [id, family] of Object.entries(families)) {
       // These bags have a page of their own.
       const own = id === "nylon" || id === "x-pac" || id === "ultra" || id === "polyester";
-      const doc = parse(`fabrics/${id}${own ? "-makers" : ""}.html`);
-      const list = [...doc.querySelectorAll(own ? "main h2, main li" : "section:has(> h2#fabric-bags) :is(h3, li)")];
+      // A makers' page is cut into as many numbered pages as its bags need.
+      const docs = [parse(`fabrics/${id}${own ? "-makers" : ""}.html`)];
+      while (own && sources.has(`fabrics/${id}-makers/page/${docs.length + 1}.html`))
+        docs.push(parse(`fabrics/${id}-makers/page/${docs.length + 1}.html`));
+      const list = docs.flatMap((doc) => {
+        const all = [...doc.querySelectorAll(own ? "main h2, main li" : "section:has(> h2#fabric-bags) :is(h3, li)")];
+        const end = all.findIndex((el) => el.id === "fabric-bags");
+        return end === -1 ? all : all.slice(0, end);
+      });
       const makers: string[] = [];
       const rows: { row: string; text: string; label: string | null; before: string; after: string }[] = [];
       for (const el of list) {
-        if (el.id === "fabric-bags") break;
         if (el.tagName !== "LI") {
-          makers.push(el.textContent ?? "");
+          // A maker with more bags than a page holds is named again on the next page.
+          if (makers.at(-1) !== el.textContent) makers.push(el.textContent ?? "");
           continue;
         }
         const style = el.querySelector("strong")?.textContent?.replace(/:$/, "");
@@ -1260,28 +1269,32 @@ describe("staticSite", () => {
       }
       listedOn.set(id, [...new Set(rows.map(({ row }) => row.split(" | ")[2]?.replace(/#.*/, "") ?? ""))]);
       if (!own) continue;
-      for (const h2 of doc.querySelectorAll("main h2:not(#fabric-bags, #sources)")) {
-        const under = rows.filter(({ row }) => row.startsWith(`${h2.textContent} | `));
+      const opened = new Map<string, string>();
+      for (const [at, doc] of docs.entries()) {
+        const path = `/fabrics/${id}-makers${at === 0 ? "" : `/page/${at + 1}`}`;
+        for (const h2 of doc.querySelectorAll("main h2:not(#fabric-bags, #sources)")) {
+          const maker = h2.textContent ?? "";
+          if (!opened.has(maker)) opened.set(maker, `${path}#${h2.id}`);
+        }
+      }
+      for (const [maker, path] of opened) {
+        makersAt.set(sectionKey(id, maker), path);
+        const under = rows.filter(({ row }) => row.startsWith(`${maker} | `));
         const hrefs = under.map(({ row }) => row.split(" | ")[2]?.replace(/#.*/, "") ?? "");
-        sections.set(`/fabrics/${id}-makers#${h2.id}`, hrefs);
+        sections.set(path, hrefs);
       }
       // The note names each maker, and each name opens that maker on the page.
       const links = [...parse(`fabrics/${id}.html`).querySelectorAll("h2:is(#makers, #house) + p a")];
       expect(
         links.map((a) => [a.textContent, a.getAttribute("href")]),
         id,
-      ).toEqual(
-        [...doc.querySelectorAll("main h2:not(#fabric-bags, #sources)")].map((h2) => [
-          h2.textContent,
-          `/fabrics/${id}-makers#${h2.id}`,
-        ]),
-      );
+      ).toEqual([...opened]);
     }
     // A bag page's fabric opens a note that lists the bag, itself or on its makers page, or its maker's section there.
     for (const m of models) {
       for (const b of m.builds) {
         for (const f of b.shellFabrics) {
-          const path = bagFabricPath(f.style, b);
+          const path = bagFabricPath(f.style, b, makersAt);
           const id = path?.match(/^\/fabrics\/([a-z-]+)/)?.[1];
           if (path === undefined || id === undefined) continue;
           const bags = id.endsWith("-makers") ? sections.get(path) : listedOn.get(id);

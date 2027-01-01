@@ -5,7 +5,7 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { inputReader, RepoInputError } from "../../../packages/deploy/src/repo-read.ts";
-import { checkLinks, contentPages, loadContent, SHEETS, withBags } from "../build/notes.ts";
+import { checkLinks, contentPages, loadContent, makerSections, SHEETS, withBags } from "../build/notes.ts";
 import { bagFabricPath, FAMILY_NOTES, fabricNotePath } from "../src/listing-view.ts";
 import { inlineText } from "../src/markdown.ts";
 import { FAMILIES } from "../src/pages.tsx";
@@ -39,19 +39,21 @@ describe("a bag page's fabric names", () => {
   it("only ever link to a fabric note the build makes, at a section it has", () => {
     const grades = ["ULTRA 200X", "ALUULA Graflyte", "DCF"].map((style) => fabricNotePath(style) ?? "");
     const { models } = catalogue();
+    const notes = withBags(articles(), models, true);
+    const sections = makerSections(notes);
     const named = models.flatMap(({ builds }) =>
       builds.flatMap((b) =>
         [...b.shellFabrics, ...(b.secondaryFabrics ?? []), ...(b.baseFabric ? [b.baseFabric] : [])].flatMap(
-          ({ style }) => bagFabricPath(style, b) ?? [],
+          ({ style }) => bagFabricPath(style, b, sections) ?? [],
         ),
       ),
     );
-    for (const page of ["/fabrics/nylon-makers#", "/fabrics/polyester-makers#"]) {
-      const own = named.filter((href) => href.startsWith(page));
+    for (const page of ["/fabrics/nylon-makers", "/fabrics/polyester-makers"]) {
+      const own = named.filter((href) => href.startsWith(page) && href.includes("#"));
       expect(own.length, `makers' own fabrics link to their sections on ${page}`).toBeGreaterThan(0);
     }
     expect(
-      brokenNotes([...FAMILY_NOTES.values(), ...grades, ...named], withBags(articles(), models, true)),
+      brokenNotes([...FAMILY_NOTES.values(), ...grades, ...named], notes),
       "fabric names linking to a missing note",
     ).toBe(0);
     expect(brokenNotes(["/fabrics/nowhere", "/fabrics/uhmwpe#nowhere"]), "the check finds a missing note").toBe(2);

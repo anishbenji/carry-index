@@ -118,7 +118,9 @@ it("has every fabric in the data in each place it should be", () => {
     ),
   );
   const parts = [...articles.values()].filter(({ sheet }) => sheet.parent !== undefined);
-  expect(parts.length, "pages that belong to a fabric note").toBe(4);
+  // A page that is cut into numbered pages counts once; its later pages are checked below like the first.
+  const first = parts.filter(({ numbered }) => numbered === undefined || numbered.number === 1);
+  expect(first.length, "pages that belong to a fabric note").toBe(4);
   for (const { sheet } of parts) {
     const note = [...articles.values()].find((article) => article.sheet.path === sheet.parent);
     expect(linked(note?.blocks ?? []).has(sheet.path), "the article a page belongs to links to it").toBe(true);
