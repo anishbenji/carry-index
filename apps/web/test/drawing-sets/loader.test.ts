@@ -317,6 +317,41 @@ it("stops on a choice in the set of a version or of the size a bag expands to", 
       expect(() => chosen(model, { [code]: choice }), code).toThrow(`${code}: "chosen" in measures.json belongs in`);
 });
 
+it("draws the sizes of one product at the largest one's scale, and stops on a product that is not one", () => {
+  const load = (
+    products: Record<string, string>,
+    bags = [pouch, FLAT_BAG, pack],
+    choices: Record<string, object> = {},
+  ) => {
+    const measures = Object.entries(changed(tables.measures, choices)).map(([code, set]) => {
+      const product = products[code];
+      return [code, product ? { ...set, product } : set] as const;
+    });
+    return () => loadDrawings(dir, bags, { ...tables, measures: Object.fromEntries(measures) });
+  };
+  const limits = (loaded: ReturnType<typeof load>) =>
+    Object.entries(loaded().sets).map(([key, { limit }]) => [key, limit]);
+  const two = { "example-pouch": "Example Duffel", "example-flat": "Example Duffel" };
+  const alone = Object.fromEntries(limits(load({})));
+  expect([alone[pouch.slug], alone[FLAT_BAG.slug], alone[pack.slug]]).toEqual([300, 600, 600]);
+  // The pouch's second set follows it. The pack is no size of theirs.
+  expect(limits(load(two)).map(([, limit]) => limit)).toEqual([600, 600, 600, 600, 600]);
+  const larger = FLAT_BAG.builds.map((build) => ({ ...build, dimensionsMm: { height: 300, width: 610, depth: 320 } }));
+  const grown = Object.fromEntries(limits(load(two, [pouch, { ...FLAT_BAG, builds: larger }, pack])));
+  expect([grown[pouch.slug], grown[FLAT_BAG.slug], grown[pack.slug]]).toEqual([800, 800, 600]);
+
+  const lone = /example-flat\/sketch\/measures\.json: the "product" "Exmaple Duffel" is on no other bag of its maker/;
+  expect(load({ "example-flat": "Exmaple Duffel" })).toThrow(lone);
+  expect(load({ ...two, "example-roll": "Example Duffel", "example-flat": "Exmaple Duffel" })).toThrow(lone);
+  const another = [pouch, { ...FLAT_BAG, brand: "Another Maker" }, pack];
+  expect(load(two, another), "one name on two makers' bags").toThrow(
+    /"Example Duffel" is on no other bag of its maker/,
+  );
+  expect(load({ ...two, "example-pouch-white": "Example Duffel" })).toThrow(/belongs in the bag's own set/);
+  const choice = { "example-flat": { chosen: { class: 800, reason: "x" } } };
+  expect(load(two, undefined, choice)).toThrow(/example-flat\/.*"product" "Example Duffel" .* and "chosen" another/);
+});
+
 it("stops on a choice for a bag that publishes no size, which it could not change", () => {
   for (const choice of [
     { class: 400, reason: "x" },

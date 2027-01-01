@@ -9,7 +9,7 @@
 - The angled view is as long as the front view. Where straps stand differently, the body is matched instead.
 - A bag drawn at another height than its published one has the reason beside its drawings, and its page says so.
 - **What was measured or chosen for a bag stays beside its drawings,** in `measures.json`, written by hand and not published. A choice gives its reason.
-  Code holds only the list of products whose sizes share a class, `apps/web/src/drawing-decisions.ts`.
+  Bags that are sizes of one product and share a class say so there too, and the build works out which class. No code names a bag.
   [Who may change it](../deploy.md#who-merges-what).
 
 **Files.** A tool prepares each drawing once, at import. This repository holds only the prepared file, which the site serves unchanged, and a row with both files'

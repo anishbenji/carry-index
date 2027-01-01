@@ -1,4 +1,5 @@
 {
+  "product": "Explorer-T21",
   "front": { "of": "21005ddc", "top": 22.6, "bottom": 278.6, "middle": 358.5, "left": 100, "right": 614 },
   "side": { "of": "968afb1a", "top": 46.4, "bottom": 624.6, "middle": 177.4 },
   "back": { "of": "0937e329", "top": 39.8, "bottom": 275.2, "middle": 282 }

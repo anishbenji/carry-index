@@ -1,4 +1,5 @@
 {
+  "product": "Fairview",
   "none": ["side", "back"],
   "front": { "of": "590d2901", "top": 180, "bottom": 2367, "middle": 913 }
 }

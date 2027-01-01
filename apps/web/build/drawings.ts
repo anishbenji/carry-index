@@ -12,7 +12,7 @@ import {
   pageScale,
 } from "../src/drawing-scale.ts";
 import { setKey } from "../src/drawing-sets.ts";
-import type { Body, Drawing, DrawingSet, PageSet, ViewBox } from "../src/drawings.ts";
+import type { Body, Drawing, DrawingSet, PageSet, SizedBag, ViewBox } from "../src/drawings.ts";
 import {
   checkBody,
   checkBodyEdges,
@@ -1051,6 +1051,7 @@ type CatalogueView = keyof typeof CATALOGUE_VIEW;
 type PublicSize = { height: number; width: number; depth?: number };
 type DrawnModel = {
   slug: string;
+  brand?: string;
   drawings: readonly {
     view: string;
     file: string;
@@ -1106,6 +1107,44 @@ function drawnSets(
 }
 
 /**
+ * The sizes of each product whose bags share a class (`product` in `measures.json`, one maker's), under the slug of every
+ * one of them. Throws on a product of one bag, which is how a misspelt one shows too.
+ */
+export function productSizes(
+  catalogue: readonly DrawnModel[],
+  { folders, measures }: DrawingTables,
+): Map<string, readonly SizedBag[]> {
+  const products = new Map<string, { slug: string; product: string; at: string; bag: SizedBag }[]>();
+  // The tables can name more bags than a catalogue of some of them has. The site's own build gives every bag.
+  const partial = new Set<string>();
+  for (const [slug, code] of Object.entries(folders)) {
+    const { product, chosen } = measures[code] ?? {};
+    if (!product) continue;
+    const at = `drawings/${code}/sketch/measures.json: the "product" "${product}"`;
+    if (slug.includes("#")) throw new Error(`${at} belongs in the bag's own set`);
+    if (chosen?.class)
+      throw new Error(`${at} gives the bag the class of its largest size, and "chosen" another: remove one`);
+    const model = catalogue.find((each) => each.slug === slug);
+    if (!model) {
+      partial.add(product);
+      continue;
+    }
+    const key = `${model.brand} ${product}`;
+    const bag = { sizes: (model.builds ?? []).map((build) => build.dimensionsMm), chosen };
+    products.set(key, [...(products.get(key) ?? []), { slug, product, at, bag }]);
+  }
+  const shared = new Map<string, readonly SizedBag[]>();
+  for (const sizes of products.values()) {
+    const [first] = sizes;
+    if (first && sizes.length === 1 && !partial.has(first.product))
+      throw new Error(`${first.at} is on no other bag of its maker: check its spelling, or remove it`);
+    const bags = sizes.map(({ bag }) => bag);
+    for (const { slug } of sizes) shared.set(slug, bags);
+  }
+  return shared;
+}
+
+/**
  * A view as the page draws it, in the part `trim` of its committed frame `whole`: its body exactly as tall as its height
  * line, and where that body's base and middle stand in the part.
  */
@@ -1151,6 +1190,7 @@ export function loadDrawings(
   // Without its middles a set's width and depth lines would sit under the sketch, straps and all.
   for (const code of codes)
     if (!measures[code]) throw new Error(`drawings/${code}/sketch/measures.json: there is no such file`);
+  const products = productSizes(catalogue, { folders, measures });
   const sets: Record<string, DrawingSet> = {};
   const states: Record<string, PageSet> = {};
   const pictures = new Map<string, string>();
@@ -1281,7 +1321,7 @@ export function loadDrawings(
         throw new Error(
           `${folders[bag.slug]}: "chosen" in measures.json has no effect while the bag publishes no size: remove it, or record the bag's dimensions`,
         );
-      const limit = drawingClass(bag?.slug ?? slug, opening, chosen);
+      const limit = drawingClass({ sizes: opening, chosen }, products.get(bag?.slug ?? slug));
       if (limit) set.limit = limit;
       if (chosen?.length && !isState) set.drawnMm = chosen.length;
       if (lengthMm) set.lengthMm = lengthMm;

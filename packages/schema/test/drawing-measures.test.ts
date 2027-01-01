@@ -93,6 +93,12 @@ describe("drawingMeasuresSchema", () => {
     expect(refusedAt({ ...whole, proportions: { versions, reason, share: 1.2 } })).toEqual(["proportions"]);
   });
 
+  it("takes the product a bag is one size of, as text with no space at its ends", () => {
+    expect(passes({ ...whole, product: "Example Duffel" })).toBe(true);
+    for (const product of ["", " ", "Example Duffel ", 400, ["example-duffel-20l"]])
+      expect(refusedAt({ ...whole, product }), String(product)).toEqual(["product"]);
+  });
+
   it("takes one choice with its reason, a class or a length", () => {
     const reason = "Drawn rolled.";
     for (const choice of [{ class: 400 }, { length: 475 }])

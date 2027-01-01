@@ -21,6 +21,7 @@ import {
   lineOutlines,
   loadDrawings,
   MAX_DRAWING_BYTES,
+  productSizes,
   readSvgFile,
   reframe,
   relativePathData,
@@ -31,7 +32,6 @@ import {
 import type { PreparedRow, PreparedRows } from "../build/prepared-drawings.ts";
 import { digest, measureMark, readRows, writeRows } from "../build/prepared-drawings.ts";
 import { edgeBytes } from "../build/site.ts";
-import { DRAWING_FAMILIES } from "../src/drawing-decisions.ts";
 import { drawingViews, viewHang, viewSize } from "../src/drawing-scale.ts";
 import { setKey } from "../src/drawing-sets.ts";
 import type { DrawingSet, View, ViewBox } from "../src/drawings.ts";
@@ -75,6 +75,8 @@ const real = (changes: Parameters<typeof changed>[1]) => ({ ...REAL, measures: c
 
 /** What the owner chose for the bag, in its own set. */
 const chosenFor = (slug: string) => MEASURES[DRAWINGS[slug] ?? ""]?.chosen;
+/** The product the bag is one size of, where its own set says so. */
+const productOf = (slug: string) => MEASURES[DRAWINGS[slug] ?? ""]?.product;
 
 /**
  * The versions drawn more than 12 % off their published proportions that their set does not record (`proportions` in its
@@ -917,8 +919,20 @@ describe("loadDrawings", () => {
   it.each(slugs.map((slug) => ({ slug, mapped: Object.entries(DRAWINGS).filter(([key]) => bagOf(key) === slug) })))(
     "loads the declared views of mapped bag $slug from the repository, cleaned, with their sizes",
     ({ slug, mapped }) => {
+      // Its product's other sizes load with it, since the largest of them sets its class.
+      const product = productOf(slug);
       const models = catalogue.models.filter((model) => model.slug === slug);
-      const { files, pictures, ...loaded } = loadDrawings(REPO, models, REAL);
+      const others = catalogue.models.filter(
+        (model) => product && model.slug !== slug && productOf(model.slug) === product,
+      );
+      const all = loadDrawings(REPO, [...models, ...others], REAL);
+      const folders = mapped.map(([, code]) => `drawings/${code}/`);
+      const own = <T>(found: Map<string, T>) =>
+        new Map([...found].filter(([path]) => folders.some((folder) => path.replace(/^\//, "").startsWith(folder))));
+      const ownSets = <T>(found: Record<string, T>) =>
+        Object.fromEntries(Object.entries(found).filter(([key]) => bagOf(key) === slug));
+      const [files, pictures] = [own(all.files), own(all.pictures)];
+      const loaded = { sets: ownSets(all.sets), states: ownSets(all.states) };
       const sets = everySet(loaded);
       expect(Object.keys(sets)).toEqual(mapped.map(([key]) => key));
       expect(Object.keys(loaded.states)).toEqual(Object.keys(sets).filter(isState));
@@ -970,6 +984,7 @@ describe("loadDrawings", () => {
 
   it("draws the sizes of one product in one class, each no more than 5 % over its class's limit", () => {
     const drawn = catalogue.models.filter((model) => slugs.includes(model.slug));
+    const shared = productSizes(catalogue.models, REAL);
     const longest = (model: (typeof drawn)[number]) =>
       Math.max(
         ...model.builds.flatMap(({ dimensionsMm: size }) =>
@@ -978,9 +993,8 @@ describe("loadDrawings", () => {
       );
     const classOf = (model: (typeof drawn)[number]) =>
       drawingClass(
-        model.slug,
-        model.builds.map((build) => build.dimensionsMm),
-        chosenFor(model.slug),
+        { sizes: model.builds.map((build) => build.dimensionsMm), chosen: chosenFor(model.slug) },
+        shared.get(model.slug),
       );
     // A class the owner chose stands in for the one its size gives.
     const alone = (model: (typeof drawn)[number]) => chosenFor(model.slug)?.class ?? sizeClass(longest(model));
@@ -996,15 +1010,17 @@ describe("loadDrawings", () => {
       expect(longest(model), model.slug).toBeLessThanOrEqual((classOf(model) ?? 0) * 1.05);
     }
     const crossing = [...products.values()].filter((sizes) => new Set(sizes.map(alone)).size > 1);
+    // The bags whose own sets name one product in their `measures.json`.
+    const grouped = [...new Set(shared.values())].map((sizes) =>
+      [...shared.keys()].filter((slug) => shared.get(slug) === sizes),
+    );
     const listed = (rows: readonly (readonly string[])[]) =>
       rows.map((row) => [...row].sort(byName).join(" ")).sort(byName);
-    expect(listed(crossing.map((sizes) => sizes.map((model) => model.slug)))).toEqual(
-      listed(DRAWING_FAMILIES.map(({ bags }) => bags)),
-    );
-    for (const { limit, bags } of DRAWING_FAMILIES) {
+    expect(listed(crossing.map((sizes) => sizes.map((model) => model.slug)))).toEqual(listed(grouped));
+    for (const bags of grouped) {
       const sizes = drawn.filter((model) => bags.includes(model.slug));
+      const limit = sizeClass(Math.max(...sizes.map(longest)));
       for (const model of sizes) expect(classOf(model), model.slug).toBe(limit);
-      expect(sizeClass(Math.max(...sizes.map(longest))), bags[0]).toBe(limit);
     }
   });
 
@@ -1085,22 +1101,24 @@ describe("drawing classes", () => {
   });
 
   it("goes by the longest side of any version, and gives a bag with no size no class", () => {
-    expect(drawingClass("made-up", [null, { height: 290, width: 200 }, { height: 200, width: 410 }])).toBe(600);
-    expect(drawingClass("made-up", [null])).toBeUndefined();
+    expect(drawingClass({ sizes: [null, { height: 290, width: 200 }, { height: 200, width: 410 }] })).toBe(600);
+    expect(drawingClass({ sizes: [null] })).toBeUndefined();
   });
 
   it("goes by the height or the class chosen for a bag instead of its published size", () => {
-    const published = [{ height: 640, width: 280 }];
-    expect(drawingClass("made-up", published)).toBe(800);
-    expect(drawingClass("made-up", published, { length: 475, reason: "Drawn rolled." })).toBe(600);
-    expect(drawingClass("made-up", published, { class: 600, reason: "Beside its smaller size." })).toBe(600);
+    const sizes = [{ height: 640, width: 280 }];
+    expect(drawingClass({ sizes })).toBe(800);
+    expect(drawingClass({ sizes, chosen: { length: 475, reason: "Drawn rolled." } })).toBe(600);
+    expect(drawingClass({ sizes, chosen: { class: 600, reason: "Beside its smaller size." } })).toBe(600);
   });
 
-  it("stops on a class chosen for a bag that shares its other sizes' class", () => {
-    const [family] = DRAWING_FAMILIES;
-    const size = [{ height: 300, width: 200 }];
-    expect(drawingClass(family?.bags[0] ?? "", size)).toBe(family?.limit);
-    expect(() => drawingClass(family?.bags[0] ?? "", size, { class: 300, reason: "x" })).toThrow(/DRAWING_FAMILIES/);
+  it("gives every size of one product the class of its largest, as that is drawn", () => {
+    const small = { sizes: [{ height: 290, width: 200 }] };
+    const large = { sizes: [{ height: 200, width: 410 }, null] };
+    const rolled = { sizes: [{ height: 640, width: 280 }], chosen: { length: 590, reason: "Drawn rolled." } };
+    for (const bag of [small, large, rolled]) expect(drawingClass(bag, [small, large, rolled])).toBe(600);
+    expect(drawingClass(small)).toBe(300);
+    expect(drawingClass({ sizes: [null] }, [small, large])).toBeUndefined();
   });
 
   it("stops on a bag wider than tall whose body's edges are missing or not even about its middle", () => {
@@ -2065,7 +2083,7 @@ describe("checkBody: a view's body fits the drawing it was measured on", () => {
     );
     expect(measured.sort()).toEqual(Object.values(DRAWINGS).sort());
     for (const code of measured) {
-      const { none = [], chosen, proportions, iso, ...bodies } = MEASURES[code] ?? {};
+      const { none = [], chosen, product, proportions, iso, ...bodies } = MEASURES[code] ?? {};
       // Only a state may be a ¾ alone, with no body to measure.
       if (none.includes("front")) continue;
       expect(bodies[referenceFor(code)], code).toBeDefined();
@@ -2078,7 +2096,7 @@ describe("checkBody: a view's body fits the drawing it was measured on", () => {
 describe("loadDrawings: the drawing that was measured", () => {
   it("records with every measured view the mark of the committed drawing, and measures every body drawn", () => {
     for (const code of Object.values(DRAWINGS)) {
-      const { none, chosen, proportions, ...views } = MEASURES[code] ?? {};
+      const { none, chosen, product, proportions, ...views } = MEASURES[code] ?? {};
       for (const [view, { of }] of Object.entries(views) as [View, { of: string }][])
         expect(of, `${code} ${view}`).toBe(measureMark(committedRow(drawingFile(code, view))));
       expect(new Set(Object.keys(views).filter((view) => view !== "iso")), code).toEqual(
