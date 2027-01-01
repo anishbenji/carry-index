@@ -9,6 +9,7 @@ import { modelSummary } from "../apps/web/src/view.ts";
 import { bodyShare, DRAWINGS, MEASURES } from "../apps/web/test/drawing-tables.ts";
 import type { PublicModel } from "../packages/schema/src/public.ts";
 import {
+  bagOfSet,
   drawingAt,
   drawnIsoHeight,
   exportedDrawingSets,
@@ -104,7 +105,8 @@ test("both listings show every exported view at its class's scale", { tag: "@onc
     );
     expect(expected.length, path).toBeGreaterThan(0);
     if (path === LISTING) expect(new Set(Object.keys(drawn)), path).toEqual(new Set(LISTED));
-    for (const slug of expected) expect(drawn[slug], `${path}: ${slug}`).toHaveLength(scaledCount(slug));
+    for (const slug of expected)
+      expect(drawn[slug], `${path}: ${slug}`).toHaveLength(scaledCount(openingKey(bagOfSet(slug))));
     measurements.push(drawn);
   }
   const [all, listed] = measurements;
@@ -809,7 +811,7 @@ for (const path of ["/backpacks", LISTING]) {
       expect(cards.length).toBeGreaterThan(0);
       for (const card of cards) {
         if (!card) throw Error("missing printed card");
-        expect(card.inside, card.slug).toBe(recordedViews(card.slug).length);
+        expect(card.inside, card.slug).toBe(recordedViews(openingKey(bagOfSet(card.slug))).length);
       }
     };
     const boxes = await printed();
