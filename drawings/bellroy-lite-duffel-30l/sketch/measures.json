@@ -1,7 +1,6 @@
 {
-  "chosen": { "length": 281, "reason": "The published 42 cm height includes the carry handles. This is the body, measured from the maker's photo by the published width." },
+  "chosen": { "length": 280, "reason": "The published 42 cm height includes the carry handles. This is the body, measured from the maker's photo by the published width." },
   "none": ["side"],
-  "proportions": { "versions": ["bellroy-lite-duffel-30l-dura-lite-nylon"], "reason": "The published 42 cm height includes the carry handles. The body follows the maker's photo, about 28 cm high." },
   "front": { "of": "92b829ef", "top": 383.8, "bottom": 1057.5, "middle": 685.3, "left": 85.3, "right": 1285.3 },
   "back": { "of": "772eeb65", "top": 380.8, "bottom": 1087.9, "middle": 699 }
 }
