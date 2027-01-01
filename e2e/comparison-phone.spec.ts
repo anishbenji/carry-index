@@ -28,6 +28,12 @@ for (const path of ["/backpacks/uhmwpe", "/backpacks"]) {
           box.style.fontFamily = 'Verdana, "DejaVu Sans", sans-serif';
         });
       else await inArchivo(page);
+      // The longest single code a fabric's name is likely to hold, whatever fabrics the list has today.
+      await table.evaluate((box) => {
+        const fabric = box.querySelector("tbody td");
+        if (!fabric) throw new Error("No Fabric column");
+        fabric.textContent = "Ecopak EPKX450RS";
+      });
       const failures: string[] = [];
       for (const units of ["metric", "imperial"]) {
         await page.locator(`[data-units-set="${units}"]`).click();
