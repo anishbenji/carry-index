@@ -1,0 +1,32 @@
+{
+  "fjallraven-high-coast-duffel-22-sketch-back.svg": {
+    "raw": "0579fd37505850d946adec00c623ff395f5e31dbf4bd41deb1af792083ff58c1",
+    "frame": [0, 0, 1115, 563],
+    "grid": 1,
+    "file": "7afb7ef529cd4233826bd4f0a444476df9d4242a54d8c3419df136a2ba8e8380"
+  },
+  "fjallraven-high-coast-duffel-22-sketch-front.svg": {
+    "raw": "916c16908afa25c97998ed1983a5f6a75998eb5e54539213439c6dd573831f1c",
+    "frame": [0, 0, 1121, 542],
+    "grid": 1,
+    "file": "221b2c3995b2ec97573b7e96cccc711dd969e1c5749fa54b3382b2cee7e79b2f"
+  },
+  "fjallraven-high-coast-duffel-22-sketch-iso.svg": {
+    "raw": "413aeea92ac4db05356af604643c0a6cf3379919c33d6374c70673bd332075af",
+    "frame": [0, 0, 1095, 585],
+    "grid": 1,
+    "file": "4c018b1be81649d1f10a7b128567f397f89f6ac2fe92ba5e27d27489ebb7a212"
+  },
+  "fjallraven-high-coast-duffel-22-sketch-open.svg": {
+    "raw": "9113a2ead39729af443633d3c6720bfbb4523dce22e89e1d0edc284531125574",
+    "frame": [0, 0, 1080, 1072],
+    "grid": 1,
+    "file": "ee6abe34f660856612ad6b6992fabb38959ace33c6b36131557ca2505351ff25"
+  },
+  "fjallraven-high-coast-duffel-22-sketch-side.svg": {
+    "raw": "371cb1701073745bd8fa22b8ec45486c462456faca1fe9a3c15b1eb3d5faf8c4",
+    "frame": [0, 0, 735, 466],
+    "grid": 1,
+    "file": "c5df7ff950f76dbff7e566551096a81adef01db9076537137cd1b99abb0abf8e"
+  }
+}

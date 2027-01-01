@@ -23,6 +23,7 @@ export const DRAWING_FAMILIES: readonly {
     ],
   },
   { limit: 800, bags: ["bellroy-venture-ready-duffel-40l", "bellroy-venture-ready-duffel-55l"] },
+  { limit: 800, bags: ["bellroy-classic-duffel-35l", "bellroy-classic-duffel-45l"] },
   { limit: 600, bags: ["cotopaxi-allpa-30l-gear-hauler-tote", "cotopaxi-allpa-60l-gear-hauler-tote"] },
   {
     limit: 600,

@@ -19,6 +19,7 @@ Some makers name a nylon of their own, such as Versa Shell or Axoflux. Others us
 - **Taslon nylon:** a nylon with a PFAS-free water-repellent finish *(maker claim)* [^8].
 - **Diamond ripstop nylon:** a ripstop nylon with a PFAS-free water-repellent finish *(maker claim)* [^9].
 - **Fluor-free CORDURA nylon:** water-repellent *(maker claim)* [^77].
+- **Washed nylon:** a nylon with a water-repellent finish *(maker claim)* [^83].
 
 ## Bellroy {#bellroy}
 
@@ -33,6 +34,10 @@ Some makers name a nylon of their own, such as Versa Shell or Axoflux. Others us
 
 - **EMBERTEX:** a matte nylon 6 fabric, listed as 1220x600 and free of PFAS *(maker claim)* [^11].
 - **420 Velocity CORDURA re/cor RN66:** a recycled CORDURA nylon *(maker claim)* [^12].
+
+## CARRYX {#carryx}
+
+- **N420D Oxford:** the maker gives the name but not the fibre *(maker claim)* [^84]. Two reviews call it nylon and say the lower part of the bag is P1680D Ballistic *(reviewer)* [^85][^86]. One of the two calls that polyester and the other calls it nylon *(reviewer)* [^85][^86].
 
 ## CODEOFBELL {#codeofbell}
 
@@ -63,6 +68,7 @@ In 2019 Carryology reported that EVERGOODS uses INVISTA's nylon 6,6 without the 
 ## Fjällräven {#fjallraven}
 
 - **500D recycled nylon:** a 500-denier fabric that Fjällräven lists as 100% recycled polyamide *(maker claim)* [^35].
+- **210D recycled nylon:** a 210-denier recycled polyamide with a polyurethane coating. The base is a ripstop version with a polyurethane membrane *(maker claim)* [^87].
 
 ## Fyro {#fyro}
 
