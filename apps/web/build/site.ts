@@ -16,6 +16,7 @@ import { openingKey, pagePanels } from "../src/drawing-sets.ts";
 import type { DrawingSet, PageSet } from "../src/drawings.ts";
 import { formatCapacity, markEstimate } from "../src/format.ts";
 import { LANDING_DESCRIPTION } from "../src/landing.ts";
+import type { MakerSections } from "../src/listing-view.ts";
 import { joinAnd, makerLine } from "../src/listing-view.ts";
 import { panelRules, photoRules } from "../src/photos.ts";
 import type { StaticPage } from "../src/render.tsx";
@@ -47,7 +48,14 @@ import {
   withCsp,
 } from "./csp.ts";
 import { omitEndTags } from "./end-tags.ts";
-import { BAGS_PAGE_LINKS_CSS, CARDS_IN_HTML, fabricLists, isBackpack, laterList } from "./later-cards.ts";
+import {
+  BAGS_PAGE_LINKS_CSS,
+  CARDS_IN_HTML,
+  fabricLists,
+  isBackpack,
+  laterList,
+  NUMBERED_LINKS_CSS,
+} from "./later-cards.ts";
 
 /**
  * N2 (ADR-0017): the whole site's CSS under 10 KB compressed, read as 10,000 bytes at the levels Cloudflare
@@ -142,6 +150,8 @@ export interface PageSpec {
   page: StaticPage;
   /** The page its canonical link names when that is another page, which the sitemap then lists in its place. */
   canonical?: string;
+  /** The page whose sharing image it has, when it has none of its own. */
+  sharing?: string;
 }
 
 function listDescription(models: readonly PublicModel[], what: string): string {
@@ -154,11 +164,13 @@ function listDescription(models: readonly PublicModel[], what: string): string {
 /**
  * Every page of the site: the listing, one page per model, the directory, and the 404 page. Throws on a slug used twice. `drawings`
  * holds each model's line drawings by slug; a model without one shows none. `states` holds those of the bags' states.
+ * `makerSections` is where a bag's page links a maker's own fabric, by the bag's slug.
  */
 export function sitePages(
   catalogue: PublicCatalogue,
   drawings: Readonly<Record<string, DrawingSet>> = {},
   states: Readonly<Record<string, PageSet>> = {},
+  makerSections?: (slug: string) => MakerSections,
 ): PageSpec[] {
   const slugs = new Set<string>();
   const backpacks = catalogue.models.filter(isBackpack);
@@ -183,6 +195,7 @@ export function sitePages(
         ...(panels.length > 0 && { panels }),
         references: catalogue.references,
         rank: ranks.get(model.slug),
+        makerSections: makerSections?.(model.slug),
       },
     };
   });
@@ -1063,16 +1076,15 @@ export function assembleSite(options: {
                   ? bagSheetOf(spec.page)
                   : sheet !== "shared"
                     ? (served.get(spec.page.kind === "bags" && served.has("bags") ? "bags" : sheet) as string)
-                    : needsNoteExtras(body)
-                      ? optionalNotes(notes, body)
-                      : optionalNotes(lite, body))),
+                    : optionalNotes(needsNoteExtras(body) ? notes : lite, body) +
+                      (body.includes(" data-pages>") ? NUMBERED_LINKS_CSS : ""))),
       };
       const image = options.images?.get(
         fallback && spec.page.kind === "backpacks"
           ? `${listPath(spec.page).slice(1)}.html`
           : spec.page.kind === "bags"
             ? BAGS_FILE
-            : spec.file,
+            : (spec.sharing ?? spec.file),
       );
       if (image) docOptions.image = image;
       const snippet =

@@ -1,5 +1,6 @@
 import type { Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
+import { LATER_MAKERS_PAGES } from "./makers-pages.ts";
 
 // The hub's six figures are committed but not placed (`apps/web/test/figures.test.ts`).
 const FIGURES: Readonly<Record<string, readonly string[]>> = {
@@ -16,6 +17,7 @@ const WITHOUT = [
   "/fabrics/polyester-makers",
   "/fabrics/ultra-makers",
   "/fabrics/x-pac-makers",
+  ...LATER_MAKERS_PAGES,
   "/fabrics/polyester",
   "/fabrics/canvas",
   "/fabrics/graflyte",

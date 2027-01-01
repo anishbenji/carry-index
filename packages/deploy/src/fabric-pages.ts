@@ -19,9 +19,10 @@ const ids = /* @__PURE__ */ (() => FABRIC_PAGES.map(({ id }) => id).join("|"))()
 export const FABRIC_FILE = /* @__PURE__ */ new RegExp(`^backpacks/(?:${ids})\\.html$`);
 /**
  * The numbered and comparison pages of each approved list. A new combined list is added here only once approved. `/bags`
- * has numbered pages alone: `bags/compare.html` would be a bag's page.
+ * and a fabric's makers' page have numbered pages alone: `bags/compare.html` would be a bag's page, and a makers' page
+ * has no comparison.
  * The list and suffix captured here also drive redirects when a published page disappears.
  */
 export const BACKPACK_FALLBACK_FILE = /* @__PURE__ */ new RegExp(
-  `^(bags(?=/page/)|backpacks(?:/(?:${ids}))?|slings|pouches|totes|duffels|messengers)/(page/(?:[2-9]|[1-9]\\d+)|compare)\\.html$`,
+  `^((?:bags|fabrics/[a-z0-9]+(?:-[a-z0-9]+)*-makers)(?=/page/)|backpacks(?:/(?:${ids}))?|slings|pouches|totes|duffels|messengers)/(page/(?:[2-9]|[1-9]\\d+)|compare)\\.html$`,
 );
