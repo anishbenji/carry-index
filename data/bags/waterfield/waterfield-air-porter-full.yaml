@@ -80,8 +80,6 @@ variants:
             - 16
             - 7.5
           from: maker
-    laptop:
-      max_in: 16
     price:
       amount: 449
       currency: USD
@@ -103,9 +101,7 @@ variants:
           - dims_cm
           - price
           - colourways
-          - laptop
           - made_in
-        note: The page says 14.7 oz canvas in one place and 15 oz in another.
     card:
       opens: null
       laptop_access:
@@ -114,7 +110,14 @@ variants:
         source: waterfield-air-porter-full
         read: '2027-01-01'
         quote: Tech compartment has a padded laptop and tablet compartment, and pockets for accessories.
-      laptop_fits: null
+      laptop_fits:
+        value:
+          inches: 16
+          device: MacBook Pro
+        basis: page
+        source: waterfield-air-porter-full
+        read: '2027-01-01'
+        quote: 16" MacBook Pro
       zips:
         - words: Splash-proof YKK zips
           basis: page
@@ -184,8 +187,6 @@ variants:
             - 16
             - 7.5
           from: maker
-    laptop:
-      max_in: 16
     price:
       amount: 449
       currency: USD
@@ -206,7 +207,6 @@ variants:
           - dims_cm
           - price
           - colourways
-          - laptop
           - made_in
         note: The page says 14.7 oz canvas in one place and 15 oz in another.
     card:
@@ -217,7 +217,14 @@ variants:
         source: waterfield-air-porter-full
         read: '2027-01-01'
         quote: Tech compartment has a padded laptop and tablet compartment, and pockets for accessories.
-      laptop_fits: null
+      laptop_fits:
+        value:
+          inches: 16
+          device: MacBook Pro
+        basis: page
+        source: waterfield-air-porter-full
+        read: '2027-01-01'
+        quote: 16" MacBook Pro
       zips:
         - words: Splash-proof YKK zips
           basis: page
@@ -287,8 +294,6 @@ variants:
             - 16
             - 7.5
           from: maker
-    laptop:
-      max_in: 16
     price:
       amount: 449
       currency: USD
@@ -309,9 +314,7 @@ variants:
           - dims_cm
           - price
           - colourways
-          - laptop
           - made_in
-        note: The page says 14.7 oz canvas in one place and 15 oz in another.
     card:
       opens: null
       laptop_access:
@@ -320,7 +323,14 @@ variants:
         source: waterfield-air-porter-full
         read: '2027-01-01'
         quote: Tech compartment has a padded laptop and tablet compartment, and pockets for accessories.
-      laptop_fits: null
+      laptop_fits:
+        value:
+          inches: 16
+          device: MacBook Pro
+        basis: page
+        source: waterfield-air-porter-full
+        read: '2027-01-01'
+        quote: 16" MacBook Pro
       zips:
         - words: Splash-proof YKK zips
           basis: page
@@ -414,6 +424,8 @@ claims:
       - wirecutter-waterfield-air-porter-full
       - detail-oriented-traveler-waterfield-air-porter
     observed_on:
+      - waterfield-air-porter-full-waxed-canvas
+    applies_to:
       - waterfield-air-porter-full-waxed-canvas
     status: approved
     source_notes:

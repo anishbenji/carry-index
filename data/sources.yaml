@@ -11223,17 +11223,11 @@ waterfield-air-porter-full:
   archived: null
   last_ok: '2027-01-01'
   opened_by: Read in a normal browser on 1 Jan 2027
-prnewswire-waterfield-air-porter:
-  url: https://www.prnewswire.com/news-releases/waterfield-unveils-enhanced-air-porter-carry-on-with-customer-inspired-updates-302722746.html
-  kind: maker-other
-  publisher: WaterField Designs
-  archived: null
-  last_ok: '2027-01-01'
-  opened_by: Read by a script under its own name on 1 Jan 2027
 wirecutter-waterfield-air-porter-full:
   url: https://www.nytimes.com/wirecutter/guides/best-personal-item-carry-ons/
   kind: review
   publisher: Wirecutter
+  title: The Best Underseat Luggage and Personal-Item Bags
   archived: null
   last_ok: '2027-01-01'
   opened_by: Read in a normal browser on 1 Jan 2027
