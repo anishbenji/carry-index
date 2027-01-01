@@ -10,6 +10,7 @@ import { BAGS_PAGES } from "./bags-pages.ts";
 import { approvedViews, exportedDrawingSets, exportedModels, setPanel } from "./drawing-catalogue.ts";
 import { MENU } from "./journal.ts";
 import { KEEP_DRAWING } from "./launch.ts";
+import { makerAt } from "./makers-pages.ts";
 import { ONE_PAGE_LIST } from "./one-page.ts";
 import { cardPages, comparisonOf, gotoReady, onlySplit, splitPages, watch } from "./ready.ts";
 
@@ -785,7 +786,10 @@ const FABRIC_NOTES: Readonly<Record<string, string>> = {
   Ultradyne: "/fabrics/uhmwpe#house",
 };
 
-/** Each nylon a maker calls its own, by how its name starts, and the maker's section it links to. */
+/**
+ * Each nylon a maker calls its own, by how its name starts, and the maker's section it links to, which `makerAt` finds
+ * on the numbered page it is on.
+ */
 const MAKER_NYLONS: readonly (readonly [RegExp, string])[] = [
   [/^Axoflux/, "/fabrics/nylon-makers#alpaka"],
   [/^(?:Baida Nylon|Element Coated|Coated Baida|Dura Lite|Nova Nylon)/, "/fabrics/nylon-makers#bellroy"],
@@ -824,7 +828,7 @@ function soleFabric({ shellFabrics, secondaryFabrics, baseFabric }: Build) {
   const [fabric, second] = shellFabrics;
   if (!fabric || second || secondaryFabrics || baseFabric) return;
   const own = MAKER_FABRICS.get(fabric.family)?.find(([name]) => name.test(fabric.style));
-  return { style: fabric.style, note: own?.[1] ?? FABRIC_NOTES[fabric.family] };
+  return { style: fabric.style, note: own ? makerAt(own[1]) : FABRIC_NOTES[fabric.family] };
 }
 
 for (const javaScriptEnabled of [true, false]) {
