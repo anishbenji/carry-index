@@ -12,6 +12,7 @@ import type { DrawingPanelSet } from "../apps/web/src/drawing-sets.ts";
 import { openingKey, pagePanels, setKey } from "../apps/web/src/drawing-sets.ts";
 import type { Drawing, PageSet, View, ViewBox } from "../apps/web/src/drawings.ts";
 import { drawingFile } from "../apps/web/src/drawings.ts";
+import { formatCapacity } from "../apps/web/src/format.ts";
 import { FABRIC_PAGES, listPath } from "../apps/web/src/routes.ts";
 import { modelSummary } from "../apps/web/src/view.ts";
 import { realDrawings } from "../apps/web/test/real-drawings.ts";
@@ -122,7 +123,11 @@ export function setPanel(key: string): DrawingPanelSet | undefined {
   const panels = pagePanels(bagOfSet(key));
   const panel = panels.find((each) => each.key === key);
   if (panels.length && !panel) throw new Error(`${key}: its bag's page has no panel for it`);
-  return panel;
+  if (!panel) return undefined;
+  // A bag's own set can show it fuller than its smallest volume, and is then named by that.
+  const { folders, measures } = realDrawings().tables;
+  const volume = measures[folders[key] ?? ""]?.volume;
+  return volume ? { ...panel, name: formatCapacity(volume) } : panel;
 }
 
 /** The sets a bag's page shows along with this one, itself included, in its order: both sizes of an expanding bag, and its other states. */
