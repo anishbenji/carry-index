@@ -39,7 +39,7 @@ const STEPS = [0.02, 0.05, 0.1, 0.2, 0.5, 1, 2, 5, 10, 20, 50];
 export type ScaleName = keyof typeof SCALES;
 
 /** How much wider a break must make every other litre, as drawn: less isn't worth a break in the scale. */
-const WIDENS = 0.25;
+const WIDENS = 0.15;
 /** The strip left at a break, and the room between it and the volume on each side, as shares of the axis. */
 const STRIP = 0.05;
 const ROOM = 0.025;
