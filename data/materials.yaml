@@ -2922,3 +2922,105 @@ trakke-dry-finish-waxed-canvas:
       fields:
         - uhmwpe_role
       note: Gives the fibre as cotton.
+bagsmart-washed-nylon:
+  name: Washed nylon
+  maker: Mill not stated
+  family: nylon
+  fibre: nylon
+  construction: Washed nylon with a water-repellent finish; denier not published
+  uhmwpe_role: none
+  uhmwpe_content:
+    published: false
+    statement: The maker names no UHMWPE.
+  checks:
+    - date: '2027-01-01'
+      source: bagsmart-paz-23l-backpack
+      basis: page
+      method: Maker’s product page
+      fields:
+        - name_as_written
+bagsmart-water-resistant-polyester:
+  name: Water-resistant polyester
+  maker: Mill not stated
+  family: polyester
+  fibre: polyester
+  construction: Water-resistant polyester; denier not published
+  uhmwpe_role: none
+  uhmwpe_content:
+    published: false
+    statement: The maker names no UHMWPE.
+  checks:
+    - date: '2027-01-01'
+      source: bagsmart-falco-40l
+      basis: page
+      method: Maker’s product page
+      fields:
+        - name_as_written
+carryx-n420d-oxford:
+  name: N420D Oxford
+  maker: Mill not stated
+  family: nylon
+  fibre: nylon, as two reviewers describe it; the maker names no fibre
+  construction: 420D Oxford
+  uhmwpe_role: none
+  uhmwpe_content:
+    published: false
+    statement: The maker names no UHMWPE.
+  checks:
+    - date: '2027-01-01'
+      source: carryx-personal-duffel-27l
+      basis: page
+      method: Maker’s product page for the name; Pack Hacker and Nomads Nation for the fibre
+      fields:
+        - name_as_written
+carryx-p1680d-ballistic:
+  name: P1680D Ballistic
+  maker: Mill not stated
+  family: not stated
+  fibre: not stated; reviewers disagree between polyester and nylon
+  construction: 1680D ballistic
+  uhmwpe_role: none
+  uhmwpe_content:
+    published: false
+    statement: The maker names no UHMWPE.
+  checks:
+    - date: '2027-01-01'
+      source: carryx-personal-duffel-27l
+      basis: page
+      method: Maker’s product page
+      fields:
+        - name_as_written
+fjallraven-210d-recycled-polyamide:
+  name: 210D recycled nylon
+  maker: Mill not stated
+  family: nylon
+  fibre: recycled nylon
+  construction: 210D recycled polyamide with a 10,000 mm PU coating
+  uhmwpe_role: none
+  uhmwpe_content:
+    published: false
+    statement: The maker names no UHMWPE.
+  checks:
+    - date: '2026-12-14'
+      source: fjallraven-au-high-coast-duffel-22
+      basis: page
+      method: The maker’s Australian page
+      fields:
+        - name_as_written
+fjallraven-210d-recycled-polyamide-ripstop:
+  name: 210D recycled ripstop nylon
+  maker: Mill not stated
+  family: nylon
+  fibre: recycled nylon
+  construction: 210D recycled polyamide ripstop with a 10,000 mm PU membrane
+  uhmwpe_role: none
+  uhmwpe_content:
+    published: false
+    statement: The maker names no UHMWPE.
+  checks:
+    - date: '2026-12-14'
+      source: fjallraven-au-high-coast-duffel-22
+      basis: page
+      method: The maker’s Australian page
+      fields:
+        - name_as_written

@@ -1,0 +1,7 @@
+{
+  "none": ["side"],
+  "proportions": { "versions": ["tortuga-travel-sling-ecopak-epx200"], "reason": "The front follows the maker's photo, 14 % taller for its width than published. The photo shows more of the bag's top." },
+  "front": { "of": "d8bd928d", "top": 62.5, "bottom": 744.3, "middle": 863.3, "left": 393.5, "right": 1333 },
+  "back": { "of": "c5c777a1", "top": 14.6, "bottom": 660.6, "middle": 1010.3 },
+  "iso": { "of": "d44830a6", "length": 940 }
+}
