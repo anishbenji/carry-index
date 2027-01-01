@@ -15,7 +15,7 @@ router and no service worker. Reasons: [static pages](adr/0015-static-first.md),
 | `/bags`, `/bags/page/N` | The full directory in short rows, 200 a page |
 | `/bags/<slug>` | One bag, whatever its type |
 | `/backpacks`, `/backpacks/<fabric>`, `/slings`, `/pouches`, `/totes`, `/duffels`, `/messengers` | List pages, with `/page/N` and `/compare` under each |
-| `/fabrics`, `/fabrics/<id>`, `/fabrics/<id>-makers`, `/fabrics/compare`, `/glossary` | Fabric notes |
+| `/fabrics`, `/fabrics/<id>`, `/fabrics/<id>-makers` with `/page/N`, `/fabrics/compare`, `/glossary` | Fabric notes |
 | `/journal`, `/journal/<slug>` | The owner's posts |
 | `/learn`, `/about`, `/sources`, `/sources/makers` | The rest |
 | `/gear/<item>`, `/edc`, `/travel` | Kept for things that are not bags. Not built |
@@ -32,7 +32,7 @@ router and no service worker. Reasons: [static pages](adr/0015-static-first.md),
 
 **When a new address appears.** Every type of bag has its short address from its first live bag, which leads to its
 section of `/bags`. It gets a list page from its fourth; similar types may share one. A fabric with 10 or
-more backpacks gets a list page. Page numbers follow the bag count. **Any other new list or address needs the owner's yes.**
+more backpacks gets a list page. Page numbers, on lists and on [makers' pages](#makers-pages), follow the bag count. **Any other new list or address needs the owner's yes.**
 There is no page per airline.
 
 ## What a bag's page shows
@@ -90,6 +90,19 @@ To see a list at another length: `bun apps/web/test/large-site/build.ts <number 
 **Fabric pages** are all built the same way from the records: bags by maker, and an introduction or grade cards where
 the fabric has them. If the bags don't fit, they move to `/fabrics/<id>-makers`. See
 [adding a fabric](adding-a-fabric.md).
+
+### Makers' pages
+
+- **Up to 150 bags a page,** makers in A to Z order. A bag counts once under each of its makers, however many of its versions are
+  linked. The build does the cutting, so nobody moves a maker by hand.
+- **A maker stays whole.** One that would take a page past 150 starts the next page. Only a maker with more than 150 bags of its
+  own runs on to another.
+- **The first page is the index:** it names every maker once, and keeps each maker's old link name. Every link to a maker on the
+  site opens the page that maker is on.
+- Each page lists only the sources it cites, and a source keeps its link name on every page. Later pages use the first
+  page's sharing picture.
+- **A further number needs no yes.** The software director adds its line to the published addresses, in the change that
+  adds the bags that caused it. A change to the 150, to the form of the address or to the size limit is the owner's.
 
 ## The chart
 
@@ -276,6 +289,7 @@ GitHub runs them all. On the Mac, run types, lint and the tests for what you cha
 | A record or a drawing | `bun run build`, `bun run size`, and the data validator |
 | Words | `bun run copy-check` |
 | A list or a filter | `apps/web/test/directory.test.tsx`, `e2e/listing-*.spec.ts`, `e2e/numbered-bags.spec.ts`, and the page's own: `e2e/slings.spec.ts`, `e2e/type-pages.spec.ts`, `e2e/fabric-pages.spec.ts` or `e2e/bags.spec.ts` |
+| A makers' page | `apps/web/test/makers-pages.test.tsx`, `e2e/makers-pages.spec.ts` |
 | The chart | `e2e/weight-chart.spec.ts` |
 | Drawing scale or layout | `e2e/drawings-scale.spec.ts`, `e2e/drawing-grid.spec.ts` |
 | Photos | `e2e/photos.spec.ts` |
