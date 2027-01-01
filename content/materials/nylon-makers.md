@@ -2,7 +2,7 @@
 
 Page: `/fabrics/nylon-makers` · written 26 Dec 2026.
 
-## Sources (82, numbered as on the page)
+## Sources (87, numbered as on the page)
 
 1. [ALPAKA — Materials](https://alpakagear.com/pages/materials)
 2. [ALPAKA — Flight Sling Pro](https://alpakagear.com/en-de/products/flight-sling-pro-2-5l)
@@ -86,3 +86,8 @@ Page: `/fabrics/nylon-makers` · written 26 Dec 2026.
 80. [tomtoc — Light-T12 Electronic Accessory Pouch Pro 1.8L](https://www.tomtoc.com/products/light-t12-electronic-accessory-pouch-pro-m)
 81. [Peak Design — Outdoor Sling](https://www.peakdesign.com/global/products/outdoor-sling) — page shows the chosen size and colour
 82. [ALPAKA — 7ven Messenger 16″ - Decade Edition](https://alpakagear.com/products/7ven-messenger-16-decade-edition)
+83. [BAGSMART — Paz 23L Backpack](https://www.bagsmart.com/products/paz-backpack)
+84. [CARRYX — Personal Duffel 27L](https://carryx.co/products/personal-duffel-27l)
+85. [Pack Hacker — CARRYX Personal Duffel 27L](https://www.packhacker.com/travel-gear/carryx/personal-duffel-27l/)
+86. [Nomads Nation — CARRYX Personal Duffel 27L](https://nomadsnation.com/carryx-personal-duffel-27l-review/)
+87. [Fjällräven Australia — High Coast Duffel 22](https://fjallraven.com.au/products/high-coast-duffel-22)
