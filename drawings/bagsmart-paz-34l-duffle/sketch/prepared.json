@@ -1,0 +1,20 @@
+{
+  "bagsmart-paz-34l-duffle-sketch-back.svg": {
+    "raw": "9a6c4abd5cea4ef9b3ff90dc42507f7c056622966e2f59f5cdac4a3980fd3ae6",
+    "frame": [0, 0, 829, 715],
+    "grid": 1,
+    "file": "1d0519fa6cc49f13f7cbf880cead98553f79c97db29f769e116dfa104e2b58cf"
+  },
+  "bagsmart-paz-34l-duffle-sketch-front.svg": {
+    "raw": "03016a6d8ff2782aeb9e80422b3b9761952cefcd56e551a824d072d3303b010d",
+    "frame": [0, 0, 847, 1071],
+    "grid": 1,
+    "file": "d31eac98463d1e71006222c395bc6fbe40958dc765c5aac69d65d48539c2b6a5"
+  },
+  "bagsmart-paz-34l-duffle-sketch-iso.svg": {
+    "raw": "37d5392c3f63ad7f87797d5abecfe2717c59a2b26be28e0d698a45dbbef1c56e",
+    "frame": [0, 0, 763, 1041],
+    "grid": 1,
+    "file": "0960e00aba542e455f19050c39b23deee61095edbdf7749d326fc23e19e7703d"
+  }
+}

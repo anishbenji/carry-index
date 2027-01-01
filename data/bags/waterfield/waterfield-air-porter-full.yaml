@@ -1,0 +1,430 @@
+model:
+  id: waterfield-air-porter-full
+  brand: waterfield
+  label: Air Porter Full
+  family: Air Porter
+  category: briefcase
+  sub_styles:
+    - soft-briefcase
+  carry_modes:
+    - hand
+    - shoulder
+  use:
+    - edc
+    - travel
+  build_class: structured
+  category_reason: WaterField calls it a carry-on bag; it is built as a laptop case, with grab handles and a second compartment
+    for clothes.
+  drawings:
+    - file: drawings/waterfield-air-porter-full/sketch/waterfield-air-porter-full-sketch-front.svg
+      kind: drawing
+      view: front
+      shows_variant: null
+      credit: Carry Journal
+      permission: own
+    - file: drawings/waterfield-air-porter-full/sketch/waterfield-air-porter-full-sketch-iso.svg
+      kind: drawing
+      view: three-quarter
+      shows_variant: null
+      credit: Carry Journal
+      permission: own
+  photos: []
+  reviews: []
+  pitch:
+    text: A roomy travel briefcase with one side for tech and one for everything else.
+    basis: ours
+    decided: '2027-01-01'
+    source: waterfield-air-porter-full
+variants:
+  - id: waterfield-air-porter-full-ecopak
+    name: Air Porter Carry-On Bag Full - ECOPAK
+    short_name: ECOPAK
+    page: waterfield-air-porter-full
+    link:
+      url: https://www.sfbags.com/products/air-porter-carry-on-bag
+      kind: product-page
+      affiliate_url: null
+    fabric:
+      shell:
+        - ecopak-eplx450rs
+      shell_as_written: ECOPAK® EPLX450RS base
+    volume_l: 20
+    weight_g: 1089
+    dims_cm:
+      h: 26
+      w: 40.6
+      d: 19.1
+    as_written:
+      weight: EcoPak® 2.4 lbs / 1089 gm
+      volume: 20 liters
+      dims: 16" (l) x 7.5" (w) x 10.25” (h); 406 (l) x 191 (w) x 260 (h) mm
+      laptop: 16" MacBook Pro
+    units:
+      weight:
+        metric:
+          g: 1089
+          from: maker
+        imperial:
+          lb: 2.4
+          from: maker
+      dims:
+        metric:
+          cm:
+            - 26
+            - 40.6
+            - 19.1
+          from: maker
+        imperial:
+          in:
+            - 10.25
+            - 16
+            - 7.5
+          from: maker
+    laptop:
+      max_in: 16
+    price:
+      amount: 449
+      currency: USD
+      seller: waterfield
+    colourways:
+      - name: ECOPAK Navy + Black Leather
+      - name: ECOPAK Black + Black Leather
+    made_in: USA
+    checks:
+      - date: '2027-01-01'
+        source: waterfield-air-porter-full
+        basis: page
+        method: Maker product page, US prices
+        fields:
+          - name
+          - fabric.shell
+          - volume_l
+          - weight_g
+          - dims_cm
+          - price
+          - colourways
+          - laptop
+          - made_in
+        note: The page says 14.7 oz canvas in one place and 15 oz in another.
+    card:
+      opens: null
+      laptop_access:
+        value: own_compartment
+        basis: page
+        source: waterfield-air-porter-full
+        read: '2027-01-01'
+        quote: Tech compartment has a padded laptop and tablet compartment, and pockets for accessories.
+      laptop_fits: null
+      zips:
+        - words: Splash-proof YKK zips
+          basis: page
+          source: waterfield-air-porter-full
+          read: '2027-01-01'
+          quote: Splash-proof YKK Zippers
+      max_load: null
+      hip_belt: null
+      load_lifters: null
+      frame_sheet: null
+      bottle_pockets:
+        value:
+          count: 2
+          kind: external
+        basis: page
+        source: waterfield-air-porter-full
+        read: '2027-01-01'
+        quote: Symmetrical water bottle pockets on either side of the bag expand or collapse via snap buttons.
+      hidden_pocket: null
+      luggage_pass_through:
+        value: true
+        basis: page
+        source: waterfield-air-porter-full
+        read: '2027-01-01'
+        quote: Rear passthrough slot slides securely over a suitcase handle.
+  - id: waterfield-air-porter-full-waxed-canvas
+    name: Air Porter Carry-On Bag Full - Waxed canvas
+    short_name: Waxed canvas
+    page: waterfield-air-porter-full
+    link:
+      url: https://www.sfbags.com/products/air-porter-carry-on-bag
+      kind: product-page
+      affiliate_url: null
+    fabric:
+      shell:
+        - waterfield-waxed-canvas
+      shell_as_written: 14.7 oz waxed canvas
+    volume_l: 20
+    weight_g: 1724
+    dims_cm:
+      h: 26
+      w: 40.6
+      d: 19.1
+    as_written:
+      weight: Canvas 3.8 lbs / 1724 gm
+      volume: 20 liters
+      dims: 16" (l) x 7.5" (w) x 10.25” (h); 406 (l) x 191 (w) x 260 (h) mm
+      laptop: 16" MacBook Pro
+    units:
+      weight:
+        metric:
+          g: 1724
+          from: maker
+        imperial:
+          lb: 3.8
+          from: maker
+      dims:
+        metric:
+          cm:
+            - 26
+            - 40.6
+            - 19.1
+          from: maker
+        imperial:
+          in:
+            - 10.25
+            - 16
+            - 7.5
+          from: maker
+    laptop:
+      max_in: 16
+    price:
+      amount: 449
+      currency: USD
+      seller: waterfield
+    colourways:
+      - name: Waxed Canvas + Chocolate Leather
+    made_in: USA
+    checks:
+      - date: '2027-01-01'
+        source: waterfield-air-porter-full
+        basis: page
+        method: Maker product page, US prices
+        fields:
+          - name
+          - fabric.shell
+          - volume_l
+          - weight_g
+          - dims_cm
+          - price
+          - colourways
+          - laptop
+          - made_in
+        note: The page says 14.7 oz canvas in one place and 15 oz in another.
+    card:
+      opens: null
+      laptop_access:
+        value: own_compartment
+        basis: page
+        source: waterfield-air-porter-full
+        read: '2027-01-01'
+        quote: Tech compartment has a padded laptop and tablet compartment, and pockets for accessories.
+      laptop_fits: null
+      zips:
+        - words: Splash-proof YKK zips
+          basis: page
+          source: waterfield-air-porter-full
+          read: '2027-01-01'
+          quote: Splash-proof YKK Zippers
+      max_load: null
+      hip_belt: null
+      load_lifters: null
+      frame_sheet: null
+      bottle_pockets:
+        value:
+          count: 2
+          kind: external
+        basis: page
+        source: waterfield-air-porter-full
+        read: '2027-01-01'
+        quote: Symmetrical water bottle pockets on either side of the bag expand or collapse via snap buttons.
+      hidden_pocket: null
+      luggage_pass_through:
+        value: true
+        basis: page
+        source: waterfield-air-porter-full
+        read: '2027-01-01'
+        quote: Rear passthrough slot slides securely over a suitcase handle.
+  - id: waterfield-air-porter-full-ballistic-nylon
+    name: Air Porter Carry-On Bag Full - 1680D ballistic nylon
+    short_name: 1680D ballistic nylon
+    page: waterfield-air-porter-full
+    link:
+      url: https://www.sfbags.com/products/air-porter-carry-on-bag
+      kind: product-page
+      affiliate_url: null
+    fabric:
+      shell:
+        - nylon-1680d
+      shell_as_written: 1680 Denier ballistic nylon
+    volume_l: 20
+    weight_g: 1270
+    dims_cm:
+      h: 26
+      w: 40.6
+      d: 19.1
+    as_written:
+      weight: Ballistic 2.8 lbs / 1270. gm
+      volume: 20 liters
+      dims: 16" (l) x 7.5" (w) x 10.25” (h); 406 (l) x 191 (w) x 260 (h) mm
+      laptop: 16" MacBook Pro
+    units:
+      weight:
+        metric:
+          g: 1270
+          from: maker
+        imperial:
+          lb: 2.8
+          from: maker
+      dims:
+        metric:
+          cm:
+            - 26
+            - 40.6
+            - 19.1
+          from: maker
+        imperial:
+          in:
+            - 10.25
+            - 16
+            - 7.5
+          from: maker
+    laptop:
+      max_in: 16
+    price:
+      amount: 449
+      currency: USD
+      seller: waterfield
+    colourways:
+      - name: Ballistic Nylon + Chocolate Leather
+    made_in: USA
+    checks:
+      - date: '2027-01-01'
+        source: waterfield-air-porter-full
+        basis: page
+        method: Maker product page, US prices
+        fields:
+          - name
+          - fabric.shell
+          - volume_l
+          - weight_g
+          - dims_cm
+          - price
+          - colourways
+          - laptop
+          - made_in
+        note: The page says 14.7 oz canvas in one place and 15 oz in another.
+    card:
+      opens: null
+      laptop_access:
+        value: own_compartment
+        basis: page
+        source: waterfield-air-porter-full
+        read: '2027-01-01'
+        quote: Tech compartment has a padded laptop and tablet compartment, and pockets for accessories.
+      laptop_fits: null
+      zips:
+        - words: Splash-proof YKK zips
+          basis: page
+          source: waterfield-air-porter-full
+          read: '2027-01-01'
+          quote: Splash-proof YKK Zippers
+      max_load: null
+      hip_belt: null
+      load_lifters: null
+      frame_sheet: null
+      bottle_pockets:
+        value:
+          count: 2
+          kind: external
+        basis: page
+        source: waterfield-air-porter-full
+        read: '2027-01-01'
+        quote: Symmetrical water bottle pockets on either side of the bag expand or collapse via snap buttons.
+      hidden_pocket: null
+      luggage_pass_through:
+        value: true
+        basis: page
+        source: waterfield-air-porter-full
+        read: '2027-01-01'
+        quote: Rear passthrough slot slides securely over a suitcase handle.
+features:
+  - id: waterfield-air-porter-full-feature-1
+    text: The bottle pockets at both ends snap open, and fold flat when they’re empty.
+    scope: design
+    status: approved
+    sources:
+      - waterfield-air-porter-full
+    applies_to:
+      - waterfield-air-porter-full-ecopak
+      - waterfield-air-porter-full-waxed-canvas
+      - waterfield-air-porter-full-ballistic-nylon
+  - id: waterfield-air-porter-full-feature-2
+    text: The front pocket blocks RFID scanning of your wallet and passport.
+    scope: design
+    status: approved
+    sources:
+      - waterfield-air-porter-full
+    applies_to:
+      - waterfield-air-porter-full-ecopak
+      - waterfield-air-porter-full-waxed-canvas
+      - waterfield-air-porter-full-ballistic-nylon
+  - id: waterfield-air-porter-full-feature-3
+    text: There’s a hidden pocket for an AirTag.
+    scope: design
+    status: approved
+    sources:
+      - waterfield-air-porter-full
+    applies_to:
+      - waterfield-air-porter-full-ecopak
+      - waterfield-air-porter-full-waxed-canvas
+      - waterfield-air-porter-full-ballistic-nylon
+claims:
+  - id: waterfield-air-porter-full-pro-1
+    kind: pro
+    text: There’s room for your tech and a change of clothes.
+    voice: reviewers
+    support: two reviews, one of a gifted, earlier bag
+    scope: design
+    basis: review
+    sources:
+      - wirecutter-waterfield-air-porter-full
+      - detail-oriented-traveler-waterfield-air-porter
+    observed_on:
+      - waterfield-air-porter-full-waxed-canvas
+    status: approved
+    source_notes:
+      - source: wirecutter-waterfield-air-porter-full
+        version: Full, waxed canvas
+        about: Used by several travellers. Updated on 13 Oct 2026.
+      - source: detail-oriented-traveler-waterfield-air-porter
+        version: An earlier, smaller bag in waxed canvas
+        about: The bag was a gift from the maker. Six months of use.
+    evidence:
+      status: supported
+      note: Both say so. Detail Oriented Traveler used the original, which was smaller.
+      checked: '2027-01-01'
+      method: Exact wording matched against the text saved on 1 Jan 2027.
+  - id: waterfield-air-porter-full-pro-2
+    kind: pro
+    text: It looks smart enough to take from the plane to the office.
+    voice: reviewers
+    support: two reviews of waxed canvas bags, one of them gifted and earlier
+    scope: material
+    basis: review
+    sources:
+      - wirecutter-waterfield-air-porter-full
+      - detail-oriented-traveler-waterfield-air-porter
+    observed_on:
+      - waterfield-air-porter-full-waxed-canvas
+    status: approved
+    source_notes:
+      - source: wirecutter-waterfield-air-porter-full
+        version: Full, waxed canvas
+        about: Used by several travellers. Updated on 13 Oct 2026.
+      - source: detail-oriented-traveler-waterfield-air-porter
+        version: An earlier, smaller bag in waxed canvas
+        about: The bag was a gift from the maker. Six months of use.
+    evidence:
+      status: supported
+      note: Both say so, of the waxed canvas version.
+      checked: '2027-01-01'
+      method: Exact wording matched against the text saved on 1 Jan 2027.
