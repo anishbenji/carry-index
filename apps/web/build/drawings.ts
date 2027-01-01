@@ -1147,15 +1147,16 @@ export function productSizes(
 }
 
 /** Throws unless a set showing its bag at `litres` is the bag's own, and its page can say so truthfully. */
-function checkVolume(litres: number, key: string, { slug, drawings, builds = [] }: DrawnModel): void {
+function checkVolume(litres: number, key: string, { slug, drawings, builds }: DrawnModel): void {
   const at = `"volume" in measures.json, ${litres} L,`;
-  const [only, ...others] = builds;
+  const [only, ...others] = builds ?? [];
   // The sets of a bag with several versions go by those, and two full sets by the two volumes its sizes are of.
   if (key !== slug || others.length || drawings.some(({ expanded }) => expanded))
     throw new Error(`${at} is only for the own set of a bag with one version and no full set of it expanded`);
   const own = only?.capacityLitres;
   const [least, most] = [only?.compressesTo?.litres ?? own, only?.expandsTo?.litres ?? own];
-  if (!least || !most || litres < least || litres > most)
+  // A catalogue of drawings alone has no range to check against. The site's own build gives every bag's versions.
+  if (builds && (!least || !most || litres < least || litres > most))
     throw new Error(`${at} must be in the bag's published range, ${least ?? "none"} to ${most ?? "none"} L`);
   if (drawings.some(({ state }) => state === `${litres} L`)) throw new Error(`${at} is also that of another drawing`);
 }

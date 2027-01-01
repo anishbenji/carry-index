@@ -150,6 +150,12 @@ it("takes the volume a bag's own set shows only from its published range, and on
   const [build] = FRONT_BACK_BAG.builds as [PublicModel["builds"][number]];
   const compressed = { ...build, compressesTo: { litres: 20, source: build.weightSource } } as typeof build;
   expect(full("example-fold", 20, { ...FRONT_BACK_BAG, builds: [compressed] })).not.toThrow();
+  const { builds: _, ...unbuilt } = FRONT_BACK_BAG;
+  const { sets } = full("example-fold", 45, unbuilt as PublicModel)();
+  const shown = Object.values(sets).map(({ litres }) => litres);
+  expect(shown, "a catalogue of drawings alone, without a range to check").toEqual([45]);
+  const unsized = [{ ...build, capacityLitres: null, expandsTo: undefined }] as unknown as PublicModel["builds"];
+  expect(full("example-fold", 45, { ...FRONT_BACK_BAG, builds: unsized })).toThrow(/range, none to none L/);
   expect(full("example-fold", 70)).toThrow(/70 L, is also that of another drawing/);
   const elsewhere = /is only for the own set of a bag with one version/;
   expect(full("example-fold-70l", 60), "a state").toThrow(elsewhere);
