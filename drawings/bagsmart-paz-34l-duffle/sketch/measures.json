@@ -1,5 +1,6 @@
 {
   "none": ["side"],
+  "proportions": { "versions": ["bagsmart-paz-34l-duffle-quilted-nylon"], "reason": "Drawn as the maker's photo shows it, wider for its height than published." },
   "front": { "of": "2f372fe8", "top": 491, "bottom": 1048.8, "middle": 420.1, "left": 36.2, "right": 804 },
   "back": { "of": "0aeb9eb7", "top": 146.5, "bottom": 694, "middle": 399 }
 }
