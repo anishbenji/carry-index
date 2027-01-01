@@ -1,0 +1,273 @@
+model:
+  id: waterfield-trigo-laptop-backpack
+  brand: waterfield
+  label: Trigo Laptop Backpack
+  family: Trigo
+  category: backpack
+  sub_styles:
+    - daypack
+  carry_modes:
+    - backpack_straps
+    - hand
+  use:
+    - edc
+    - travel
+  build_class: structured
+  drawings:
+    - file: drawings/waterfield-trigo-laptop-backpack/sketch/waterfield-trigo-laptop-backpack-sketch-front.svg
+      kind: drawing
+      view: front
+      shows_variant: waterfield-trigo-laptop-backpack-ecopak
+      credit: Carry Journal
+      permission: own
+    - file: drawings/waterfield-trigo-laptop-backpack/sketch/waterfield-trigo-laptop-backpack-sketch-iso.svg
+      kind: drawing
+      view: three-quarter
+      shows_variant: waterfield-trigo-laptop-backpack-ecopak
+      credit: Carry Journal
+      permission: own
+    - file: drawings/waterfield-trigo-laptop-backpack/sketch/waterfield-trigo-laptop-backpack-sketch-back.svg
+      kind: drawing
+      view: back
+      shows_variant: waterfield-trigo-laptop-backpack-ecopak
+      credit: Carry Journal
+      permission: own
+  photos: []
+  reviews: []
+  pitch:
+    text: A smart laptop backpack in recycled sailcloth fabric, with leather details.
+    basis: ours
+    decided: '2027-01-01'
+    source: waterfield-trigo-laptop-backpack
+variants:
+  - id: waterfield-trigo-laptop-backpack-ecopak
+    name: Trigo Laptop Backpack
+    page: waterfield-trigo-laptop-backpack
+    link:
+      url: https://www.sfbags.com/products/trigo-laptop-backpack
+      kind: product-page
+      affiliate_url: null
+    fabric:
+      shell:
+        - ecopak-eplx450rs
+      shell_as_written: ECOPAK™ EPLX450RS high-performance textile
+      base: Ballistic nylon
+      base_material: ballistic-nylon-unspecified
+    volume_l: 24
+    weight_g: 1200
+    dims_cm:
+      h: 48.3
+      w: 33
+      d: 15.2
+    as_written:
+      weight: 2.7 lb.; 1.2 kg
+      volume: 24 liters
+      dims: 13" (l) x 6" (w) x 19" (h); 330 (l) x 152 (w) x 483 (h) mm
+      laptop: 16" MacBook Pro
+    units:
+      weight:
+        metric:
+          g: 1200
+          from: maker
+        imperial:
+          lb: 2.7
+          from: maker
+      dims:
+        metric:
+          cm:
+            - 48.3
+            - 33
+            - 15.2
+          from: maker
+        imperial:
+          in:
+            - 19
+            - 13
+            - 6
+          from: maker
+    laptop:
+      max_in: 16
+    price:
+      amount: 349
+      currency: USD
+      seller: waterfield
+    colourways:
+      - name: Slate
+      - name: Black
+      - name: Navy
+    made_in: USA
+    checks:
+      - date: '2027-01-01'
+        source: waterfield-trigo-laptop-backpack
+        basis: page
+        method: Maker product page, US prices
+        fields:
+          - name
+          - fabric.shell
+          - volume_l
+          - weight_g
+          - dims_cm
+          - price
+          - colourways
+          - laptop
+          - made_in
+        note: The maker prints width, depth, height; reordered. Its launch release of 2026 gave 2.4 lb; the page prints 2.7
+          lb.
+    card:
+      opens: null
+      laptop_access:
+        value: inside_main
+        basis: page
+        source: waterfield-trigo-laptop-backpack
+        read: '2027-01-01'
+        quote: Roomy main compartment with integrated laptop and tablet slots.
+      laptop_fits: null
+      zips:
+        - words: Water-resistant YKK zips
+          basis: page
+          source: waterfield-trigo-laptop-backpack
+          read: '2027-01-01'
+          quote: Water-resistant YKK zippers close with dual custom zipper pulls.
+      max_load: null
+      hip_belt: null
+      load_lifters: null
+      frame_sheet: null
+      bottle_pockets: null
+      hidden_pocket: null
+      luggage_pass_through:
+        value: true
+        basis: page
+        source: waterfield-trigo-laptop-backpack
+        read: '2027-01-01'
+        quote: Suitcase handle passthrough slot.
+features:
+  - id: waterfield-trigo-laptop-backpack-feature-1
+    text: The laptop pockets end above the foam-padded base, clear of the ground.
+    scope: design
+    status: draft
+    sources:
+      - waterfield-trigo-laptop-backpack
+    applies_to:
+      - waterfield-trigo-laptop-backpack-ecopak
+  - id: waterfield-trigo-laptop-backpack-feature-2
+    text: The leather handle is reinforced so it keeps its shape when you carry the bag.
+    scope: design
+    status: draft
+    sources:
+      - waterfield-trigo-laptop-backpack
+    applies_to:
+      - waterfield-trigo-laptop-backpack-ecopak
+  - id: waterfield-trigo-laptop-backpack-feature-3
+    text: The top pocket is lined with Ultrasuede and has places for small things.
+    scope: design
+    status: draft
+    sources:
+      - waterfield-trigo-laptop-backpack
+    applies_to:
+      - waterfield-trigo-laptop-backpack-ecopak
+claims:
+  - id: waterfield-trigo-laptop-backpack-pro-1
+    kind: pro
+    text: Two overlapping front pockets keep small things sorted and quick to reach.
+    voice: reviewers
+    support: one review
+    scope: design
+    basis: review
+    sources:
+      - pack-hacker-waterfield-trigo-laptop-backpack
+    observed_on:
+      - waterfield-trigo-laptop-backpack-ecopak
+    status: draft
+    source_notes:
+      - source: pack-hacker-waterfield-trigo-laptop-backpack
+        version: null
+        about: Tested in Slate on a 4-day trip. Affiliate links.
+    evidence:
+      status: supported
+      note: One review.
+      checked: '2027-01-01'
+      method: Exact wording matched against the text saved on 1 Jan 2027.
+  - id: waterfield-trigo-laptop-backpack-pro-2
+    kind: pro
+    text: The main compartment opens wide, so it’s easy to fill and to find things.
+    voice: reviewers
+    support: one review
+    scope: design
+    basis: review
+    sources:
+      - pack-hacker-waterfield-trigo-laptop-backpack
+    observed_on:
+      - waterfield-trigo-laptop-backpack-ecopak
+    status: draft
+    source_notes:
+      - source: pack-hacker-waterfield-trigo-laptop-backpack
+        version: null
+        about: Tested in Slate on a 4-day trip. Affiliate links.
+    evidence:
+      status: supported
+      note: One review.
+      checked: '2027-01-01'
+      method: Exact wording matched against the text saved on 1 Jan 2027.
+  - id: waterfield-trigo-laptop-backpack-pro-3
+    kind: pro
+    text: It stands up by itself.
+    voice: reviewers
+    support: one review
+    scope: design
+    basis: review
+    sources:
+      - pack-hacker-waterfield-trigo-laptop-backpack
+    observed_on:
+      - waterfield-trigo-laptop-backpack-ecopak
+    status: draft
+    source_notes:
+      - source: pack-hacker-waterfield-trigo-laptop-backpack
+        version: null
+        about: Tested in Slate on a 4-day trip. Affiliate links.
+    evidence:
+      status: supported
+      note: One review.
+      checked: '2027-01-01'
+      method: Exact wording matched against the text saved on 1 Jan 2027.
+  - id: waterfield-trigo-laptop-backpack-con-1
+    kind: con
+    text: The bottle sleeve inside is hard to use once the bag is full.
+    voice: reviewers
+    support: one review
+    scope: design
+    basis: review
+    sources:
+      - pack-hacker-waterfield-trigo-laptop-backpack
+    observed_on:
+      - waterfield-trigo-laptop-backpack-ecopak
+    status: draft
+    source_notes:
+      - source: pack-hacker-waterfield-trigo-laptop-backpack
+        version: null
+        about: Tested in Slate on a 4-day trip. Affiliate links.
+    evidence:
+      status: supported
+      note: One review.
+      checked: '2027-01-01'
+      method: Exact wording matched against the text saved on 1 Jan 2027.
+  - id: waterfield-trigo-laptop-backpack-con-2
+    kind: con
+    text: The shoulder straps don’t have much padding.
+    voice: reviewers
+    support: one review
+    scope: design
+    basis: review
+    sources:
+      - pack-hacker-waterfield-trigo-laptop-backpack
+    observed_on:
+      - waterfield-trigo-laptop-backpack-ecopak
+    status: draft
+    source_notes:
+      - source: pack-hacker-waterfield-trigo-laptop-backpack
+        version: null
+        about: Tested in Slate on a 4-day trip. Affiliate links.
+    evidence:
+      status: supported
+      note: One review, which also calls the straps comfortable and the harness “simple yet effective”.
+      checked: '2027-01-01'
+      method: Exact wording matched against the text saved on 1 Jan 2027.

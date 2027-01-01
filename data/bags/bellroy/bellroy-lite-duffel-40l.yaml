@@ -1,0 +1,143 @@
+model:
+  id: bellroy-lite-duffel-40l
+  brand: bellroy
+  label: Lite Duffel 40L
+  family: Lite Duffel
+  category: duffel
+  carry_modes:
+    - hand
+    - shoulder
+  use:
+    - travel
+    - outdoor
+  build_class: ultralight
+  drawings:
+    - file: drawings/bellroy-lite-duffel-40l/sketch/bellroy-lite-duffel-40l-sketch-front.svg
+      kind: drawing
+      view: front
+      shows_variant: bellroy-lite-duffel-40l-dura-lite-nylon
+      credit: Carry Journal
+      permission: own
+    - file: drawings/bellroy-lite-duffel-40l/sketch/bellroy-lite-duffel-40l-sketch-iso.svg
+      kind: drawing
+      view: three-quarter
+      shows_variant: bellroy-lite-duffel-40l-dura-lite-nylon
+      credit: Carry Journal
+      permission: own
+    - file: drawings/bellroy-lite-duffel-40l/sketch/bellroy-lite-duffel-40l-sketch-back.svg
+      kind: drawing
+      view: back
+      shows_variant: bellroy-lite-duffel-40l-dura-lite-nylon
+      credit: Carry Journal
+      permission: own
+  photos: []
+  reviews: []
+  pitch:
+    text: A large, light duffel that folds or rolls away when you don’t need it.
+    basis: ours
+    decided: '2027-01-01'
+    source: bellroy-lite-duffel-40l
+variants:
+  - id: bellroy-lite-duffel-40l-dura-lite-nylon
+    name: Lite Duffel 40L
+    page: bellroy-lite-duffel-40l
+    link:
+      url: https://bellroy.com/products/lite-duffel?size=40l
+      kind: product-page
+      affiliate_url: null
+    fabric:
+      shell:
+        - dura-lite-nylon
+      shell_as_written: Dura Lite Nylon
+    volume_l: 40
+    weight_g: 515
+    dims_cm:
+      h: 39
+      w: 58
+      d: 25
+    as_written:
+      weight: 515 g
+      volume: 40 L
+      dims: 39 × 58 × 25 cm
+    units:
+      weight:
+        metric:
+          g: 515
+          from: maker
+        imperial:
+          lb: 1.14
+          from: converted
+      dims:
+        metric:
+          cm:
+            - 39
+            - 58
+            - 25
+          from: maker
+        imperial:
+          in:
+            - 15.4
+            - 22.8
+            - 9.8
+          from: converted
+    price:
+      amount: 149
+      currency: USD
+      seller: bellroy
+    colourways:
+      - name: Ash
+      - name: Black
+      - name: Clay
+      - name: River Rock
+    warranty: Bellroy covers faults in materials and workmanship for 6 years.
+    checks:
+      - date: '2027-01-01'
+        source: bellroy-lite-duffel-40l
+        basis: page
+        method: Maker page, US store and US prices, with the product record behind it for grams and centimetres. Inches and
+          pounds are converted.
+        fields:
+          - name
+          - fabric.shell
+          - volume_l
+          - weight_g
+          - dims_cm
+          - price
+          - colourways
+          - warranty
+        note: The maker’s height seems to include the carry handles; in its front photo the body looks about 32 cm high.
+    card:
+      opens: null
+      laptop_access: null
+      laptop_fits: null
+      zips:
+        - words: Water-resistant YKK zip
+          basis: page
+          source: bellroy-lite-duffel-40l
+          read: '2027-01-01'
+          quote: Water-resistant YKK zipper with easy-grab pulls
+      max_load: null
+      hip_belt: null
+      load_lifters: null
+      frame_sheet: null
+      bottle_pockets: null
+      hidden_pocket: null
+      luggage_pass_through: null
+features:
+  - id: bellroy-lite-duffel-40l-feature-1
+    text: The main zip opens from each end, and a stiffened rim keeps it steady as you close it.
+    scope: design
+    status: draft
+    sources:
+      - bellroy-lite-duffel-40l
+    applies_to:
+      - bellroy-lite-duffel-40l-dura-lite-nylon
+  - id: bellroy-lite-duffel-40l-feature-2
+    text: There’s a pocket inside at each end.
+    scope: design
+    status: draft
+    sources:
+      - bellroy-lite-duffel-40l
+    applies_to:
+      - bellroy-lite-duffel-40l-dura-lite-nylon
+claims: []

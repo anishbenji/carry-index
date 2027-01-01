@@ -91,3 +91,4 @@ Page: `/fabrics/nylon-makers` · written 26 Dec 2026.
 85. [Pack Hacker — CARRYX Personal Duffel 27L](https://www.packhacker.com/travel-gear/carryx/personal-duffel-27l/)
 86. [Nomads Nation — CARRYX Personal Duffel 27L](https://nomadsnation.com/carryx-personal-duffel-27l-review/)
 87. [Fjällräven Australia — High Coast Duffel 22](https://fjallraven.com.au/products/high-coast-duffel-22)
+88. [BAGSMART — Blast Elite 22L Backpack](https://www.bagsmart.com/products/blast-elite-backpack-22l)

@@ -18,6 +18,7 @@ Some makers name a nylon of their own, such as Versa Shell or Axoflux. Others us
 
 - **Taslon nylon:** a nylon with a PFAS-free water-repellent finish *(maker claim)* [^8].
 - **Diamond ripstop nylon:** a ripstop nylon with a PFAS-free water-repellent finish *(maker claim)* [^9].
+- **Ripstop nylon:** used in the Blast Elite 22L *(maker claim)* [^88].
 - **Fluor-free CORDURA nylon:** water-repellent *(maker claim)* [^77].
 - **Washed nylon:** a nylon with a water-repellent finish *(maker claim)* [^83].
 

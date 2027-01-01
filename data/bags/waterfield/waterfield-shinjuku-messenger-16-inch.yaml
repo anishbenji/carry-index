@@ -1,0 +1,286 @@
+model:
+  id: waterfield-shinjuku-messenger-16-inch
+  brand: waterfield
+  label: Shinjuku Messenger 16-inch
+  family: Shinjuku
+  category: messenger
+  sub_styles:
+    - tech-messenger
+  carry_modes:
+    - shoulder
+    - hand
+  use:
+    - edc
+  build_class: structured
+  category_reason: It has a fold-over flap, a wide shoulder strap and a padded laptop or tablet compartment. The strap has
+    no quick adjuster.
+  drawings:
+    - file: drawings/waterfield-shinjuku-messenger-16-inch/sketch/waterfield-shinjuku-messenger-16-inch-sketch-front.svg
+      kind: drawing
+      view: front
+      shows_variant: null
+      credit: Carry Journal
+      permission: own
+  photos: []
+  reviews: []
+  pitch:
+    text: A messenger with a leather flap, sized for a 16-inch laptop.
+    basis: ours
+    decided: '2027-01-01'
+    source: waterfield-shinjuku-messenger-16-inch
+variants:
+  - id: waterfield-shinjuku-messenger-16-inch-waxed-canvas
+    name: Shinjuku Messenger Bag 16-inch - Waxed canvas
+    short_name: Waxed canvas
+    page: waterfield-shinjuku-messenger-16-inch
+    link:
+      url: https://www.sfbags.com/products/shinjuku-messenger-bag
+      kind: product-page
+      affiliate_url: null
+    fabric:
+      shell:
+        - waterfield-waxed-canvas
+      shell_as_written: 15 oz. Waxed Canvas
+    volume_l: 10.2
+    weight_g: 1021
+    dims_cm:
+      h: 30.5
+      w: 43.2
+      d: 8.9
+    as_written:
+      weight: 2.25 lbs (canvas); 1020.6 gm (canvas)
+      volume: 10.2 liters
+      dims: 17” (l) x 3.5” (w) x 12” (h); 43.18 (l) x 8.89 (w) x 30.48 (h) cm
+      laptop: 16" MacBook Pro
+    units:
+      weight:
+        metric:
+          g: 1021
+          from: maker
+        imperial:
+          lb: 2.25
+          from: maker
+      dims:
+        metric:
+          cm:
+            - 30.5
+            - 43.2
+            - 8.9
+          from: maker
+        imperial:
+          in:
+            - 12
+            - 17
+            - 3.5
+          from: maker
+    laptop:
+      max_in: 16
+    price:
+      amount: 249
+      currency: USD
+      seller: waterfield
+    colourways:
+      - name: Waxed Canvas Navy + Chocolate Leather
+      - name: Waxed Canvas Brown + Chocolate Leather
+    made_in: USA
+    checks:
+      - date: '2027-01-01'
+        source: waterfield-shinjuku-messenger-16-inch
+        basis: page
+        method: Maker product page, US prices
+        fields:
+          - name
+          - fabric.shell
+          - volume_l
+          - weight_g
+          - dims_cm
+          - price
+          - colourways
+          - laptop
+          - made_in
+    card:
+      opens: null
+      laptop_access:
+        value: inside_main
+        basis: page
+        source: waterfield-shinjuku-messenger-16-inch
+        read: '2027-01-01'
+        quote: Padded compartment keeps your laptop or tablet protected from the rest of your gear.
+      laptop_fits: null
+      zips:
+        - words: Water-resistant YKK zip
+          basis: page
+          source: waterfield-shinjuku-messenger-16-inch
+          read: '2027-01-01'
+          quote: Water-resistant YKK zipper
+      max_load: null
+      hip_belt: null
+      load_lifters: null
+      frame_sheet: null
+      bottle_pockets: null
+      hidden_pocket: null
+      luggage_pass_through: null
+  - id: waterfield-shinjuku-messenger-16-inch-ballistic-nylon
+    name: Shinjuku Messenger Bag 16-inch - 1680D ballistic nylon
+    short_name: 1680D ballistic nylon
+    page: waterfield-shinjuku-messenger-16-inch
+    link:
+      url: https://www.sfbags.com/products/shinjuku-messenger-bag
+      kind: product-page
+      affiliate_url: null
+    fabric:
+      shell:
+        - nylon-1680d
+      shell_as_written: 1680 denier Ballistic Nylon
+    volume_l: 10.2
+    weight_g: 840
+    dims_cm:
+      h: 30.5
+      w: 43.2
+      d: 8.9
+    as_written:
+      weight: 1.85 lbs (Ballistic Nylon); 840 gm (Ballistic Nylon)
+      volume: 10.2 liters
+      dims: 17” (l) x 3.5” (w) x 12” (h); 43.18 (l) x 8.89 (w) x 30.48 (h) cm
+      laptop: 16" MacBook Pro
+    units:
+      weight:
+        metric:
+          g: 840
+          from: maker
+        imperial:
+          lb: 1.85
+          from: maker
+      dims:
+        metric:
+          cm:
+            - 30.5
+            - 43.2
+            - 8.9
+          from: maker
+        imperial:
+          in:
+            - 12
+            - 17
+            - 3.5
+          from: maker
+    laptop:
+      max_in: 16
+    price:
+      amount: 249
+      currency: USD
+      seller: waterfield
+    colourways:
+      - name: Ballistic Nylon + Chocolate Leather
+      - name: Ballistic Nylon + Black Leather
+    made_in: USA
+    checks:
+      - date: '2027-01-01'
+        source: waterfield-shinjuku-messenger-16-inch
+        basis: page
+        method: Maker product page, US prices
+        fields:
+          - name
+          - fabric.shell
+          - volume_l
+          - weight_g
+          - dims_cm
+          - price
+          - colourways
+          - laptop
+          - made_in
+    card:
+      opens: null
+      laptop_access:
+        value: inside_main
+        basis: page
+        source: waterfield-shinjuku-messenger-16-inch
+        read: '2027-01-01'
+        quote: Padded compartment keeps your laptop or tablet protected from the rest of your gear.
+      laptop_fits: null
+      zips:
+        - words: Water-resistant YKK zip
+          basis: page
+          source: waterfield-shinjuku-messenger-16-inch
+          read: '2027-01-01'
+          quote: Water-resistant YKK zipper
+      max_load: null
+      hip_belt: null
+      load_lifters: null
+      frame_sheet: null
+      bottle_pockets: null
+      hidden_pocket: null
+      luggage_pass_through: null
+features:
+  - id: waterfield-shinjuku-messenger-16-inch-feature-1
+    text: Strong magnets hold the flap closed.
+    scope: design
+    status: draft
+    sources:
+      - waterfield-shinjuku-messenger-16-inch
+    applies_to:
+      - waterfield-shinjuku-messenger-16-inch-waxed-canvas
+      - waterfield-shinjuku-messenger-16-inch-ballistic-nylon
+  - id: waterfield-shinjuku-messenger-16-inch-feature-2
+    text: The bottle pocket inside pulls back out of the way when it’s empty.
+    scope: design
+    status: draft
+    sources:
+      - waterfield-shinjuku-messenger-16-inch
+    applies_to:
+      - waterfield-shinjuku-messenger-16-inch-waxed-canvas
+      - waterfield-shinjuku-messenger-16-inch-ballistic-nylon
+  - id: waterfield-shinjuku-messenger-16-inch-feature-3
+    text: The bright gold lining makes small things easy to spot.
+    scope: design
+    status: draft
+    sources:
+      - waterfield-shinjuku-messenger-16-inch
+    applies_to:
+      - waterfield-shinjuku-messenger-16-inch-waxed-canvas
+      - waterfield-shinjuku-messenger-16-inch-ballistic-nylon
+claims:
+  - id: waterfield-shinjuku-messenger-16-inch-pro-1
+    kind: pro
+    text: It holds a lot for such a slim bag.
+    voice: reviewers
+    support: one review
+    scope: design
+    basis: sibling
+    sources:
+      - handheld-gaming-community-waterfield-shinjuku-messenger
+    observed_on: []
+    from_build:
+      label: From a review of an earlier version
+    status: draft
+    source_notes:
+      - source: handheld-gaming-community-waterfield-shinjuku-messenger
+        version: An earlier version
+        about: Several weeks of use. The page doesn’t say how the bag was obtained.
+    evidence:
+      status: supported
+      note: The reviewer packed a 16-inch laptop, a tablet, a handheld console, a charger, a keyboard and a mouse.
+      checked: '2027-01-01'
+      method: Exact wording matched against the text saved on 1 Jan 2027.
+  - id: waterfield-shinjuku-messenger-16-inch-pro-2
+    kind: pro
+    text: It’s comfortable worn across the chest, even fully packed.
+    voice: reviewers
+    support: one review
+    scope: design
+    basis: sibling
+    sources:
+      - handheld-gaming-community-waterfield-shinjuku-messenger
+    observed_on: []
+    from_build:
+      label: From a review of an earlier version
+    status: draft
+    source_notes:
+      - source: handheld-gaming-community-waterfield-shinjuku-messenger
+        version: An earlier version
+        about: Several weeks of use. The page doesn’t say how the bag was obtained.
+    evidence:
+      status: supported
+      note: One review, which used it through an 8-hour day.
+      checked: '2027-01-01'
+      method: Exact wording matched against the text saved on 1 Jan 2027.

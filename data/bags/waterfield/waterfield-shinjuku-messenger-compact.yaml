@@ -1,0 +1,295 @@
+model:
+  id: waterfield-shinjuku-messenger-compact
+  brand: waterfield
+  label: Shinjuku Messenger Compact
+  family: Shinjuku
+  category: messenger
+  sub_styles:
+    - tech-messenger
+  carry_modes:
+    - shoulder
+    - hand
+  use:
+    - edc
+  build_class: structured
+  category_reason: It has a fold-over flap, a wide shoulder strap and a padded laptop or tablet compartment. The strap has
+    no quick adjuster.
+  drawings:
+    - file: drawings/waterfield-shinjuku-messenger-compact/sketch/waterfield-shinjuku-messenger-compact-sketch-front.svg
+      kind: drawing
+      view: front
+      shows_variant: null
+      credit: Carry Journal
+      permission: own
+  photos: []
+  reviews: []
+  pitch:
+    text: A small messenger with a leather flap, sized for an 11-inch tablet.
+    basis: ours
+    decided: '2027-01-01'
+    source: waterfield-shinjuku-messenger-compact
+variants:
+  - id: waterfield-shinjuku-messenger-compact-waxed-canvas
+    name: Shinjuku Messenger Bag Compact - Waxed canvas
+    short_name: Waxed canvas
+    page: waterfield-shinjuku-messenger-compact
+    link:
+      url: https://www.sfbags.com/products/shinjuku-messenger-bag
+      kind: product-page
+      affiliate_url: null
+    fabric:
+      shell:
+        - waterfield-waxed-canvas
+      shell_as_written: 15 oz. Waxed Canvas
+    volume_l: 3.6
+    weight_g: 771
+    dims_cm:
+      h: 25.4
+      w: 29.2
+      d: 5.1
+    as_written:
+      weight: 1.7 lbs (canvas); 771 gm (canvas)
+      volume: 3.6 liters
+      dims: 11.5” (l) x 2” (w) x 10” (h); 29.21 (l) x 5.08 (w) x 25.4 (h) cm
+    units:
+      weight:
+        metric:
+          g: 771
+          from: maker
+        imperial:
+          lb: 1.7
+          from: maker
+      dims:
+        metric:
+          cm:
+            - 25.4
+            - 29.2
+            - 5.1
+          from: maker
+        imperial:
+          in:
+            - 10
+            - 11.5
+            - 2
+          from: maker
+    price:
+      amount: 229
+      currency: USD
+      seller: waterfield
+    colourways:
+      - name: Waxed Canvas Navy + Chocolate Leather
+      - name: Waxed Canvas Brown + Chocolate Leather
+    made_in: USA
+    checks:
+      - date: '2027-01-01'
+        source: waterfield-shinjuku-messenger-compact
+        basis: page
+        method: Maker product page, US prices
+        fields:
+          - name
+          - fabric.shell
+          - volume_l
+          - weight_g
+          - dims_cm
+          - price
+          - colourways
+          - made_in
+    card:
+      opens: null
+      laptop_access: null
+      laptop_fits: null
+      zips:
+        - words: Water-resistant YKK zip
+          basis: page
+          source: waterfield-shinjuku-messenger-compact
+          read: '2027-01-01'
+          quote: Water-resistant YKK zipper
+      max_load: null
+      hip_belt: null
+      load_lifters: null
+      frame_sheet: null
+      bottle_pockets: null
+      hidden_pocket: null
+      luggage_pass_through: null
+  - id: waterfield-shinjuku-messenger-compact-ballistic-nylon
+    name: Shinjuku Messenger Bag Compact - 1680D ballistic nylon
+    short_name: 1680D ballistic nylon
+    page: waterfield-shinjuku-messenger-compact
+    link:
+      url: https://www.sfbags.com/products/shinjuku-messenger-bag
+      kind: product-page
+      affiliate_url: null
+    fabric:
+      shell:
+        - nylon-1680d
+      shell_as_written: 1680 denier Ballistic Nylon
+    volume_l: 3.6
+    weight_g: 612
+    dims_cm:
+      h: 25.4
+      w: 29.2
+      d: 5.1
+    as_written:
+      weight: 1.35 lbs (Ballistic Nylon); 612 gm (Ballistic Nylon)
+      volume: 3.6 liters
+      dims: 11.5” (l) x 2” (w) x 10” (h); 29.21 (l) x 5.08 (w) x 25.4 (h) cm
+    units:
+      weight:
+        metric:
+          g: 612
+          from: maker
+        imperial:
+          lb: 1.35
+          from: maker
+      dims:
+        metric:
+          cm:
+            - 25.4
+            - 29.2
+            - 5.1
+          from: maker
+        imperial:
+          in:
+            - 10
+            - 11.5
+            - 2
+          from: maker
+    price:
+      amount: 229
+      currency: USD
+      seller: waterfield
+    colourways:
+      - name: Ballistic Nylon + Chocolate Leather
+      - name: Ballistic Nylon + Black Leather
+    made_in: USA
+    checks:
+      - date: '2027-01-01'
+        source: waterfield-shinjuku-messenger-compact
+        basis: page
+        method: Maker product page, US prices
+        fields:
+          - name
+          - fabric.shell
+          - volume_l
+          - weight_g
+          - dims_cm
+          - price
+          - colourways
+          - made_in
+    card:
+      opens: null
+      laptop_access: null
+      laptop_fits: null
+      zips:
+        - words: Water-resistant YKK zip
+          basis: page
+          source: waterfield-shinjuku-messenger-compact
+          read: '2027-01-01'
+          quote: Water-resistant YKK zipper
+      max_load: null
+      hip_belt: null
+      load_lifters: null
+      frame_sheet: null
+      bottle_pockets: null
+      hidden_pocket: null
+      luggage_pass_through: null
+features:
+  - id: waterfield-shinjuku-messenger-compact-feature-1
+    text: Strong magnets hold the flap closed.
+    scope: design
+    status: draft
+    sources:
+      - waterfield-shinjuku-messenger-compact
+    applies_to:
+      - waterfield-shinjuku-messenger-compact-waxed-canvas
+      - waterfield-shinjuku-messenger-compact-ballistic-nylon
+  - id: waterfield-shinjuku-messenger-compact-feature-2
+    text: The bottle pocket inside pulls back out of the way when it’s empty.
+    scope: design
+    status: draft
+    sources:
+      - waterfield-shinjuku-messenger-compact
+    applies_to:
+      - waterfield-shinjuku-messenger-compact-waxed-canvas
+      - waterfield-shinjuku-messenger-compact-ballistic-nylon
+  - id: waterfield-shinjuku-messenger-compact-feature-3
+    text: The bright gold lining makes small things easy to spot.
+    scope: design
+    status: draft
+    sources:
+      - waterfield-shinjuku-messenger-compact
+    applies_to:
+      - waterfield-shinjuku-messenger-compact-waxed-canvas
+      - waterfield-shinjuku-messenger-compact-ballistic-nylon
+claims:
+  - id: waterfield-shinjuku-messenger-compact-pro-1
+    kind: pro
+    text: It’s roomy for its size, with space for everyday things beside a tablet.
+    voice: reviewers
+    support: two reviews
+    scope: design
+    basis: sibling
+    sources:
+      - wired-waterfield-shinjuku-messenger
+      - basic-apple-guy-waterfield-shinjuku-messenger
+    observed_on: []
+    from_build:
+      label: From reviews of 2024 versions
+    status: draft
+    source_notes:
+      - source: wired-waterfield-shinjuku-messenger
+        version: 2024, black X-Pac canvas
+        about: The page doesn’t name the size, or say how the bag was obtained.
+      - source: basic-apple-guy-waterfield-shinjuku-messenger
+        version: 2024, brown waxed canvas
+        about: Bought at full price.
+    evidence:
+      status: supported
+      note: Both say so. WIRED doesn’t name the size. It lists $229 and an 11-inch iPad; in 2024 that was the Compact’s price,
+        and the Full cost $239.
+      checked: '2027-01-01'
+      method: Exact wording matched against the text saved on 1 Jan 2027.
+  - id: waterfield-shinjuku-messenger-compact-pro-2
+    kind: pro
+    text: Open the flap and you can see and reach everything.
+    voice: reviewers
+    support: one review
+    scope: design
+    basis: sibling
+    sources:
+      - wired-waterfield-shinjuku-messenger
+    observed_on: []
+    from_build:
+      label: From a review of a 2024 version
+    status: draft
+    source_notes:
+      - source: wired-waterfield-shinjuku-messenger
+        version: 2024, black X-Pac canvas
+        about: The page doesn’t name the size, or say how the bag was obtained.
+    evidence:
+      status: supported
+      note: One review, which doesn’t name the size. Its price and tablet point to the Compact.
+      checked: '2027-01-01'
+      method: Exact wording matched against the text saved on 1 Jan 2027.
+  - id: waterfield-shinjuku-messenger-compact-con-1
+    kind: con
+    text: The tablet sleeve is tight for an iPad in a protective case.
+    voice: reviewers
+    support: one review
+    scope: design
+    basis: sibling
+    sources:
+      - basic-apple-guy-waterfield-shinjuku-messenger
+    observed_on: []
+    from_build:
+      label: From a review of a 2024 version
+    status: draft
+    source_notes:
+      - source: basic-apple-guy-waterfield-shinjuku-messenger
+        version: 2024, brown waxed canvas
+        about: Bought at full price.
+    evidence:
+      status: supported
+      note: One review.
+      checked: '2027-01-01'
+      method: Exact wording matched against the text saved on 1 Jan 2027.

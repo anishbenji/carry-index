@@ -1,0 +1,225 @@
+model:
+  id: bagsmart-blast-elite-22l
+  brand: bagsmart
+  label: Blast Elite 22L
+  family: Blast Elite
+  category: backpack
+  sub_styles:
+    - daypack
+  carry_modes:
+    - backpack_straps
+    - hand
+  use:
+    - edc
+    - travel
+  build_class: structured
+  drawings:
+    - file: drawings/bagsmart-blast-elite-22l/sketch/bagsmart-blast-elite-22l-sketch-front.svg
+      kind: drawing
+      view: front
+      shows_variant: bagsmart-blast-elite-22l-ripstop-nylon
+      credit: Carry Journal
+      permission: own
+    - file: drawings/bagsmart-blast-elite-22l/sketch/bagsmart-blast-elite-22l-sketch-side.svg
+      kind: drawing
+      view: side
+      shows_variant: bagsmart-blast-elite-22l-ripstop-nylon
+      credit: Carry Journal
+      permission: own
+    - file: drawings/bagsmart-blast-elite-22l/sketch/bagsmart-blast-elite-22l-sketch-iso.svg
+      kind: drawing
+      view: three-quarter
+      shows_variant: bagsmart-blast-elite-22l-ripstop-nylon
+      credit: Carry Journal
+      permission: own
+  photos: []
+  reviews: []
+  pitch:
+    text: A small, boxy backpack with lots of pockets, for light trips with a laptop.
+    basis: ours
+    decided: '2027-01-01'
+    source: bagsmart-blast-elite-22l
+variants:
+  - id: bagsmart-blast-elite-22l-ripstop-nylon
+    name: Blast Elite 22L Backpack
+    page: bagsmart-blast-elite-22l
+    link:
+      url: https://www.bagsmart.com/products/blast-elite-backpack-22l
+      kind: product-page
+      affiliate_url: null
+    fabric:
+      shell:
+        - bagsmart-ripstop-nylon
+      shell_as_written: Durable ripstop nylon
+      lining: Polyester taffeta
+    volume_l: 22
+    weight_g: 848
+    dims_cm:
+      h: 40
+      w: 29
+      d: 18
+    as_written:
+      weight: 1.87 lb
+      volume: 22 L
+      dims: 11.4" x 7.1" x 15.7"; picture, 29 cm x 18 cm x 40 cm
+      laptop: 15.6"
+    units:
+      weight:
+        metric:
+          g: 848
+          from: converted
+        imperial:
+          lb: 1.87
+          from: maker
+      dims:
+        metric:
+          cm:
+            - 40
+            - 29
+            - 18
+          from: maker
+        imperial:
+          in:
+            - 15.7
+            - 11.4
+            - 7.1
+          from: maker
+    laptop:
+      max_in: 15.6
+    price:
+      amount: 79.99
+      currency: USD
+      seller: bagsmart
+    colourways:
+      - name: Black
+      - name: Green Smoke
+      - name: Oyster
+      - name: Shade Blue
+    warranty: 1-Year Warranty
+    checks:
+      - date: '2027-01-01'
+        source: bagsmart-blast-elite-22l
+        basis: page
+        method: Maker product page, US prices
+        fields:
+          - name
+          - fabric.shell
+          - volume_l
+          - weight_g
+          - dims_cm
+          - price
+          - colourways
+          - laptop
+          - warranty
+          - fabric.lining
+        note: The maker prints width, depth, height; reordered. Centimetres come from the maker’s labelled size picture. The
+          page counts one more colour without naming it.
+    card:
+      opens: null
+      laptop_access:
+        value: own_compartment
+        basis: ours
+        decided: '2027-01-01'
+        looked_at:
+          - bagsmart-blast-elite-22l
+          - veganderlust-bagsmart-blast-elite-22l
+      laptop_fits: null
+      zips:
+        - words: YKK zips
+          basis: page
+          source: bagsmart-blast-elite-22l
+          read: '2027-01-01'
+          quote: YKK zippers.
+      max_load: null
+      hip_belt: null
+      load_lifters: null
+      frame_sheet: null
+      bottle_pockets: null
+      hidden_pocket: null
+      luggage_pass_through:
+        value: true
+        basis: ours
+        decided: '2027-01-01'
+        looked_at:
+          - bagsmart-blast-elite-22l
+features:
+  - id: bagsmart-blast-elite-22l-feature-1
+    text: The laptop compartment has a lockable zip.
+    scope: design
+    status: draft
+    sources:
+      - bagsmart-blast-elite-22l
+    applies_to:
+      - bagsmart-blast-elite-22l-ripstop-nylon
+  - id: bagsmart-blast-elite-22l-feature-2
+    text: There’s an RFID pocket for cards.
+    scope: design
+    status: draft
+    sources:
+      - bagsmart-blast-elite-22l
+    applies_to:
+      - bagsmart-blast-elite-22l-ripstop-nylon
+claims:
+  - id: bagsmart-blast-elite-22l-pro-1
+    kind: pro
+    text: It fits Ryanair’s free personal item limit.
+    voice: reviewers
+    support: one review of a gifted bag
+    scope: design
+    basis: review
+    sources:
+      - veganderlust-bagsmart-blast-elite-22l
+    observed_on:
+      - bagsmart-blast-elite-22l-ripstop-nylon
+    status: draft
+    source_notes:
+      - source: veganderlust-bagsmart-blast-elite-22l
+        version: null
+        about: The brand sent the bag. Affiliate links.
+    evidence:
+      status: supported
+      note: The page shows the bag in the airline’s measuring box. The maker’s 40 × 29 × 18 cm is inside 40 × 30 × 20 cm.
+      checked: '2027-01-01'
+      method: Exact wording matched against the text saved on 1 Jan 2027.
+  - id: bagsmart-blast-elite-22l-pro-2
+    kind: pro
+    text: It feels roomier than its size.
+    voice: reviewers
+    support: one review of a gifted bag
+    scope: design
+    basis: review
+    sources:
+      - veganderlust-bagsmart-blast-elite-22l
+    observed_on:
+      - bagsmart-blast-elite-22l-ripstop-nylon
+    status: draft
+    source_notes:
+      - source: veganderlust-bagsmart-blast-elite-22l
+        version: null
+        about: The brand sent the bag. Affiliate links.
+    evidence:
+      status: supported
+      note: One review.
+      checked: '2027-01-01'
+      method: Exact wording matched against the text saved on 1 Jan 2027.
+  - id: bagsmart-blast-elite-22l-pro-3
+    kind: pro
+    text: It’s good value for a small travel backpack.
+    voice: reviewers
+    support: one review of a gifted bag
+    scope: design
+    basis: review
+    sources:
+      - veganderlust-bagsmart-blast-elite-22l
+    observed_on:
+      - bagsmart-blast-elite-22l-ripstop-nylon
+    status: draft
+    source_notes:
+      - source: veganderlust-bagsmart-blast-elite-22l
+        version: null
+        about: The brand sent the bag. Affiliate links.
+    evidence:
+      status: supported
+      note: One review.
+      checked: '2027-01-01'
+      method: Exact wording matched against the text saved on 1 Jan 2027.

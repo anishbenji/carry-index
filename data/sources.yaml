@@ -11150,3 +11150,156 @@ au-review-bellroy-classic-duffel-35l:
   archived: null
   last_ok: '2027-01-01'
   opened_by: Read by a script under its own name on 1 Jan 2027
+bagsmart-paz-34l-duffle:
+  url: https://www.bagsmart.com/products/paz-duffle-bag
+  kind: maker-page
+  publisher: BAGSMART
+  title: Paz 34L Duffle
+  archived: null
+  last_ok: '2027-01-01'
+  opened_by: Read in a normal browser on 1 Jan 2027
+pack-hacker-bagsmart-paz-34l-duffle:
+  url: https://www.packhacker.com/travel-gear/bagsmart/walker-34l-laptop-duffle-with-shoe-compartment/
+  kind: review
+  publisher: Pack Hacker
+  title: BAGSMART Paz 34L Duffle Review
+  archived: null
+  last_ok: '2027-01-01'
+  opened_by: Read by a script under its own name on 1 Jan 2027
+bagsmart-blast-elite-22l:
+  url: https://www.bagsmart.com/products/blast-elite-backpack-22l
+  kind: maker-page
+  publisher: BAGSMART
+  title: Blast Elite 22L Backpack
+  archived: null
+  last_ok: '2027-01-01'
+  opened_by: Read in a normal browser on 1 Jan 2027
+veganderlust-bagsmart-blast-elite-22l:
+  url: https://veganderlust.com/bagsmart-backpack-review/
+  kind: review
+  publisher: Veganderlust
+  title: 'Bagsmart Blast 22L Backpack Review: Best Personal Item Bag?'
+  published: '2025-12-01'
+  archived: null
+  last_ok: '2027-01-01'
+  opened_by: Read by a script under its own name on 1 Jan 2027
+bellroy-lite-duffel-40l:
+  url: https://bellroy.com/products/lite-duffel?size=40l
+  kind: maker-page
+  publisher: Bellroy
+  title: Lite Duffel
+  archived: null
+  last_ok: '2027-01-01'
+  opened_by: Read in a normal browser on 1 Jan 2027
+waterfield-trigo-laptop-backpack:
+  url: https://www.sfbags.com/products/trigo-laptop-backpack
+  kind: maker-page
+  publisher: WaterField Designs
+  title: Trigo Laptop Backpack
+  archived: null
+  last_ok: '2027-01-01'
+  opened_by: Read in a normal browser on 1 Jan 2027
+pack-hacker-waterfield-trigo-laptop-backpack:
+  url: https://www.packhacker.com/travel-gear/waterfield-designs/trigo-laptop-backpack/
+  kind: review
+  publisher: Pack Hacker
+  title: WaterField Designs Trigo Laptop Backpack Review
+  archived: null
+  last_ok: '2027-01-01'
+  opened_by: Read by a script under its own name on 1 Jan 2027
+waterfield-air-porter-compact:
+  url: https://www.sfbags.com/products/air-porter-carry-on-bag
+  kind: maker-page
+  publisher: WaterField Designs
+  title: Air Porter Carry-On Bag
+  archived: null
+  last_ok: '2027-01-01'
+  opened_by: Read in a normal browser on 1 Jan 2027
+waterfield-air-porter-full:
+  url: https://www.sfbags.com/products/air-porter-carry-on-bag
+  kind: maker-page
+  publisher: WaterField Designs
+  title: Air Porter Carry-On Bag
+  archived: null
+  last_ok: '2027-01-01'
+  opened_by: Read in a normal browser on 1 Jan 2027
+prnewswire-waterfield-air-porter:
+  url: https://www.prnewswire.com/news-releases/waterfield-unveils-enhanced-air-porter-carry-on-with-customer-inspired-updates-302722746.html
+  kind: maker-other
+  publisher: WaterField Designs
+  archived: null
+  last_ok: '2027-01-01'
+  opened_by: Read by a script under its own name on 1 Jan 2027
+wirecutter-waterfield-air-porter-full:
+  url: https://www.nytimes.com/wirecutter/guides/best-personal-item-carry-ons/
+  kind: review
+  publisher: Wirecutter
+  archived: null
+  last_ok: '2027-01-01'
+  opened_by: Read in a normal browser on 1 Jan 2027
+detail-oriented-traveler-waterfield-air-porter:
+  url: https://www.detailorientedtraveler.com/best-laptop-friendly-underseat-bag/
+  kind: review
+  publisher: Detail Oriented Traveler
+  title: The Best Laptop-Friendly Underseat Bag For Frequent Flyers
+  archived: null
+  last_ok: '2027-01-01'
+  opened_by: Read in a normal browser on 1 Jan 2027
+waterfield-shinjuku-messenger-compact:
+  url: https://www.sfbags.com/products/shinjuku-messenger-bag
+  kind: maker-page
+  publisher: WaterField Designs
+  title: Shinjuku Messenger Bag
+  archived: null
+  last_ok: '2027-01-01'
+  opened_by: Read in a normal browser on 1 Jan 2027
+waterfield-shinjuku-messenger-full:
+  url: https://www.sfbags.com/products/shinjuku-messenger-bag
+  kind: maker-page
+  publisher: WaterField Designs
+  title: Shinjuku Messenger Bag
+  archived: null
+  last_ok: '2027-01-01'
+  opened_by: Read in a normal browser on 1 Jan 2027
+waterfield-shinjuku-messenger-16-inch:
+  url: https://www.sfbags.com/products/shinjuku-messenger-bag
+  kind: maker-page
+  publisher: WaterField Designs
+  title: Shinjuku Messenger Bag
+  archived: null
+  last_ok: '2027-01-01'
+  opened_by: Read in a normal browser on 1 Jan 2027
+wired-waterfield-shinjuku-messenger:
+  url: https://www.wired.com/review/waterfield-shinjuku-ipad-messenger-bag/
+  kind: review
+  publisher: WIRED
+  title: 'Review: WaterField Shinjuku iPad Messenger Bag'
+  published: '2024-06-17'
+  archived: null
+  last_ok: '2027-01-01'
+  opened_by: Read by a script under its own name on 1 Jan 2027
+basic-apple-guy-waterfield-shinjuku-messenger:
+  url: https://basicappleguy.com/basicappleblog/every-day-carry-weekend
+  kind: review
+  publisher: Basic Apple Guy
+  archived: null
+  last_ok: '2027-01-01'
+  opened_by: Read by a script under its own name on 1 Jan 2027
+the-gadgeteer-waterfield-shinjuku-messenger:
+  url: https://the-gadgeteer.com/2024/06/26/waterfield-shinjuku-messenger-bag-review-a-ruggedly-handsome-bag/
+  kind: review
+  publisher: The Gadgeteer
+  title: Waterfield Shinjuku messenger bag review – a ruggedly handsome bag
+  published: '2024-06-26'
+  archived: null
+  last_ok: '2027-01-01'
+  opened_by: Read in a normal browser on 1 Jan 2027
+handheld-gaming-community-waterfield-shinjuku-messenger:
+  url: https://handheldgamingcommunity.com/shinjuku/
+  kind: review
+  publisher: Handheld Gaming Community
+  title: Shinjuku Messenger Bag by WaterField
+  published: '2025-03-11'
+  archived: null
+  last_ok: '2027-01-01'
+  opened_by: Read by a script under its own name on 1 Jan 2027
