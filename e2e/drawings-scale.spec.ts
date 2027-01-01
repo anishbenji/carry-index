@@ -695,9 +695,12 @@ for (const path of ["/backpacks", LISTING]) {
         for (const strip of await page.locator("li.card .drawing-strip").all()) {
           // A numbered page already has full cards while the first drawing still holds the later images back.
           const slug = await strip.evaluate((el) => el.closest("li")?.dataset.model ?? "");
-          const code = DRAWINGS[slug] ?? "";
+          const model = (path === "/backpacks" ? BACKPACKS : LISTED_MODELS).find((each) => each.slug === slug);
+          // A list can open on a version with a drawing set of its own.
+          const key = model ? openingKey(model) : slug;
+          const code = DRAWINGS[key] ?? "";
           const ref = reference(code);
-          const recorded = recordedViews(slug);
+          const recorded = recordedViews(key);
           const hasIso = recorded.includes("iso");
           // The last view drawn to scale: the back, or the side of a bag without one, or the front of a front and ¾ alone.
           const alone = recorded.length === 2 && recorded.includes("front") && hasIso;
@@ -746,8 +749,6 @@ for (const path of ["/backpacks", LISTING]) {
             { last, hasIso },
           );
           const label = `${address} ${geometry.slug}`;
-          const listed = path === "/backpacks" ? BACKPACKS : LISTED_MODELS;
-          const model = listed.find((each) => each.slug === slug);
           const size = model && modelSummary(model).versions[0].dimensionsMm;
           expect(geometry.widths, label).toEqual(
             ["Front", "Side", "Back"].filter((view) => recorded.includes(view.toLowerCase())),
@@ -758,14 +759,14 @@ for (const path of ["/backpacks", LISTING]) {
           expect.soft(geometry.overlaps, label).toEqual([]);
           expect(geometry.clearance, label).toBeGreaterThanOrEqual(0);
           expect(geometry.room, `${label}: every line starts inside the strip`).toBeGreaterThanOrEqual(0);
-          const measured = await measure(strip, slug);
+          const measured = await measure(strip, key);
           for (const view of ["front", "back"])
             if (recorded.includes(view)) expect(measured.find((m) => m.view === view)?.line, label).toBeDefined();
-          check(measured, code, label, slug, size);
+          check(measured, code, label, key, size);
           if (phone) expect(spread(geometry.row), label).toBeLessThanOrEqual(1);
           if (geometry.iso !== undefined)
             expect
-              .soft(Math.abs(geometry.iso - drawnIsoHeight(slug, geometry.painted, phone)), `${label}: ¾`)
+              .soft(Math.abs(geometry.iso - drawnIsoHeight(key, geometry.painted, phone)), `${label}: ¾`)
               .toBeLessThanOrEqual(1);
         }
       }

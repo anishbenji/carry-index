@@ -1,7 +1,11 @@
 import { expect, test } from "@playwright/test";
 import { isBackpack } from "../apps/web/build/later-cards.ts";
+import { openingKey } from "../apps/web/src/drawing-sets.ts";
 import { formatCm } from "../apps/web/src/listing-view.ts";
-import { DRAWINGS, MEASURES } from "../apps/web/test/drawing-tables.ts";
+import { SET_BAGS } from "../apps/web/test/drawing-sets/bags.ts";
+import { madeUpTables } from "../apps/web/test/drawing-sets/inputs.ts";
+import { changed, DRAWINGS, MEASURES, REAL } from "../apps/web/test/drawing-tables.ts";
+import type { PublicModel } from "../packages/schema/src/public.ts";
 import {
   bagOfSet,
   drawingFrames,
@@ -19,7 +23,18 @@ import { cardPages, gotoReady } from "./ready.ts";
 /** A drawing set's views with a width or depth line: all but the ¾. */
 const linedViews = (key: string) => (isState(key) ? [] : recordedViews(key).filter((view) => view !== "iso"));
 /** Whether a set's back lies down, so that its upright line is the bag's depth. */
-const isLying = (key: string) => MEASURES[DRAWINGS[key] ?? ""]?.back?.upright !== undefined;
+const isLying = (key: string, { folders, measures } = REAL) =>
+  measures[folders[key] ?? ""]?.back?.upright !== undefined;
+/** The set each drawn bag's card shows on a list of `models`, by the bag's slug, and the bags whose card has a lying back. */
+function cardSets(models: readonly PublicModel[], tables = REAL) {
+  const drawn = models
+    .map((model) => [model.slug, openingKey(model)] as const)
+    .filter(([, key]) => key in tables.folders);
+  return {
+    sets: Object.fromEntries(drawn),
+    lying: drawn.filter(([, key]) => isLying(key, tables)).map(([slug]) => slug),
+  };
+}
 /** Each body's middle as a share of its served drawing's width. */
 let CENTRES: Record<string, Record<string, number>> = {};
 // Read here, not with the file: Playwright loads every file just to list the tests.
@@ -140,6 +155,26 @@ function check(found: readonly Line[], context: string, sizes: typeof SIZES, lyi
   }
 }
 
+test("a list's card is checked against the set of the version it opens on there", { tag: "@once" }, () => {
+  const pouch = SET_BAGS.find(({ slug }) => slug === "example-edition-pouch");
+  if (!pouch) throw new Error("no made-up bag with a set for one version");
+  // A list of one fabric can hold that version alone.
+  const white = { ...pouch, builds: pouch.builds.filter(({ slug }) => slug === "example-edition-pouch-white") };
+  const tables = madeUpTables();
+  const lyingIn = (code: string) => ({
+    ...tables,
+    measures: changed(tables.measures, { [code]: { back: { upright: "depth" } } }),
+  });
+  expect(cardSets([white], tables).sets).toEqual({ [pouch.slug]: `${pouch.slug}#example-edition-pouch-white` });
+  for (const [model, own, other] of [
+    [pouch, "example-pouch", "example-pouch-white"],
+    [white, "example-pouch-white", "example-pouch"],
+  ] as const) {
+    expect(cardSets([model], lyingIn(own)).lying, own).toEqual([pouch.slug]);
+    expect(cardSets([model], lyingIn(other)).lying, other).toEqual([]);
+  }
+});
+
 test(
   "every width and depth line on a listing is as long as the size it states and sits under the body",
   { tag: "@light" },
@@ -147,33 +182,31 @@ test(
     test.setTimeout(120_000);
     await page.setViewportSize({ width: info.project.name.startsWith("phone") ? 390 : 1280, height: 900 });
     await page.route("**/drawings/**", (route) => route.abort());
-    const keys = new Set(Object.keys(DRAWINGS));
     // The listings show backpacks only; every bag's own page has its own test below.
-    const listed = new Set(
-      exportedModels()
-        .filter(isBackpack)
-        .map((model) => model.slug)
-        .filter((slug) => keys.has(slug)),
-    );
-    const lying = [...keys].filter(isLying);
-    for (const [listing, sizes] of [
-      ["/backpacks", SIZES],
-      ["/backpacks/uhmwpe", LISTED_SIZES],
+    const backpacks = exportedModels().filter(isBackpack);
+    for (const [listing, models, sizes] of [
+      ["/backpacks", backpacks, SIZES],
+      ["/backpacks/uhmwpe", exportedListing(), LISTED_SIZES],
     ] as const) {
+      const { sets, lying } = cardSets(models);
+      const centres = Object.fromEntries(Object.entries(sets).map(([slug, key]) => [slug, CENTRES[key] ?? {}]));
       const shown = { screen: new Set<string>(), print: new Set<string>() };
       for (const path of await cardPages(page.request, listing)) {
         await gotoReady(page, path);
         for (const media of ["screen", "print"] as const) {
           await page.emulateMedia({ media });
-          const found = await page.evaluate(lines, { centres: CENTRES, sizes, lying });
+          const found = await page.evaluate(lines, { centres, sizes, lying });
           const bags = new Set(found.map((line) => line.slug));
           for (const slug of bags) shown[media].add(slug);
-          expect(found).toHaveLength([...bags].reduce((total, slug) => total + linedViews(slug).length, 0));
+          expect(found).toHaveLength(
+            [...bags].reduce((total, slug) => total + linedViews(sets[slug] ?? slug).length, 0),
+          );
           check(found, `${path} ${media}`, sizes, lying);
         }
         await page.emulateMedia({ media: "screen" });
       }
-      if (listing === "/backpacks") for (const bags of Object.values(shown)) expect(bags).toEqual(listed);
+      if (listing === "/backpacks")
+        for (const bags of Object.values(shown)) expect(bags).toEqual(new Set(Object.keys(sets)));
     }
   },
 );
