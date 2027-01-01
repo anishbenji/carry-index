@@ -51,6 +51,22 @@ it("marks a model name with a word too long for the phone table's first column",
   );
 });
 
+it("marks a fabric with a code too long for the phone table's second column, but not one with a long word", () => {
+  const grades = ["Madeup ABCX450RS", "Madeup ABC840", "Recycled polyester 210D"];
+  listing(
+    grades.map((style, i) => ({
+      ...base,
+      slug: `bag-${i}`,
+      name: `Bag ${i}`,
+      builds: [{ ...build, shellFabrics: [{ family: "nylon", style }] }],
+    })),
+    (doc) => {
+      const long = [...doc.querySelectorAll("#table tbody td.long-word")].map((el) => el.textContent);
+      expect(long).toEqual(["Madeup ABCX450RS"]);
+    },
+  );
+});
+
 it("keeps flags with the displayed endpoint, including when a metric mark belongs to a different imperial end", () => {
   const a = version("a", 800, 1.8, { gramsPerLitre: 26.7, listPrice: { amount: 250, currency: "USD" } });
   const b = version("b", 805, 1.77, { gramsPerLitre: 26.8, listPrice: { amount: 220, currency: "USD" } });

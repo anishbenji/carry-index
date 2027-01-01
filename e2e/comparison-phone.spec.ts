@@ -33,6 +33,7 @@ for (const path of ["/backpacks/uhmwpe", "/backpacks"]) {
         const fabric = box.querySelector("tbody td");
         if (!fabric) throw new Error("No Fabric column");
         fabric.append(document.createElement("br"), "EPKX450RS");
+        fabric.classList.add("long-word");
       });
       const failures: string[] = [];
       for (const units of ["metric", "imperial"]) {

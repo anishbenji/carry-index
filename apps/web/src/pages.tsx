@@ -405,7 +405,7 @@ function ComparisonTable(props: {
             </span>
           )}
         </th>
-        <td>
+        <td class={/(?=\p{L}*\d)[\p{L}\d]{9}/u.test(keys.fabricSort) ? "long-word" : undefined}>
           <Unbroken text={keys.fabricSort} />
         </td>
         {/* Without a sort value the script sorts by the figures in the cell, and the larger size and the count of

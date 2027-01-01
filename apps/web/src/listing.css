@@ -602,6 +602,10 @@ main > section {
     .table-scroll table {
       font-size: 0.78125rem;
     }
+    /* A fabric's code of nine letters and digits fits its column whole. */
+    td.long-word {
+      font-size: 0.9em;
+    }
     .table-scroll :is(th, td) {
       padding-inline: 0.25rem;
     }
@@ -613,7 +617,7 @@ main > section {
       letter-spacing: 0;
     }
     .table-scroll th:nth-child(2) {
-      width: max(5.25rem, 100vw - 17.5rem);
+      width: max(5rem, 100vw - 17.5rem);
     }
     .table-scroll th:nth-child(3) {
       width: 6em;
@@ -631,7 +635,7 @@ main > section {
       width: 5.2rem;
     }
     .table-scroll th:nth-child(2) {
-      width: max(4.6rem, 100vw - 17.5rem);
+      width: max(4.4rem, 100vw - 17.5rem);
     }
     .table-scroll th:nth-child(3) {
       width: 5.4em;
