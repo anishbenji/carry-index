@@ -31,6 +31,7 @@ import {
   formatCapacity,
   formatFabric,
   formatGrams,
+  formatLoad,
   NNBSP,
   shownBase,
   shownFabrics,
@@ -1228,7 +1229,7 @@ function Specs(props: { build: PublicBuild; subject: string; bag: boolean; perLi
             <dt>Maker’s maximum load</dt>
             <dd>
               <ByUnits
-                metric={limit().value.metricAsPrinted ?? formatGrams(limit().value.grams)}
+                metric={limit().value.metricAsPrinted ?? formatLoad(limit().value.grams)}
                 imperial={
                   limit().value.imperialAsPrinted ??
                   formatPounds({ pounds: limit().value.pounds, asPrinted: null, converted: true })

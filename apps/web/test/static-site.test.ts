@@ -2193,6 +2193,19 @@ describe("staticSite", () => {
     expect(uses.length + unread.length, wordingReport(uses, unread, inCi(process.env))).toBe(0);
   }, 30_000);
 
+  // Three decimals pass: a maker prints eighths of an inch ("17.875 in"), and a fabric note quotes a density.
+  it("shows no page's reader an unrounded figure, in either unit system (docs/units.md)", async () => {
+    const { sources } = await siteOf();
+    const pages = [...sources].filter(([file]) => file.endsWith(".html"));
+    expect(pages.some(([file]) => file.startsWith("bags/"))).toBe(true);
+    const unrounded = pages.flatMap(([file, html]) => {
+      const imperial = [...html.matchAll(/ data-i="([^"]*)"/g)].map((match) => match[1]);
+      const figures = [readerText(html), ...imperial].join("\n").match(/\d+\.\d{4,}.{0,4}/g) ?? [];
+      return figures.map((figure) => `${file}: ${figure}`);
+    });
+    expect(unrounded).toEqual([]);
+  }, 30_000);
+
   it("sorts and marks converted single-weight rows (Tortuga Superlite Daily) accurately on built /backpacks markup", async () => {
     const { sources } = await siteOf();
     // Past CARDS_IN_HTML bags the table has a page of its own.

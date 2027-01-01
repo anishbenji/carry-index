@@ -29,8 +29,9 @@ One pound is 453.59237 g, one inch 25.4 mm.
 |---|---|---|
 | Weight | whole grams | whole grams |
 | Pounds, ours or the maker's | 2 decimals | same. A maker's ounces show as "27.4 oz (1.71 lb)" on a card, pounds alone in tables |
+| Maximum load | as the maker prints it | same; when converted, kilograms to 1 decimal or pounds to 2 |
 | Height, width, depth | whole millimetres, half up | as the maker prints them; whole centimetres when converted |
-| Inches converted from centimetres | 1 decimal | 1 decimal |
+| Inches converted from centimetres, or measured from a drawing | 1 decimal | 1 decimal |
 | g/L and L/lb | not stored | 1 decimal |
 | Weight difference in imperial | not stored | ounces to 1 decimal under 1 lb, then pounds to 2 |
 | US dollars for another currency | rate and date in `data/exchange-rates.yaml` | nearest $10 |
