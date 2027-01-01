@@ -64,11 +64,6 @@ export function formatGrams(grams: number): string {
   return `${groupThousands(grams)}${NNBSP}g`;
 }
 
-/** A maximum load converted from the maker's pounds: kilograms to one decimal, "45.4 kg" (docs/units.md). */
-export function formatLoad(grams: number): string {
-  return `${(grams / 1000).toFixed(1)}${NNBSP}kg`;
-}
-
 /**
  * A build's exact fabrics and grades, from its listed shell fabrics in order, each style once ("ULTRA 400X"). One style
  * sold in two fabrics is followed by both.
