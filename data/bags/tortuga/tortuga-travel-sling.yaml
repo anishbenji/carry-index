@@ -183,7 +183,7 @@ claims:
     kind: pro
     text: It sits close to the body.
     voice: reviewers
-    support: two reviews of earlier versions
+    support: two reviews, one of the SHELL200 version and one of a pre-release sample
     scope: design
     basis: sibling
     sources:
@@ -191,7 +191,7 @@ claims:
       - savored-journeys-tortuga-travel-sling
     observed_on: []
     from_build:
-      label: From reviews of earlier versions
+      label: From reviews of the SHELL200 version and a pre-release sample
     status: approved
     source_notes:
       - source: nomads-nation-tortuga-travel-sling
