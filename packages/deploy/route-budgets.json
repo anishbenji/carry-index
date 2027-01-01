@@ -88,8 +88,8 @@
       "javascript": { "limit": "8 kB", "counts": "widget-code-included" }
     },
     "learn": {
-      "description": "Learn note, glossary and hubs (/fabrics, /fabrics/<id>, /glossary, /learn)",
-      "pages": ["fabrics.html", "fabrics/*.html", "glossary.html", "learn.html"],
+      "description": "Learn note, glossary and hubs (/fabrics, /fabrics/<id>, a makers' page's numbered pages, /glossary, /learn)",
+      "pages": ["fabrics.html", "fabrics/*.html", "fabrics/*-makers/page/*.html", "glossary.html", "learn.html"],
       "html": "18 kB",
       "failAt": 1,
       "javascript": { "limit": "8 kB", "counts": "widget-code-included" }

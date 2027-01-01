@@ -192,6 +192,18 @@ describe("evaluateRouteBudgets", () => {
     expect(gone.lines.join("\n")).toContain("/assets/main-AbCd.js, is not in the built site: FAIL");
   });
 
+  it("holds a makers' page and its numbered pages to one limit, and knows no numbered page of another fabric page", () => {
+    const makers = ["fabrics/example-makers.html", "fabrics/example-makers/page/2.html"];
+    const parsed = parseRouteBudgets(REAL);
+    if (!parsed.ok) throw new Error(parsed.problems.join("\n"));
+    const { budgets } = parsed;
+    const { types, problems } = matchRouteTypes(makers, budgets);
+    expect(problems).toEqual([]);
+    expect(makers.map((file) => types.get(file))).toEqual(["learn", "learn"]);
+    expect(budgets.routeTypes.learn?.html).toBe(18_000);
+    expect(matchRouteTypes(["fabrics/example/page/2.html"], budgets).problems).toHaveLength(1);
+  });
+
   it("fails a per-file cap that matches no file", () => {
     const result = evaluateRouteBudgets(site({ "about.html": page("x") }));
     expect(result.ok).toBe(false);

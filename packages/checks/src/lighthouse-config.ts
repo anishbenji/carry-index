@@ -16,6 +16,7 @@ import {
   RECORDED_HEADERS,
   RESPONSE_BODIES_AUDIT,
   readNavigationDiagnostics,
+  SPECULATION_RULES_PATH,
 } from "./lighthouse-audit.ts";
 
 /**
@@ -188,6 +189,7 @@ function edgeOf(raw: Record<string, string>): Pick<NavigationDiagnostics, "cache
 
 function documentDiagnostics(response: ResponseEvent["response"], wallTime: number): NavigationDiagnostics | undefined {
   const headers = diagnosticHeaders(response.headers ?? {});
+  const rules = headers.get("speculation-rules");
   const timing = response.timing;
   const start = new Date(wallTime * 1000);
   return readNavigationDiagnostics({
@@ -199,6 +201,7 @@ function documentDiagnostics(response: ResponseEvent["response"], wallTime: numb
     requestWaitMs: duration(timing?.sendEnd, timing?.receiveHeadersStart ?? timing?.receiveHeadersEnd),
     ...edgeOf(response.headers ?? {}),
     contentEncoding: headers.get("content-encoding")?.toLowerCase(),
+    speculationRules: rules === undefined ? undefined : rules === `"${SPECULATION_RULES_PATH}"` ? "known" : "other",
   });
 }
 

@@ -9,6 +9,7 @@ import type { DrawingPanelSet } from "./drawing-sets.ts";
 import type { DrawingSet } from "./drawings.ts";
 import type { FabricNoteLink, HomeCount } from "./HomePage.tsx";
 import { HomePage, LearnPage } from "./HomePage.tsx";
+import type { MakerSections } from "./listing-view.ts";
 import type { ContentPage, Post } from "./notes.tsx";
 import { ContentPageView } from "./notes.tsx";
 import { BagPage, NotFoundPage, SiteLayout } from "./pages.tsx";
@@ -39,6 +40,7 @@ export type StaticPage =
       panels?: readonly DrawingPanelSet[];
       references: PublicCatalogue["references"];
       rank?: BagRank | undefined;
+      makerSections?: MakerSections | undefined;
     }
   | { kind: "home"; models: readonly PublicModel[]; backpacks: boolean; counts?: readonly HomeCount[] }
   | { kind: "learn"; fabrics: readonly FabricNoteLink[] }
@@ -120,6 +122,7 @@ export function renderBody(
             references={page.references}
             rank={page.rank}
             airlines={fit && ownAirlines(fit, page.model.slug).page}
+            makerSections={page.makerSections}
           />
         ) : page.kind === "home" ? (
           <HomePage models={page.models} backpacks={page.backpacks} counts={page.counts} latest={latest} />

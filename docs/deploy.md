@@ -30,7 +30,8 @@ bags and to the batch sheet. Besides the files above it may change only:
 
 - `drawings/<set>/sketch/*.svg`, their rows in `prepared.json`, and `measures.json` beside it;
 - `data/bags/**`, the rows a new bag adds to `data/sources.yaml`, `data/brands.yaml` and `data/materials.yaml`, and its lines in
-  `data/published-addresses.json`. **A change to an existing row in those four files is the owner's to merge;**
+  `data/published-addresses.json`. A further page number of an existing makers' page is one of those lines, and needs no yes of its own.
+  **A change to an existing row in those four files is the owner's to merge;**
 - a new row in `apps/web/src/drawing-decisions.ts`, when these drawings add a product whose sizes fall in different classes.
 
 The merge script prepares every changed drawing again from the raw store with the tool on `main`, and refuses a file that differs.
@@ -178,6 +179,7 @@ workflow from `main`.
 | `not rolling back`, `could not confirm`, `live-after-rollback` | The gate can't tell or can't repair. **Look at the live Worker now:** one version at 100%, no bindings. If it's wrong, roll back by hand |
 | `live-version-*` in the `triggers` job | The live version isn't this build. Run `deploy-public`, then `apply_triggers` on the same commit |
 | A live check says `not the deployed build` or `never matched within 90 s` | An old copy was still being served. Re-run once, then find the cause |
+| A live check says `path not in the sealed build` | A page asked our address for something the build doesn't have. The log's `unknown address` lines give its kind, never its name. If this is the only failure, re-run that one job once. If it fails again, stop and find the cause |
 
 If an error comes in the middle of promotion and the new version may be serving, run the live size, photo and
 Lighthouse checks against it. Leave it live only if it has all the traffic and passes all three.

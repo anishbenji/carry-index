@@ -6,10 +6,12 @@ import { render } from "@solidjs/web";
 import { expect, it } from "vitest";
 import { FABRIC_PAGES } from "../../../packages/deploy/src/fabric-pages.ts";
 import { blockInlines, contentPages, inlines, loadContent, withBags } from "../build/notes.ts";
+import { articleAnchors } from "../src/anchors.ts";
 import { BagsPage } from "../src/BagsPage.tsx";
 import { fabricPath } from "../src/content-routes.ts";
 import { HomePage } from "../src/HomePage.tsx";
 import type { Block } from "../src/markdown.ts";
+import { ContentPageView } from "../src/notes.tsx";
 import { BagPage } from "../src/pages.tsx";
 import { initDirectory } from "../src/scripts/directory-dom.ts";
 import { catalogue } from "./real-catalogue.ts";
@@ -117,12 +119,29 @@ it("has every fabric in the data in each place it should be", () => {
         : [],
     ),
   );
-  const parts = [...articles.values()].filter(({ sheet }) => sheet.parent !== undefined);
-  expect(parts.length, "pages that belong to a fabric note").toBe(4);
-  for (const { sheet } of parts) {
-    const note = [...articles.values()].find((article) => article.sheet.path === sheet.parent);
-    expect(linked(note?.blocks ?? []).has(sheet.path), "the article a page belongs to links to it").toBe(true);
+  // The build checks links against these names, so they must be the ones each page has.
+  for (const article of articles.values()) {
+    const page = show(() => <ContentPageView page={{ kind: "article", article, sheets: [] }} />);
+    // Not the skip link's, nor those that only name a table for a screen reader.
+    const ids = [...page.querySelectorAll("[id]:not(#main, caption)")].map(({ id }) => id);
+    const names = Object.values(articleAnchors(article)).flatMap((anchors) => anchors ?? []);
+    expect(new Set(names), article.sheet.path).toEqual(new Set(ids));
   }
+  const parts = [...articles.values()].filter(({ sheet }) => sheet.parent !== undefined);
+  // A page that is cut into numbered pages counts once. The note may link to its first page alone, where a maker that runs
+  // on to the next one starts, and the links at the end of that page lead to the rest.
+  const first = parts.filter(({ numbered }) => numbered === undefined || numbered.number === 1);
+  expect(first.length, "pages that belong to a fabric note").toBe(4);
+  const reached = first.flatMap((article) => {
+    const { path, parent } = article.sheet;
+    const note = [...articles.values()].find((other) => other.sheet.path === parent);
+    expect(linked(note?.blocks ?? []).has(path), "the article a page belongs to links to it").toBe(true);
+    const page = show(() => <ContentPageView page={{ kind: "article", article, sheets: [] }} />);
+    return [path, ...[...page.querySelectorAll("[data-pages] a")].map((a) => a.getAttribute("href"))];
+  });
+  expect(new Set(reached), "the pages that belong to a fabric note").toEqual(
+    new Set(parts.map(({ sheet }) => sheet.path)),
+  );
   const label = (id: string) => articles.get(id)?.sheet.label ?? id;
   const blocks = (id: string) => articles.get(id)?.blocks ?? [];
   const home = new Set(

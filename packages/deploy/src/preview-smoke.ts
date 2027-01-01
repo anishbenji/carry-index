@@ -32,6 +32,15 @@ const fallbackPages = (dir: string) =>
   readdirSync(dir, { recursive: true, encoding: "utf8" })
     .filter((file) => BACKPACK_FALLBACK_FILE.test(file))
     .map((file) => `/${file.slice(0, -".html".length)}`);
+/** The fabrics' makers' pages this build has, each of which may run on to numbered pages. */
+const makersPages = (dir: string) => {
+  const fabrics = join(dir, "fabrics");
+  if (!existsSync(fabrics)) return [];
+  return readdirSync(fabrics)
+    .filter((file) => file.endsWith("-makers.html"))
+    .sort()
+    .map((file) => `/fabrics/${file.slice(0, -".html".length)}`);
+};
 function builtPages(dir: string) {
   return [...pages, ...combinedLists(dir), ...fallbackPages(dir)];
 }
@@ -120,8 +129,15 @@ export async function smoke(dir: string, origin: string, read: Read, mainRedirec
   // A type can move to another numbered page of /bags as bags are added.
   const onAnyPage = (rule: string) => rule.replace(/ \/bags\/page\/(?:[2-9]|[1-9]\d+)#/, " /bags#");
   const kept = new Set([...present, ...retired].map(onAnyPage));
-  if (redirectRules(mainRedirects).some((rule) => !kept.has(onAnyPage(rule))))
-    throw new Error("missing short-address redirect from main");
+  // As bags are added, a list can get back a numbered or comparison page whose address main forwards. A rule kept for it
+  // would hide the page.
+  const restored = new Set(fallbackPages(dir).flatMap((path) => [path, `${path}/`]));
+  const dropped = redirectRules(mainRedirects)
+    .filter((rule) => !kept.has(onAnyPage(rule)))
+    .map((rule) => rule.split(" ")[0] ?? "");
+  if (dropped.some((from) => !restored.has(from))) throw new Error("missing short-address redirect from main");
+  // Cloudflare then answers the address with a slash, by sending it on to the page.
+  const slashes = dropped.filter((from) => from.endsWith("/")).map((from) => `${from} ${from.slice(0, -1)} 307`);
   for (const path of builtPages(dir)) {
     const url = new URL(path, origin);
     const response = await read(url);
@@ -140,7 +156,7 @@ export async function smoke(dir: string, origin: string, read: Read, mainRedirec
   }
 
   let count = 0;
-  for (const rule of rulesToCheck) {
+  for (const rule of [...rulesToCheck, ...slashes]) {
     const [from = "", to = "", status] = rule.split(/\s+/);
     const url = new URL(from, origin);
     const target = new URL(to, origin);
@@ -155,7 +171,7 @@ export async function smoke(dir: string, origin: string, read: Read, mainRedirec
     count++;
   }
 
-  for (const list of ["/bags", "/backpacks", ...combinedLists(dir)]) {
+  for (const list of ["/bags", "/backpacks", ...combinedLists(dir), ...makersPages(dir)]) {
     let next = 2;
     while (built(dir, `${list}/page/${next}`) || redirects.includes(`${list}/page/${next} `)) next++;
     const missing = await read(new URL(`${list}/page/${next}`, origin));

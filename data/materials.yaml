@@ -3024,3 +3024,40 @@ fjallraven-210d-recycled-polyamide-ripstop:
       method: The maker’s Australian page
       fields:
         - name_as_written
+ecopak-eplx450rs:
+  name: ECOPAK EPLX450RS
+  maker: Challenge Sailcloth
+  family: ECOPAK
+  fibre: recycled polyester
+  construction: 450D recycled polyester ripstop face, 45° CrossPly, 0.5 mil RUV film
+  uhmwpe_role: none
+  uhmwpe_content:
+    published: false
+    statement: No UHMWPE mentioned.
+    source: https://www.challengesailcloth.com/eplx-collection-door
+  checks:
+    - date: '2027-01-01'
+      source: challenge-outdoor-eplx-collection
+      basis: page
+      method: Challenge’s EPLX page for the fabric; WaterField’s Trigo and Air Porter pages for the name
+      fields:
+        - name_as_written
+        - uhmwpe_role
+        - uhmwpe_content
+bagsmart-ripstop-nylon:
+  name: Ripstop nylon
+  maker: Mill not stated
+  family: nylon
+  fibre: nylon
+  construction: Ripstop nylon; denier not published
+  uhmwpe_role: none
+  uhmwpe_content:
+    published: false
+    statement: The maker names no UHMWPE.
+  checks:
+    - date: '2027-01-01'
+      source: bagsmart-blast-elite-22l
+      basis: page
+      method: Maker’s product page
+      fields:
+        - name_as_written

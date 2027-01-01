@@ -6,7 +6,17 @@ import { pagePath } from "../src/content-routes.ts";
 import { drawingTables } from "./drawing-tables.ts";
 import { loadDrawings } from "./drawings.ts";
 import { journalPages, loadJournal } from "./journal.ts";
-import { checkLinks, contentPages, keepSourceIds, loadContent, withBags } from "./notes.ts";
+import {
+  checkLinks,
+  contentPages,
+  followBlocks,
+  followMoved,
+  keepSourceIds,
+  loadContent,
+  makerSections,
+  movedSections,
+  withBags,
+} from "./notes.ts";
 import { sitePages } from "./site.ts";
 import type { StaticSiteOptions } from "./static-site.ts";
 
@@ -60,19 +70,24 @@ export function loadSite(
   // A made-up catalogue (tests) comes from an exporter of its own. It may have pages the site has never published, and
   // none of the bags the written notes are about.
   const real = options.repo !== undefined && options.exporter === siteInputs(options.repo).exporter;
-  const notes = loaded && { ...loaded, articles: withBags(written, catalogue.models, real) };
+  const listed = withBags(written, catalogue.models, real);
+  const moved = movedSections(listed);
+  const notes = loaded && { ...loaded, articles: listed.map((article) => followMoved(article, moved)) };
   const journal =
     options.journal !== undefined && options.repo !== undefined
       ? loadJournal(options.journal, options.repo)
       : { posts: [], files: [] };
-  const base = sitePages(catalogue, drawings.sets, drawings.states);
+  const posts = journal.posts.map((post) => ({ ...post, blocks: followBlocks(post.blocks, post.path, moved) }));
+  const base = sitePages(catalogue, drawings.sets, drawings.states, makerSections(listed, catalogue.models));
+  // Only the written links: the build's own can open a version on a bag's page, and this check knows no sections there.
   if (notes)
     checkLinks(
-      written,
-      [...base.map((page) => pagePath(page.file)), ...notes.articles.map((article) => article.sheet.path)],
-      journal.posts,
+      written.map((article) => followMoved(article, moved)),
+      base.map((page) => pagePath(page.file)),
+      posts,
+      listed,
     );
-  const pages = [...base, ...(notes ? contentPages(notes, catalogue) : []), ...journalPages(journal.posts)];
+  const pages = [...base, ...(notes ? contentPages(notes, catalogue) : []), ...journalPages(posts)];
   const files = [...(notes?.files ?? []), ...journal.files, ...drawings.sources, ...measured.files, ...dataFiles];
-  return { catalogue, drawings, journal, notes, pages, files, real };
+  return { catalogue, drawings, journal: { ...journal, posts }, notes, pages, files, real };
 }
