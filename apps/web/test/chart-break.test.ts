@@ -55,6 +55,85 @@ const slashes = ({ shapes }: Drawing) =>
 const omission = ({ shapes }: Drawing) =>
   shapes.find(([, , text]) => typeof text === "string" && / omitted$/.test(text));
 
+/** The scale the rule gives made-up bags of these litres, or litres and grams, or expanding ones. */
+const scaleOf = (bags: (number | Bag)[], showBreak = true) =>
+  chartScale(
+    records(
+      bags.map((of, i): WeightChart["models"][number] => {
+        const [litres, grams, expanded] = typeof of === "number" ? [of, 900] : of;
+        const name = `bag-${i}`;
+        return [
+          name,
+          name,
+          name,
+          0,
+          [[litres, grams, 0, "2 lb"]],
+          ...(expanded ? (["", grams, expanded] as const) : []),
+        ];
+      }),
+    ),
+    "backpacks",
+    showBreak,
+  );
+const tens = [10, 20, 30, 40, 50, 60];
+
+describe("the rule for a break", () => {
+  it.each([
+    [76, false],
+    [77, true],
+  ])("needs every other litre to come out at least 15 % wider: a last bag of %i L", (last, broken) => {
+    const { from, to, skip, dx, beside } = scaleOf([...tens, last]);
+    expect(skip > 0).toBe(broken);
+    if (!broken) return expect({ from, beside }).toEqual({ from: 0, beside: [] });
+    expect(beside).toEqual([60, last]);
+    expect(scaleOf([...tens, last], false).dx / dx).toBeGreaterThanOrEqual(1.15);
+    // Clear of the bag on each side, and worth it after rounding, not only before.
+    expect(from).toBeGreaterThan(60);
+    expect(to).toBeLessThan(last);
+  });
+
+  it.each([
+    ["the longest stretch, not the last", [10, 15, 50, 55, 80], [15, 50]],
+    ["the first of two as long", [10, 15, 45, 50, 80], [15, 45]],
+    ["the next longest once a bag stands in the longest", [10, 15, 33, 50, 55, 80], [55, 80]],
+    ["a stretch before the volume a bag expands to", [10, 15, [20, 900, 60]], [20, 60]],
+  ] as [string, (number | Bag)[], number[]][])("takes one stretch alone: %s", (_, bags, beside) => {
+    const scale = scaleOf(bags);
+    expect(scale.beside).toEqual(beside);
+    // What is left out is that stretch's: every other litre is still on the axis.
+    const whole = scaleOf(bags, false);
+    expect(scale.dx + scale.skip).toBeCloseTo(whole.dx, 6);
+    expect(scale.skip).toBeLessThan((beside[1] ?? 0) - (beside[0] ?? 0));
+  });
+
+  it("leaves out whole litres, however short the axis and wherever the bags on each side stand", () => {
+    const { from, to, skip, beside } = scaleOf([1.5, 2.3, 3.7, 12.6]);
+    expect(skip).toBeGreaterThan(0);
+    expect(beside).toEqual([3.7, 12.6]);
+    expect([from, to].every(Number.isInteger), `${from}–${to}`).toBe(true);
+    // Too short for a whole litre on each side: no break, rather than one at 2.5.
+    expect(scaleOf([1, 1.2, 2.9], true).skip).toBe(0);
+  });
+
+  it.each([true, false])("runs the axis past the largest volume any bag expands to, break %s", (showBreak) => {
+    const before = scaleOf(tens, showBreak);
+    const { x0, dx, skip } = scaleOf([...tens, [30, 900, 90]], showBreak);
+    expect(before.x0 + before.dx).toBeLessThan(90);
+    expect(x0 + dx + skip).toBeGreaterThan(90);
+  });
+
+  it("has a line past the lightest end of a bar, in both units, and none for a bag that doesn't expand", () => {
+    const fifties = tens.slice(0, 5);
+    // The lightest version is 900 g over 50 L: 18 g/L, or 25 L/lb.
+    const plain = scaleOf([...fifties, [30, 900]]);
+    expect([plain.metric, plain.imperial].map(({ rates }) => rates.at(-1))).toEqual([15, 28]);
+    // Over 80 L it is 11 g/L, or 40 L/lb.
+    const grown = scaleOf([...fifties, [30, 900, 80]]);
+    expect([grown.metric, grown.imperial].map(({ rates }) => rates.at(-1))).toEqual([10, 45]);
+    expect(grown.metric.rates.slice(0, plain.metric.rates.length)).toEqual(plain.metric.rates);
+  });
+});
+
 describe("a break in the litre axis", () => {
   it("never costs a density line its caption, even where another line gains one", async () => {
     const { data, drawn } = await published([
@@ -72,6 +151,33 @@ describe("a break in the litre axis", () => {
       return [chart.at, captions(whole[i] as Drawing).filter((caption) => !kept.includes(caption))];
     });
     expect(lost).toEqual(whole.map(({ at }) => [at, []]));
+  });
+
+  it("breaks each bar that crosses it, and keeps a mark at both its volumes", async () => {
+    const { data, drawn } = await published([
+      ...tens.map((litres): Bag => [litres, 1500]),
+      [30, 900, 110],
+      [40, 700, 120],
+      [20, 500, 50],
+    ]);
+    const { from, to } = data.scale;
+    expect([from, to].map((v) => v > 60 && v < 110)).toEqual([true, true]);
+    for (const chart of await drawn(data.scale)) {
+      const band = chart.shapes.find(([tag, { opacity }]) => tag === "rect" && opacity === 0.05)?.[1];
+      const [start, end] = [Number(band?.x), Number(band?.x) + Number(band?.width)];
+      const bars = chart.shapes.flatMap(([, a]) =>
+        a.class === "range-bar" ? [[Number(a.x), Number(a.x) + Number(a.width)] as const] : [],
+      );
+      // Two bars in two parts each, and one that stops before the break.
+      expect(bars, chart.at).toHaveLength(5);
+      expect(bars.filter(([a, b]) => a < end - 0.01 && b > start + 0.01)).toEqual([]);
+      expect(bars.filter(([a]) => Math.abs(a - end) < 0.01)).toHaveLength(2);
+      expect(bars.filter(([, b]) => Math.abs(b - start) < 0.01)).toHaveLength(2);
+      expect(slashes(chart)).toHaveLength(2);
+      const dots = chart.shapes.flatMap(([, a]) => (a.class === "build-dot" ? [Number(a.cx)] : []));
+      expect(dots).toHaveLength(12);
+      expect(dots.filter((x) => x > start && x < end)).toEqual([]);
+    }
   });
 
   const fixed: Bag[] = [

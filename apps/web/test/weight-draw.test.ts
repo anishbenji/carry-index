@@ -181,11 +181,11 @@ it.each([false, true])("keeps distinct guides with both a 70 L and a 103 g/L bag
 });
 
 it.each([
-  [[15, 30, 40, 70], 42, 65],
-  [[15, 30, 40, 42, 70], 44, 65],
-  [[15, 30, 40, 42, 65, 70, 80], 44, 60],
-  [[15, 35, 55, 65], 37, 50],
-] as const)("skips only the last empty stretch in %j", async (litres, from, to) => {
+  [[15, 30, 40, 70], 41, 69],
+  [[15, 30, 40, 42, 70], 43, 69],
+  [[15, 30, 40, 42, 65, 70, 80], 44, 63],
+  [[15, 35, 55, 65], 16, 34],
+] as const)("skips only the longest empty stretch, the first of two as long, in %j", async (litres, from, to) => {
   const bags = records(litres.map((l, i) => [`bag-${i}`, "Bag", "Bag", 0, [[l, 500 + 20 * l, 0, "2 lb"]]]));
   const render = (active: Set<string> | null) =>
     draw(bags, 1082, 1120, active, false, false, async () => {}, [], chartScale(bags, "backpacks", true));
@@ -343,17 +343,20 @@ it("leaves a name where it is when the only other clear place has a longer point
 it("says a zoomed view that ends in the omitted part ends where the marks do", async () => {
   const bags = records([15, 30, 42, 70].map((l, i) => [`bag-${i}`, "Bag", "Bag", 0, [[l, 500 + 20 * l, 0, "2 lb"]]]));
   const scale = chartScale(bags, "backpacks", true);
-  const { from, skip, x0, dx } = scale;
+  const { from, to, skip, x0, dx } = scale;
   // The middle of the strip that stands for the omitted part, as a share of the chart's width.
-  const strip = (from + 1 - x0) / dx;
+  const strip = (from + (to - from - skip) / 2 - x0) / dx;
   const seen = async (x: number) =>
     (await draw(bags, 348, 1000, null, false, false, async () => {}, [], scale, { x, y: 0, kx: 4, ky: 1 })).seen;
-  expect(await seen(strip - 0.25)).toMatch(new RegExp(` to ${from} L, ${from}–${from + skip + 2} L omitted, `));
-  expect(await seen(strip)).toContain(`, ${from + skip + 2} to `);
+  expect(await seen(strip - 0.25)).toMatch(new RegExp(` to ${from} L, ${from}–${to} L omitted, `));
+  expect(await seen(strip)).toContain(`, ${to} to `);
 });
 
-it("leaves a gap just under 20 L at the same scale as the rest of the chart", async () => {
-  const bags = records([10, 20, 39.9].map((l, i) => [`bag-${i}`, "Bag", "Bag", 0, [[l, 900, 0, "2 lb"]]]));
+it("leaves a gap worth just under 15 % at the same scale as the rest of the chart", async () => {
+  // At 77 L it is worth 15.7 %, which chart-break.test.ts holds.
+  const bags = records(
+    [10, 20, 30, 40, 50, 60, 76].map((l, i) => [`bag-${i}`, "Bag", "Bag", 0, [[l, 900, 0, "2 lb"]]]),
+  );
   const result = await draw(
     bags,
     1082,
@@ -365,8 +368,8 @@ it("leaves a gap just under 20 L at the same scale as the rest of the chart", as
     [],
     chartScale(bags, "backpacks", true),
   );
-  const [a = 0, b = 0, c = 0] = result.screen.map((s) => s.x);
-  expect((c - b) / (b - a)).toBeCloseTo(1.99, 7);
+  const [a = 0, b = 0, c = 0] = result.screen.map((s) => s.x).slice(-3);
+  expect((c - b) / (b - a)).toBeCloseTo(1.6, 7);
   expect(result.seen).not.toContain("omitted");
 });
 
@@ -638,7 +641,7 @@ const corner: WeightChart["models"] = (
   0,
   weights.map((grams) => [litres, grams, 0, "1 lb"]),
 ]);
-const namesOf = async (models: WeightChart["models"], width: number, imperial: boolean) => {
+const namesOf = async (models: WeightChart["models"], width: number, imperial: boolean, broken = true) => {
   const bags = records(models);
   const { packed } = await draw(
     bags,
@@ -649,7 +652,7 @@ const namesOf = async (models: WeightChart["models"], width: number, imperial: b
     false,
     async () => {},
     undefined,
-    chartScale(bags, "slings"),
+    chartScale(bags, "slings", broken),
   );
   return packed;
 };
@@ -680,20 +683,22 @@ it("moves names aside for the bags left without one", async () => {
 });
 
 it("keeps a pointer off a guide's caption where the name has another place", async () => {
-  // The first free place for the second name has its pointer across "110 g/L".
-  const pair: [name: string, litres: number, grams: number][] = [
+  // The first free place for the second name has its pointer across "95 g/L".
+  const trio: [name: string, litres: number, grams: number][] = [
     ["Harbour Pack 24L", 40, 1400],
-    ["Quay Travel Pack 26L", 14, 1750],
+    ["Quay Travel Pack 26L", 14, 1400],
+    ["Pier", 20, 900],
   ];
-  const bags = records(pair.map(([name, l, g]) => [name, name, name, 0, [[l, g, 0, "2 lb"]]]));
-  const scale = chartScale(bags, "backpacks");
+  const bags = records(trio.map(([name, l, g]) => [name, name, name, 0, [[l, g, 0, "2 lb"]]]));
+  // Without the break, whose strip would leave the name another place first.
+  const scale = chartScale(bags, "backpacks", false);
   const { packed, shapes } = await draw(bags, 348, 560, null, false, false, async () => {}, undefined, scale);
-  expect(packed).toHaveLength(2);
+  expect(packed).toHaveLength(3);
   expect(crossedCaptions(shapes)).toEqual([]);
 });
 
 it("keeps every name of a fully named chart in the nearest place its turn leaves", async () => {
-  expect(await namesOf(corner.slice(0, 7), 348, false)).toMatchInlineSnapshot(`
+  expect(await namesOf(corner.slice(0, 7), 348, false, false)).toMatchInlineSnapshot(`
     [
       [
         0,
@@ -778,7 +783,8 @@ it.each([
     ["dense", "Dense duffel", "Dense duffel", 0, [[40, 2400, 0, "5.3 lb"]]],
     ["light", "Light duffel", "Light duffel", 0, [[30, 227, 0, "0.5 lb"]]],
   ]);
-  const scale = chartScale(duffels, "slings");
+  // The build gives these two the axis without a break, which would cost lines their captions: chart-break.test.ts.
+  const scale = chartScale(duffels, "slings", false);
   for (const width of [278, 348, 1082]) {
     const { unplaced, shapes } = await draw(duffels, width, 560, null, imperial, false, async () => {}, [], scale);
     expect(unplaced, `${width}px`).toEqual([]);

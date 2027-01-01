@@ -1,7 +1,7 @@
 import type { WeightChart } from "@cj/schema";
 import { GRAMS_PER_POUND } from "../scripts/units.ts";
 import type { BagRecord, Box, Caption, ScreenBag } from "./place.ts";
-import { boxesHit, layoutScreenBags, placeLabels, wrapTwoLines } from "./place.ts";
+import { boxesHit, layoutScreenBags, wrapTwoLines } from "./place.ts";
 
 // Rounded up to tenths of a pixel, measured in Archivo 700 at 12px, starting at space.
 // The external still image can fall back to the device sans-serif.
@@ -265,13 +265,16 @@ export async function draw(
   const packed =
     saved ??
     (
-      await placeLabels(
+      await (
+        await import("./names.ts")
+      ).placeLabels(
         named?.size ? screen.filter((s) => named.has(s.bag.idx)) : screen,
         plot,
         caps,
         measureName,
         pause,
         zoomed,
+        { boxesHit, wrapTwoLines },
       )
     ).map(({ bagIdx, x, y, align, lines, leader: p }): Labels[number] => {
       const [a, b] = mark(screen.find((s) => s.bag.idx === bagIdx));

@@ -958,6 +958,17 @@ describe("the chart's popup and its details file", () => {
     expect(size.brotli).toBeGreaterThan(0);
   });
 
+  it("holds the code that places names to a limit of its own, unless the page or the script's first load names it", () => {
+    const names = "assets/names-12345678.js",
+      later = `${onDemand};import("./names-12345678.js")`;
+    const files = { [script]: later, [names]: "go()" };
+    expect(measure(chart(), files)).toEqual({ size: { gzip: 0, brotli: 0 }, files: [], problems: [] });
+    expect(measure(chart(), { ...files, [names]: `go([${large}])` }).problems).toEqual([`${names} exceeds 3000 B`]);
+    expect(measure(`${chart()}<script src="/${names}"></script>`, files).files).toEqual([names]);
+    expect(measure(chart(), { ...files, [script]: `import "./names-12345678.js";${later}` }).files).toEqual([names]);
+    expect(measure(chart(), { [script]: later }).problems).toEqual([`missing weight chart asset ${names}`]);
+  });
+
   it("counts every other script the chart or the popup loads", () => {
     const second = "assets/popup-87654321.js",
       other = "assets/helper-12345678.js";

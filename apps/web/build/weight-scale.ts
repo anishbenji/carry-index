@@ -33,8 +33,6 @@ const SCALES = {
     imperial: COMPACT_LINES.flatMap(([, rate]) => rate ?? []),
   },
 } satisfies Record<string, Scale>;
-// Set to false if the owner chooses a continuous scale as the catalogue fills in.
-const SHOW_VOLUME_BREAK = true;
 const STEPS = [0.02, 0.05, 0.1, 0.2, 0.5, 1, 2, 5, 10, 20, 50];
 export type ScaleName = keyof typeof SCALES;
 
@@ -65,11 +63,10 @@ function extent(bags: readonly BagRecord[], scale: Scale, showBreak: boolean) {
     .map((v, i) => [volumes[i - 1] ?? v, v] as const)
     .reduce((best, stretch) => (stretch[1] - stretch[0] > best[1] - best[0] ? stretch : best));
   const length = (whole - (next - near)) / (1 - STRIP - 2 * ROOM),
-    strip = round(STRIP * length),
-    unit = length > 20 ? 1 : 0.1;
-  // Rounded into the stretch, so the strip's caption reads well.
-  const from = round(Math.ceil((near + ROOM * length) / unit) * unit),
-    to = round(Math.floor((next - ROOM * length) / unit) * unit),
+    strip = round(STRIP * length);
+  // Whole litres, rounded into the stretch: every figure on a chart but a bag's own is round.
+  const from = Math.ceil(near + ROOM * length),
+    to = Math.floor(next - ROOM * length),
     skip = round(to - from - strip);
   return showBreak && whole >= (whole - skip) * (1 + WIDENS)
     ? { from, to, skip, beside: [near, next], x0, dx: round(whole - skip), ...grams }
@@ -77,7 +74,7 @@ function extent(bags: readonly BagRecord[], scale: Scale, showBreak: boolean) {
 }
 
 /** Fixed for the full list so a filter never shifts marks or removes a guide. */
-export function chartScale(bags: readonly BagRecord[], name: ScaleName = "backpacks", showBreak = SHOW_VOLUME_BREAK) {
+export function chartScale(bags: readonly BagRecord[], name: ScaleName = "backpacks", showBreak = true) {
   const scale = SCALES[name];
   // Each bar's ends count too: a bag holds the same weight over more litres once it is expanded.
   const densities = bags.flatMap((b) => [

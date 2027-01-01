@@ -375,7 +375,8 @@ test(
     const { plot, svg, popup, id } = await openChart(page, "/slings");
     const bag = plot.locator(`[data-point="${await id("CODEOFBELL X-PAK EVO")}"]`);
     const bar = bag.locator(".range-bar");
-    const [x, y] = await placed(bar);
+    // A break can cut the bar in two: zoom into the part before it.
+    const [x, y] = await placed(bar.first());
     await page.mouse.move(x, y);
     await page.keyboard.down("Control");
     await expect(async () => {

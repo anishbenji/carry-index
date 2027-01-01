@@ -303,33 +303,29 @@ function weighed(list: "backpacks" | "slings" | "pouches" | "totes" | "duffels" 
   }[list];
   return catalogue.models.filter((m) => types.includes(m.category) && m.builds.length > 0);
 }
-/** The breaks the owner has decided. A list not here follows the 20 L rule, which weight-draw.test.ts holds. */
-const DECIDED_BREAKS: Readonly<Record<string, readonly [number, number] | null>> = {
-  "backpacks.html": null,
-  "backpacks/canvas.html": null,
-  "backpacks/ecopak.html": null,
-  "backpacks/nylon.html": null,
-  "backpacks/polyester.html": null,
-  "backpacks/uhmwpe.html": [47, 65],
-  "backpacks/x-pac.html": null,
-  "duffels.html": [82, 95],
-  "pouches.html": null,
-  "slings.html": null,
-  "totes.html": [34, 55],
-};
-it("pins the owner's volume breaks on the real catalogue", async () => {
-  const breaks: Record<string, [number, number] | null> = {};
+it("breaks a chart of the real catalogue in its longest empty stretch alone, and only for 15 % more room", async () => {
+  let charts = 0;
   for (const { file, page } of sitePages(realCatalogue())) {
-    if (page.kind !== "backpacks" || !page.models.length || page.fallback || !(file in DECIDED_BREAKS)) continue;
+    if (page.kind !== "backpacks" || !page.models.length || page.fallback) continue;
     const { files, frame } = await weightAssets(page.models, page.group?.scale, page.fabric?.id);
-    const {
-      scale: { from, skip },
-    }: WeightChart = JSON.parse(files.get(frame.url.slice(1)) ?? "");
-    breaks[file] = skip ? [from, from + skip + 2] : null;
+    const { scale, models }: WeightChart = JSON.parse(files.get(frame.url.slice(1)) ?? "");
+    const { from, to, skip, beside, x0, dx } = scale;
+    charts++;
+    // Every volume a bag is published at, or expands to.
+    const volumes = models.flatMap(([, , , , versions, , , ...others]) => [...versions.map(([l]) => l), ...others]);
+    volumes.sort((a, b) => a - b);
+    expect(x0 + dx + skip, `${file}: the axis runs past every volume`).toBeGreaterThan(volumes.at(-1) ?? 0);
+    expect(frame.omits, file).toBe(skip ? `${from} to ${to}` : "");
+    if (!skip) continue;
+    const gaps = volumes.map((v, i) => v - (volumes[i - 1] ?? v));
+    const longest = gaps.indexOf(Math.max(...gaps));
+    expect(beside, `${file}: the longest empty stretch`).toEqual([volumes[longest - 1], volumes[longest]]);
+    expect([beside[0], from, to, beside[1]], `${file}: inside that stretch`).toEqual(
+      [beside[0], from, to, beside[1]].sort((a, b) => Number(a) - Number(b)),
+    );
+    expect((dx + skip) / dx, `${file}: how much wider every other litre is`).toBeGreaterThanOrEqual(1.15);
   }
-  expect(breaks, "Changing a volume break needs the owner's decision. Keep the smaller gap or remove it?").toEqual(
-    DECIDED_BREAKS,
-  );
+  expect(charts).toBeGreaterThan(1);
 });
 
 it("gives lists of 13 bags or fewer the half-height chart", async () => {
