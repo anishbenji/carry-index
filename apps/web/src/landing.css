@@ -82,6 +82,15 @@
     grid-template-columns: repeat(3, max-content);
   }
 }
+/* The narrowest three across: room for three digits in every column. */
+@container counts (17rem <= width < 19.875rem) {
+  .counts > * {
+    padding: 0 0.5rem;
+  }
+  .counts b {
+    font-size: 1.875rem;
+  }
+}
 @container counts (17rem <= width < 44rem) {
   .counts > :nth-child(3n + 1) {
     padding-left: 0;

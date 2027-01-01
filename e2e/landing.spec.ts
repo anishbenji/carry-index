@@ -82,6 +82,31 @@ for (const [width, text, across] of [
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
   });
 
+// 360 px is the first width with the larger numbers, which need all of it.
+for (const width of [320, 346, 359, 360, 390])
+  test(`the home counts have room for three digits each at ${width} px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 844 });
+    await page.goto("/");
+    await page.evaluate(() => document.fonts.load("850 128px Archivo"));
+    await page.reload();
+    const { room, right, lefts } = await page.locator(".counts").evaluate((list) => {
+      for (const number of list.querySelectorAll("b")) number.textContent = "888";
+      const ends = [...list.querySelectorAll("b, span")].map((text) => {
+        const range = document.createRange();
+        range.selectNodeContents(text);
+        return range.getBoundingClientRect().right;
+      });
+      return {
+        room: document.querySelector(".hero h1")?.getBoundingClientRect().right,
+        right: Math.max(...ends),
+        lefts: new Set([...list.children].map((item) => Math.round(item.getBoundingClientRect().left))).size,
+      };
+    });
+    expect(lefts).toBe(3);
+    expect(right).toBeLessThanOrEqual(room ?? 0);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+  });
+
 test("the home line-up stays at one scale and switches weight without changing volume or order", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 844 });
   await page.emulateMedia({ reducedMotion: "reduce" });
