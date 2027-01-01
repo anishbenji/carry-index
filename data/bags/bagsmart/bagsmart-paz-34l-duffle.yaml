@@ -1,0 +1,202 @@
+model:
+  id: bagsmart-paz-34l-duffle
+  brand: bagsmart
+  label: Paz 34L Duffle
+  family: Paz
+  category: weekender
+  carry_modes:
+    - hand
+    - shoulder
+  use:
+    - travel
+  build_class: structured
+  category_reason: BAGSMART calls it a duffle; its twin handles and flat base give it the look of a weekender.
+  drawings:
+    - file: drawings/bagsmart-paz-34l-duffle/sketch/bagsmart-paz-34l-duffle-sketch-front.svg
+      kind: drawing
+      view: front
+      shows_variant: bagsmart-paz-34l-duffle-quilted-nylon
+      credit: Carry Journal
+      permission: own
+    - file: drawings/bagsmart-paz-34l-duffle/sketch/bagsmart-paz-34l-duffle-sketch-iso.svg
+      kind: drawing
+      view: three-quarter
+      shows_variant: bagsmart-paz-34l-duffle-quilted-nylon
+      credit: Carry Journal
+      permission: own
+    - file: drawings/bagsmart-paz-34l-duffle/sketch/bagsmart-paz-34l-duffle-sketch-back.svg
+      kind: drawing
+      view: back
+      shows_variant: bagsmart-paz-34l-duffle-quilted-nylon
+      credit: Carry Journal
+      permission: own
+  photos: []
+  reviews: []
+  pitch:
+    text: A light, quilted duffel for a long weekend.
+    basis: ours
+    decided: '2027-01-01'
+    source: bagsmart-paz-34l-duffle
+variants:
+  - id: bagsmart-paz-34l-duffle-quilted-nylon
+    name: Paz 34L Duffle
+    page: bagsmart-paz-34l-duffle
+    link:
+      url: https://www.bagsmart.com/products/paz-duffle-bag
+      kind: product-page
+      affiliate_url: null
+    fabric:
+      shell:
+        - nylon-unspecified
+      shell_as_written: Nylon Fabric
+      lining: Peach Skin Lining
+    volume_l: 34
+    weight_g: 750
+    dims_cm:
+      h: 37
+      w: 45
+      d: 21.5
+    as_written:
+      weight: 1.65 lb; 0.75 kg
+      volume: 34 L
+      dims: 17.7" × 8.5" × 14.6"; 45 cm × 21.5 cm × 37 cm
+      laptop: 15.6"
+    units:
+      weight:
+        metric:
+          g: 750
+          from: maker
+        imperial:
+          lb: 1.65
+          from: maker
+      dims:
+        metric:
+          cm:
+            - 37
+            - 45
+            - 21.5
+          from: maker
+        imperial:
+          in:
+            - 14.6
+            - 17.7
+            - 8.5
+          from: maker
+    laptop:
+      max_in: 15.6
+    price:
+      amount: 74.99
+      currency: USD
+      seller: bagsmart
+    colourways:
+      - name: Tangerine
+      - name: Celadon
+      - name: Black
+      - name: Moss
+      - name: Umber
+    warranty: 1-Year Warranty
+    checks:
+      - date: '2027-01-01'
+        source: bagsmart-paz-34l-duffle
+        basis: page
+        method: Maker product page, US prices
+        fields:
+          - name
+          - fabric.shell
+          - volume_l
+          - weight_g
+          - dims_cm
+          - price
+          - colourways
+          - laptop
+          - warranty
+          - fabric.lining
+        note: The maker prints width, depth, height; reordered. Centimetres and grams were read on the same page on 10 Dec
+          2026. A sale price of $52.49 stood beside the regular one. The page counts two more colours without naming them.
+    card:
+      opens: null
+      laptop_access: null
+      laptop_fits: null
+      zips: []
+      max_load: null
+      hip_belt: null
+      load_lifters: null
+      frame_sheet: null
+      bottle_pockets: null
+      hidden_pocket: null
+      luggage_pass_through:
+        value: true
+        basis: page
+        source: bagsmart-paz-34l-duffle
+        read: '2027-01-01'
+        quote: Luggage Trolley Sleeve
+features:
+  - id: bagsmart-paz-34l-duffle-feature-1
+    text: A PVC pocket keeps wet things away from dry ones.
+    scope: design
+    status: approved
+    sources:
+      - bagsmart-paz-34l-duffle
+    applies_to:
+      - bagsmart-paz-34l-duffle-quilted-nylon
+  - id: bagsmart-paz-34l-duffle-feature-2
+    text: The zipped front pocket has a magnetic buckle too.
+    scope: design
+    status: approved
+    sources:
+      - bagsmart-paz-34l-duffle
+    applies_to:
+      - bagsmart-paz-34l-duffle-quilted-nylon
+  - id: bagsmart-paz-34l-duffle-feature-3
+    text: A zipped compartment at the base keeps shoes separate.
+    scope: design
+    status: approved
+    sources:
+      - bagsmart-paz-34l-duffle
+    applies_to:
+      - bagsmart-paz-34l-duffle-quilted-nylon
+claims:
+  - id: bagsmart-paz-34l-duffle-pro-1
+    kind: pro
+    text: The main opening runs past both sides and snaps down, so it’s wide and easy to pack.
+    voice: reviewers
+    support: one review
+    scope: design
+    basis: sibling
+    sources:
+      - pack-hacker-bagsmart-paz-34l-duffle
+    observed_on: []
+    from_build:
+      label: From a review of an earlier version
+    status: approved
+    source_notes:
+      - source: pack-hacker-bagsmart-paz-34l-duffle
+        version: Older sample, with different quilting and seams
+        about: The page address uses the bag’s earlier name, Walker. Affiliate links.
+    evidence:
+      status: supported
+      note: The maker’s photos of today’s bag show the same zip ends.
+      checked: '2027-01-01'
+      method: Exact wording matched against the text saved on 1 Jan 2027.
+  - id: bagsmart-paz-34l-duffle-con-1
+    kind: con
+    text: Its many straps tangle easily.
+    voice: reviewers
+    support: one review
+    scope: design
+    basis: sibling
+    sources:
+      - pack-hacker-bagsmart-paz-34l-duffle
+    observed_on: []
+    from_build:
+      label: From a review of an earlier version
+    status: approved
+    source_notes:
+      - source: pack-hacker-bagsmart-paz-34l-duffle
+        version: Older sample, with different quilting and seams
+        about: The page address uses the bag’s earlier name, Walker. Affiliate links.
+    evidence:
+      status: supported
+      note: Today’s bag still has short handles, long handles and a clip-on strap.
+      checked: '2027-01-01'
+      method: Exact wording matched against the text saved on 1 Jan 2027.
