@@ -128,8 +128,8 @@
         },
         "state": {
           "$ref": "#/$defs/cardWords",
-          "pattern": "^([1-9][0-9]{0,2}([.][1-9])? L|Backpack|Expanded)(?!\\n)$",
-          "description": "A drawing of the bag in another state, by the caption its page gives the set: a volume such as 46 L, Backpack, or Expanded for the side view of a bag with one larger volume. Only a bag with one version can have one."
+          "pattern": "^([1-9][0-9]{0,2}([.][1-9])? L|Backpack|Partly rolled|Expanded)(?!\\n)$",
+          "description": "A drawing of the bag in another state, by the caption its page gives the set: a volume such as 46 L, Backpack, Partly rolled where the maker gives no volume for it, or Expanded for the side view of a bag with one larger volume. Only a bag with one version can have one."
         },
         "shows_variant": {
           "type": [

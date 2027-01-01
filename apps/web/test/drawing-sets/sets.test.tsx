@@ -280,16 +280,17 @@ it("calls a bag's only expanded side Expanded", () => {
   expect(panels[1]?.set).toBe(Object.values(lone)[0]);
 });
 
-it("draws a front and a back alone on a bag's page and its card, and a front alone as a state", () => {
+it("draws a front and a back alone on a bag's page and its card, then its states as its record orders them", () => {
   const viewsOf = (root: ParentNode | null | undefined) =>
     [...(root?.querySelectorAll(".vw img") ?? [])].map((img) => img.getAttribute("src")?.replace(/.*\//, ""));
   mount(bagPage(FRONT_BACK_BAG), (doc) => {
     const figures = [...doc.querySelectorAll(".media > figure")];
-    expect(figures.map(viewsOf)).toEqual([["front.svg", "back.svg"], ["front.svg"]]);
-    const [own, full] = panelsOf(doc);
+    expect(figures.map(viewsOf)).toEqual([["front.svg", "back.svg"], ["iso.svg"], ["front.svg"]]);
+    const [own, rolled, full] = panelsOf(doc);
     expect(own?.caption).toMatch(/^45.L · to scale, 10 cm grid$/);
+    expect(rolled?.caption).toBe("Partly rolled");
     expect(full?.caption).toMatch(/^70.L$/);
-    expect(full?.sizes).toEqual([]);
+    expect([rolled?.sizes, full?.sizes]).toEqual([[], []]);
   });
   const [group] = combinedListings([FRONT_BACK_BAG]);
   mount(
@@ -306,8 +307,9 @@ it("captions a bag's own set by the volume it shows, and goes by the bag's own v
   const { litres: _, ...plain } = sets[slug] as DrawingSet;
   const without = { ...sets, [slug]: plain as DrawingSet };
   const names = (from: typeof sets) => pagePanels(FRONT_BACK_BAG, from, states).map(({ name }) => name);
-  expect(names(sets)).toEqual([expect.stringMatching(/^45.L$/), expect.stringMatching(/^70.L$/)]);
-  expect(names(without)).toEqual([expect.stringMatching(/^30.L$/), expect.stringMatching(/^70.L$/)]);
+  const others = ["Partly rolled", expect.stringMatching(/^70.L$/)];
+  expect(names(sets)).toEqual([expect.stringMatching(/^45.L$/), ...others]);
+  expect(names(without)).toEqual([expect.stringMatching(/^30.L$/), ...others]);
   const [group] = combinedListings([FRONT_BACK_BAG]);
   const list = (from: typeof sets) =>
     mount(

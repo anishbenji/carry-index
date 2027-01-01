@@ -25,7 +25,7 @@ const DUFFEL = "/bags/example-cinch-duffel";
 const ZIP = "/bags/example-zip-pack";
 /** A duffel in two depths whose back is drawn lying down. */
 const FLAT = "/bags/example-flat-duffel";
-/** A tote with only a front and a back, drawn at a volume of its own, and a front alone of it full. */
+/** A tote with only a front and a back, drawn at a volume of its own, a ¾ alone of it partly rolled and a front alone of it full. */
 const FOLD = "/bags/example-fold-tote";
 const TYPES: Readonly<Record<string, string>> = {
   ".css": "text/css",
@@ -264,7 +264,9 @@ test("a bag's expanded sides come last, smallest first, as tall as its own side,
   expect([...asked].filter((code) => /^example-zip-/.test(code))).toEqual([]);
 });
 
-test("a bag with only a front and a back shows both, and its front alone at a larger volume", async ({ page }) => {
+test("a bag with only a front and a back shows both, then its ¾ alone partly rolled and its front alone full", async ({
+  page,
+}) => {
   const asked = await serve(page);
   const views = (scope: string) =>
     page
@@ -274,10 +276,15 @@ test("a bag with only a front and a back shows both, and its front alone at a la
     await page.setViewportSize({ width, height: 900 });
     await page.goto(FOLD);
     const at = `page at ${width} px`;
-    expect(await views(".media"), at).toEqual(["front", "back", "front"]);
-    for (const name of [/, 45.L, front view$/, /, 45.L, back view$/, /, 70.L, front view$/])
+    expect(await views(".media"), at).toEqual(["front", "back", "iso", "front"]);
+    for (const name of [
+      /, 45.L, front view$/,
+      /, 45.L, back view$/,
+      /, Partly rolled, three-quarter view$/,
+      /, 70.L, front view$/,
+    ])
       await expect(page.locator(".media").getByRole("img", { name }), at).toHaveCount(1);
-    await expect(page.locator(".media .draw.state .dim"), `${at}: no size of the larger volume`).toHaveCount(0);
+    await expect(page.locator(".media .draw.state .dim"), `${at}: no size of a state`).toHaveCount(0);
     expect(await sideways(page), at).toBe(0);
     asked.clear();
     await page.goto("/pouches");
@@ -285,7 +292,10 @@ test("a bag with only a front and a back shows both, and its front alone at a la
     expect(await views(card), `card at ${width} px`).toEqual(["front", "back"]);
     await page.locator(card).scrollIntoViewIfNeeded();
     for (const view of ["front", "back"]) await expect(page.locator(`${card} .view-${view} img`)).toBeVisible();
-    expect(asked.has("example-fold-70l"), `list at ${width} px`).toBe(false);
+    expect(
+      [...asked].filter((code) => /^example-fold-/.test(code)),
+      `list at ${width} px`,
+    ).toEqual([]);
     expect(await sideways(page), `list at ${width} px`).toBe(0);
   }
 });

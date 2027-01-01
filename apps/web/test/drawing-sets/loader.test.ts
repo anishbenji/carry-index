@@ -128,8 +128,10 @@ it("loads a front and a back alone, shares the front, and takes a front alone as
   const [own, full] = [sets["example-fold-tote"], states["example-fold-tote#70 L"]];
   expect(own).toEqual({ limit: 600, litres: 45, front: expect.anything(), back: expect.anything() });
   expect(full).toEqual({ limit: 600, lengthMm: 600, front: expect.anything() });
+  expect(states["example-fold-tote#Partly rolled"]).toEqual({ limit: 600, lengthMm: 500, iso: expect.anything() });
   expect([...pictures.keys()]).toEqual([
     expect.stringContaining("/example-fold-sketch-front.svg"),
+    expect.stringContaining("/example-fold-rolled-sketch-iso.svg"),
     expect.stringContaining("/example-fold-70l-sketch-front.svg"),
   ]);
   expect(() => load(FRONT_BACK_BAG, (rows) => rows.filter(({ view }) => view !== "back"))).toThrow(

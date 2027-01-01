@@ -574,6 +574,13 @@ it("exports the drawings of a bag's other states, each under its own caption, on
   // One view is enough for a state, its front too.
   const full = drawings(drawingSet("large", "state: 46 L", ["front"]));
   expect(full?.flatMap(({ state, view }) => (state ? [[state, view]] : []))).toEqual([["46 L", "front"]]);
+  // A bag's page shows its states as its record orders them, so a state without a volume can stand between two.
+  const rolled = drawingSet("heavy", "state: Partly rolled", ["three-quarter"]);
+  const orders = [rolled + large, large + rolled].map((rows) => drawings(rows)?.flatMap(({ state }) => state ?? []));
+  expect(orders).toEqual([
+    ["Partly rolled", "46 L"],
+    ["46 L", "Partly rolled"],
+  ]);
   for (const [rows, reason] of [
     [drawingSet("large", "state: Backpack\n    expanded: true"), /not of a version or of the expanded bag too/],
     [drawingSet("large", "state: Backpack\n    version: example-pack-30l-light"), /not of a version/],
@@ -625,6 +632,12 @@ it("exports the sides of a bag's expansion levels, smallest first, and calls onl
   expect(() => captions(["large", "Expanded", ["front", "side"]])).toThrow(/Expanded/);
 });
 
+/** The states the repository's JSON schema takes, which must be the export's. */
+const jsonDrawingState = new RegExp(
+  JSON.parse(readFileSync(new URL("../../../schema/carry-journal.schema.json", import.meta.url), "utf8")).$defs.media
+    .properties.state.pattern,
+);
+
 it.each([
   "Order EX-1042",
   "Example Person",
@@ -638,6 +651,9 @@ it.each([
   "BACKPACK",
   "backpack",
   "expanded",
+  "Partly Rolled",
+  "partly rolled",
+  "Partly",
   "Backpack ",
   "",
 ])("refuses the drawing state %j, a volume or a listed word being the only ones, and does not repeat it", (caption) => {
@@ -649,6 +665,13 @@ it.each([
     );
   expect(build).toThrow(/drawings\.\d+\.state/);
   if (caption) expect(build).not.toThrow(caption);
+  expect(jsonDrawingState.test(caption)).toBe(false);
+});
+
+it.each(["46 L", "7.5 L", "Backpack", "Partly rolled", "Expanded"])("takes the drawing state %j", (state) => {
+  const { drawings } = publicCatalogueSchema.shape.models.element.shape;
+  expect(drawings.element.shape.state.safeParse(state).success).toBe(true);
+  expect(jsonDrawingState.test(state)).toBe(true);
 });
 
 it("exports the size a bag expands to only whole: its size, its check and its drawings, on a bag of one version", () => {

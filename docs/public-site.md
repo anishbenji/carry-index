@@ -147,7 +147,7 @@ drawn 192 px long on lists.
 - a bag with one version may also be drawn **at the size it expands to**, when that size has a source. Then both sizes have a front, side,
   back, three-quarter and open view. The smaller size still sets sorting, ranks, charts and cards;
 - a bag with one version may also be drawn **in another state**, such as worn as a backpack or at a volume in between. Its caption is a volume or a word on
-  the schema's short list. The bag needs a published volume and size. The set may be a three-quarter view alone, or a front alone. Its length is `chosen` in its `measures.json`: the maker's, or measured against the
+  the schema's short list: "Backpack", "Partly rolled" where the maker gives no volume for it, or "Expanded" (below). States show in the order of the bag's file. The bag needs a published volume and size. The set may be a three-quarter view alone, or a front alone. Its length is `chosen` in its `measures.json`: the maker's, or measured against the
   published size, with a reason that says which. It is drawn at the opening set's scale, so the two compare by eye. It shows only on the bag's own page, after the other sets, with no size printed;
 - a bag with one version whose zips open to a larger volume may show **its side alone at each larger volume**, as a state. The smallest comes first. None may
   repeat a size already drawn with a full set. The bag needs an approved side of its own. Each expanded side is drawn as tall as that one, because the zips add
