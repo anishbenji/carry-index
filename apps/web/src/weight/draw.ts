@@ -300,7 +300,7 @@ export async function draw(
     }
     const others = [
       ...taken,
-      ...caps.filter((c) => c !== band),
+      ...caps,
       ...screen
         .filter((s) => s.active && s !== own)
         .flatMap((s) => [...s.bars, ...s.dots.map(({ x, y, r }) => ({ x: x - r, y: y - r, w: 2 * r, h: 2 * r }))]),

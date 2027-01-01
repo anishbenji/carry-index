@@ -33,14 +33,25 @@ it("accepts only known fabrics and shapes and integer tenths for saved chart pos
   const grows = ["example-pack", "Example Pack", "Pack", 1, [point], "20 L, expands to 29 L", 750, 29];
   const wide = { ...data, scale: { ...scale, ...broken }, models: [grows] };
   expect(checkedChart.parse(wide)).toEqual(wide);
+  const halves = { ...wide, scale: { ...wide.scale, from: 21.5, to: 26.5, skip: 4.7, dx: 9 } };
+  expect(checkedChart.parse(halves)).toEqual(halves);
   const beyond = (litres: number) => [[...grows.slice(0, 7), litres]];
   for (const changed of [
     // An end inside the omitted stretch, and one past the end of the axis.
     { ...wide, models: beyond(24) },
     { ...wide, models: beyond(31) },
-    ...[{ to: 21 }, { to: 31 }, { from: 17 }, { beside: [] }, { beside: [20] }, { skip: 6 }, { skip: 0 }].map(
-      (change) => ({ ...wide, scale: { ...wide.scale, ...change } }),
-    ),
+    ...[
+      { to: 21 },
+      { to: 31 },
+      { from: 17 },
+      { from: 21.25 },
+      { to: 27.25 },
+      { to: 27.1 },
+      { beside: [] },
+      { beside: [20] },
+      { skip: 6 },
+      { skip: 0 },
+    ].map((change) => ({ ...wide, scale: { ...wide.scale, ...change } })),
     { ...data, other: 1 },
     ...[
       { skip: -1 },

@@ -46,8 +46,8 @@ const guides = z.strictObject({
 });
 const scale = z.strictObject({
   /** The two ends of the omitted stretch, and how much of the axis it takes out: 0 where nothing is omitted. */
-  from: z.number().nonnegative(),
-  to: z.number().positive(),
+  from: z.number().nonnegative().multipleOf(0.5),
+  to: z.number().positive().multipleOf(0.5),
   skip: z.number().nonnegative(),
   /** The volumes nearest the strip on each side. */
   beside: z.array(z.number().positive()).max(2),

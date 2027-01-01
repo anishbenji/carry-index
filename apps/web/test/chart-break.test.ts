@@ -230,6 +230,59 @@ describe("a break in the litre axis", () => {
     }
   });
 
+  it("keeps a name from another view off the words in the strip", async () => {
+    const bags: Bag[] = [
+      [20, 700],
+      [24, 2100],
+      [28, 900],
+      [30, 1500],
+      [60, 1200],
+      [66, 1900],
+    ];
+    const data = records(bags.map(([l, g], i) => [`b${i}`, `b${i}`, `Long Name Pack ${i}`, 0, [[l, g, 0, "2 lb"]]]));
+    const scale = chartScale(data);
+    const { packed } = await draw(data, 1082, 560, null, false, false, async () => {}, undefined, scale);
+    let shown = 0;
+    for (const k of [1.25, 1.6, 2])
+      for (let step = 0; step < 121; step++) {
+        const [x, y] = [step % 11, Math.floor(step / 11)].map((n) => (n / 10) * (1 - 1 / k)) as [number, number];
+        const view = { x, y, kx: k, ky: k };
+        const { shapes } = await draw(
+          data,
+          1082,
+          560,
+          null,
+          false,
+          false,
+          async () => {},
+          packed,
+          scale,
+          view,
+          undefined,
+          false,
+          true,
+        );
+        const texts = all(shapes).flatMap(([tag, at, text]) =>
+          tag === "text" && typeof text === "string"
+            ? [{ text, x: Number(at.x), y: Number(at.y), anchor: at["text-anchor"] }]
+            : [],
+        );
+        const words = texts.find(({ text }) => text.endsWith(" omitted"));
+        if (!words) continue;
+        // Turned on its side, in type of 10 px.
+        const half = (measureName(words.text) * 10) / 12 / 2;
+        for (const name of texts.filter(({ text }) => /^(Long|Name|Pack)/.test(text))) {
+          shown++;
+          const width = measureName(name.text);
+          const left = name.x - (name.anchor === "end" ? width : name.anchor === "middle" ? width / 2 : 0);
+          const over = left < words.x + 5 && left + width > words.x - 5;
+          const level = name.y - 9 < words.y + half && name.y > words.y - half;
+          expect(over && level, `${name.text} at ${JSON.stringify(view)}`).toBe(false);
+        }
+      }
+    expect(shown).toBeGreaterThan(0);
+  });
+
   const fixed: Bag[] = [
     [20, 1300],
     [25, 1040],
