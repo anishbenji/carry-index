@@ -12,6 +12,140 @@ when that release's production deploy step finished. A release that changes noth
 Changes merged since the last release are described in [docs/changes/](docs/changes/), one file per change, until
 the release that deploys them lists them here.
 
+## [2027.01.01.4] - 2027-01-01
+
+Deployed 10:06 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/53087939273/attempts/1)).
+
+### Added
+
+- The ALPAKA 7ven Messenger 16″ - Decade Edition's page says there is a bottle pocket inside the bag, besides the outside ones.
+
+### Fixed
+
+- The Trakke Bannoch Pro's back view shows the dots of its mesh panels, which were missing.
+
+## [2027.01.01.3] - 2027-01-01
+
+Deployed 09:14 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/53081993259/attempts/2)).
+
+### Changed
+
+- Aegean lists an 8 kg carry-on limit and shows separate dimensions for Airbus aircraft and turboprops. Light fares allow one piece total, either a carry-on or a personal item. The table links to its current baggage allowance page.
+- Ten airlines show a 1 January 2027 cabin-baggage check date, and Riyadh Air shows 31 December 2026. China Southern Airlines links to its current carry-on baggage page.
+
+## [2027.01.01.2] - 2027-01-01
+
+Deployed 08:42 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/53079355925/attempts/1)).
+
+### Added
+
+- Messengers and briefcases have a page of their own at `/messengers`, with the same filters, sorting, weight chart and comparison table as the other lists. A Type filter shows either type alone.
+- The home page and the links at the foot of every page lead to it. On wide screens the home page now shows its numbers four to a row.
+
+### Changed
+
+- On the list of all bags, the Messengers heading opens the new page and the Briefcases heading opens it showing briefcases only. The short addresses `/messengers` and `/briefcases` lead there too.
+
+## [2027.01.01.1] - 2027-01-01
+
+Deployed 01:20 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/53026684002/attempts/1)).
+
+When the owner chose the size a bag is drawn at, that choice and its reason now sit beside the
+bag's drawings instead of in the site's code. The writing rules now say that a feature line has no numbers, no named bag
+to compare with and no source's name.
+
+The eight browser-test jobs share the same tests more evenly, and two slow tests of the data checks use a small made-up catalogue instead of copying every bag.
+
+A bag whose photos never show its back can now go on it with its front, side and three-quarter
+drawings.
+
+When a bag is drawn wider or taller than its published size, because its photo shows it so, that and
+the reason now sit beside its drawings instead of in a test. A new bag like that no longer needs a change to a test.
+
+The check that the makers' page still fits at 500 bags fills it with made-up bags. Those now have
+longer names, so that adding a real bag no longer fails it.
+
+The three test files that use the site's real catalogue now share one export of it, so the check of fabric links no longer runs out of time.
+
+The largest test file of the site's build takes about a third less time: its builds share the catalogue export, the page code and the compressing of equal pages.
+
+The preview check accepts a build with a messengers and briefcases page, and still asks for the old short addresses of a build without one.
+
+### Added
+
+- New bag pages: the Tortuga Daily Carry Pro Slim, ALPAKA Flight Tote S and 7ven Messenger 16″ - Decade Edition, Aer Sports Duffel and Sports Duffel Max, Trakke Bannoch Pro and Storr, and Mission Workshop Khyte.
+
+## [2026.12.31.8] - 2026-12-31
+
+Deployed 16:42 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/52952292338/attempts/1)).
+
+### Added
+
+- The EVERGOODS Civic Travel Bag 26L's page now has 9 photos of the ULTRA version: front, three-quarter, side, back, the top with two zips open, the main compartment, the front pocket, the laptop compartment, and the fabric and zip pulls.
+
+## [2026.12.31.7] - 2026-12-31
+
+Deployed 16:13 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/52948347356/attempts/1)).
+
+### Changed
+
+- Twelve airlines, including SunExpress, show a 31 December 2026 cabin-baggage check date.
+- Porter Airlines lists one personal item for Basic fares and shows the inch limits it publishes for carry-on bags and personal items.
+
+## [2026.12.31.6] - 2026-12-31
+
+Deployed 15:54 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/52945561646/attempts/1)).
+
+A browser test that moves the keyboard to a bag's back view now waits for the page's script first.
+
+### Changed
+
+- The DSPTCH Unit Sling Bag's front and back are drawn level, so their size lines run straight across and up like every
+  other bag's.
+
+## [2026.12.31.5] - 2026-12-31
+
+Deployed 14:34 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/52934746253/attempts/1)).
+
+The pinned ws, used only by the build and test tools, moves to 8.23.4, which fixes two ways to
+crash or overload it.
+
+The repository's rules are rewritten as nine shorter documents that say what holds today, each rule in one place. The
+142 decision files become 14 records and an index that says where each old number went. The launch plans and the first test results are removed; they
+stay in the Git history.
+
+### Changed
+
+- Eleven airlines show a 31 December 2026 cabin-baggage check date. The flynas and Flair Airlines links go to their public baggage pages.
+- Enter Air, Jeju Air and Jin Air list a 40 × 30 × 15 cm personal item. Jin Air lists 12 kg on four routes to and from Jeju. Enter Air lists the second carry-on size in its baggage FAQ, 55 × 40 × 25 cm, beside its 115 cm total.
+
+## [2026.12.31.4] - 2026-12-31
+
+Deployed 12:37 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/52918926591/attempts/1)).
+
+### Changed
+
+- Six bags seen at an angle are drawn with their body as long as it is from the front: the Bellroy Venture Ready Sling
+  2.5L and 4L, Venture Sling 10L and Venture Ready Duffel 40L, the ALPAKA Pivot Duffel 28L and the Thule Aion Duffel 35L.
+- The Peak Design Travel Duffel 35L and 50L seen at an angle follow the same size rule as the other bags.
+
+## [2026.12.31.3] - 2026-12-31
+
+Deployed 11:36 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/52910812052/attempts/2)).
+
+What is measured in a bag's drawings, such as where its body starts and ends, is now kept in a
+file beside the drawings instead of in the site's code. A new bag's drawings need a code change only where a size was
+decided rather than measured.
+
+The browser tests' helper reads the real drawing tables only when a test needs them, so a check that
+starts it five times takes 0.2 seconds again instead of about 4.
+
+This adds releases 2026.12.29.7 to 2026.12.31.2 to the changelog.
+
+### Changed
+
+- The Rework Toshi Sling 6L V2 has five new line drawings, traced from our own photos of the bag.
+
 ## [2026.12.31.2] - 2026-12-31
 
 Deployed 00:58 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/52820489384/attempts/2)).
@@ -5195,7 +5329,17 @@ Deployed 15:46 IST. The first deployment, with no pages yet.
   data and only allowed files go out. A release is a build whose production deploy succeeded.
 - Security headers on every response.
 
-[Unreleased]: https://github.com/anishbenji/carry-index/compare/fa63c72...main
+[Unreleased]: https://github.com/anishbenji/carry-index/compare/247806b...main
+[2027.01.01.4]: https://github.com/anishbenji/carry-index/compare/c2d3260...247806b
+[2027.01.01.3]: https://github.com/anishbenji/carry-index/compare/517b57c...c2d3260
+[2027.01.01.2]: https://github.com/anishbenji/carry-index/compare/92b16a0...517b57c
+[2027.01.01.1]: https://github.com/anishbenji/carry-index/compare/aea49f5...92b16a0
+[2026.12.31.8]: https://github.com/anishbenji/carry-index/compare/ac9314a...aea49f5
+[2026.12.31.7]: https://github.com/anishbenji/carry-index/compare/fd50689...ac9314a
+[2026.12.31.6]: https://github.com/anishbenji/carry-index/compare/95036e5...fd50689
+[2026.12.31.5]: https://github.com/anishbenji/carry-index/compare/f56549a...95036e5
+[2026.12.31.4]: https://github.com/anishbenji/carry-index/compare/9a07c43...f56549a
+[2026.12.31.3]: https://github.com/anishbenji/carry-index/compare/fa63c72...9a07c43
 [2026.12.31.2]: https://github.com/anishbenji/carry-index/compare/1d53a35...fa63c72
 [2026.12.31.1]: https://github.com/anishbenji/carry-index/compare/201bbd0...1d53a35
 [2026.12.30.10]: https://github.com/anishbenji/carry-index/compare/a019268...201bbd0

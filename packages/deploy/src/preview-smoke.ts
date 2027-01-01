@@ -129,8 +129,11 @@ export async function smoke(dir: string, origin: string, read: Read, mainRedirec
   // A type can move to another numbered page of /bags as bags are added.
   const onAnyPage = (rule: string) => rule.replace(/ \/bags\/page\/(?:[2-9]|[1-9]\d+)#/, " /bags#");
   const kept = new Set([...present, ...retired].map(onAnyPage));
-  if (redirectRules(mainRedirects).some((rule) => !kept.has(onAnyPage(rule))))
-    throw new Error("missing short-address redirect from main");
+  // As bags are added, a list can get back a numbered or comparison page whose address main forwards. A rule kept for it
+  // would hide the page.
+  const restored = new Set(fallbackPages(dir).flatMap((path) => [path, `${path}/`]));
+  const gone = (rule: string) => !kept.has(onAnyPage(rule)) && !restored.has(rule.split(" ")[0] ?? "");
+  if (redirectRules(mainRedirects).some(gone)) throw new Error("missing short-address redirect from main");
   for (const path of builtPages(dir)) {
     const url = new URL(path, origin);
     const response = await read(url);

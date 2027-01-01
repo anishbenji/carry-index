@@ -414,3 +414,39 @@ test.each([
     site.cleanup();
   }
 });
+
+test.each([
+  ["/fabrics/example-makers/page/2", "/fabrics/example-makers"],
+  ["/bags/page/2", "/bags"],
+  ["/backpacks/page/2", "/backpacks"],
+  ["/backpacks/compare", "/backpacks"],
+])("main's redirect from %s may go only once this build has that page", async (from, to) => {
+  const body = '<main id="backpacks"></main>';
+  const fabrics = ["uhmwpe", "nylon", "polyester", "x-pac", "canvas", "ecopak"].map((id) => `backpacks/${id}`);
+  const pages = ["index", "bags", "backpacks", ...fabrics, "bags/aer-city-pack-2", "fabrics/ultra", to.slice(1)];
+  const run = async (more: string[]) => {
+    const site = minimalSite({ _redirects: "" });
+    try {
+      for (const path of [...pages, ...more]) writeTree(site.root, { [`${path}.html`]: body });
+      return await smoke(
+        site.root,
+        "https://example.com",
+        async (url) => {
+          if (!existsSync(join(site.root, `${url.pathname === "/" ? "index" : url.pathname}.html`)))
+            return new Response(null, { status: 404 });
+          const headers = new Headers({ "x-robots-tag": "noindex" });
+          for (const line of MINIMAL_HEADERS.split("\n").filter((line) => line.startsWith("  ")))
+            headers.set(line.slice(2, line.indexOf(":")), line.slice(line.indexOf(":") + 2));
+          return new Response(body, { headers });
+        },
+        both((slash) => `${from}${slash} ${to} 302\n`),
+      );
+    } finally {
+      site.cleanup();
+    }
+  };
+  expect(await run([from.slice(1)])).toBe(0);
+  await expect(run([])).rejects.toThrow("missing short-address redirect from main");
+  // Another page of the same list does not stand in for it.
+  await expect(run([`${to.slice(1)}/page/3`])).rejects.toThrow("missing short-address redirect from main");
+});

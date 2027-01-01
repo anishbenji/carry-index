@@ -24,5 +24,5 @@ export const FABRIC_FILE = /* @__PURE__ */ new RegExp(`^backpacks/(?:${ids})\\.h
  * The list and suffix captured here also drive redirects when a published page disappears.
  */
 export const BACKPACK_FALLBACK_FILE = /* @__PURE__ */ new RegExp(
-  `^((?:bags|fabrics/[a-z0-9-]+-makers)(?=/page/)|backpacks(?:/(?:${ids}))?|slings|pouches|totes|duffels|messengers)/(page/(?:[2-9]|[1-9]\\d+)|compare)\\.html$`,
+  `^((?:bags|fabrics/[a-z0-9]+(?:-[a-z0-9]+)*-makers)(?=/page/)|backpacks(?:/(?:${ids}))?|slings|pouches|totes|duffels|messengers)/(page/(?:[2-9]|[1-9]\\d+)|compare)\\.html$`,
 );

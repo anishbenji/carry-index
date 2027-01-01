@@ -104,5 +104,8 @@ export type DrawingSet = SetSize & { front: Drawing } & (
     | { side?: never; back?: Drawing; iso: Drawing }
     | { side?: never; back?: never; iso?: never }
   );
-/** A set a bag's own page draws. That of a state may be a ¾ alone, which no list or card takes. */
-export type PageSet = DrawingSet | (SetSize & { front?: never; side?: never; back?: never; iso: Drawing });
+/** A set a bag's own page draws. That of a state may be a ¾ or a side alone, which no list or card takes. */
+export type PageSet =
+  | DrawingSet
+  | (SetSize & { front?: never; side?: never; back?: never; iso: Drawing })
+  | (SetSize & { front?: never; side: Drawing; back?: never; iso?: never });
