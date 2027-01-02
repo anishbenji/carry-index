@@ -6893,7 +6893,7 @@
    "gen": []
   },
   "src": "https://www.voegol.com.br/informacoes/bagagem",
-  "v": "2026-11-15",
+  "v": "2027-01-02",
   "seed": "August 28, 2025",
   "quote": "1 Bolsa ou mochila de até 10 kg: deve ser acomodada abaixo do assento à frente ... 32 cm de altura, 43 cm de largura e 22 cm de profundidade ... 1 Mala pequena de até 12 kg: para emissões a partir de 14/10/2025, exceto passagens emitidas com a tarifa Basic ... 55 cm de altura, 35 cm de largura e 25 cm de profundidade, incluindo as rodas"
  },
@@ -8000,7 +8000,7 @@
    "gen": []
   },
   "src": "https://www.jet2.com/en/baggage",
-  "v": "2026-11-15",
+  "v": "2027-01-02",
   "seed": "August 28, 2025",
   "quote": "must be no larger than 56cm x 45cm x 25cm (including wheels and handles). ... it weighs no more than 10kg. ... Small personal item ... doesn't exceed 40 x 30 x 20cm in size ... can be placed underneath the seat in front of you."
  },
@@ -8016,7 +8016,7 @@
     22.86
    ],
    "l": null,
-   "kg": null,
+   "kg": "inf",
    "units": {
     "printed": {
      "d": [
@@ -8076,9 +8076,9 @@
    "gen": []
   },
   "src": "https://www.jetblue.com/help/carry-on-bags",
-  "v": "2026-11-15",
+  "v": "2027-01-02",
   "seed": "January 27, 2026",
-  "quote": "Including wheels and handles, carry-on bags must not exceed 22\" L (55.88 cm) x 14\" W (35.56 cm) x 9\" H (22.86 cm). ... Personal items must not exceed 17\" L (43.2 cm) x 13\" W (33 cm) x 8\" H (20.32 cm)."
+  "quote": "Including wheels and handles, carry-on bags must not exceed 22\" L (55.88 cm) x 14\" W (35.56 cm) x 9\" H (22.86 cm). ... Personal items must not exceed 17\" L (43.2 cm) x 13\" W (33 cm) x 8\" H (20.32 cm). … JetBlue does not currently have a weight restriction for carry-on bags"
  },
  {
   "n": "JetSMART",
@@ -8375,7 +8375,7 @@
    "gen": []
   },
   "src": "https://global.juneyaoair.com/carryOnBaggage",
-  "v": "2026-11-15",
+  "v": "2027-01-02",
   "seed": "August 28, 2025",
   "quote": "each economy class passenger is allowed to carry one piece of non-checked baggage. ... ≤ 5KG (or 11LB) ... A≤55CM (22 inches), B≤40CM (16 inches), C≤20CM (8 inches) ... A+B+C≤115CM（46 inches）"
  },
@@ -9013,10 +9013,10 @@
    "pi": [],
    "gen": []
   },
-  "src": "https://lionairgroupsupport.freshdesk.com/en/support/solutions/articles/70000464473-ketentuan-bagasi-kabin",
-  "v": "2026-11-15",
+  "src": "https://www.lionair.co.id/en/terms-conditions",
+  "v": "2027-01-02",
   "seed": "August 28, 2025",
-  "quote": "The maximum weight of cabin baggage is 7 KG ... The dimensions for Boeing/Airbus (Lion Air & Batik Air) aircraft types are 40 cm x 30 cm x 20 cm. ... It is allowed to bring personal items such as laptop bags/ women's tote bags/ reading materials/ cameras/ baby equipment."
+  "quote": "LION AIR (JT) BOEING AIRBUS 7 KG 40 x 30 x 20 1 piece + 1 Personal items"
  },
  {
   "n": "Loganair",
@@ -11056,7 +11056,7 @@
    "gen": []
   },
   "src": "https://www.s7.ru/en/pages/bagazh/hand-luggage/",
-  "v": "2026-11-15",
+  "v": "2027-01-02",
   "seed": "August 28, 2025",
   "quote": "In Economy Class — up to 10 kg, up to 55x40x23 cm in size ... Compact personal items can be taken into the cabin in addition to your carry-on baggage allowance. However, their weight must not exceed 5 kg, and their total length, width, and height must not exceed 75 cm."
  },
@@ -11452,7 +11452,7 @@
    "gen": []
   },
   "src": "https://www.sda.cn/uploads/2/BaggageService.pdf",
-  "v": "2026-11-15",
+  "v": "2027-01-02",
   "seed": "August 28, 2025",
   "quote": "Economy class: one unchecked bag, weighing no more than 5KG (11 pounds). ... must not exceed 55cm (22 inches), 40cm (16 inches), or 20cm (8 inches) ... each passenger can also carry one personal belonging that can be placed under the passenger's front seat for free."
  },
