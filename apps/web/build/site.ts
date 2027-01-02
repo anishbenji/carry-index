@@ -89,9 +89,9 @@ export function validVersionRows(body: string): boolean {
         );
       }
       const header =
-        /<tr data-model="([a-z0-9-]+)" data-version="[a-z0-9-]+" data-c="[\d.,[\]]+"><th scope="row" class="sticky" data-sort-value="[^"<]*"><a href="\/bags\/\1">[^<]*<\/a><><\/th>/;
-      const cell = /<td(?: class="num(?: price-cell)?")?(?: data-sort-value(?:="[^"<]*")?)?>(?:[^<]|<>)*<\/td>/;
-      return new RegExp(`^(?:${header.source}(?:${cell.source}){9}</tr>)+$`).test(cells) ? "" : whole;
+        /<tr data-model="([a-z0-9-]+)" data-version="[a-z0-9-]+" data-c="[\d.,[\]]+"><th scope="row" class="sticky" data-sort-value="[^"<]*"><a href="\/bags\/\1"(?: class="long-word"(?=>[^<]*\p{L}{11}))?>[^<]*<\/a><><\/th>/u;
+      const cell = /<td(?: class="num(?: price-cell)?")?(?: data-sort-value(?:="[^"<]*")?)?>(?:[^<]|<>)*<\/td>/u;
+      return new RegExp(`^(?:${header.source}(?:${cell.source}){9}</tr>)+$`, "u").test(cells) ? "" : whole;
     },
   );
   return !/<template\b/i.test(rest);

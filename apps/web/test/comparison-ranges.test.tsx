@@ -1,7 +1,9 @@
+import { resolve } from "node:path";
 import type { PublicBuild, PublicModel } from "@cj/schema";
 import { render } from "@solidjs/web";
 import { expect, it } from "vitest";
 import { validVersionRows } from "../build/site.ts";
+import { loadRenderer } from "../build/static-site.ts";
 import { BackpacksPage } from "../src/BackpacksPage.tsx";
 import { FABRIC_PAGES } from "../src/routes.ts";
 import { applyUnits, initBootedListingControls } from "../src/scripts/controls-dom.ts";
@@ -76,6 +78,25 @@ it("keeps a long fabric code in the rows of a bag's single versions, which the b
     expect(validVersionRows(doc.body.innerHTML)).toBe(true);
   });
 });
+
+it("lists the single versions of a bag whose name has a long word, in the build's own markup too", async () => {
+  const model = { ...base, name: "Compartment Pack", builds: [version("a", 800, 1.76), version("b", 900, 1.98)] };
+  listing([model], (doc) => {
+    const rows = doc.querySelector<HTMLTemplateElement>("template[data-vrows]")?.content;
+    expect(rows?.querySelectorAll("th a.long-word")).toHaveLength(2);
+    expect(validVersionRows(doc.body.innerHTML)).toBe(true);
+  });
+  const { render: renderPage } = await loadRenderer(`${resolve(import.meta.dirname, "..")}/`);
+  const html = renderPage({
+    kind: "backpacks",
+    fabric: FABRIC_PAGES[0],
+    models: [model],
+    drawings: {},
+    references: CATALOGUE.references,
+  });
+  expect(/<template data-vrows.*?<\/template>/s.exec(html)?.[0].match(/class="long-word"/g)).toHaveLength(2);
+  expect(validVersionRows(html)).toBe(true);
+}, 30_000);
 
 it("keeps flags with the displayed endpoint, including when a metric mark belongs to a different imperial end", () => {
   const a = version("a", 800, 1.8, { gramsPerLitre: 26.7, listPrice: { amount: 250, currency: "USD" } });
@@ -452,6 +473,24 @@ it("admits only one inert table of version rows with safe cells and bag links", 
       html.replace(">value<", `>${tag}<`),
     ),
   ]) {
+    expect(validVersionRows(bad)).toBe(false);
+  }
+  const long = html.replace('"/bags/bag">Bag<', '"/bags/bag" class="long-word">Compartment &amp; Co<');
+  expect(validVersionRows(long)).toBe(true);
+  for (const bad of [
+    // A name without a long word has no class, so the class there is not the build's own.
+    long.replace("Compartment", "Compartmen"),
+    long.replace("long-word", "long-word other"),
+    long.replace("long-word", "sticky"),
+    long.replace('class="long-word"', "class=long-word"),
+    long.replace('class="long-word"', 'class="long-word" onclick="alert(1)"'),
+    long.replace('href="/bags/bag" class="long-word"', 'class="long-word" href="/bags/bag"'),
+    long.replace("/bags/bag", "/bags/other"),
+    long.replace("Compartment", "<b>Compartment</b>"),
+    long.replace('scope="row" class="sticky"', 'scope="row" class="sticky long-word"'),
+    long.replace("<td>", '<td class="long-word">'),
+  ]) {
+    expect(bad).not.toBe(long);
     expect(validVersionRows(bad)).toBe(false);
   }
 });
