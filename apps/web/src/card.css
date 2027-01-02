@@ -276,6 +276,12 @@
 .dh > span > * {
   grid-area: 1 / 1;
 }
+/* With large text the label can be longer than the height it states: it runs on past the top of the line, whose length is
+   the strut's alone. */
+.dh > span > span {
+  contain: inline-size;
+  white-space: nowrap;
+}
 .dh :where(span) svg {
   width: 1px;
 }
