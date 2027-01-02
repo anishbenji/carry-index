@@ -3253,7 +3253,7 @@ describe("receivedBodyProblems", () => {
     const dir = built();
     writeFileSync(
       join(dir, "_headers"),
-      `${HEADERS}/bags/*\n  X-Robots-Tag: noarchive\n/bags/evergoods-*\n  X-Robots-Tag: ExampleBot: nosnippet\n`,
+      `${HEADERS}/bags/*\n  X-Robots-Tag: noarchive\n${bag.slice(0, -1)}*\n  X-Robots-Tag: ExampleBot: nosnippet\n`,
     );
     const changed = `lighthouse: a run received ${ORIGIN}${bag} with an X-Robots-Tag value other than the built _headers sends, so its SEO score is not this build's`;
     const carried = (values: string[]) => {
@@ -4807,7 +4807,7 @@ describe("diagnostics name what the measured site controls with its control char
             url: `${ORIGIN}${NOTE}`,
             resourceType: "Document",
             networkRequestTime: 0,
-            resourceSize: readFileSync(join(dir, "fabrics", "ultra.html")).length,
+            resourceSize: readFileSync(join(dir, pageFile(NOTE))).length,
           },
           { url: `${ORIGIN}${OPAQUE}`, resourceType: "Document", networkRequestTime: 5, statusCode: 302 },
           { url: `${ORIGIN}${OPAQUE}/next?token=leak123`, resourceType: "Document", networkRequestTime: 6 },
@@ -5955,7 +5955,7 @@ describe("paired speed-budget comparison against base (ADR-0017 amendment)", () 
     try {
       mkdirSync(join(dir, "fabrics"), { recursive: true });
       writeFileSync(join(dir, "index.html"), "<html/>");
-      writeFileSync(join(dir, "fabrics", "ultra.html"), "<html/>");
+      writeFileSync(join(dir, pageFile(NOTE)), "<html/>");
       expect(builtPageExists(dir, "/")).toBe(true);
       expect(builtPageExists(dir, NOTE)).toBe(true);
       expect(builtPageExists(dir, "/fabrics/new-fabric")).toBe(false);
