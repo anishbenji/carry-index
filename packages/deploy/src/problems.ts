@@ -12,6 +12,8 @@ export type Rule =
   | "bad-content"
   // seal: the airline summary, rules and bag sizes do not belong together
   | "airline-files"
+  // seal: a shared later-cards file is not named by its digest, or a page or an index names one that is missing
+  | "later-files"
   | "fit-data-invalid"
   | "redirects-invalid"
   | "too-many-files"

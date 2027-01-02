@@ -106,6 +106,13 @@ describe("publicCatalogueSchema", () => {
     expect(publicCatalogueSchema.parse(sample)).toEqual(sample);
   });
 
+  it("accepts a price and a price range past a hundred thousand in the maker's currency", () => {
+    const rate = { perUsd: 150, date: "2026-12-24" };
+    expect(parse(withBuild({ listPrice: { amount: 1_250_000, currency: "JPY", rate } })).success).toBe(true);
+    const priceRanges = [{ currency: "JPY", min: 16_500, max: 1_250_000 }];
+    expect(parse({ ...sample, section: { ...sample.section, priceRanges } }).success).toBe(true);
+  });
+
   it("has no place for what no page reads: left-out bags, the selection rule, the approach note or sourcing", () => {
     const section = sample.section;
     expect(parse({ ...sample, section: { ...section, leftOut: [] } }).success).toBe(false);
@@ -124,6 +131,8 @@ describe("publicCatalogueSchema", () => {
       ["a price with no currency", { listPrice: { amount: 249.99 } }],
       ["a currency that is not three capitals", { listPrice: { amount: 249.99, currency: "usd" } }],
       ["a negative price", { listPrice: { amount: -1, currency: "USD" } }],
+      ["a price of nothing", { listPrice: { amount: 0, currency: "JPY" } }],
+      ["an endless price", { listPrice: { amount: Number.POSITIVE_INFINITY, currency: "JPY" } }],
       ["a product URL over http", { productUrl: "http://maker.example/p" }],
       ["a product URL with no host", { productUrl: "https:///p" }],
       ["a product URL on another scheme", { productUrl: "javascript:alert(1)" }],
@@ -263,6 +272,7 @@ describe("publicCatalogueSchema", () => {
       ["an updated date that is not ISO", { updated: "18 Nov 2026" }],
       ["a revision that is not capital letters", { revision: "an" }],
       ["a price range with a lowercase currency", { priceRanges: [{ currency: "usd", min: 1, max: 2 }] }],
+      ["a price range from nothing", { priceRanges: [{ currency: "JPY", min: 0, max: 1_250_000 }] }],
       ["a left-out entry with no reason", { leftOut: [{ name: "x" }] }],
       ["an unknown key", { changelog: [] }],
     ])("rejects %s", (_name, patch) => {
