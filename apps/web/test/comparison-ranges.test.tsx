@@ -185,6 +185,50 @@ it("shows dollars in a list priced in one other currency, and keeps its sort key
   });
 });
 
+it("shows ringgit, yen, euro and pound prices on their cards and compares and sorts them by dollars", () => {
+  const rate = (perUsd: number) => ({ perUsd, date: "2026-12-24" });
+  const bags = [
+    { amount: 250, currency: "USD" },
+    { amount: 549, currency: "MYR", rate: rate(4.5) },
+    { amount: 16500, currency: "JPY", rate: rate(150) },
+    { amount: 240, currency: "EUR", rate: rate(0.9) },
+    { amount: 185, currency: "GBP", rate: rate(0.8) },
+  ].map((listPrice, i) => ({ ...base, slug: `bag-${i}`, builds: [{ ...build, listPrice }] }));
+  listing(bags, (doc) => {
+    const cells = [...doc.querySelectorAll("#table .price-cell")];
+    expect(cells.map(text)).toEqual([
+      "$250",
+      "$120* converted",
+      "●$110* converted (best)",
+      "○$270* converted (weakest)",
+      "$230* converted",
+    ]);
+    expect(cells.map((cell) => cell.getAttribute("data-sort-value"))).toEqual(["250", "120", "110", "270", "230"]);
+    expect([...doc.querySelectorAll(".hero-facts .chip")].slice(2).map(text)).toEqual(["$110 – $270"]);
+    expect([...doc.querySelectorAll(".card .price")].map(text)).toEqual([
+      "$250",
+      "MYR 549 (about $120)",
+      "¥16,500 (about $110)",
+      "€240 (about $270)",
+      "£185 (about $230)",
+    ]);
+  });
+});
+
+it("shows a seven-digit yen price in full and sorts it by dollars after cheaper bags", () => {
+  const rate = { perUsd: 150, date: "2026-12-24" };
+  const bags = [
+    { amount: 1_250_000, currency: "JPY", rate },
+    { amount: 250, currency: "USD" },
+  ].map((listPrice, i) => ({ ...base, slug: `bag-${i}`, builds: [{ ...build, listPrice }] }));
+  listing(bags, (doc) => {
+    const cells = [...doc.querySelectorAll("#table .price-cell")];
+    expect(cells.map((cell) => cell.getAttribute("data-sort-value"))).toEqual(["8330", "250"]);
+    expect([...doc.querySelectorAll(".hero-facts .chip")].slice(2).map(text)).toEqual(["$250 – $8,330"]);
+    expect(text(doc.querySelector(".card .price"))).toBe("¥1,250,000 (about $8,330)");
+  });
+});
+
 it("prints equal ends once, gives one dollar range across currencies and shows every different opening and laptop size", () => {
   const a = version("a", 810, 1.8, {
     gramsPerLitre: 86.5,
