@@ -1,4 +1,6 @@
 import type { PublicModel } from "@cj/schema";
+import type { TypeSection } from "../../../packages/deploy/src/type-pages.ts";
+import { TYPE_SECTIONS } from "../../../packages/deploy/src/type-pages.ts";
 import { buildFabrics } from "./format.ts";
 import { fabricNoteId } from "./listing-view.ts";
 import type { TypeGroup } from "./routes.ts";
@@ -6,31 +8,8 @@ import { BACKPACK_FALLBACK_FILE, BAGS_PATH, BAGS_PER_PAGE, bagsPagePath, TYPE_GR
 import { makerId, NO_VOLUME, parse, passes, range, VOLUME_BANDS } from "./scripts/listing-rules.ts";
 import { volumeRange } from "./view.ts";
 
-/** A bag type's section of `/bags`: its name, and its id there, which is also its short address (ADR-0056). */
-export interface TypeSection {
-  id: string;
-  name: string;
-}
-
-/** The bag types in the order of `docs/bag-types.md`, which is the order of the sections. */
-export const TYPE_SECTIONS: Readonly<Record<PublicModel["category"], TypeSection>> = {
-  backpack: { id: "backpacks", name: "Backpacks" },
-  sling: { id: "slings", name: "Slings" },
-  crossbody: { id: "crossbodies", name: "Crossbodies" },
-  "hip-pack": { id: "hip-packs", name: "Hip packs" },
-  messenger: { id: "messengers", name: "Messengers" },
-  satchel: { id: "satchels", name: "Satchels" },
-  briefcase: { id: "briefcases", name: "Briefcases" },
-  tote: { id: "totes", name: "Totes" },
-  duffel: { id: "duffels", name: "Duffels" },
-  weekender: { id: "weekenders", name: "Weekenders" },
-  "garment-bag": { id: "garment-bags", name: "Garment bags" },
-  roller: { id: "rollers", name: "Rollers" },
-  pouch: { id: "pouches", name: "Pouches" },
-  "dopp-kit": { id: "wash-bags", name: "Wash bags" },
-  "packing-cube": { id: "packing-cubes", name: "Packing cubes" },
-  "laptop-sleeve": { id: "laptop-sleeves", name: "Laptop sleeves" },
-};
+export type { TypeSection };
+export { TYPE_SECTIONS };
 
 /** A type's short address (ADR-0056): `/bags#<id>` until the type has a page of its own, then that page. */
 export const typePath = (section: TypeSection): string => `/${section.id}`;
