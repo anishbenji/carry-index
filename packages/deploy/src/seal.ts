@@ -94,15 +94,15 @@ export type SealResult = { ok: true; bundle: SealedBundle } | { ok: false; probl
  * Seals `siteDir` (one variant folder of the static build) for `worker` (privacy-wall design v2, section 2). Its own
  * walker `lstat`s every entry with no skip list; a symlink, hard link (a file with more than one link, checked by
  * the walk and again on the opened file), FIFO, socket or device fails with its path; a file that
- * matches no allow-list row, fails its row's content check or exceeds `MAX_FILE_BYTES` fails. Nothing is skipped
- * quietly and the source folder is never changed.
+ * matches no allow-list row, fails its row's content check or exceeds `MAX_FILE_BYTES` or its row's own limit fails.
+ * Nothing is skipped quietly and the source folder is never changed.
  *
  * The walk counts entries as it goes and stops at the file-count cap; the total size (from the walk's sizes) is
  * checked before anything is read, and each read is bounded by its walked size and the bytes left in the budget, so a
  * file that changed size since the walk fails with `file-changed` without being read to its end (security-sol r2,
  * S2-9). Files are then read,
- * checked, copied and hashed one at a time, so memory holds at most one file; the airline files are then checked as a
- * set, in the copy that ships. A failed seal removes its folder.
+ * checked, copied and hashed one at a time, so memory holds at most one file; the airline files are then
+ * checked as a set, in the copy that ships. A failed seal removes its folder.
  */
 export async function seal(siteDir: string, worker: AssetsOnlyWorker, options: SealOptions = {}): Promise<SealResult> {
   const config = emitConfig(worker);
@@ -147,8 +147,9 @@ export async function seal(siteDir: string, worker: AssetsOnlyWorker, options: S
       else if (entry.kind === "special") problems.push({ path: entry.path, rule: "special-file" });
       else {
         const row = allowListRow(entry.path);
+        const limit = Math.min(row?.maxBytes ?? MAX_FILE_BYTES, MAX_FILE_BYTES);
         if (!row) problems.push({ path: entry.path, rule: "no-matching-row" });
-        else if (entry.stat.size > MAX_FILE_BYTES) problems.push({ path: entry.path, rule: "too-large" });
+        else if (entry.stat.size > limit) problems.push({ path: entry.path, rule: "too-large" });
         else if (readContents) {
           const read = readWalkedEntry(entry, maxBytes - total);
           const bytes = read.ok ? read.bytes : new Uint8Array();
@@ -156,7 +157,7 @@ export async function seal(siteDir: string, worker: AssetsOnlyWorker, options: S
           // A file that gained a second link since the walk is refused like one the walk found; a file replaced by
           // a link or a special file since the walk is no longer the file that was listed.
           if (!read.ok) problems.push(refusal(entry.path, read.reason));
-          else if (bytes.length > MAX_FILE_BYTES) problems.push({ path: entry.path, rule: "too-large" });
+          else if (bytes.length > limit) problems.push({ path: entry.path, rule: "too-large" });
           else if (total > maxBytes) problems.push({ path: ".", rule: "total-too-large" });
           else if (!row.accepts(bytes)) problems.push({ path: entry.path, rule: "bad-content" });
           else if (row.validate && !row.validate.accepts(bytes))
@@ -176,8 +177,10 @@ export async function seal(siteDir: string, worker: AssetsOnlyWorker, options: S
         }
       }
     }
-    if (problems.length === 0)
-      problems.push(...airlineProblems(manifest, (path) => readFileSync(join(siteCopy, path), "utf8")));
+    if (problems.length === 0) {
+      const read = (path: string) => readFileSync(join(siteCopy, path), "utf8");
+      problems.push(...airlineProblems(manifest, read));
+    }
     if (problems.length > 0) {
       rmSync(dir, { recursive: true, force: true });
       const unique = new Map(problems.map((p) => [`${p.path}\u0000${p.rule}`, p]));
