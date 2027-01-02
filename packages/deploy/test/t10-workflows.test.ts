@@ -6,6 +6,7 @@ import { deflateSync } from "node:zlib";
 import { describe, expect, test } from "vitest";
 import { parse } from "yaml";
 import { PUBLIC_CONTACT_ALIAS, QUOTED_SPAN } from "../src/canary.ts";
+import { WAIT_MS } from "../src/wait-for-ci.ts";
 import { REPO_ROOT, tempDir } from "./helpers.ts";
 
 const POLICY = ".github/gitleaks.toml";
@@ -28,7 +29,8 @@ const GATE_DEPLOY = /^node packages\/deploy\/src\/bin\.ts deploy "?\$\{\{ runner
 
 const GATE_COMPARE = `node packages/deploy/src/bin.ts compare "\${{ runner.temp }}/public-site"`;
 
-const CI_WAIT_MINUTES = 16;
+/** One minute more than the script polls, so a run that is too slow ends with the script's message. */
+const CI_WAIT_MINUTES = WAIT_MS / 60_000 + 1;
 const WAIT_FOR_CI = "node packages/deploy/src/wait-for-ci.ts";
 const CHECK_OVERTAKEN = "node packages/deploy/src/overtaken.ts";
 const FETCH_BUN = "bash .github/fetch-bun.sh";
@@ -416,6 +418,15 @@ describe("T10 both production jobs require successful push CI on every attempt",
       run: WAIT_FOR_CI,
       env: { GH_TOKEN: expr("github.token") },
     });
+  });
+
+  test.each(["deploy", "triggers"])("%s gives the wait step and the job more time than the script polls", (name) => {
+    type Timed<T> = T & { "timeout-minutes"?: number };
+    const body = job("deploy-public.yml", name) as Timed<Job>;
+    const step = body.steps?.find((candidate) => candidate.run === WAIT_FOR_CI) as Timed<Step> | undefined;
+    const stepMinutes = step?.["timeout-minutes"] ?? 0;
+    expect(stepMinutes * 60_000).toBeGreaterThan(WAIT_MS);
+    expect(body["timeout-minutes"]).toBeGreaterThan(stepMinutes);
   });
 });
 
@@ -2273,7 +2284,7 @@ describe("T10 a text file named as an image or font in a pull request's commits 
 });
 
 describe("T10 the deploy job outlasts the gate's own worst case (after Neon N5 and N12)", () => {
-  test("timeout-minutes reserves 100 minutes beyond the CI wait, above the gate's worst case on the rollback path plus the job's setup", () => {
+  test("timeout-minutes reserves 102 minutes beyond the CI wait, above the gate's worst case on the rollback path plus the job's setup", () => {
     const deploy = job("deploy-public.yml", "deploy") as Job & { "timeout-minutes"?: number };
     // Worst-case rollback path: 60 s API reads (3 tries, 2/4 s backoff), 5 convergence tries (2/4/6/8 s), 600 s Wrangler cap.
     const read = 60;
@@ -2300,7 +2311,7 @@ describe("T10 the deploy job outlasts the gate's own worst case (after Neon N5 a
     expect(converged).toBe(626);
     expect(worstSeconds).toBe(4810);
     const compareSeconds = 7 * read;
-    expect(deploy["timeout-minutes"]).toBe(100 + CI_WAIT_MINUTES);
+    expect(deploy["timeout-minutes"]).toBe(102 + CI_WAIT_MINUTES);
     expect(((deploy["timeout-minutes"] ?? 0) - CI_WAIT_MINUTES) * 60).toBeGreaterThanOrEqual(
       compareSeconds + worstSeconds + setupSeconds,
     );
@@ -2534,7 +2545,7 @@ describe("T10 the live size check runs after a successful deploy, with nothing t
     expect(step.uses).toBeUndefined();
     expect(step.env).toBeUndefined();
     expect(step.shell).toBeUndefined();
-    expect(step["timeout-minutes"]).toBe(4);
+    expect(step["timeout-minutes"]).toBe(6);
   });
 
   test("it compares with the build's own artifact, downloaded again with a digest check before the gate step", () => {
@@ -2560,12 +2571,12 @@ describe("T10 the live size check runs after a successful deploy, with nothing t
     }
   });
 
-  test("the deploy job's 100 minutes beyond the CI wait cover compare, the gate's worst case, the setup, this check's 4 minutes and the photo check's 3", () => {
+  test("the deploy job's 102 minutes beyond the CI wait cover compare, the gate's worst case, the setup, this check's 6 minutes and the photo check's 3", () => {
     const deploy = job("deploy-public.yml", "deploy") as Job & { "timeout-minutes"?: number };
     const compareSeconds = 7 * 60;
     const gateWorstSeconds = 4810;
     const setupSeconds = 300;
-    const liveCheckSeconds = 4 * 60;
+    const liveCheckSeconds = 6 * 60;
     const photoCheckSeconds = 3 * 60;
     expect(((deploy["timeout-minutes"] ?? 0) - CI_WAIT_MINUTES) * 60).toBeGreaterThanOrEqual(
       compareSeconds + gateWorstSeconds + setupSeconds + liveCheckSeconds + photoCheckSeconds,

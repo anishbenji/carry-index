@@ -2,7 +2,12 @@ import { execFile } from "node:child_process";
 import { promisify } from "node:util";
 import { z } from "zod";
 
-const WAIT_MS = 15 * 60_000;
+/**
+ * Longer than the slowest whole CI run seen on main (18.85 minutes), though the wait starts only after the site is
+ * built. The workflow's step limits stay above this and its job limits allow for it (T10), so a slow run ends with this
+ * script's message instead of a killed step.
+ */
+export const WAIT_MS = 25 * 60_000;
 const POLL_MS = 15_000;
 const exec = promisify(execFile);
 const CONCLUSIONS = new Set([
