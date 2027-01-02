@@ -228,11 +228,12 @@ claims:
     voice: reviewers
     support: one review
     scope: design
-    basis: review
+    basis: sibling
     sources:
       - sheclicks-peak-design-tech-pouch-small
-    observed_on:
-      - peak-design-tech-pouch-small-versa-shell
+    observed_on: []
+    from_build:
+      label: From a review of the Coyote X-Pac version
     status: approved
     source_notes:
       - source: sheclicks-peak-design-tech-pouch-small
@@ -270,7 +271,7 @@ claims:
         about: Used for about a month.
     evidence:
       status: supported
-      note: All three tested the Small.
+      note: All three tested the Small. Pack Hacker had the Versa Shell in Charcoal; SheClicks pictures the Coyote version.
       checked: '2027-01-02'
       method: Exact wording matched against the research notes of 1 and 2 Jan 2027.
   - id: peak-design-tech-pouch-small-con-2

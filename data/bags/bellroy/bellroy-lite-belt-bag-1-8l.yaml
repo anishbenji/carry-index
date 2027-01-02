@@ -243,13 +243,14 @@ claims:
     voice: reviewers
     support: two reviews and one owner review
     scope: design
-    basis: review
+    basis: sibling
     sources:
       - pack-hacker-bellroy-lite-belt-bag-1-8l
       - everyday-gear-video-bellroy-lite-belt-bag-1-8l
       - mukama-owners-bellroy-lite-belt-bag-1-8l
-    observed_on:
-      - bellroy-lite-belt-bag-1-8l-dura-lite-ripstop
+    observed_on: []
+    from_build:
+      label: Also from a review of a colour no longer sold
     status: approved
     source_notes:
       - source: pack-hacker-bellroy-lite-belt-bag-1-8l
@@ -337,11 +338,12 @@ claims:
     voice: reviewers
     support: one review
     scope: design
-    basis: review
+    basis: sibling
     sources:
       - pack-hacker-bellroy-lite-belt-bag-1-8l
-    observed_on:
-      - bellroy-lite-belt-bag-1-8l-dura-lite-ripstop
+    observed_on: []
+    from_build:
+      label: From a review of a colour no longer sold
     status: approved
     source_notes:
       - source: pack-hacker-bellroy-lite-belt-bag-1-8l
