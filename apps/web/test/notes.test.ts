@@ -283,6 +283,13 @@ describe("maker note source keys", () => {
     );
   });
 
+  it.each(["[@source-one]", "[@missing]", "[@source-one] (#cite)"])(
+    "rejects malformed citation %s even when the listed sources are used",
+    (citation) => {
+      expect(() => load(KEYED_NOTE, `${KEYED_ARTICLE}\nText ${citation}.\n`)).toThrow(/invalid source citation/);
+    },
+  );
+
   it("rejects two source definitions with the same key", () => {
     const note = `${KEYED_NOTE}\n- \`source-one\` [Other source](https://example.com/other)\n`;
     expect(() => load(note, KEYED_ARTICLE)).toThrow(/duplicate source key/);

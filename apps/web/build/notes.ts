@@ -367,6 +367,7 @@ const withRefs = (article: Article, change: (refs: Refs) => Refs): Article =>
 function resolveSourceKeys(blocks: Block[], path: string, sourceKeys: ReadonlyMap<string, number>): Block[] {
   const resolve = (inline: Inline): Inline => {
     if (inline.kind === "refs") throw new Error(`${path}: numbered citations need source keys`);
+    if (inline.kind === "text" && inline.text.includes("[@")) throw new Error(`${path}: invalid source citation`);
     if (inline.kind !== "link" || inline.href !== "#cite") return inline;
     const [label] = inline.content;
     if (inline.content.length !== 1 || label?.kind !== "text") throw new Error(`${path}: invalid source citation`);
