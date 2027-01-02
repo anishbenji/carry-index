@@ -6,8 +6,13 @@ import { fileURLToPath } from "node:url";
 import AxeBuilder from "@axe-core/playwright";
 import type { Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
+import { DEPTH_LABEL_PX, LIST_VIEW_WIDTH, PAGE_VIEW_WIDTH, PHONE_VIEW_WIDTH } from "../apps/web/src/drawing-scale.ts";
+import { formatCm } from "../apps/web/src/listing-view.ts";
+import { KEEP_DRAWING } from "./launch.ts";
 import { SYNTHETIC_PHOTO } from "./photos-fixture.ts";
-import { gotoReady, watch } from "./ready.ts";
+import { gotoReady, inArchivo, watch } from "./ready.ts";
+
+test.use({ launchOptions: { args: ["--font-render-hinting=none", KEEP_DRAWING] } });
 
 const ROLL = "/bags/example-roll-pack";
 const PLAIN = "/bags/example-roll-pack-plain";
@@ -18,6 +23,8 @@ const FRONT = "/bags/example-front-pouch";
 const DUFFEL = "/bags/example-cinch-duffel";
 /** A pack drawn by its side alone at each volume its zips open to. */
 const ZIP = "/bags/example-zip-pack";
+/** A duffel in two depths whose back is drawn lying down. */
+const FLAT = "/bags/example-flat-duffel";
 const TYPES: Readonly<Record<string, string>> = {
   ".css": "text/css",
   ".html": "text/html; charset=utf-8",
@@ -255,6 +262,93 @@ test("a bag's expanded sides come last, smallest first, as tall as its own side,
   expect([...asked].filter((code) => /^example-zip-/.test(code))).toEqual([]);
 });
 
+test("a back that lies down is as wide as the front, and its upright line as long as the bag is deep", async ({
+  page,
+}) => {
+  await serve(page);
+  const measured = async (scope: string) => {
+    // A card further down shows its drawings once the page's first has arrived.
+    for (const view of ["front", "back"]) await expect(page.locator(`${scope} .view-${view} img`)).toBeVisible();
+    return page.locator(scope).evaluate((panel) => {
+      const box = (selector: string) => {
+        const shown = [...panel.querySelectorAll(selector)].find((el) => el.checkVisibility());
+        if (!shown) throw new Error(`no ${selector}`);
+        const { width, height, bottom } = shown.getBoundingClientRect();
+        return { width, height, bottom };
+      };
+      const label = [...panel.querySelectorAll<HTMLElement>(".view-back .dh")].find((el) => el.checkVisibility());
+      return {
+        front: box(".view-front img"),
+        back: box(".view-back img"),
+        across: box(".view-back .dw span svg"),
+        up: box(".view-front .dh > span"),
+        line: box(".view-back .dh > span"),
+        label: label?.textContent.replace(/\s+/g, " "),
+      };
+    });
+  };
+  const drawn = async (scope: string, deep: number, at: string) => {
+    const { front, back, across, up, line, label } = await measured(scope);
+    expect(label, at).toBe(`${deep / 10} cm deep`);
+    // One scale for every line: 600 mm across, 300 mm up the front and the depth up the back.
+    const mm = across.width / 600;
+    expect(Math.abs(up.height - 300 * mm), `${at}: the front's height line`).toBeLessThanOrEqual(1);
+    expect(Math.abs(line.height - deep * mm), `${at}: the back's depth line`).toBeLessThanOrEqual(1);
+    expect(Math.abs(back.width - front.width), `${at}: as wide as the front`).toBeLessThanOrEqual(1.5);
+    expect(Math.abs(back.height - 280 * mm), `${at}: drawn 280 mm deep`).toBeLessThanOrEqual(1);
+    expect(Math.abs(line.bottom - back.bottom), `${at}: the line on the bag's lower edge`).toBeLessThanOrEqual(1);
+    expect(await sideways(page), at).toBe(0);
+  };
+  for (const width of [320, 390, 900, 1280]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto(FLAT);
+    await drawn("div.card .draw", 280, `page at ${width} px`);
+    await page.locator('div.card .bsw input[value="2"]').check();
+    await drawn("div.card .draw", 240, `the slimmer version at ${width} px`);
+    await page.goto("/pouches");
+    await drawn('[data-model="example-flat-duffel"] .draw', 280, `card at ${width} px`);
+  }
+});
+
+test("the build knows how long a lying back's label is, and how small a narrow phone draws the line beside it", async ({
+  page,
+}) => {
+  await serve(page);
+  await page.setViewportSize({ width: 320, height: 900 });
+  const measured = (scope: string) =>
+    page.locator(`${scope} .view-back .dh:visible`).evaluate(
+      (rule, texts) => {
+        const strut = rule.querySelector("svg");
+        const value = rule.querySelector("[data-i]");
+        const line = rule.querySelector(":scope > span");
+        if (!strut || !value || !line) throw new Error("no label or line");
+        const zoom = strut.getBoundingClientRect().height / Number(strut.getAttribute("height"));
+        // Without its strut a line is only as long as its label.
+        strut.setAttribute("height", "0");
+        const length = (text: string) => {
+          value.textContent = text;
+          return line.getBoundingClientRect().height;
+        };
+        return { zoom, whole: length(texts.whole), decimal: length(texts.decimal) };
+      },
+      { whole: formatCm(300, false), decimal: formatCm(305, false) },
+    );
+  for (const [path, scope, widest] of [
+    ["/pouches", '[data-model="example-flat-duffel"] .draw', LIST_VIEW_WIDTH],
+    [FLAT, "div.card .draw", PAGE_VIEW_WIDTH],
+  ] as const) {
+    await page.goto(path);
+    await inArchivo(page);
+    const { zoom, whole, decimal } = await measured(scope);
+    expect(zoom, `${path}: how small it is drawn`).toBeCloseTo(PHONE_VIEW_WIDTH / widest, 2);
+    for (const [label, px] of Object.entries({ whole, decimal })) {
+      const kept = DEPTH_LABEL_PX[label as keyof typeof DEPTH_LABEL_PX];
+      expect(px, `${path}: ${label} label`).toBeLessThanOrEqual(kept);
+      expect(px, `${path}: ${label} label`).toBeGreaterThan(kept - 1);
+    }
+  }
+});
+
 test("the full-size viewer holds the chosen version's drawings, named, and gives focus back to the one last seen", async ({
   page,
 }) => {
@@ -327,7 +421,7 @@ test("each size of an expanding bag has its own airline results", async ({ page 
 
 test("pages with several drawing sets have no accessibility problems", async ({ page }) => {
   await serve(page);
-  for (const path of [ROLL, PLAIN, POUCH, FRONT, DUFFEL, ZIP, "/backpacks", "/pouches"]) {
+  for (const path of [ROLL, PLAIN, POUCH, FRONT, DUFFEL, ZIP, FLAT, "/backpacks", "/pouches"]) {
     await gotoReady(page, path);
     expect((await new AxeBuilder({ page }).analyze()).violations, path).toEqual([]);
   }

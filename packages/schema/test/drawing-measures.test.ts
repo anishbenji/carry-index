@@ -67,6 +67,15 @@ describe("drawingMeasuresSchema", () => {
     expect(refusedAt({ ...whole, back: { ...body, left: 1, right: 9 } })).toEqual(["back"]);
   });
 
+  it("takes a back whose upright line is the depth only with both its edges", () => {
+    const lying = { ...body, upright: "depth", left: 1, right: 9 };
+    expect(passes({ ...whole, back: lying })).toBe(true);
+    for (const lost of ["upright", "left", "right"])
+      expect(refusedAt({ ...whole, back: { ...lying, [lost]: undefined } }), lost).toEqual(["back"]);
+    expect(refusedAt({ ...whole, back: { ...lying, upright: "width" } })).toEqual(["back.upright"]);
+    for (const view of ["front", "side"]) expect(refusedAt({ ...whole, [view]: lying }), view).toEqual([view]);
+  });
+
   it("measures no body on a ¾, only a length above 0", () => {
     expect(refusedAt({ ...whole, iso: body })).toContain("iso");
     for (const length of [0, -1, Number.NaN, Number.POSITIVE_INFINITY])
