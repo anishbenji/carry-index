@@ -11,6 +11,7 @@ import { BAGS_PAGES } from "./bags-pages.ts";
 import { exportedModels } from "./drawing-catalogue.ts";
 import { POSTS } from "./journal.ts";
 import { KEEP_DRAWING } from "./launch.ts";
+import { LATER_MAKERS_PAGES } from "./makers-pages.ts";
 import { gotoReady, watch } from "./ready.ts";
 
 const CONTENT = [
@@ -27,6 +28,7 @@ const CONTENT = [
   "/fabrics/polyester-makers",
   "/fabrics/ultra-makers",
   "/fabrics/x-pac-makers",
+  ...LATER_MAKERS_PAGES,
   "/fabrics/polyester",
   "/fabrics/compare",
   "/glossary",

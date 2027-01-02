@@ -70,6 +70,14 @@ export function formatPounds(weight: ImperialWeight): string {
 }
 
 /**
+ * A maximum load converted from the maker's pounds: kilograms to one decimal, "45.4 kg" (docs/units.md). Never from the
+ * export's whole grams, which would round it twice.
+ */
+export function formatLoad(pounds: number): string {
+  return `${((pounds * GRAMS_PER_POUND) / 1000).toFixed(1)}${NNBSP}kg`;
+}
+
+/**
  * A weight as the card shows it: the maker's ounces with our pounds beside them, "27.4 oz (1.71 lb)"; else pounds. The
  * maker's text keeps its words; each of its numbers is joined to its unit as ours are.
  */

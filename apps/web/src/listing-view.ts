@@ -155,13 +155,20 @@ export const FAMILY_NOTES: ReadonlyMap<string, string> = new Map([
   ["Ultradyne", `${fabricPath("uhmwpe")}#house`],
 ]);
 
+/** Where one bag's page links each maker's section of a fabric's makers' page, by `sectionKey`. */
+export type MakerSections = ReadonlyMap<string, string>;
+export const sectionKey = (fabric: string, maker: string): string => `${fabric}/${maker}`;
+
 /**
  * A maker's own nylon or polyester links to the maker's section on "Nylon by maker" or "Polyester by maker", which lists
  * the bag; any other to its note.
  */
-function familyNote({ family, maker }: PublicBuild["shellFabrics"][number]): string | undefined {
+function familyNote(
+  { family, maker }: PublicBuild["shellFabrics"][number],
+  sections: MakerSections | undefined,
+): string | undefined {
   return maker && (family === "nylon" || family === "polyester")
-    ? `${fabricPath(`${family}-makers`)}#${makerId(maker)}`
+    ? (sections?.get(sectionKey(family, maker)) ?? `${fabricPath(`${family}-makers`)}#${makerId(maker)}`)
     : FAMILY_NOTES.get(family);
 }
 
@@ -172,10 +179,11 @@ function familyNote({ family, maker }: PublicBuild["shellFabrics"][number]): str
 export function bagFabricPath(
   style: string,
   build: Pick<PublicBuild, "shellFabrics" | "secondaryFabrics" | "baseFabric">,
+  sections?: MakerSections,
 ): string | undefined {
   const { shellFabrics, secondaryFabrics = [], baseFabric } = build;
   const named = [...shellFabrics, ...secondaryFabrics, baseFabric].filter((fabric) => fabric?.style === style);
-  const [note, ...others] = new Set(named.map((fabric) => fabric && familyNote(fabric)));
+  const [note, ...others] = new Set(named.map((fabric) => fabric && familyNote(fabric, sections)));
   return fabricNotePath(style) ?? (others.length ? undefined : note);
 }
 

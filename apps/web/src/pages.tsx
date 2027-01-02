@@ -38,6 +38,7 @@ import type { DrawingPanelSet } from "./drawing-sets.ts";
 import type { DrawingSet } from "./drawings.ts";
 
 import { formatCapacity, formatFabric, formatRange, markEstimate, shownBase, shownFabrics } from "./format.ts";
+import type { MakerSections } from "./listing-view.ts";
 import {
   bagReferences,
   CLASS_NAMES,
@@ -406,7 +407,13 @@ function ComparisonTable(props: {
           )}
         </th>
         <td>
-          <Unbroken text={keys.fabricSort} />
+          {/(?=\p{L}*\d)[\p{L}\d]{9}/u.test(keys.fabricSort) ? (
+            <span class="long-word">
+              <Unbroken text={keys.fabricSort} />
+            </span>
+          ) : (
+            <Unbroken text={keys.fabricSort} />
+          )}
         </td>
         {/* Without a sort value the script sorts by the figures in the cell, and the larger size and the count of
             versions must not be one. */}
@@ -717,6 +724,7 @@ export function BagPage(props: {
   references: PublicCatalogue["references"];
   rank?: BagRank | undefined;
   airlines?: string | undefined;
+  makerSections?: MakerSections | undefined;
 }) {
   const section = TYPE_SECTIONS[props.model.category];
   const s = modelSummary(props.model);
@@ -771,6 +779,7 @@ export function BagPage(props: {
           panels={props.panels}
           rank={props.rank}
           airlines={props.airlines}
+          makerSections={props.makerSections}
         />
       </section>
       <Show when={n > 1}>

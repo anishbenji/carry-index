@@ -146,7 +146,18 @@ it("renders sourced checklist values in both cards and credits in the bag's vers
 it.each([
   {
     value: { grams: 11340, pounds: 25, metricAsPrinted: null, imperialAsPrinted: "25.0 lb", converted: "grams" },
-    figures: ["11\u202f340\u202fg", "25.0 lb"],
+    figures: ["11.3\u202fkg", "25.0 lb"],
+    note: [".u-m", "converted from the maker’s pounds"],
+  },
+  {
+    // 2.3496 kg: rounded to whole grams first, it would read 2.4.
+    value: { grams: 2350, pounds: 5.18, metricAsPrinted: null, imperialAsPrinted: "5.18 lb", converted: "grams" },
+    figures: ["2.3\u202fkg", "5.18 lb"],
+    note: [".u-m", "converted from the maker’s pounds"],
+  },
+  {
+    value: { grams: 45359, pounds: 100, metricAsPrinted: null, imperialAsPrinted: "100 lb", converted: "grams" },
+    figures: ["45.4\u202fkg", "100 lb"],
     note: [".u-m", "converted from the maker’s pounds"],
   },
   {
