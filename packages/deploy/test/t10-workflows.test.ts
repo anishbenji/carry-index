@@ -428,6 +428,11 @@ describe("T10 both production jobs require successful push CI on every attempt",
     expect(stepMinutes * 60_000).toBeGreaterThan(WAIT_MS);
     expect(body["timeout-minutes"]).toBeGreaterThan(stepMinutes);
   });
+
+  test("the wait outlasts a browser job that runs to its limit", () => {
+    const browser = job("ci.yml", "browser-tests") as Job & { "timeout-minutes"?: number };
+    expect(WAIT_MS).toBeGreaterThan((browser["timeout-minutes"] ?? Number.POSITIVE_INFINITY) * 60_000);
+  });
 });
 
 describe("T10 the token is only in the gate step's env", () => {
@@ -3346,6 +3351,8 @@ function workspacesWithTests(): string[] {
 interface LegJob {
   name: string;
   conclusion: string | null;
+  started_at?: string;
+  completed_at?: string;
 }
 
 function unitLegs(): string[] {
@@ -3641,6 +3648,36 @@ describe("T10 CI runs each workspace's unit tests on a runner of its own, under 
     const result = runContract([{ jobs: passingLegs() }]);
     expect(result.status, result.output).toBe(0);
     expect(result.args).toBe("api --paginate --slurp repos/owner/repo/actions/runs/42/attempts/2/jobs?per_page=100");
+  });
+
+  test.each([
+    ["16:00", false],
+    ["16:30", true],
+  ])("script contract passes a run whose longest job took %s, with a warning: %s", (length, warns) => {
+    for (const { name } of passingLegs()) {
+      const legs = passingLegs().map((leg) => ({
+        ...leg,
+        started_at: "2027-01-02T10:00:00Z",
+        completed_at: `2027-01-02T10:${leg.name === name ? length : "15:00"}Z`,
+      }));
+      const result = runContract([{ jobs: legs }]);
+      expect(result.status, result.output).toBe(0);
+      expect(result.output.includes(`::warning title=Slow checks::${name} took 16.5 minutes`), result.output).toBe(
+        warns,
+      );
+      expect(result.output.includes("::warning")).toBe(warns);
+    }
+  });
+
+  test("a wait for a machine or a later re-run is not counted as a slow job", () => {
+    const legs = passingLegs().map((leg, i) => ({
+      ...leg,
+      started_at: `2027-01-02T1${i === 0 ? 2 : 0}:00:00Z`,
+      completed_at: `2027-01-02T1${i === 0 ? 2 : 0}:12:00Z`,
+    }));
+    const result = runContract([{ jobs: legs }]);
+    expect(result.status, result.output).toBe(0);
+    expect(result.output).not.toContain("::warning");
   });
 
   test("script contract reads legs spread over several pages", () => {
@@ -4044,7 +4081,7 @@ describe("T10 ci.yml's browser tests and Lighthouse build and check the site the
     const tests = endToEndStep();
     expect(tests?.env).toStrictEqual({
       SHARD: expr("matrix.shard"),
-      PWTEST_SHARD_WEIGHTS: "292:154:253:368:470:406:390:416",
+      PWTEST_SHARD_WEIGHTS: "228:237:107:260:343:386:297:469:343:364",
     });
     expect(tests?.run ?? "").not.toMatch(/\$\{\{/);
   });
