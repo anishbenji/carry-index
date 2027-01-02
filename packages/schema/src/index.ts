@@ -20,4 +20,4 @@ export {
   type ReferenceRef,
   type SourceRef,
 } from "./public.ts";
-export { type WeightChart, weightChartSchema } from "./weight-chart.ts";
+export { nextChartScaleSchema, type WeightChart, weightChartSchema } from "./weight-chart.ts";
