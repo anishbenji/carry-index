@@ -262,6 +262,14 @@ main > section {
     margin-top: 1.25rem;
     color: var(--dim);
   }
+  /* "99 bags · Weight: lightest first · Page 1 of 5" keeps to one line on the narrowest phones. The line is as tall as at
+     full size, so the cards stay where they are. */
+  @media (max-width: 359.98px) {
+    .dir-count {
+      font-size: 0.8125rem;
+      line-height: 1.55rem;
+    }
+  }
 }
 @supports (--dir: 1) {
   /* An address with filters or a sort: everything below the title keeps its room but is not painted until the address has
