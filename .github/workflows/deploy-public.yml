@@ -103,10 +103,10 @@ jobs:
     # The rollback path at worst: four Wrangler runs (dry run, upload, promote, rollback) at the gate's 10-minute
     # limit each, API reads of up to 60 s with three tries on an error, and after each write up to seven reads (five
     # while the deployment converges, two more on API errors, Neon N5 and N12): about 4,810 s, or 80 minutes. Before
-    # it, the compare step's seven single reads (420 s); after it, the live size check (240 s) and the photo check
-    # (180 s); plus up to five minutes of setup: 5,950 s.
+    # it, the compare step's seven single reads (420 s); after it, the live size check (360 s) and the photo check
+    # (180 s); plus up to five minutes of setup: 6,070 s.
     # Reserve another 16 minutes for push CI, including a minute beyond the script deadline.
-    timeout-minutes: 116
+    timeout-minutes: 118
     environment: public-production
     permissions:
       contents: read
@@ -204,14 +204,15 @@ jobs:
           CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
       # After the gate step succeeds or is skipped, never after it fails (site audit P-2): read-only GETs of every page of the build (live-size-artifact) from
       # carryjournal.com, asking for Brotli and for gzip. A reply is measured only once its body is that folder's file
-      # (the deploy takes a while to reach every edge location), asked again for up to LIVE_FRESH_WINDOW_MS (90 s);
+      # (the deploy takes a while to reach every edge location), asked again for up to LIVE_FRESH_WINDOW_MS (90 s),
+      # or once more when the first round alone takes longer;
       # then each is held to its size row's budget. Fails on a page over budget, uncompressed, never the built file or
       # not 200 within the window, unreachable, or with no size row. No token, no rollback: a red run only.
       # LIVE_CONCURRENCY requests run at once, each limited to LIVE_REQUEST_TIMEOUT_MS (6 s); a test holds the
-      # worst case inside this step's 4 minutes.
+      # worst case inside this step's 6 minutes.
       - name: Live size check (every page as the edge serves it, against its size budget)
         if: steps.tip.outputs.stale != 'true'
-        timeout-minutes: 4
+        timeout-minutes: 6
         run: node packages/checks/src/cli/live-size.ts live-size-artifact/public-site
       # Once the build is live, also after a failed live size check, so neither hides the other. No token; a red run only.
       - name: Photo check (each photo the bag rows list is live, byte for byte)
