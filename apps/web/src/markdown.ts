@@ -7,8 +7,9 @@
  * alignment row, then rows with as many cells; a row whose first cell is all bold and whose other cells are empty, such
  * as `| **X-Pac** | | |`, heads the rows under it, up to the next such row; a header cell ending ` {quoted}` marks its
  * column as another publisher's words, such as a maker's own spelling of its style names) and block quotes (`> `
- * lines, one paragraph). Inline: links, code spans, `*em*`/`_em_`, `**strong**`, source references (`[^3]`, adjacent
- * ones grouped) and backslash escapes of ASCII punctuation. Straight quotes and apostrophes in text become curly
+ * lines, one paragraph). Inline: links, code spans, `*em*`/`_em_`, `**strong**`, source references (`[^3]` or
+ * `[^source-key]` in a keyed article, adjacent ones grouped) and backslash escapes of ASCII punctuation.
+ * Straight quotes and apostrophes in text become curly
  * (`curlyQuote`). Links follow the public URL rule (`allowedHref`). Anything else (fenced or indented code, raw
  * HTML, images, thematic breaks, nested quotes, `*` and `+` lists) throws, so the build stops instead of shipping a
  * construct shown wrongly. A message names the line and the kind of problem, and a rejected token only by its length,
@@ -150,17 +151,15 @@ function cells(line: string, where: string): string[] {
   return out;
 }
 
-/** `parseInline`, with a problem reported at `line` of the Markdown source. */
-function inlineAt(text: string, line: number): Inline[] {
-  try {
-    return parseInline(text);
-  } catch (error) {
-    const message = error instanceof Error ? error.message : String(error);
-    throw new Error(message.replace(/^markdown: /, `markdown line ${line}: `));
+export function parseMarkdown(source: string, sourceKeys?: ReadonlyMap<string, number>): Block[] {
+  function inlineAt(text: string, line: number): Inline[] {
+    try {
+      return parseInline(text, sourceKeys);
+    } catch (error) {
+      const message = error instanceof Error ? error.message : String(error);
+      throw new Error(message.replace(/^markdown: /, `markdown line ${line}: `));
+    }
   }
-}
-
-export function parseMarkdown(source: string): Block[] {
   const blocks: Block[] = [];
   /** A block's text, by the line it starts on (a list item's, a table row's, a paragraph's or a quote's first). */
   type Text = { text: string; line: number };
@@ -463,8 +462,9 @@ function remembered(find: (from: number) => number): (from: number) => number {
 
 /** A run of adjacent source references starts with one of these, read in place (`lastIndex`), never on a copy. */
 const SOURCE_REF = /\[\^([1-9]\d{0,3})\]/y;
+const KEYED_SOURCE_REF = /\[\^([a-z][a-z0-9-]{0,79})\]/y;
 
-export function parseInline(text: string): Inline[] {
+export function parseInline(text: string, sourceKeys?: ReadonlyMap<string, number>): Inline[] {
   const out: Inline[] = [];
   let plain = "";
   const pushText = () => {
@@ -495,12 +495,24 @@ export function parseInline(text: string): Inline[] {
     }
     if (c === "[" && text[i + 1] === "^") {
       const numbers: number[] = [];
+      const seen = sourceKeys && new Set<number>();
+      const pattern = sourceKeys ? KEYED_SOURCE_REF : SOURCE_REF;
       let at = i;
       while (text[at] === "[" && text[at + 1] === "^") {
-        SOURCE_REF.lastIndex = at;
-        const ref = SOURCE_REF.exec(text);
-        if (!ref) throw new Error("markdown: a source reference is not a positive number");
-        numbers.push(Number(ref[1]));
+        pattern.lastIndex = at;
+        const ref = pattern.exec(text);
+        if (!ref?.[1]) {
+          throw new Error(
+            sourceKeys
+              ? "markdown: invalid keyed source citation"
+              : "markdown: a source reference is not a positive number",
+          );
+        }
+        const number = sourceKeys ? sourceKeys.get(ref[1]) : Number(ref[1]);
+        if (number === undefined) throw new Error("markdown: unknown source key in citation");
+        if (seen?.has(number)) throw new Error("markdown: duplicate source key in citation");
+        seen?.add(number);
+        numbers.push(number);
         at += ref[0].length;
       }
       pushText();
@@ -524,7 +536,7 @@ export function parseInline(text: string): Inline[] {
           throw new Error(`markdown: a link target of ${characters(href)} does not follow the public URL rule`);
         }
         pushText();
-        out.push({ kind: "link", href, content: parseInline(text.slice(i + 1, close)) });
+        out.push({ kind: "link", href, content: parseInline(text.slice(i + 1, close), sourceKeys) });
         i = end;
         continue;
       }
@@ -542,7 +554,7 @@ export function parseInline(text: string): Inline[] {
       const end = strongClose(i + 2);
       if (end > i + 2 && text[i + 2] !== " " && text[end - 1] !== " ") {
         pushText();
-        out.push({ kind: "strong", content: parseInline(text.slice(i + 2, end)) });
+        out.push({ kind: "strong", content: parseInline(text.slice(i + 2, end), sourceKeys) });
         i = end + 2;
         continue;
       }
@@ -553,7 +565,7 @@ export function parseInline(text: string): Inline[] {
       const end = !opens ? -1 : c === "*" ? starClose(i + 1) : underscoreClose(i + 1);
       if (end > i + 1 && text[end - 1] !== " ") {
         pushText();
-        out.push({ kind: "em", content: parseInline(text.slice(i + 1, end)) });
+        out.push({ kind: "em", content: parseInline(text.slice(i + 1, end), sourceKeys) });
         i = end + 1;
         continue;
       }
