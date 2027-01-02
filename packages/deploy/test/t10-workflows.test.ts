@@ -3205,7 +3205,7 @@ const UNIT_TESTS_STEPS: StepShape[] = [
   { uses: "actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1" },
   stepShape(job("ci.yml", "browser-tests").steps?.[1] as Step),
   { uses: "actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce" },
-  { name: "Download Bun (pinned, checksum verified, three tries)", run: FETCH_BUN },
+  { name: "Download Bun", run: FETCH_BUN },
   { uses: "oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6" },
   { name: "Install (frozen lockfile, no package scripts)", run: "bun install --frozen-lockfile --ignore-scripts" },
   { name: "Install gitleaks (pinned release, checksum verified)", if: GITLEAKS_LEG, run: LEG_GITLEAKS_RUN },
