@@ -1,0 +1,1 @@
+No change to the site. The size check no longer recompresses each list page once per bag to estimate how many more bags fit; it now prints the page's compressed size, its limit and the bytes left. Every page, drawing, script, stylesheet and limit is still checked the same way.

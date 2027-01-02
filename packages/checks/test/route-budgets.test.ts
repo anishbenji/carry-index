@@ -3,10 +3,40 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { brotliCompressSync, constants } from "node:zlib";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { parseRouteBudgets, ROUTE_BUDGETS_FILE } from "../../deploy/src/route-budgets.ts";
 import { BROTLI_EDGE_MARGIN_BYTES } from "../src/edge.ts";
-import {
+import { makeTree } from "./helpers.ts";
+
+const zlibCalls = vi.hoisted(() => ({ count: 0 }));
+vi.mock("node:zlib", async (original) => {
+  const zlib = await original<typeof import("node:zlib")>();
+  return {
+    ...zlib,
+    gzipSync: (buf: Parameters<typeof zlib.gzipSync>[0], options?: Parameters<typeof zlib.gzipSync>[1]) => {
+      zlibCalls.count += 1;
+      return zlib.gzipSync(buf, options);
+    },
+    brotliCompressSync: (
+      buf: Parameters<typeof zlib.brotliCompressSync>[0],
+      options?: Parameters<typeof zlib.brotliCompressSync>[1],
+    ) => {
+      zlibCalls.count += 1;
+      return zlib.brotliCompressSync(buf, options);
+    },
+    gzip: (bytes: Uint8Array, options: object, done: (error: Error | null, result: Buffer) => void) => {
+      zlibCalls.count += 1;
+      return zlib.gzip(bytes, options, done);
+    },
+    brotliCompress: (bytes: Uint8Array, options: object, done: (error: Error | null, result: Buffer) => void) => {
+      zlibCalls.count += 1;
+      return zlib.brotliCompress(bytes, options, done);
+    },
+  };
+});
+
+const { measuredTogether } = await import("../src/compressed-sizes.ts");
+const {
   adr0017Problems,
   compressed,
   evaluateChartData,
@@ -15,8 +45,7 @@ import {
   largestPassingSize,
   matchRouteTypes,
   pageScripts,
-} from "../src/route-budgets.ts";
-import { makeTree } from "./helpers.ts";
+} = await import("../src/route-budgets.ts");
 
 const ROOT = fileURLToPath(new URL("../../../", import.meta.url).href);
 const REAL = readFileSync(join(ROOT, ROUTE_BUDGETS_FILE), "utf8");
@@ -663,7 +692,7 @@ describe("matchRouteTypes", () => {
 });
 
 describe("forecastLine", () => {
-  it("prints what one item adds, how many more fit and the first-view drawing bytes", () => {
+  it("prints the item count, page size, limit, bytes left and the first-view drawing bytes", () => {
     const card = (id: string) =>
       `<li class="card" data-model="${id}"><h3>${id}</h3><img src="/drawings/${id}/sketch/${id}-sketch-front.svg">` +
       `<img src="/drawings/${id}/sketch/${id}-sketch-back.svg"><p>${`Notes on ${id}. `.repeat(8)}</p></li>`;
@@ -692,55 +721,84 @@ describe("forecastLine", () => {
       listing.forecast.firstViewDrawings,
     );
     expect(problems).toEqual([]);
+    const full = compressed(html);
+    const left = 39_999 - Math.max(full.gzip, full.brotli);
     const front = ids
       .map((id) => compressed(drawings[`drawings/${id}/sketch/${id}-sketch-front.svg`] ?? ""))
       .reduce((sum, size) => ({ gzip: sum.gzip + size.gzip, brotli: sum.brotli + size.brotli }));
-    expect(line).toMatch(/^forecast: a\.html: 3 item\(s\); one item adds up to gzip [1-9]\d* B, brotli [1-9]\d* B; /);
-    expect(line).toMatch(/of the 39999 B the page may be: [1-9]\d* more item\(s\) fit; /);
-    expect(line).toContain(`first-view drawings (3): gzip ${front.gzip} B, brotli ${front.brotli} B`);
+    expect(line).toBe(
+      `forecast: a.html: 3 item(s); page gzip ${full.gzip} B, brotli ${full.brotli} B of the 39999 B the page may be (${left} B left); ` +
+        `first-view drawings (3): gzip ${front.gzip} B, brotli ${front.brotli} B`,
+    );
   });
 
-  it("measures the same items when the page leaves out the end tags HTML makes optional", () => {
-    const html = (full: boolean) => {
-      const end = (tag: string) => (full ? `</${tag}>` : "");
-      const card = (id: string) =>
-        `<li class="card" data-model="${id}"><dl><div><dt>Volume${end("dt")}<dd>${id.length} L${end("dd")}</div></dl>` +
-        `<ul><li><p>${`Notes on ${id}. `.repeat(8)}${end("p")}${end("li")}<li>Second${end("li")}</ul>` +
-        `<p>End of ${id}${end("p")}${end("li")}`;
-      const row = (id: string) => `<tr><td><a href="/bags/${id}">${id}</a></td><td>${id.length} L</td>${end("tr")}`;
-      const ids = ["alpha-pack", "beta-pack-two", "gamma"];
-      return page(`<ol>${ids.map(card).join("")}</ol><table><tbody>${ids.map(row).join("")}</tbody></table>`);
-    };
-    const parsed = parseRouteBudgets(REAL);
-    const listing = parsed.ok ? parsed.budgets.routeTypes.backpacks : undefined;
-    if (!listing) throw new Error("the committed budgets have no backpacks row");
-    const added = (full: boolean) => {
-      const { line } = forecastLine(".", "a.html", html(full), listing, []);
-      return (/adds up to gzip (\d+) B, brotli (\d+) B/.exec(line) ?? []).slice(1).map(Number);
-    };
-    const [gzip = 0, brotli = 0] = added(true);
-    const [shortGzip = 0, shortBrotli = 0] = added(false);
-    expect(gzip).toBeGreaterThan(30);
-    // An item is lighter by no more than its own end tags.
-    expect(Math.abs(gzip - shortGzip)).toBeLessThan(15);
-    expect(Math.abs(brotli - shortBrotli)).toBeLessThan(15);
-  });
-
-  it("reads no tags in a comment", () => {
-    const parsed = parseRouteBudgets(REAL);
-    const listing = parsed.ok ? parsed.budgets.routeTypes.backpacks : undefined;
-    if (!listing) throw new Error("the committed budgets have no backpacks row");
-    // The first item is the larger, so it is the one the line measures.
-    const items = { alpha: "canvas zip strap buckle sleeve harness lining pocket webbing grommet flap", beta: "cord" };
-    const added = (note: string) => {
-      const cards = Object.entries(items).map(
-        ([id, text]) => `<li data-model="${id}"><!-- ${note} --><p>${text}</p></li>`,
+  it("passes a made-up listing at and just under its limit, fails it just over, and reports bytes left or over", () => {
+    const html = page(
+      `<header>top</header><ol class="cards"><li class="card" data-model="alpha-pack"><p>${"Notes on alpha. ".repeat(20)}</p></li></ol>`,
+    );
+    const full = compressed(html);
+    const largest = Math.max(full.gzip, full.brotli);
+    const check = (limit: number) =>
+      evaluateRouteBudgets(
+        site(
+          { "backpacks.html": html, ...CAPPED },
+          budgetsWith({
+            html: `${limit} B`,
+            fold: { before: '<ol class="cards"', html: "14 kB" },
+            javascript: { limit: "15 kB", counts: "before-widget-opens" },
+            forecast: { firstViewDrawings: ["drawings/**/*-front.svg"] },
+          }),
+        ),
       );
-      const { line } = forecastLine(".", "a.html", page(`<ol>${cards.join("")}</ol>`), listing, []);
-      return Number(/adds up to gzip (\d+) B/.exec(line)?.[1]);
+    const under = check(largest + 1);
+    expect(under.ok).toBe(true);
+    expect(under.lines.join("\n")).toContain(`of the ${largest + 1} B the page may be (1 B left)`);
+    const at = check(largest);
+    expect(at.ok).toBe(true);
+    expect(at.lines.join("\n")).toContain(`of the ${largest} B the page may be (0 B left)`);
+    const over = check(largest - 1);
+    expect(over.ok).toBe(false);
+    expect(over.lines.join("\n")).toContain(`limit ${largest - 1} B: FAIL`);
+    expect(over.lines.join("\n")).toContain(`of the ${largest - 1} B the page may be (1 B over)`);
+  });
+
+  it("does not grow the number of compressions with the number of bags on a page", async () => {
+    const parsed = parseRouteBudgets(REAL);
+    if (!parsed.ok) throw new Error("the committed budgets do not parse");
+    const listing = parsed.budgets.routeTypes.backpacks;
+    if (listing?.forecast === undefined) throw new Error("the backpacks row has no forecast");
+    const listingWith = (count: number, tag: string) => {
+      const ids = Array.from({ length: count }, (_, i) => `${tag}-bag-${i + 1}`);
+      const cards = ids.map((id) => `<li class="card" data-model="${id}"><h3>${id}</h3><p>Spec for ${id}.</p></li>`);
+      const marks = ids.map((id) => `<circle data-m="${id}"></circle>`);
+      const rows = ids.map((id) => `<tr><td><a href="/bags/${id}">${id}</a></td><td>500 g</td></tr>`);
+      return page(
+        `<header>${tag}</header><svg>${marks.join("")}</svg><ol class="cards">${cards.join("")}</ol><table>${rows.join("")}</table>`,
+      );
     };
-    expect(added("ol")).toBeGreaterThan(30);
-    expect(Math.abs(added("</ol>") - added("ol"))).toBeLessThan(6);
+    const countForecastCalls = (count: number, tag: string) => {
+      const html = listingWith(count, tag);
+      zlibCalls.count = 0;
+      const result = forecastLine(".", "backpacks.html", html, listing, []);
+      expect(result.problems).toEqual([]);
+      return zlibCalls.count;
+    };
+    const few = countForecastCalls(2, "constant-work-few");
+    const many = countForecastCalls(20, "constant-work-many");
+    expect(few).toBe(4);
+    expect(many).toBe(few);
+
+    const countSiteCalls = async (count: number, tag: string) => {
+      const root = site({ "backpacks.html": listingWith(count, tag), ...CAPPED });
+      zlibCalls.count = 0;
+      const result = await measuredTogether(() => evaluateRouteBudgets(root));
+      expect(result.ok).toBe(true);
+      return zlibCalls.count;
+    };
+    // Warm CAPPED once, then check that 2 items and 20 items perform the exact same 8 compressions (HTML + fold).
+    await countSiteCalls(1, "constant-site-warm");
+    expect(await countSiteCalls(2, "constant-site-few")).toBe(8);
+    expect(await countSiteCalls(20, "constant-site-many")).toBe(8);
   });
 
   it("fails the run when a listing shows a first-view drawing that is not in the built site", () => {
