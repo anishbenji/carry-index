@@ -550,6 +550,9 @@ const OUNCES_AS_PRINTED = /^(?:(\d{1,3}) lb )?(\d{1,4}(?:\.\d{1,2})?) oz$/;
 
 const round = (value: number, places: number): number => Math.round(value * 10 ** places) / 10 ** places;
 const decimals = (value: number, places: number): boolean => Math.abs(value - round(value, places)) < 1e-9;
+/** A currency's decimal places from ISO 4217 as the platform knows it: 2 for most, 0 for yen. */
+const minorDigits = (currency: string): number =>
+  new Intl.NumberFormat("en-US", { style: "currency", currency }).resolvedOptions().maximumFractionDigits ?? 2;
 const near = (value: number, target: number): boolean => Math.abs(value - target) <= target * IMPERIAL_TOLERANCE + 1e-9;
 /** On a small bag, a maker's rounding to whole centimetres alone passes 4%: 2.5 in (6.35 cm) printed as 7 cm. */
 const nearSide = (inches: number, cm: number): boolean =>
@@ -1124,8 +1127,13 @@ function buildOf(
     discontinued = { archived, lastSeen: `${day.slice(0, 4)}-${day.slice(4, 6)}-${day.slice(6)}` };
   }
   const price = discontinued ? undefined : (variant.price ?? undefined);
-  if (price && Math.abs(price.amount * 100 - Math.round(price.amount * 100)) > 1e-6) {
-    throw new InputError(`${where}: price.amount has more than two decimals`);
+  // A currency allows only its own decimals, at most two: yen has none, so ¥16,500.5 is a typo, not a price.
+  const places = price ? Math.min(2, minorDigits(price.currency)) : 2;
+  const scaled = (price?.amount ?? 0) * 10 ** places;
+  if (price && Math.abs(scaled - Math.round(scaled)) > 1e-6) {
+    throw new InputError(
+      `${where}: price.amount has ${places === 0 ? `decimals, and ${price.currency} has none` : "more than two decimals"}`,
+    );
   }
   const dims = variant.dims_cm ?? undefined;
   // A value is shown with the latest check that covers it; one that no check from a public source covers is left
