@@ -8,6 +8,7 @@ import { cardFigures } from "./card-figures.ts";
 import { bagPageFixture, comparisonFixture } from "./comparison-fixture.ts";
 import { exportedDrawingSets, exportedModels, setPanel } from "./drawing-catalogue.ts";
 import { ONE_PAGE_LIST } from "./one-page.ts";
+import { printedImages, squareImage } from "./pdf-images.ts";
 import { cardPages, comparisonOf, gotoReady, onlySplit, splitPages, watch } from "./ready.ts";
 
 const LISTING = "/backpacks/uhmwpe";
@@ -723,3 +724,89 @@ test("backpack fabric and maker links keep their keyboard rings inside the clipp
     expect(ring, (await link.textContent()) ?? "listing link").toEqual({ visible: true, inside: true });
   }
 });
+
+for (const units of ["metric", "imperial"]) {
+  test(`all ten columns of the comparison table print inside the paper's margins, in ${units} units`, {
+    tag: "@once",
+  }, async ({ page }) => {
+    const [model] = CATALOGUE.models;
+    const build = model?.builds[0];
+    if (!model || !build) throw new Error("no made-up bag");
+    const version = (slug: string, grams: number, dollars: number) => ({
+      ...build,
+      slug,
+      shortName: slug,
+      weightGrams: grams,
+      gramsPerLitre: grams / 30,
+      weightSource: null,
+      imperialWeight: { pounds: Number((grams / 453.59237).toFixed(2)), asPrinted: null, converted: false },
+      listPrice: { amount: dollars, currency: "USD" },
+      shellFabrics: [{ family: "nylon", style: "Recycled ripstop ABCX450RS" }],
+      laptopInches: 15.6,
+      opening: "Drop-down front compartment",
+    });
+    const wide = {
+      ...model,
+      slug: "wide",
+      name: "Compartment Carryall 30L",
+      brand: "Madeupmaker",
+      builds: [version("one", 1180, 289.99), version("two", 1320, 319.99)],
+    };
+    await comparisonFixture(page, LISTING, [wide, ...CATALOGUE.models.slice(1)]);
+    await page.route("**/drawings/column-*", (route) =>
+      route.fulfill({
+        contentType: "image/bmp",
+        body: squareImage(Number(/column-(\d+)/.exec(route.request().url())?.[1])),
+      }),
+    );
+    await page.goto(LISTING, { waitUntil: "load" });
+    await page.locator(`[data-units-set="${units}"]`).first().click();
+    // A PDF keeps no readable text, so a picture 8 px wide, out of the flow, marks where each cell's text starts.
+    const columns = await page.locator("#table tbody tr").evaluateAll(async (rows) => {
+      const marks = rows.flatMap((row) =>
+        [...row.children].map((cell, i) => {
+          const mark = document.createElement("img");
+          mark.src = `/drawings/column-${i + 1}.bmp`;
+          Object.assign(mark.style, { position: "absolute", width: "8px", height: "8px" });
+          cell.prepend(mark);
+          return mark;
+        }),
+      );
+      await Promise.all(marks.map((mark) => mark.decode()));
+      return marks.length;
+    });
+    const all = Array.from({ length: 10 }, (_, i) => i + 1);
+    const points = (px: number) => px * 0.75;
+    // The first paper is 740 px wide with no margin. Chromium shrinks a page that is too wide for the paper, and cuts
+    // off what still does not fit, so the size of the marks says whether the table fitted.
+    for (const { paper, width, margin, size } of [
+      { paper: { width: "740px", height: "1100px" }, width: points(740), margin: 0, size: 1 },
+      { paper: { format: "A4" }, width: 595.92, margin: 0, size: 1 },
+      { paper: { format: "A4" }, width: 595.92, margin: points(38), size: 0.9 },
+      { paper: { format: "A4" }, width: 595.92, margin: points(76), size: 0.85 },
+    ]) {
+      const edge = `${margin / 0.75}px`;
+      const pdf = await page.pdf({ ...paper, margin: { top: edge, right: edge, bottom: edge, left: edge } });
+      const marks = printedImages(pdf).filter((image) => image.width <= 10);
+      const where = `${JSON.stringify(paper)}, margins of ${edge}`;
+      expect(marks.length, where).toBe(columns);
+      for (let i = 0; i < marks.length; i += 10)
+        expect(
+          marks.slice(i, i + 10).map((mark) => mark.width),
+          where,
+        ).toEqual(all);
+      expect(Math.max(...marks.map((mark) => mark.right)), where).toBeLessThan(width - margin);
+      for (const mark of marks)
+        expect((mark.right - mark.left) / points(8), `${where}: size of print`).toBeGreaterThan(size - 0.01);
+    }
+    // On the layout itself: no column runs past the table's frame.
+    await page.emulateMedia({ media: "print" });
+    for (const width of [740, 794]) {
+      await page.setViewportSize({ width, height: 1000 });
+      const [table, frame] = await page
+        .locator(".table-scroll")
+        .evaluate((el) => [el.firstElementChild, el].map((box) => box?.getBoundingClientRect().right ?? 0));
+      expect(table, `${width} px`).toBeLessThanOrEqual(frame ?? 0);
+    }
+  });
+}

@@ -730,6 +730,35 @@ main > section {
     visibility: visible;
   }
 }
+@supports (--comparison: 1) {
+  /* Paper does not scroll, so the columns share its width. Each is at least as wide as its longest word or figure: no sort,
+     filter or late row moves a column here. The sizes leave an A4 page room for all ten. */
+  @media print {
+    .table-scroll table {
+      table-layout: auto;
+      min-width: 0;
+      font-size: 0.65625rem;
+    }
+    .table-scroll thead th {
+      font-size: 0.625rem;
+      letter-spacing: 0;
+    }
+    .table-scroll th:nth-child(n) {
+      width: auto;
+    }
+    .table-scroll :is(th, td):nth-child(n) {
+      padding-inline: 0.1875rem;
+    }
+    .table-scroll .cv,
+    .table-scroll .unv {
+      letter-spacing: 0;
+      text-transform: none;
+    }
+    .table-scroll .sub {
+      font-size: inherit;
+    }
+  }
+}
 @media print {
   /* As in bag.css: no blank last page. */
   body {

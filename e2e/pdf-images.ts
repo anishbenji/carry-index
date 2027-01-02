@@ -18,11 +18,32 @@ export function squareImage(side: number): Buffer {
 type Matrix = [number, number, number, number, number, number];
 export type PrintedImage = { page: number; width: number; left: number; right: number; bottom: number; top: number };
 
-/** The images each page of a Chromium PDF draws, with the pixel width of the file and its box on the page in points. */
-export function printedImages(pdf: Buffer): PrintedImage[] {
-  const objects = new Map(
+const objectsOf = (pdf: Buffer) =>
+  new Map(
     [...pdf.toString("latin1").matchAll(/(?:^|\n)(\d+) 0 obj\n([\s\S]*?)\nendobj/g)].map((m) => [m[1], m[2] ?? ""]),
   );
+const pagesOf = (objects: ReturnType<typeof objectsOf>) =>
+  [...objects.values()].filter((object) => /^<<\/Type \/Page\n/.test(object));
+
+/** The paths a Chromium PDF links to, from its first page to its last and down each page. */
+export function printedLinks(pdf: Buffer): string[] {
+  const objects = objectsOf(pdf);
+  return pagesOf(objects).flatMap((page) =>
+    [...(/\/Annots \[([^\]]*)\]/.exec(page)?.[1] ?? "").matchAll(/(\d+) 0 R/g)]
+      .flatMap(([, id]) => {
+        const link = objects.get(id) ?? "";
+        const uri = /\/URI \(([^)]*)\)/.exec(link)?.[1];
+        const top = Number(/\/Rect \[\S+ \S+ \S+ (\S+)\]/.exec(link)?.[1]);
+        return uri?.startsWith("http://127.0.0.1") ? [{ path: uri.replace(/^http:\/\/[^/]+/, ""), top }] : [];
+      })
+      .sort((a, b) => b.top - a.top)
+      .map(({ path }) => path),
+  );
+}
+
+/** The images each page of a Chromium PDF draws, with the pixel width of the file and its box on the page in points. */
+export function printedImages(pdf: Buffer): PrintedImage[] {
+  const objects = objectsOf(pdf);
   const content = (object = "") => {
     const start = object.indexOf("stream\n") + "stream\n".length;
     const stream = object.slice(start, object.lastIndexOf("\nendstream"));
@@ -65,8 +86,7 @@ export function printedImages(pdf: Buffer): PrintedImage[] {
       }
     }
   };
-  const pages = [...objects.values()].filter((object) => /^<<\/Type \/Page\n/.test(object));
-  pages.forEach((page, index) => {
+  pagesOf(objects).forEach((page, index) => {
     draw(content(objects.get(/\/Contents (\d+)/.exec(page)?.[1])), index + 1, [1, 0, 0, 1, 0, 0]);
   });
   return images;
