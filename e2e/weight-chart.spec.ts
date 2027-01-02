@@ -11,6 +11,7 @@ import type { PublicModel } from "../packages/schema/src/public.ts";
 import { chartedBags, hasVolume, listedBags } from "./charted-bags.ts";
 import { exportedListing, exportedModels } from "./drawing-catalogue.ts";
 import { ONE_PAGE_LIST } from "./one-page.ts";
+import { inRuns } from "./parts.ts";
 import { still } from "./placed.ts";
 import { gotoReady, paged, watch } from "./ready.ts";
 
@@ -26,12 +27,11 @@ function guides(path: string, unit: GuideUnit): number[] {
 const firstFilter = (page: Page) =>
   page.locator("[data-volume]:visible, .facets fieldset:not([data-volume-group]) button:visible").first();
 
-/** How many tests share a list's bags, so a new bag makes one of them one bag longer. */
-const bagParts = (path: string) => (path === "/backpacks" ? 4 : 2);
-for (const { path, width, part } of LISTS.flatMap((path) =>
-  [320, 390, 1280].flatMap((width) => Array.from({ length: bagParts(path) }, (_, i) => ({ path, width, part: i + 1 }))),
-))
-  test(`every bag on ${path} is identifiable by touch and keyboard at ${width} (part ${part} of ${bagParts(path)})`, async ({
+for (const { path, width, name, from, to } of LISTS.flatMap((path) => {
+  const parts = inRuns(listedBags(path).filter(hasVolume).length);
+  return [320, 390, 1280].flatMap((width) => parts.map((part) => ({ path, width, ...part })));
+}))
+  test(`every bag on ${path} is identifiable by touch and keyboard at ${width} ${name}`, async ({
     browser,
     request,
     baseURL,
@@ -49,30 +49,22 @@ for (const { path, width, part } of LISTS.flatMap((path) =>
     const pick = page.locator("#vplot select");
     const { length: total } = await chartedBags(request, path);
     await expect(pick.locator("option")).toHaveCount(total + 1);
-    const from = Math.floor((total * (part - 1)) / bagParts(path));
-    const to = Math.floor((total * part) / bagParts(path));
     expect(to).toBeGreaterThan(from);
-    const options = await pick
-      .locator("option")
-      .evaluateAll((all) => all.map((o) => ({ id: (o as HTMLOptionElement).value, name: o.textContent })));
-    const names = new Map(options.map(({ id, name }) => [id, name]));
-    // Each bag picked is drawn over the rest, so a part first picks the other parts' bags, for the same chart as one
-    // walk through them all.
-    const choose = (ids: string[]) =>
-      pick.evaluate((select: HTMLSelectElement, ids) => {
-        for (const id of ids) {
-          select.value = id;
-          select.dispatchEvent(new Event("change"));
-        }
-      }, ids);
+    // A part picks, taps and moves only its own bags and the one before them, so more bags never add a step to it.
+    const walk = await pick.evaluate(
+      (select: HTMLSelectElement, [from, to]) =>
+        [...select.options].slice(from, to).map(({ value, textContent }) => ({ id: value, name: textContent })),
+      [from + 1, to + 1] as const,
+    );
+    expect(walk).toHaveLength(to - from);
     const output = page.locator("#vplot output");
-    const ids = options.slice(1).map(({ id }) => id);
-    await choose(ids.slice(0, from));
+    // The option before the part's first bag, which for the first part is no bag.
+    await pick.selectOption({ index: from });
     await pick.focus();
-    for (const id of ids.slice(from, to)) {
+    for (const { id, name } of walk) {
       await pick.press("ArrowDown");
       await expect(page.locator("#vplot .hot")).toHaveAttribute("data-point", id);
-      await expect(output).toContainText(names.get(id) ?? "missing option");
+      await expect(output).toContainText(name);
       // A version's weight ends its entry: a version of two fabrics has " / " in its name.
       const builds =
         (await output.textContent())
@@ -82,13 +74,26 @@ for (const { path, width, part } of LISTS.flatMap((path) =>
       for (const build of builds) expect(build).toMatch(/\d\s(?:g|lb)$/);
       expect(new Set(builds).size).toBe(builds.length);
     }
-    await choose(ids.slice(to));
-    // No Home key in this test: on a Mac it scrolls the page, which can still be moving at the first tap.
-    await pick.selectOption("-1");
     // A tap within 3 px of the last one picks the next bag there, so a part's taps start on the bag before its own.
     const start = Math.max(from - 1, 0);
-    await choose(Array.from({ length: start }, (_, i) => String(i)));
-    for (let i = start; i < to; i++) {
+    // Each bag picked is drawn over the rest. With its own bags under all the others, a part taps through whatever an
+    // earlier pick could have put on top of them.
+    const names = await page.locator("#vplot").evaluate(
+      (plot, [start, to]) => {
+        const lowest = plot.querySelector("svg.chart [data-point]");
+        return Array.from({ length: to - start }, (_, n) => {
+          const mark = plot.querySelector(`svg.chart [data-point="${start + n}"]`);
+          if (!mark || !lowest) throw Error(`no mark for bag ${start + n}`);
+          if (mark !== lowest) lowest.before(mark);
+          return plot.querySelector(`select option[value="${start + n}"]`)?.textContent ?? "missing option";
+        });
+      },
+      [start, to] as const,
+    );
+    // No Home key in this test: on a Mac it scrolls the page, which can still be moving at the first tap.
+    await pick.selectOption(String(start - 1));
+    for (const [n, name] of names.entries()) {
+      const i = start + n;
       const mark = page.locator(`#vplot [data-point="${i}"] .build-dot`).last();
       // The popup of a bag picked out of view moves with the scroll, a frame later.
       await mark.evaluate((e) => {
@@ -102,11 +107,9 @@ for (const { path, width, part } of LISTS.flatMap((path) =>
       const covered = await page.evaluate(([x, y]) => !!document.elementFromPoint(x, y)?.closest(".pop"), at);
       if (covered) await page.locator("#vplot .pop").getByRole("button", { name: "Close" }).tap();
       await page.touchscreen.tap(...at);
-      await expect(
-        page.locator("#vplot").getByRole("group", { name: names.get(String(i)) ?? "missing option", exact: true }),
-      ).toBeVisible();
+      await expect(page.locator("#vplot").getByRole("group", { name, exact: true })).toBeVisible();
       await expect(pick).toHaveValue(String(i));
-      await expect(output).toContainText(names.get(String(i)) ?? "missing option");
+      await expect(output).toContainText(name);
     }
     expect(errors).toEqual([]);
     await page.close();
