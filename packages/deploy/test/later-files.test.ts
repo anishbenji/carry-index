@@ -89,7 +89,7 @@ it("has a lower limit for these files than for others", () => {
 
 const good = list([chunk, last]);
 const text = JSON.stringify(chunk);
-const twice = (data: object) => JSON.stringify(data).replace("{", '{"format":1,');
+const twice = (data: object) => `{"format":1,${JSON.stringify(data).slice(1)}`;
 const withLineBreak = (data: object) => `${JSON.stringify(data)}\n`;
 const inCard = (...inside: unknown[]) => ({ ...chunk, cards: [card(1, ...inside)] });
 
