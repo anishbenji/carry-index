@@ -4326,6 +4326,41 @@
     "proof": "Run 25 Dec 2026: with the one-column rule on the browser's own text size it failed phone-light, the page 322 px wide at 320 px with text at 150%."
   },
   {
+    "file": "large-text.spec.ts",
+    "title": "every upright size line on /slings keeps its true length with large text on a phone",
+    "tag": "phone-light",
+    "reason": "Sets phone widths itself, the only ones the rule covers; dark changes colour only.",
+    "proof": "Run 2 Jan 2027: with the label counted in the line's length it failed phone-light, a line 51 px too long at 320 px with text at 200%."
+  },
+  {
+    "file": "large-text.spec.ts",
+    "title": "every upright size line on /duffels keeps its true length with large text on a phone",
+    "tag": "phone-light",
+    "reason": "Sets phone widths itself, the only ones the rule covers; dark changes colour only.",
+    "proof": "Run 2 Jan 2027: with the label counted in the line's length it failed phone-light, a line 31 px too long at 320 px with text at 200%."
+  },
+  {
+    "file": "large-text.spec.ts",
+    "title": "the footer stays still when the units change, with large text",
+    "tag": "phone-light",
+    "reason": "Sets phone widths itself, the only ones the rule covers; dark changes colour only.",
+    "proof": "Run 2 Jan 2027: with the unused wording taken out of the layout it failed phone-light, the footer a line taller in one unit at 330 px with text at 200%."
+  },
+  {
+    "file": "large-text.spec.ts",
+    "title": "a sorted list's count keeps to one line on the narrowest phone",
+    "tag": "phone-light",
+    "reason": "Sets phone widths itself, the only ones the rule covers; dark changes colour only.",
+    "proof": "Run 2 Jan 2027: with the count at full size it failed phone-light, on two lines at 320 px."
+  },
+  {
+    "file": "large-text.spec.ts",
+    "title": "Clear filters lines up with the title above it where large text puts it on a line of its own",
+    "tag": "phone-light",
+    "reason": "Sets phone widths itself, the only ones the rule covers; dark changes colour only.",
+    "proof": "Run 2 Jan 2027: with the gap as the button's margin it failed phone-light, 14 px in from the title at 320 px with text at 200%."
+  },
+  {
     "file": "split-list.spec.ts",
     "title": "while the published UHMWPE list fits on one page, the one-page sample is the same page",
     "tag": "once",

@@ -70,3 +70,102 @@ test("the home page's introduction and numbers stay on a phone's screen with lar
       }
   }
 });
+
+for (const list of ["/slings", "/duffels"])
+  test(`every upright size line on ${list} keeps its true length with large text on a phone`, {
+    tag: "@phone-light",
+  }, async ({ page }) => {
+    await page.route("**/drawings/**", (route) => route.abort());
+    await gotoReady(page, list);
+    await inArchivo(page);
+    for (const width of [320, 360, 390]) {
+      await page.setViewportSize({ width, height: 844 });
+      for (const font of FONTS)
+        for (const size of ["100%", "200%"]) {
+          await textAt(page, size, font);
+          const found = await page.locator(".dh > span").evaluateAll((lines) =>
+            lines
+              .filter((line) => line.checkVisibility())
+              .map((line) => {
+                const box = line.getBoundingClientRect();
+                // The strut is as long as the published size at the drawing's scale.
+                const strut = line.querySelector(":scope > svg")?.getBoundingClientRect();
+                const label = line.querySelector(":scope > span")?.getBoundingClientRect();
+                if (!strut || !label) throw new Error("a line without its strut or label");
+                return { over: Math.abs(box.height - strut.height), foot: Math.abs(box.bottom - label.bottom) };
+              }),
+          );
+          const at = `${width} px at ${size} in ${font}`;
+          expect(found.length, at).toBeGreaterThan(0);
+          expect(Math.max(...found.map(({ over }) => over)), `${at}: length`).toBeLessThanOrEqual(0.5);
+          expect(Math.max(...found.map(({ foot }) => foot)), `${at}: label from the line's foot`).toBeLessThanOrEqual(
+            3,
+          );
+        }
+    }
+  });
+
+test("the footer stays still when the units change, with large text", { tag: "@phone-light" }, async ({ page }) => {
+  await gotoReady(page, "/");
+  await inArchivo(page);
+  const places = (units: string) =>
+    page.evaluate((units) => {
+      document.documentElement.dataset.units = units;
+      const top = document.querySelector(".site-footer")?.getBoundingClientRect().top ?? Number.NaN;
+      return [...document.querySelectorAll(".site-footer, .site-footer > *, .site-footer a")].map((el) => {
+        const { x, y, width, height } = el.getBoundingClientRect();
+        return [x, y - top, width, height].map(Math.round);
+      });
+    }, units);
+  for (const font of FONTS)
+    for (const size of ["100%", "200%"]) {
+      await textAt(page, size, font);
+      // In steps, as the width at which only one of the two wordings fits follows the font.
+      for (let width = 320; width <= 420; width += 5) {
+        await page.setViewportSize({ width, height: 844 });
+        expect(await places("imperial"), `${width} px at ${size} in ${font}`).toEqual(await places("metric"));
+      }
+    }
+});
+
+test("a sorted list's count keeps to one line on the narrowest phone", { tag: "@phone-light" }, async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 844 });
+  await gotoReady(page, "/slings?sort=weight-asc");
+  await inArchivo(page);
+  const count = page.locator("[data-count]");
+  await expect(count).toContainText("lightest first");
+  const rows = await count.evaluate(
+    (el) => el.getBoundingClientRect().height / Number.parseFloat(getComputedStyle(el).lineHeight),
+  );
+  expect(rows).toBeLessThan(1.5);
+});
+
+test("Clear filters lines up with the title above it where large text puts it on a line of its own", {
+  tag: "@phone-light",
+}, async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 844 });
+  await gotoReady(page, "/slings?type=crossbody#map");
+  await page.locator("#vplot [data-point]").first().waitFor();
+  await inArchivo(page);
+  const places = () =>
+    page.locator("#vplot .plot-controls > div:first-child").evaluate((row) => {
+      const [title, clear] = ["b", "button"].map((part) => row.querySelector(part)?.getBoundingClientRect());
+      if (!title || !clear) throw new Error("no title or button");
+      const em = Number.parseFloat(getComputedStyle(row).fontSize);
+      return {
+        under: clear.top >= title.bottom,
+        indent: clear.left - title.left,
+        gap: (clear.left - title.right) / em,
+      };
+    });
+  await expect(page.locator("#vplot").getByRole("button", { name: "Clear filters" })).toBeVisible();
+  const beside = await places();
+  expect(beside.under).toBe(false);
+  expect(beside.gap).toBeCloseTo(0.5, 1);
+  await page.evaluate(() => {
+    document.documentElement.style.fontSize = "200%";
+  });
+  const wrapped = await places();
+  expect(wrapped.under).toBe(true);
+  expect(Math.abs(wrapped.indent)).toBeLessThanOrEqual(0.5);
+});
