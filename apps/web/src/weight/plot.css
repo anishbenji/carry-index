@@ -13,7 +13,7 @@
 /* Clear filters can appear after the chart has loaded: its line is held open, so nothing below it moves. */
 #vplot .plot-controls button {
   display: inline-block;
-  margin: 0 0 0 0.5em;
+  margin: 0;
 }
 #vplot .plot-controls button[hidden] {
   visibility: hidden;
@@ -24,6 +24,8 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
+  /* Not a margin on the button, which would indent it on a line of its own. */
+  column-gap: 0.5em;
 }
 #vplot .plot-controls b {
   display: grid;
