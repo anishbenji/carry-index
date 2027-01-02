@@ -75,8 +75,8 @@ beforeAll(async () => {
     const standIns = models.flatMap(({ slug, builds }) => {
       const file = `bags/${slug}.html`;
       if (!left.has(file)) return [];
-      const places = builds.map((build) => `<i id="${versionId(build.slug)}"></i>`).join("");
-      return [[file, `<a href="/"></a><p class="lede">${builds.length} versions ${places}`] as const];
+      const places = ["reviews", ...builds.map((build) => versionId(build.slug))].map((id) => `<i id="${id}"></i>`);
+      return [[file, `<a href="/"></a><p class="lede">${builds.length} versions ${places.join("")}`] as const];
     });
     return problemsOf(new Map([...files, ...standIns]), models, others);
   });
