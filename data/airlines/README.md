@@ -73,6 +73,8 @@ fare or route changes elsewhere on the page.
 Read each held and pending page. If a site refuses automated reads, stop, and ask for the page to be opened in a normal
 browser ([the rule](../../AGENTS.md#privacy-safety-and-money)). Send the owner old and new limits or scope with the source link,
 and group wording-only changes for one decision. Without approval keep the old rows and dates.
+If an update drops or changes a printed figure, or labels it as a conversion, hold it while the director rereads the source and has the checker refresh its evidence.
+A unit-display correction can go out without the owner when the limit, fare and route stay the same.
 
 ### Clearing a held or pending airline
 
