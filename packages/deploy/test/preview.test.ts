@@ -3,6 +3,7 @@ import { join } from "node:path";
 import { expect, test } from "vitest";
 import { main } from "../src/cli.ts";
 import { smoke } from "../src/preview-smoke.ts";
+import { APPROVED_FABRIC_PATHS, APPROVED_FABRICS } from "./approved-lists.ts";
 import { ENV, fakeCloudflare, SCRIPT, UPLOADED } from "./fake-cloudflare.ts";
 import { fakeIo } from "./gate-io.ts";
 import { builtSite, MINIMAL_HEADERS, minimalSite, writeTree } from "./helpers.ts";
@@ -82,19 +83,7 @@ test.each(["pass", "header", "noindex", "stale", "fragment", "query", "location"
       _redirects:
         "/packs /bags#backpacks 302\n/packs/ /bags#backpacks 302\n/uhmwpe-backpacks /backpacks/uhmwpe 301\n/uhmwpe-backpacks/ /backpacks/uhmwpe 301\n",
     });
-    const paths = [
-      "/",
-      "/bags",
-      "/backpacks",
-      "/backpacks/uhmwpe",
-      "/backpacks/nylon",
-      "/backpacks/polyester",
-      "/backpacks/x-pac",
-      "/backpacks/canvas",
-      "/backpacks/ecopak",
-      "/bags/aer-city-pack-2",
-      "/fabrics/ultra",
-    ];
+    const paths = ["/", "/bags", "/backpacks", ...APPROVED_FABRIC_PATHS, "/bags/aer-city-pack-2", "/fabrics/ultra"];
     const seen: string[] = [];
     for (const path of paths) writeTree(site.root, { [path === "/" ? "index.html" : `${path.slice(1)}.html`]: body });
     try {
@@ -157,8 +146,7 @@ test.each([
     const body = '<main id="backpacks"></main>';
     for (const path of ["index", "bags", "bags/page/2", "backpacks", "bags/aer-city-pack-2", "fabrics/ultra"])
       writeTree(site.root, { [`${path}.html`]: body });
-    for (const id of ["uhmwpe", "nylon", "polyester", "x-pac", "canvas", "ecopak"])
-      writeTree(site.root, { [`backpacks/${id}.html`]: body });
+    for (const id of APPROVED_FABRICS) writeTree(site.root, { [`backpacks/${id}.html`]: body });
     const run = smoke(
       site.root,
       "https://example.com",
@@ -249,12 +237,7 @@ test.each([
       "index",
       "bags",
       "backpacks",
-      "backpacks/uhmwpe",
-      "backpacks/nylon",
-      "backpacks/polyester",
-      "backpacks/x-pac",
-      "backpacks/canvas",
-      "backpacks/ecopak",
+      ...APPROVED_FABRICS.map((id) => `backpacks/${id}`),
       "bags/aer-city-pack-2",
       "fabrics/ultra",
       ...(fault === "missing" ? [] : ["slings"]),
@@ -335,7 +318,7 @@ test.each([
   const site = minimalSite({ _redirects: rules });
   try {
     const body = '<main id="backpacks"></main>';
-    const fabrics = ["uhmwpe", "nylon", "polyester", "x-pac", "canvas", "ecopak"].map((id) => `backpacks/${id}`);
+    const fabrics = APPROVED_FABRICS.map((id) => `backpacks/${id}`);
     const pages = ["index", "bags", "bags/page/2", "backpacks", ...fabrics, "bags/aer-city-pack-2", "fabrics/ultra"];
     for (const path of [...pages, ...(page ? ["messengers"] : [])]) writeTree(site.root, { [`${path}.html`]: body });
     const targets = new Map(rules.split("\n").map((rule) => rule.split(" ") as [string, string]));
@@ -384,7 +367,7 @@ test.each([
   const site = minimalSite({ _redirects: forwards ? gone : "" });
   try {
     const body = '<main id="backpacks"></main>';
-    const fabrics = ["uhmwpe", "nylon", "polyester", "x-pac", "canvas", "ecopak"].map((id) => `backpacks/${id}`);
+    const fabrics = APPROVED_FABRICS.map((id) => `backpacks/${id}`);
     const numbered = Array.from({ length: count - 1 }, (_, i) => `${makers.slice(1)}/page/${i + 2}`);
     for (const path of ["index", "bags", "backpacks", ...fabrics, "bags/aer-city-pack-2", "fabrics/ultra"])
       writeTree(site.root, { [`${path}.html`]: body });
@@ -422,7 +405,7 @@ test.each([
   ["/backpacks/compare", "/backpacks"],
 ])("main's redirect from %s may go only once this build has that page", async (from, to) => {
   const body = '<main id="backpacks"></main>';
-  const fabrics = ["uhmwpe", "nylon", "polyester", "x-pac", "canvas", "ecopak"].map((id) => `backpacks/${id}`);
+  const fabrics = APPROVED_FABRICS.map((id) => `backpacks/${id}`);
   const pages = ["index", "bags", "backpacks", ...fabrics, "bags/aer-city-pack-2", "fabrics/ultra", to.slice(1)];
   const slashed = (url: URL) => ({ status: 307, headers: { location: `${url.pathname.slice(0, -1)}${url.search}` } });
   const run = async (more: string[], slash: (url: URL) => ResponseInit = slashed) => {
