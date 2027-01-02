@@ -13,6 +13,7 @@ import {
   largestPassingSize,
   loadRouteBudgets,
 } from "../../../packages/checks/src/route-budgets.ts";
+import * as everyBag from "../build/every-bag.ts";
 import { postOf } from "../build/journal.ts";
 import { CARDS_IN_HTML, fabricLists, isBackpack } from "../build/later-cards.ts";
 import * as inputs from "../build/load-site.ts";
@@ -31,6 +32,8 @@ const root = join(import.meta.dirname, "..");
 let dir = "";
 let outDir = "";
 let spy: ReturnType<typeof vi.spyOn> | undefined;
+let checked: ReturnType<typeof vi.spyOn> | undefined;
+let partial = false;
 let real: ReturnType<typeof inputs.loadSite> | undefined;
 // Every build here has the same bags, so the same drawings. They are read and checked but not redrawn for download:
 // nothing here measures a drawing's file, and `drawings.test.ts` checks each one the site serves.
@@ -46,7 +49,8 @@ beforeAll(async () => {
     real ??= site;
     // The builds of made-up lists are measured on their lists alone, so of the bags' own pages they keep one, whose
     // scripts the security headers must name.
-    if (args[0].exporter !== siteOptions.exporter) {
+    partial = args[0].exporter !== siteOptions.exporter;
+    if (partial) {
       const bag = site.pages.find(({ page }) => page.kind === "bag");
       site.pages = site.pages.filter((each) => each.page.kind !== "bag" || each === bag);
     }
@@ -63,11 +67,20 @@ beforeAll(async () => {
     }
     return site;
   });
+  // Links to the bags' pages left out above lead nowhere, and only those are let by.
+  const problemsOf = everyBag.everyBagProblems;
+  checked = vi.spyOn(everyBag, "everyBagProblems").mockImplementation((...args) => {
+    const problems = problemsOf(...args);
+    return partial
+      ? problems.filter((problem) => !problem.endsWith("goes to a page or file the site doesn't have"))
+      : problems;
+  });
   await build({ ...config, root, configFile: false, logLevel: "error", build: { ...config.build, outDir } });
 }, 60_000);
 
 afterAll(() => {
   spy?.mockRestore();
+  checked?.mockRestore();
   drawings.mockRestore();
   if (dir) rmSync(dir, { recursive: true, force: true });
 });
