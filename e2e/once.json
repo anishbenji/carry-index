@@ -4450,5 +4450,54 @@
     "tag": "once",
     "reason": "Paints two small drawings of its own on a blank page; loads no page of the site.",
     "proof": "Run 28 Dec 2026: with paintDifference returning no problems, desktop-light failed on the added block."
+  },
+  {
+    "file": "listing-content.spec.ts",
+    "title": "all ten columns of the comparison table print inside the paper's margins, in metric units",
+    "tag": "once",
+    "reason": "The paper sets the layout and the test sets its own widths; dark changes colour only.",
+    "proof": "Run 2 Jan 2027, tag removed: on the site before this print layout it failed in all four setups; with it, it passed in all four."
+  },
+  {
+    "file": "listing-content.spec.ts",
+    "title": "all ten columns of the comparison table print inside the paper's margins, in imperial units",
+    "tag": "once",
+    "reason": "The paper sets the layout and the test sets its own widths; dark changes colour only.",
+    "proof": "Run 2 Jan 2027, tag removed: on the site before this print layout it failed in all four setups; with it, it passed in all four."
+  },
+  {
+    "file": "published-lists.spec.ts",
+    "title": "a long list on paper › prints every card in order from a numbered page, then gives the reader's page back",
+    "tag": "once",
+    "reason": "A PDF is as wide as its paper whatever the screen, and the script that lists the cards reads neither width nor theme.",
+    "proof": "Run 2 Jan 2027, tag removed: printing only the page on screen, then letting a print write the address, each failed in all four setups; with no break it passed in all four."
+  },
+  {
+    "file": "published-lists.spec.ts",
+    "title": "a long list on paper › prints the first page's list whole before anything has been drawn on it, and leaves it as it was served",
+    "tag": "once",
+    "reason": "A PDF is as wide as its paper whatever the screen, and the script that lists the cards reads neither width nor theme.",
+    "proof": "Run 2 Jan 2027, tag removed: printing only the page on screen, then leaving the count as the print drew it, each failed in all four setups; with no break it passed in all four."
+  },
+  {
+    "file": "published-lists.spec.ts",
+    "title": "a long list on paper › prints only what a filter leaves, over all of its pages and in the order chosen",
+    "tag": "once",
+    "reason": "A PDF is as wide as its paper whatever the screen, and the script that lists the cards reads neither width nor theme.",
+    "proof": "Run 2 Jan 2027, tag removed: printing only the page on screen, then letting a print write the address, each failed in all four setups; with no break it passed in all four."
+  },
+  {
+    "file": "published-lists.spec.ts",
+    "title": "a long list on paper › with data saver on, prints the page on screen with links to the rest, and asks for no cards",
+    "tag": "once",
+    "reason": "Counts requests and links, which no theme or screen width changes.",
+    "proof": "Run 2 Jan 2027, tag removed: a print that asked for the cards failed in all four setups; with no break it passed in all four."
+  },
+  {
+    "file": "published-lists.spec.ts",
+    "title": "a long list on paper › while the other cards are on their way, prints the page on screen with links to the rest, and asks for no cards",
+    "tag": "once",
+    "reason": "Counts requests and links, which no theme or screen width changes.",
+    "proof": "Run 2 Jan 2027, tag removed: a print that asked for the cards failed in all four setups; with no break it passed in all four."
   }
 ]
