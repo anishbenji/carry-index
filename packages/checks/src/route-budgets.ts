@@ -495,100 +495,9 @@ export function pageScripts(
   return { size, files: [...seen].sort(byCodeUnit), problems };
 }
 
-/** One start tag found in a page, with the span of its whole element. */
-interface Element {
-  tag: string;
-  start: number;
-  end: number;
-  openTag: string;
-}
-
-/** A tag, or a whole comment, whose text holds no tags. */
-const TAG = /<!--[\s\S]*?--!?>|<(\/?)([a-zA-Z][\w:-]*)(?:\s[^>]*)?>/g;
-const VOID = /^(?:area|base|br|col|embed|hr|img|input|link|meta|source|track|wbr)$/;
 /**
- * What a list's pages leave out (`apps/web/build/end-tags.ts`): an open element whose end tag HTML makes optional, and
- * the start tags that end it. The end tag of any element around it ends it too.
- */
-const ENDED_BY: Readonly<Record<string, RegExp>> = {
-  li: /^li$/,
-  dt: /^d[td]$/,
-  dd: /^d[td]$/,
-  p: /^(?:address|article|aside|blockquote|details|dialog|div|dl|fieldset|figcaption|figure|footer|form|h[1-6]|header|hgroup|hr|main|menu|nav|ol|p|pre|section|table|ul)$/,
-  tr: /^tr$/,
-};
-
-/**
- * Every element whose start tag passes `accept`, with the span up to its end tag, or up to the tag that ends it where
- * its own is left out. A self-closing or void tag, or one nothing ends, spans only itself.
- */
-function elements(html: string, accept: (openTag: string, tag: string) => boolean): Element[] {
-  const found: Element[] = [];
-  const open: { tag: string; element?: Element }[] = [];
-  const close = (end: number): void => {
-    const element = open.pop()?.element;
-    if (element) element.end = end;
-  };
-  for (const match of html.matchAll(TAG)) {
-    const [openTag, slash, name] = match;
-    if (name === undefined) continue;
-    const tag = name.toLowerCase();
-    const start = match.index;
-    if (slash) {
-      const at = open.findLastIndex((el) => el.tag === tag);
-      if (at < 0) continue;
-      while (open.length > at + 1) close(start);
-      close(start + openTag.length);
-      continue;
-    }
-    // `<li><p>a<li>` ends both. Anything else inside the element, such as a cell or a list, keeps it open.
-    let ended = open.length;
-    for (let at = open.length - 1; ENDED_BY[open[at]?.tag ?? ""]; at--)
-      if (ENDED_BY[open[at]?.tag ?? ""]?.test(tag)) ended = at;
-    while (open.length > ended) close(start);
-    const element = accept(openTag, tag) ? { tag, start, end: start + openTag.length, openTag } : undefined;
-    if (element) found.push(element);
-    if (!openTag.endsWith("/>") && !VOID.test(tag)) open.push(element ? { tag, element } : { tag });
-  }
-  return found;
-}
-
-/** `html` without the given spans; overlapping or nested spans are removed once. */
-function without(html: string, spans: readonly { start: number; end: number }[]): string {
-  const sorted = [...spans].sort((a, b) => a.start - b.start);
-  let out = "";
-  let at = 0;
-  for (const { start, end } of sorted) {
-    if (end <= at) continue;
-    out += html.slice(at, Math.max(at, start));
-    at = end;
-  }
-  return out + html.slice(at);
-}
-
-const escapeRegExp = (text: string): string => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-const attribute = (name: string, value: string): RegExp => new RegExp(`\\s${name}="${escapeRegExp(value)}"`);
-
-/**
- * The parts of a listing page one item adds: its card (the element carrying `data-model="<id>"`), its chart points
- * (`data-m="<id>"`) and its comparison-table rows (each `<tr>` linking to the item's page, `/<folder>/<id>`).
- */
-function itemSpans(html: string, id: string): Element[] {
-  const card = attribute("data-model", id);
-  const point = attribute("data-m", id);
-  const link = new RegExp(`href="/[a-z0-9-]+/${escapeRegExp(id)}"`);
-  return [
-    ...elements(html, (openTag) => card.test(openTag) || point.test(openTag)),
-    ...elements(html, (_openTag, tag) => tag.toLowerCase() === "tr").filter((row) =>
-      link.test(html.slice(row.start, row.end)),
-    ),
-  ];
-}
-
-/**
- * The forecast line for a listing (decision 4): the most bytes one item adds (card, table rows and chart points,
- * measured by removing each item in turn and recompressing), how many more such items fit under the page's failing
- * size, and the bytes of the drawings its cards show before a switch is used.
+ * The forecast line for a listing: its item count, its compressed HTML size against the route's failing size (with the
+ * bytes left or over), and the compressed bytes of the drawings its cards show before a switch is used.
  */
 export function forecastLine(
   siteDir: string,
@@ -598,16 +507,10 @@ export function forecastLine(
   firstViewDrawings: readonly string[],
 ): { line: string; problems: string[] } {
   const full = compressed(html);
-  const ids = [...new Set([...html.matchAll(/\sdata-model="([^"]+)"/g)].map(([, id = ""]) => id))].sort(byCodeUnit);
-  const marginal: Compressed = { gzip: 0, brotli: 0 };
-  for (const id of ids) {
-    const rest = compressed(without(html, itemSpans(html, id)));
-    marginal.gzip = Math.max(marginal.gzip, full.gzip - rest.gzip);
-    marginal.brotli = Math.max(marginal.brotli, full.brotli - rest.brotli);
-  }
+  const ids = [...new Set([...html.matchAll(/\sdata-model="([^"]+)"/g)].map(([, id = ""]) => id))];
   const limit = largestPassingSize(row);
-  const roomFor = (encoding: keyof Compressed): number =>
-    marginal[encoding] > 0 ? Math.max(0, Math.floor((limit - full[encoding]) / marginal[encoding])) : 0;
+  const left = limit - Math.max(full.gzip, full.brotli);
+  const room = left >= 0 ? `${left} B left` : `${-left} B over`;
   const drawings = [...new Set([...html.matchAll(/["'(]\/(drawings\/[^"'()\s]+\.svg)/g)].map(([, file = ""]) => file))]
     .filter((file) => matchesAny(file, firstViewDrawings))
     .sort(byCodeUnit);
@@ -623,12 +526,10 @@ export function forecastLine(
     drawn.gzip += size.gzip;
     drawn.brotli += size.brotli;
   }
-  const itemsFit =
-    ids.length === 0 ? "no items found" : `${Math.min(roomFor("gzip"), roomFor("brotli"))} more item(s) fit`;
   return {
     line:
-      `forecast: ${page}: ${ids.length} item(s); one item adds up to gzip ${marginal.gzip} B, brotli ${marginal.brotli} B; ` +
-      `page gzip ${full.gzip} B, brotli ${full.brotli} B of the ${limit} B the page may be: ${itemsFit}; ` +
+      `forecast: ${page}: ${ids.length} item(s); ` +
+      `page gzip ${full.gzip} B, brotli ${full.brotli} B of the ${limit} B the page may be (${room}); ` +
       `first-view drawings (${drawings.length}): gzip ${drawn.gzip} B, brotli ${drawn.brotli} B`,
     problems,
   };
