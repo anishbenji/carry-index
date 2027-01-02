@@ -94,6 +94,10 @@ the footer ([lists and charts](adr/0060-combined-types.md)).
 - Later cards load only when needed. They respect the reader's data-saver setting, stop after 10 seconds with a "try
   again", and the whole list prints.
 - If a list shrinks, its extra addresses forward to the list. Leave them in `published-addresses.json`.
+- **After adding bags, run `bun apps/web/build/add-further-pages.ts`.** It writes the address line for each further page of a list or
+  makers' page that is already approved, and names any other new address, which needs the owner's yes.
+- **The build checks every bag** against the finished pages and stops when they disagree: each bag once in each list it belongs to, every
+  link and version link leading somewhere real, and the counts right (`apps/web/build/every-bag.ts`).
 - Space is kept for cards before they are drawn, so the page doesn't jump. When card content changes, measure the mean card height
   in Archivo at each width, over all of a list's pages, in both unit systems, and update `apps/web/build/card-heights.ts`, or `listing.css` for backpacks.
   `e2e/listing-heights.spec.ts` fails at 15% out.

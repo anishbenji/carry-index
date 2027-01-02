@@ -30,7 +30,8 @@ with a note needs a line in its `GRADES`. Steps marked **by hand** fail nothing 
   to `MAKER_PAGES` (`apps/web/build/maker-lists.ts`), the address, and a line in `CONTENT` (`e2e/content.spec.ts`) and `WITHOUT` (`e2e/figures.spec.ts`). Decide it
   here, never by measuring during a build: an address must not come and go.
 - **A makers' page numbers its own pages** by [the number of bags](public-site.md#makers-pages). A further number needs only its line in
-  `data/published-addresses.json`; the build stops and names it. If the number of bags falls, the address forwards to the first page, so the line stays.
+  `data/published-addresses.json`, which `bun apps/web/build/add-further-pages.ts` writes; the build stops and names a missing
+  one. If the number of bags falls, the address forwards to the first page, so the line stays.
 
 ## Other fabric pages
 
