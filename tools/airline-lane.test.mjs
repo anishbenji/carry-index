@@ -53,7 +53,7 @@ test("removing a units object still holds the row", () => {
 
 for (const [piece, field, converted] of [["carry-on", "d", "d_in"], ["carry-on", "l", "l_in"],
   ["personal item", "d", "d_in"], ["shared weight", "kg", "lb"]]) {
-  test(`${piece} keeps prior printed provenance for ${field}`, () => {
+  test(`${piece} holds when a printed ${field} figure becomes a conversion`, () => {
     const next = structuredClone(measured);
     const units = piece === "carry-on" ? next.co.units : piece === "personal item" ? next.pi.units : next.cku;
     units.read = "2026-12-01";
@@ -63,15 +63,30 @@ for (const [piece, field, converted] of [["carry-on", "d", "d_in"], ["carry-on",
   });
 }
 
-test("dropping only a printed flag holds even when all numbers and conversions stay the same", () => {
+test("dropping only a printed flag stays routine when the displayed figures stay the same", () => {
   const next = structuredClone(measured);
-  next.pi.units.printed.l = ["metric"];
-  assert.deepEqual(compare(catalogue(measured), catalogue(next)), { routine: [], held: [row.n] });
+  next.pi.units.printed.d = null;
+  assert.deepEqual(compare(catalogue(measured), catalogue(next)), { routine: [row.n], held: [] });
 });
 
 test("marking a previously printed value converted holds even if the flag stays", () => {
   const next = structuredClone(measured);
   next.cku.converted.push("kg");
+  assert.deepEqual(compare(catalogue(measured), catalogue(next)), { routine: [], held: [row.n] });
+});
+
+test("a changed printed weight holds even within conversion tolerance", () => {
+  const old = structuredClone(measured);
+  old.ckg = 8;
+  old.cku.lb = 17;
+  const next = structuredClone(old);
+  next.cku.lb = 18.5;
+  assert.deepEqual(compare(catalogue(old), catalogue(next)), { routine: [], held: [row.n] });
+});
+
+test("a changed printed dimension holds even within conversion tolerance", () => {
+  const next = structuredClone(measured);
+  next.co.units.d_in[0] = 21.5;
   assert.deepEqual(compare(catalogue(measured), catalogue(next)), { routine: [], held: [row.n] });
 });
 

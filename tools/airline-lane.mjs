@@ -24,10 +24,10 @@ const printedFigures = [
 ];
 function keepsPrinted(old, next) {
   return printedFigures.every(([quantity, system, convertedKey]) => {
-    if (!old?.printed?.[quantity]?.includes(system)) return true;
-    // The site labels a figure as converted even if its printed flag is still present.
-    return next.printed?.[quantity]?.includes(system)
-      && (!next.converted?.includes(convertedKey) || old.converted?.includes(convertedKey));
+    if (!old?.printed?.[quantity]?.includes(system) || old.converted?.includes(convertedKey)) return true;
+    // The public label comes from converted. Stable already compares the metric figures.
+    return !next.converted?.includes(convertedKey)
+      && (system === "metric" || old[convertedKey] == null || same(old[convertedKey], next[convertedKey]));
   });
 }
 function units(old, u, { d, l, kg }) {
