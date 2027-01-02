@@ -8016,7 +8016,7 @@
     22.86
    ],
    "l": null,
-   "kg": null,
+   "kg": "inf",
    "units": {
     "printed": {
      "d": [
@@ -8076,9 +8076,9 @@
    "gen": []
   },
   "src": "https://www.jetblue.com/help/carry-on-bags",
-  "v": "2026-11-15",
+  "v": "2027-01-02",
   "seed": "January 27, 2026",
-  "quote": "Including wheels and handles, carry-on bags must not exceed 22\" L (55.88 cm) x 14\" W (35.56 cm) x 9\" H (22.86 cm). ... Personal items must not exceed 17\" L (43.2 cm) x 13\" W (33 cm) x 8\" H (20.32 cm)."
+  "quote": "Including wheels and handles, carry-on bags must not exceed 22\" L (55.88 cm) x 14\" W (35.56 cm) x 9\" H (22.86 cm). ... Personal items must not exceed 17\" L (43.2 cm) x 13\" W (33 cm) x 8\" H (20.32 cm). … JetBlue does not currently have a weight restriction for carry-on bags"
  },
  {
   "n": "JetSMART",
@@ -8375,7 +8375,7 @@
    "gen": []
   },
   "src": "https://global.juneyaoair.com/carryOnBaggage",
-  "v": "2026-11-15",
+  "v": "2027-01-02",
   "seed": "August 28, 2025",
   "quote": "each economy class passenger is allowed to carry one piece of non-checked baggage. ... ≤ 5KG (or 11LB) ... A≤55CM (22 inches), B≤40CM (16 inches), C≤20CM (8 inches) ... A+B+C≤115CM（46 inches）"
  },
@@ -9013,10 +9013,10 @@
    "pi": [],
    "gen": []
   },
-  "src": "https://lionairgroupsupport.freshdesk.com/en/support/solutions/articles/70000464473-ketentuan-bagasi-kabin",
-  "v": "2026-11-15",
+  "src": "https://www.lionair.co.id/en/terms-conditions",
+  "v": "2027-01-02",
   "seed": "August 28, 2025",
-  "quote": "The maximum weight of cabin baggage is 7 KG ... The dimensions for Boeing/Airbus (Lion Air & Batik Air) aircraft types are 40 cm x 30 cm x 20 cm. ... It is allowed to bring personal items such as laptop bags/ women's tote bags/ reading materials/ cameras/ baby equipment."
+  "quote": "LION AIR (JT) BOEING AIRBUS 7 KG 40 x 30 x 20 1 piece + 1 Personal items"
  },
  {
   "n": "Loganair",

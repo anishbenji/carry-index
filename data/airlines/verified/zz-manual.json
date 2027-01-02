@@ -4958,5 +4958,212 @@
   "checked": "2027-01-02",
   "status": "verified",
   "by": "manual (Chrome reading)"
+ },
+ {
+  "name": "Juneyao Airlines",
+  "region": [
+   "Asia"
+  ],
+  "carryOn": {
+   "dims_cm": [
+    55,
+    40,
+    20
+   ],
+   "linear_cm": 115,
+   "weight_kg": 5,
+   "units": {
+    "printed": {
+     "d": [
+      "metric",
+      "imperial"
+     ],
+     "l": [
+      "metric",
+      "imperial"
+     ],
+     "kg": [
+      "metric",
+      "imperial"
+     ]
+    },
+    "d_in": [
+     22,
+     16,
+     8
+    ],
+    "l_in": 46,
+    "lb": 11,
+    "converted": [],
+    "read": "2026-11-15",
+    "from": "page"
+   }
+  },
+  "personal": {
+   "dims_cm": null,
+   "linear_cm": null,
+   "weight_kg": null,
+   "underSeatOnly": false,
+   "allowed": false,
+   "units": {
+    "printed": {
+     "d": null,
+     "l": null,
+     "kg": null
+    },
+    "d_in": null,
+    "l_in": null,
+    "lb": null,
+    "converted": [],
+    "read": "2026-11-15",
+    "from": "page"
+   }
+  },
+  "combined_kg": null,
+  "fareNote": "Weight is 5 kg / 11 lb (file had 10 kg). Dims confirmed. Page mentions no personal item, only one piece; recorded allowed=false per page silence.",
+  "source": "https://global.juneyaoair.com/carryOnBaggage",
+  "quote": "each economy class passenger is allowed to carry one piece of non-checked baggage. ... ≤ 5KG (or 11LB) ... A≤55CM (22 inches), B≤40CM (16 inches), C≤20CM (8 inches) ... A+B+C≤115CM（46 inches）",
+  "checked": "2027-01-02",
+  "status": "verified",
+  "by": "manual (Chrome reading)"
+ },
+ {
+  "name": "Lion Air",
+  "region": [
+   "Asia"
+  ],
+  "carryOn": {
+   "dims_cm": [
+    40,
+    30,
+    20
+   ],
+   "linear_cm": null,
+   "weight_kg": 7,
+   "units": {
+    "printed": {
+     "d": [
+      "metric"
+     ],
+     "l": null,
+     "kg": [
+      "metric"
+     ]
+    },
+    "d_in": [
+     15.7,
+     11.8,
+     7.9
+    ],
+    "l_in": null,
+    "lb": 15.4,
+    "converted": [
+     "d_in",
+     "lb"
+    ],
+    "read": "2026-11-15",
+    "from": "page"
+   }
+  },
+  "personal": {
+   "dims_cm": null,
+   "linear_cm": null,
+   "weight_kg": null,
+   "underSeatOnly": false,
+   "allowed": true,
+   "units": {
+    "printed": {
+     "d": null,
+     "l": null,
+     "kg": null
+    },
+    "d_in": null,
+    "l_in": null,
+    "lb": null,
+    "converted": [],
+    "read": "2026-11-15",
+    "from": "page"
+   }
+  },
+  "combined_kg": null,
+  "fareNote": "Personal items ARE allowed (file said not allowed); no size or weight given. Wings Air ATR is 35x30x20. Source is Lion Air Group's support (freshdesk) site, not lionair.co.id (stored FAQ page had no baggage content), so treat as semi-official.",
+  "source": "https://www.lionair.co.id/en/terms-conditions",
+  "quote": "LION AIR (JT) BOEING AIRBUS 7 KG 40 x 30 x 20 1 piece + 1 Personal items",
+  "checked": "2027-01-02",
+  "status": "verified",
+  "by": "manual (Chrome reading)"
+ },
+ {
+  "name": "jetBlue",
+  "region": [
+   "North America"
+  ],
+  "carryOn": {
+   "dims_cm": [
+    55.88,
+    35.56,
+    22.86
+   ],
+   "linear_cm": null,
+   "weight_kg": "inf",
+   "units": {
+    "printed": {
+     "d": [
+      "metric",
+      "imperial"
+     ],
+     "l": null,
+     "kg": null
+    },
+    "d_in": [
+     22,
+     14,
+     9
+    ],
+    "l_in": null,
+    "lb": null,
+    "converted": [],
+    "read": "2026-11-15",
+    "from": "page"
+   }
+  },
+  "personal": {
+   "dims_cm": [
+    43.2,
+    33,
+    20.32
+   ],
+   "linear_cm": null,
+   "weight_kg": null,
+   "underSeatOnly": false,
+   "allowed": true,
+   "units": {
+    "printed": {
+     "d": [
+      "metric",
+      "imperial"
+     ],
+     "l": null,
+     "kg": null
+    },
+    "d_in": [
+     17,
+     13,
+     8
+    ],
+    "l_in": null,
+    "lb": null,
+    "converted": [],
+    "read": "2026-11-15",
+    "from": "page"
+   }
+  },
+  "combined_kg": null,
+  "fareNote": "Personal item is 17x13x8 in (43.2x33x20.32 cm), not 40x30x20 cm. Carry-on confirmed. Stored baggage-information URL had no content; this help page used. No weights stated.",
+  "source": "https://www.jetblue.com/help/carry-on-bags",
+  "quote": "Including wheels and handles, carry-on bags must not exceed 22\" L (55.88 cm) x 14\" W (35.56 cm) x 9\" H (22.86 cm). ... Personal items must not exceed 17\" L (43.2 cm) x 13\" W (33 cm) x 8\" H (20.32 cm). … JetBlue does not currently have a weight restriction for carry-on bags",
+  "checked": "2027-01-02",
+  "status": "verified",
+  "by": "manual (Chrome reading)"
  }
 ]
