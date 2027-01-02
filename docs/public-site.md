@@ -72,6 +72,10 @@ their own check. A link's name makes sense on its own, and outside links open wi
 Every list page works the same: 20 bags a page, the same filters, sorts, chart and comparison table, and a link from Home and
 the footer ([lists and charts](adr/0060-combined-types.md)).
 
+- **A new list of bag types** is a row in `TYPE_GROUPS` (`packages/deploy/src/type-pages.ts`), and its name, address, redirects, menus, sitemap and
+  checks follow. These stay apart on purpose, and stop a build or a check that disagrees: `APPROVED_TYPE_LISTS` (`packages/deploy/test/approved-lists.ts`),
+  `data/published-addresses.json`, its rows in `packages/deploy/route-budgets.json` and `package.json`, and the preview check, which is
+  [taught first](deploy.md#preview).
 - The filters come from the bags on the list. A group that would narrow nothing isn't shown. Sort comes first, Reset
   last, and Reset keeps the sort.
 - Filters and sorts work over every page of the list and are written to the address.
