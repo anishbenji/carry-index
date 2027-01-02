@@ -3259,7 +3259,7 @@
     "title": "every fabric name linked on a bag page goes to a note the site has, at a section it has",
     "tag": "once",
     "reason": "Reads the served HTML and the notes it links to; width and colour change neither.",
-    "proof": "Run 25 Dec 2026: with the nylon family linked to a note that does not exist it failed desktop-light, a 404 where 200 was expected."
+    "proof": "Run 25 Dec 2026: with the nylon family linked to a note that does not exist it failed desktop-light, a 404 where 200 was expected. Run 2 Jan 2027: with one fabric's maker left out of the export it failed desktop-light, the family's note where the maker's section was expected."
   },
   {
     "file": "site.spec.ts",
