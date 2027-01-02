@@ -105,8 +105,8 @@ jobs:
     # while the deployment converges, two more on API errors, Neon N5 and N12): about 4,810 s, or 80 minutes. Before
     # it, the compare step's seven single reads (420 s); after it, the live size check (240 s) and the photo check
     # (180 s); plus up to five minutes of setup: 5,950 s.
-    # Reserve another 16 minutes for push CI, including a minute beyond the script deadline.
-    timeout-minutes: 116
+    # Reserve another 26 minutes for push CI: the wait step's limit, a minute beyond the script's own (WAIT_MS).
+    timeout-minutes: 126
     environment: public-production
     permissions:
       contents: read
@@ -154,7 +154,7 @@ jobs:
           digest-mismatch: error
       # A re-run of failed jobs can reuse a successful build, so each job that writes checks CI for itself.
       - name: Wait for push CI on this commit
-        timeout-minutes: 16
+        timeout-minutes: &ci-wait-minutes 26
         run: node packages/deploy/src/wait-for-ci.ts
         env:
           GH_TOKEN: ${{ github.token }}
@@ -309,8 +309,8 @@ jobs:
     # wrangler triggers deploy at its 10-minute limit, sum to about 1,584 s (60 + 186 + 366 + 600 + 186 + 186);
     # S5-5 adds two single reads (the live version's tag, then the active deployment again), 120 s; the dry run's
     # 10-minute limit comes on top: about 2,304 s, or 38.4 minutes, plus up to five minutes of setup.
-    # Reserve the same 16 minutes for push CI as in deploy.
-    timeout-minutes: 61
+    # Reserve the same 26 minutes for push CI as in deploy.
+    timeout-minutes: 71
     environment: public-production
     permissions:
       contents: read
@@ -340,7 +340,7 @@ jobs:
           path: ${{ runner.temp }}
           digest-mismatch: error
       - name: Wait for push CI on this commit
-        timeout-minutes: 16
+        timeout-minutes: *ci-wait-minutes
         run: node packages/deploy/src/wait-for-ci.ts
         env:
           GH_TOKEN: ${{ github.token }}
