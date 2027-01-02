@@ -53,6 +53,7 @@ export interface PlotFrame {
   wide: string;
   /** The key's fabrics by colour, empty where the list has no bag in one, and none at all for a one-fabric list. */
   fabrics: string[];
+  omits: string;
   phoneRays: string;
   wideRays: string;
   short: boolean;
@@ -118,6 +119,7 @@ export function BackpacksPage(props: {
 
   const base = listPath(props);
   const noun = props.group ? "bag" : "backpack";
+  const omitted = () => (props.plot?.omits ? ` The litre axis is broken and leaves out ${props.plot.omits} L.` : "");
   const name = props.group?.title ?? (props.fabric ? fabricTitle(props.fabric) : "Backpacks");
   const pagesLabel = props.group ? `${name} pages` : "Backpack pages";
   const pageLinks = Array.from({ length: Math.ceil(models.length / CARDS_IN_HTML) }, (_, i) => ({
@@ -423,14 +425,14 @@ export function BackpacksPage(props: {
                       width="1082"
                       height={props.plot.short ? 560 : 1120}
                       src={props.plot.wide}
-                      alt={`${props.group ? "Bag" : "Backpack"} weights in grams against volume in litres. The comparison table lists every ${noun}.`}
+                      alt={`${props.group ? "Bag" : "Backpack"} weights in grams against volume in litres.${omitted()} The comparison table lists every ${noun}.`}
                     />
                   </picture>
                   <div>
                     <svg
                       class="chart"
                       role="img"
-                      aria-label={`Weight against volume. The comparison table lists every ${noun}.`}
+                      aria-label={`Weight against volume.${omitted()} The comparison table lists every ${noun}.`}
                       font-size="12"
                       font-weight="650"
                     >

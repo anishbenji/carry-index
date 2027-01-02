@@ -1,0 +1,20 @@
+{
+  "waterfield-trigo-laptop-backpack-sketch-back.svg": {
+    "raw": "89a6ed97a31f96b8fab8989a248e9c139129f41c3a1be8b356853705402dda3b",
+    "frame": [0, 0, 542, 700],
+    "grid": 1,
+    "file": "8f3fca56cefee407fbb793bfd4c8fc9bb1e85699b6cb03955df831726cb321b5"
+  },
+  "waterfield-trigo-laptop-backpack-sketch-front.svg": {
+    "raw": "a7e5fe3ebc759df6920321fdcef0599b9fd0a0296ccb51a91ef04dea70e0fa98",
+    "frame": [0, 0, 620, 810],
+    "grid": 1,
+    "file": "9b2c57f14675238bdeb16b342caf111995a2da09e47c4549c73748625982970b"
+  },
+  "waterfield-trigo-laptop-backpack-sketch-iso.svg": {
+    "raw": "56876c85ff89cc8bad3bca3f0d0207ec7a6620b5e187904da6ae1e35b3986059",
+    "frame": [0, 0, 664, 834],
+    "grid": 1,
+    "file": "50694675154c52737eebba6fdf9782e87906a6ddaf6ad8bb57ee6cf51ccb0a15"
+  }
+}

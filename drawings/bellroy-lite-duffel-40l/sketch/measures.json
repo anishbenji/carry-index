@@ -1,0 +1,6 @@
+{
+  "none": ["side"],
+  "proportions": { "versions": ["bellroy-lite-duffel-40l-dura-lite-nylon"], "reason": "The published 39 cm height includes the carry handles. The body follows the maker's photo, about 32 cm high." },
+  "front": { "of": "00164885", "top": 349.5, "bottom": 1020, "middle": 661, "left": 61, "right": 1261 },
+  "back": { "of": "2c161a32", "top": 350.5, "bottom": 1013, "middle": 661 }
+}

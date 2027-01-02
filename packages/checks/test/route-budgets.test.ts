@@ -192,6 +192,18 @@ describe("evaluateRouteBudgets", () => {
     expect(gone.lines.join("\n")).toContain("/assets/main-AbCd.js, is not in the built site: FAIL");
   });
 
+  it("holds a makers' page and its numbered pages to one limit, and knows no numbered page of another fabric page", () => {
+    const makers = ["fabrics/example-makers.html", "fabrics/example-makers/page/2.html"];
+    const parsed = parseRouteBudgets(REAL);
+    if (!parsed.ok) throw new Error(parsed.problems.join("\n"));
+    const { budgets } = parsed;
+    const { types, problems } = matchRouteTypes(makers, budgets);
+    expect(problems).toEqual([]);
+    expect(makers.map((file) => types.get(file))).toEqual(["learn", "learn"]);
+    expect(budgets.routeTypes.learn?.html).toBe(18_000);
+    expect(matchRouteTypes(["fabrics/example/page/2.html"], budgets).problems).toHaveLength(1);
+  });
+
   it("fails a per-file cap that matches no file", () => {
     const result = evaluateRouteBudgets(site({ "about.html": page("x") }));
     expect(result.ok).toBe(false);
@@ -956,6 +968,17 @@ describe("the chart's popup and its details file", () => {
     const { files: counted, size } = measure(html, files);
     expect(counted).toEqual([popup]);
     expect(size.brotli).toBeGreaterThan(0);
+  });
+
+  it("holds the code that places names to a limit of its own, unless the page or the script's first load names it", () => {
+    const names = "assets/names-12345678.js",
+      later = `${onDemand};import("./names-12345678.js")`;
+    const files = { [script]: later, [names]: "go()" };
+    expect(measure(chart(), files)).toEqual({ size: { gzip: 0, brotli: 0 }, files: [], problems: [] });
+    expect(measure(chart(), { ...files, [names]: `go([${large}])` }).problems).toEqual([`${names} exceeds 3000 B`]);
+    expect(measure(`${chart()}<script src="/${names}"></script>`, files).files).toEqual([names]);
+    expect(measure(chart(), { ...files, [script]: `import "./names-12345678.js";${later}` }).files).toEqual([names]);
+    expect(measure(chart(), { [script]: later }).problems).toEqual([`missing weight chart asset ${names}`]);
   });
 
   it("counts every other script the chart or the popup loads", () => {

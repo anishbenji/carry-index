@@ -27,8 +27,10 @@ with a note needs a line in its `GRADES`. Steps marked **by hand** fail nothing 
 - `FABRIC_SHEETS` in `apps/web/build/notes.ts` makes the page, and adds it to the menu, `/learn` and the sitemap. The note then lists every bag in that fabric by itself.
 - One maker's nylon or polyester goes in `nylon-makers.md` or `polyester-makers.md`, under that maker, as a bullet that starts with the fabric's exact name.
 - **When the list of bags takes a note over its size limit,** the list gets its own page, `/fabrics/<id>-makers`, which the owner has approved for any fabric. Add the id
-  to `MAKER_PAGES` in the same file, the address, and a line in `CONTENT` (`e2e/content.spec.ts`) and `WITHOUT` (`e2e/figures.spec.ts`). Decide it
+  to `MAKER_PAGES` (`apps/web/build/maker-lists.ts`), the address, and a line in `CONTENT` (`e2e/content.spec.ts`) and `WITHOUT` (`e2e/figures.spec.ts`). Decide it
   here, never by measuring during a build: an address must not come and go.
+- **A makers' page numbers its own pages** by [the number of bags](public-site.md#makers-pages). A further number needs only its line in
+  `data/published-addresses.json`; the build stops and names it. If the number of bags falls, the address forwards to the first page, so the line stays.
 
 ## Other fabric pages
 
@@ -51,7 +53,7 @@ with a note needs a line in its `GRADES`. Steps marked **by hand** fail nothing 
 
 - A row in `FABRIC_PAGES` (`packages/deploy/src/fabric-pages.ts`), its paragraph in `FABRIC_TEXTS` (`listing-view.ts`), and its pages in
   `packages/deploy/route-budgets.json`.
-- The tests that list these pages. **By hand:** `PAGES` in `e2e/fabric-pages.spec.ts`.
+- Its id in `APPROVED_FABRICS` (`packages/deploy/test/approved-lists.ts`), which the tests hold the table to. **By hand:** `PAGES` in `e2e/fabric-pages.spec.ts`.
 
 ## Last
 

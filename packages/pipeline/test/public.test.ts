@@ -7,6 +7,7 @@ import type { DrawingInputs, PublicBuild } from "@cj/schema";
 import { publicCatalogueSchema } from "@cj/schema";
 import { describe, expect, it } from "vitest";
 import { parse as parseYaml } from "yaml";
+import { z } from "zod";
 import { RepoInputError } from "../../deploy/src/repo-read.ts";
 import { PUBLIC_URL_PATTERN } from "../../schema/src/public-url.ts";
 import { byCodeUnit } from "../src/catalogue.ts";
@@ -17,6 +18,7 @@ import {
   EDITORIAL_SENTENCES,
   gramsPerLitre,
   hasEmail,
+  MAX_LISTED_BUILDS,
   publicExportFrom,
   readPublicExport,
   withheldSentences,
@@ -3280,8 +3282,19 @@ describe("a build's names are bounded before any text check runs (35 r9, P2)", (
 });
 
 describe("the final catalogue check reports like every other (35 r9, P1)", () => {
-  it("names the field and the issue code, not Zod's message, for a catalogue over its size", () => {
-    const many = Array.from({ length: 501 }, (_, i) => SECOND.replaceAll("another-bag-20l", `synthetic-bag-${i}`));
+  const maxModels = z.toJSONSchema(publicCatalogueSchema.shape.models).maxItems;
+  if (maxModels === undefined) throw new Error("expected a model limit");
+  const modelsWith = (count: number) =>
+    Array.from({ length: count }, (_, i) => SECOND.replaceAll("another-bag-20l", `synthetic-bag-${i}`));
+
+  it("exports every model and listing entry at the model limit", () => {
+    const result = publicExportFrom(input({}, modelsWith(maxModels)));
+    expect(result.models).toHaveLength(maxModels);
+    expect(result.listing).toHaveLength(maxModels);
+  });
+
+  it("names the field and the issue code, not Zod's message, for a catalogue one model over its size", () => {
+    const many = modelsWith(maxModels + 1);
     let error: unknown;
     try {
       publicExportFrom(input({}, many));
@@ -3295,25 +3308,38 @@ describe("the final catalogue check reports like every other (35 r9, P1)", () =>
 });
 
 describe("the export's list caps are checked before any build is exported (35 r14, P3)", () => {
-  const modelWith = (id: string, count: number) =>
+  const maxBuildsPerModel = z.toJSONSchema(publicCatalogueSchema.shape.models.element.shape.builds).maxItems;
+  if (maxBuildsPerModel === undefined) throw new Error("expected a limit on versions per model");
+
+  const modelWith = (id: string, count: number, price = "1.005") =>
     [
       `model:\n  id: ${id}\n  brand: second-maker\n  label: Bag ${id}\n  category: backpack\n  carry_modes: [hand]\n  build_class: structured\nvariants:\n`,
       ...Array.from(
         { length: count },
         (_, i) =>
-          `- id: ${id}-b${i}\n  name: Build ${i}\n  fabric:\n    shell: [test-200b]\n  volume_l: 20\n  weight_g: ${1000 + i}\n` +
+          `- id: ${id}-b${i}\n  name: Build ${i}\n  short_name: Version ${i}\n  fabric:\n    shell: [test-200b]\n  volume_l: 20\n  weight_g: ${1000 + i}\n` +
           `${EMPTY_CARD_YAML}\n` +
-          (i === 0 ? "  price:\n    amount: 1.005\n    currency: USD\n" : ""),
+          (i === 0 ? `  price:\n    amount: ${price}\n    currency: USD\n` : ""),
       ),
     ].join("");
 
+  const listingWith = (count: number, price?: string) =>
+    Array.from({ length: Math.ceil(count / maxBuildsPerModel) }, (_, i) =>
+      modelWith(`bag-${i}`, Math.min(maxBuildsPerModel, count - i * maxBuildsPerModel), price),
+    );
+
   it("stops a model with more builds than a model may have, naming the list, before the builds are read", () => {
-    const message = errorOf(() => publicExportFrom(input({}, [modelWith("big-bag", 21)])));
+    const message = errorOf(() => publicExportFrom(input({}, [modelWith("big-bag", maxBuildsPerModel + 1)])));
     expect(message).toBe("catalogue export: models.0.builds: too_big; listing.0.builds: too_big");
   });
 
-  it("stops a listing with more than 1000 builds before exporting them", () => {
-    const models = Array.from({ length: 51 }, (_, i) => modelWith(`bag-${i}`, 20));
+  it("exports every listed build at the limit", () => {
+    const result = publicExportFrom(input({}, listingWith(MAX_LISTED_BUILDS, "1.01")));
+    expect(result.listing.flatMap((model) => model.builds)).toHaveLength(MAX_LISTED_BUILDS);
+  });
+
+  it("stops a listing one build over the limit before exporting any builds", () => {
+    const models = listingWith(MAX_LISTED_BUILDS + 1);
     const error = (() => {
       try {
         publicExportFrom(input({}, models));
@@ -3323,7 +3349,7 @@ describe("the export's list caps are checked before any build is exported (35 r1
       throw new Error("expected a failure");
     })();
     expect(error.name).toBe("InputError");
-    expect(error.message).toBe("catalogue export: listing: more than 1000 builds listed");
+    expect(error.message).toBe(`catalogue export: listing: more than ${MAX_LISTED_BUILDS} builds listed`);
   }, 60_000);
 });
 

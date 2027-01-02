@@ -36,6 +36,7 @@ import {
   shownBase,
   shownFabrics,
 } from "./format.ts";
+import type { MakerSections } from "./listing-view.ts";
 import {
   bagFabricPath,
   CLASS_NAMES,
@@ -76,6 +77,7 @@ import {
   differenceInGrams,
   formatCardWeight,
   formatInches,
+  formatLoad,
   formatPounds,
   formatWeightDifference,
 } from "./scripts/units.ts";
@@ -732,8 +734,9 @@ function DrawingPanel(props: {
               <div class={`vw view-${key}`}>
                 <div class="im">
                   <Show when={key === "front" || key === "back"}>
+                    {/* Only the height can be ours. A depth stays the maker's own, in the unit they print. */}
                     <DimRule
-                      builds={labelled}
+                      builds={drawing.upright ? props.builds : labelled}
                       multi={props.multi}
                       dim={drawing.upright ?? "height"}
                       kind="dh"
@@ -998,7 +1001,13 @@ function LengthRange(props: { label: string; range: NonNullable<PublicBuild["wai
  * One build's spec grid. On a bag page (`bag`), a build that lists no style names its fabric class instead, and
  * `perLitre`, the range across the model's builds, follows the build's own grams per litre.
  */
-function Specs(props: { build: PublicBuild; subject: string; bag: boolean; perLitre: Range | undefined }) {
+function Specs(props: {
+  build: PublicBuild;
+  subject: string;
+  bag: boolean;
+  perLitre: Range | undefined;
+  makerSections: MakerSections | undefined;
+}) {
   const b = props.build;
   const facts = specFacts(b);
   const [credit, other] = facts.opening.sources;
@@ -1011,7 +1020,8 @@ function Specs(props: { build: PublicBuild; subject: string; bag: boolean; perLi
   const grades = props.bag && styles.length === 0 ? [formatFabric(b.fabric)] : styles;
   const base = props.bag ? shownBase(b) : undefined;
   // Only a bag page links a fabric by its family: the lists keep to their size limits.
-  const notePath = (style: string) => (props.bag ? bagFabricPath(style, b) : fabricNotePath(style));
+  const notePath = (style: string) =>
+    props.bag ? bagFabricPath(style, b, props.makerSections) : fabricNotePath(style);
   return (
     <dl class="specs">
       <div>
@@ -1232,7 +1242,7 @@ function Specs(props: { build: PublicBuild; subject: string; bag: boolean; perLi
             <dt>Maker’s maximum load</dt>
             <dd>
               <ByUnits
-                metric={limit().value.metricAsPrinted ?? formatGrams(limit().value.grams)}
+                metric={limit().value.metricAsPrinted ?? formatLoad(limit().value.pounds)}
                 imperial={
                   limit().value.imperialAsPrinted ??
                   formatPounds({ pounds: limit().value.pounds, asPrinted: null, converted: true })
@@ -1465,6 +1475,8 @@ interface CardProps {
   /** On a list with the version filters: the card carries what they match on, and links each version. */
   filtered?: boolean;
   combined?: boolean;
+  /** Where a bag page links a maker's own nylon or polyester. */
+  makerSections?: MakerSections | undefined;
 }
 
 /** A model's card on the listing: a list item the jump links, sort and filters find, its name a link to the bag's page. */
@@ -1872,6 +1884,7 @@ function CardContents(props: CardProps & { list?: boolean }) {
                           ? perLitre
                           : undefined
                       }
+                      makerSections={props.makerSections}
                     />
                     <Show when={rows.length > 0}>
                       <Checklist rows={rows} subject={subjectOf(build)} bag={bag} />

@@ -4,6 +4,7 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { FABRIC_PAGES } from "../../deploy/src/fabric-pages.ts";
 import { headerNames, headerValues } from "../../deploy/src/headers.ts";
+import { TYPE_LIST_IDS } from "../../deploy/src/type-pages.ts";
 import type { Photo } from "../../pipeline/src/photos.ts";
 import type {
   FileEdge,
@@ -19,6 +20,7 @@ import {
   RESPONSE_BODIES_AUDIT,
   readFileEdges,
   readNavigationDiagnostics,
+  SPECULATION_RULES_PATH,
   utcTimestamp,
 } from "./lighthouse-audit.ts";
 import type { LiveClock, RawFetch } from "./live-size.ts";
@@ -120,7 +122,7 @@ export function pagesToMeasure(
     post === undefined
       ? [...LIGHTHOUSE_PAGES]
       : [...LIGHTHOUSE_PAGES, { name: "journal post", path: post, lead: "text", listing: false }];
-  for (const name of ["slings", "pouches", "totes", "duffels", "messengers"])
+  for (const name of TYPE_LIST_IDS)
     if (siteDir && existsSync(join(siteDir, `${name}.html`)))
       fixed.push({ name, path: `/${name}`, lead: "text", listing: true });
   const path = `/bags/${photos[0]?.bag}`;
@@ -222,6 +224,8 @@ export interface RunMetrics {
   lcpImage: string | undefined;
   /** Every request in the run's `network-requests` table, before or after the largest paint, in table order. */
   loaded: LoadedRequest[];
+  /** The same table's requests with Chromium's name for the kind of each, for `unknownAddressLines`. */
+  requested?: Request[];
   /**
    * The SHA-256 of each response body Chromium received in the run, or why it has none, with the response's recorded
    * headers (`lighthouse-config.ts`).
@@ -511,6 +515,7 @@ export function readRun(lhr: unknown, oneRun = false): RunMetrics {
     loaded: requests.map(({ url, status, size, finished }) =>
       finished === undefined ? { url, status, size } : { url, status, size, finished },
     ),
+    requested: requests.map(strip),
     bodies,
     documents,
     robotsTxt,
@@ -2036,6 +2041,67 @@ export function policyDiagnosticLines(
       ];
     });
     return [...new Set(lines)];
+  });
+}
+
+/** Chromium's request kinds (the DevTools protocol's `Network.ResourceType`): the only ones a line may name. */
+const RESOURCE_TYPES: ReadonlySet<string> = new Set([
+  ...["Document", "Stylesheet", "Image", "Media", "Font", "Script", "TextTrack", "XHR", "Fetch", "Prefetch"],
+  ...["EventSource", "WebSocket", "Manifest", "SignedExchange", "Ping", "CSPViolationReport", "Preflight", "FedCM"],
+  "Other",
+]);
+
+/** What kind of address each pattern is, first match first. Read with a `?` if there is one: an exact one allows none. */
+const ADDRESS_KINDS: readonly (readonly [RegExp, string])[] = [
+  [new RegExp(`^${SPECULATION_RULES_PATH}$`), "speculation rules endpoint"],
+  [/^\/cdn-cgi\//, "other /cdn-cgi/ address"],
+  [/^\/assets\/later-(?:index|data)-[0-9a-f]{8}\.json$/, "later-cards file name"],
+  [/^\/assets\//, "other /assets/ address"],
+  [/^\/photos\//, "/photos/ address"],
+  [/^\/drawings\//, "/drawings/ address"],
+];
+
+/**
+ * For the log only: one line per load for each address of `origin` that is neither a built file nor a listed photo,
+ * which `checkLiveBuild` and `receivedBodyProblems` fail without naming (`WITHHELD_PATH`). Every word is fixed here or
+ * is a whole number: nothing of the address, its query, its type or a header is copied, since the measured site
+ * chooses them and the log is public.
+ */
+export function unknownAddressLines(
+  page: LighthousePage,
+  runs: readonly RunMetrics[],
+  origin: string,
+  siteDir: string,
+  photos: readonly Photo[] = [],
+): string[] {
+  const unknown = (raw: string): boolean => {
+    const url = URL.parse(raw);
+    return url !== null && url.origin === origin && "problem" in expectedFile(siteDir, url.pathname, raw, photos);
+  };
+  const list = <T>(values: readonly T[]): string => [...new Set(values)].join(",") || "unavailable";
+  const whole = (value: number, least: number): string =>
+    Number.isSafeInteger(value) && value >= least ? String(value) : "unavailable";
+  return runs.flatMap((run, i) => {
+    const bare = (request: { url: string }): string => request.url.replace(/#.*$/, "");
+    const everywhere = [...loadedRequests([run]), ...run.bodies, ...run.documents];
+    const addresses = new Set(everywhere.filter(({ url }) => unknown(url)).map(bare));
+    const nav = run.navigationDiagnostics;
+    return [...addresses].map((url) => {
+      const rows = run.loaded.filter((request) => bare(request) === url);
+      const named = (run.requested ?? []).filter((request) => bare(request) === url);
+      // `search` is empty for a bare `?`, which the check refuses all the same.
+      const path = new URL(url).pathname + (url.includes("?") ? "?" : "");
+      const kind = ADDRESS_KINDS.find(([pattern]) => pattern.test(path))?.[1] ?? "unrecognised";
+      const types = named.map(({ resourceType: type }) => (RESOURCE_TYPES.has(type) ? type : "unlisted"));
+      return [
+        `lighthouse: unknown address ${page.name} (${page.path}) run ${i + 1}: ${kind}`,
+        `type=${list(types)}`,
+        // Lighthouse writes -1 for a request that got no response.
+        `status=${list(rows.map(({ status }) => whole(status, -1)))}`,
+        `size=${list(rows.map(({ size }) => whole(size, 0)))}`,
+        `speculationRulesHeader=${nav === undefined ? "unavailable" : (nav.speculationRules ?? "no")}`,
+      ].join(" ");
+    });
   });
 }
 

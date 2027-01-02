@@ -1,0 +1,1 @@
+No change to the site. The deploy checks accept numbered pages of a fabric's makers' page, hold them to the same 18,000 B and test the address past the last one. The preview check lets a redirect from a numbered page go once that page is back.

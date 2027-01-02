@@ -1,0 +1,20 @@
+{
+  "bagsmart-blast-elite-22l-sketch-front.svg": {
+    "raw": "bfbd2aeb59636690d85d142a14519c0abee30cd86c689a05c8258fe00073caf2",
+    "frame": [0, 0, 816, 1180],
+    "grid": 1,
+    "file": "611221af02f3ae51e6ba43b4eb2ebc72452946352d3f05c99339d966aafe4b9c"
+  },
+  "bagsmart-blast-elite-22l-sketch-iso.svg": {
+    "raw": "5cdbc20e9e09fe837d7b203ea369aaf2b615b7bfb94f013dc87d495cf8f056c2",
+    "frame": [0, 0, 884, 1130],
+    "grid": 1,
+    "file": "6908f0e4c8491589b393188b7f3b53ab745439b602532d7cf520064c69644b78"
+  },
+  "bagsmart-blast-elite-22l-sketch-side.svg": {
+    "raw": "8792f4c820e4aedf443fe4d737de46cfd8d3704c161e4c8a9edd8eddbd426e6f",
+    "frame": [0, 0, 1192, 1296],
+    "grid": 1,
+    "file": "79b98c1e92b695f2f934523685206e7ffdfee3bf9c35d8edfdbb346ef0302a1b"
+  }
+}

@@ -1,4 +1,6 @@
 import type { PublicModel } from "@cj/schema";
+import type { TypeSection } from "../../../packages/deploy/src/type-pages.ts";
+import { TYPE_SECTIONS } from "../../../packages/deploy/src/type-pages.ts";
 import { buildFabrics } from "./format.ts";
 import { fabricNoteId } from "./listing-view.ts";
 import type { TypeGroup } from "./routes.ts";
@@ -6,31 +8,8 @@ import { BACKPACK_FALLBACK_FILE, BAGS_PATH, BAGS_PER_PAGE, bagsPagePath, TYPE_GR
 import { makerId, NO_VOLUME, parse, passes, range, VOLUME_BANDS } from "./scripts/listing-rules.ts";
 import { volumeRange } from "./view.ts";
 
-/** A bag type's section of `/bags`: its name, and its id there, which is also its short address (ADR-0056). */
-export interface TypeSection {
-  id: string;
-  name: string;
-}
-
-/** The bag types in the order of `docs/bag-types.md`, which is the order of the sections. */
-export const TYPE_SECTIONS: Readonly<Record<PublicModel["category"], TypeSection>> = {
-  backpack: { id: "backpacks", name: "Backpacks" },
-  sling: { id: "slings", name: "Slings" },
-  crossbody: { id: "crossbodies", name: "Crossbodies" },
-  "hip-pack": { id: "hip-packs", name: "Hip packs" },
-  messenger: { id: "messengers", name: "Messengers" },
-  satchel: { id: "satchels", name: "Satchels" },
-  briefcase: { id: "briefcases", name: "Briefcases" },
-  tote: { id: "totes", name: "Totes" },
-  duffel: { id: "duffels", name: "Duffels" },
-  weekender: { id: "weekenders", name: "Weekenders" },
-  "garment-bag": { id: "garment-bags", name: "Garment bags" },
-  roller: { id: "rollers", name: "Rollers" },
-  pouch: { id: "pouches", name: "Pouches" },
-  "dopp-kit": { id: "wash-bags", name: "Wash bags" },
-  "packing-cube": { id: "packing-cubes", name: "Packing cubes" },
-  "laptop-sleeve": { id: "laptop-sleeves", name: "Laptop sleeves" },
-};
+export type { TypeSection };
+export { TYPE_SECTIONS };
 
 /** A type's short address (ADR-0056): `/bags#<id>` until the type has a page of its own, then that page. */
 export const typePath = (section: TypeSection): string => `/${section.id}`;
@@ -75,10 +54,13 @@ export const byText = (a: string, b: string): number => {
   return x < y ? -1 : x > y ? 1 : 0;
 };
 
+/** What a section of a page lists: at least one bag. */
+export interface Listed {
+  models: [PublicModel, ...PublicModel[]];
+}
+
 /** The sections `/bags` shows: each type with a bag, in type order, its bags by maker then model. */
-export function directorySections(
-  models: readonly PublicModel[],
-): (TypeSection & { models: [PublicModel, ...PublicModel[]] })[] {
+export function directorySections(models: readonly PublicModel[]): (TypeSection & Listed)[] {
   return Object.entries(TYPE_SECTIONS).flatMap(([category, section]) => {
     const [first, ...rest] = models
       .filter((model) => model.category === category && model.builds.length > 0)
@@ -87,25 +69,23 @@ export function directorySections(
   });
 }
 
-type DirectorySection = ReturnType<typeof directorySections>[number];
-
 /**
- * The sections on each page of `/bags`, in the one order. A type that does not fit in what is left of a page starts the
- * next one, and only a type longer than a whole page is cut: it goes on at the top of the next page, where the types
- * after it follow.
+ * The sections cut into pages of at most `perPage` bags, in the one order. A section that does not fit in what is left
+ * of a page starts the next one, and only a section longer than a whole page is cut: it goes on at the top of the next
+ * page, where the sections after it follow.
  */
-export function directoryPages(models: readonly PublicModel[]): [DirectorySection[], ...DirectorySection[][]] {
-  const pages: [DirectorySection[], ...DirectorySection[][]] = [[]];
+export function cutPages<T>(sections: readonly (T & Listed)[], perPage: number): [(T & Listed)[], ...(T & Listed)[][]] {
+  const pages: [(T & Listed)[], ...(T & Listed)[][]] = [[]];
   let page = pages[0];
-  let room = BAGS_PER_PAGE;
-  for (const section of directorySections(models)) {
-    for (let from = 0; from < section.models.length; from += BAGS_PER_PAGE) {
-      const [first, ...rest] = section.models.slice(from, from + BAGS_PER_PAGE);
+  let room = perPage;
+  for (const section of sections) {
+    for (let from = 0; from < section.models.length; from += perPage) {
+      const [first, ...rest] = section.models.slice(from, from + perPage);
       if (!first) break;
       if (rest.length >= room) {
         page = [];
         pages.push(page);
-        room = BAGS_PER_PAGE;
+        room = perPage;
       }
       page.push({ ...section, models: [first, ...rest] });
       room -= rest.length + 1;
@@ -114,11 +94,17 @@ export function directoryPages(models: readonly PublicModel[]): [DirectorySectio
   return pages;
 }
 
-/** Where each type with a bag starts: its section's page of `/bags`, by the section's id. */
-export function sectionPages(pages: readonly (readonly TypeSection[])[]): Map<string, string> {
+/** The sections on each page of `/bags`: one a type. */
+export const directoryPages = (models: readonly PublicModel[]) => cutPages(directorySections(models), BAGS_PER_PAGE);
+
+/** The page each section starts on, by its id: of `/bags`, unless `pathOf` gives another list's pages. */
+export function sectionPages(
+  pages: readonly (readonly { id: string }[])[],
+  pathOf: (n: number) => string = bagsPagePath,
+): Map<string, string> {
   const paths = new Map<string, string>();
   pages.forEach((sections, i) => {
-    for (const { id } of sections) if (!paths.has(id)) paths.set(id, bagsPagePath(i + 1));
+    for (const { id } of sections) if (!paths.has(id)) paths.set(id, pathOf(i + 1));
   });
   return paths;
 }

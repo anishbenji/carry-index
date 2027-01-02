@@ -512,9 +512,9 @@ const publicSection = z.strictObject({
 export const publicCatalogueSchema = z.strictObject({
   section: publicSection,
   /** Every model with all its builds: the bag pages. */
-  models: z.array(publicModel).max(500),
+  models: z.array(publicModel).max(1000),
   /** The section listing: the same models with only the builds the section's rule admits. */
-  listing: z.array(publicModel).max(500),
+  listing: z.array(publicModel).max(1000),
   references: z.strictObject({
     makers: z.array(z.strictObject({ name: label, url: httpsUrl })).max(200),
     /**

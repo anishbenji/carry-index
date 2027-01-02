@@ -1,0 +1,484 @@
+model:
+  id: waterfield-air-porter-compact
+  brand: waterfield
+  label: Air Porter Compact
+  family: Air Porter
+  category: briefcase
+  sub_styles:
+    - soft-briefcase
+  carry_modes:
+    - hand
+    - shoulder
+  use:
+    - edc
+    - travel
+  build_class: structured
+  category_reason: WaterField calls it a carry-on bag; it is built as a laptop case, with grab handles and a second compartment
+    for clothes.
+  drawings:
+    - file: drawings/waterfield-air-porter-compact/sketch/waterfield-air-porter-compact-sketch-front.svg
+      kind: drawing
+      view: front
+      shows_variant: null
+      credit: Carry Journal
+      permission: own
+    - file: drawings/waterfield-air-porter-compact/sketch/waterfield-air-porter-compact-sketch-side.svg
+      kind: drawing
+      view: side
+      shows_variant: null
+      credit: Carry Journal
+      permission: own
+    - file: drawings/waterfield-air-porter-compact/sketch/waterfield-air-porter-compact-sketch-back.svg
+      kind: drawing
+      view: back
+      shows_variant: null
+      credit: Carry Journal
+      permission: own
+    - file: drawings/waterfield-air-porter-compact/sketch/waterfield-air-porter-compact-sketch-iso.svg
+      kind: drawing
+      view: three-quarter
+      shows_variant: null
+      credit: Carry Journal
+      permission: own
+    - file: drawings/waterfield-air-porter-compact/sketch/waterfield-air-porter-compact-sketch-open.svg
+      kind: drawing
+      view: open
+      label: Main compartment
+      shows_variant: null
+      credit: Carry Journal
+      permission: own
+    - file: drawings/waterfield-air-porter-compact/sketch/waterfield-air-porter-compact-sketch-open-2.svg
+      kind: drawing
+      view: open
+      label: Laptop side
+      shows_variant: null
+      credit: Carry Journal
+      permission: own
+  photos: []
+  reviews: []
+  pitch:
+    text: An underseat travel briefcase with one side for tech and one for everything else.
+    basis: ours
+    decided: '2027-01-01'
+    source: waterfield-air-porter-compact
+variants:
+  - id: waterfield-air-porter-compact-ecopak
+    name: Air Porter Carry-On Bag Compact - ECOPAK
+    short_name: ECOPAK
+    page: waterfield-air-porter-compact
+    link:
+      url: https://www.sfbags.com/products/air-porter-carry-on-bag
+      kind: product-page
+      affiliate_url: null
+    fabric:
+      shell:
+        - ecopak-eplx450rs
+      shell_as_written: ECOPAK® EPLX450RS base
+    volume_l: 14.8
+    weight_g: 907
+    dims_cm:
+      h: 26
+      w: 40.6
+      d: 14
+    as_written:
+      weight: EcoPak® 2 lbs / 907 gm
+      volume: 14.8 liters
+      dims: 16" (l) x 5.5" (w) x 10.25” (h), 406 x 150 x 260 mm (l x w x h) (waterfield-air-porter-compact); 16 x 10.25
+        x 5.5 inches (prnewswire-waterfield-air-porter)
+      laptop: 16" MacBook Pro
+    units:
+      weight:
+        metric:
+          g: 907
+          from: maker
+        imperial:
+          lb: 2
+          from: maker
+      dims:
+        metric:
+          cm:
+            - 26
+            - 40.6
+            - 14
+          from: converted
+        imperial:
+          in:
+            - 10.25
+            - 16
+            - 5.5
+          from: maker
+        maker_prints:
+          cm:
+            - 26
+            - 40.6
+            - 15
+          source: waterfield-air-porter-compact
+    price:
+      amount: 429
+      currency: USD
+      seller: waterfield
+    colourways:
+      - name: ECOPAK Navy + Black Leather
+      - name: ECOPAK Black + Black Leather
+    made_in: USA
+    checks:
+      - date: '2027-01-01'
+        source: prnewswire-waterfield-air-porter
+        basis: page
+        method: The maker’s launch release
+        fields:
+          - dims_cm
+      - date: '2027-01-01'
+        source: waterfield-air-porter-compact
+        basis: page
+        method: Maker product page, US prices
+        fields:
+          - name
+          - fabric.shell
+          - volume_l
+          - weight_g
+          - dims_cm
+          - price
+          - colourways
+          - made_in
+        note: The maker prints 5.5 in and 150 mm for the depth, 7% apart. Its March 2026 launch release for the refreshed
+          Compact also gives 5.5 in, so the inches are used.
+    card:
+      opens: null
+      laptop_access:
+        value: own_compartment
+        basis: page
+        source: waterfield-air-porter-compact
+        read: '2027-01-01'
+        quote: Tech compartment has a padded laptop and tablet compartment, and pockets for accessories.
+      laptop_fits:
+        value:
+          inches: 16
+          device: MacBook Pro
+        basis: page
+        source: waterfield-air-porter-compact
+        read: '2027-01-01'
+        quote: 16" MacBook Pro
+      zips:
+        - words: Splash-proof YKK zips
+          basis: page
+          source: waterfield-air-porter-compact
+          read: '2027-01-01'
+          quote: Splash-proof YKK Zippers
+      max_load: null
+      hip_belt: null
+      load_lifters: null
+      frame_sheet: null
+      bottle_pockets:
+        value:
+          count: 2
+          kind: external
+        basis: page
+        source: waterfield-air-porter-compact
+        read: '2027-01-01'
+        quote: Symmetrical water bottle pockets on either side of the bag expand or collapse via snap buttons.
+      hidden_pocket: null
+      luggage_pass_through:
+        value: true
+        basis: page
+        source: waterfield-air-porter-compact
+        read: '2027-01-01'
+        quote: Rear passthrough slot slides securely over a suitcase handle.
+  - id: waterfield-air-porter-compact-waxed-canvas
+    name: Air Porter Carry-On Bag Compact - Waxed canvas
+    short_name: Waxed canvas
+    page: waterfield-air-porter-compact
+    link:
+      url: https://www.sfbags.com/products/air-porter-carry-on-bag
+      kind: product-page
+      affiliate_url: null
+    fabric:
+      shell:
+        - waterfield-waxed-canvas
+      shell_as_written: 14.7 oz waxed canvas
+    volume_l: 14.8
+    weight_g: 1452
+    dims_cm:
+      h: 26
+      w: 40.6
+      d: 14
+    as_written:
+      weight: Canvas 3.2 lbs / 1452 gm
+      volume: 14.8 liters
+      dims: 16" (l) x 5.5" (w) x 10.25” (h), 406 x 150 x 260 mm (l x w x h) (waterfield-air-porter-compact); 16 x 10.25
+        x 5.5 inches (prnewswire-waterfield-air-porter)
+      laptop: 16" MacBook Pro
+    units:
+      weight:
+        metric:
+          g: 1452
+          from: maker
+        imperial:
+          lb: 3.2
+          from: maker
+      dims:
+        metric:
+          cm:
+            - 26
+            - 40.6
+            - 14
+          from: converted
+        imperial:
+          in:
+            - 10.25
+            - 16
+            - 5.5
+          from: maker
+        maker_prints:
+          cm:
+            - 26
+            - 40.6
+            - 15
+          source: waterfield-air-porter-compact
+    price:
+      amount: 429
+      currency: USD
+      seller: waterfield
+    colourways:
+      - name: Waxed Canvas + Chocolate Leather
+    made_in: USA
+    checks:
+      - date: '2027-01-01'
+        source: prnewswire-waterfield-air-porter
+        basis: page
+        method: The maker’s launch release
+        fields:
+          - dims_cm
+      - date: '2027-01-01'
+        source: waterfield-air-porter-compact
+        basis: page
+        method: Maker product page, US prices
+        fields:
+          - name
+          - fabric.shell
+          - volume_l
+          - weight_g
+          - dims_cm
+          - price
+          - colourways
+          - made_in
+        note: The maker prints 5.5 in and 150 mm for the depth, 7% apart. Its March 2026 launch release for the refreshed
+          Compact also gives 5.5 in, so the inches are used.
+          The page says 14.7 oz canvas in one place and 15 oz in another.
+    card:
+      opens: null
+      laptop_access:
+        value: own_compartment
+        basis: page
+        source: waterfield-air-porter-compact
+        read: '2027-01-01'
+        quote: Tech compartment has a padded laptop and tablet compartment, and pockets for accessories.
+      laptop_fits:
+        value:
+          inches: 16
+          device: MacBook Pro
+        basis: page
+        source: waterfield-air-porter-compact
+        read: '2027-01-01'
+        quote: 16" MacBook Pro
+      zips:
+        - words: Splash-proof YKK zips
+          basis: page
+          source: waterfield-air-porter-compact
+          read: '2027-01-01'
+          quote: Splash-proof YKK Zippers
+      max_load: null
+      hip_belt: null
+      load_lifters: null
+      frame_sheet: null
+      bottle_pockets:
+        value:
+          count: 2
+          kind: external
+        basis: page
+        source: waterfield-air-porter-compact
+        read: '2027-01-01'
+        quote: Symmetrical water bottle pockets on either side of the bag expand or collapse via snap buttons.
+      hidden_pocket: null
+      luggage_pass_through:
+        value: true
+        basis: page
+        source: waterfield-air-porter-compact
+        read: '2027-01-01'
+        quote: Rear passthrough slot slides securely over a suitcase handle.
+  - id: waterfield-air-porter-compact-ballistic-nylon
+    name: Air Porter Carry-On Bag Compact - 1680D ballistic nylon
+    short_name: 1680D ballistic nylon
+    page: waterfield-air-porter-compact
+    link:
+      url: https://www.sfbags.com/products/air-porter-carry-on-bag
+      kind: product-page
+      affiliate_url: null
+    fabric:
+      shell:
+        - nylon-1680d
+      shell_as_written: 1680 Denier ballistic nylon
+    volume_l: 14.8
+    weight_g: 1089
+    dims_cm:
+      h: 26
+      w: 40.6
+      d: 14
+    as_written:
+      weight: Ballistic 2.4 lbs / 1089 gm
+      volume: 14.8 liters
+      dims: 16" (l) x 5.5" (w) x 10.25” (h), 406 x 150 x 260 mm (l x w x h) (waterfield-air-porter-compact); 16 x 10.25
+        x 5.5 inches (prnewswire-waterfield-air-porter)
+      laptop: 16" MacBook Pro
+    units:
+      weight:
+        metric:
+          g: 1089
+          from: maker
+        imperial:
+          lb: 2.4
+          from: maker
+      dims:
+        metric:
+          cm:
+            - 26
+            - 40.6
+            - 14
+          from: converted
+        imperial:
+          in:
+            - 10.25
+            - 16
+            - 5.5
+          from: maker
+        maker_prints:
+          cm:
+            - 26
+            - 40.6
+            - 15
+          source: waterfield-air-porter-compact
+    price:
+      amount: 429
+      currency: USD
+      seller: waterfield
+    colourways:
+      - name: Ballistic Nylon + Chocolate Leather
+    made_in: USA
+    checks:
+      - date: '2027-01-01'
+        source: prnewswire-waterfield-air-porter
+        basis: page
+        method: The maker’s launch release
+        fields:
+          - dims_cm
+      - date: '2027-01-01'
+        source: waterfield-air-porter-compact
+        basis: page
+        method: Maker product page, US prices
+        fields:
+          - name
+          - fabric.shell
+          - volume_l
+          - weight_g
+          - dims_cm
+          - price
+          - colourways
+          - made_in
+        note: The maker prints 5.5 in and 150 mm for the depth, 7% apart. Its March 2026 launch release for the refreshed
+          Compact also gives 5.5 in, so the inches are used.
+    card:
+      opens: null
+      laptop_access:
+        value: own_compartment
+        basis: page
+        source: waterfield-air-porter-compact
+        read: '2027-01-01'
+        quote: Tech compartment has a padded laptop and tablet compartment, and pockets for accessories.
+      laptop_fits:
+        value:
+          inches: 16
+          device: MacBook Pro
+        basis: page
+        source: waterfield-air-porter-compact
+        read: '2027-01-01'
+        quote: 16" MacBook Pro
+      zips:
+        - words: Splash-proof YKK zips
+          basis: page
+          source: waterfield-air-porter-compact
+          read: '2027-01-01'
+          quote: Splash-proof YKK Zippers
+      max_load: null
+      hip_belt: null
+      load_lifters: null
+      frame_sheet: null
+      bottle_pockets:
+        value:
+          count: 2
+          kind: external
+        basis: page
+        source: waterfield-air-porter-compact
+        read: '2027-01-01'
+        quote: Symmetrical water bottle pockets on either side of the bag expand or collapse via snap buttons.
+      hidden_pocket: null
+      luggage_pass_through:
+        value: true
+        basis: page
+        source: waterfield-air-porter-compact
+        read: '2027-01-01'
+        quote: Rear passthrough slot slides securely over a suitcase handle.
+features:
+  - id: waterfield-air-porter-compact-feature-1
+    text: The bottle pockets at both ends snap open, and fold flat when they’re empty.
+    scope: design
+    status: approved
+    sources:
+      - waterfield-air-porter-compact
+    applies_to:
+      - waterfield-air-porter-compact-ecopak
+      - waterfield-air-porter-compact-waxed-canvas
+      - waterfield-air-porter-compact-ballistic-nylon
+  - id: waterfield-air-porter-compact-feature-2
+    text: The front pocket blocks RFID scanning of your wallet and passport.
+    scope: design
+    status: approved
+    sources:
+      - waterfield-air-porter-compact
+    applies_to:
+      - waterfield-air-porter-compact-ecopak
+      - waterfield-air-porter-compact-waxed-canvas
+      - waterfield-air-porter-compact-ballistic-nylon
+  - id: waterfield-air-porter-compact-feature-3
+    text: There’s a hidden pocket for an AirTag.
+    scope: design
+    status: approved
+    sources:
+      - waterfield-air-porter-compact
+    applies_to:
+      - waterfield-air-porter-compact-ecopak
+      - waterfield-air-porter-compact-waxed-canvas
+      - waterfield-air-porter-compact-ballistic-nylon
+claims:
+  - id: waterfield-air-porter-compact-pro-1
+    kind: pro
+    text: It fits a change of clothes and toiletries alongside your work things.
+    voice: reviewers
+    support: one review of a gifted bag
+    scope: design
+    basis: sibling
+    sources:
+      - detail-oriented-traveler-waterfield-air-porter
+    observed_on: []
+    from_build:
+      label: From a review of an earlier, smaller version
+    status: approved
+    source_notes:
+      - source: detail-oriented-traveler-waterfield-air-porter
+        version: An earlier, smaller bag in waxed canvas
+        about: The bag was a gift from the maker. Six months of use.
+    evidence:
+      status: supported
+      note: The reviewed bag was the original, which was smaller than today’s Compact. The maker’s page shows the same two
+        compartments.
+      checked: '2027-01-01'
+      method: Exact wording matched against the text saved on 1 Jan 2027.
