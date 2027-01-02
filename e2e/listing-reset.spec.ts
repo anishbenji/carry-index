@@ -37,4 +37,24 @@ for (const { name, url } of LISTS)
       await expect(toggle).toBeFocused();
       await expect(sort).toHaveValue("weight-desc");
       await expect(page).toHaveURL(/\?sort=weight-desc$/);
+
+      // The same button closes the panel, which is most of the page's height here.
+      await page.keyboard.press("Enter");
+      await expect(page.locator("#facets")).toBeHidden();
+      await expect(toggle).toBeFocused();
+      await expect(toggle).toBeInViewport({ ratio: 1 });
+
+      // Reset at the window's top, as when the keyboard comes back up from the cards, after a filter that hid little:
+      // what comes back does not fill the window, and the panel can end above it.
+      await page.setViewportSize({ width, height: 900 });
+      await page.keyboard.press("Enter");
+      await page.getByRole("group", { name: "Volume" }).locator("button:visible").first().press("Enter");
+      await expect(count).toContainText(/^\s*\d+ of \d/);
+      await reset.focus();
+      await reset.evaluate((button) => button.scrollIntoView({ block: "start", behavior: "instant" }));
+      await expect(toggle).not.toBeInViewport();
+      await page.keyboard.press("Enter");
+      await expect(reset).toBeHidden();
+      await expect(toggle).toBeFocused();
+      await expect(toggle).toBeInViewport({ ratio: 1 });
     });

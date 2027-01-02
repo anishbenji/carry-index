@@ -210,7 +210,7 @@ export function initDirectory(doc: Document): void {
   const commit = (): void => {
     if (backpacks) {
       delete doc.documentElement.dataset.hold;
-      delete doc.documentElement.dataset.q;
+      if (LARGE) delete doc.documentElement.dataset.q;
     }
     const st = stateOf(chosen, sort);
     const filter = st && (st.g.length || st.v.length) ? format({ ...st, o: "" }) : "";
@@ -538,7 +538,7 @@ export function initDirectory(doc: Document): void {
     const reset = doc.createElement("button");
     reset.type = "button";
     reset.textContent = "Reset filters";
-    reset.addEventListener("click", () => {
+    reset.addEventListener("click", ({ detail }) => {
       // The button goes, so what stays still is the panel's first line on screen, below the filters that come back.
       const line = [...panel.querySelectorAll("legend, label, button")].find(
         (el) => el !== reset && el.getClientRects().length && el.getBoundingClientRect().top >= 0,
@@ -546,10 +546,9 @@ export function initDirectory(doc: Document): void {
       chosen = empty;
       clearFields();
       change(true, line);
-      // `listing.css` keeps the button on screen while the keyboard is on it, so the page need not move.
-      openButton.focus({ preventScroll: true });
+      // A pointer's reader keeps the line above. From the keyboard, where `detail` is 0, the page follows the focus.
+      openButton.focus({ preventScroll: detail > 0 });
     });
-    reset.style.justifySelf = "start";
     panel.prepend(field);
     panel.append(...groups.map(({ box }) => box), reset);
     if (PARTIAL && !counted)
@@ -821,8 +820,8 @@ export function initDirectory(doc: Document): void {
   }
 
   if (backpacks) {
-    // An address whose Type this list doesn't have asks for nothing that is still to come.
-    if (!linked.chosen.type) delete doc.documentElement.dataset.q;
+    // A list on one page has applied the address's Type by now, and a Type the list doesn't have brings nothing more.
+    if (!LARGE || !linked.chosen.type) delete doc.documentElement.dataset.q;
     // Old bookmarks can arrive before the panel and its fields exist. Leave shared choices pending until Apply.
     const followField = () => {
       const id = view.location.hash.slice(1);
