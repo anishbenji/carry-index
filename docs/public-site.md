@@ -257,9 +257,13 @@ needs a row in the table.
 | Requests before the main content | 2 for text, 3 for a picture |
 | Requests to other companies | 0 |
 
-`bun run lighthouse` and `bun run speed-check` measure them on one page of each kind. For bags and
-fabric notes those pages are named in `packages/checks/src/lighthouse.ts`. On the live site two limits only warn: blocking time on bag pages and fabric
-notes, and the main content of a page where that is text.
+`bun run lighthouse` and `bun run speed-check` measure them on one page of each kind, chosen from the build:
+
+- a list on its first page, the only one with the chart;
+- for bags, fabric notes and journal posts, the largest page whose main content is text, since the limits for text apply to them. The bag is one without
+  photos, which a local build can't serve. The live site also gets one with photos.
+
+On the live site two limits only warn: blocking time on bag pages and fabric notes, and the main content of a page where that is text.
 
 **Light by design.** No script loads before the first paint, except one inline snippet under 1 KB that sets the theme and units. Page
 data never goes into an inline script. Text never waits for the font: Archivo, the only one. Pages come back at once with the Back button. **No speed gain may make a page worse for a reader.**
