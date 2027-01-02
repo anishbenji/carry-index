@@ -399,7 +399,14 @@ a[href^="https:" i]:not([href="https://carryjournal.com" i]):not([href^="https:/
 
 :root[data-units="imperial"] .foot-m,
 :root:not([data-units="imperial"]) .foot-i {
-  display: none;
+  visibility: hidden;
+}
+/* Both wordings share one place, as wide as the longer, so the line wraps alike in either unit. */
+.foot-u {
+  display: inline-grid;
+}
+.foot-u > * {
+  grid-area: 1 / 1;
 }
 .site-footer {
   display: grid;

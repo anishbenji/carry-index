@@ -140,8 +140,10 @@ function SiteFooter(props: { journal: boolean | undefined; sections: readonly Ty
         <a href={SOURCES_PATH}>Sources</a>
       </nav>
       <p>
-        Units: <span class="foot-m">litres, grams</span>
-        <span class="foot-i">litres, pounds</span>
+        Units:{" "}
+        <span class="foot-u">
+          <span class="foot-m">litres, grams</span> <span class="foot-i">litres, pounds</span>
+        </span>
       </p>
       <p>Information comes from makers’ published specs, public reviews and my own opinions.</p>
       <p>
