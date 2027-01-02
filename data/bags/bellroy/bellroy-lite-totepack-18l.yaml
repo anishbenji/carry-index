@@ -1,0 +1,305 @@
+model:
+  id: bellroy-lite-totepack-18l
+  brand: bellroy
+  label: Lite Totepack 18L
+  family: Lite
+  category: tote
+  sub_styles:
+    - totepack
+  carry_modes:
+    - hand
+    - shoulder
+    - backpack_straps
+  use:
+    - edc
+    - travel
+  build_class: ultralight
+  drawings:
+    - file: drawings/bellroy-lite-totepack-18l/sketch/bellroy-lite-totepack-18l-sketch-front.svg
+      kind: drawing
+      view: front
+      shows_variant: bellroy-lite-totepack-18l-dura-lite-nylon
+      credit: Carry Journal
+      permission: own
+    - file: drawings/bellroy-lite-totepack-18l/sketch/bellroy-lite-totepack-18l-sketch-iso.svg
+      kind: drawing
+      view: three-quarter
+      shows_variant: bellroy-lite-totepack-18l-dura-lite-nylon
+      credit: Carry Journal
+      permission: own
+    - file: drawings/bellroy-lite-totepack-18l/sketch/bellroy-lite-totepack-18l-sketch-back.svg
+      kind: drawing
+      view: back
+      shows_variant: bellroy-lite-totepack-18l-dura-lite-nylon
+      credit: Carry Journal
+      permission: own
+    - file: drawings/bellroy-lite-totepack-18l/sketch/bellroy-lite-totepack-18l-sketch-open.svg
+      kind: drawing
+      view: open
+      label: Main compartment
+      shows_variant: bellroy-lite-totepack-18l-dura-lite-nylon
+      credit: Carry Journal
+      permission: own
+  photos: []
+  reviews: []
+  pitch:
+    text: A soft tote with clip-on backpack straps that tuck out of sight behind the back panel.
+    basis: ours
+    decided: '2027-01-02'
+    source: bellroy-lite-totepack-18l
+variants:
+  - id: bellroy-lite-totepack-18l-dura-lite-nylon
+    name: Lite Totepack 18L
+    page: bellroy-lite-totepack-18l
+    link:
+      url: https://bellroy.com/products/lite-totepack
+      kind: product-page
+      affiliate_url: null
+    fabric:
+      shell:
+        - dura-lite-nylon
+      shell_as_written: Dura Lite Nylon
+    volume_l: 18
+    weight_g: 414
+    dims_cm:
+      h: 40
+      w: 40
+      d: 17
+    as_written:
+      weight: 414 g
+      volume: 18 litres
+      dims: 400 × 400 × 170 mm (h × w × d)
+    units:
+      weight:
+        metric:
+          g: 414
+          from: maker
+        imperial:
+          lb: 0.91
+          from: converted
+      dims:
+        metric:
+          cm:
+            - 40
+            - 40
+            - 17
+          from: maker
+        imperial:
+          in:
+            - 15.7
+            - 15.7
+            - 6.7
+          from: converted
+    price:
+      amount: 129
+      currency: USD
+      seller: bellroy
+    colourways:
+      - name: Ash
+      - name: Black
+      - name: Clay
+      - name: River Rock
+    warranty: Bellroy covers faults in materials and workmanship for 6 years.
+    checks:
+      - date: '2027-01-01'
+        source: bellroy-lite-totepack-18l
+        basis: page
+        method: Maker product page, US price, and the product record that page loads for style BLKA (grams, millimetres, fabric
+          by colour)
+        fields:
+          - name
+          - fabric.shell
+          - volume_l
+          - weight_g
+          - dims_cm
+          - price
+          - colourways
+          - warranty
+    card:
+      opens: null
+      laptop_access: null
+      laptop_fits: null
+      zips:
+        - words: Water-resistant coated zips
+          basis: page
+          source: bellroy-lite-totepack-18l
+          read: '2027-01-01'
+          quote: Water-resistant coated zippers and fabric
+      max_load: null
+      hip_belt: null
+      load_lifters: null
+      frame_sheet: null
+      bottle_pockets: null
+      hidden_pocket: null
+      luggage_pass_through: null
+features:
+  - id: bellroy-lite-totepack-18l-feature-1
+    text: A strap across the top pulls the opening in round tall things.
+    scope: design
+    status: approved
+    sources:
+      - bellroy-lite-totepack-18l
+    applies_to:
+      - bellroy-lite-totepack-18l-dura-lite-nylon
+  - id: bellroy-lite-totepack-18l-feature-2
+    text: Side pockets inside pop out for a bottle or shoes.
+    scope: design
+    status: approved
+    sources:
+      - bellroy-lite-totepack-18l
+    applies_to:
+      - bellroy-lite-totepack-18l-dura-lite-nylon
+  - id: bellroy-lite-totepack-18l-feature-3
+    text: The handles are long enough to go over your shoulder.
+    scope: design
+    status: approved
+    sources:
+      - bellroy-lite-totepack-18l
+    applies_to:
+      - bellroy-lite-totepack-18l-dura-lite-nylon
+claims:
+  - id: bellroy-lite-totepack-18l-pro-1
+    kind: pro
+    text: The backpack straps are padded and comfortable.
+    voice: reviewers
+    support: three reviews
+    scope: design
+    basis: review
+    sources:
+      - paolo-video-bellroy-lite-totepack-18l
+      - visionswell-video-2024-bellroy-lite-totepack-18l
+      - pack-hacker-bellroy-lite-totepack-18l
+    observed_on:
+      - bellroy-lite-totepack-18l-dura-lite-nylon
+    status: approved
+    source_notes:
+      - source: paolo-video-bellroy-lite-totepack-18l
+        version: Fabric not stated
+        about: A film after about a week of use. Bought or sample not stated. No time in the film was noted for the quoted
+          words. Shop links earn the site money.
+      - source: visionswell-video-2024-bellroy-lite-totepack-18l
+        version: Fabric not stated
+        about: Bought. A film after full days out. It says the bag has a laptop sleeve; the 2026 film corrects that. No time
+          in the film was noted for the quoted words.
+      - source: pack-hacker-bellroy-lite-totepack-18l
+        version: Clay, Dura Lite Nylon
+        about: Two weeks of testing. Shop links earn the site money.
+    evidence:
+      status: supported
+      note: Pack Hacker had today’s 18L in Clay and speaks of comfort only. The two films don’t name the fabric.
+      checked: '2027-01-02'
+      method: Exact wording matched against the research notes of 1 and 2 Jan 2027.
+  - id: bellroy-lite-totepack-18l-pro-2
+    kind: pro
+    text: One big open space makes it good for groceries and bulky things.
+    voice: reviewers
+    support: two reviews
+    scope: design
+    basis: review
+    sources:
+      - pack-hacker-bellroy-lite-totepack-18l
+      - paolo-video-bellroy-lite-totepack-18l
+    observed_on:
+      - bellroy-lite-totepack-18l-dura-lite-nylon
+    status: approved
+    source_notes:
+      - source: pack-hacker-bellroy-lite-totepack-18l
+        version: Clay, Dura Lite Nylon
+        about: Two weeks of testing. Shop links earn the site money.
+      - source: paolo-video-bellroy-lite-totepack-18l
+        version: Fabric not stated
+        about: A film after about a week of use. Bought or sample not stated. No time in the film was noted for the quoted
+          words. Shop links earn the site money.
+    evidence:
+      status: supported
+      note: Pack Hacker had today’s 18L in Clay and names the bulky things. Paolo supports the shopping.
+      checked: '2027-01-02'
+      method: Exact wording matched against the research notes of 1 and 2 Jan 2027.
+  - id: bellroy-lite-totepack-18l-pro-3
+    kind: pro
+    text: Put something flat in the bottom and it stands up well.
+    voice: reviewers
+    support: one review
+    scope: design
+    basis: review
+    sources:
+      - pack-hacker-bellroy-lite-totepack-18l
+    observed_on:
+      - bellroy-lite-totepack-18l-dura-lite-nylon
+    status: approved
+    source_notes:
+      - source: pack-hacker-bellroy-lite-totepack-18l
+        version: Clay, Dura Lite Nylon
+        about: Two weeks of testing. Shop links earn the site money.
+    evidence:
+      status: supported
+      note: Today’s 18L in Clay.
+      checked: '2027-01-02'
+      method: Exact wording matched against the research notes of 1 and 2 Jan 2027.
+  - id: bellroy-lite-totepack-18l-con-1
+    kind: con
+    text: There’s little padding between a laptop and your back.
+    voice: reviewers
+    support: two video reviews
+    scope: design
+    basis: review
+    sources:
+      - visionswell-video-2026-bellroy-lite-totepack-18l
+      - paolo-video-bellroy-lite-totepack-18l
+    observed_on: []
+    status: approved
+    source_notes:
+      - source: visionswell-video-2026-bellroy-lite-totepack-18l
+        version: Fabric not stated
+        about: Bought, a second one. No time in the film was noted for the quoted words.
+      - source: paolo-video-bellroy-lite-totepack-18l
+        version: Fabric not stated
+        about: A film after about a week of use. Bought or sample not stated. No time in the film was noted for the quoted
+          words. Shop links earn the site money.
+    evidence:
+      status: supported
+      note: Neither film names the fabric. visionswell says the same bag has no laptop sleeve; Paolo carried a 13-inch laptop
+        in it. The maker’s photos show a plain back.
+      checked: '2027-01-02'
+      method: Exact wording matched against the research notes of 1 and 2 Jan 2027.
+  - id: bellroy-lite-totepack-18l-con-2
+    kind: con
+    text: The front pockets share one zip, and it’s awkward to open fully.
+    voice: reviewers
+    support: one review
+    scope: design
+    basis: review
+    sources:
+      - pack-hacker-bellroy-lite-totepack-18l
+    observed_on:
+      - bellroy-lite-totepack-18l-dura-lite-nylon
+    status: approved
+    source_notes:
+      - source: pack-hacker-bellroy-lite-totepack-18l
+        version: Clay, Dura Lite Nylon
+        about: Two weeks of testing. Shop links earn the site money.
+    evidence:
+      status: supported
+      note: Today’s 18L in Clay.
+      checked: '2027-01-02'
+      method: Exact wording matched against the research notes of 1 and 2 Jan 2027.
+  - id: bellroy-lite-totepack-18l-con-3
+    kind: con
+    text: The main zip can be hard to close if you overfill the tote.
+    voice: reviewers
+    support: one video review
+    scope: design
+    basis: review
+    sources:
+      - visionswell-video-2026-bellroy-lite-totepack-18l
+    observed_on: []
+    status: approved
+    source_notes:
+      - source: visionswell-video-2026-bellroy-lite-totepack-18l
+        version: Fabric not stated
+        about: Bought, a second one. No time in the film was noted for the quoted words.
+    evidence:
+      status: supported
+      note: visionswell says the top clip helps then. Paolo also finds a zip harder to close, but it isn’t clear which.
+      checked: '2027-01-02'
+      method: Exact wording matched against the research notes of 1 and 2 Jan 2027.

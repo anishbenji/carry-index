@@ -3061,3 +3061,90 @@ bagsmart-ripstop-nylon:
       method: Maker’s product page
       fields:
         - name_as_written
+peak-design-versa-shell-200d-nylon:
+  name: Versa Shell 200D nylon
+  maker: Peak Design; mill not stated
+  family: nylon
+  fibre: recycled nylon
+  construction: 200D weatherproof nylon from 100% recycled fibre
+  uhmwpe_role: none
+  uhmwpe_content:
+    published: false
+  checks:
+    - date: '2027-01-01'
+      source: peak-design-wash-pouch
+      basis: page
+      method: Maker product page, Materials
+      fields:
+        - name_as_written
+    - date: '2027-01-01'
+      source: peak-design-wash-pouch-small
+      basis: page
+      method: Maker product page, Materials
+      fields:
+        - name_as_written
+bellroy-looma-weave:
+  name: Looma Weave
+  maker: Bellroy
+  family: polyester
+  fibre: recycled polyester
+  construction: Textured weave; denier not published
+  uhmwpe_role: none
+  uhmwpe_content:
+    published: false
+  checks:
+    - date: '2027-01-01'
+      source: bellroy-toiletry-kit-1-8l
+      basis: page
+      method: Maker product page, fabric by colour
+      fields:
+        - name_as_written
+      note: No denier, coating or mill.
+    - date: '2027-01-01'
+      source: bellroy-toiletry-kit-plus-3-5l
+      basis: page
+      method: Maker product page, fabric by colour
+      fields:
+        - name_as_written
+      note: No denier, coating or mill.
+bellroy-ribba-weave:
+  name: Ribba Weave
+  maker: Bellroy
+  family: polyester
+  fibre: recycled polyester
+  construction: Canvas-like matte weave; denier not published
+  uhmwpe_role: none
+  uhmwpe_content:
+    published: false
+  checks:
+    - date: '2027-01-01'
+      source: bellroy-toiletry-kit-1-8l
+      basis: page
+      method: Maker product page, fabric by colour
+      fields:
+        - name_as_written
+      note: No denier, coating or mill.
+    - date: '2027-01-01'
+      source: bellroy-toiletry-kit-plus-3-5l
+      basis: page
+      method: Maker product page, fabric by colour
+      fields:
+        - name_as_written
+      note: No denier, coating or mill.
+bellroy-seaweave-matte:
+  name: Seaweave (Matte)
+  maker: Bellroy
+  family: nylon
+  fibre: recycled nylon
+  construction: Half recycled fishing nets, half recycled post-industrial nylon; denier not published
+  uhmwpe_role: none
+  uhmwpe_content:
+    published: false
+  checks:
+    - date: '2027-01-01'
+      source: bellroy-toiletry-kit-plus-3-5l
+      basis: page
+      method: Maker product page, fabric by colour
+      fields:
+        - name_as_written
+      note: No denier, coating or mill.

@@ -18,6 +18,8 @@ Some of these bags also come in other fabrics. The [polyester article](/fabrics/
 
 - **Recycled Dura Weave:** a light, tear-resistant recycled polyester *(maker claim)* [^bellroy-our-materials].
 - **Canva Weave:** a recycled polyester with a matte, canvas-like finish *(maker claim)* [^bellroy-our-materials].
+- **Looma Weave:** a strong, textured recycled polyester *(maker claim)* [^bellroy-toiletry-kit-1-8l].
+- **Ribba Weave:** a recycled polyester with a matte look like canvas, finished to clean easily *(maker claim)* [^bellroy-toiletry-kit-1-8l].
 
 ## Cotopaxi {#cotopaxi}
 

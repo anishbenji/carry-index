@@ -1,0 +1,293 @@
+model:
+  id: peak-design-wash-pouch
+  brand: peak-design
+  label: Wash Pouch 2.5L
+  family: Wash Pouch
+  category: dopp-kit
+  carry_modes:
+    - hand
+  use:
+    - travel
+  build_class: structured
+  drawings:
+    - file: drawings/peak-design-wash-pouch/sketch/peak-design-wash-pouch-sketch-front.svg
+      kind: drawing
+      view: front
+      shows_variant: peak-design-wash-pouch-versa-shell
+      credit: Carry Journal
+      permission: own
+    - file: drawings/peak-design-wash-pouch/sketch/peak-design-wash-pouch-sketch-side.svg
+      kind: drawing
+      view: side
+      shows_variant: peak-design-wash-pouch-versa-shell
+      credit: Carry Journal
+      permission: own
+    - file: drawings/peak-design-wash-pouch/sketch/peak-design-wash-pouch-sketch-iso.svg
+      kind: drawing
+      view: three-quarter
+      shows_variant: peak-design-wash-pouch-versa-shell
+      credit: Carry Journal
+      permission: own
+    - file: drawings/peak-design-wash-pouch/sketch/peak-design-wash-pouch-sketch-back.svg
+      kind: drawing
+      view: back
+      shows_variant: peak-design-wash-pouch-versa-shell
+      credit: Carry Journal
+      permission: own
+    - file: drawings/peak-design-wash-pouch/sketch/peak-design-wash-pouch-sketch-open.svg
+      kind: drawing
+      view: open
+      label: Main compartment
+      shows_variant: peak-design-wash-pouch-versa-shell
+      credit: Carry Journal
+      permission: own
+  photos: []
+  reviews: []
+  pitch:
+    text: Stand it on the counter, or pull out the metal hook and hang it as an open shelf.
+    basis: ours
+    decided: '2027-01-02'
+    source: peak-design-wash-pouch
+variants:
+  - id: peak-design-wash-pouch-versa-shell
+    name: Wash Pouch 2.5L
+    page: peak-design-wash-pouch
+    link:
+      url: https://www.peakdesign.com/global/products/wash-pouch
+      kind: product-page
+      affiliate_url: null
+    fabric:
+      shell:
+        - peak-design-versa-shell-200d-nylon
+      shell_as_written: 100% recycled Weatherproof 200D nylon Versa Shell™ exterior
+      lining: High-visibility grey nylon/polyester interior
+    volume_l: 2.5
+    weight_g: 248
+    dims_cm:
+      h: 15
+      w: 26
+      d: 11.5
+    as_written:
+      weight: 248g (8.7oz)
+      volume: 2.5L
+      dims: 26cm x 15cm x 11.5cm (10.2" x 6” x 4.5")
+    units:
+      weight:
+        metric:
+          g: 248
+          from: maker
+        imperial:
+          lb: 0.54
+          shown: 8.7 oz
+          from: maker
+      dims:
+        metric:
+          cm:
+            - 15
+            - 26
+            - 11.5
+          from: maker
+        imperial:
+          in:
+            - 6
+            - 10.2
+            - 4.5
+          from: maker
+    price:
+      amount: 59.95
+      currency: USD
+      seller: peak-design
+    colourways:
+      - name: Black
+      - name: Eclipse
+      - name: Ocean
+      - name: Kelp
+    warranty: Peak Design's lifetime guarantee covers manufacturing defects and failures that stop a product working.
+    checks:
+      - date: '2027-01-01'
+        source: peak-design-wash-pouch
+        basis: page
+        method: Maker product page, US prices
+        fields:
+          - name
+          - fabric.shell
+          - volume_l
+          - weight_g
+          - dims_cm
+          - price
+          - colourways
+          - fabric.lining
+        note: Size Regular. The maker prints width, height, depth; reordered.
+      - date: '2026-12-23'
+        source: peak-design-warranty
+        basis: page
+        method: Maker warranty page
+        fields:
+          - warranty
+    card:
+      opens: null
+      laptop_access: null
+      laptop_fits: null
+      zips:
+        - words: '#8 UltraZip zips'
+          basis: page
+          source: peak-design-wash-pouch
+          read: '2027-01-01'
+          quote: 'Super-durable #8 UltraZip with abrasion-resistant UHMPE thread'
+      max_load: null
+      hip_belt: null
+      load_lifters: null
+      frame_sheet: null
+      bottle_pockets: null
+      hidden_pocket: null
+      luggage_pass_through: null
+features:
+  - id: peak-design-wash-pouch-feature-1
+    text: A magnetic pocket keeps your toothbrush apart from everything else.
+    scope: design
+    status: approved
+    sources:
+      - peak-design-wash-pouch
+    applies_to:
+      - peak-design-wash-pouch-versa-shell
+  - id: peak-design-wash-pouch-feature-2
+    text: The razor pocket opens from outside, so you can leave the main zip shut.
+    scope: design
+    status: approved
+    sources:
+      - peak-design-wash-pouch
+    applies_to:
+      - peak-design-wash-pouch-versa-shell
+claims:
+  - id: peak-design-wash-pouch-pro-1
+    kind: pro
+    text: Mesh, drop and zip pockets keep small toiletries neatly apart.
+    voice: reviewers
+    support: four reviews
+    scope: design
+    basis: review
+    sources:
+      - of-the-traveler-peak-design-wash-pouch
+      - pack-hacker-peak-design-wash-pouch
+      - matador-network-peak-design-wash-pouch
+      - half-half-travel-peak-design-wash-pouch
+    observed_on:
+      - peak-design-wash-pouch-versa-shell
+    status: approved
+    source_notes:
+      - source: of-the-traveler-peak-design-wash-pouch
+        version: Size not named; the photos match this one
+        about: Used for five months, beside the maker’s backpack.
+      - source: pack-hacker-peak-design-wash-pouch
+        version: The larger pouch, listed there as 2L
+        about: Two months of testing. Shop links earn the site money.
+      - source: matador-network-peak-design-wash-pouch
+        version: The 2.5L; colour not stated
+        about: Taken on a work trip. Bought or sample not stated. The page uses shop photos. Shop links earn the site money.
+      - source: half-half-travel-peak-design-wash-pouch
+        version: The 2.5L; colour tested not stated
+        about: Updated in September 2026. Bought or sample not stated. Shop links earn the site money.
+    evidence:
+      status: supported
+      note: Pack Hacker, Matador Network and Half Half Travel had the larger pouch. Of The Traveler gives no litres; its photos
+        show this layout.
+      checked: '2027-01-02'
+      method: Exact wording matched against the research notes of 1 and 2 Jan 2027.
+  - id: peak-design-wash-pouch-pro-2
+    kind: pro
+    text: The pockets turn inside out, so cleaning them is easy.
+    voice: reviewers
+    support: three reviews
+    scope: design
+    basis: review
+    sources:
+      - pack-hacker-peak-design-wash-pouch
+      - half-half-travel-peak-design-wash-pouch
+      - matador-network-peak-design-wash-pouch
+    observed_on:
+      - peak-design-wash-pouch-versa-shell
+    status: approved
+    source_notes:
+      - source: pack-hacker-peak-design-wash-pouch
+        version: The larger pouch, listed there as 2L
+        about: Two months of testing. Shop links earn the site money.
+      - source: half-half-travel-peak-design-wash-pouch
+        version: The 2.5L; colour tested not stated
+        about: Updated in September 2026. Bought or sample not stated. Shop links earn the site money.
+      - source: matador-network-peak-design-wash-pouch
+        version: The 2.5L; colour not stated
+        about: Taken on a work trip. Bought or sample not stated. The page uses shop photos. Shop links earn the site money.
+    evidence:
+      status: supported
+      note: All three had the larger pouch. The maker says all its pockets turn inside out.
+      checked: '2027-01-02'
+      method: Exact wording matched against the research notes of 1 and 2 Jan 2027.
+  - id: peak-design-wash-pouch-con-1
+    kind: con
+    text: It stays bulky even when it’s only part full.
+    voice: reviewers
+    support: two reviews
+    scope: design
+    basis: review
+    sources:
+      - pack-hacker-peak-design-wash-pouch
+      - nitpacker-video-toiletry-bag-guide
+    observed_on:
+      - peak-design-wash-pouch-versa-shell
+    status: approved
+    source_notes:
+      - source: pack-hacker-peak-design-wash-pouch
+        version: The larger pouch, listed there as 2L
+        about: Two months of testing. Shop links earn the site money.
+      - source: nitpacker-video-toiletry-bag-guide
+        version: The larger pouch, an early one; colour not clear
+        about: Owned for a very long time.
+    evidence:
+      status: supported
+      note: nitpacker says it at 14:50 to 15:05, and finds the black one softer than the blue and the sage. Of The Traveler
+        supports the bulk only.
+      checked: '2027-01-02'
+      method: Exact wording matched against the research notes of 1 and 2 Jan 2027.
+  - id: peak-design-wash-pouch-con-2
+    kind: con
+    text: Open it on the hook and loose things can fall out.
+    voice: reviewers
+    support: one review
+    scope: design
+    basis: review
+    sources:
+      - pack-hacker-peak-design-wash-pouch
+    observed_on:
+      - peak-design-wash-pouch-versa-shell
+    status: approved
+    source_notes:
+      - source: pack-hacker-peak-design-wash-pouch
+        version: The larger pouch, listed there as 2L
+        about: Two months of testing. Shop links earn the site money.
+    evidence:
+      status: supported
+      note: The larger pouch, seen again in later use. Half Half Travel has had no issues with the hook, and Matador Network
+        likes it.
+      checked: '2027-01-02'
+      method: Exact wording matched against the research notes of 1 and 2 Jan 2027.
+  - id: peak-design-wash-pouch-con-3
+    kind: con
+    text: A manual toothbrush may be too big for the magnetic pocket.
+    voice: reviewers
+    support: one review
+    scope: design
+    basis: review
+    sources:
+      - half-half-travel-peak-design-wash-pouch
+    observed_on:
+      - peak-design-wash-pouch-versa-shell
+    status: approved
+    source_notes:
+      - source: half-half-travel-peak-design-wash-pouch
+        version: The 2.5L; colour tested not stated
+        about: Updated in September 2026. Bought or sample not stated. Shop links earn the site money.
+    evidence:
+      status: supported
+      note: One brush, which the reviewer calls a standard size; no length given. It did fit the outside pocket.
+      checked: '2027-01-02'
+      method: Exact wording matched against the research notes of 1 and 2 Jan 2027.

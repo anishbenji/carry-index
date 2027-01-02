@@ -1,0 +1,367 @@
+model:
+  id: peak-design-tech-pouch-2l
+  brand: peak-design
+  label: Tech Pouch 2L
+  family: Tech Pouch
+  category: pouch
+  sub_styles:
+    - tech-pouch
+  carry_modes:
+    - hand
+  use:
+    - travel
+    - edc
+  build_class: structured
+  drawings:
+    - file: drawings/peak-design-tech-pouch-2l/sketch/peak-design-tech-pouch-2l-sketch-front.svg
+      kind: drawing
+      view: front
+      shows_variant: peak-design-tech-pouch-2l-versa-shell
+      credit: Carry Journal
+      permission: own
+    - file: drawings/peak-design-tech-pouch-2l/sketch/peak-design-tech-pouch-2l-sketch-side.svg
+      kind: drawing
+      view: side
+      shows_variant: peak-design-tech-pouch-2l-versa-shell
+      credit: Carry Journal
+      permission: own
+    - file: drawings/peak-design-tech-pouch-2l/sketch/peak-design-tech-pouch-2l-sketch-iso.svg
+      kind: drawing
+      view: three-quarter
+      shows_variant: peak-design-tech-pouch-2l-versa-shell
+      credit: Carry Journal
+      permission: own
+    - file: drawings/peak-design-tech-pouch-2l/sketch/peak-design-tech-pouch-2l-sketch-back.svg
+      kind: drawing
+      view: back
+      shows_variant: peak-design-tech-pouch-2l-versa-shell
+      credit: Carry Journal
+      permission: own
+    - file: drawings/peak-design-tech-pouch-2l/sketch/peak-design-tech-pouch-2l-sketch-open.svg
+      kind: drawing
+      view: open
+      label: Main compartment
+      shows_variant: peak-design-tech-pouch-2l-versa-shell
+      credit: Carry Journal
+      permission: own
+  photos: []
+  reviews: []
+  pitch:
+    text: Unzip this tech pouch and its pockets fan out like origami.
+    basis: ours
+    decided: '2027-01-02'
+    source: peak-design-tech-pouch-2l
+variants:
+  - id: peak-design-tech-pouch-2l-versa-shell
+    name: Tech Pouch 2L
+    page: peak-design-tech-pouch-2l
+    link:
+      url: https://www.peakdesign.com/global/products/tech-pouch
+      kind: product-page
+      affiliate_url: null
+    fabric:
+      shell:
+        - peak-design-versa-shell-400d-nylon
+      shell_as_written: 100% recycled Weatherproof 400D nylon Versa Shell™
+    volume_l: 2
+    weight_g: 288
+    dims_cm:
+      h: 15
+      w: 24
+      d: 10
+    as_written:
+      weight: 288g (10.2 oz)
+      volume: 2L
+      dims: 24cm x 15cm x 10cm (9.5" x 6" x 4")
+    units:
+      weight:
+        metric:
+          g: 288
+          from: maker
+        imperial:
+          lb: 0.64
+          shown: 10.2 oz
+          from: maker
+      dims:
+        metric:
+          cm:
+            - 15
+            - 24
+            - 10
+          from: maker
+        imperial:
+          in:
+            - 6
+            - 9.5
+            - 4
+          from: maker
+    price:
+      amount: 59.95
+      currency: USD
+      seller: peak-design
+    colourways:
+      - name: Black
+      - name: Eclipse
+      - name: Charcoal
+      - name: Ocean
+      - name: Kelp
+    warranty: Peak Design's lifetime guarantee covers manufacturing defects and failures that stop a product working.
+    checks:
+      - date: '2027-01-01'
+        source: peak-design-tech-pouch-2l
+        basis: page
+        method: Maker product page, US prices
+        fields:
+          - name
+          - fabric.shell
+          - volume_l
+          - weight_g
+          - dims_cm
+          - price
+          - colourways
+        note: Size Regular. The maker prints width, height, depth; reordered.
+      - date: '2026-12-23'
+        source: peak-design-warranty
+        basis: page
+        method: Maker warranty page
+        fields:
+          - warranty
+    card:
+      opens:
+        value: clamshell
+        words: Clamshell
+        basis: page
+        source: peak-design-tech-pouch-2l
+        read: '2027-01-01'
+        quote: clamshell-style opening
+      laptop_access: null
+      laptop_fits: null
+      zips:
+        - words: '#8 UltraZip zips'
+          basis: page
+          source: peak-design-tech-pouch-2l
+          read: '2027-01-01'
+          quote: 'Super-durable #8 UltraZip with abrasion-resistant UHMPE thread'
+      max_load: null
+      hip_belt: null
+      load_lifters: null
+      frame_sheet: null
+      bottle_pockets: null
+      hidden_pocket: null
+      luggage_pass_through: null
+features:
+  - id: peak-design-tech-pouch-2l-feature-1
+    text: The outside zip pocket has a cable pass-through for charging a device.
+    scope: design
+    status: approved
+    sources:
+      - peak-design-tech-pouch-2l
+    applies_to:
+      - peak-design-tech-pouch-2l-versa-shell
+  - id: peak-design-tech-pouch-2l-feature-2
+    text: Elastic loops inside hold pens, knives, SD cards and batteries within reach.
+    scope: design
+    status: approved
+    sources:
+      - peak-design-tech-pouch-2l
+    applies_to:
+      - peak-design-tech-pouch-2l-versa-shell
+  - id: peak-design-tech-pouch-2l-feature-3
+    text: The loops on the back take a carry strap, sold separately.
+    scope: design
+    status: approved
+    sources:
+      - peak-design-tech-pouch-2l
+    applies_to:
+      - peak-design-tech-pouch-2l-versa-shell
+claims:
+  - id: peak-design-tech-pouch-2l-pro-1
+    kind: pro
+    text: Cables, chargers and memory cards are easy to sort and quick to find.
+    voice: reviewers
+    support: seven reviews
+    scope: design
+    basis: review
+    sources:
+      - review-rewind-peak-design-tech-pouch-2l
+      - widescenes-peak-design-tech-pouch-2l
+      - pack-hacker-peak-design-tech-pouch-2l
+      - shuttermuse-peak-design-tech-pouch-2l
+      - ally-travels-video-peak-design-tech-pouch-2l
+      - fstoppers-peak-design-tech-pouch-2l
+      - shotkit-peak-design-tech-pouch-2l
+    observed_on:
+      - peak-design-tech-pouch-2l-versa-shell
+    status: approved
+    source_notes:
+      - source: review-rewind-peak-design-tech-pouch-2l
+        version: Today’s pouch in Black, item BTP-BK-3
+        about: Used daily for two years. Shop links earn the site money.
+      - source: widescenes-peak-design-tech-pouch-2l
+        version: The 2L in Black; a sample from Peak Design
+        about: Taken on a trip of three and a half weeks. Updated in May 2026. Shop links earn the site money.
+      - source: pack-hacker-peak-design-tech-pouch-2l
+        version: Older 200D pouch, 2L
+        about: Two months of testing. Shop links earn the site money.
+      - source: shuttermuse-peak-design-tech-pouch-2l
+        version: Older 200D pouch, 2L
+        about: Updated in December 2025. Shop links earn the site money.
+      - source: ally-travels-video-peak-design-tech-pouch-2l
+        version: Older 200D pouch
+        about: A film after about three years of use. Bought or sample not stated. No time in the film was noted for the quoted
+          words. Shop links earn the site money.
+      - source: fstoppers-peak-design-tech-pouch-2l
+        version: The 2L; fabric not stated
+        about: Bought, and used for a few years. Shop links earn the site money.
+      - source: shotkit-peak-design-tech-pouch-2l
+        version: Older 200D pouch, 2L
+        about: Updated in December 2022. Bought or sample not stated. Shop links earn the site money.
+    evidence:
+      status: supported
+      note: The Review Rewind had today’s 400D pouch. WideScenes describes today’s, and had a sample. Pack Hacker, Shutter
+        Muse, Ally Travels and Shotkit had the older 200D one; Fstoppers doesn’t name the fabric. The maker’s photos show
+        the same pocket layout today. One Mukama buyer praises the compartments, without saying things are quick to find.
+      checked: '2027-01-02'
+      method: Exact wording matched against the research notes of 1 and 2 Jan 2027.
+  - id: peak-design-tech-pouch-2l-pro-2
+    kind: pro
+    text: It can stand upright on a desk.
+    voice: reviewers
+    support: three reviews
+    scope: design
+    basis: review
+    sources:
+      - review-rewind-peak-design-tech-pouch-2l
+      - shuttermuse-peak-design-tech-pouch-2l
+      - shotkit-peak-design-tech-pouch-2l
+    observed_on:
+      - peak-design-tech-pouch-2l-versa-shell
+    status: approved
+    source_notes:
+      - source: review-rewind-peak-design-tech-pouch-2l
+        version: Today’s pouch in Black, item BTP-BK-3
+        about: Used daily for two years. Shop links earn the site money.
+      - source: shuttermuse-peak-design-tech-pouch-2l
+        version: Older 200D pouch, 2L
+        about: Updated in December 2025. Shop links earn the site money.
+      - source: shotkit-peak-design-tech-pouch-2l
+        version: Older 200D pouch, 2L
+        about: Updated in December 2022. Bought or sample not stated. Shop links earn the site money.
+    evidence:
+      status: supported
+      note: The Review Rewind’s is today’s pouch; the other two had the older one. One Mukama buyer finds it struggles to
+        stand unless the things inside are balanced, hence “can”.
+      checked: '2027-01-02'
+      method: Exact wording matched against the research notes of 1 and 2 Jan 2027.
+  - id: peak-design-tech-pouch-2l-pro-3
+    kind: pro
+    text: After years of near-daily use, a Black Versa Shell pouch still had smooth zips and springy elastic.
+    voice: reviewers
+    support: one review
+    scope: material
+    basis: review
+    sources:
+      - review-rewind-peak-design-tech-pouch-2l
+    observed_on:
+      - peak-design-tech-pouch-2l-versa-shell
+    status: approved
+    source_notes:
+      - source: review-rewind-peak-design-tech-pouch-2l
+        version: Today’s pouch in Black, item BTP-BK-3
+        about: Used daily for two years. Shop links earn the site money.
+    evidence:
+      status: supported
+      note: Today’s 2L in Black. Ally Travels, Fstoppers and Half Half Travel report lasting zips or little wear on older
+        or unnamed versions, and say nothing of the elastic.
+      checked: '2027-01-02'
+      method: Exact wording matched against the research notes of 1 and 2 Jan 2027.
+  - id: peak-design-tech-pouch-2l-con-1
+    kind: con
+    text: The Versa Shell pouch takes up almost as much room half-empty as it does full.
+    voice: reviewers
+    support: four reviews
+    scope: design
+    basis: review
+    sources:
+      - review-rewind-peak-design-tech-pouch-2l
+      - pack-hacker-peak-design-tech-pouch-2l
+      - shuttermuse-peak-design-tech-pouch-2l
+      - shotkit-peak-design-tech-pouch-2l
+    observed_on:
+      - peak-design-tech-pouch-2l-versa-shell
+    status: approved
+    source_notes:
+      - source: review-rewind-peak-design-tech-pouch-2l
+        version: Today’s pouch in Black, item BTP-BK-3
+        about: Used daily for two years. Shop links earn the site money.
+      - source: pack-hacker-peak-design-tech-pouch-2l
+        version: Older 200D pouch, 2L
+        about: Two months of testing. Shop links earn the site money.
+      - source: shuttermuse-peak-design-tech-pouch-2l
+        version: Older 200D pouch, 2L
+        about: Updated in December 2025. Shop links earn the site money.
+      - source: shotkit-peak-design-tech-pouch-2l
+        version: Older 200D pouch, 2L
+        about: Updated in December 2022. Bought or sample not stated. Shop links earn the site money.
+    evidence:
+      status: supported
+      note: The first is today’s Versa Shell pouch; the other three are the older one. WideScenes calls the shell rigid, with
+        no verdict on space. No test of the Coyote version.
+      checked: '2027-01-02'
+      method: Exact wording matched against the research notes of 1 and 2 Jan 2027.
+  - id: peak-design-tech-pouch-2l-con-2
+    kind: con
+    text: The grab handles sit close to the pouch and can be hard to get hold of.
+    voice: reviewers
+    support: two reviews and one owner review
+    scope: design
+    basis: review
+    sources:
+      - review-rewind-peak-design-tech-pouch-2l
+      - pack-hacker-peak-design-tech-pouch-2l
+      - mukama-owners-peak-design-tech-pouch-2l
+    observed_on:
+      - peak-design-tech-pouch-2l-versa-shell
+    status: approved
+    source_notes:
+      - source: review-rewind-peak-design-tech-pouch-2l
+        version: Today’s pouch in Black, item BTP-BK-3
+        about: Used daily for two years. Shop links earn the site money.
+      - source: pack-hacker-peak-design-tech-pouch-2l
+        version: Older 200D pouch, 2L
+        about: Two months of testing. Shop links earn the site money.
+      - source: mukama-owners-peak-design-tech-pouch-2l
+        version: The 2L; fabric not stated
+        about: One buyer of this size. The shop’s page lists the Small separately.
+    evidence:
+      status: supported
+      note: The Review Rewind’s is today’s pouch. WideScenes finds the front and back handles useful when opening it, and
+        Shotkit likes the larger handle, hence “can”.
+      checked: '2027-01-02'
+      method: Exact wording matched against the research notes of 1 and 2 Jan 2027.
+  - id: peak-design-tech-pouch-2l-con-3
+    kind: con
+    text: The main zip has a single pull and starts at the bottom edge.
+    voice: reviewers
+    support: two reviews, one on the pull and one on the bottom edge
+    scope: design
+    basis: review
+    sources:
+      - review-rewind-peak-design-tech-pouch-2l
+      - widescenes-peak-design-tech-pouch-2l
+    observed_on:
+      - peak-design-tech-pouch-2l-versa-shell
+    status: approved
+    source_notes:
+      - source: review-rewind-peak-design-tech-pouch-2l
+        version: Today’s pouch in Black, item BTP-BK-3
+        about: Used daily for two years. Shop links earn the site money.
+      - source: widescenes-peak-design-tech-pouch-2l
+        version: The 2L in Black; a sample from Peak Design
+        about: Taken on a trip of three and a half weeks. Updated in May 2026. Shop links earn the site money.
+    evidence:
+      status: supported
+      note: The maker’s photos show both today. WideScenes thinks one pull is enough. Pack Hacker wished for two on the older
+        pouch.
+      checked: '2027-01-02'
+      method: Exact wording matched against the research notes of 1 and 2 Jan 2027.

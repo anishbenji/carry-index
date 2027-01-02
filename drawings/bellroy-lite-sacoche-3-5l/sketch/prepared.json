@@ -1,0 +1,20 @@
+{
+  "bellroy-lite-sacoche-3-5l-sketch-back.svg": {
+    "raw": "72c06ffa6788c7588c1278af0feacebc40aeebc5ae5cddb59787f839693180eb",
+    "frame": [38, 47, 833, 551],
+    "grid": 1,
+    "file": "59b31c0115f0d396cf8bc04a7b7098e176324cb271bc6660bb990dd584f7630d"
+  },
+  "bellroy-lite-sacoche-3-5l-sketch-front.svg": {
+    "raw": "ffbc99c333b19a57786768e797d78e2984b2de7cdb5ba89448dcae1e0e562a7a",
+    "frame": [98, 675, 407, 273],
+    "grid": 1,
+    "file": "061594d1ee1e86d5343d7e7951214553b93961a95efaa19173b2c146e0caaae4"
+  },
+  "bellroy-lite-sacoche-3-5l-sketch-iso.svg": {
+    "raw": "64697b2a09711ad0f265a4360608ae08f6762f49c9b0b7d9b2825f79fbcb5e72",
+    "frame": [65, 57, 941, 680],
+    "grid": 1,
+    "file": "b9002e4482a33c53b3f8470c3ba53c0dbea96e08ad510c8dbdef2d20d936be0c"
+  }
+}

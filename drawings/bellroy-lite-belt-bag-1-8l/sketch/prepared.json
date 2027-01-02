@@ -1,0 +1,26 @@
+{
+  "bellroy-lite-belt-bag-1-8l-sketch-back.svg": {
+    "raw": "48f8c2846919b8ed6e479e0db5c7e79bb2013349b7af71fb1459afd84cad7ee7",
+    "frame": [53, 77, 859, 619],
+    "grid": 1,
+    "file": "01d2a683d72fd9199cddd50960636c91f22e66c692f3040d4f8a3f672153e13a"
+  },
+  "bellroy-lite-belt-bag-1-8l-sketch-front.svg": {
+    "raw": "b1d38d8cb10c879ed16cbb4968ed0a51a254e2e489ebf75f4cf7f88e4b6e7437",
+    "frame": [25, 29, 983, 370],
+    "grid": 1,
+    "file": "8b3f0a8b2dc4b17191dd7c8593bbfe5649f5629060b82a783cadb2543694dd63"
+  },
+  "bellroy-lite-belt-bag-1-8l-sketch-iso.svg": {
+    "raw": "f92357dba99e2e2a36176c01fbcabf68f19f25131e694c0546ac92867b756459",
+    "frame": [78, 61, 727, 433],
+    "grid": 1,
+    "file": "348fb2290e68d6be76296bdbb504bb127eed79b66fb09defe127dcdb7ce66b2f"
+  },
+  "bellroy-lite-belt-bag-1-8l-sketch-open.svg": {
+    "raw": "b9094c54d79dc7a17eab61072938776de68cdf3460866e71eb93d49566320dc7",
+    "frame": [12, 160, 1300, 858],
+    "grid": 1,
+    "file": "286860fd2be898be76d7914b4b060748c8b9e77f948e97914a8f73283de8988f"
+  }
+}

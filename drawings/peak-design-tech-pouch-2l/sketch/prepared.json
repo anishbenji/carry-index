@@ -1,0 +1,32 @@
+{
+  "peak-design-tech-pouch-2l-sketch-back.svg": {
+    "raw": "fb804c8a19ae00c6d31ff366a6c9a6a9011f5ee6df700de12c21e2cc19152d5e",
+    "frame": [42, 233, 961, 507],
+    "grid": 1,
+    "file": "97b95b35b89a3ce7d4a2c46eb882042fd428b047f978e9c49699a38a078352f9"
+  },
+  "peak-design-tech-pouch-2l-sketch-front.svg": {
+    "raw": "6b9771b57435752dc506e080984e8796238853f8f81e5402b318cc0bd5d1ff41",
+    "frame": [-7, 219, 924, 499],
+    "grid": 1,
+    "file": "dda526cd594fcff4b28a10bb21b47173cea3e22a8d17404542eeb10d5f6aeb53"
+  },
+  "peak-design-tech-pouch-2l-sketch-iso.svg": {
+    "raw": "95848ca2c5727485f1afa97b3dde3bb3f9e80e915c350348ddc990128b5d6da8",
+    "frame": [81, 249, 778, 556],
+    "grid": 1,
+    "file": "198907e3aaf4974b04a17e121720b8b086fe0c313dd4b24730a9f5be6a4a35d5"
+  },
+  "peak-design-tech-pouch-2l-sketch-open.svg": {
+    "raw": "a60eebc3c5425e19cee212c982196f7f739e6611bc7ec19eff6e0514fda0a6de",
+    "frame": [-11, 18, 1002, 919],
+    "grid": 1,
+    "file": "35eb9148e0688a51bc8a60846134e7d1aab451d87af48183cb09ea7c92d97e38"
+  },
+  "peak-design-tech-pouch-2l-sketch-side.svg": {
+    "raw": "ea7c2237c9a63b507d66838ed09a3da61a36e788b0f4a9978493cb611953c605",
+    "frame": [253, 247, 495, 569],
+    "grid": 1,
+    "file": "15fb9724973d5e1711a836b76d375ab4a1d99a4054b886db4ed47830a162e903"
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "bellroy-toiletry-kit-1-8l-sketch-front.svg": {
+    "raw": "f3956d3ff98d1ba4452e4e684b71854e9f531426c8257c1e0ec27a0b57ba97d7",
+    "frame": [48, 302, 810, 373],
+    "grid": 1,
+    "file": "b00a052a2a5bbf151351942b7caaf66daacea3a2409d75f234870a576ed44fad"
+  },
+  "bellroy-toiletry-kit-1-8l-sketch-iso.svg": {
+    "raw": "c8c569e3356816c1bb5f5bf2254aa69b10ef5885086caa71362851409f5f9a9a",
+    "frame": [45, 234, 860, 620],
+    "grid": 1,
+    "file": "52103486471820c8202833e11c93b0d66bf5e5c82ff2ba20c46a570069990c7b"
+  },
+  "bellroy-toiletry-kit-1-8l-sketch-open-2.svg": {
+    "raw": "45ce121a65432ce1eb227ffdc520f9c7456568ad2f289f28eca9b6bafad90560",
+    "frame": [104, 111, 768, 799],
+    "grid": 1,
+    "file": "83420df6f1da8cd2be1ce9083ab2fbbc0530491ef4de568b3ab62aed59c0c46a"
+  },
+  "bellroy-toiletry-kit-1-8l-sketch-open.svg": {
+    "raw": "8a964e88deae497fe1011198a8fb2fc7f53c816f3163d29c7efcfc46586a3a89",
+    "frame": [163, 97, 659, 807],
+    "grid": 1,
+    "file": "9b714690f51c83a676020f761b2de5227fa1414b986c8fc5ad8ca36db0d3a3e0"
+  },
+  "bellroy-toiletry-kit-1-8l-sketch-side.svg": {
+    "raw": "d9a391b99a0708aa1cadca5dc0049b803d3e5fd66bd245fc10acfc291eeb9da1",
+    "frame": [287, 246, 412, 602],
+    "grid": 1,
+    "file": "98da808e60163073edb386f06bc2be4225a194ac3467b6115abbee52b9799d93"
+  }
+}

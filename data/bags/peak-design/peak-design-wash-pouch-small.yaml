@@ -1,0 +1,301 @@
+model:
+  id: peak-design-wash-pouch-small
+  brand: peak-design
+  label: Small Wash Pouch
+  family: Wash Pouch
+  category: dopp-kit
+  carry_modes:
+    - hand
+  use:
+    - travel
+  build_class: structured
+  drawings:
+    - file: drawings/peak-design-wash-pouch-small/sketch/peak-design-wash-pouch-small-sketch-front.svg
+      kind: drawing
+      view: front
+      shows_variant: peak-design-wash-pouch-small-versa-shell
+      credit: Carry Journal
+      permission: own
+    - file: drawings/peak-design-wash-pouch-small/sketch/peak-design-wash-pouch-small-sketch-side.svg
+      kind: drawing
+      view: side
+      shows_variant: peak-design-wash-pouch-small-versa-shell
+      credit: Carry Journal
+      permission: own
+    - file: drawings/peak-design-wash-pouch-small/sketch/peak-design-wash-pouch-small-sketch-iso.svg
+      kind: drawing
+      view: three-quarter
+      shows_variant: peak-design-wash-pouch-small-versa-shell
+      credit: Carry Journal
+      permission: own
+    - file: drawings/peak-design-wash-pouch-small/sketch/peak-design-wash-pouch-small-sketch-back.svg
+      kind: drawing
+      view: back
+      shows_variant: peak-design-wash-pouch-small-versa-shell
+      credit: Carry Journal
+      permission: own
+    - file: drawings/peak-design-wash-pouch-small/sketch/peak-design-wash-pouch-small-sketch-open.svg
+      kind: drawing
+      view: open
+      label: Main compartment
+      shows_variant: peak-design-wash-pouch-small-versa-shell
+      credit: Carry Journal
+      permission: own
+  photos: []
+  reviews: []
+  pitch:
+    text: This little hanging wash bag has mesh dividers that stretch into an X as it opens.
+    basis: ours
+    decided: '2027-01-02'
+    source: peak-design-wash-pouch-small
+variants:
+  - id: peak-design-wash-pouch-small-versa-shell
+    name: Small Wash Pouch
+    page: peak-design-wash-pouch-small
+    link:
+      url: https://www.peakdesign.com/global/products/wash-pouch
+      kind: product-page
+      affiliate_url: null
+    fabric:
+      shell:
+        - peak-design-versa-shell-200d-nylon
+      shell_as_written: 100% recycled Weatherproof 200D nylon Versa Shell™ exterior
+      lining: High-visibility grey nylon/polyester interior
+    volume_l: 1
+    weight_g: 176
+    dims_cm:
+      h: 13
+      w: 26
+      d: 10
+    as_written:
+      weight: 176g (6.2oz)
+      volume: 1L
+      dims: 26cm x 10cm x 13cm (10.2" x 3.9" x 5.1")
+    units:
+      weight:
+        metric:
+          g: 176
+          from: maker
+        imperial:
+          lb: 0.39
+          shown: 6.2 oz
+          from: maker
+      dims:
+        metric:
+          cm:
+            - 13
+            - 26
+            - 10
+          from: maker
+        imperial:
+          in:
+            - 5.1
+            - 10.2
+            - 3.9
+          from: maker
+    price:
+      amount: 49.95
+      currency: USD
+      seller: peak-design
+    colourways:
+      - name: Black
+      - name: Eclipse
+      - name: Ocean
+    warranty: Peak Design's lifetime guarantee covers manufacturing defects and failures that stop a product working.
+    checks:
+      - date: '2027-01-01'
+        source: peak-design-wash-pouch-small
+        basis: page
+        method: Maker product page, US prices
+        fields:
+          - name
+          - fabric.shell
+          - volume_l
+          - weight_g
+          - dims_cm
+          - price
+          - colourways
+          - fabric.lining
+        note: Size Small. The maker prints width, depth, height; reordered.
+      - date: '2027-01-02'
+        source: peak-design-wash-pouch-small
+        basis: page
+        method: Maker product page, Small in Black, read in a normal browser
+        fields:
+          - price
+      - date: '2026-12-23'
+        source: peak-design-warranty
+        basis: page
+        method: Maker warranty page
+        fields:
+          - warranty
+    card:
+      opens: null
+      laptop_access: null
+      laptop_fits: null
+      zips:
+        - words: '#8 UltraZip zips'
+          basis: page
+          source: peak-design-wash-pouch-small
+          read: '2027-01-01'
+          quote: 'Super-durable #8 UltraZip with abrasion-resistant UHMPE thread'
+      max_load: null
+      hip_belt: null
+      load_lifters: null
+      frame_sheet: null
+      bottle_pockets: null
+      hidden_pocket: null
+      luggage_pass_through: null
+features:
+  - id: peak-design-wash-pouch-small-feature-1
+    text: The pockets turn inside out for cleaning.
+    scope: design
+    status: approved
+    sources:
+      - peak-design-wash-pouch-small
+    applies_to:
+      - peak-design-wash-pouch-small-versa-shell
+  - id: peak-design-wash-pouch-small-feature-2
+    text: A zip pocket and a magnetic toothbrush pocket keep things shut away.
+    scope: design
+    status: approved
+    sources:
+      - peak-design-wash-pouch-small
+    applies_to:
+      - peak-design-wash-pouch-small-versa-shell
+  - id: peak-design-wash-pouch-small-feature-3
+    text: The fold across the front doubles as a handle.
+    scope: design
+    status: approved
+    sources:
+      - peak-design-wash-pouch-small
+    applies_to:
+      - peak-design-wash-pouch-small-versa-shell
+claims:
+  - id: peak-design-wash-pouch-small-pro-1
+    kind: pro
+    text: It suits short trips.
+    voice: owners
+    support: one owner review
+    scope: design
+    basis: owner-reports
+    sources:
+      - zappos-owners-peak-design-wash-pouch-small
+    observed_on: []
+    status: approved
+    source_notes:
+      - source: zappos-owners-peak-design-wash-pouch-small
+        version: The Small; colour not stated
+        about: A buyer’s review of 20 Mar 2024, from Peak Design’s own shop.
+    evidence:
+      status: supported
+      note: The buyer has both sizes. The other reviews on that page don’t name a size, so none is used. nitpacker liked it
+        with fewer things in it, without naming a length of trip.
+      checked: '2027-01-02'
+      method: Exact wording matched against the research notes of 1 and 2 Jan 2027.
+  - id: peak-design-wash-pouch-small-pro-2
+    kind: pro
+    text: Hung on a towel rail, it works as a little bathroom shelf.
+    voice: reviewers
+    support: one review
+    scope: design
+    basis: review
+    sources:
+      - pack-hacker-peak-design-wash-pouch-small
+    observed_on:
+      - peak-design-wash-pouch-small-versa-shell
+    status: approved
+    source_notes:
+      - source: pack-hacker-peak-design-wash-pouch-small
+        version: Black
+        about: Two weeks of testing. Shop links earn the site money.
+    evidence:
+      status: supported
+      note: One reviewer, the Small.
+      checked: '2027-01-02'
+      method: Exact wording matched against the research notes of 1 and 2 Jan 2027.
+  - id: peak-design-wash-pouch-small-pro-3
+    kind: pro
+    text: It can sit open on the counter.
+    voice: reviewers
+    support: one video review
+    scope: design
+    basis: review
+    sources:
+      - nitpacker-video-toiletry-bag-guide
+    observed_on:
+      - peak-design-wash-pouch-small-versa-shell
+    status: approved
+    source_notes:
+      - source: nitpacker-video-toiletry-bag-guide
+        version: The Small, probably in Sage, a colour no longer listed
+        about: The wash bag the reviewer has used the most.
+    evidence:
+      status: supported
+      note: Said at 07:03 to 07:10. nitpacker doesn’t say how full it was; the maker’s photos show it standing open.
+      checked: '2027-01-02'
+      method: Exact wording matched against the research notes of 1 and 2 Jan 2027.
+  - id: peak-design-wash-pouch-small-con-1
+    kind: con
+    text: Packed tight, it can wobble on a counter.
+    voice: reviewers
+    support: one review
+    scope: design
+    basis: review
+    sources:
+      - pack-hacker-peak-design-wash-pouch-small
+    observed_on:
+      - peak-design-wash-pouch-small-versa-shell
+    status: approved
+    source_notes:
+      - source: pack-hacker-peak-design-wash-pouch-small
+        version: Black
+        about: Two weeks of testing. Shop links earn the site money.
+    evidence:
+      status: supported
+      note: The reviewer puts it down to the rounded base.
+      checked: '2027-01-02'
+      method: Exact wording matched against the research notes of 1 and 2 Jan 2027.
+  - id: peak-design-wash-pouch-small-con-2
+    kind: con
+    text: A hard knock can shake loose things out while it hangs open.
+    voice: reviewers
+    support: one review
+    scope: design
+    basis: review
+    sources:
+      - pack-hacker-peak-design-wash-pouch-small
+    observed_on:
+      - peak-design-wash-pouch-small-versa-shell
+    status: approved
+    source_notes:
+      - source: pack-hacker-peak-design-wash-pouch-small
+        version: Black
+        about: Two weeks of testing. Shop links earn the site money.
+    evidence:
+      status: supported
+      note: The review adds that it isn’t frequent.
+      checked: '2027-01-02'
+      method: Exact wording matched against the research notes of 1 and 2 Jan 2027.
+  - id: peak-design-wash-pouch-small-con-3
+    kind: con
+    text: Once you pack more than the basics, it takes up a lot of room for what it holds.
+    voice: reviewers
+    support: one review
+    scope: design
+    basis: review
+    sources:
+      - nitpacker-video-toiletry-bag-guide
+    observed_on:
+      - peak-design-wash-pouch-small-versa-shell
+    status: approved
+    source_notes:
+      - source: nitpacker-video-toiletry-bag-guide
+        version: The Small, probably in Sage, a colour no longer listed
+        about: The wash bag the reviewer has used the most.
+    evidence:
+      status: supported
+      note: Said at 07:57 to 08:27. The Small, probably in Sage, after long use. With fewer things in it, the reviewer could
+        squash it down.
+      checked: '2027-01-02'
+      method: Exact wording matched against the research notes of 1 and 2 Jan 2027.
