@@ -4660,5 +4660,510 @@
   "checked": "2027-01-01",
   "status": "verified",
   "by": "manual (Chrome reading)"
+ },
+ {
+  "name": "GOL Linhas Aéreas",
+  "region": [
+   "South America"
+  ],
+  "carryOn": {
+   "dims_cm": [
+    55,
+    35,
+    25
+   ],
+   "linear_cm": null,
+   "weight_kg": 12,
+   "units": {
+    "printed": {
+     "d": [
+      "metric"
+     ],
+     "l": null,
+     "kg": [
+      "metric"
+     ]
+    },
+    "d_in": [
+     21.7,
+     13.8,
+     9.8
+    ],
+    "l_in": null,
+    "lb": 26.5,
+    "converted": [
+     "d_in",
+     "lb"
+    ],
+    "read": "2026-11-15",
+    "from": "page"
+   }
+  },
+  "personal": {
+   "dims_cm": [
+    43,
+    32,
+    22
+   ],
+   "linear_cm": null,
+   "weight_kg": 10,
+   "underSeatOnly": false,
+   "allowed": true,
+   "units": {
+    "printed": {
+     "d": [
+      "metric"
+     ],
+     "l": null,
+     "kg": [
+      "metric"
+     ]
+    },
+    "d_in": [
+     16.9,
+     12.6,
+     8.7
+    ],
+    "l_in": null,
+    "lb": 22,
+    "converted": [
+     "d_in",
+     "lb"
+    ],
+    "read": "2026-11-15",
+    "from": "page"
+   }
+  },
+  "combined_kg": null,
+  "fareNote": "Hand-baggage tab of GOL's baggage page (Portuguese). Small suitcase 55 x 35 x 25 cm up to 12 kg for tickets issued from 14 Oct 2025, except the Basic fare (before that, 10 kg); bag or backpack under the seat 43 x 32 x 22 cm, up to 10 kg.",
+  "source": "https://www.voegol.com.br/informacoes/bagagem",
+  "quote": "1 Bolsa ou mochila de até 10 kg: deve ser acomodada abaixo do assento à frente ... 32 cm de altura, 43 cm de largura e 22 cm de profundidade ... 1 Mala pequena de até 12 kg: para emissões a partir de 14/10/2025, exceto passagens emitidas com a tarifa Basic ... 55 cm de altura, 35 cm de largura e 25 cm de profundidade, incluindo as rodas",
+  "checked": "2027-01-02",
+  "status": "verified",
+  "by": "manual (Chrome reading)"
+ },
+ {
+  "name": "Jet2",
+  "region": [
+   "Europe"
+  ],
+  "carryOn": {
+   "dims_cm": [
+    56,
+    45,
+    25
+   ],
+   "linear_cm": null,
+   "weight_kg": 10,
+   "units": {
+    "printed": {
+     "d": [
+      "metric"
+     ],
+     "l": null,
+     "kg": [
+      "metric"
+     ]
+    },
+    "d_in": [
+     22,
+     17.7,
+     9.8
+    ],
+    "l_in": null,
+    "lb": 22,
+    "converted": [
+     "d_in",
+     "lb"
+    ],
+    "read": "2026-11-15",
+    "from": "page"
+   }
+  },
+  "personal": {
+   "dims_cm": [
+    40,
+    30,
+    20
+   ],
+   "linear_cm": null,
+   "weight_kg": null,
+   "underSeatOnly": false,
+   "allowed": true,
+   "units": {
+    "printed": {
+     "d": [
+      "metric"
+     ],
+     "l": null,
+     "kg": null
+    },
+    "d_in": [
+     15.7,
+     11.8,
+     7.9
+    ],
+    "l_in": null,
+    "lb": null,
+    "converted": [
+     "d_in"
+    ],
+    "read": "2026-11-15",
+    "from": "page"
+   }
+  },
+  "combined_kg": null,
+  "fareNote": "Personal item is 40x30x20 cm now (file had 40x30x15). Carry-on and 10 kg confirmed. No personal weight limit.",
+  "source": "https://www.jet2.com/en/baggage",
+  "quote": "must be no larger than 56cm x 45cm x 25cm (including wheels and handles). ... it weighs no more than 10kg. ... Small personal item ... doesn't exceed 40 x 30 x 20cm in size ... can be placed underneath the seat in front of you.",
+  "checked": "2027-01-02",
+  "status": "verified",
+  "by": "manual (Chrome reading)"
+ },
+ {
+  "name": "S7",
+  "region": [
+   "Asia",
+   "Europe"
+  ],
+  "carryOn": {
+   "dims_cm": [
+    55,
+    40,
+    23
+   ],
+   "linear_cm": null,
+   "weight_kg": 10,
+   "units": {
+    "printed": {
+     "d": [
+      "metric"
+     ],
+     "l": null,
+     "kg": [
+      "metric"
+     ]
+    },
+    "d_in": [
+     21.7,
+     15.7,
+     9.1
+    ],
+    "l_in": null,
+    "lb": 22,
+    "converted": [
+     "d_in",
+     "lb"
+    ],
+    "read": "2026-11-15",
+    "from": "page"
+   }
+  },
+  "personal": {
+   "dims_cm": null,
+   "linear_cm": 75,
+   "weight_kg": 5,
+   "underSeatOnly": false,
+   "allowed": true,
+   "units": {
+    "printed": {
+     "d": null,
+     "l": [
+      "metric"
+     ],
+     "kg": [
+      "metric"
+     ]
+    },
+    "d_in": null,
+    "l_in": 29.5,
+    "lb": 11,
+    "converted": [
+     "l_in",
+     "lb"
+    ],
+    "read": "2026-11-15",
+    "from": "page"
+   }
+  },
+  "combined_kg": null,
+  "fareNote": "Carry-on 55 x 40 x 23 cm, 10 kg in Economy on all three Economy fares. A handbag, briefcase or backpack up to 5 kg and 75 cm (L+W+H) goes in addition. The file had the personal item as under-seat only; it now has the 75 cm total.",
+  "source": "https://www.s7.ru/en/pages/bagazh/hand-luggage/",
+  "quote": "In Economy Class — up to 10 kg, up to 55x40x23 cm in size ... Compact personal items can be taken into the cabin in addition to your carry-on baggage allowance. However, their weight must not exceed 5 kg, and their total length, width, and height must not exceed 75 cm.",
+  "checked": "2027-01-02",
+  "status": "verified",
+  "by": "manual (Chrome reading)"
+ },
+ {
+  "name": "Shandong Airlines",
+  "region": [
+   "Asia"
+  ],
+  "carryOn": {
+   "dims_cm": [
+    55,
+    40,
+    20
+   ],
+   "linear_cm": null,
+   "weight_kg": 5,
+   "units": {
+    "printed": {
+     "d": [
+      "metric",
+      "imperial"
+     ],
+     "l": null,
+     "kg": [
+      "metric",
+      "imperial"
+     ]
+    },
+    "d_in": [
+     22,
+     16,
+     8
+    ],
+    "l_in": null,
+    "lb": 11,
+    "converted": [],
+    "read": "2026-11-15",
+    "from": "page"
+   }
+  },
+  "personal": {
+   "dims_cm": null,
+   "linear_cm": null,
+   "weight_kg": null,
+   "underSeatOnly": true,
+   "allowed": true,
+   "units": {
+    "printed": {
+     "d": null,
+     "l": null,
+     "kg": null
+    },
+    "d_in": null,
+    "l_in": null,
+    "lb": null,
+    "converted": [],
+    "read": "2026-11-15",
+    "from": "page"
+   }
+  },
+  "combined_kg": null,
+  "fareNote": "Paraphrase-level quote from fetch summary (PDF).",
+  "source": "https://www.sda.cn/uploads/2/BaggageService.pdf",
+  "quote": "Economy class: one unchecked bag, weighing no more than 5KG (11 pounds). ... must not exceed 55cm (22 inches), 40cm (16 inches), or 20cm (8 inches) ... each passenger can also carry one personal belonging that can be placed under the passenger's front seat for free.",
+  "checked": "2027-01-02",
+  "status": "verified",
+  "by": "manual (Chrome reading)"
+ },
+ {
+  "name": "Juneyao Airlines",
+  "region": [
+   "Asia"
+  ],
+  "carryOn": {
+   "dims_cm": [
+    55,
+    40,
+    20
+   ],
+   "linear_cm": 115,
+   "weight_kg": 5,
+   "units": {
+    "printed": {
+     "d": [
+      "metric",
+      "imperial"
+     ],
+     "l": [
+      "metric",
+      "imperial"
+     ],
+     "kg": [
+      "metric",
+      "imperial"
+     ]
+    },
+    "d_in": [
+     22,
+     16,
+     8
+    ],
+    "l_in": 46,
+    "lb": 11,
+    "converted": [],
+    "read": "2026-11-15",
+    "from": "page"
+   }
+  },
+  "personal": {
+   "dims_cm": null,
+   "linear_cm": null,
+   "weight_kg": null,
+   "underSeatOnly": false,
+   "allowed": false,
+   "units": {
+    "printed": {
+     "d": null,
+     "l": null,
+     "kg": null
+    },
+    "d_in": null,
+    "l_in": null,
+    "lb": null,
+    "converted": [],
+    "read": "2026-11-15",
+    "from": "page"
+   }
+  },
+  "combined_kg": null,
+  "fareNote": "Weight is 5 kg / 11 lb (file had 10 kg). Dims confirmed. Page mentions no personal item, only one piece; recorded allowed=false per page silence.",
+  "source": "https://global.juneyaoair.com/carryOnBaggage",
+  "quote": "each economy class passenger is allowed to carry one piece of non-checked baggage. ... ≤ 5KG (or 11LB) ... A≤55CM (22 inches), B≤40CM (16 inches), C≤20CM (8 inches) ... A+B+C≤115CM（46 inches）",
+  "checked": "2027-01-02",
+  "status": "verified",
+  "by": "manual (Chrome reading)"
+ },
+ {
+  "name": "Lion Air",
+  "region": [
+   "Asia"
+  ],
+  "carryOn": {
+   "dims_cm": [
+    40,
+    30,
+    20
+   ],
+   "linear_cm": null,
+   "weight_kg": 7,
+   "units": {
+    "printed": {
+     "d": [
+      "metric"
+     ],
+     "l": null,
+     "kg": [
+      "metric"
+     ]
+    },
+    "d_in": [
+     15.7,
+     11.8,
+     7.9
+    ],
+    "l_in": null,
+    "lb": 15.4,
+    "converted": [
+     "d_in",
+     "lb"
+    ],
+    "read": "2026-11-15",
+    "from": "page"
+   }
+  },
+  "personal": {
+   "dims_cm": null,
+   "linear_cm": null,
+   "weight_kg": null,
+   "underSeatOnly": false,
+   "allowed": true,
+   "units": {
+    "printed": {
+     "d": null,
+     "l": null,
+     "kg": null
+    },
+    "d_in": null,
+    "l_in": null,
+    "lb": null,
+    "converted": [],
+    "read": "2026-11-15",
+    "from": "page"
+   }
+  },
+  "combined_kg": null,
+  "fareNote": "Lion Air's terms and conditions give one carry-on and one personal item on Boeing and Airbus. The passage gives no personal-item size or weight.",
+  "source": "https://www.lionair.co.id/en/terms-conditions",
+  "quote": "LION AIR (JT) BOEING AIRBUS 7 KG 40 x 30 x 20 1 piece + 1 Personal items",
+  "checked": "2027-01-02",
+  "status": "verified",
+  "by": "manual (Chrome reading)"
+ },
+ {
+  "name": "jetBlue",
+  "region": [
+   "North America"
+  ],
+  "carryOn": {
+   "dims_cm": [
+    55.88,
+    35.56,
+    22.86
+   ],
+   "linear_cm": null,
+   "weight_kg": "inf",
+   "units": {
+    "printed": {
+     "d": [
+      "metric",
+      "imperial"
+     ],
+     "l": null,
+     "kg": null
+    },
+    "d_in": [
+     22,
+     14,
+     9
+    ],
+    "l_in": null,
+    "lb": null,
+    "converted": [],
+    "read": "2026-11-15",
+    "from": "page"
+   }
+  },
+  "personal": {
+   "dims_cm": [
+    43.2,
+    33,
+    20.32
+   ],
+   "linear_cm": null,
+   "weight_kg": null,
+   "underSeatOnly": false,
+   "allowed": true,
+   "units": {
+    "printed": {
+     "d": [
+      "metric",
+      "imperial"
+     ],
+     "l": null,
+     "kg": null
+    },
+    "d_in": [
+     17,
+     13,
+     8
+    ],
+    "l_in": null,
+    "lb": null,
+    "converted": [],
+    "read": "2026-11-15",
+    "from": "page"
+   }
+  },
+  "combined_kg": null,
+  "fareNote": "Personal item is 17x13x8 in (43.2x33x20.32 cm), not 40x30x20 cm. Carry-on confirmed. Stored baggage-information URL had no content; this help page used. JetBlue states no weight restriction for carry-on bags.",
+  "source": "https://www.jetblue.com/help/carry-on-bags",
+  "quote": "Including wheels and handles, carry-on bags must not exceed 22\" L (55.88 cm) x 14\" W (35.56 cm) x 9\" H (22.86 cm). ... Personal items must not exceed 17\" L (43.2 cm) x 13\" W (33 cm) x 8\" H (20.32 cm). … JetBlue does not currently have a weight restriction for carry-on bags",
+  "checked": "2027-01-02",
+  "status": "verified",
+  "by": "manual (Chrome reading)"
  }
 ]
