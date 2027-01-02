@@ -851,11 +851,17 @@ test("every fabric name linked on a bag page goes to a note the site has, at a s
     const html = await (await request.get(`/bags/${slug}`)).text();
     const cells = [...html.matchAll(/<dt>Fabric<\/dt><dd>(.*?)<\/dd>/g)].map(([cell]) => cell);
     expect(cells.length, slug).toBeGreaterThan(0);
-    const links = [...cells.join("").matchAll(/<a href="([^"]*)"/g)].map(([, href = ""]) => href);
-    for (const href of links) hrefs.add(href);
+    const links = cells.map((cell) => [...cell.matchAll(/<a href="([^"]*)"/g)].map(([, href = ""]) => href));
+    for (const href of links.flat()) hrefs.add(href);
+    // The switch lists the versions in the order of their cells; a bag of one version has no switch.
+    const switched = [...html.matchAll(/ data-version="v-([^"]*)"/g)].map(([, version]) => version);
+    const versions = switched.length > 0 ? switched : bag.builds.map((build) => build.slug);
+    expect(versions, slug).toHaveLength(cells.length);
     // A family's general note is a section the site has too, so a maker's own fabric that lost its maker needs this.
-    const notes = bag.builds.flatMap((build) => soleFabric(bag, build)?.note ?? []);
-    expect(links, slug).toEqual(expect.arrayContaining(notes));
+    for (const build of bag.builds) {
+      const sole = soleFabric(bag, build);
+      if (sole) expect(links[versions.indexOf(build.slug)], build.slug).toEqual(sole.note ? [sole.note] : []);
+    }
   }
   expect(hrefs.size).toBeGreaterThan(0);
   for (const href of hrefs) {
