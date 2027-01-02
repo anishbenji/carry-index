@@ -372,6 +372,59 @@ describe("when the other pages' cards cannot be had", () => {
   });
 });
 
+describe("a numbered list that is printed", () => {
+  const print = (then = () => {}) => {
+    window.dispatchEvent(new Event("beforeprint"));
+    then();
+    window.dispatchEvent(new Event("afterprint"));
+  };
+  const cards = () => [...document.querySelectorAll(".cards > .card")];
+
+  it("holds every card while it prints, then the cards, address and way Back it had", async () => {
+    start();
+    await settle();
+    turnTo(2);
+    const before = [cards(), status(), document.title, location.href, history.length];
+    print(() => {
+      expect(shown()).toEqual(numbers(1, COUNT));
+      expect(cards().every((card) => card.childElementCount > 0)).toBe(true);
+      expect(status()).toBe("30 backpacks");
+      expect(location.href).toBe(before[3]);
+      // A browser can say so again before the same print ends.
+      window.dispatchEvent(new Event("beforeprint"));
+    });
+    expect([cards(), status(), document.title, location.href, history.length]).toEqual(before);
+    turnTo(1);
+    expect(shown()).toEqual(numbers(1, 20));
+  });
+
+  it("asks for nothing while cards are missing, and prints the page on screen", async () => {
+    saveData = true;
+    start();
+    await settle();
+    print(() => expect(shown()).toEqual(numbers(1, 20)));
+    await settle();
+    expect(net.asked).toEqual([]);
+    expect(button("Load 10 more cards")).toBeDefined();
+  });
+
+  it("keeps the offer to try again when a choice gave up before the cards came", async () => {
+    net.held.add("data");
+    start();
+    await settle();
+    sort("weight-desc");
+    await vi.advanceTimersByTimeAsync(WAIT_MS);
+    net.release();
+    await settle();
+    print(() => expect(shown()).toEqual(numbers(1, COUNT)));
+    expect(status()).toBe("10 backpacks didn’t load.");
+    expect(shown()).toEqual(numbers(1, 20));
+    button("Try again")?.click();
+    await settle();
+    expect(shown()).toEqual(numbers(11, COUNT).toReversed());
+  });
+});
+
 it("keeps a section's address after its link is followed, before and after the other pages' cards are in", async () => {
   start();
   const follow = (hash: string) => {

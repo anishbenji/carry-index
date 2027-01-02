@@ -63,6 +63,8 @@ export function numberedPages(doc: Document, list: HTMLElement) {
     offset: (initial - 1) * CARDS_IN_HTML,
     address,
     wanted: { ...reset(), n: initial },
+    /** How many cards make a page while the list goes to paper and comes back, which the address and Back never see. */
+    paper: 0 as number,
     read(cards: readonly unknown[]) {
       if (cards.length !== entries.length) throw new Error("missing cards");
       // Only a card's own element is used here. `buildCards` checks the whole card before it makes anything from it:
@@ -101,6 +103,25 @@ export function numberedPages(doc: Document, list: HTMLElement) {
       )
         follow();
     },
+    /** Draws every match for as long as the page prints, once `whole` says that their cards are here. */
+    print(count: HTMLElement, whole: () => boolean, redraw: () => void) {
+      view.addEventListener("beforeprint", () => {
+        if (pager.paper || !whole()) return;
+        // A list still as it was served says no "Page 1" here, which drawing it adds.
+        const said = [doc.title, count.textContent] as const;
+        const top = view.scrollY;
+        pager.paper = entries.length + CARDS_IN_HTML;
+        redraw();
+        const back = () => {
+          pager.paper = CARDS_IN_HTML;
+          redraw();
+          pager.paper = 0;
+          [doc.title, count.textContent] = said;
+          view.scrollTo({ top, behavior: "instant" });
+        };
+        view.addEventListener("afterprint", back, { once: true });
+      });
+    },
     reset(keepTarget = false) {
       pager.wanted = {
         ...reset(),
@@ -111,10 +132,11 @@ export function numberedPages(doc: Document, list: HTMLElement) {
     draw<T extends { el: HTMLElement }>(rows: T[], rowOf: (el: HTMLElement) => T, matches: number[], query: string) {
       const { id, push, cleared } = pager.wanted;
       const index = matches.findIndex((i) => rows[i]?.el.id === id);
-      const pages = Math.ceil(matches.length / CARDS_IN_HTML) || 1;
-      const n = index >= 0 ? Math.floor(index / CARDS_IN_HTML) + 1 : Math.min(pages, pager.wanted.n);
-      const start = (n - 1) * CARDS_IN_HTML;
-      const visible = matches.slice(start, start + CARDS_IN_HTML);
+      const size = pager.paper || CARDS_IN_HTML;
+      const pages = Math.ceil(matches.length / size) || 1;
+      const n = index >= 0 ? Math.floor(index / size) + 1 : Math.min(pages, pager.wanted.n);
+      const start = (n - 1) * size;
+      const visible = matches.slice(start, start + size);
       const next: HTMLElement[] = [];
       for (const i of visible) {
         const row = rows[i];
@@ -146,6 +168,8 @@ export function numberedPages(doc: Document, list: HTMLElement) {
       const suffix = pages > 1 ? ` · Page ${n}` : "";
       if (title) title.textContent = name + suffix;
       doc.title = doc.title.replace(/ · Page \d+/, "").replace(" · ", `${suffix} · `);
+      const status = pages > 1 ? ` · Page ${n} of ${pages}` : "";
+      if (pager.paper) return status;
       // An ordinary anchor such as `#map` stays. A Type has moved into the query, and a bag's fragment goes with its card.
       const hash = !push && !/^#(?:type=|bag-)/.test(view.location.hash) ? view.location.hash : "";
       const url = address(n) + query + (index >= 0 ? `#${id}` : hash);
@@ -156,10 +180,7 @@ export function numberedPages(doc: Document, list: HTMLElement) {
       if (index >= 0) doc.getElementById(id)?.scrollIntoView();
       else if (push) show(heading);
       pager.wanted = { ...reset(), n };
-      return (
-        (pages > 1 ? ` · Page ${n} of ${pages}` : "") +
-        (cleared ? ` · Filters cleared to show this ${COMBINED ? "bag" : "backpack"}.` : "")
-      );
+      return status + (cleared ? ` · Filters cleared to show this ${COMBINED ? "bag" : "backpack"}.` : "");
     },
   };
   return pager;

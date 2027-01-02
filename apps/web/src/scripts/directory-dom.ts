@@ -340,7 +340,7 @@ export function initDirectory(doc: Document): void {
         // Safari refuses a burst of address changes; the list is right and the next change writes the address.
       }
     }
-    if (LARGE) waiting?.drawn();
+    if (LARGE && !later?.pages.paper) waiting?.drawn();
   };
 
   const from = panel.querySelector<HTMLInputElement>("#volume-from");
@@ -808,6 +808,8 @@ export function initDirectory(doc: Document): void {
       restore(readLink());
       update();
     });
+    // Only with every card here: a print that fetched them would spend data the reader had not agreed to.
+    later.pages.print(count, () => !later.waiting, commit);
   }
   if (plot) {
     // Drawn before a shared choice that waits for cards, the chart would be drawn twice and its key would move.

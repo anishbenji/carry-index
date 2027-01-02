@@ -6,6 +6,7 @@ import { formatGrams } from "../apps/web/src/format.ts";
 import { CARDS_IN_HTML } from "../apps/web/src/routes.ts";
 import { NO_CARRY_TYPES } from "../packages/schema/src/bag-types.ts";
 import { backpacksByWeight, exportedModels, publishedLists } from "./drawing-catalogue.ts";
+import { printedLinks } from "./pdf-images.ts";
 import { watch } from "./ready.ts";
 import { checkScaleNote } from "./scale-note.ts";
 
@@ -261,6 +262,160 @@ test("with data saver on, the button that brings the other cards works from the 
   await load.press("Enter");
   await expect(page.locator("[data-facets-open]")).toBeFocused();
   await expect(page.locator("[data-later-load]")).toBeHidden();
+});
+
+test.describe("a long list on paper", () => {
+  const A4 = { format: "A4" };
+  let path = "";
+  test.beforeEach(async ({ request }) => {
+    // The shortest, as a PDF takes longer with each bag.
+    const long = [];
+    for (const list of LISTS) long.push({ list, count: (await published(request, list)).count });
+    path = long.filter(({ count }) => count > CARDS_IN_HTML).sort((a, b) => a.count - b.count)[0]?.list ?? "";
+    test.skip(!path, "every published list is 20 bags or fewer");
+  });
+  /** The bags whose cards a PDF holds, in order. A card's own name is its one link to the top of the bag's page. */
+  const printed = (pdf: Buffer): string[] => {
+    const bags = printedLinks(pdf).flatMap((link) => /^\/bags\/([a-z0-9-]+)$/.exec(link)?.[1] ?? []);
+    return bags.filter((slug, i) => bags[i - 1] !== slug).map((slug) => `bag-${slug}`);
+  };
+  /** Turns every page of the list, which waits for its cards, and returns the bags on them in order. */
+  const turned = async (page: Page): Promise<string[]> => {
+    const all: string[] = [];
+    const links = page.locator("[data-pages] a:not(#table):not([hidden])");
+    for (let n = 1; n === 1 || n <= (await links.count()); n++) {
+      if (n > 1 || (await links.count()) > 0) await pageLink(page, n).click();
+      if ((await links.count()) > 0) await expect(status(page)).toContainText(`Page ${n} of`);
+      all.push(...(await ids(full(page))));
+    }
+    return all;
+  };
+  const screen = (page: Page) =>
+    page.evaluate(() => ({
+      title: document.title,
+      heading: document.querySelector("h1")?.textContent,
+      count: document.querySelector("[data-count]")?.textContent,
+      address: location.href,
+      focused: document.activeElement?.outerHTML.slice(0, 200),
+      selected: getSelection()?.toString(),
+      cards: [...document.querySelectorAll(".cards > .card")].map(({ id }) => id),
+      versions: [...document.querySelectorAll<HTMLInputElement>(".cards .bsw input:checked")].map(({ value }) => value),
+      hidden: [...document.querySelectorAll(".cards [hidden]")].length,
+      pages: [...document.querySelectorAll<HTMLAnchorElement>("[data-pages] a")].map((link) => [
+        link.getAttribute("href"),
+        link.hidden,
+        link.getAttribute("aria-current"),
+      ]),
+      buttons: [...document.querySelectorAll<HTMLButtonElement>("#packs button, [data-facets] button")].map(
+        (button) => [button.textContent, button.checkVisibility(), button.getAttribute("aria-pressed")],
+      ),
+    }));
+
+  test("prints every card in order from a numbered page, then gives the reader's page back", {
+    tag: "@once",
+  }, async ({ page }) => {
+    const problems = await watch(page);
+    await page.goto(`${path}/page/2`);
+    await ready(page);
+    const order = await turned(page);
+    expect(order.length).toBeGreaterThan(CARDS_IN_HTML);
+    await pageLink(page, 1).click();
+    await expect(page).toHaveURL(path);
+    await pageLink(page, 2).click();
+    await expect(page).toHaveURL(`${path}/page/2`);
+    await full(page)
+      .last()
+      .evaluate((card) => {
+        card.scrollIntoView({ block: "center", behavior: "instant" });
+        card.querySelector<HTMLElement>(".card-link")?.focus({ preventScroll: true });
+        getSelection()?.selectAllChildren(card.querySelector(".card-specs") ?? card);
+      });
+    const before = await screen(page);
+    expect(before.cards).toEqual(order.slice(CARDS_IN_HTML, 2 * CARDS_IN_HTML));
+    const top = () =>
+      full(page)
+        .last()
+        .evaluate((card) => card.getBoundingClientRect().top);
+    const place = await top();
+    for (let time = 1; time <= 2; time++) {
+      expect(printed(await page.pdf(A4)), `print ${time}`).toEqual(order);
+      expect(await screen(page), `after print ${time}`).toEqual(before);
+      // Chromium measures skipped cards afresh after any print, which alone moves a phone's list by up to 14 px.
+      expect(Math.abs((await top()) - place), `moved by print ${time}`).toBeLessThan(30);
+    }
+    // Back still goes to the page before, as printing leaves no step of its own.
+    await page.goBack();
+    await expect(page).toHaveURL(path);
+    expect(problems).toEqual([]);
+  });
+
+  test("prints the first page's list whole before anything has been drawn on it, and leaves it as it was served", {
+    tag: "@once",
+  }, async ({ page, request }) => {
+    const { html } = await published(request, path);
+    const data = page.waitForResponse(/\/assets\/later-data-/);
+    await page.goto(path);
+    await ready(page);
+    await (await data).finished();
+    const first = await ids(cards(page));
+    const before = await screen(page);
+    // The cards are read some time after their file has come.
+    let all: string[] = [];
+    await expect
+      .poll(async () => {
+        all = printed(await page.pdf(A4));
+        return all.length;
+      })
+      .toBeGreaterThan(CARDS_IN_HTML);
+    expect(all).toEqual([...first, ...others(html)]);
+    expect(await screen(page)).toEqual(before);
+  });
+
+  test("prints only what a filter leaves, over all of its pages and in the order chosen", {
+    tag: "@once",
+  }, async ({ page }) => {
+    const model = (id: string) => exportedModels().find(({ slug }) => `bag-${slug}` === id);
+    await page.goto(path);
+    await ready(page);
+    const whole = await turned(page);
+    // The smallest volume range that still takes a second page.
+    const smallest = (id: string) => Math.min(...(model(id)?.builds ?? []).map((b) => b.capacityLitres ?? Infinity));
+    const to = Math.ceil(whole.map(smallest).sort((a, b) => a - b)[CARDS_IN_HTML] ?? Number.NaN);
+    test.skip(!Number.isFinite(to), "too few bags have a volume");
+    await page.goto(`${path}/page/2?volume=0-${to}&sort=weight-desc`);
+    await expect(status(page)).toContainText("Weight: heaviest first · Page 2 of");
+    const order = await turned(page);
+    expect(order.length).toBeGreaterThan(CARDS_IN_HTML);
+    const before = await screen(page);
+    expect(printed(await page.pdf(A4))).toEqual(order);
+    expect(await screen(page)).toEqual(before);
+  });
+
+  for (const held of ["with data saver on", "while the other cards are on their way"]) {
+    test(`${held}, prints the page on screen with links to the rest, and asks for no cards`, {
+      tag: "@once",
+    }, async ({ page }) => {
+      const asked: string[] = [];
+      page.on("request", (sent) => asked.push(new URL(sent.url()).pathname));
+      const later = await holdLater(page);
+      if (held.includes("saver"))
+        await page.addInitScript(() =>
+          Object.defineProperty(navigator, "connection", { configurable: true, value: { saveData: true } }),
+        );
+      await page.goto(path);
+      await ready(page);
+      if (held.includes("saver")) await expect(page.locator("[data-later-load]")).toBeVisible();
+      else await later.asked;
+      const files = () => asked.filter((asset) => asset.includes("/later-"));
+      const before = { files: files(), screen: await screen(page) };
+      expect(before.files).toHaveLength(held.includes("saver") ? 0 : 1);
+      const pdf = await page.pdf(A4);
+      expect(printed(pdf)).toEqual(before.screen.cards);
+      expect(before.screen.cards).toHaveLength(CARDS_IN_HTML);
+      expect(printedLinks(pdf)).toContain(`${path}/page/2`);
+      expect({ files: files(), screen: await screen(page) }).toEqual(before);
+    });
+  }
 });
 
 test.describe("a reader below the list stays there", () => {
