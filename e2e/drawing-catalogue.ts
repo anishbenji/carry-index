@@ -12,6 +12,7 @@ import type { DrawingPanelSet } from "../apps/web/src/drawing-sets.ts";
 import { openingKey, pagePanels, setKey } from "../apps/web/src/drawing-sets.ts";
 import type { Drawing, PageSet, View, ViewBox } from "../apps/web/src/drawings.ts";
 import { drawingFile } from "../apps/web/src/drawings.ts";
+import { formatCapacity } from "../apps/web/src/format.ts";
 import { FABRIC_PAGES, listPath } from "../apps/web/src/routes.ts";
 import { modelSummary } from "../apps/web/src/view.ts";
 import { realDrawings } from "../apps/web/test/real-drawings.ts";
@@ -122,7 +123,11 @@ export function setPanel(key: string): DrawingPanelSet | undefined {
   const panels = pagePanels(bagOfSet(key));
   const panel = panels.find((each) => each.key === key);
   if (panels.length && !panel) throw new Error(`${key}: its bag's page has no panel for it`);
-  return panel;
+  if (!panel) return undefined;
+  // A bag's own set can show it fuller than its smallest volume, and is then named by that.
+  const { folders, measures } = realDrawings().tables;
+  const volume = measures[folders[key] ?? ""]?.volume;
+  return volume ? { ...panel, name: formatCapacity(volume) } : panel;
 }
 
 /** The sets a bag's page shows along with this one, itself included, in its order: both sizes of an expanding bag, and its other states. */
@@ -148,6 +153,15 @@ export function approvedViews(key: string): string[] {
 /** Which of the front, side, back and ¾ a set's record approves, by their sketch files' names. */
 export const recordedViews = (key: string): string[] =>
   approvedViews(key).map((file) => /-sketch-(\w+)\.svg$/.exec(file)?.[1] ?? file);
+
+/**
+ * Whether a bag is shown by its front alone on purpose: its set's `measures.json` records the side, the back and the ¾ as
+ * left out. A record that only lacks drawings, or has them unapproved, is not one.
+ */
+export function isFrontAlone(key: string): boolean {
+  const { folders, measures } = realDrawings().tables;
+  return !isState(key) && measures[folders[key] ?? ""]?.none?.join() === "side,back,iso";
+}
 
 /** Every set of the site, those of the bags' other states included. */
 export function exportedDrawingSets(): Readonly<Record<string, PageSet>> {

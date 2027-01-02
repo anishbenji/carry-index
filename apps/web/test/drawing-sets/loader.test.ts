@@ -9,7 +9,7 @@ import { loadDrawings } from "../../build/drawings.ts";
 import { drawnSize, viewSize } from "../../src/drawing-scale.ts";
 import type { Drawing, DrawingSet } from "../../src/drawings.ts";
 import { changed } from "../drawing-tables.ts";
-import { FLAT_BAG, LEVELS_BAG, ONE_SET_BAGS, SET_BAGS, STATE_BAG } from "./bags.ts";
+import { FLAT_BAG, FRONT_BACK_BAG, LEVELS_BAG, ONE_SET_BAGS, SET_BAGS, STATE_BAG } from "./bags.ts";
 import { madeUpTables, writeDrawings } from "./inputs.ts";
 
 const [pack, , pouch] = SET_BAGS as [PublicModel, PublicModel, PublicModel];
@@ -121,6 +121,50 @@ it("stops when a state loses a drawing or its length, and when another set is a 
   expect(() => loadDrawings(dir, [{ ...STATE_BAG, drawings: rows }], { ...tables, measures })).toThrow(
     /example-cinch.*only a state/,
   );
+});
+
+it("loads a front and a back alone, shares the front, and takes a front alone as a state", () => {
+  const { sets, states, pictures } = load(FRONT_BACK_BAG);
+  const [own, full] = [sets["example-fold-tote"], states["example-fold-tote#70 L"]];
+  expect(own).toEqual({ limit: 600, litres: 45, front: expect.anything(), back: expect.anything() });
+  expect(full).toEqual({ limit: 600, lengthMm: 600, front: expect.anything() });
+  expect(states["example-fold-tote#Partly rolled"]).toEqual({ limit: 600, lengthMm: 500, iso: expect.anything() });
+  expect([...pictures.keys()]).toEqual([
+    expect.stringContaining("/example-fold-sketch-front.svg"),
+    expect.stringContaining("/example-fold-rolled-sketch-iso.svg"),
+    expect.stringContaining("/example-fold-70l-sketch-front.svg"),
+  ]);
+  expect(() => load(FRONT_BACK_BAG, (rows) => rows.filter(({ view }) => view !== "back"))).toThrow(
+    /example-fold-sketch-back\.svg: a bag with several drawing sets needs each of them whole/,
+  );
+});
+
+it("takes the volume a bag's own set shows only from its published range, and only where a caption says it", () => {
+  const full = (code: string, volume: number, bag: PublicModel = FRONT_BACK_BAG) => {
+    const measures = { ...tables.measures, [code]: { ...tables.measures[code], volume } };
+    return () => loadDrawings(dir, [bag], { ...tables, measures });
+  };
+  for (const volume of [30, 69.5]) expect(full("example-fold", volume), `${volume} L`).not.toThrow();
+  for (const volume of [29, 71])
+    expect(full("example-fold", volume), `${volume} L`).toThrow(
+      new RegExp(`example-fold-sketch-front\\.svg: "volume" in measures.json, ${volume} L, .* range, 30 to 70 L`),
+    );
+  const [build] = FRONT_BACK_BAG.builds as [PublicModel["builds"][number]];
+  const compressed = { ...build, compressesTo: { litres: 20, source: build.weightSource } } as typeof build;
+  expect(full("example-fold", 20, { ...FRONT_BACK_BAG, builds: [compressed] })).not.toThrow();
+  const { builds: _, ...unbuilt } = FRONT_BACK_BAG;
+  const { sets } = full("example-fold", 45, unbuilt as PublicModel)();
+  const shown = Object.values(sets).map(({ litres }) => litres);
+  expect(shown, "a catalogue of drawings alone, without a range to check").toEqual([45]);
+  const unsized = [{ ...build, capacityLitres: null, expandsTo: undefined }] as unknown as PublicModel["builds"];
+  expect(full("example-fold", 45, { ...FRONT_BACK_BAG, builds: unsized })).toThrow(/range, none to none L/);
+  expect(full("example-fold", 70)).toThrow(/70 L, is also that of another drawing/);
+  const lone = { ...FRONT_BACK_BAG, drawings: FRONT_BACK_BAG.drawings.filter(({ state }) => !state) };
+  expect(full("example-fold", 45, lone), "a bag drawn in no other state").toThrow(/45 L, would never be shown/);
+  const elsewhere = /is only for the own set of a bag with one version/;
+  expect(full("example-fold-70l", 60), "a state").toThrow(elsewhere);
+  expect(full("example-roll", 20, pack), "a bag drawn in full at two sizes").toThrow(elsewhere);
+  expect(full("example-flat", 45, FLAT_BAG), "a bag with two versions").toThrow(elsewhere);
 });
 
 it("loads a side alone for each volume a bag's zips open to, and shares the picture it shared without them", () => {

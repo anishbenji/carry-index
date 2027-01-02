@@ -7,7 +7,8 @@ import { PHOTO } from "../photo-fixture.ts";
  * without photos whose limited version is drawn by its front alone), and one version that rolls open to a larger size
  * (the packs). The duffel adds states: a larger volume drawn by its ¾ alone, and the bag worn on the back. The zip pack
  * adds the side alone at each volume its zips open to. The flat duffel has its straps on its base, so its back is drawn
- * lying down. No real bag, figure or drawing is copied.
+ * lying down. The fold tote has only a front and a back, drawn fuller than the least it holds, a ¾ alone of it
+ * partly rolled, and a front alone of it full. No real bag, figure or drawing is copied.
  */
 
 type Size = readonly [height: number, width: number, depth: number];
@@ -30,6 +31,8 @@ interface MadeUpSet {
   views?: readonly (typeof VIEWS)[number][];
   /** Its back is drawn lying down, in units of its own. */
   lying?: true;
+  /** How full it is drawn, in litres (`volume` in `measures.json`). */
+  volume?: number;
 }
 /** Each drawing set, by its key (`setKey`): its folder, the size it is drawn at and, when not all, its views. */
 export const SETS: Readonly<Record<string, MadeUpSet>> = {
@@ -54,6 +57,9 @@ export const SETS: Readonly<Record<string, MadeUpSet>> = {
     views: ["front", "side", "back", "three-quarter"],
   },
   "example-flat-duffel": { code: "example-flat", size: [300, 600, 280], lying: true },
+  "example-fold-tote": { code: "example-fold", size: [400, 340, 150], views: ["front", "back"], volume: 45 },
+  "example-fold-tote#Partly rolled": { code: "example-fold-rolled", size: [500, 340, 150], views: ["three-quarter"] },
+  "example-fold-tote#70 L": { code: "example-fold-70l", size: [600, 340, 150], views: ["front"] },
   "example-zip-pack": { code: "example-zip", size: [500, 330, 180] },
   "example-zip-pack#38 L": { code: "example-zip-38l", size: [500, 330, 230], views: ["side"] },
   "example-zip-pack#46 L": { code: "example-zip-46l", size: [500, 330, 280], views: ["side"] },
@@ -64,6 +70,8 @@ export const SETS: Readonly<Record<string, MadeUpSet>> = {
 export const LENGTHS: Readonly<Record<string, number>> = {
   "example-cinch-36l": 700,
   "example-cinch-backpack": 560,
+  "example-fold-rolled": 500,
+  "example-fold-70l": 600,
   "example-zip-38l": 500,
   "example-zip-46l": 500,
   "example-zip-52l": 500,
@@ -226,6 +234,27 @@ export const FLAT_BAG: PublicModel = {
   carryModes: [],
   builds: [flatBuild, version(`${flat}-slim`, "Example Flat Duffel Slim", "Slim", 950, 43, [300, 600, 240])],
   drawings: rows(flat),
+};
+
+const fold = "example-fold-tote";
+export const FRONT_BACK_BAG: PublicModel = {
+  ...single,
+  slug: fold,
+  name: "Example Fold Tote",
+  brand: "Example Maker",
+  category: "pouch",
+  carryModes: [],
+  builds: [
+    {
+      ...version(fold, "Example Fold Tote", "Example Fold Tote", 600, 30, [400, 340, 150]),
+      expandsTo: { litres: 70, source },
+    },
+  ],
+  drawings: [
+    ...rows(fold),
+    ...rows(`${fold}#Partly rolled`, { state: "Partly rolled" }),
+    ...rows(`${fold}#70 L`, { state: "70 L" }),
+  ],
 };
 
 const zip = "example-zip-pack";

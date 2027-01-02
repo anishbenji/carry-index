@@ -16,6 +16,7 @@ import {
   exportedListing,
   exportedModels,
   heightLineShare,
+  isFrontAlone,
   isState,
   listScale,
   recordedViews,
@@ -42,6 +43,12 @@ const listedModel = (slug: string): PublicModel => {
   return model;
 };
 const BACKPACKS = MODELS.filter(isBackpack);
+/** The set a bag's card shows on the page listing `models`: a fabric's page can open it on another version than `/backpacks`. */
+const openingSet = (models: readonly PublicModel[], slug: string): string => {
+  const model = models.find((m) => m.slug === slug);
+  if (!model) throw new Error(`Missing model ${slug}`);
+  return openingKey(model);
+};
 // Loaded here, not with the file: Playwright loads every file just to list the tests.
 test.beforeAll(() => {
   test.setTimeout(120_000);
@@ -99,12 +106,12 @@ test("both listings show every exported view at its class's scale", { tag: "@onc
       );
     }
     // /backpacks lists every drawn backpack; the UHMWPE listing the catalogue's UHMWPE section, whatever cards it renders.
-    const expected = (path === "/backpacks" ? BACKPACKS.map((model) => model.slug) : LISTED).filter(
-      (slug) => slug in SETS,
-    );
+    const models = path === "/backpacks" ? BACKPACKS : LISTED_MODELS;
+    const expected = models.map(({ slug }) => slug).filter((slug) => openingSet(models, slug) in SETS);
     expect(expected.length, path).toBeGreaterThan(0);
     if (path === LISTING) expect(new Set(Object.keys(drawn)), path).toEqual(new Set(LISTED));
-    for (const slug of expected) expect(drawn[slug], `${path}: ${slug}`).toHaveLength(scaledCount(slug));
+    for (const slug of expected)
+      expect(drawn[slug], `${path}: ${slug}`).toHaveLength(scaledCount(openingSet(models, slug)));
     measurements.push(drawn);
   }
   const [all, listed] = measurements;
@@ -112,17 +119,19 @@ test("both listings show every exported view at its class's scale", { tag: "@onc
   const first = Object.fromEntries(Object.entries(all).filter(([slug]) => slug in listed));
   const second = listed;
   expect(new Set(Object.keys(first))).toEqual(new Set(Object.keys(second)));
+  // A bag that opens on versions with drawings of their own shows other pictures on each listing.
+  const sameSet = (slug: string) => openingSet(BACKPACKS, slug) === openingSet(LISTED_MODELS, slug);
   // A bag can open on a taller version on one listing than on the other, so its sizes differ. A bag that opens on the
   // same size must match exactly, and every bag is drawn at its own size at its class's scale.
   const sameSize = (slug: string) => {
-    if (!(slug in SETS)) return true;
+    if (!(openingSet(LISTED_MODELS, slug) in SETS)) return true;
     const [one, other] = [openingSize(BACKPACKS, slug), openingSize(LISTED_MODELS, slug)];
     return one.height === other.height && one.width === other.width;
   };
   const used = (values: typeof first) =>
     Object.fromEntries(
       Object.entries(values)
-        .filter(([slug]) => sameSize(slug))
+        .filter(([slug]) => sameSet(slug) && sameSize(slug))
         .map(([slug, views]) => [slug, views.map(({ src, width, height }) => ({ src, width, height }))]),
     );
   expect(Object.keys(used(first)).length).toBeGreaterThan(0);
@@ -130,15 +139,16 @@ test("both listings show every exported view at its class's scale", { tag: "@onc
   const ownScale = (models: readonly PublicModel[], slug: string, views: readonly DrawingGeometry[] = []) => {
     if (!views.length) return;
     const size = openingSize(models, slug);
-    const iso = SETS[slug]?.iso?.src;
+    const key = openingSet(models, slug);
+    const iso = SETS[key]?.iso?.src;
     for (const { src, width, height } of views) {
-      const drawing = drawingAt(slug, src);
+      const drawing = drawingAt(key, src);
       const scale = drawing.scale ?? 1;
       // The page rounds the version's body, then the view's height, and takes the width up to a whole pixel.
       const [tall, slack] =
         src === iso
-          ? [drawnIsoHeight(slug, views, false), 1]
-          : [(size.height / heightLineShare(slug, size)) * scale * listScale(slug), (scale + 1) / 2];
+          ? [drawnIsoHeight(key, views, false), 1]
+          : [(size.height / heightLineShare(key, size)) * scale * listScale(key), (scale + 1) / 2];
       expect(Math.abs(height - tall), `${slug}: ${src} height`).toBeLessThanOrEqual(slack);
       expect(width, `${slug}: ${src} width`).toBe(Math.ceil((height * drawing.width) / drawing.height - 1e-9));
     }
@@ -148,6 +158,7 @@ test("both listings show every exported view at its class's scale", { tag: "@onc
     ownScale(LISTED_MODELS, slug, second[slug]);
   }
   for (const [slug, views] of Object.entries(first)) {
+    if (!sameSet(slug)) continue;
     expect(
       views.map((view) => view.src),
       `${slug}: the same views`,
@@ -558,7 +569,9 @@ for (const { name, items: pages } of inParts(Object.entries(DRAWINGS))) {
           ]),
         );
       expect(named.length, `bag page ${code}: drawings`).toBe(setDrawings(key).length);
-      if (!isState(key)) expect(named.length, `bag page ${code}: drawings`).toBeGreaterThanOrEqual(2);
+      // One drawing is enough only for a bag recorded as shown by its front alone.
+      const least = isFrontAlone(key) ? 1 : 2;
+      if (!isState(key)) expect(named.length, `bag page ${code}: drawings`).toBeGreaterThanOrEqual(least);
       for (const [view, alt] of named) {
         const label = view?.startsWith("open")
           ? setDrawings(key).find((drawing) => drawing.file.endsWith(`-sketch-${view}.svg`))?.label
@@ -703,9 +716,8 @@ for (const path of ["/backpacks", LISTING]) {
           const ref = reference(code);
           const recorded = recordedViews(key);
           const hasIso = recorded.includes("iso");
-          // The last view drawn to scale: the back, or the side of a bag without one, or the front of a front and ¾ alone.
-          const alone = recorded.length === 2 && recorded.includes("front") && hasIso;
-          const last = recorded.includes("back") ? "back" : alone ? "front" : "side";
+          // The last view drawn to scale: the back, or the side of a bag without one, or the front of a bag without either.
+          const last = recorded.includes("back") ? "back" : recorded.includes("side") ? "side" : "front";
           await expect(strip.locator(`.view-${ref} img`)).toBeVisible();
           const geometry = await strip.evaluate(
             (strip, { last, hasIso }) => {
@@ -808,7 +820,9 @@ for (const path of ["/backpacks", LISTING]) {
       expect(cards.length).toBeGreaterThan(0);
       for (const card of cards) {
         if (!card) throw Error("missing printed card");
-        expect(card.inside, card.slug).toBe(recordedViews(card.slug).length);
+        expect(card.inside, card.slug).toBe(
+          recordedViews(openingSet(path === "/backpacks" ? BACKPACKS : LISTED_MODELS, card.slug)).length,
+        );
       }
     };
     const boxes = await printed();

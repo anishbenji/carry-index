@@ -94,6 +94,10 @@ the footer ([lists and charts](adr/0060-combined-types.md)).
 - Later cards load only when needed. They respect the reader's data-saver setting, stop after 10 seconds with a "try
   again", and the whole list prints.
 - If a list shrinks, its extra addresses forward to the list. Leave them in `published-addresses.json`.
+- **After adding bags, run `bun apps/web/build/add-further-pages.ts`.** It writes the address line for each further page of a list or
+  makers' page that is already approved, and names any other new address, which needs the owner's yes.
+- **The build checks every bag** against the finished pages and stops when they disagree: each bag once in each list it belongs to, every
+  link and version link leading somewhere real, and the counts right (`apps/web/build/every-bag.ts`).
 - Space is kept for cards before they are drawn, so the page doesn't jump. When card content changes, measure the mean card height
   in Archivo at each width, over all of a list's pages, in both unit systems, and update `apps/web/build/card-heights.ts`, or `listing.css` for backpacks.
   `e2e/listing-heights.spec.ts` fails at 15% out.
@@ -181,7 +185,7 @@ drawn 192 px long on lists.
 - a bag with one version may also be drawn **at the size it expands to**, when that size has a source. Then both sizes have a front, side,
   back, three-quarter and open view. The smaller size still sets sorting, ranks, charts and cards;
 - a bag with one version may also be drawn **in another state**, such as worn as a backpack or at a volume in between. Its caption is a volume or a word on
-  the schema's short list. The bag needs a published volume and size. The set may be a three-quarter view alone. Its length is `chosen` in its `measures.json`: the maker's, or measured against the
+  the schema's short list: "Backpack", "Partly rolled" where the maker gives no volume for it, or "Expanded" (below). States show in the order of the bag's file. The bag needs a published volume and size. The set may be a three-quarter view alone, or a front alone. Its length is `chosen` in its `measures.json`: the maker's, or measured against the
   published size, with a reason that says which. It is drawn at the opening set's scale, so the two compare by eye. It shows only on the bag's own page, after the other sets, with no size printed;
 - a bag with one version whose zips open to a larger volume may show **its side alone at each larger volume**, as a state. The smallest comes first. None may
   repeat a size already drawn with a full set. The bag needs an approved side of its own. Each expanded side is drawn as tall as that one, because the zips add
@@ -189,6 +193,10 @@ drawn 192 px long on lists.
   sides may face opposite ways, and neither is mirrored. The caption is "Expanded" where the maker publishes one larger volume. Where it publishes several, each
   side has its own volume, such as "46 L", even if only one is drawn. A volume that is missing or shared needs a new word on the schema's list, approved by the
   owner.
+
+Beside a state, the bag's own set is captioned with the volume sorting uses. Where its drawings show the bag fuller than that, its `measures.json` says so in
+litres, as in `"volume": 62`, and the caption reads "62 L". Sorting, ranks, charts and cards keep the bag's own volume. The build stops on a volume outside the
+bag's published range, on one another of its drawings has, on a bag with no state drawn, and on a bag with several versions or with full sets at two sizes.
 
 **Measuring.** `drawings/<set>/sketch/measures.json` records where the body sits in each front, side and back view, in the raw drawing's units from the top left
 corner of its frame: its `top`, `bottom` and `middle`. The front of a bag wider than tall also has `left` and `right`. Side pockets count as body. Handles, straps, buckles,
@@ -226,12 +234,16 @@ unchanged:
 | not given | front, side, back, three-quarter | front, side, back |
 | `["back"]` | front, side, three-quarter | front, side |
 | `["side"]` | front, back, three-quarter | front, back |
+| `["side", "iso"]` | front, back | front, back |
 | `["side", "back"]` | front, three-quarter | front |
 | `["side", "back", "iso"]` | front | front |
 | `["front", "side", "back"]`, only for a state | three-quarter | nothing |
 | `["front", "back", "iso"]`, only for an expanded side | side | side |
 
 A set with a side goes on the site once its front and side are approved; its back and three-quarter show where approved. A view that isn't approved is never read.
+
+A bag may be shown by its front alone, as the owner decided, but only where its own set's `none` is `["side", "back", "iso"]`. The browser tests refuse any other
+bag with a single drawing on its page or its card, so one that is merely unfinished can't pass.
 
 No other list is allowed. A view in `none` can't also be in the import folder, approved or measured. To add it later,
 take it out of `none`, import it, have it approved and measure it. A set may also have up to three open views, each with a label.
@@ -282,7 +294,7 @@ needs a row in the table.
 | Requests to other companies | 0 |
 
 `bun run lighthouse` and `bun run speed-check` measure them on one page of each kind. For bags and
-fabric notes those pages are named in `packages/checks/src/lighthouse.ts`. On the live site two limits only warn: blocking time on bag pages and fabric
+fabric notes those pages are named in `data/speed-pages.json`. On the live site two limits only warn: blocking time on bag pages and fabric
 notes, and the main content of a page where that is text.
 
 **Light by design.** No script loads before the first paint, except one inline snippet under 1 KB that sets the theme and units. Page
