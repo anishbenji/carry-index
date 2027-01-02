@@ -23,8 +23,9 @@ export interface LaterCards {
     /** The reader pressed the load button. */
     press: () => void;
   }): void;
-  /** Whether every card is here, once they are or it is clear that they are not coming soon. */
-  need(): Promise<boolean>;
+  /** Whether every card is here, once they are or it is clear that they are not coming soon. `afresh` gives up on a
+   * download still under way, which may have stalled for good. */
+  need(afresh?: boolean): Promise<boolean>;
 }
 
 /** How long a reader waits for the data before the page says so. The download itself carries on. */
@@ -75,9 +76,12 @@ export function laterCards(doc: Document): LaterCards | undefined {
   let on: Parameters<LaterCards["start"]>[0] | undefined;
   let waiting = entries.length;
 
-  const read = async (kind: "index" | "data"): Promise<string> => {
-    const response = await fetch(`/assets/later-${kind}-${build}.json`, { priority: "low" });
+  let cache: RequestCache = "default";
+  const read = async (kind: "index" | "data", signal: AbortSignal): Promise<string> => {
+    const response = await fetch(`/assets/later-${kind}-${build}.json`, { priority: "low", signal, cache });
     const text = response.ok ? await response.text() : "";
+    // An answer already on its way when its attempt was given up still arrives.
+    signal.throwIfAborted();
     if (!text.startsWith(`{"build":"${build}",`)) {
       stale = response.ok || response.status === 404 || response.status === 410;
       throw new Error(`no later ${kind}`);
@@ -132,32 +136,33 @@ export function laterCards(doc: Document): LaterCards | undefined {
     });
   };
 
-  let counted: Promise<void> | undefined;
-  const index = (): Promise<void> => {
-    counted ??= read("index")
-      .then((text) => {
-        const { rows } = JSON.parse(text) as { rows: readonly LaterRow[] };
-        if (rows.length !== entries.length || rows.some(([slug], i) => entries[i]?.id !== `bag-${slug}`))
-          throw new Error("unexpected backpack index");
-        on?.index(entries, rows);
-      })
-      .catch((error) => {
-        counted = undefined;
-        throw error;
-      });
-    return counted;
-  };
+  let indexed = false;
+  let attempt: AbortController | undefined;
   let all: Promise<void> | undefined;
   const load = (): Promise<void> => {
-    all ??= index()
-      .then(() => read("data"))
-      .then((text) => readCards(text.split(CARD).slice(1)))
-      .then(fill)
-      .catch((error) => {
-        all = undefined;
-        offerLoad();
+    all ??= (async () => {
+      attempt = new AbortController();
+      const { signal } = attempt;
+      try {
+        if (!indexed) {
+          const { rows } = JSON.parse(await read("index", signal)) as { rows: readonly LaterRow[] };
+          if (rows.length !== entries.length || rows.some(([slug], i) => entries[i]?.id !== `bag-${slug}`))
+            throw new Error("unexpected backpack index");
+          on?.index(entries, rows);
+          indexed = true;
+        }
+        const cards = await readCards((await read("data", signal)).split(CARD).slice(1));
+        signal.throwIfAborted();
+        fill(cards);
+      } catch (error) {
+        // An attempt given up has nothing to say about the one that took its place.
+        if (!signal.aborted) {
+          all = undefined;
+          offerLoad();
+        }
         throw error;
-      });
+      }
+    })();
     return all;
   };
 
@@ -190,7 +195,13 @@ export function laterCards(doc: Document): LaterCards | undefined {
         await load().catch(() => {});
       })();
     },
-    async need() {
+    async need(afresh) {
+      if (afresh && waiting) {
+        attempt?.abort();
+        all = undefined;
+        // Chromium can keep a request waiting for the cache entry of the same file's stalled download, cancelled or not.
+        cache = "reload";
+      }
       // Said on the button too: the status line is some screens above it.
       button.textContent = "Loading…";
       const came = await Promise.race([

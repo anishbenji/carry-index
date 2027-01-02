@@ -40,26 +40,34 @@ beforeAll(async () => {
 }, 30_000);
 
 type Answer = "file" | "down" | 404;
-let net: { answer: Record<"index" | "data", Answer>; held: Set<string>; asked: string[]; release: () => void };
+let net: {
+  answer: Record<"index" | "data", Answer>;
+  held: Set<string>;
+  asked: string[];
+  options: (RequestInit | undefined)[];
+  /** Lets the held requests go on, or only the one held longest. */
+  release: (first?: boolean) => void;
+};
 let saveData = false;
 
 beforeEach(() => {
   vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout", "requestAnimationFrame", "cancelAnimationFrame"] });
-  let open: (() => void)[] = [];
+  const open: (() => void)[] = [];
   net = {
     answer: { index: "file", data: "file" },
     held: new Set(),
     asked: [],
-    release: () => {
-      net.held.clear();
-      for (const go of open) go();
-      open = [];
+    options: [],
+    release: (first) => {
+      if (!first) net.held.clear();
+      for (const go of open.splice(0, first ? 1 : open.length)) go();
     },
   };
   saveData = false;
-  vi.stubGlobal("fetch", async (url: string) => {
+  vi.stubGlobal("fetch", async (url: string, init?: RequestInit) => {
     const kind = url.includes("index") ? "index" : "data";
     net.asked.push(kind);
+    net.options.push(init);
     if (net.held.has(kind)) await new Promise<void>((go) => open.push(go));
     const answer = net.answer[kind];
     if (answer === "down") throw new TypeError("network");
@@ -369,6 +377,94 @@ describe("when the other pages' cards cannot be had", () => {
     expect(net.asked).toEqual(["index", "data"]);
     expect(shown()).toEqual(numbers(11, COUNT).toReversed());
     expect(button("Try again")).toBeUndefined();
+  });
+
+  // The stand-in network answers a cancelled request all the same, as one whose answer was already on its way would be.
+  describe.each([
+    ["index", ["index"], ["index", "data"]],
+    ["data", ["index", "data"], ["data"]],
+  ] as const)("after the %s stalls, Try again", (kind, first, second) => {
+    const stall = async () => {
+      net.held.add(kind);
+      start();
+      await settle();
+      one("#cj-sort").focus();
+      sort("weight-desc");
+      await vi.advanceTimersByTimeAsync(WAIT_MS);
+      expect(status()).toBe("10 backpacks didn’t load.");
+      expect(net.asked).toEqual(first);
+    };
+    const drawn = () => {
+      expect(status()).toBe("30 backpacks · Weight: heaviest first · Page 1 of 2");
+      expect(shown()).toEqual(numbers(11, COUNT).toReversed());
+      expect(pill("Nylon").textContent).toBe("Nylon (10)");
+      expect(button("Try again")).toBeUndefined();
+      expect(button("Load 10 more cards")).toBeUndefined();
+    };
+
+    it("asks afresh, and a late first answer changes nothing", async () => {
+      await stall();
+      net.held.clear();
+      button("Try again")?.click();
+      expect(net.options.at(first.length - 1)?.signal?.aborted).toBe(true);
+      await settle();
+      expect(net.asked).toEqual([...first, ...second]);
+      // The browser's cache can still be held by the stalled download.
+      expect(net.options.map((options) => options?.cache)).toEqual([
+        ...first.map(() => "default"),
+        ...second.map(() => "reload"),
+      ]);
+      drawn();
+      net.release();
+      await settle();
+      drawn();
+      expect(net.asked).toEqual([...first, ...second]);
+    });
+
+    it.each(["file", "down", 404] as const)("waits for its own answer when the first comes late (%s)", async (late) => {
+      await stall();
+      button("Try again")?.click();
+      await settle();
+      expect(net.asked).toEqual([...first, kind]);
+      net.answer[kind] = late;
+      net.release(true);
+      await settle();
+      expect(status()).toBe("Sorting…");
+      expect(shown()).toEqual(numbers(1, 20));
+      net.answer[kind] = "file";
+      net.release();
+      await settle();
+      drawn();
+      expect(net.asked).toEqual([...first, ...second]);
+    });
+
+    it("waits ten seconds more, then can be pressed again", async () => {
+      await stall();
+      button("Try again")?.click();
+      await vi.advanceTimersByTimeAsync(WAIT_MS - 1);
+      expect(status()).toBe("Sorting…");
+      await vi.advanceTimersByTimeAsync(1);
+      expect(status()).toBe("10 backpacks didn’t load.");
+      net.held.clear();
+      button("Try again")?.click();
+      await settle();
+      drawn();
+    });
+  });
+
+  it("another choice after a stall waits for the download under way, as it may only be slow", async () => {
+    net.held.add("data");
+    start();
+    await settle();
+    sort("weight-desc");
+    await vi.advanceTimersByTimeAsync(WAIT_MS);
+    sort("capacity-asc");
+    await settle();
+    expect(net.asked).toEqual(["index", "data"]);
+    net.release();
+    await settle();
+    expect(net.asked).toEqual(["index", "data"]);
+    expect(location.search).toBe("?sort=capacity-asc");
   });
 });
 
