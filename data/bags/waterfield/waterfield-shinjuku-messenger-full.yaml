@@ -1,0 +1,336 @@
+model:
+  id: waterfield-shinjuku-messenger-full
+  brand: waterfield
+  label: Shinjuku Messenger Full
+  family: Shinjuku
+  category: messenger
+  sub_styles:
+    - tech-messenger
+  carry_modes:
+    - shoulder
+    - hand
+  use:
+    - edc
+  build_class: structured
+  category_reason: It has a fold-over flap, a wide shoulder strap and a padded laptop or tablet compartment. The strap has
+    no quick-adjust buckle.
+  drawings:
+    - file: drawings/waterfield-shinjuku-messenger-full/sketch/waterfield-shinjuku-messenger-full-sketch-front.svg
+      kind: drawing
+      view: front
+      shows_variant: null
+      credit: Carry Journal
+      permission: own
+    - file: drawings/waterfield-shinjuku-messenger-full/sketch/waterfield-shinjuku-messenger-full-sketch-iso.svg
+      kind: drawing
+      view: three-quarter
+      shows_variant: null
+      credit: Carry Journal
+      permission: own
+  photos: []
+  reviews: []
+  pitch:
+    text: A very slim messenger with a leather flap and a pleated front pocket.
+    basis: ours
+    decided: '2027-01-01'
+    source: waterfield-shinjuku-messenger-full
+variants:
+  - id: waterfield-shinjuku-messenger-full-waxed-canvas
+    name: Shinjuku Messenger Bag Full - Waxed canvas
+    short_name: Waxed canvas
+    page: waterfield-shinjuku-messenger-full
+    link:
+      url: https://www.sfbags.com/products/shinjuku-messenger-bag
+      kind: product-page
+      affiliate_url: null
+    fabric:
+      shell:
+        - waterfield-waxed-canvas
+      shell_as_written: 15 oz. Waxed Canvas
+    volume_l: 6.8
+    weight_g: 975
+    dims_cm:
+      h: 27.9
+      w: 38.1
+      d: 6.4
+    as_written:
+      weight: 2.15 lbs (canvas); 975 gm (canvas)
+      volume: 6.8 liters
+      dims: 15” (l) x 2.5” (w) x 11” (h); 38.1 (l) x 6.35 (w) x 27.94 (h) cm
+      laptop: 14" MacBook Pro
+    units:
+      weight:
+        metric:
+          g: 975
+          from: maker
+        imperial:
+          lb: 2.15
+          from: maker
+      dims:
+        metric:
+          cm:
+            - 27.9
+            - 38.1
+            - 6.4
+          from: maker
+        imperial:
+          in:
+            - 11
+            - 15
+            - 2.5
+          from: maker
+    price:
+      amount: 239
+      currency: USD
+      seller: waterfield
+    colourways:
+      - name: Waxed Canvas Navy + Chocolate Leather
+      - name: Waxed Canvas Brown + Chocolate Leather
+    made_in: USA
+    checks:
+      - date: '2027-01-01'
+        source: waterfield-shinjuku-messenger-full
+        basis: page
+        method: Maker product page, US prices
+        fields:
+          - name
+          - fabric.shell
+          - volume_l
+          - weight_g
+          - dims_cm
+          - price
+          - colourways
+          - made_in
+    card:
+      opens: null
+      laptop_access:
+        value: inside_main
+        basis: page
+        source: waterfield-shinjuku-messenger-full
+        read: '2027-01-01'
+        quote: Padded compartment keeps your laptop or tablet protected from the rest of your gear.
+      laptop_fits:
+        value:
+          inches: 14
+          device: MacBook Pro
+        basis: page
+        source: waterfield-shinjuku-messenger-full
+        read: '2027-01-01'
+        quote: 14" MacBook Pro
+      zips:
+        - words: Water-resistant YKK zip
+          basis: page
+          source: waterfield-shinjuku-messenger-full
+          read: '2027-01-01'
+          quote: Water-resistant YKK zipper
+      max_load: null
+      hip_belt: null
+      load_lifters: null
+      frame_sheet: null
+      bottle_pockets:
+        value:
+          count: 1
+          kind: internal_stretch
+        basis: page
+        source: waterfield-shinjuku-messenger-full
+        read: '2027-01-01'
+        quote: Stretch interior pocket holds up to a 3-inch water bottle and retracts when not in use.
+      hidden_pocket: null
+      luggage_pass_through: null
+  - id: waterfield-shinjuku-messenger-full-ballistic-nylon
+    name: Shinjuku Messenger Bag Full - 1680D ballistic nylon
+    short_name: 1680D ballistic nylon
+    page: waterfield-shinjuku-messenger-full
+    link:
+      url: https://www.sfbags.com/products/shinjuku-messenger-bag
+      kind: product-page
+      affiliate_url: null
+    fabric:
+      shell:
+        - nylon-1680d
+      shell_as_written: 1680 denier Ballistic Nylon
+    volume_l: 6.8
+    weight_g: 794
+    dims_cm:
+      h: 27.9
+      w: 38.1
+      d: 6.4
+    as_written:
+      weight: 1.75 lbs (Ballistic Nylon); 794 gm (Ballistic Nylon)
+      volume: 6.8 liters
+      dims: 15” (l) x 2.5” (w) x 11” (h); 38.1 (l) x 6.35 (w) x 27.94 (h) cm
+      laptop: 14" MacBook Pro
+    units:
+      weight:
+        metric:
+          g: 794
+          from: maker
+        imperial:
+          lb: 1.75
+          from: maker
+      dims:
+        metric:
+          cm:
+            - 27.9
+            - 38.1
+            - 6.4
+          from: maker
+        imperial:
+          in:
+            - 11
+            - 15
+            - 2.5
+          from: maker
+    price:
+      amount: 239
+      currency: USD
+      seller: waterfield
+    colourways:
+      - name: Ballistic Nylon + Chocolate Leather
+      - name: Ballistic Nylon + Black Leather
+    made_in: USA
+    checks:
+      - date: '2027-01-01'
+        source: waterfield-shinjuku-messenger-full
+        basis: page
+        method: Maker product page, US prices
+        fields:
+          - name
+          - fabric.shell
+          - volume_l
+          - weight_g
+          - dims_cm
+          - price
+          - colourways
+          - made_in
+    card:
+      opens: null
+      laptop_access:
+        value: inside_main
+        basis: page
+        source: waterfield-shinjuku-messenger-full
+        read: '2027-01-01'
+        quote: Padded compartment keeps your laptop or tablet protected from the rest of your gear.
+      laptop_fits:
+        value:
+          inches: 14
+          device: MacBook Pro
+        basis: page
+        source: waterfield-shinjuku-messenger-full
+        read: '2027-01-01'
+        quote: 14" MacBook Pro
+      zips:
+        - words: Water-resistant YKK zip
+          basis: page
+          source: waterfield-shinjuku-messenger-full
+          read: '2027-01-01'
+          quote: Water-resistant YKK zipper
+      max_load: null
+      hip_belt: null
+      load_lifters: null
+      frame_sheet: null
+      bottle_pockets:
+        value:
+          count: 1
+          kind: internal_stretch
+        basis: page
+        source: waterfield-shinjuku-messenger-full
+        read: '2027-01-01'
+        quote: Stretch interior pocket holds up to a 3-inch water bottle and retracts when not in use.
+      hidden_pocket: null
+      luggage_pass_through: null
+features:
+  - id: waterfield-shinjuku-messenger-full-feature-1
+    text: Strong magnets hold the flap closed.
+    scope: design
+    status: approved
+    sources:
+      - waterfield-shinjuku-messenger-full
+    applies_to:
+      - waterfield-shinjuku-messenger-full-waxed-canvas
+      - waterfield-shinjuku-messenger-full-ballistic-nylon
+  - id: waterfield-shinjuku-messenger-full-feature-2
+    text: The bottle pocket inside pulls back out of the way when it’s empty.
+    scope: design
+    status: approved
+    sources:
+      - waterfield-shinjuku-messenger-full
+    applies_to:
+      - waterfield-shinjuku-messenger-full-waxed-canvas
+      - waterfield-shinjuku-messenger-full-ballistic-nylon
+  - id: waterfield-shinjuku-messenger-full-feature-3
+    text: The bright gold lining makes small things easy to spot.
+    scope: design
+    status: approved
+    sources:
+      - waterfield-shinjuku-messenger-full
+    applies_to:
+      - waterfield-shinjuku-messenger-full-waxed-canvas
+      - waterfield-shinjuku-messenger-full-ballistic-nylon
+claims:
+  - id: waterfield-shinjuku-messenger-full-pro-1
+    kind: pro
+    text: It takes a laptop and a tablet, plus chargers and cables.
+    voice: reviewers
+    support: one review of a gifted bag
+    scope: design
+    basis: sibling
+    sources:
+      - the-gadgeteer-waterfield-shinjuku-messenger
+    observed_on: []
+    from_build:
+      label: From a review of a 2024 version
+    status: approved
+    source_notes:
+      - source: the-gadgeteer-waterfield-shinjuku-messenger
+        version: 2024, brown waxed canvas, sample supplied by WaterField
+        about: A free sample from WaterField. One trip. Affiliate links.
+    evidence:
+      status: supported
+      note: One review.
+      checked: '2027-01-01'
+      method: Exact wording matched against the text saved on 1 Jan 2027.
+  - id: waterfield-shinjuku-messenger-full-con-1
+    kind: con
+    text: The flap doesn’t close well when its pocket is full.
+    voice: reviewers
+    support: one review of a gifted bag
+    scope: design
+    basis: sibling
+    sources:
+      - the-gadgeteer-waterfield-shinjuku-messenger
+    observed_on: []
+    from_build:
+      label: From a review of a 2024 version
+    status: approved
+    source_notes:
+      - source: the-gadgeteer-waterfield-shinjuku-messenger
+        version: 2024, brown waxed canvas, sample supplied by WaterField
+        about: A free sample from WaterField. One trip. Affiliate links.
+    evidence:
+      status: supported
+      note: One review.
+      checked: '2027-01-01'
+      method: Exact wording matched against the text saved on 1 Jan 2027.
+  - id: waterfield-shinjuku-messenger-full-con-2
+    kind: con
+    text: With a laptop inside, there may be no room for a water bottle.
+    voice: reviewers
+    support: one review of a gifted bag
+    scope: design
+    basis: sibling
+    sources:
+      - the-gadgeteer-waterfield-shinjuku-messenger
+    observed_on: []
+    from_build:
+      label: From a review of a 2024 version
+    status: approved
+    source_notes:
+      - source: the-gadgeteer-waterfield-shinjuku-messenger
+        version: 2024, brown waxed canvas, sample supplied by WaterField
+        about: A free sample from WaterField. One trip. Affiliate links.
+    evidence:
+      status: supported
+      note: The reviewer’s judgement, not a test.
+      checked: '2027-01-01'
+      method: Exact wording matched against the text saved on 1 Jan 2027.
