@@ -1,5 +1,6 @@
 import type { Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
+import type { WeightChart } from "../packages/schema/src/weight-chart.ts";
 import { hasVolume, listedBags } from "./charted-bags.ts";
 import { gotoReady, watch } from "./ready.ts";
 
@@ -18,8 +19,18 @@ const changing = (path: string) =>
         ...(compressesTo ? [`compresses to ${compressesTo.litres}\u202fL`] : []),
         ...(expandsTo ? [`expands to ${expandsTo.litres}\u202fL`] : []),
       ];
-      return [{ slug, words: words.join(", "), marks: words.length }];
+      const volumes = [capacityLitres ?? 0, compressesTo?.litres, expandsTo?.litres].filter((v) => v !== undefined);
+      return [{ slug, words: words.join(", "), marks: words.length, volumes }];
     });
+
+/** The parts each of `bags` has its level bar in: two where the chart's break lies under it. */
+async function parts(page: Page, bags: ReturnType<typeof changing>) {
+  const json = (await page.locator("#vplot").getAttribute("data-json")) ?? "missing data";
+  const { scale }: WeightChart = await (await page.request.get(json)).json();
+  const crosses = (volumes: number[]) =>
+    scale.skip > 0 && Math.min(...volumes) <= scale.from && Math.max(...volumes) >= scale.to;
+  return bags.map(({ slug, volumes }) => ({ slug, bars: crosses(volumes) ? 2 : 1 }));
+}
 
 /** Whether a bar is level: an upright one is 3.3 px wide, and shorter than that across two close weights. */
 const UPRIGHT = 3.3;
@@ -41,7 +52,7 @@ const inOrder = <T extends { slug: string | null }>(rows: T[]) =>
   rows.sort((a, b) => String(a.slug).localeCompare(String(b.slug)));
 
 for (const [path, width] of LISTS.flatMap((path) => [390, 1280].map((width) => [path, width] as const)))
-  test(`each bag on ${path} that changes size has one level bar, picked by a tap, at ${width}`, async ({
+  test(`each bag on ${path} that changes size has one level bar, in two parts across a break, picked by a tap, at ${width}`, async ({
     browser,
     baseURL,
   }) => {
@@ -52,7 +63,7 @@ for (const [path, width] of LISTS.flatMap((path) => [390, 1280].map((width) => [
     await page.locator("#vplot [data-point]").first().waitFor();
     const bags = changing(path);
     expect(bags.length).toBeGreaterThan(0);
-    expect(inOrder(await levelBars(page))).toEqual(inOrder(bags.map(({ slug }) => ({ slug, bars: 1 }))));
+    expect(inOrder(await levelBars(page))).toEqual(inOrder(await parts(page, bags)));
 
     const pick = page.locator("#vplot select");
     for (const { slug, words, marks } of bags) {
@@ -98,7 +109,7 @@ for (const path of LISTS) {
       Number(width),
     );
     const level = widths.filter((width) => width > UPRIGHT);
-    expect(level).toHaveLength(changing(path).length);
+    expect(level).toHaveLength((await parts(page, changing(path))).reduce((sum, { bars }) => sum + bars, 0));
     await expect(page.locator("#vplot small")).toContainText("Level bars join the volumes of a bag that changes size.");
     await page.close();
   });
@@ -108,7 +119,7 @@ for (const path of LISTS) {
     await gotoReady(page, `${path}#map`);
     await page.locator("#vplot [data-point]").first().waitFor();
     await page.emulateMedia({ media: "print" });
-    expect(await levelBars(page)).toHaveLength(changing(path).length);
+    expect(inOrder(await levelBars(page))).toEqual(inOrder(await parts(page, changing(path))));
     for (const bar of await page.locator("#vplot svg.chart .range-bar").all()) await expect(bar).toBeVisible();
     await expect(page.locator("#vplot small")).toContainText("Level bars join the volumes of a bag that changes size.");
   });

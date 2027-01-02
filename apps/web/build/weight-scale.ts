@@ -22,8 +22,8 @@ const SCALES = {
     grams: 200,
     pounds: 0.5,
     // Whole L/lb values spaced by slope, with smaller angular gaps towards the light end.
-    metric: [110, 95, 80, 70, 60, 50, 45, 40, 35, 30, 25, 20, 15],
-    imperial: [4, 5, 6, 7, 8, 9, 10, 12, 14, 17, 21, 28],
+    metric: [110, 95, 80, 70, 60, 50, 45, 40, 35, 30, 25, 20, 15, 10, 7, 5],
+    imperial: [4, 5, 6, 7, 8, 9, 10, 12, 14, 17, 21, 28, 45, 65, 90],
   },
   slings: {
     pad: 1,
@@ -33,42 +33,54 @@ const SCALES = {
     imperial: COMPACT_LINES.flatMap(([, rate]) => rate ?? []),
   },
 } satisfies Record<string, Scale>;
-// Set to false if the owner chooses a continuous scale as the catalogue fills in.
-const SHOW_VOLUME_BREAK = true;
 const STEPS = [0.02, 0.05, 0.1, 0.2, 0.5, 1, 2, 5, 10, 20, 50];
 export type ScaleName = keyof typeof SCALES;
 
-/** The litres and grams the whole chart covers: where each starts, and how far it runs. */
+/** How much wider a break must make every other litre, as drawn: less isn't worth a break in the scale. */
+const WIDENS = 0.18;
+/** The strip left at a break, and the room between it and the volume on each side, as shares of the axis. */
+const STRIP = 0.05;
+const ROOM = 0.025;
+const round = (v: number) => +v.toFixed(2);
+
+/** The litres and grams the whole chart covers: where each starts, how far it runs, and what the axis leaves out. */
 function extent(bags: readonly BagRecord[], scale: Scale, showBreak: boolean) {
-  const x0 = Math.max(0, Math.floor(Math.min(...bags.map((b) => b.minL))) - scale.pad),
+  const first = Math.min(...bags.map((b) => b.minL)),
+    x0 = Math.max(0, Math.floor(first) - scale.pad),
     low = Math.max(0, Math.floor(Math.min(...bags.map((b) => b.minG)) / 100) * 100 - 50);
-  // Keep two litres above and five below the neighbours, then compress the rest to a two-litre strip.
-  const sizes = bags.flatMap((b) => b.builds.map((d) => d.litres)).sort((a, b) => a - b);
-  const gap = showBreak ? sizes.findLastIndex((v, i) => v - (sizes[i - 1] ?? v) >= 20) : -1;
-  const to = gap < 0 ? 0 : Math.floor(sizes[gap] ?? 0) - 7;
-  // A bag's other volumes never lengthen the axis, but the strip starts after them, so each mark is at its true size.
-  const from = Math.max(
-    gap < 0 ? 0 : Math.ceil(sizes[gap - 1] ?? 0) + 2,
-    ...bags
-      .flatMap((b) => b.sizes)
-      .filter((v) => v < to)
-      .map(Math.ceil),
-  );
-  const skip = to - from;
-  return {
-    from,
-    skip,
-    x0,
-    dx: Math.ceil(Math.max(...sizes)) + scale.pad - x0 - skip,
+  // The axis runs to the largest volume a bag expands to, so every level bar ends at its own volume.
+  const volumes = bags
+    .flatMap((b) => [...b.builds.map((d) => d.litres), ...b.sizes])
+    .filter((v) => v >= first)
+    .sort((a, b) => a - b);
+  const whole = Math.ceil(volumes.at(-1) ?? first) + scale.pad - x0;
+  const grams = {
     low,
     dy: Math.ceil(Math.max(...bags.map((b) => b.maxG)) / 100) * 100 + 80 - low,
   };
+  // The longest empty stretch is the only one a break can take out.
+  const [near, next] = volumes
+    .map((v, i) => [volumes[i - 1] ?? v, v] as const)
+    .reduce((best, stretch) => (stretch[1] - stretch[0] > best[1] - best[0] ? stretch : best));
+  const length = (whole - (next - near)) / (1 - STRIP - 2 * ROOM),
+    strip = round(STRIP * length);
+  // Whole or half litres, rounded into the stretch: every figure on a chart but a bag's own is round.
+  const from = Math.ceil(2 * (near + ROOM * length)) / 2,
+    to = Math.floor(2 * (next - ROOM * length)) / 2,
+    skip = round(to - from - strip);
+  return showBreak && whole >= (whole - skip) * (1 + WIDENS)
+    ? { from, to, skip, beside: [near, next], x0, dx: round(whole - skip), ...grams }
+    : { from: 0, to: 1, skip: 0, beside: [], x0, dx: whole, ...grams };
 }
 
 /** Fixed for the full list so a filter never shifts marks or removes a guide. */
-export function chartScale(bags: readonly BagRecord[], name: ScaleName = "backpacks", showBreak = SHOW_VOLUME_BREAK) {
+export function chartScale(bags: readonly BagRecord[], name: ScaleName = "backpacks", showBreak = true) {
   const scale = SCALES[name];
-  const densities = bags.flatMap((b) => b.builds.map((d) => d.grams / d.litres));
+  // Each bar's ends count too: a bag holds the same weight over more litres once it is expanded.
+  const densities = bags.flatMap((b) => [
+    ...b.builds.map((d) => d.grams / d.litres),
+    ...b.sizes.map((litres) => (b.level ?? b.minG) / litres),
+  ]);
   const guides = (imperial: boolean) => {
     const slope = (v: number) => (imperial ? GRAMS_PER_POUND / v : v),
       listed = imperial ? scale.imperial : scale.metric;
@@ -108,6 +120,7 @@ export function chartScale(bags: readonly BagRecord[], name: ScaleName = "backpa
             "#1b8378",
           ];
       if (rates.length > inks.length) inks.unshift(dark ? "#dc6194" : "#872448");
+      if (rates.length > inks.length) inks.push(dark ? "#3fa7b6" : "#077a8c");
 
       return rates.map(
         (_, index) => inks[Math.round((index * (inks.length - 1)) / (rates.length - 1))] ?? "currentColor",

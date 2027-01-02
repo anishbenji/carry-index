@@ -1,7 +1,7 @@
 import type { WeightChart } from "@cj/schema";
 import { GRAMS_PER_POUND } from "../scripts/units.ts";
-import type { BagRecord, Box, ScreenBag } from "./place.ts";
-import { boxesHit, layoutScreenBags, placeLabels, wrapTwoLines } from "./place.ts";
+import type { BagRecord, Box, Caption, ScreenBag } from "./place.ts";
+import { boxesHit, layoutScreenBags, length, wrapTwoLines } from "./place.ts";
 
 // Rounded up to tenths of a pixel, measured in Archivo 700 at 12px, starting at space.
 // The external still image can fall back to the device sans-serif.
@@ -15,8 +15,8 @@ export const measureName = (name: string) =>
 export type Shape = [string, Record<string, string | number>, (Shape[] | string)?];
 export const clamp = (x: number, a: number, b: number) => Math.min(b, Math.max(a, x));
 /** Positions inside the strip interpolate only for the moving viewport edges. */
-export const fold = (v: number, { from, skip }: WeightChart["scale"]) =>
-  v - skip * clamp((v - from) / (skip + 2), 0, 1);
+export const fold = (v: number, { from, to, skip }: WeightChart["scale"]) =>
+  v - skip * clamp((v - from) / (to - from), 0, 1);
 export function records(models: WeightChart["models"]): BagRecord[] {
   return models.map(([slug, fullName, shortName, classIdx, pts, volume, level, ...sizes], idx) => {
     const builds = pts.map(([litres, grams, fabricIdx, imperial, name]) => ({
@@ -76,6 +76,8 @@ export async function draw(
   /** The only bags to name, by index. */
   named?: ReadonlySet<number>,
   axesOnly = false,
+  /** Whether the saved names are another view's, so only those still clear of everything here stay. */
+  moved = false,
 ) {
   const paper = dark ? "#15202b" : "#fff",
     palette = dark ? scale.night : scale.light;
@@ -96,26 +98,44 @@ export async function draw(
   let grid = "";
   const axes: Shape[] = [];
   const step = (n: number) => scale.steps.find((k) => k >= n) ?? 100,
-    sx = step((dx * (w > 500 ? 64 : 37)) / w),
+    // Closer where a break has taken part of a phone's width.
+    sx = step((dx * (w > 500 ? 64 : scale.skip ? 35 : 37)) / w),
     u = imperial ? GRAMS_PER_POUND : 1,
     sy = view.ky > 1 ? step((dy * 60) / h / u) : imperial ? scale.pounds : scale.grams;
-  const { from: a, skip } = scale,
-    b = a + skip + 2;
-  const real = (v: number) => v + skip * clamp((v - a) / 2, 0, 1);
+  const { from: a, to: b, skip, beside } = scale;
+  const real = (v: number) => v + skip * clamp((v - a) / (b - a - skip), 0, 1);
   const edge = real(x0 + dx),
     start = X(a),
     end = X(b),
     mid = (start + end) / 2;
   const strip = skip && start < R && end > L;
   const notice = `${a}–${b} L omitted`;
-  if (strip && mid > L && mid < R)
-    axes.push(["path", { d: `M${mid - 5} ${B + 17}l5 -12m0 12l5 -12`, stroke: "currentColor", "stroke-width": 2 }]);
-  for (let l = 0; l <= edge; l += sx) {
-    if (skip && ((l > a && l < b) || Math.abs(X(l) - mid) < 17)) continue;
+  /** The two slashes of the break, on the axis and on each bar it cuts. */
+  const slashes = (y: number): Shape => [
+    "path",
+    { d: `M${mid - 5} ${y + 6}l5 -12m0 12l5 -12`, stroke: "currentColor", "stroke-width": 2 },
+  ];
+  if (strip && mid > L && mid < R) axes.push(slashes(B + 11));
+  /** Where a volume's figure stands: under its line, and clear of the break's slashes. */
+  const figure = (l: number) => {
+    const clear = 7 + measureName(String(l)) / 2;
+    return skip ? (l > a ? Math.max(X(l), mid + clear) : Math.min(X(l), mid - clear)) : X(l);
+  };
+  // The volumes beside the break come first, and no other is near enough to crowd them or to look like one of them.
+  const litres = [...beside];
+  for (let l = 0; l <= edge; l += sx)
+    if (
+      !beside.some(
+        (v, i) =>
+          (i ? l > a && l < v : l > v && l < b) || 2 * Math.abs(v - l) <= sx || Math.abs(figure(v) - figure(l)) < 24,
+      )
+    )
+      litres.push(l);
+  for (const l of litres) {
     const x = X(l);
     if (x < L || x > R) continue;
     grid += `M${x} ${T}V${B}`;
-    axes.push(txt(x, B + 18, +l.toFixed(2)));
+    axes.push(txt(figure(l), B + 18, +l.toFixed(2)));
   }
   for (let g = 0; g <= (dy + low) / u; g += sy) {
     const y = Y(g * u);
@@ -138,10 +158,12 @@ export async function draw(
   const screen = layoutScreenBags(bags, active, X, Y, w < 500).filter(
     (s) => s.yBot > T && s.yTop < B && s.dots.some((d) => d.x > L) && s.dots.some((d) => d.x < R),
   );
-  const caps: Box[] = [],
+  const caps: Caption[] = [],
     guides: Shape[] = [],
     ticks: Shape[] = [];
-  const band = { x: start, y: T, w: end - start, h };
+  const band: Caption = { x: start, y: T, w: end - start, h };
+  /** Whether a bar runs across the strip. */
+  const crosses = ({ x, w }: Box) => strip && x < start && x + w > start;
   if (strip) caps.push(band);
   const guidesForUnit = imperial ? scale.imperial : scale.metric;
   const { rates } = guidesForUnit;
@@ -227,18 +249,21 @@ export async function draw(
   }
 
   if (strip) {
+    // The strip's caption goes down past the bars that cross it, and is left out where they leave it no room: the axis and
+    // the chart's description say the same. Names and pointers keep off it: below it, the strip is as free as the rest.
+    const ys = screen.flatMap((s) => s.bars.filter(crosses).map((bar) => bar.y));
+    while (ys.some((y) => y > band.y + 8 && y < band.y + 126)) band.y += 8;
+    band.h = 124;
+    band.solid = true;
+    const at = band.y + 68;
     guides.push(
       ["rect", { x: start, y: T, width: end - start, height: h, fill: "currentColor", opacity: 0.05 }],
       [
         "g",
         { "font-size": 10 },
-        [
-          [
-            "text",
-            { x: mid, y: T + 68, "text-anchor": "middle", transform: `rotate(-90 ${mid} ${T + 68})`, dy: 3 },
-            notice,
-          ],
-        ],
+        at < B - 50
+          ? [["text", { x: mid, y: at, "text-anchor": "middle", transform: `rotate(-90 ${mid} ${at})`, dy: 3 }, notice]]
+          : [],
       ],
       [
         "path",
@@ -246,21 +271,57 @@ export async function draw(
       ],
     );
   }
-  // Names keep off the strip's caption. Below it, the strip is as free as the rest of the plot.
-  band.h = 124;
   const tenths = (x = 0) => Math.round(10 * x);
   // A name's place is kept from its bag's first mark, so a saved one moves with its bag.
   const mark = (s?: ScreenBag) => [tenths(s?.dots[0]?.x), tenths(s?.dots[0]?.y)] as const;
+  const linesOf = (b: BagRecord, wrap: boolean) => (wrap && wrapTwoLines(b.shortName)) || [b.shortName];
+  const taken: Box[] = [];
+  /** Whether a name from another view, with its pointer, is clear of the other bags, the captions and the names kept so far. */
+  const clears = ([i, x, y, align, wrap, leader]: Labels[number]) => {
+    const own = screen.find((s) => s.bag.idx === i);
+    if (!own?.active || (named?.size && !named.has(i))) return false;
+    const [a, b] = mark(own),
+      lines = linesOf(own.bag, wrap),
+      w = Math.max(...lines.map(measureName));
+    const boxes = [
+      {
+        x: (x + a) / 10 - { left: 0, right: w, center: w / 2 }[align],
+        y: (y + b) / 10 - 10,
+        w,
+        h: 15 * lines.length - 2,
+      },
+    ];
+    if (leader) {
+      // A dot every 2 px or so stands for the pointer.
+      const [x1 = 0, y1 = 0, x2 = 0, y2 = 0] = leader.map((n, j) => (n + (j % 2 ? b : a)) / 10),
+        dots = Math.ceil(length(x2 - x1, y2 - y1) / 2);
+      for (let n = 0; n <= dots; n++)
+        boxes.push({ x: x1 + ((x2 - x1) * n) / dots, y: y1 + ((y2 - y1) * n) / dots, w: 0, h: 0 });
+    }
+    const others = [
+      ...taken,
+      ...caps,
+      ...screen
+        .filter((s) => s.active && s !== own)
+        .flatMap((s) => [...s.bars, ...s.dots.map(({ x, y, r }) => ({ x: x - r, y: y - r, w: 2 * r, h: 2 * r }))]),
+    ];
+    if (boxes.some((box) => others.some((other) => boxesHit(box, other)))) return false;
+    taken.push(...boxes);
+    return true;
+  };
   const packed =
-    saved ??
+    (moved ? saved?.filter(clears) : saved) ??
     (
-      await placeLabels(
+      await (
+        await import("./names.ts")
+      ).placeLabels(
         named?.size ? screen.filter((s) => named.has(s.bag.idx)) : screen,
         plot,
         caps,
         measureName,
         pause,
         zoomed,
+        { boxesHit, wrapTwoLines },
       )
     ).map(({ bagIdx, x, y, align, lines, leader: p }): Labels[number] => {
       const [a, b] = mark(screen.find((s) => s.bag.idx === bagIdx));
@@ -296,7 +357,17 @@ export async function draw(
       at = mark(s),
       p = l?.[5]?.map((n, j) => (n + (at[j % 2] ?? 0)) / 10);
     const a: Shape[] = [];
-    for (const { x, y, w, h } of s.bars) {
+    // A bar stops at each side of the break, with slashes between: its length there says nothing.
+    s.parts = s.bars.flatMap((bar) =>
+      crosses(bar)
+        ? [
+            { ...bar, w: start - bar.x },
+            { ...bar, x: end, w: bar.x + bar.w - end },
+          ]
+        : [bar],
+    );
+    for (const { x, y, w, h } of s.parts) {
+      if (x === end) a.push(slashes(y + h / 2));
       // Its rounded end is 3 px past the plot, which clips it: a flat end shows that the bar goes on.
       const from = Math.max(x, L - 3),
         width = Math.min(w - (from - x), R + 3 - from);
@@ -317,6 +388,8 @@ export async function draw(
         },
       ]);
     }
+    // The slashes are part of the bar for a reader's pointer.
+    for (const bar of s.bars) if (crosses(bar)) s.parts.push({ x: mid - 5, y: bar.y + bar.h / 2 - 6, w: 10, h: 12 });
     if (p) a.push(["path", { class: "leader", d: `M${p[0]} ${p[1]}L${p[2]} ${p[3]}`, stroke: "currentColor" }]);
     for (const d of s.dots.toReversed()) {
       // No part of the largest mark shows from here.
@@ -334,8 +407,7 @@ export async function draw(
     }
     if (l) {
       const [, x, y, align, wrap] = l;
-      const lines = (wrap && wrapTwoLines(b.shortName)) || [b.shortName];
-      lines.forEach((line, j) => {
+      linesOf(b, wrap).forEach((line, j) => {
         a.push(
           txt(
             (x + at[0]) / 10,

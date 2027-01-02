@@ -536,7 +536,7 @@ const exportCaps = z.object({
   listing: cappedModels(publicCatalogueSchema.shape.listing),
 });
 /** Bound the listing before reading and exporting its versions. */
-const MAX_LISTED_BUILDS = 1000;
+export const MAX_LISTED_BUILDS = 2000;
 
 const GRAMS_PER_POUND = 453.59237;
 const MM_PER_INCH = 25.4;
@@ -1582,7 +1582,7 @@ export function publicExportFrom(
   if (!caps.success) throw new InputError(`catalogue export: ${issues(caps.error, exportCaps)}`);
   const listed = base.listing.flatMap((m) => m.builds);
   if (listed.length > MAX_LISTED_BUILDS) {
-    throw new InputError("catalogue export: listing: more than 1000 builds listed");
+    throw new InputError(`catalogue export: listing: more than ${MAX_LISTED_BUILDS} builds listed`);
   }
   const brands = parseFile(brandsFile, BRANDS_PATH, input.brands, read);
   const materials = parseFile(materialsFile, MATERIALS_PATH, input.materials, read);
