@@ -11,10 +11,10 @@ import type { DrawingSet, PageSet } from "../../src/drawings.ts";
 import { BagPage } from "../../src/pages.tsx";
 import { sayBuild } from "../../src/scripts/controls-dom.ts";
 import { CATALOGUE } from "../fixtures.ts";
-import { LENGTHS, LEVELS_BAG, ONE_SET_BAGS, SET_BAGS, SETS, STATE_BAG, STATELESS_BAG } from "./bags.ts";
+import { FLAT_BAG, LENGTHS, LEVELS_BAG, ONE_SET_BAGS, SET_BAGS, SETS, STATE_BAG, STATELESS_BAG } from "./bags.ts";
 
 const [pack, , pouch] = SET_BAGS as [PublicModel, PublicModel, PublicModel];
-const all = Object.entries(SETS).map(([key, { code, size, views }]) => {
+const all = Object.entries(SETS).map(([key, { code, size, views, lying }]) => {
   const view = (name: string, width: number) => ({ src: `/drawings/${code}/${name}.svg`, width, height: size[0] });
   const limit = code.includes("pouch") ? 300 : 600;
   if (views?.[0] === "three-quarter") return [key, { limit, lengthMm: LENGTHS[code], iso: view("iso", size[1]) }];
@@ -26,7 +26,10 @@ const all = Object.entries(SETS).map(([key, { code, size, views }]) => {
       ...(LENGTHS[code] && { lengthMm: LENGTHS[code] }),
       front: view("front", size[1]),
       side: view("side", size[2]),
-      back: view("back", size[1]),
+      back: {
+        ...view("back", size[1]),
+        ...(lying && { height: size[2], scale: size[2] / size[0], upright: "depth" as const }),
+      },
       iso: view("iso", size[1]),
     },
   ];
@@ -102,6 +105,52 @@ it("draws each version with its own set, in the switch's panes", () => {
     expect(eager).toEqual(["/drawings/example-pouch/front.svg", "/drawings/example-pouch/side.svg"]);
     expect(doc.querySelector(".bands.bsw")).toBeNull();
   });
+});
+
+it("labels a back that lies down with each version's depth, as long as it is, on its page and its card", () => {
+  const lines = (doc: Document) =>
+    [...doc.querySelectorAll(".view-back .dh")].map((line) => [
+      line.getAttribute("data-bp"),
+      text(line),
+      line.querySelector("span > svg")?.getAttribute("height"),
+    ]);
+  const inches = (doc: Document) =>
+    [...doc.querySelectorAll(".view-back .dh [data-i]")].map((label) => label.getAttribute("data-i"));
+  mount(bagPage(FLAT_BAG), (doc) => {
+    // 600 mm is 192 px on a list and 1.4 times that on the page.
+    expect(lines(doc)).toEqual([
+      ["1", expect.stringMatching(/^28.cm.* deep$/), "125"],
+      ["2", expect.stringMatching(/^24.cm.* deep$/), "108"],
+    ]);
+    expect(inches(doc)).toEqual([expect.stringMatching(/^11\.0.in$/), expect.stringMatching(/^9\.4.in$/)]);
+    expect(text(doc.querySelector(".view-front .dh"))).toMatch(/^30.cm/);
+    expect(doc.querySelector(".view-back img")?.getAttribute("alt")).toBe(
+      "Line-art sketch of the Example Flat Duffel, back view",
+    );
+    // The lines are drawn for the eye. Screen readers have the size in the specs.
+    for (const line of doc.querySelectorAll(".dh, .dw")) expect(line.getAttribute("aria-hidden")).toBe("true");
+    const sizes = [...doc.querySelectorAll(".specs dt")].filter((dt) => /^H × W × D/.test(text(dt) ?? ""));
+    expect(text(sizes[0]?.nextElementSibling)).toMatch(/^30.cm × 60.cm × 28.cm/);
+  });
+  const [group] = combinedListings([FLAT_BAG]);
+  mount(
+    () => <BackpacksPage {...(group && { group })} models={[FLAT_BAG]} drawings={sets} />,
+    (doc) => expect(lines(doc).map(([, , px]) => px)).toEqual(["90", "77"]),
+  );
+});
+
+it("gives a back that lies down its own depth at each size of an expanding bag", () => {
+  const lying = Object.fromEntries(
+    Object.entries(sets).map(([key, set]) => [
+      key,
+      { ...set, back: { ...set.back, upright: "depth" } } as unknown as DrawingSet,
+    ]),
+  );
+  const page = () => (
+    <BagPage model={pack} panels={drawingPanels(pack, lying)} references={CATALOGUE.references} drawing={undefined} />
+  );
+  const depths = mount(page, (doc) => [...doc.querySelectorAll(".view-back .dh")].map(text));
+  expect(depths).toEqual([expect.stringMatching(/^13.cm.* deep$/), expect.stringMatching(/^21.cm.* deep$/)]);
 });
 
 it("draws an expanding bag at both sizes as one version, and asks which size the airlines are checked for", () => {

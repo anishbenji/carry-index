@@ -64,14 +64,28 @@ export const drawingMeasuresSchema = z
     proportions: proportions.optional(),
     front: body
       .extend({
-        /** The body's edges, only and always for a bag wider than tall, whose width its drawing is scaled by. */
+        /**
+         * The body's edges, always for a bag wider than tall, whose width its drawing is scaled by. Else only for a bag
+         * whose back is drawn lying down.
+         */
         left: z.number().optional(),
         right: z.number().optional(),
       })
       .refine(({ left, right }) => (left === undefined) === (right === undefined))
       .optional(),
     side: body.optional(),
-    back: body.optional(),
+    back: body
+      .extend({
+        /**
+         * For a back that is the bag's base or top, as on a duffel whose straps are there: it is drawn lying down, so its
+         * upright line is the bag's depth. It is then drawn as wide as the front, by both bodies' edges.
+         */
+        upright: z.literal("depth").optional(),
+        left: z.number().optional(),
+        right: z.number().optional(),
+      })
+      .refine(({ upright, left, right }) => new Set([upright, left, right].map((n) => n === undefined)).size === 1)
+      .optional(),
     /**
      * A ¾ is drawn in perspective, so its body has no place here. `length` is that of the body along its own long side,
      * straps and handles left out: only for a bag whose straps or handles stand differently in the front and the ¾. That

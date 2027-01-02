@@ -72,6 +72,19 @@ their own check. A link's name makes sense on its own, and outside links open wi
 Every list page works the same: 20 bags a page, the same filters, sorts, chart and comparison table, and a link from Home and
 the footer ([lists and charts](adr/0060-combined-types.md)).
 
+- **A new list of bag types** is a row in `TYPE_GROUPS` (`packages/deploy/src/type-pages.ts`). Its name, address, redirects, links from Home
+  and the footer, sitemap and most checks follow. These stay apart on purpose, and each stops a build or a check until it agrees:
+  - `APPROVED_TYPE_LISTS` (`packages/deploy/test/approved-lists.ts`);
+  - `data/published-addresses.json`, for the list's address and any numbered or comparison pages. A type that already has a live bag
+    may have its address there;
+  - its rows in `packages/deploy/route-budgets.json`, and its stylesheet in `package.json`;
+  - its sharing image: run `bun apps/web/build/make-sharing.ts` and commit what it writes;
+  - its new test names in `e2e/once.json`;
+  - its card heights in `apps/web/build/card-heights.ts`, when its cards are not the height those already there give (below).
+
+  The preview runs the check and gate from `main`, which don't know the new list. It fails when `main` has a redirect for the list's
+  address, or when the list has numbered or comparison pages. Otherwise it passes without opening the new page. Teach the check on
+  `main` first ([preview](deploy.md#preview)).
 - The filters come from the bags on the list. A group that would narrow nothing isn't shown. Sort comes first, Reset
   last, and Reset keeps the sort.
 - Filters and sorts work over every page of the list and are written to the address.
@@ -179,8 +192,12 @@ corner of its frame: its `top`, `bottom` and `middle`. The front of a bag wider 
 zip pulls, cords and hip belts don't. Where the front of a bag wider than tall is more than 12 % off a version's published proportions, compare it with
 its photo, then record the version and the reason: `"proportions": { "versions": ["<version's slug>"], "reason": "…" }`. A test stops on a version left out and on one
 that doesn't need it. `packages/schema/src/drawing-measures.ts` says what each figure is. The file is written by hand and isn't published.
+Some duffels have their shoulder straps on the base or the top, so their back is drawn lying down. Its `back` then also has `"upright": "depth"`, `left` and `right`,
+and the front has its `left` and `right` too. That back is drawn as wide as the front, and its upright line is as long as the bag is deep and says so, as in
+"31 cm deep". Each version shows its own depth. The build stops where a version has no published size, and where the depth is too
+short for its label on a phone 320 px wide: leave that back out.
 Each view's `of` marks the raw drawing and frame that were measured; `prepare-cli.ts` prints it. After a redraw or a new frame, the build stops until the
-view is measured again. It also stops on an approved front, side or back with no figures, a body upside down or outside its frame, a set without a
+view is measured again. It also stops on an approved front, side or back with no figures, a body or an edge outside its frame, a body upside down, a set without a
 `measures.json`, and one in a folder no record names. The width, depth and height lines are as long as the sizes they state.
 
 **Files.** Each bag has a set in `drawings/<set>/sketch/`. The bag's record names its drawings, and so says which set is its own. A set in two folders, or a

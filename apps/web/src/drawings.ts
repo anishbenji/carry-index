@@ -18,8 +18,13 @@ export interface Drawing {
   src: string;
   width: number;
   height: number;
-  /** How much taller than its height line this view is drawn, so that its body is as tall as the line (D325). */
+  /**
+   * How much taller than its height line this view is drawn, so that its body is as tall as the line (D325), or as wide as
+   * the front's for a back drawn lying down.
+   */
   scale?: number;
+  /** A back drawn lying down, whose upright line is the bag's depth. */
+  upright?: "depth" | undefined;
   /** What hangs under the body's base (straps, feet), in frame units. Absent for an unmeasured view. */
   below?: number;
   /** How far the body's middle is from the frame's left edge, in frame units. Absent for a ¾ view. */
@@ -34,23 +39,32 @@ export interface Drawing {
 export type ViewBox = readonly [minX: number, minY: number, width: number, height: number];
 
 /** Where a body sits in a drawing whose raw frame is as big as it was when it was measured. */
-export type Body = Omit<NonNullable<DrawingMeasures["back"]>, "of">;
+export type Body = Omit<NonNullable<DrawingMeasures["side"]>, "of"> & {
+  left?: number | undefined;
+  right?: number | undefined;
+};
 
 /** Throws unless a view's body, as measured, is inside the drawing's raw `frame`, top above bottom. */
-export function checkBody({ top, bottom, middle }: Body, view: View, [, , width, height]: ViewBox): void {
+export function checkBody(
+  { top, bottom, middle, left = 0, right = left }: Body,
+  view: View,
+  [, , width, height]: ViewBox,
+): void {
   if (!(top >= 0 && top < bottom && bottom <= height)) {
     throw new Error(`the ${view} view's body [${top}, ${bottom}] must lie within 0-${height}, top first`);
   }
   if (!(middle > 0 && middle < width)) {
     throw new Error(`the ${view} view's body middle ${middle} must lie within 0-${width}`);
   }
+  if (!(left >= 0 && right <= width))
+    throw new Error(`the ${view} view's left and right edges [${left}, ${right}] must lie within 0-${width}`);
 }
 
-/** Throws unless a front's edges stand either side of its body's middle, evenly to within 1 % of the body's width. */
-export function checkBodyEdges(front: DrawingMeasures["front"]): void {
-  if (front?.left === undefined || front.right === undefined)
+/** Throws unless a front's or a back's edges stand either side of its body's middle, evenly to within 1 % of the body's width. */
+export function checkBodyEdges(body: DrawingMeasures["front" | "back"]): void {
+  if (body?.left === undefined || body.right === undefined)
     throw new Error("a bag wider than tall needs its body's left and right edges in its measures.json");
-  const { left, right, middle: centre } = front;
+  const { left, right, middle: centre } = body;
   const middle = (left + right) / 2;
   if (!(right > left && Math.abs(middle - centre) <= (right - left) / 100))
     throw new Error(
