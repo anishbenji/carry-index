@@ -4,6 +4,7 @@ import { join, matchesGlob, posix } from "node:path";
 import { FABRIC_FILE } from "../../deploy/src/fabric-pages.ts";
 import type { RouteBudgets, RouteType } from "../../deploy/src/route-budgets.ts";
 import { parseRouteBudgets, ROUTE_BUDGETS_FILE } from "../../deploy/src/route-budgets.ts";
+import { TYPE_LIST_IDS } from "../../deploy/src/type-pages.ts";
 import { brotliSize, gzipSize } from "./compressed-sizes.ts";
 import { BROTLI_EDGE_MARGIN_BYTES } from "./edge.ts";
 import { listFiles } from "./files.ts";
@@ -301,9 +302,9 @@ const CHART_DETAILS_LIMIT = 10_000;
 const CHART_POPUP = /^assets\/popup-[\w-]{8}\.js$/;
 const CHART_FRAME =
   /<div id="vplot" data-src="\/(assets\/weight-chart-[\w-]{8}\.js)" data-json="\/(assets\/weight-chart-[a-f0-9]{8}\.json)"(?: data-integrity="[^"]*" data-details="\/(assets\/chart-details-[a-f0-9]{8}\.json)"(?: data-seal="([^"]*)")?)?/;
+const CHART_LISTS = ["backpacks", ...TYPE_LIST_IDS];
 const mayHaveChart = (page: string): boolean =>
-  ["backpacks.html", "slings.html", "pouches.html", "totes.html", "duffels.html", "messengers.html"].includes(page) ||
-  FABRIC_FILE.test(page);
+  CHART_LISTS.some((id) => page === `${id}.html`) || FABRIC_FILE.test(page);
 
 /**
  * Holds each page's chart to one data file, so `CHART_DATA_LIMIT` covers all the chart data a page loads: a page with a
@@ -323,7 +324,7 @@ export function evaluateChartData(siteDir: string): RouteResult {
     const [, , file, popup, seal] = CHART_FRAME.exec(html) ?? [];
     if (!mayHaveChart(page)) {
       lines.push(
-        `chart data: ${page}: only /backpacks, /slings, /pouches, /totes, /duffels, /messengers and the fabric pages may have a chart: FAIL`,
+        `chart data: ${page}: only ${CHART_LISTS.map((id) => `/${id}`).join(", ")} and the fabric pages may have a chart: FAIL`,
       );
       continue;
     }

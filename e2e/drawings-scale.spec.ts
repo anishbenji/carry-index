@@ -7,6 +7,7 @@ import type { View } from "../apps/web/src/drawings.ts";
 import { formatCm } from "../apps/web/src/listing-view.ts";
 import { modelSummary } from "../apps/web/src/view.ts";
 import { bodyShare, DRAWINGS, MEASURES } from "../apps/web/test/drawing-tables.ts";
+import { APPROVED_TYPE_PATHS } from "../packages/deploy/test/approved-lists.ts";
 import type { PublicModel } from "../packages/schema/src/public.ts";
 import {
   drawingAt,
@@ -169,7 +170,7 @@ test("every line and label on a list can be seen whole inside its card's drawing
   // On a desktop the panel shows every row at once. On a phone its views stand in one row, each scrolled to in turn.
   for (const width of [1280, 390]) {
     await page.setViewportSize({ width, height: 900 });
-    for (const path of ["/backpacks", "/slings", "/pouches", "/totes", "/duffels", "/messengers"]) {
+    for (const path of ["/backpacks", ...APPROVED_TYPE_PATHS]) {
       const measured = { line: 0, label: 0 };
       for (const address of await cardPages(page.request, path)) {
         await page.goto(address);
