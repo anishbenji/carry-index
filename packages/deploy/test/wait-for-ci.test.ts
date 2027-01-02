@@ -2,7 +2,7 @@ import { spawnSync } from "node:child_process";
 import { writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
-import { waitForCi } from "../src/wait-for-ci.ts";
+import { WAIT_MS, waitForCi } from "../src/wait-for-ci.ts";
 import { REPO_ROOT, tempDir } from "./helpers.ts";
 
 const SHA = "a".repeat(40);
@@ -78,20 +78,20 @@ describe("deploy-public waits for push CI", () => {
   });
 
   test.each([listing(), listing({ ...SUCCESS, status: "in_progress", conclusion: null })])(
-    "times out after 15 minutes when CI is absent or unfinished (%j)",
+    "times out at the polling limit when CI is absent or unfinished (%j)",
     async (reply) => {
       const get = vi.fn(async () => reply);
       const rejected = expect(waitForCi(REPO, SHA, get)).rejects.toThrow("timed out");
-      await vi.advanceTimersByTimeAsync(15 * 60_000);
+      await vi.advanceTimersByTimeAsync(WAIT_MS);
       await rejected;
-      expect(get).toHaveBeenCalledTimes(60);
+      expect(get).toHaveBeenCalledTimes(WAIT_MS / 15_000);
       expect(get).toHaveBeenLastCalledWith(expect.any(String), 15_000);
     },
   );
 
   test("a successful API response after the deadline cannot allow a deploy", async () => {
     const result = waitForCi(REPO, SHA, async () => {
-      await new Promise((resolve) => setTimeout(resolve, 900_001));
+      await new Promise((resolve) => setTimeout(resolve, WAIT_MS + 1));
       return listing(SUCCESS);
     });
     const rejected = expect(result).rejects.toThrow("timed out");
