@@ -7,6 +7,7 @@ import { articleFromMarkdown, contentPages, SHEETS, withBags } from "../build/no
 import type { PageSpec } from "../build/site.ts";
 import { sitePages } from "../build/site.ts";
 import { pagePath } from "../src/content-routes.ts";
+import { byText } from "../src/directory.ts";
 import { BAGS_PER_PAGE, CARDS_IN_HTML } from "../src/routes.ts";
 import { CATALOGUE } from "./fixtures.ts";
 
@@ -59,7 +60,7 @@ it("adds a line for the next page of a list, of /bags and of a makers' page, aft
     `/fabrics/${FABRIC}-makers/page/2`,
     ...inNumbers("/totes", Math.ceil(most / CARDS_IN_HTML)),
   ];
-  expect([...all.added].sort()).toEqual(expected.sort());
+  expect([...all.added].sort(byText)).toEqual(expected.sort(byText));
   expect(all.left).toEqual([]);
 });
 
@@ -77,7 +78,7 @@ it("leaves every other new address: a bag, a comparison page, a page of a list p
   const gone = ["/bags/made-tote-0", "/totes/compare", "/about"];
   const published = addressesOf(site).filter((address) => !gone.includes(address));
   expect(withFurtherPages(published, site)).toEqual({ addresses: published, added: [], left: expect.any(Array) });
-  expect([...withFurtherPages(published, site).left].sort()).toEqual([...gone].sort());
+  expect([...withFurtherPages(published, site).left].sort(byText)).toEqual([...gone].sort(byText));
 
   const skipped = site.filter(({ file }) => file !== "totes/page/2.html");
   const first = addressesOf(site).filter((address) => !address.startsWith("/totes/page/"));

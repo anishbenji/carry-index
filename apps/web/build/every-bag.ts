@@ -293,6 +293,13 @@ function linkProblems(
   /** What is wrong with a link, or undefined. */
   const fault = (url: URL, forwarded: boolean): string | undefined => {
     const { pathname, search, hash } = url;
+    let id = "";
+    let file = "";
+    try {
+      [id, file] = [decodeURIComponent(hash.slice(1)), decodeURIComponent(pathname.slice(1))];
+    } catch {
+      return "can't be read";
+    }
     const to = redirects.get(pathname);
     if (to !== undefined && !forwarded) {
       const next = new URL(to, SITE_ORIGIN);
@@ -302,9 +309,7 @@ function linkProblems(
       return fault(next, true);
     }
     const html = pages.get(pathname);
-    if (html === undefined)
-      return isFile(decodeURIComponent(pathname).slice(1)) ? undefined : "goes to a page or file the site doesn't have";
-    const id = decodeURIComponent(hash.slice(1));
+    if (html === undefined) return isFile(file) ? undefined : "goes to a page or file the site doesn't have";
     const type = /^type=([a-z-]+)$/.exec(id)?.[1];
     if (search || type) {
       const listed = lists.get(pathname)?.filter(({ category }) => type === undefined || category === type) ?? [];

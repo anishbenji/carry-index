@@ -3,7 +3,7 @@ import { fileURLToPath } from "node:url";
 import type { PublicCatalogue, PublicModel } from "@cj/schema";
 import { beforeAll, describe, expect, it } from "vitest";
 import { everyBagProblems } from "../build/every-bag.ts";
-import { MAKER_PAGES } from "../build/maker-lists.ts";
+import { MAKER_BAGS_PER_PAGE, MAKER_PAGES } from "../build/maker-lists.ts";
 import { articleFromMarkdown, contentPages, SHEETS, withBags } from "../build/notes.ts";
 import { assembleSite, sitePages } from "../build/site.ts";
 import { loadRenderer } from "../build/static-site.ts";
@@ -223,6 +223,25 @@ describe("a bag is once in each list it belongs to", () => {
     ]);
   });
 
+  it("under a maker with more bags than a makers' page holds, whose note may name one listed on another page", () => {
+    const base = `fabrics/${FABRIC}-makers`;
+    const found = (count: number) => {
+      const links = Array.from({ length: count }, (_, i) => `<a href="/bags/made-tote-${String(i).padStart(3, "0")}">`);
+      const last = links.pop();
+      const pages = new Map([
+        [`fabrics/${FABRIC}.html`, ""],
+        [`${base}.html`, `<h2 id="alder">Alder</h2>${last}${links.join("")}`],
+        [`${base}/page/2.html`, `<h2 id="alder">Alder</h2>${last}`],
+      ]);
+      const models = Array.from({ length: count }, (_, i) => made("tote", i, { brand: "Alder" }));
+      return everyBagProblems(pages, models).filter((fault) => fault.startsWith(`/${base}, under`));
+    };
+    expect(found(MAKER_BAGS_PER_PAGE + 1)).toEqual([]);
+    expect(found(MAKER_BAGS_PER_PAGE)).toEqual([
+      `/${base}, under one of its makers, has /bags/made-tote-${MAKER_BAGS_PER_PAGE - 1} 2 times`,
+    ]);
+  });
+
   it("when the list has no page at all", () => {
     const without = new Map([...files].filter(([file]) => file !== LIST_FILE));
     expect(everyBagProblems(without, MODELS)).toContain(`${LIST} has no page`);
@@ -274,7 +293,7 @@ describe("a link reaches what it names", () => {
     expect(wrong("/bags/made-backpack-001.html")).toEqual(["goes to a page or file the site doesn't have"]);
     expect(wrong("https://carryjournal.com/nowhere")).toEqual(["goes to a page or file the site doesn't have"]);
     expect(wrong("/drawings/none.svg?v=1")).toEqual(["goes to a page or file the site doesn't have"]);
-    expect(wrong("http://[")).toEqual(["can't be read"]);
+    for (const bad of ["http://[", "/%zz", "#%zz"]) expect(wrong(bad), bad).toEqual(["can't be read"]);
     for (const right of ["/bags/made-backpack-001", "https://example.com/any", "mailto:reader@example.com"])
       expect(wrong(right), right).toEqual([]);
     const drawn = new Map([...files, [page, `${files.get(page)}<a href="/drawings/one.svg?v=1">x</a>`]]);
