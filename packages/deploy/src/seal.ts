@@ -4,6 +4,7 @@ import { tmpdir } from "node:os";
 import { dirname, join, relative, resolve, sep } from "node:path";
 import { airlineProblems } from "./airline-files.ts";
 import { allowListRow } from "./allow-list.ts";
+import { laterProblems } from "./later-files.ts";
 import type { Problem } from "./problems.ts";
 import type { ReadRefusal, WalkEntry } from "./walk.ts";
 import { byCodeUnit, readWalkedEntry, WalkLimitExceeded, walkTree } from "./walk.ts";
@@ -101,8 +102,8 @@ export type SealResult = { ok: true; bundle: SealedBundle } | { ok: false; probl
  * checked before anything is read, and each read is bounded by its walked size and the bytes left in the budget, so a
  * file that changed size since the walk fails with `file-changed` without being read to its end (security-sol r2,
  * S2-9). Files are then read,
- * checked, copied and hashed one at a time, so memory holds at most one file; the airline files are then
- * checked as a set, in the copy that ships. A failed seal removes its folder.
+ * checked, copied and hashed one at a time, so memory holds at most one file; the airline files and the shared
+ * later-cards files are then each checked as a set, in the copy that ships. A failed seal removes its folder.
  */
 export async function seal(siteDir: string, worker: AssetsOnlyWorker, options: SealOptions = {}): Promise<SealResult> {
   const config = emitConfig(worker);
@@ -179,7 +180,7 @@ export async function seal(siteDir: string, worker: AssetsOnlyWorker, options: S
     }
     if (problems.length === 0) {
       const read = (path: string) => readFileSync(join(siteCopy, path), "utf8");
-      problems.push(...airlineProblems(manifest, read));
+      problems.push(...airlineProblems(manifest, read), ...laterProblems(manifest, read));
     }
     if (problems.length > 0) {
       rmSync(dir, { recursive: true, force: true });
