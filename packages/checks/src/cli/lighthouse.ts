@@ -70,7 +70,8 @@ import { REPO_ROOT } from "./root.ts";
  *   127.0.0.1:8828 as above, in the same Chromium with the same Lighthouse settings (`warmUp`), because the first
  *   live load on a runner reads high on blocking time (docs/deploy.md, "The local warm-up"). That
  *   Chromium can reach only 127.0.0.1, its reports stay in a folder of their own and are never judged, and a warm-up
- *   that fails is reported and the judged runs go ahead without it.
+ *   that fails is reported and the judged runs go ahead without it. That copy also settles which pages stand for their
+ *   kind (`settlePages`), so a run that failed before then stops: it has no page to judge.
  * - `--one-run`: the sealed build served locally, one run of each page, judged on every budget but LCP minus TTFB and
  *   total blocking time, which the trace-based speed check judges instead (ci.yml, on pull requests and pushes to
  *   `main`; docs/adr/amendments/0017-speed-check.md). Taken alone, with at most `--shard`.
@@ -352,7 +353,7 @@ async function settle(origin: string, chrome: string): Promise<void> {
 
 /**
  * Loads each measured page once from `built`, served on this machine, so the judged live runs are not the first loads
- * on this machine. Never judged. A failure is reported and the check goes on, as it did before there was a warm-up; every
+ * on this machine. Never judged. Once the pages are settled, a failure is reported and the check goes on; every
  * wait here has a limit, so a hang cannot use up the time the judged runs need.
  */
 async function warmUp(built: string, chrome: string): Promise<void> {
