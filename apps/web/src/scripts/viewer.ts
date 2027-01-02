@@ -124,6 +124,15 @@ export function initViewer(doc: Document, loadStyle?: (signal: AbortSignal) => P
       ? (doc.querySelector<HTMLInputElement>(".bsw input:checked")?.value ?? "1")
       : "all";
   let loading: AbortController | undefined;
+  let request: AbortController;
+  let style: Promise<void> | undefined;
+  const ask = () => {
+    request = new AbortController();
+    style = loadStyle?.(request.signal);
+    style?.catch(() => {
+      style = undefined;
+    });
+  };
   const abandon = () => {
     target = -1;
     loading?.abort();
@@ -147,6 +156,10 @@ export function initViewer(doc: Document, loadStyle?: (signal: AbortSignal) => P
     link.addEventListener("focus", () => {
       if (link.matches(":focus-visible")) bring(link);
     });
+    // A press comes some tens of milliseconds before its click, which then waits that much less for the sheet.
+    link.addEventListener("pointerdown", () => {
+      if (!style) ask();
+    });
     link.addEventListener("click", async (e) => {
       if (e.button !== 0 || mod(e)) return;
       e.preventDefault();
@@ -168,7 +181,7 @@ export function initViewer(doc: Document, loadStyle?: (signal: AbortSignal) => P
       target = links.indexOf(link);
       if (loadStyle) {
         // Keep quick arrow presses while the first open waits for CSS.
-        const request = new AbortController();
+        if (!style) ask();
         loading = request;
         const timeout = setTimeout(() => request.abort(), 3000);
         const listen = { signal: request.signal };
@@ -177,7 +190,7 @@ export function initViewer(doc: Document, loadStyle?: (signal: AbortSignal) => P
         window.addEventListener("popstate", abandon, listen);
         window.addEventListener("pagehide", abandon, listen);
         try {
-          await loadStyle(request.signal);
+          await style;
           loadStyle = undefined;
         } catch {
           // Keep the loader for the next tap after Back.

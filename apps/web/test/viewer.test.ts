@@ -330,3 +330,40 @@ it("shows the chosen version's drawings only, and returns to the one last viewed
   close();
   expect(document.activeElement).toBe(link("White · Back"));
 });
+
+it("asks for the sheet once when a press starts, and again only after that request fails", async () => {
+  document.body.innerHTML =
+    '<h1>Example</h1><div class="draw"><a data-viewer href="/front.svg"><img alt="Front" src="/front.svg"></a></div>';
+  const show = vi.spyOn(HTMLDialogElement.prototype, "showModal").mockImplementation(function (
+    this: HTMLDialogElement,
+  ) {
+    this.open = true;
+  });
+  vi.spyOn(HTMLElement.prototype, "scrollIntoView").mockImplementation(() => {});
+  vi.spyOn(HTMLElement.prototype, "checkVisibility").mockReturnValue(true);
+  const asked: { resolve: () => void; reject: (reason: Error) => void }[] = [];
+  initViewer(
+    document,
+    () =>
+      new Promise((resolve, reject) => {
+        asked.push({ resolve, reject });
+      }),
+  );
+  expect(asked, "before a press").toHaveLength(0);
+  const link = document.querySelector("a[data-viewer]") as HTMLAnchorElement;
+  const press = () => link.dispatchEvent(new Event("pointerdown"));
+  press();
+  press();
+  expect(asked, "a second press while the first request runs").toHaveLength(1);
+  asked[0]?.reject(new Error("offline"));
+  await vi.waitFor(() => {
+    press();
+    expect(asked, "a press after it failed").toHaveLength(2);
+  });
+  link.click();
+  expect(show, "the sheet is still on its way").not.toHaveBeenCalled();
+  asked[1]?.resolve();
+  await vi.waitFor(() => expect(show).toHaveBeenCalledOnce());
+  press();
+  expect(asked, "once the sheet is in").toHaveLength(2);
+});
