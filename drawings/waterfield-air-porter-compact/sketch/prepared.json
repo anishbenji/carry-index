@@ -1,4 +1,10 @@
 {
+  "waterfield-air-porter-compact-sketch-back.svg": {
+    "raw": "40dff72a17da8af0322baa541ef3500dc82e463b62f9bdd8ecc3b86f860d38a2",
+    "frame": [0, 0, 868, 710],
+    "grid": 1,
+    "file": "9ddede933838b331fc6caf7613eda89155990551a5686440ebdc724e873950ee"
+  },
   "waterfield-air-porter-compact-sketch-front.svg": {
     "raw": "bedd43804faaaeca2440bad82f205ec2dab0043a8f02bd8bd48146c760c8fa93",
     "frame": [0, 0, 867, 705],
@@ -11,10 +17,22 @@
     "grid": 1,
     "file": "b660af7620787a97b7d98d7789bd8296ec35c2de9a372956bd91de9c4f3d8c11"
   },
+  "waterfield-air-porter-compact-sketch-open-2.svg": {
+    "raw": "2144d86d029c4780b964dcdcbfbc909b753963c2182971816ff4c4f823117dd5",
+    "frame": [0, 0, 851, 674],
+    "grid": 1,
+    "file": "f9bc42469d6f277f1dace91be22cd012cc35bc88efca3619883b2940bb5f2f2d"
+  },
   "waterfield-air-porter-compact-sketch-open.svg": {
     "raw": "c2fd340ce90d58625e14871095a1b8a571f3228662a95cffc2b59ba3d5c490ef",
     "frame": [0, 0, 852, 662],
     "grid": 1,
     "file": "6d8de6d3fe51e69904952efd065b1ad5389f52c8fc9adaa5059134bd9962326a"
+  },
+  "waterfield-air-porter-compact-sketch-side.svg": {
+    "raw": "8c647fbd51f0c9c6b08f058582b90bc356ec6f8b45ed80957cce29c0d108a16f",
+    "frame": [0, 0, 391, 715],
+    "grid": 1,
+    "file": "b9cd1b6855a9baf1423a77f1dd82e5443380cadc7c19dae8d908a9bff6421233"
   }
 }

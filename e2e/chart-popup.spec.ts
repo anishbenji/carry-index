@@ -3,11 +3,12 @@ import type { Locator, Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
 import { shownFabrics } from "../apps/web/src/format.ts";
 import { formatPrice } from "../apps/web/src/listing-view.ts";
+import { APPROVED_TYPE_PATHS } from "../packages/deploy/test/approved-lists.ts";
 import { hasVolume, listedBags } from "./charted-bags.ts";
 import { placed, still } from "./placed.ts";
 import { gotoReady, watch } from "./ready.ts";
 
-const LISTS = ["/backpacks", "/backpacks/uhmwpe", "/slings", "/pouches", "/totes", "/duffels", "/messengers"];
+const LISTS = ["/backpacks", "/backpacks/uhmwpe", ...APPROVED_TYPE_PATHS];
 const POPUP_FILES = /\/assets\/(?:popup|chart-details)-/;
 
 async function openChart(page: Page, path = "/backpacks") {
@@ -375,7 +376,8 @@ test(
     const { plot, svg, popup, id } = await openChart(page, "/slings");
     const bag = plot.locator(`[data-point="${await id("CODEOFBELL X-PAK EVO")}"]`);
     const bar = bag.locator(".range-bar");
-    const [x, y] = await placed(bar);
+    // A break can cut the bar in two: zoom into the part before it.
+    const [x, y] = await placed(bar.first());
     await page.mouse.move(x, y);
     await page.keyboard.down("Control");
     await expect(async () => {

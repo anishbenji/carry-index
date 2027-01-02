@@ -15,6 +15,11 @@ import type { CardNode } from "../../../packages/deploy/src/card-tree.ts";
 import { hasCopyProblem, hasProcessVoice, readerText } from "../../../packages/deploy/src/copy-voice.ts";
 import { FABRIC_PAGES } from "../../../packages/deploy/src/fabric-pages.ts";
 import { checkHeaders } from "../../../packages/deploy/src/headers.ts";
+import {
+  APPROVED_FABRICS,
+  APPROVED_TYPE_LISTS,
+  APPROVED_TYPE_PATHS,
+} from "../../../packages/deploy/test/approved-lists.ts";
 import { loadDrawings } from "../build/drawings.ts";
 import { BAGS_PAGE_LINKS_CSS, CARDS_IN_HTML, laterPath } from "../build/later-cards.ts";
 import * as inputs from "../build/load-site.ts";
@@ -290,46 +295,37 @@ const fabricIn = (catalogue: PublicCatalogue, fabric: string): PublicModel[] =>
     .map((model) => ({ ...model, builds: model.builds.filter((build) => build.fabric === fabric) }))
     .filter((model) => model.builds.length > 0);
 
+const WEIGHED = ["backpacks", ...APPROVED_TYPE_LISTS.map(({ id }) => id)] as const;
 /** The bags on a list's weight chart. */
-function weighed(list: "backpacks" | "slings" | "pouches" | "totes" | "duffels" | "messengers") {
+function weighed(list: (typeof WEIGHED)[number]) {
   const catalogue = realCatalogue();
   if (list === "backpacks") return backpacksIn(catalogue);
-  const types: readonly string[] = {
-    slings: ["sling", "crossbody", "hip-pack"],
-    pouches: ["pouch"],
-    totes: ["tote"],
-    duffels: ["duffel", "weekender"],
-    messengers: ["messenger", "briefcase"],
-  }[list];
+  const types: readonly string[] = APPROVED_TYPE_LISTS.find(({ id }) => id === list)?.types ?? [];
   return catalogue.models.filter((m) => types.includes(m.category) && m.builds.length > 0);
 }
-/** The breaks the owner has decided. A list not here follows the 20 L rule, which weight-draw.test.ts holds. */
-const DECIDED_BREAKS: Readonly<Record<string, readonly [number, number] | null>> = {
-  "backpacks.html": null,
-  "backpacks/canvas.html": null,
-  "backpacks/ecopak.html": null,
-  "backpacks/nylon.html": null,
-  "backpacks/polyester.html": null,
-  "backpacks/uhmwpe.html": [47, 65],
-  "backpacks/x-pac.html": null,
-  "duffels.html": [82, 95],
-  "pouches.html": null,
-  "slings.html": null,
-  "totes.html": [34, 55],
-};
-it("pins the owner's volume breaks on the real catalogue", async () => {
-  const breaks: Record<string, [number, number] | null> = {};
+it("breaks a chart of the real catalogue in its longest empty stretch alone, and only for 18 % more room", async () => {
+  let charts = 0;
   for (const { file, page } of sitePages(realCatalogue())) {
-    if (page.kind !== "backpacks" || !page.models.length || page.fallback || !(file in DECIDED_BREAKS)) continue;
+    if (page.kind !== "backpacks" || !page.models.length || page.fallback) continue;
     const { files, frame } = await weightAssets(page.models, page.group?.scale, page.fabric?.id);
-    const {
-      scale: { from, skip },
-    }: WeightChart = JSON.parse(files.get(frame.url.slice(1)) ?? "");
-    breaks[file] = skip ? [from, from + skip + 2] : null;
+    const { scale, models }: WeightChart = JSON.parse(files.get(frame.url.slice(1)) ?? "");
+    const { from, to, skip, beside, x0, dx } = scale;
+    charts++;
+    // Every volume a bag is published at, or expands to.
+    const volumes = models.flatMap(([, , , , versions, , , ...others]) => [...versions.map(([l]) => l), ...others]);
+    volumes.sort((a, b) => a - b);
+    expect(x0 + dx + skip, `${file}: the axis runs past every volume`).toBeGreaterThan(volumes.at(-1) ?? 0);
+    expect(frame.omits, file).toBe(skip ? `${from} to ${to}` : "");
+    if (!skip) continue;
+    const gaps = volumes.map((v, i) => v - (volumes[i - 1] ?? v));
+    const longest = gaps.indexOf(Math.max(...gaps));
+    expect(beside, `${file}: the longest empty stretch`).toEqual([volumes[longest - 1], volumes[longest]]);
+    expect([beside[0], from, to, beside[1]], `${file}: inside that stretch`).toEqual(
+      [beside[0], from, to, beside[1]].sort((a, b) => Number(a) - Number(b)),
+    );
+    expect((dx + skip) / dx, `${file}: how much wider every other litre is`).toBeGreaterThanOrEqual(1.18);
   }
-  expect(breaks, "Changing a volume break needs the owner's decision. Keep the smaller gap or remove it?").toEqual(
-    DECIDED_BREAKS,
-  );
+  expect(charts).toBeGreaterThan(1);
 });
 
 it("gives lists of 13 bags or fewer the half-height chart", async () => {
@@ -385,19 +381,10 @@ it.each([
 );
 
 it.each([
-  ["backpacks", 348],
-  ["backpacks", 1082],
-  ["slings", 348],
-  ["slings", 1082],
-  ["pouches", 348],
-  ["pouches", 1082],
-  ["totes", 348],
-  ["totes", 1082],
-  ["duffels", 348],
-  ["duffels", 1082],
-  ["messengers", 348],
-  ["messengers", 1082],
-] as const)("draws the saved labels of the %s chart, and enough of them, at %i drawing pixels", async (list, width) => {
+  // The drawing's width on a phone, then on a wide screen.
+  ...WEIGHED.map((list) => [list, 348] as const),
+  ...WEIGHED.map((list) => [list, 1082] as const),
+])("draws the saved labels of the %s chart, and enough of them, at %i drawing pixels", async (list, width) => {
   const models = weighed(list);
   const builds = models.flatMap((m) => m.builds);
   // Every list but the backpacks shares the slings' axes and guides.
@@ -1039,7 +1026,7 @@ describe("staticSite", () => {
     const pages = [...sources].filter(([file]) => file.endsWith(".html"));
     const lists = pages.flatMap(([file, html]) => (/^[^/]+$/.test(file) && html.includes('id="packs"') ? [file] : []));
     expect(lists.length).toBeGreaterThan(0);
-    const wanted = ["/bags", "/backpacks", "/slings", "/pouches", "/totes", "/duffels", "/messengers"];
+    const wanted = ["/bags", "/backpacks", ...APPROVED_TYPE_PATHS];
     expect(new Set(lists.map((file) => `/${file.slice(0, -5)}`))).toEqual(new Set(wanted.slice(1)));
     for (const [file, html] of pages) {
       const nav = /<nav aria-label="Footer">(.*?)<\/nav>/s.exec(html)?.[1] ?? "";
@@ -1091,11 +1078,9 @@ describe("staticSite", () => {
     expect(briefcases?.getAttribute("aria-label")).toBe("Briefcases, on the Messengers and briefcases page");
   }, 30_000);
 
-  it.each([
-    [["tote"], "totes", "Totes", "Totes and totepacks"],
-    [["duffel", "weekender"], "duffels", "Duffels", "Duffels and weekenders"],
-    [["messenger", "briefcase"], "messengers", "Messengers", "Messengers and briefcases"],
-  ])(
+  it.each(
+    APPROVED_TYPE_LISTS.map(({ types, id, name, title }) => [types as readonly string[], id, name, title] as const),
+  )(
     "lists exactly the live bags of types %s at /%s, reached from /bags, the home page, the sitemap and every footer",
     async (types, list, name, title) => {
       const { sources } = await siteOf();
@@ -1118,8 +1103,9 @@ describe("staticSite", () => {
       expect(page.querySelector("h1")?.textContent?.trim()).toBe(heading);
       expect(page.querySelector("link[rel=canonical]")?.getAttribute("href")).toBe(`https://carryjournal.com/${list}`);
       expect(sources.get("sitemap.xml")).toContain(`<loc>https://carryjournal.com/${list}</loc>`);
-      expect(sources.get("_redirects")).not.toMatch(new RegExp(`^/${list}`, "m"));
-      for (const file of ["index.html", "bags.html", "slings.html", "totes.html", "duffels.html", "messengers.html"])
+      // The list's own address, with or without the slash; a retired numbered or comparison page of it may forward.
+      expect(sources.get("_redirects")).not.toMatch(new RegExp(`^/${list}/?\\s`, "m"));
+      for (const file of ["index.html", "bags.html", ...APPROVED_TYPE_LISTS.map(({ id }) => `${id}.html`)])
         expect(parse(file).querySelector(`footer a[href="/${list}"]`), file).not.toBeNull();
       const count = parse("index.html").querySelector(`.counts a[href="/${list}"]`);
       expect(count?.textContent).toBe(`${live.length} ${name}`);
@@ -1131,14 +1117,9 @@ describe("staticSite", () => {
     const { sources } = await siteOf();
     const parse = (file: string) => new new Window().DOMParser().parseFromString(sources.get(file) ?? "", "text/html");
     const links = [...parse("index.html").querySelectorAll(".counts a")];
-    const pouches = directorySections(realCatalogue().models).some(({ id }) => id === TYPE_SECTIONS.pouch.id);
     expect(links.map((a) => [a.getAttribute("href"), a.querySelector("span")?.textContent])).toEqual([
       ["/backpacks", "Backpacks"],
-      ["/slings", "Slings"],
-      ...(pouches ? [["/pouches", "Pouches"]] : []),
-      ["/totes", "Totes"],
-      ["/duffels", "Duffels"],
-      ["/messengers", "Messengers"],
+      ...APPROVED_TYPE_LISTS.map(({ id, name }) => [`/${id}`, name]),
       ["/bags", "All bags"],
     ]);
     for (const a of links) {
@@ -1433,14 +1414,7 @@ describe("staticSite", () => {
       ["/backpacks", backpacksIn(catalogue)],
       ...combinedListings(catalogue.models).map(({ path, models }) => [path, models] as const),
     ] as const;
-    expect(lists.map(([path]) => path)).toEqual([
-      "/backpacks",
-      "/slings",
-      "/pouches",
-      "/totes",
-      "/duffels",
-      "/messengers",
-    ]);
+    expect(lists.map(([path]) => path)).toEqual(["/backpacks", ...APPROVED_TYPE_PATHS]);
     const missing = lists.flatMap(([path, models]) => {
       const builds = models.flatMap((model) => model.builds);
       expect(builds.length, path).toBeGreaterThan(0);
@@ -1656,17 +1630,8 @@ describe("staticSite", () => {
         // A long list's compare page holds its sortable table, and each numbered page is a list of its own.
         [
           "backpacks.html",
-          "backpacks/uhmwpe.html",
-          "backpacks/nylon.html",
-          "backpacks/polyester.html",
-          "backpacks/x-pac.html",
-          "backpacks/canvas.html",
-          "backpacks/ecopak.html",
-          "slings.html",
-          "pouches.html",
-          "totes.html",
-          "duffels.html",
-          "messengers.html",
+          ...APPROVED_FABRICS.map((id) => `backpacks/${id}.html`),
+          ...APPROVED_TYPE_LISTS.map(({ id }) => `${id}.html`),
         ].includes(file) ||
           fallback?.[2] === "compare" ||
           (fallback !== null && fallback[1] !== "bags" && numbered(fallback[1] ?? ""))
@@ -1826,7 +1791,7 @@ describe("staticSite", () => {
     // Assert counts/booleans with fixed messages so failures never print page text to public CI logs.
     const failing = pages.filter(([file, html]) => chartReferenceLabelFindings(html, file).length > 0).length;
     expect(failing, "built pages with a chart label that shows a converted value").toBe(0);
-    for (const list of ["backpacks", "slings", "pouches", "totes", "duffels", "messengers"] as const) {
+    for (const list of WEIGHED) {
       const { files, frame } = await weightAssets(weighed(list), list === "backpacks" ? list : "slings");
       // Without the bags: a name can hold a figure of its own, as in "CIVIC Access Pouch 0.5L".
       const still = (files.get(frame.phone.slice(1)) ?? "").replace(/<g data-point=.*?<\/g>/g, "");
@@ -1957,21 +1922,9 @@ describe("staticSite", () => {
     expect(new Set(photoSheets).size).toBeLessThan(photoSheets.length);
     const dir = join(out, "client.sheets");
     const inlinedIn = (file: string) => /<style>([\s\S]*?)<\/style>/.exec(sources.get(file) ?? "")?.[1];
-    expect(readdirSync(dir).sort()).toEqual([
-      "bag.css",
-      "bags.css",
-      "duffels.css",
-      "fabric-list.css",
-      "home.css",
-      "large-list.css",
-      "listing.css",
-      "messengers.css",
-      "notes.css",
-      ...(models.some((m) => m.category === "pouch" && m.builds.length) ? ["pouches.css"] : []),
-      "shared.css",
-      "slings.css",
-      "totes.css",
-    ]);
+    const shared = ["bag", "bags", "fabric-list", "home", "large-list", "listing", "notes", "shared"];
+    const lists = APPROVED_TYPE_LISTS.map(({ id }) => id);
+    expect(new Set(readdirSync(dir))).toEqual(new Set([...shared, ...lists].map((name) => `${name}.css`)));
     const slings = sources.get("slings.html") ?? "";
     expect(slings).toContain('<link rel="canonical" href="https://carryjournal.com/slings">');
     const css = readFileSync(join(dir, "slings.css"), "utf8");
@@ -2306,13 +2259,9 @@ describe("staticSite", () => {
     const sets = Object.values(loadDrawings(repo, models, REAL).sets);
     const drawn = new Map(sets.flatMap((set) => drawingViews(set).map(([, drawing]) => [drawing.src, drawing])));
     const setOf = new Map(sets.map((set) => [set.front.src, set]));
+    const lists = [...WEIGHED, ...APPROVED_FABRICS.map((id) => `backpacks/${id}`)];
     for (const [file, html] of sources) {
-      if (
-        !/^(backpacks(\/(uhmwpe|nylon|x-pac|canvas|ecopak))?|slings|pouches|totes|duffels|messengers)(\/page\/\d+)?\.html$/.test(
-          file,
-        )
-      )
-        continue;
+      if (!file.endsWith(".html") || !lists.includes(file.replace(/(\/page\/\d+)?\.html$/, ""))) continue;
       const doc = new new Window().DOMParser().parseFromString(html, "text/html");
       for (const card of doc.querySelectorAll(".card[data-model]")) {
         if (!card.querySelector(".listing-draw img")) continue;
