@@ -299,7 +299,14 @@ const CHART_DATA_LIMIT = 14_000;
  */
 const CHART_POPUP_LIMIT = 5000;
 const CHART_DETAILS_LIMIT = 10_000;
-const CHART_POPUP = /^assets\/popup-[\w-]{8}\.js$/;
+/**
+ * The scripts the chart's own loads with `import()`, each held to its own limit: the popup, and the code that places
+ * names, which a first view at a width or in a unit the data has no names for needs too.
+ */
+const CHART_PARTS: readonly [script: RegExp, limit: number][] = [
+  [/^assets\/popup-[\w-]{8}\.js$/, CHART_POPUP_LIMIT],
+  [/^assets\/names-[\w-]{8}\.js$/, 3000],
+];
 const CHART_FRAME =
   /<div id="vplot" data-src="\/(assets\/weight-chart-[\w-]{8}\.js)" data-json="\/(assets\/weight-chart-[a-f0-9]{8}\.json)"(?: data-integrity="[^"]*" data-details="\/(assets\/chart-details-[a-f0-9]{8}\.json)"(?: data-seal="([^"]*)")?)?/;
 const CHART_LISTS = ["backpacks", ...TYPE_LIST_IDS];
@@ -388,7 +395,7 @@ export function pageScripts(
     html = summary.html;
     problems.push(...summary.problems);
   }
-  // Only the deferred URLs in the chart frame qualify, and the popup the chart's script loads with `import()`. A
+  // Only the deferred URLs in the chart frame qualify, and the parts the chart's script loads with `import()`. A
   // preload, script tag, static import or other reference to the same file still goes through the ordinary queue.
   const frame = mayHaveChart(page) && CHART_FRAME.exec(html);
   if (frame) {
@@ -443,15 +450,17 @@ export function pageScripts(
       const imports = importSpecifiers(text, true);
       problems.push(...imports.problems);
       const early = new Set(importSpecifiers(text, false).specifiers.map((address) => resolveScript(address, file)));
-      const popup =
-        file === frame[1]
-          ? imports.specifiers
-              .map((address) => resolveScript(address, file))
-              .find((script) => script !== undefined && CHART_POPUP.test(script) && !early.has(script))
-          : undefined;
-      if (popup !== undefined) apart.push([popup, CHART_POPUP_LIMIT]);
+      const parts = new Map<string | undefined, number>();
+      if (file === frame[1])
+        for (const [kind, most] of CHART_PARTS) {
+          const part = imports.specifiers
+            .map((address) => resolveScript(address, file))
+            .find((script) => script !== undefined && kind.test(script) && !early.has(script));
+          if (part !== undefined) parts.set(part, most);
+        }
+      apart.push(...parts);
       for (const address of imports.specifiers)
-        if (popup === undefined || resolveScript(address, file) !== popup) queue.push({ address, from: file });
+        if (!parts.has(resolveScript(address, file))) queue.push({ address, from: file });
     }
   }
   for (const [, file = ""] of (frame ? html.replace(frame[0], "") : html).matchAll(NAMED_SCRIPT))

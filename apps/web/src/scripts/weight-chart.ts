@@ -12,6 +12,8 @@ import { verifiedText } from "./verified-asset.ts";
 
 /** How long after the last movement names are placed again. */
 const PAUSE = 110;
+/** The chart's widths, in px, whose names come with its data. */
+const SAVED = [348, 1082];
 
 type GroupKey = "volume" | (typeof GROUP_KEYS)[number];
 
@@ -46,6 +48,14 @@ function makeShape([tag, attrs, children]: Shape): SVGElement {
   else if (children) node.append(...children.map(makeShape));
   return node;
 }
+/** Safari on a sharp screen lays the chart out a pixel narrower, where the same names fit. */
+const saving = (w: number) => (SAVED.includes(w + 1) ? w + 1 : w);
+/** Whether the code that places names is here. Without it the chart still draws, unnamed, and the next view asks again. */
+const naming = () =>
+  import("../weight/names.ts").then(
+    () => true,
+    () => false,
+  );
 /** The seal validates the schema. Integrity binds the response to those exact bytes. */
 async function read(url?: string, integrity?: string) {
   if (!url || !integrity) throw Error();
@@ -53,12 +63,16 @@ async function read(url?: string, integrity?: string) {
 }
 async function load(root: Plot) {
   const { json, integrity, details, seal } = root.dataset;
+  const svg = root.querySelector("svg.chart") as SVGSVGElement;
+  const settings = document.documentElement.dataset;
+  const imperial = () => settings.units === "imperial";
+  // The data has the names at two widths in grams. Any other first view places them, so their code comes with the data.
+  if (imperial() || !SAVED.includes(saving(svg.clientWidth))) void naming();
   const data: WeightChart = await read(json, integrity);
   const bags = records(data.models),
     { scale } = data,
     { fabrics, light, night } = scale;
   const ui = root.querySelector(".plot-controls") as HTMLElement;
-  const svg = root.querySelector("svg.chart") as SVGSVGElement;
   const axes = root.querySelector(".touch-axes") as Element;
   const [row, pick, held, out, said] = ui.children as unknown as [
     HTMLElement,
@@ -86,12 +100,10 @@ async function load(root: Plot) {
     card: Card | undefined,
     loading = false;
   const cache = new Map<string, Labels>([
-    ["348:false", data.phone],
-    ["1082:false", data.wide],
+    [`${SAVED[0]}:false`, data.phone],
+    [`${SAVED[1]}:false`, data.wide],
   ]);
-  const settings = document.documentElement.dataset;
   const systemDark = matchMedia("(prefers-color-scheme: dark)");
-  const imperial = () => settings.units === "imperial";
   const about = (i: number) => {
     const b = bags[i];
     return b
@@ -113,6 +125,7 @@ async function load(root: Plot) {
    * the bag's facts, and the next use asks again.
    */
   const prepare = async () => {
+    void naming();
     if (loading) return;
     loading = true;
     try {
@@ -166,6 +179,8 @@ async function load(root: Plot) {
     if (bag && !screen.some((s) => s.bag === bag)) zoom.show([bag], true);
   };
   pick.onfocus = svg.onpointerenter = prepare;
+  // A filter names other bags, so the code comes while the reader chooses one.
+  document.querySelector("[data-facets-open]")?.addEventListener("click", naming);
   pick.onchange = () => find(+pick.value);
   // Some platforms open the native menu on Down without committing a change.
   // Plain arrows preview each bag. Alt+Down and Space still open the menu.
@@ -192,7 +207,19 @@ async function load(root: Plot) {
     const [active] = matched(root);
     // A held bag stays on the chart whatever the filters leave.
     if (active) for (const i of picks) active.add(bags[i]?.slug ?? "");
-    const key = !active && !picks.size && !zoom.on() && `${w}:${imperial()}`;
+    const key = !active && !picks.size && !zoom.on() && `${saving(w)}:${imperial()}`;
+    const saved = moving ? labels : key ? cache.get(key) : undefined;
+    // A moving chart keeps its names, and needs the code once it stops.
+    if (moving) void naming();
+    // On a slow connection a view doesn't wait for it, and keeps the names that still fit. The first has its picture meanwhile.
+    const placed =
+      saved ??
+      (await Promise.race([
+        naming(),
+        new Promise<undefined>((resolve) => setTimeout(resolve, screen.length ? PAUSE : 4000)),
+      ]));
+    if (n !== serial) return;
+    const late = placed === undefined;
     const result = await draw(
       bags,
       w,
@@ -201,11 +228,12 @@ async function load(root: Plot) {
       imperial(),
       dark,
       () => new Promise((resolve) => setTimeout(() => n === serial && resolve())),
-      moving ? labels : key ? cache.get(key) : undefined,
+      saved ?? (placed ? undefined : late ? labels : []),
       scale,
       zoom.view,
       picks,
       pinch,
+      late,
     );
     if (n !== serial) return;
     const shapes = result.shapes.map(makeShape);
@@ -214,7 +242,7 @@ async function load(root: Plot) {
     screen = result.screen;
     tapped = -1;
     labels = result.packed;
-    if (key && !moving) cache.set(key, labels);
+    if (key && !moving && placed) cache.set(key, labels);
     svg.setAttribute("viewBox", `0 0 ${w} ${h}`);
     svg.replaceChildren(...shapes);
     if (moving) {
@@ -239,7 +267,13 @@ async function load(root: Plot) {
       e.style.setProperty("--ink", (dark ? night : light)[i] ?? "");
     });
     highlight(hover);
-    svg.ariaBusy = "false";
+    svg.ariaBusy = String(late);
+    if (late)
+      void naming().then((here) => {
+        if (n !== serial) return;
+        if (here) void render();
+        else svg.ariaBusy = "false";
+      });
     if (timer) said.textContent = result.seen;
     timer = 0;
   };
@@ -288,7 +322,7 @@ async function load(root: Plot) {
         id: s.bag.idx,
         d: Math.min(
           ...s.dots.map((d) => length(x - d.x, y - d.y)),
-          ...s.bars.map((b) => 3.65 + length(clamp(x, b.x, b.x + b.w) - x, clamp(y, b.y, b.y + b.h) - y)),
+          ...s.parts.map((b) => 3.65 + length(clamp(x, b.x, b.x + b.w) - x, clamp(y, b.y, b.y + b.h) - y)),
         ),
       }))
       .filter((a) => a.d < 11)

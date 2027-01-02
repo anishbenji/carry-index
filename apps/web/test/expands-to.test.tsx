@@ -145,7 +145,7 @@ it("sorts the comparison by the smaller size in both directions", () => {
   });
 });
 
-it("leaves ranks, order, weight per litre and the chart's axes and main marks as they are without it", async () => {
+it("leaves ranks, order, weight per litre and the chart's main marks as they are without it", async () => {
   const plain = [pair, single];
   const expanded = [
     { ...pair, builds: [expanding(heavy, 45), expanding(light, 45)] },
@@ -154,7 +154,10 @@ it("leaves ranks, order, weight per litre and the chart's axes and main marks as
   const chart = async (models: PublicModel[]) => {
     const { files, frame } = await weightAssets(models);
     const { models: charted, scale }: WeightChart = JSON.parse(files.get(frame.url.slice(1)) ?? "");
-    return { scale, main: charted.map(([slug, name, label, kind, points]) => [slug, name, label, kind, points]) };
+    // The litre axis, its break and the g/L lines take in the larger size. The weight axis and the rest stay.
+    const { from, to, skip, beside, dx, metric, imperial, ...rest } = scale;
+    const main = charted.map(([slug, name, label, kind, points]) => [slug, name, label, kind, points]);
+    return { main, scale: rest, litres: rest.x0 + dx + skip, lightest: metric.rates.at(-1) ?? 0 };
   };
   const read = async (models: PublicModel[]) => ({
     ranks: [...listingRanks(models)],
@@ -166,8 +169,13 @@ it("leaves ranks, order, weight per litre and the chart's axes and main marks as
     tokens: models.flatMap((model) => model.builds.map((build) => versionTokens(build).t)),
     chart: await chart(models),
   });
-  const before = await read(plain);
-  expect(await read(expanded)).toEqual(before);
+  const { chart: short, ...before } = await read(plain);
+  const { chart: long, ...after } = await read(expanded);
+  expect(after).toEqual(before);
+  expect([long.main, long.scale]).toEqual([short.main, short.scale]);
+  expect(short.litres).toBeLessThan(45);
+  expect(long.litres).toBeGreaterThan(47);
+  expect(long.lightest).toBeLessThanOrEqual(short.lightest);
   // The filter alone finds each bag by its larger size and the sizes between, as well as its smaller one.
   const filtered = (models: PublicModel[]) =>
     ["20-24", "30-34", "35-45", "46-"].map((band) => filterModels(models, `?volume=${band}`).map(({ slug }) => slug));
