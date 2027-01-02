@@ -538,7 +538,7 @@ export function initDirectory(doc: Document): void {
     const reset = doc.createElement("button");
     reset.type = "button";
     reset.textContent = "Reset filters";
-    reset.addEventListener("click", ({ detail }) => {
+    reset.addEventListener("click", () => {
       // The button goes, so what stays still is the panel's first line on screen, below the filters that come back.
       const line = [...panel.querySelectorAll("legend, label, button")].find(
         (el) => el !== reset && el.getClientRects().length && el.getBoundingClientRect().top >= 0,
@@ -546,8 +546,10 @@ export function initDirectory(doc: Document): void {
       chosen = empty;
       clearFields();
       change(true, line);
-      // A pointer's reader keeps the line above. From the keyboard, where `detail` is 0, the page follows the focus.
-      openButton.focus({ preventScroll: detail > 0 });
+      openButton.focus({ preventScroll: true });
+      // `listing.css` keeps the button on screen and the page still while the keyboard is on it. The page moves only when
+      // what is left of the panel can't hold the button there.
+      if (openButton.matches(":focus-visible")) openButton.scrollIntoView({ block: "nearest", behavior: "instant" });
     });
     panel.prepend(field);
     panel.append(...groups.map(({ box }) => box), reset);
@@ -658,7 +660,11 @@ export function initDirectory(doc: Document): void {
     panel.hidden = !open;
     openButton.setAttribute("aria-expanded", String(open));
   };
-  openButton.addEventListener("click", () => setOpen(panel.hidden !== false));
+  openButton.addEventListener("click", () => {
+    setOpen(panel.hidden !== false);
+    // Without the panel, a button that was kept on screen goes back to its own place.
+    if (openButton.matches(":focus-visible")) openButton.scrollIntoView({ block: "nearest", behavior: "instant" });
+  });
   panel.addEventListener("keydown", ({ key }) => {
     if (key !== "Escape") return;
     setOpen(false);

@@ -1691,28 +1691,28 @@
     "title": "Reset filters from the keyboard keeps the focus on screen and the sort, on a numbered list at 390 px",
     "tag": "once",
     "reason": "Sets 390 px and a window shorter than the panel, then the top of a full one; dark changes colour only.",
-    "proof": "Run 2 Jan 2027: with Reset never scrolling the page to the button it failed desktop-light: the focused button was off screen."
+    "proof": "Run 2 Jan 2027: without the scroll to the button it failed desktop-light: closing the panel left the focused button off screen."
   },
   {
     "file": "listing-reset.spec.ts",
     "title": "Reset filters from the keyboard keeps the focus on screen and the sort, on a numbered list at 1280 px",
     "tag": "once",
     "reason": "Sets 1280 px and a window shorter than the panel, then the top of a full one; dark changes colour only.",
-    "proof": "Run 2 Jan 2027: with Reset never scrolling the page to the button it failed desktop-light: the focused button was off screen."
+    "proof": "Run 2 Jan 2027: without the scroll to the button it failed desktop-light: closing the panel left the focused button off screen."
   },
   {
     "file": "listing-reset.spec.ts",
     "title": "Reset filters from the keyboard keeps the focus on screen and the sort, on a list on one page at 390 px",
     "tag": "once",
     "reason": "Sets 390 px and a window shorter than the panel, then the top of a full one; dark changes colour only.",
-    "proof": "Run 2 Jan 2027: with Reset never scrolling the page to the button it failed desktop-light: the focused button was off screen."
+    "proof": "Run 2 Jan 2027: without the scroll to the button it failed desktop-light: closing the panel left the focused button off screen."
   },
   {
     "file": "listing-reset.spec.ts",
     "title": "Reset filters from the keyboard keeps the focus on screen and the sort, on a list on one page at 1280 px",
     "tag": "once",
     "reason": "Sets 1280 px and a window shorter than the panel, then the top of a full one; dark changes colour only.",
-    "proof": "Run 2 Jan 2027: with Reset never scrolling the page to the button it failed desktop-light: the focused button was off screen."
+    "proof": "Run 2 Jan 2027: without the scroll to the button it failed desktop-light: closing the panel left the focused button off screen."
   },
   {
     "file": "numbered-bags.spec.ts",
@@ -4086,6 +4086,13 @@
     "tag": "once",
     "reason": "Sets 1280 px itself and holds the files back itself; dark changes colour only.",
     "proof": "Run 2 Jan 2027: on the build without the listing's `data-q` mark and its rule, it failed desktop-light: the whole list's cards were painted first."
+  },
+  {
+    "file": "type-pages.spec.ts",
+    "title": "Back to a Type on a list of one page keeps the reader's place when the script that filters it comes late",
+    "tag": "once",
+    "reason": "Sets 390 px itself and holds the script back; dark changes colour only.",
+    "proof": "Run 2 Jan 2027: with the place restored before the Type was applied it failed desktop-light 4 times of 4, 7,500 px off."
   },
   {
     "file": "type-pages.spec.ts",

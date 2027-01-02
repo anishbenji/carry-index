@@ -137,11 +137,10 @@ export function laterCards(doc: Document): LaterCards | undefined {
   };
 
   let indexed = false;
-  let attempt: AbortController | undefined;
+  let attempt = new AbortController();
   let all: Promise<void> | undefined;
   const load = (): Promise<void> => {
     all ??= (async () => {
-      attempt = new AbortController();
       const { signal } = attempt;
       try {
         if (!indexed) {
@@ -197,7 +196,8 @@ export function laterCards(doc: Document): LaterCards | undefined {
     },
     async need(afresh) {
       if (afresh && waiting) {
-        attempt?.abort();
+        attempt.abort();
+        attempt = new AbortController();
         all = undefined;
         // Chromium can keep a request waiting for the cache entry of the same file's stalled download, cancelled or not.
         cache = "reload";
