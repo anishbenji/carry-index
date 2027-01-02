@@ -106,8 +106,10 @@ const TAIL = "}catch{}}";
 const SHARED = "/(aker|uild|abric|tyle|arry|olume|\\bsort)=/.test(D.URL)&&(S.q=1);";
 
 /** Marks an address that asks a list for a Type, in its query or as its fragment. One that also names a section or a bag
- * is left alone: the reader is brought there, and the list around it is held still as it changes. */
-const TYPED = "/type=[^#]+$/.test(D.URL)&&(S.q=1);";
+ * is left alone: the reader is brought there, and the list around it is held still as it changes. `parse` in
+ * `listing-rules.ts` decodes the name, so any of its letters may be written as a percent code here. The snippet has no
+ * bytes for their order: no other four letters of t, y, p and e name anything. */
+const TYPED = "/[?#&]([type]|%..){4}=[^#]+#?$/.test(D.URL)&&(S.q=1);";
 
 function composeBoot(mode: "measurements" | "footer", controlsPath?: string): string {
   const swapsText = mode === "measurements";
