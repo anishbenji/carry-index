@@ -139,9 +139,8 @@ it("names the airline summary and its digest on the pages that read it, not in a
     expect(readFileSync(join(outDir, "assets", script), "utf8")).not.toContain(file);
 });
 
-// 500 is the most bags the data format takes. The made-up ones are the real makers' ranges again, for new makers and with
-// every word of a name new, and more of them have two makers. The test holds them to at least a real bag's cost, which
-// moves with every bag added, so their names are longer than real ones to stay well above it.
+// The test uses 500 bags to check how the makers' page grows. The made-up bags repeat the real makers' ranges with new
+// names and more collaborations. Longer names keep the cost per bag at least as high as for the real bags.
 it("keeps /sources/makers within its budget at 500 bags, and lists each under every maker of it", async () => {
   const result = loadRouteBudgets(join(root, "../.."));
   if (!result.ok) throw new Error(result.problems.join("\n"));
