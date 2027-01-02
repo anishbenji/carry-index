@@ -17,6 +17,7 @@ describe("drawingMeasuresSchema", () => {
     expect(passes({ ...whole, iso: { of, length: 21 } })).toBe(true);
     expect(passes({ none: ["back"], front: body, side: body })).toBe(true);
     expect(passes({ none: ["side"], front: body, back: body })).toBe(true);
+    expect(passes({ none: ["side", "iso"], front: body, back: body })).toBe(true);
     expect(passes({ none: ["side", "back"], front: body, iso: { of, length: 21 } })).toBe(true);
     expect(passes({ none: ["side", "back", "iso"], front: body })).toBe(true);
     expect(passes({ none: ["front", "side", "back"] })).toBe(true);
@@ -32,7 +33,7 @@ describe("drawingMeasuresSchema", () => {
       ["front", "back"],
       ["front", "iso"],
       ["back", "side"],
-      ["side", "iso"],
+      ["iso", "side"],
       ["side", "side"],
       ["top"],
     ])
@@ -46,11 +47,19 @@ describe("drawingMeasuresSchema", () => {
     expect(refusedAt({ none: ["back"], side: body })).toEqual(["front"]);
     expect(refusedAt({ none: ["back"], ...whole })).toEqual(["back"]);
     expect(refusedAt({ none: ["side"], front: body })).toEqual(["back"]);
+    expect(refusedAt({ none: ["side", "iso"], front: body })).toEqual(["back"]);
+    expect(refusedAt({ none: ["side", "iso"], back: body })).toEqual(["front"]);
+    expect(refusedAt({ none: ["side", "iso"], front: body, back: body, iso: { of, length: 21 } })).toEqual(["iso"]);
     expect(refusedAt({ none: ["front", "back", "iso"] })).toEqual(["side"]);
     expect(refusedAt({ none: ["front", "back", "iso"], ...whole })).toEqual(["front", "back"]);
     expect(refusedAt({ none: ["side"], ...whole })).toEqual(["side"]);
     expect(refusedAt({ none: ["side", "back"], front: body, back: body })).toEqual(["back"]);
     expect(refusedAt({ none: ["side", "back", "iso"], front: body, iso: { of, length: 21 } })).toEqual(["iso"]);
+  });
+
+  it("takes how full the set is drawn, in litres, and nothing that is no volume", () => {
+    expect(passes({ ...whole, volume: 62 })).toBe(true);
+    for (const volume of [0, -1, "62 L"]) expect(refusedAt({ ...whole, volume }), String(volume)).toEqual(["volume"]);
   });
 
   it("refuses a view without its mark or one of its three figures", () => {

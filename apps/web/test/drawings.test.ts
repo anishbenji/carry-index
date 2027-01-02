@@ -2142,7 +2142,7 @@ describe("checkBody: a view's body fits the drawing it was measured on", () => {
     );
     expect(measured.sort()).toEqual(Object.values(DRAWINGS).sort());
     for (const code of measured) {
-      const { none = [], chosen, product, proportions, iso, ...bodies } = MEASURES[code] ?? {};
+      const { none = [], chosen, product, volume, proportions, iso, ...bodies } = MEASURES[code] ?? {};
       // Only a state may be a ¾ alone, with no body to measure.
       if (none.includes("front")) continue;
       expect(bodies[referenceFor(code)], code).toBeDefined();
@@ -2155,7 +2155,7 @@ describe("checkBody: a view's body fits the drawing it was measured on", () => {
 describe("loadDrawings: the drawing that was measured", () => {
   it("records with every measured view the mark of the committed drawing, and measures every body drawn", () => {
     for (const code of Object.values(DRAWINGS)) {
-      const { none, chosen, product, proportions, ...views } = MEASURES[code] ?? {};
+      const { none, chosen, product, volume, proportions, ...views } = MEASURES[code] ?? {};
       for (const [view, { of }] of Object.entries(views) as [View, { of: string }][])
         expect(of, `${code} ${view}`).toBe(measureMark(committedRow(drawingFile(code, view))));
       expect(new Set(Object.keys(views).filter((view) => view !== "iso")), code).toEqual(

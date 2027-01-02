@@ -1,0 +1,6 @@
+{
+  "product": "Shinjuku Messenger",
+  "none": ["side", "back"],
+  "front": { "of": "e3fdbba4", "top": 69, "bottom": 944.5, "middle": 732.1, "left": 132.1, "right": 1332.1 },
+  "iso": { "of": "9f9e1a5b", "length": 1200 }
+}

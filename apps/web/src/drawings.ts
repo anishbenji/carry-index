@@ -110,18 +110,20 @@ export function drawingClass(bag: SizedBag, product: readonly SizedBag[] = []): 
 /**
  * `limit` is the bag's class (`drawingClass`), the same for all its sets. Absent for a bag that publishes no size.
  * `drawnMm` is the height chosen for the bag, and `lengthMm` the length chosen for a state (`chosen` in `measures.json`).
+ * `litres` is the volume the bag's own set shows, where that is not the bag's own (`volume` there).
  */
 interface SetSize {
   limit?: DrawingClass;
   drawnMm?: number;
   lengthMm?: number;
+  litres?: number;
   packed?: Drawing;
   open?: (Drawing & { label: string })[];
 }
 export type DrawingSet = SetSize & { front: Drawing } & (
     | { side: Drawing; back?: Drawing; iso?: Drawing }
     | { side?: never; back?: Drawing; iso: Drawing }
-    | { side?: never; back?: never; iso?: never }
+    | { side?: never; back?: Drawing; iso?: never }
   );
 /** A set a bag's own page draws. That of a state may be a ¾ or a side alone, which no list or card takes. */
 export type PageSet =
