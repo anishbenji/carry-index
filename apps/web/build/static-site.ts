@@ -239,6 +239,8 @@ export function preloadHelperOverride(currentViteVersion: string = viteVersion):
 export function staticSite(options: StaticSiteOptions): Plugin {
   const scriptsDir = resolve(options.root, "src/scripts");
   const listingModule = resolve(scriptsDir, "listing.ts");
+  /** The modules of the chart's script that load another with `import()`. */
+  const chartImporters = new Set(["weight-chart.ts", "../weight/draw.ts"].map((file) => resolve(scriptsDir, file)));
   const entryTagByFile = new Map([
     [resolve(scriptsDir, "controls-bag.ts"), "bag"],
     [resolve(scriptsDir, "controls-home.ts"), "home"],
@@ -275,7 +277,7 @@ export function staticSite(options: StaticSiteOptions): Plugin {
         // Another dynamic importer would otherwise turn the pass-through into a shared request.
         if (source === "\0vite/preload-helper.js") {
           if (importer?.endsWith("?entry=bag")) return "\0cj-bag-preload";
-          if (importer === resolve(scriptsDir, "weight-chart.ts")) return "\0cj-chart-preload";
+          if (importer && chartImporters.has(importer)) return "\0cj-chart-preload";
         }
         if (!importer || !source.startsWith(".")) return null;
         const match = ENTRY_QUERY.exec(importer);
@@ -427,7 +429,7 @@ export function staticSite(options: StaticSiteOptions): Plugin {
         allowed.add("listing-controls");
       }
       if (allowed.has("bags")) allowed.add("numbered-bags").add("large-list").add("large-combined");
-      if (plots.size) allowed.add("weight-chart").add("popup");
+      if (plots.size) allowed.add("weight-chart").add("popup").add("names");
       const keptScripts = new Map<string, number>();
       const scriptFiles = new Map<string, string>();
       const fonts: string[] = [];
