@@ -1,0 +1,1 @@
+No change to the site. The browser tests that try every bag on a chart take at most 25 bags each, so more bags add tests and never make one longer. The test of the links from a bag's fabric reads which fabrics are a maker's own from the site's data, not from a list of names.

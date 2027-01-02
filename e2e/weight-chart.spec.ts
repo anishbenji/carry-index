@@ -10,6 +10,7 @@ import type { PublicModel } from "../packages/schema/src/public.ts";
 import { chartedBags, hasVolume, listedBags } from "./charted-bags.ts";
 import { exportedListing, exportedModels } from "./drawing-catalogue.ts";
 import { ONE_PAGE_LIST } from "./one-page.ts";
+import { inRuns } from "./parts.ts";
 import { still } from "./placed.ts";
 import { gotoReady, paged, watch } from "./ready.ts";
 
@@ -25,12 +26,11 @@ function guides(path: string, unit: GuideUnit): number[] {
 const firstFilter = (page: Page) =>
   page.locator("[data-volume]:visible, .facets fieldset:not([data-volume-group]) button:visible").first();
 
-/** How many tests share a list's bags, so a new bag makes one of them one bag longer. */
-const bagParts = (path: string) => (path === "/backpacks" ? 4 : 2);
-for (const { path, width, part } of LISTS.flatMap((path) =>
-  [320, 390, 1280].flatMap((width) => Array.from({ length: bagParts(path) }, (_, i) => ({ path, width, part: i + 1 }))),
-))
-  test(`every bag on ${path} is identifiable by touch and keyboard at ${width} (part ${part} of ${bagParts(path)})`, async ({
+for (const { path, width, name, from, to } of LISTS.flatMap((path) => {
+  const parts = inRuns(listedBags(path).filter(hasVolume).length);
+  return [320, 390, 1280].flatMap((width) => parts.map((part) => ({ path, width, ...part })));
+}))
+  test(`every bag on ${path} is identifiable by touch and keyboard at ${width} ${name}`, async ({
     browser,
     request,
     baseURL,
@@ -48,21 +48,25 @@ for (const { path, width, part } of LISTS.flatMap((path) =>
     const pick = page.locator("#vplot select");
     const { length: total } = await chartedBags(request, path);
     await expect(pick.locator("option")).toHaveCount(total + 1);
-    const from = Math.floor((total * (part - 1)) / bagParts(path));
-    const to = Math.floor((total * part) / bagParts(path));
     expect(to).toBeGreaterThan(from);
     const options = await pick
       .locator("option")
       .evaluateAll((all) => all.map((o) => ({ id: (o as HTMLOptionElement).value, name: o.textContent })));
     const names = new Map(options.map(({ id, name }) => [id, name]));
-    // Each bag picked is drawn over the rest, so a part first picks the other parts' bags, for the same chart as one
-    // walk through them all.
+    // Each bag picked is drawn over the rest, so a part first raises the other parts' bags, for the same chart as one
+    // walk through them all. Only the last is really picked: a pick takes so long that picking them all would make
+    // every part longer with each new bag.
     const choose = (ids: string[]) =>
       pick.evaluate((select: HTMLSelectElement, ids) => {
+        const last = ids.at(-1);
+        if (last === undefined) return;
         for (const id of ids) {
-          select.value = id;
-          select.dispatchEvent(new Event("change"));
+          const mark = document.querySelector(`#vplot svg.chart [data-point="${id}"]`);
+          if (!mark) throw Error(`no mark for bag ${id}`);
+          mark.parentNode?.append(mark);
         }
+        select.value = last;
+        select.dispatchEvent(new Event("change"));
       }, ids);
     const output = page.locator("#vplot output");
     const ids = options.slice(1).map(({ id }) => id);
