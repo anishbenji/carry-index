@@ -1,27 +1,9 @@
-import type { PublicModel } from "@cj/schema";
 import type { FabricPage } from "../../../packages/deploy/src/fabric-pages.ts";
 
 export { BACKPACK_FALLBACK_FILE, FABRIC_PAGES } from "../../../packages/deploy/src/fabric-pages.ts";
+export type { TypeGroup } from "../../../packages/deploy/src/type-pages.ts";
+export { TYPE_GROUPS } from "../../../packages/deploy/src/type-pages.ts";
 export type { FabricPage };
-
-type Category = PublicModel["category"];
-export interface TypeGroup {
-  types: readonly [Category, ...Category[]];
-  title: string;
-  /** The interactive chart's axes and guides (`src/weight/draw.ts`). */
-  scale: "slings";
-}
-export const TYPE_GROUPS: readonly TypeGroup[] = [
-  {
-    types: ["sling", "crossbody", "hip-pack"],
-    title: "Slings, crossbodies and hip packs",
-    scale: "slings",
-  },
-  { types: ["pouch"], title: "Pouches", scale: "slings" },
-  { types: ["tote"], title: "Totes and totepacks", scale: "slings" },
-  { types: ["duffel", "weekender"], title: "Duffels and weekenders", scale: "slings" },
-  { types: ["messenger", "briefcase"], title: "Messengers and briefcases", scale: "slings" },
-];
 
 /**
  * The public site's routes for this slice (ADR-0023). The deployed Worker serves assets with `html_handling:
