@@ -1107,7 +1107,8 @@ describe("staticSite", () => {
       expect(page.querySelector("h1")?.textContent?.trim()).toBe(heading);
       expect(page.querySelector("link[rel=canonical]")?.getAttribute("href")).toBe(`https://carryjournal.com/${list}`);
       expect(sources.get("sitemap.xml")).toContain(`<loc>https://carryjournal.com/${list}</loc>`);
-      expect(sources.get("_redirects")).not.toMatch(new RegExp(`^/${list}`, "m"));
+      // The list's own address, with or without the slash; a retired numbered or comparison page of it may forward.
+      expect(sources.get("_redirects")).not.toMatch(new RegExp(`^/${list}/?\\s`, "m"));
       for (const file of ["index.html", "bags.html", ...APPROVED_TYPE_LISTS.map(({ id }) => `${id}.html`)])
         expect(parse(file).querySelector(`footer a[href="/${list}"]`), file).not.toBeNull();
       const count = parse("index.html").querySelector(`.counts a[href="/${list}"]`);
@@ -2264,7 +2265,7 @@ describe("staticSite", () => {
     const setOf = new Map(sets.map((set) => [set.front.src, set]));
     const lists = [...WEIGHED, ...APPROVED_FABRICS.map((id) => `backpacks/${id}`)];
     for (const [file, html] of sources) {
-      if (!lists.includes(file.replace(/(\/page\/\d+)?\.html$/, ""))) continue;
+      if (!file.endsWith(".html") || !lists.includes(file.replace(/(\/page\/\d+)?\.html$/, ""))) continue;
       const doc = new new Window().DOMParser().parseFromString(html, "text/html");
       for (const card of doc.querySelectorAll(".card[data-model]")) {
         if (!card.querySelector(".listing-draw img")) continue;
