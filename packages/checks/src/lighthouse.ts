@@ -4,6 +4,7 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { FABRIC_PAGES } from "../../deploy/src/fabric-pages.ts";
 import { headerNames, headerValues } from "../../deploy/src/headers.ts";
+import { TYPE_LIST_IDS } from "../../deploy/src/type-pages.ts";
 import type { Photo } from "../../pipeline/src/photos.ts";
 import type {
   FileEdge,
@@ -121,7 +122,7 @@ export function pagesToMeasure(
     post === undefined
       ? [...LIGHTHOUSE_PAGES]
       : [...LIGHTHOUSE_PAGES, { name: "journal post", path: post, lead: "text", listing: false }];
-  for (const name of ["slings", "pouches", "totes", "duffels", "messengers"])
+  for (const name of TYPE_LIST_IDS)
     if (siteDir && existsSync(join(siteDir, `${name}.html`)))
       fixed.push({ name, path: `/${name}`, lead: "text", listing: true });
   const path = `/bags/${photos[0]?.bag}`;
