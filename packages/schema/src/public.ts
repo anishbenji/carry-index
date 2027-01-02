@@ -71,7 +71,12 @@ const text = z.string().min(1).max(2000);
 /** An ISO 4217 code as the maker lists it (`USD`). */
 const currency = z.string().regex(/^[A-Z]{3}$/);
 const exchangeRate = z.strictObject({ perUsd: z.number().positive(), date: isoDate });
-export const exchangeRatesSchema = z.partialRecord(z.enum(["INR"]), exchangeRate.extend({ source: httpsUrl }));
+/**
+ * The currencies a list price may be in besides dollars. Each needs a dated rate in `data/exchange-rates.yaml`, and a
+ * price in any currency without one stops the build, so a new currency is a reviewed change here.
+ */
+export const RATED_CURRENCIES = ["INR", "MYR", "JPY", "EUR", "GBP"] as const;
+export const exchangeRatesSchema = z.partialRecord(z.enum(RATED_CURRENCIES), exchangeRate.extend({ source: httpsUrl }));
 const wholeMm = z.int().positive().max(5000);
 
 /**
