@@ -1,4 +1,5 @@
 {
+  "product": "Shinjuku Messenger",
   "none": ["side", "back", "iso"],
   "proportions": { "versions": ["waterfield-shinjuku-messenger-compact-ballistic-nylon", "waterfield-shinjuku-messenger-compact-waxed-canvas"], "reason": "Drawn as the maker's photo shows it, wider for its height than published." },
   "front": { "of": "a1795532", "top": 93.3, "bottom": 1020.9, "middle": 796.1, "left": 196.1, "right": 1396.1 }
