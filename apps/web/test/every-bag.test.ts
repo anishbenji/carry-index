@@ -232,6 +232,14 @@ describe("a bag is once in each list it belongs to", () => {
     ]);
   });
 
+  it("under a maker whose name has a tag inside it", () => {
+    const named = (name: string) => faults("sources/makers.html", swap("<li>Cedar:", `<li>${name}:`));
+    expect(named('<b title="Alder">Ce<i>da</i></b>r')).toEqual([]);
+    expect(named("<b>Ce<i>d</i></b>r")).toContain(
+      "/sources/makers, for each maker, leaves out /bags/made-backpack-050 (Cedar)",
+    );
+  });
+
   it("under a maker with more bags than a makers' page holds, whose note may name one listed on another page", () => {
     const base = `fabrics/${FABRIC}-makers`;
     const found = (count: number) => {

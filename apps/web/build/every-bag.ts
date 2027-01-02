@@ -36,8 +36,9 @@ const attribute = (tag: string, name: string): string | undefined =>
   new RegExp(String.raw`\s${name}="([^"]*)"`).exec(tag)?.[1]?.replaceAll("&amp;", "&");
 
 const text = (html: string): string =>
-  html
-    .replace(/<[^>]*>/g, "")
+  [...html.matchAll(/(?:^|>)([^<]*)/g)]
+    .map(([, run = ""]) => run)
+    .join("")
     .replace(/&#(\d+);/g, (_, code: string) => String.fromCodePoint(Number(code)))
     .replaceAll("&amp;", "&")
     .trim();
