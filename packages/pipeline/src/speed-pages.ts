@@ -1,6 +1,6 @@
 import type { SpeedPages } from "@cj/schema";
-import { speedPagesSchema } from "@cj/schema";
 import { inputReader } from "../../deploy/src/repo-read.ts";
+import { speedPagesSchema } from "../../schema/src/speed-pages.ts";
 import { InputError, readYaml, zodProblems } from "./input-errors.ts";
 
 export const SPEED_PAGES_FILE = "data/speed-pages.json";
