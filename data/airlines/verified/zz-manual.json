@@ -5086,7 +5086,7 @@
    }
   },
   "combined_kg": null,
-  "fareNote": "Personal items ARE allowed (file said not allowed); no size or weight given. Wings Air ATR is 35x30x20. Source is Lion Air Group's support (freshdesk) site, not lionair.co.id (stored FAQ page had no baggage content), so treat as semi-official.",
+  "fareNote": "Lion Air's terms and conditions give one carry-on and one personal item on Boeing and Airbus. The passage gives no personal-item size or weight.",
   "source": "https://www.lionair.co.id/en/terms-conditions",
   "quote": "LION AIR (JT) BOEING AIRBUS 7 KG 40 x 30 x 20 1 piece + 1 Personal items",
   "checked": "2027-01-02",
@@ -5159,7 +5159,7 @@
    }
   },
   "combined_kg": null,
-  "fareNote": "Personal item is 17x13x8 in (43.2x33x20.32 cm), not 40x30x20 cm. Carry-on confirmed. Stored baggage-information URL had no content; this help page used. No weights stated.",
+  "fareNote": "Personal item is 17x13x8 in (43.2x33x20.32 cm), not 40x30x20 cm. Carry-on confirmed. Stored baggage-information URL had no content; this help page used. JetBlue states no weight restriction for carry-on bags.",
   "source": "https://www.jetblue.com/help/carry-on-bags",
   "quote": "Including wheels and handles, carry-on bags must not exceed 22\" L (55.88 cm) x 14\" W (35.56 cm) x 9\" H (22.86 cm). ... Personal items must not exceed 17\" L (43.2 cm) x 13\" W (33 cm) x 8\" H (20.32 cm). … JetBlue does not currently have a weight restriction for carry-on bags",
   "checked": "2027-01-02",
