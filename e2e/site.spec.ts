@@ -9,6 +9,7 @@ import { buildStatus, modelSummary } from "../apps/web/src/view.ts";
 import { readPhotos } from "../packages/pipeline/src/catalogue.ts";
 import { BAGS_PAGES } from "./bags-pages.ts";
 import { approvedViews, exportedDrawingSets, exportedModels, setPanel } from "./drawing-catalogue.ts";
+import { fabricMaker } from "./fabric-makers.ts";
 import { MENU } from "./journal.ts";
 import { KEEP_DRAWING } from "./launch.ts";
 import { makerAt } from "./makers-pages.ts";
@@ -788,8 +789,8 @@ const FABRIC_NOTES: Readonly<Record<string, string>> = {
 };
 
 /**
- * The families whose fabric, where the export says a maker owns it, links to that maker's section here instead, which
- * `makerAt` finds on the numbered page it is on.
+ * The families whose fabric, where a maker calls it its own, links to that maker's section here instead, which `makerAt`
+ * finds on the numbered page it is on.
  */
 const MAKERS_NOTES: Readonly<Record<string, string>> = {
   nylon: "/fabrics/nylon-makers",
@@ -797,12 +798,13 @@ const MAKERS_NOTES: Readonly<Record<string, string>> = {
 };
 
 /** The one shell fabric of a version made in one, and the note it links to. */
-function soleFabric({ slug }: Model, { shellFabrics, secondaryFabrics, baseFabric }: Build) {
+function soleFabric(bag: Model, { slug, shellFabrics, secondaryFabrics, baseFabric }: Build) {
   const [fabric, second] = shellFabrics;
   if (!fabric || second || secondaryFabrics || baseFabric) return;
-  const { style, family, maker } = fabric;
+  const { style, family } = fabric;
   const makers = MAKERS_NOTES[family];
-  return { style, note: maker && makers ? makerAt(`${makers}#${makerId(maker)}`, slug) : FABRIC_NOTES[family] };
+  const maker = fabricMaker(bag.slug, slug);
+  return { style, note: maker && makers ? makerAt(`${makers}#${makerId(maker)}`, bag.slug) : FABRIC_NOTES[family] };
 }
 
 for (const javaScriptEnabled of [true, false]) {
@@ -844,11 +846,16 @@ test("every fabric name linked on a bag page goes to a note the site has, at a s
   tag: "@once",
 }, async ({ page, request }) => {
   const hrefs = new Set<string>();
-  for (const { slug } of exportedModels()) {
+  for (const bag of exportedModels()) {
+    const { slug } = bag;
     const html = await (await request.get(`/bags/${slug}`)).text();
     const cells = [...html.matchAll(/<dt>Fabric<\/dt><dd>(.*?)<\/dd>/g)].map(([cell]) => cell);
     expect(cells.length, slug).toBeGreaterThan(0);
-    for (const [, href = ""] of cells.join("").matchAll(/<a href="([^"]*)"/g)) hrefs.add(href);
+    const links = [...cells.join("").matchAll(/<a href="([^"]*)"/g)].map(([, href = ""]) => href);
+    for (const href of links) hrefs.add(href);
+    // A family's general note is a section the site has too, so a maker's own fabric that lost its maker needs this.
+    const notes = bag.builds.flatMap((build) => soleFabric(bag, build)?.note ?? []);
+    expect(links, slug).toEqual(expect.arrayContaining(notes));
   }
   expect(hrefs.size).toBeGreaterThan(0);
   for (const href of hrefs) {
