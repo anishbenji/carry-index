@@ -17,6 +17,7 @@ import {
   pageScale,
   rowWidth,
   stackRows,
+  uprightPx,
   viewHang,
   viewMiddle,
   viewRows,
@@ -558,11 +559,12 @@ function DimRule(props: {
   dim: "height" | "width" | "depth";
   kind: "dh" | "dw";
   line?: BodyLine | undefined;
-  strutPx?: number;
+  strutPx?: (build: PublicBuild) => number;
   hang?: number;
   lead?: number | undefined;
 }) {
   const cls = () => `dim ${props.kind}`;
+  const strutPx = (build: PublicBuild | undefined) => build && props.strutPx?.(build);
   const Offset = () => (
     <Show when={props.hang || props.lead}>
       <svg width={props.lead ?? 0} height={props.hang ?? 0} />
@@ -570,13 +572,13 @@ function DimRule(props: {
   );
   return (
     <Show
-      when={props.builds.every((b) => b.dimensionsMm !== null)}
+      when={props.builds.every((b) => b.dimensionsMm !== null && strutPx(b) === strutPx(props.builds[0]))}
       fallback={
         <For each={props.builds}>
           {(build, i) => (
             <Show when={build.dimensionsMm}>
               <span class={cls()} data-bp={pane(props.multi, i())} aria-hidden="true">
-                <RuleBody strutPx={props.strutPx}>
+                <RuleBody strutPx={strutPx(build)}>
                   <LineSpacer line={props.line} side={1} />
                   <DimLabel builds={[build]} multi={false} dim={props.dim} line={props.line} />
                   <LineSpacer line={props.line} side={-1} />
@@ -589,7 +591,7 @@ function DimRule(props: {
       }
     >
       <span class={cls()} aria-hidden="true">
-        <RuleBody strutPx={props.strutPx}>
+        <RuleBody strutPx={strutPx(props.builds[0])}>
           <LineSpacer line={props.line} side={1} />
           <DimLabel builds={props.builds} multi={props.multi} dim={props.dim} line={props.line} />
           <LineSpacer line={props.line} side={-1} />
@@ -688,6 +690,8 @@ function DrawingPanel(props: {
   const stack = headed.length ? stackRows(headed, most, stacked) : [];
   const places = rows.map((row) => stack[headed.findIndex((head) => head.row === row)]);
   const line = (key: string, drawing: Drawing) => (key === "iso" ? undefined : bodyLine(drawing, bodyPx, pxPerMm));
+  const lineTop = (drawing: Drawing) =>
+    Math.max(...labelled.map((build) => uprightPx(drawing, size, build))) + viewHang(drawing, bodyPx);
   const named = props.panel ? `${props.panel.name} · ` : "";
   const subject = props.panel ? `${props.model.name}, ${props.panel.name}` : props.model.name;
   /** A view's image and the space that keeps its place before it loads: a ¾ too tall for a phone's row has two. */
@@ -730,18 +734,19 @@ function DrawingPanel(props: {
               <div class={`vw view-${key}`}>
                 <div class="im">
                   <Show when={key === "front" || key === "back"}>
+                    {/* Only the height can be ours. A depth stays the maker's own, in the unit they print. */}
                     <DimRule
-                      builds={labelled}
+                      builds={drawing.upright ? props.builds : labelled}
                       multi={props.multi}
-                      dim="height"
+                      dim={drawing.upright ?? "height"}
                       kind="dh"
-                      strutPx={size.linePx}
+                      strutPx={(build) => uprightPx(drawing, size, build)}
                       hang={viewHang(drawing, bodyPx)}
                       lead={row[0]?.[0] === key ? places[i()]?.line : undefined}
                     />
                     {/* A bag drawn squatter than its published size: its line passes the image. */}
-                    <Show when={size.linePx + viewHang(drawing, bodyPx) > viewSize(drawing, bodyPx).height}>
-                      <svg class="line-space" height={size.linePx + viewHang(drawing, bodyPx)} aria-hidden="true" />
+                    <Show when={lineTop(drawing) > viewSize(drawing, bodyPx).height}>
+                      <svg class="line-space" height={lineTop(drawing)} aria-hidden="true" />
                     </Show>
                   </Show>
                   {image(key, drawing)}

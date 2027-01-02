@@ -18,7 +18,7 @@ export function writeDrawings(dir: string): void {
 }
 
 /** What was measured in one bag's drawings: each body fills its frame (`sketch`). */
-function measuresOf(key: string, { code, size, views = VIEWS }: (typeof SETS)[string]): DrawingMeasures {
+function measuresOf(key: string, { code, size, views = VIEWS, lying }: (typeof SETS)[string]): DrawingMeasures {
   const body = (view: "front" | "side" | "back") => {
     if (!views.includes(view)) return undefined;
     const drawn = sketch(key, view);
@@ -36,7 +36,7 @@ function measuresOf(key: string, { code, size, views = VIEWS }: (typeof SETS)[st
     ...(none.length && { none }),
     ...(front && { front: { ...front, ...(size[1] > size[0] && { left: 0, right: size[1] }) } }),
     ...(side && { side }),
-    ...(back && { back }),
+    ...(back && { back: { ...back, ...(lying && { upright: "depth" as const, left: 0, right: 2 * back.middle }) } }),
   };
 }
 

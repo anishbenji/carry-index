@@ -3739,6 +3739,13 @@
   },
   {
     "file": "true-length-lines.spec.ts",
+    "title": "a list's card is checked against the set of the version it opens on there",
+    "tag": "once",
+    "reason": "Opens no page: it checks this file's own lookup of made-up bags' drawing sets, the same in every theme and at every width.",
+    "proof": "Run 1 Jan 2027: with the set looked up by the bag's slug again, it failed."
+  },
+  {
+    "file": "true-length-lines.spec.ts",
     "title": "every width and depth line on a listing is as long as the size it states and sits under the body",
     "tag": "light",
     "reason": "Branches on phone (390) vs desktop (1280) and oneColumn(page); dark changes no lengths.",

@@ -37,7 +37,7 @@ import { setKey } from "../src/drawing-sets.ts";
 import type { DrawingSet, View, ViewBox } from "../src/drawings.ts";
 import { checkBody, drawingClass, drawingFile, EXTRA_VIEWS, sizeClass, VIEWS } from "../src/drawings.ts";
 import { drawingKeys } from "./drawing-keys.ts";
-import { changed, DRAWINGS, filled, MEASURES, REAL, RECORDED } from "./drawing-tables.ts";
+import { bodyShare, changed, DRAWINGS, filled, MEASURES, REAL, RECORDED } from "./drawing-tables.ts";
 import { prepareFixtures } from "./prepare-fixtures.ts";
 
 const REPO = new URL("../../../", import.meta.url).pathname;
@@ -1008,7 +1008,7 @@ describe("loadDrawings", () => {
     }
   });
 
-  it("has the body's edges for the bags wider than tall and no other", () => {
+  it("has the front's edges for the bags wider than tall, those whose back lies down, and no other", () => {
     // Each version counts for the set it is drawn by: its own, or else the bag's.
     const sets = catalogue.models.flatMap(({ slug, builds, drawings }) =>
       builds
@@ -1016,7 +1016,9 @@ describe("loadDrawings", () => {
         .flatMap((build) => DRAWINGS[setKey(slug, drawings.find(({ version }) => version === build.slug) ?? {})] ?? []),
     );
     const edged = Object.keys(MEASURES).filter((code) => MEASURES[code]?.front?.left !== undefined);
-    expect(edged.sort(byName)).toEqual([...new Set(sets)].sort(byName));
+    // Such a back is drawn as wide as the front, however tall the bag is.
+    const lying = Object.keys(MEASURES).filter((code) => MEASURES[code]?.back?.upright);
+    expect(edged.sort(byName)).toEqual([...new Set([...sets, ...lying])].sort(byName));
   });
 
   it("draws every bag wider than tall within 12 % of its published proportions, but the versions its set records", () => {
@@ -2035,6 +2037,18 @@ describe("checkBody: a view's body fits the drawing it was measured on", () => {
       expect(() => checkBody({ ...body, middle }, "side", vb(200))).toThrow(/side view's body middle .* within 0-100/);
   });
 
+  it("refuses left and right edges outside the drawing", () => {
+    for (const view of ["front", "back"] as const) {
+      expect(() => checkBody({ ...body, left: 0, right: 100 }, view, vb(200))).not.toThrow();
+      for (const edges of [
+        { left: -50, right: 150 },
+        { left: -1, right: 99 },
+        { left: 1, right: 101 },
+      ])
+        expect(() => checkBody({ ...body, ...edges }, view, vb(200))).toThrow(/left and right edges .* within 0-100/);
+    }
+  });
+
   it("has every front, side and back view inside the committed drawing", () => {
     for (const code of Object.values(DRAWINGS))
       for (const view of expectedViews(code))
@@ -2098,7 +2112,7 @@ describe("loadDrawings: the drawing that was measured", () => {
     );
   });
 
-  it("draws the body of every front, side and back exactly as tall as its height line", () => {
+  it("draws the body of every front, side and back exactly as tall as its height line, and a lying back as wide as its front", () => {
     const sets = everySet(loadCommitted());
     for (const [slug, code] of Object.entries(DRAWINGS)) {
       const set = sets[slug];
@@ -2107,7 +2121,10 @@ describe("loadDrawings: the drawing that was measured", () => {
         const drawing = set[view];
         if (!drawing) continue;
         const { top, bottom } = committedBody(code, view);
-        expect((drawing.scale ?? 1) * ((bottom - top) / drawing.height), `${code} ${view}`).toBeCloseTo(1, 10);
+        expect((drawing.scale ?? 1) * ((bottom - top) / drawing.height), `${code} ${view}`).toBeCloseTo(
+          bodyShare(code, view),
+          10,
+        );
       }
     }
   });
@@ -2197,7 +2214,7 @@ describe("loadDrawings: base alignment", () => {
         const foot = trim[1] + trim[3] - whole[1];
         expect(drawing.below, `${code} ${view}`).toBeCloseTo(Math.max(0, foot - body.bottom), 10);
         // At any height the px under the base are that share of the drawing, so the base stands where it was measured.
-        const px = 170 / (body.bottom - body.top);
+        const px = (170 * bodyShare(code, view)) / (body.bottom - body.top);
         expect(viewSize(drawing, 170).height, `${code} ${view}`).toBe(Math.round(trim[3] * px));
         expect(Math.abs(viewHang(drawing, 170) - (foot - body.bottom) * px), `${code} ${view}`).toBeLessThan(1);
       }

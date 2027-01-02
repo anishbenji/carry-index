@@ -19,6 +19,15 @@ export const DRAWINGS = REAL.folders;
 /** What was measured in each folder's drawings. */
 export const MEASURES = REAL.measures;
 
+/** How tall a view's body is drawn, in heights of its front's: 1, but for a back that lies down, as wide as the front. */
+export function bodyShare(code: string, view: string): number {
+  const { front, back } = MEASURES[code] ?? {};
+  if (view !== "back" || !back?.upright) return 1;
+  const aspect = ({ left = NaN, right = NaN, top = NaN, bottom = NaN }: Partial<typeof back>) =>
+    (right - left) / (bottom - top);
+  return aspect(front ?? {}) / aspect(back);
+}
+
 /** The same as the export hands them to the build. A made-up exporter adds its own bags' to these. */
 export const REAL_INPUTS: DrawingInputs = {
   declared: [...RECORDED].map(([key, drawings]) => ({ slug: key.replace(/#.*/, ""), drawings })),
