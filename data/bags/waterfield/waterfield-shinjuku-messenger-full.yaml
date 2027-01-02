@@ -79,8 +79,6 @@ variants:
             - 15
             - 2.5
           from: maker
-    laptop:
-      max_in: 14
     price:
       amount: 239
       currency: USD
@@ -102,7 +100,6 @@ variants:
           - dims_cm
           - price
           - colourways
-          - laptop
           - made_in
     card:
       opens: null
@@ -112,7 +109,14 @@ variants:
         source: waterfield-shinjuku-messenger-full
         read: '2027-01-01'
         quote: Padded compartment keeps your laptop or tablet protected from the rest of your gear.
-      laptop_fits: null
+      laptop_fits:
+        value:
+          inches: 14
+          device: MacBook Pro
+        basis: page
+        source: waterfield-shinjuku-messenger-full
+        read: '2027-01-01'
+        quote: 14" MacBook Pro
       zips:
         - words: Water-resistant YKK zip
           basis: page
@@ -177,8 +181,6 @@ variants:
             - 15
             - 2.5
           from: maker
-    laptop:
-      max_in: 14
     price:
       amount: 239
       currency: USD
@@ -200,7 +202,6 @@ variants:
           - dims_cm
           - price
           - colourways
-          - laptop
           - made_in
     card:
       opens: null
@@ -210,7 +211,14 @@ variants:
         source: waterfield-shinjuku-messenger-full
         read: '2027-01-01'
         quote: Padded compartment keeps your laptop or tablet protected from the rest of your gear.
-      laptop_fits: null
+      laptop_fits:
+        value:
+          inches: 14
+          device: MacBook Pro
+        basis: page
+        source: waterfield-shinjuku-messenger-full
+        read: '2027-01-01'
+        quote: 14" MacBook Pro
       zips:
         - words: Water-resistant YKK zip
           basis: page
@@ -235,7 +243,7 @@ features:
   - id: waterfield-shinjuku-messenger-full-feature-1
     text: Strong magnets hold the flap closed.
     scope: design
-    status: draft
+    status: approved
     sources:
       - waterfield-shinjuku-messenger-full
     applies_to:
@@ -244,7 +252,7 @@ features:
   - id: waterfield-shinjuku-messenger-full-feature-2
     text: The bottle pocket inside pulls back out of the way when it’s empty.
     scope: design
-    status: draft
+    status: approved
     sources:
       - waterfield-shinjuku-messenger-full
     applies_to:
@@ -253,7 +261,7 @@ features:
   - id: waterfield-shinjuku-messenger-full-feature-3
     text: The bright gold lining makes small things easy to spot.
     scope: design
-    status: draft
+    status: approved
     sources:
       - waterfield-shinjuku-messenger-full
     applies_to:
@@ -272,10 +280,10 @@ claims:
     observed_on: []
     from_build:
       label: From a review of a 2024 version
-    status: draft
+    status: approved
     source_notes:
       - source: the-gadgeteer-waterfield-shinjuku-messenger
-        version: 2024, brown waxed canvas
+        version: 2024, brown waxed canvas, sample supplied by WaterField
         about: A free sample from WaterField. One trip. Affiliate links.
     evidence:
       status: supported
@@ -294,10 +302,10 @@ claims:
     observed_on: []
     from_build:
       label: From a review of a 2024 version
-    status: draft
+    status: approved
     source_notes:
       - source: the-gadgeteer-waterfield-shinjuku-messenger
-        version: 2024, brown waxed canvas
+        version: 2024, brown waxed canvas, sample supplied by WaterField
         about: A free sample from WaterField. One trip. Affiliate links.
     evidence:
       status: supported
@@ -316,10 +324,10 @@ claims:
     observed_on: []
     from_build:
       label: From a review of a 2024 version
-    status: draft
+    status: approved
     source_notes:
       - source: the-gadgeteer-waterfield-shinjuku-messenger
-        version: 2024, brown waxed canvas
+        version: 2024, brown waxed canvas, sample supplied by WaterField
         about: A free sample from WaterField. One trip. Affiliate links.
     evidence:
       status: supported

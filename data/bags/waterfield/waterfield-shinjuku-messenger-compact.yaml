@@ -211,7 +211,7 @@ features:
   - id: waterfield-shinjuku-messenger-compact-feature-1
     text: Strong magnets hold the flap closed.
     scope: design
-    status: draft
+    status: approved
     sources:
       - waterfield-shinjuku-messenger-compact
     applies_to:
@@ -220,7 +220,7 @@ features:
   - id: waterfield-shinjuku-messenger-compact-feature-2
     text: The bottle pocket inside pulls back out of the way when it’s empty.
     scope: design
-    status: draft
+    status: approved
     sources:
       - waterfield-shinjuku-messenger-compact
     applies_to:
@@ -229,7 +229,7 @@ features:
   - id: waterfield-shinjuku-messenger-compact-feature-3
     text: The bright gold lining makes small things easy to spot.
     scope: design
-    status: draft
+    status: approved
     sources:
       - waterfield-shinjuku-messenger-compact
     applies_to:
@@ -249,7 +249,7 @@ claims:
     observed_on: []
     from_build:
       label: From reviews of 2024 versions
-    status: draft
+    status: approved
     source_notes:
       - source: wired-waterfield-shinjuku-messenger
         version: 2024, black X-Pac canvas
@@ -275,7 +275,7 @@ claims:
     observed_on: []
     from_build:
       label: From a review of a 2024 version
-    status: draft
+    status: approved
     source_notes:
       - source: wired-waterfield-shinjuku-messenger
         version: 2024, black X-Pac canvas
@@ -297,7 +297,7 @@ claims:
     observed_on: []
     from_build:
       label: From a review of a 2024 version
-    status: draft
+    status: approved
     source_notes:
       - source: basic-apple-guy-waterfield-shinjuku-messenger
         version: 2024, brown waxed canvas
