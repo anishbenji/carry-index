@@ -177,7 +177,7 @@ claims:
     source_notes:
       - source: of-the-traveler-peak-design-wash-pouch
         version: Size not named; the photos match this one
-        about: Used for five months, beside the maker’s backpack.
+        about: Used for five months, beside the maker's backpack.
       - source: pack-hacker-peak-design-wash-pouch
         version: The larger pouch, listed there as 2L
         about: Two months of testing. Shop links earn the site money.
@@ -224,7 +224,7 @@ claims:
       method: Exact wording matched against the research notes of 1 and 2 Jan 2027.
   - id: peak-design-wash-pouch-con-1
     kind: con
-    text: It stays bulky even when it’s only part full.
+    text: It stays bulky even when it's only part full.
     voice: reviewers
     support: two reviews
     scope: design

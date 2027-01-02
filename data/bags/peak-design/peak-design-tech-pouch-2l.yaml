@@ -195,7 +195,7 @@ claims:
     status: approved
     source_notes:
       - source: review-rewind-peak-design-tech-pouch-2l
-        version: Today’s pouch in Black, item BTP-BK-3
+        version: Today's pouch in Black, item BTP-BK-3
         about: Used daily for two years. Shop links earn the site money.
       - source: widescenes-peak-design-tech-pouch-2l
         version: The 2L in Black; a sample from Peak Design
@@ -218,8 +218,8 @@ claims:
         about: Updated in December 2022. Bought or sample not stated. Shop links earn the site money.
     evidence:
       status: supported
-      note: The Review Rewind had today’s 400D pouch. WideScenes describes today’s, and had a sample. Pack Hacker, Shutter
-        Muse, Ally Travels and Shotkit had the older 200D one; Fstoppers doesn’t name the fabric. The maker’s photos show
+      note: The Review Rewind had today's 400D pouch. WideScenes describes today's, and had a sample. Pack Hacker, Shutter
+        Muse, Ally Travels and Shotkit had the older 200D one; Fstoppers doesn't name the fabric. The maker's photos show
         the same pocket layout today. One Mukama buyer praises the compartments, without saying things are quick to find.
       checked: '2027-01-02'
       method: Exact wording matched against the research notes of 1 and 2 Jan 2027.
@@ -239,7 +239,7 @@ claims:
     status: approved
     source_notes:
       - source: review-rewind-peak-design-tech-pouch-2l
-        version: Today’s pouch in Black, item BTP-BK-3
+        version: Today's pouch in Black, item BTP-BK-3
         about: Used daily for two years. Shop links earn the site money.
       - source: shuttermuse-peak-design-tech-pouch-2l
         version: Older 200D pouch, 2L
@@ -249,7 +249,7 @@ claims:
         about: Updated in December 2022. Bought or sample not stated. Shop links earn the site money.
     evidence:
       status: supported
-      note: The Review Rewind’s is today’s pouch; the other two had the older one. One Mukama buyer finds it struggles to
+      note: The Review Rewind's is today's pouch; the other two had the older one. One Mukama buyer finds it struggles to
         stand unless the things inside are balanced, hence “can”.
       checked: '2027-01-02'
       method: Exact wording matched against the research notes of 1 and 2 Jan 2027.
@@ -267,11 +267,11 @@ claims:
     status: approved
     source_notes:
       - source: review-rewind-peak-design-tech-pouch-2l
-        version: Today’s pouch in Black, item BTP-BK-3
+        version: Today's pouch in Black, item BTP-BK-3
         about: Used daily for two years. Shop links earn the site money.
     evidence:
       status: supported
-      note: Today’s 2L in Black. Ally Travels, Fstoppers and Half Half Travel report lasting zips or little wear on older
+      note: Today's 2L in Black. Ally Travels, Fstoppers and Half Half Travel report lasting zips or little wear on older
         or unnamed versions, and say nothing of the elastic.
       checked: '2027-01-02'
       method: Exact wording matched against the research notes of 1 and 2 Jan 2027.
@@ -292,7 +292,7 @@ claims:
     status: approved
     source_notes:
       - source: review-rewind-peak-design-tech-pouch-2l
-        version: Today’s pouch in Black, item BTP-BK-3
+        version: Today's pouch in Black, item BTP-BK-3
         about: Used daily for two years. Shop links earn the site money.
       - source: pack-hacker-peak-design-tech-pouch-2l
         version: Older 200D pouch, 2L
@@ -305,7 +305,7 @@ claims:
         about: Updated in December 2022. Bought or sample not stated. Shop links earn the site money.
     evidence:
       status: supported
-      note: The first is today’s Versa Shell pouch; the other three are the older one. WideScenes calls the shell rigid, with
+      note: The first is today's Versa Shell pouch; the other three are the older one. WideScenes calls the shell rigid, with
         no verdict on space. No test of the Coyote version.
       checked: '2027-01-02'
       method: Exact wording matched against the research notes of 1 and 2 Jan 2027.
@@ -325,17 +325,17 @@ claims:
     status: approved
     source_notes:
       - source: review-rewind-peak-design-tech-pouch-2l
-        version: Today’s pouch in Black, item BTP-BK-3
+        version: Today's pouch in Black, item BTP-BK-3
         about: Used daily for two years. Shop links earn the site money.
       - source: pack-hacker-peak-design-tech-pouch-2l
         version: Older 200D pouch, 2L
         about: Two months of testing. Shop links earn the site money.
       - source: mukama-owners-peak-design-tech-pouch-2l
         version: The 2L; fabric not stated
-        about: One buyer of this size. The shop’s page lists the Small separately.
+        about: One buyer of this size. The shop's page lists the Small separately.
     evidence:
       status: supported
-      note: The Review Rewind’s is today’s pouch. WideScenes finds the front and back handles useful when opening it, and
+      note: The Review Rewind's is today's pouch. WideScenes finds the front and back handles useful when opening it, and
         Shotkit likes the larger handle, hence “can”.
       checked: '2027-01-02'
       method: Exact wording matched against the research notes of 1 and 2 Jan 2027.
@@ -348,20 +348,20 @@ claims:
     basis: review
     sources:
       - review-rewind-peak-design-tech-pouch-2l
-      - widescenes-peak-design-tech-pouch-2l
+      - pack-hacker-peak-design-tech-pouch-2l
     observed_on:
       - peak-design-tech-pouch-2l-versa-shell
     status: approved
     source_notes:
       - source: review-rewind-peak-design-tech-pouch-2l
-        version: Today’s pouch in Black, item BTP-BK-3
+        version: Today's pouch in Black, item BTP-BK-3
         about: Used daily for two years. Shop links earn the site money.
-      - source: widescenes-peak-design-tech-pouch-2l
-        version: The 2L in Black; a sample from Peak Design
-        about: Taken on a trip of three and a half weeks. Updated in May 2026. Shop links earn the site money.
+      - source: pack-hacker-peak-design-tech-pouch-2l
+        version: Older 200D pouch, 2L
+        about: Two months of testing. Shop links earn the site money.
     evidence:
       status: supported
-      note: The maker’s photos show both today. WideScenes thinks one pull is enough. Pack Hacker wished for two on the older
+      note: The maker's photos show both today. WideScenes thinks one pull is enough. Pack Hacker wished for two on the older
         pouch.
       checked: '2027-01-02'
       method: Exact wording matched against the research notes of 1 and 2 Jan 2027.

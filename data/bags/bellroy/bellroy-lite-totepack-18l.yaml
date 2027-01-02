@@ -76,7 +76,8 @@ variants:
           from: maker
         imperial:
           lb: 0.91
-          from: converted
+          shown: 14.6 oz
+          from: maker
       dims:
         metric:
           cm:
@@ -89,7 +90,7 @@ variants:
             - 15.7
             - 15.7
             - 6.7
-          from: converted
+          from: maker
     price:
       amount: 129
       currency: USD
@@ -104,8 +105,7 @@ variants:
       - date: '2027-01-01'
         source: bellroy-lite-totepack-18l
         basis: page
-        method: Maker product page, US price, and the product record that page loads for style BLKA (grams, millimetres, fabric
-          by colour)
+        method: Maker product page, US price, and the product record that page loads for style BLKA (grams, millimetres, fabric by colour); ounces and inches read on its US page, 2 Jan 2027
         fields:
           - name
           - fabric.shell
@@ -186,7 +186,7 @@ claims:
         about: Two weeks of testing. Shop links earn the site money.
     evidence:
       status: supported
-      note: Pack Hacker had today’s 18L in Clay and speaks of comfort only. The two films don’t name the fabric.
+      note: Pack Hacker had today's 18L in Clay and speaks of comfort only. The two films don't name the fabric.
       checked: '2027-01-02'
       method: Exact wording matched against the research notes of 1 and 2 Jan 2027.
   - id: bellroy-lite-totepack-18l-pro-2
@@ -212,7 +212,7 @@ claims:
           words. Shop links earn the site money.
     evidence:
       status: supported
-      note: Pack Hacker had today’s 18L in Clay and names the bulky things. Paolo supports the shopping.
+      note: Pack Hacker had today's 18L in Clay and names the bulky things. Paolo supports the shopping.
       checked: '2027-01-02'
       method: Exact wording matched against the research notes of 1 and 2 Jan 2027.
   - id: bellroy-lite-totepack-18l-pro-3
@@ -233,12 +233,12 @@ claims:
         about: Two weeks of testing. Shop links earn the site money.
     evidence:
       status: supported
-      note: Today’s 18L in Clay.
+      note: Today's 18L in Clay.
       checked: '2027-01-02'
       method: Exact wording matched against the research notes of 1 and 2 Jan 2027.
   - id: bellroy-lite-totepack-18l-con-1
     kind: con
-    text: There’s little padding between a laptop and your back.
+    text: There's little padding between a laptop and your back.
     voice: reviewers
     support: two video reviews
     scope: design
@@ -259,12 +259,12 @@ claims:
     evidence:
       status: supported
       note: Neither film names the fabric. visionswell says the same bag has no laptop sleeve; Paolo carried a 13-inch laptop
-        in it. The maker’s photos show a plain back.
+        in it. The maker's photos show a plain back.
       checked: '2027-01-02'
       method: Exact wording matched against the research notes of 1 and 2 Jan 2027.
   - id: bellroy-lite-totepack-18l-con-2
     kind: con
-    text: The front pockets share one zip, and it’s awkward to open fully.
+    text: The front pockets share one zip, and it's awkward to open fully.
     voice: reviewers
     support: one review
     scope: design
@@ -280,7 +280,7 @@ claims:
         about: Two weeks of testing. Shop links earn the site money.
     evidence:
       status: supported
-      note: Today’s 18L in Clay.
+      note: Today's 18L in Clay.
       checked: '2027-01-02'
       method: Exact wording matched against the research notes of 1 and 2 Jan 2027.
   - id: bellroy-lite-totepack-18l-con-3
@@ -300,6 +300,6 @@ claims:
         about: Bought, a second one. No time in the film was noted for the quoted words.
     evidence:
       status: supported
-      note: visionswell says the top clip helps then. Paolo also finds a zip harder to close, but it isn’t clear which.
+      note: visionswell says the top clip helps then. Paolo also finds a zip harder to close, but it isn't clear which.
       checked: '2027-01-02'
       method: Exact wording matched against the research notes of 1 and 2 Jan 2027.

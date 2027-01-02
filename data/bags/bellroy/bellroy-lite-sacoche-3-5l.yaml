@@ -34,7 +34,7 @@ model:
   photos: []
   reviews: []
   pitch:
-    text: Flat when it’s empty, this crossbody has a tuck in the base that opens as you fill it.
+    text: Flat when it's empty, this crossbody has a tuck in the base that opens as you fill it.
     basis: ours
     decided: '2027-01-02'
     source: bellroy-lite-sacoche-3-5l
@@ -74,7 +74,8 @@ variants:
           from: maker
         imperial:
           lb: 0.26
-          from: converted
+          shown: 4.1 oz
+          from: maker
       dims:
         metric:
           cm:
@@ -87,7 +88,7 @@ variants:
             - 7.1
             - 9.8
             - 2.8
-          from: converted
+          from: maker
     price:
       amount: 59
       currency: USD
@@ -102,8 +103,7 @@ variants:
       - date: '2027-01-01'
         source: bellroy-lite-sacoche-3-5l
         basis: page
-        method: Maker product page, US price, and the product record that page loads for style BLSA (grams, millimetres, fabric
-          by colour)
+        method: Maker product page, US price, and the product record that page loads for style BLSA (grams, millimetres, fabric by colour); ounces and inches read on its US page, 2 Jan 2027
         fields:
           - name
           - fabric.shell
@@ -188,7 +188,7 @@ claims:
         about: Bought. Compared with another small Bellroy bag. No time in the film was noted for the quoted words.
     evidence:
       status: supported
-      note: Both had the earlier ripstop version. The maker’s photos show the same shape, strap and strap position today.
+      note: Both had the earlier ripstop version. The maker's photos show the same shape, strap and strap position today.
       checked: '2027-01-02'
       method: Exact wording matched against the research notes of 1 and 2 Jan 2027.
   - id: bellroy-lite-sacoche-3-5l-con-1
@@ -214,7 +214,7 @@ claims:
         about: Two weeks of testing. Shop links earn the site money.
     evidence:
       status: supported
-      note: Both had the earlier ripstop version. Pack Hacker doesn’t name a load and finds it bearable. The maker’s photos
+      note: Both had the earlier ripstop version. Pack Hacker doesn't name a load and finds it bearable. The maker's photos
         show the same narrow strap without padding today.
       checked: '2027-01-02'
       method: Exact wording matched against the research notes of 1 and 2 Jan 2027.
@@ -241,6 +241,6 @@ claims:
         about: Bought. A first look. No time in the film was noted for the quoted words.
     evidence:
       status: supported
-      note: Both had the earlier ripstop version; only ST Reviews put a camera in it. The maker’s photos show no padding today.
+      note: Both had the earlier ripstop version; only ST Reviews put a camera in it. The maker's photos show no padding today.
       checked: '2027-01-02'
       method: Exact wording matched against the research notes of 1 and 2 Jan 2027.

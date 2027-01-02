@@ -76,7 +76,8 @@ variants:
           from: maker
         imperial:
           lb: 0.27
-          from: converted
+          shown: 4.3 oz
+          from: maker
       dims:
         metric:
           cm:
@@ -89,7 +90,7 @@ variants:
             - 5.9
             - 8.7
             - 2.0
-          from: converted
+          from: maker
     price:
       amount: 49
       currency: USD
@@ -105,8 +106,7 @@ variants:
       - date: '2027-01-01'
         source: bellroy-lite-belt-bag-1-8l
         basis: page
-        method: Maker product page, US price, and the product record that page loads for style BLHA (grams, millimetres, fabric
-          by colour)
+        method: Maker product page, US price, and the product record that page loads for style BLHA (grams, millimetres, fabric by colour); ounces and inches read on its US page, 2 Jan 2027
         fields:
           - name
           - fabric.shell
@@ -163,7 +163,8 @@ variants:
           from: maker
         imperial:
           lb: 0.27
-          from: converted
+          shown: 4.3 oz
+          from: maker
       dims:
         metric:
           cm:
@@ -176,7 +177,7 @@ variants:
             - 5.9
             - 8.7
             - 2.0
-          from: converted
+          from: maker
     price:
       amount: 49
       currency: USD
@@ -188,8 +189,7 @@ variants:
       - date: '2027-01-01'
         source: bellroy-lite-belt-bag-1-8l
         basis: page
-        method: Maker product page, US price, and the product record that page loads for style BLHA (grams, millimetres, fabric
-          by colour)
+        method: Maker product page, US price, and the product record that page loads for style BLHA (grams, millimetres, fabric by colour); ounces and inches read on its US page, 2 Jan 2027
         fields:
           - name
           - fabric.shell
@@ -262,16 +262,16 @@ claims:
           words. Shop links earn the site money.
       - source: mukama-owners-bellroy-lite-belt-bag-1-8l
         version: Fabric not stated
-        about: A buyer’s review of 21 Dec 2025.
+        about: A buyer's review of 21 Dec 2025.
     evidence:
       status: supported
-      note: Pack Hacker had a ripstop colour no longer sold; the film and the buyer don’t name the fabric. Everyday Gear adds
+      note: Pack Hacker had a ripstop colour no longer sold; the film and the buyer don't name the fabric. Everyday Gear adds
         that a twist can undo it, though it never came apart.
       checked: '2027-01-02'
       method: Exact wording matched against the research notes of 1 and 2 Jan 2027.
   - id: bellroy-lite-belt-bag-1-8l-pro-2
     kind: pro
-    text: There’s room for a phone, wallet, keys and earbuds.
+    text: There's room for a phone, wallet, keys and earbuds.
     voice: reviewers
     support: one video review
     scope: design
@@ -287,13 +287,13 @@ claims:
     evidence:
       status: supported
       note: 'The film shows a wallet at 0:55, Sony WF-1000XM5 earbuds at 1:10, a Samsung S24 Ultra at 1:50, car keys at 3:59
-        and home keys at 4:07. At 6:22: “Not very big, but more than enough to hold everything that I need”. It doesn’t name
+        and home keys at 4:07. At 6:22: “Not very big, but more than enough to hold everything that I need”. It doesn''t name
         the fabric.'
       checked: '2027-01-02'
       method: Exact wording matched against the research notes of 1 and 2 Jan 2027.
   - id: bellroy-lite-belt-bag-1-8l-con-1
     kind: con
-    text: The opening is small, so it’s hard to see everything inside.
+    text: The opening is small, so it's hard to see everything inside.
     voice: reviewers
     support: one video review
     scope: design
@@ -309,7 +309,7 @@ claims:
           words. Shop links earn the site money.
     evidence:
       status: supported
-      note: The film doesn’t name the fabric. The maker’s photos show the same short zip today.
+      note: The film doesn't name the fabric. The maker's photos show the same short zip today.
       checked: '2027-01-02'
       method: Exact wording matched against the research notes of 1 and 2 Jan 2027.
   - id: bellroy-lite-belt-bag-1-8l-con-2
@@ -326,7 +326,7 @@ claims:
     source_notes:
       - source: mukama-owners-bellroy-lite-belt-bag-1-8l
         version: Fabric not stated
-        about: A buyer’s review of 21 Dec 2025.
+        about: A buyer's review of 21 Dec 2025.
     evidence:
       status: supported
       note: One buyer, who gave it four stars and still uses it.
@@ -351,6 +351,6 @@ claims:
         about: Two weeks of testing. Shop links earn the site money.
     evidence:
       status: supported
-      note: The maker’s photos show the same kind of loose cord leash today.
+      note: The maker's photos show the same kind of loose cord leash today.
       checked: '2027-01-02'
       method: Exact wording matched against the research notes of 1 and 2 Jan 2027.

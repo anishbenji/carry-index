@@ -79,7 +79,8 @@ variants:
           from: maker
         imperial:
           lb: 0.24
-          from: converted
+          shown: 3.8 oz
+          from: maker
       dims:
         metric:
           cm:
@@ -92,7 +93,7 @@ variants:
             - 5.1
             - 8.7
             - 2.8
-          from: converted
+          from: maker
     price:
       amount: 59
       currency: USD
@@ -105,8 +106,7 @@ variants:
       - date: '2027-01-01'
         source: bellroy-toiletry-kit-1-8l
         basis: page
-        method: Maker product page, US price, and the product record that page loads for style EDKA (grams, millimetres, fabric
-          by colour)
+        method: Maker product page, US price, and the product record that page loads for style EDKA (grams, millimetres, fabric by colour); ounces and inches read on its US page, 2 Jan 2027
         fields:
           - name
           - fabric.shell
@@ -157,7 +157,8 @@ variants:
           from: maker
         imperial:
           lb: 0.24
-          from: converted
+          shown: 3.8 oz
+          from: maker
       dims:
         metric:
           cm:
@@ -170,7 +171,7 @@ variants:
             - 5.1
             - 8.7
             - 2.8
-          from: converted
+          from: maker
     price:
       amount: 59
       currency: USD
@@ -182,8 +183,7 @@ variants:
       - date: '2027-01-01'
         source: bellroy-toiletry-kit-1-8l
         basis: page
-        method: Maker product page, US price, and the product record that page loads for style EDKA (grams, millimetres, fabric
-          by colour)
+        method: Maker product page, US price, and the product record that page loads for style EDKA (grams, millimetres, fabric by colour); ounces and inches read on its US page, 2 Jan 2027
         fields:
           - name
           - fabric.shell
@@ -234,7 +234,8 @@ variants:
           from: maker
         imperial:
           lb: 0.24
-          from: converted
+          shown: 3.8 oz
+          from: maker
       dims:
         metric:
           cm:
@@ -247,7 +248,7 @@ variants:
             - 5.1
             - 8.7
             - 2.8
-          from: converted
+          from: maker
     price:
       amount: 59
       currency: USD
@@ -259,8 +260,7 @@ variants:
       - date: '2027-01-01'
         source: bellroy-toiletry-kit-1-8l
         basis: page
-        method: Maker product page, US price, and the product record that page loads for style EDKA (grams, millimetres, fabric
-          by colour)
+        method: Maker product page, US price, and the product record that page loads for style EDKA (grams, millimetres, fabric by colour); ounces and inches read on its US page, 2 Jan 2027
         fields:
           - name
           - fabric.shell
@@ -294,7 +294,7 @@ features:
       - bellroy-toiletry-kit-1-8l-looma-weave
       - bellroy-toiletry-kit-1-8l-ribba-weave
   - id: bellroy-toiletry-kit-1-8l-feature-2
-    text: A loop at each end gives you something to hold as you work the zip.
+    text: A loop at each end makes it easy to carry.
     scope: design
     status: approved
     sources:
@@ -326,7 +326,7 @@ claims:
         about: Used over a month of travel. Not paid.
     evidence:
       status: supported
-      note: Always Wander had the standard size. Pack Hacker had an earlier one. The maker’s photos show the same sleeve today.
+      note: Always Wander had the standard size. Pack Hacker had an earlier one. The maker's photos show the same sleeve today.
       checked: '2027-01-02'
       method: Exact wording matched against the research notes of 1 and 2 Jan 2027.
   - id: bellroy-toiletry-kit-1-8l-pro-2
@@ -347,7 +347,7 @@ claims:
         about: Used over a month of travel. Not paid.
     evidence:
       status: supported
-      note: The maker’s photos show a wide jar in today’s kit.
+      note: The maker's photos show a wide jar in today's kit.
       checked: '2027-01-02'
       method: Exact wording matched against the research notes of 1 and 2 Jan 2027.
   - id: bellroy-toiletry-kit-1-8l-con-1
@@ -368,10 +368,10 @@ claims:
         version: Earlier version in Black, listed there as 2.4 L
         about: Two weeks of testing, with a trip abroad. Shop links earn the site money.
       - source: nitpacker-video-toiletry-bag-guide
-        version: Today’s standard size in Ribba Weave
+        version: Today's standard size in Ribba Weave
         about: Compared with other wash bags.
     evidence:
       status: supported
-      note: nitpacker had today’s standard size. Pack Hacker had an earlier one, with the same pockets.
+      note: nitpacker had today's standard size. Pack Hacker had an earlier one, with the same pockets.
       checked: '2027-01-02'
       method: Exact wording matched against the research notes of 1 and 2 Jan 2027.

@@ -72,7 +72,8 @@ variants:
           from: maker
         imperial:
           lb: 0.35
-          from: converted
+          shown: 5.6 oz
+          from: maker
       dims:
         metric:
           cm:
@@ -85,7 +86,7 @@ variants:
             - 5.1
             - 9.8
             - 3.9
-          from: converted
+          from: maker
     price:
       amount: 69
       currency: USD
@@ -98,8 +99,7 @@ variants:
       - date: '2027-01-01'
         source: bellroy-toiletry-kit-plus-3-5l
         basis: page
-        method: Maker product page, US price, and the product record that page loads for style EDKC (grams, millimetres, fabric
-          by colour)
+        method: Maker product page, US price, and the product record that page loads for style EDKC (grams, millimetres, fabric by colour); ounces and inches read on its US page, 2 Jan 2027
         fields:
           - name
           - fabric.shell
@@ -150,7 +150,8 @@ variants:
           from: maker
         imperial:
           lb: 0.35
-          from: converted
+          shown: 5.6 oz
+          from: maker
       dims:
         metric:
           cm:
@@ -163,7 +164,7 @@ variants:
             - 5.1
             - 9.8
             - 3.9
-          from: converted
+          from: maker
     price:
       amount: 69
       currency: USD
@@ -175,8 +176,7 @@ variants:
       - date: '2027-01-01'
         source: bellroy-toiletry-kit-plus-3-5l
         basis: page
-        method: Maker product page, US price, and the product record that page loads for style EDKC (grams, millimetres, fabric
-          by colour)
+        method: Maker product page, US price, and the product record that page loads for style EDKC (grams, millimetres, fabric by colour); ounces and inches read on its US page, 2 Jan 2027
         fields:
           - name
           - fabric.shell
@@ -227,7 +227,8 @@ variants:
           from: maker
         imperial:
           lb: 0.35
-          from: converted
+          shown: 5.6 oz
+          from: maker
       dims:
         metric:
           cm:
@@ -240,7 +241,7 @@ variants:
             - 5.1
             - 9.8
             - 3.9
-          from: converted
+          from: maker
     price:
       amount: 69
       currency: USD
@@ -252,8 +253,7 @@ variants:
       - date: '2027-01-01'
         source: bellroy-toiletry-kit-plus-3-5l
         basis: page
-        method: Maker product page, US price, and the product record that page loads for style EDKC (grams, millimetres, fabric
-          by colour)
+        method: Maker product page, US price, and the product record that page loads for style EDKC (grams, millimetres, fabric by colour); ounces and inches read on its US page, 2 Jan 2027
         fields:
           - name
           - fabric.shell
@@ -304,7 +304,8 @@ variants:
           from: maker
         imperial:
           lb: 0.35
-          from: converted
+          shown: 5.6 oz
+          from: maker
       dims:
         metric:
           cm:
@@ -317,7 +318,7 @@ variants:
             - 5.1
             - 9.8
             - 3.9
-          from: converted
+          from: maker
     price:
       amount: 69
       currency: USD
@@ -329,8 +330,7 @@ variants:
       - date: '2027-01-01'
         source: bellroy-toiletry-kit-plus-3-5l
         basis: page
-        method: Maker product page, US price, and the product record that page loads for style EDKC (grams, millimetres, fabric
-          by colour)
+        method: Maker product page, US price, and the product record that page loads for style EDKC (grams, millimetres, fabric by colour); ounces and inches read on its US page, 2 Jan 2027
         fields:
           - name
           - fabric.shell
@@ -392,10 +392,10 @@ claims:
     source_notes:
       - source: pack-hacker-bellroy-toiletry-kit-plus-3-5l
         version: Earlier Bronze colour in recycled polyester
-        about: A week’s trip and two weeks of testing. Shop links earn the site money.
+        about: A week's trip and two weeks of testing. Shop links earn the site money.
     evidence:
       status: supported
-      note: The maker’s photos show the same shelf today.
+      note: The maker's photos show the same shelf today.
       checked: '2027-01-02'
       method: Exact wording matched against the research notes of 1 and 2 Jan 2027.
   - id: bellroy-toiletry-kit-plus-3-5l-con-1
@@ -413,20 +413,20 @@ claims:
     source_notes:
       - source: pack-hacker-bellroy-toiletry-kit-plus-3-5l
         version: Earlier Bronze colour in recycled polyester
-        about: A week’s trip and two weeks of testing. Shop links earn the site money.
+        about: A week's trip and two weeks of testing. Shop links earn the site money.
       - source: aidan-holt-video-bellroy-toiletry-kit-plus-3-5l
-        version: Version not stated
+        version: "A black kit with today's metal zip; fabric not stated"
         about: Bought, packed once for a weekend, then to be returned. No time in the film was noted for the quoted words.
           Shop links earn the site money.
     evidence:
       status: supported
-      note: Pack Hacker had the earlier Bronze kit. Aidan Holt packed the Plus once and doesn’t name the version. Evelyn Everyday
-        found the same on the Carryology edition, whose zip is coated. The maker’s photos show the same angled track today.
+      note: Pack Hacker had the earlier Bronze kit. Aidan Holt packed the Plus once; the film shows a black kit with a silver metal zip, not the coated one. Evelyn Everyday
+        found the same on the Carryology edition, whose zip is coated. The maker's photos show the same angled track today.
       checked: '2027-01-02'
       method: Exact wording matched against the research notes of 1 and 2 Jan 2027.
   - id: bellroy-toiletry-kit-plus-3-5l-con-2
     kind: con
-    text: Fill the mesh and divider pockets and there’s less room left in the middle.
+    text: Fill the mesh and divider pockets and there's less room left in the middle.
     voice: reviewers
     support: one review
     scope: design
@@ -440,9 +440,9 @@ claims:
     source_notes:
       - source: pack-hacker-bellroy-toiletry-kit-plus-3-5l
         version: Earlier Bronze colour in recycled polyester
-        about: A week’s trip and two weeks of testing. Shop links earn the site money.
+        about: A week's trip and two weeks of testing. Shop links earn the site money.
     evidence:
       status: supported
-      note: The maker’s photos show the same divider and pockets today.
+      note: The maker's photos show the same divider and pockets today.
       checked: '2027-01-02'
       method: Exact wording matched against the research notes of 1 and 2 Jan 2027.

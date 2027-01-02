@@ -218,13 +218,13 @@ claims:
         about: Used daily and on a trip. Shop links earn the site money.
     evidence:
       status: supported
-      note: Both tested the Small, in Charcoal and in Sage. Amateur Photographer says the same of the shell and zip, but doesn’t
+      note: Both tested the Small, in Charcoal and in Sage. Amateur Photographer says the same of the shell and zip, but doesn't
         name the fabric.
       checked: '2027-01-02'
       method: Exact wording matched against the research notes of 1 and 2 Jan 2027.
   - id: peak-design-tech-pouch-small-pro-3
     kind: pro
-    text: There’s room for cables, spare batteries and a card reader.
+    text: There's room for cables, spare batteries and a card reader.
     voice: reviewers
     support: one review
     scope: design

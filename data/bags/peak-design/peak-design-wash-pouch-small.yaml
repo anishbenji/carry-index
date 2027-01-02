@@ -211,7 +211,7 @@ claims:
         about: The wash bag the reviewer has used the most.
     evidence:
       status: supported
-      note: Said at 07:03 to 07:10. nitpacker doesn’t say how full it was; the maker’s photos show it standing open.
+      note: Said at 07:03 to 07:10. nitpacker doesn't say how full it was; the maker's photos show it standing open.
       checked: '2027-01-02'
       method: Exact wording matched against the research notes of 1 and 2 Jan 2027.
   - id: peak-design-wash-pouch-small-pro-1
@@ -228,10 +228,10 @@ claims:
     source_notes:
       - source: zappos-owners-peak-design-wash-pouch-small
         version: The Small; colour not stated
-        about: A buyer’s review of 20 Mar 2024, from Peak Design’s own shop.
+        about: A buyer's review of 20 Mar 2024, from Peak Design's own shop.
     evidence:
       status: supported
-      note: The buyer has both sizes. The other reviews on that page don’t name a size, so none is used. nitpacker liked it
+      note: The buyer has both sizes. The other reviews on that page don't name a size, so none is used. nitpacker liked it
         with fewer things in it, without naming a length of trip.
       checked: '2027-01-02'
       method: Exact wording matched against the research notes of 1 and 2 Jan 2027.
@@ -274,7 +274,7 @@ claims:
         about: Two weeks of testing. Shop links earn the site money.
     evidence:
       status: supported
-      note: The review adds that it isn’t frequent.
+      note: The review adds that it isn't frequent.
       checked: '2027-01-02'
       method: Exact wording matched against the research notes of 1 and 2 Jan 2027.
   - id: peak-design-wash-pouch-small-con-3
