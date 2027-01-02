@@ -91,7 +91,9 @@ export function pagePanels(
   const { versions } = modelSummary(model);
   const [only] = versions;
   if (!states.size || !only) return panels;
-  const own = { key: model.slug, set: sets[model.slug], name: volume(only), builds: versions, places: [1] };
+  const set = sets[model.slug];
+  const name = set?.litres ? formatCapacity(set.litres) : volume(only);
+  const own = { key: model.slug, set, name, builds: versions, places: [1] };
   return [
     ...(panels.length ? panels : [own]),
     ...[...states].map((state): DrawingPanelSet => {

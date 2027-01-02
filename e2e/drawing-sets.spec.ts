@@ -25,6 +25,8 @@ const DUFFEL = "/bags/example-cinch-duffel";
 const ZIP = "/bags/example-zip-pack";
 /** A duffel in two depths whose back is drawn lying down. */
 const FLAT = "/bags/example-flat-duffel";
+/** A tote with only a front and a back, drawn at a volume of its own, a ¾ alone of it partly rolled and a front alone of it full. */
+const FOLD = "/bags/example-fold-tote";
 const TYPES: Readonly<Record<string, string>> = {
   ".css": "text/css",
   ".html": "text/html; charset=utf-8",
@@ -262,6 +264,42 @@ test("a bag's expanded sides come last, smallest first, as tall as its own side,
   expect([...asked].filter((code) => /^example-zip-/.test(code))).toEqual([]);
 });
 
+test("a bag with only a front and a back shows both, then its ¾ alone partly rolled and its front alone full", async ({
+  page,
+}) => {
+  const asked = await serve(page);
+  const views = (scope: string) =>
+    page
+      .locator(`${scope} .vw`)
+      .evaluateAll((all) => all.map((view) => /view-([a-z]+)/.exec(view.className)?.[1] ?? view.className));
+  for (const width of [320, 390, 900, 1280]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto(FOLD);
+    const at = `page at ${width} px`;
+    expect(await views(".media"), at).toEqual(["front", "back", "iso", "front"]);
+    for (const name of [
+      /, 45.L, front view$/,
+      /, 45.L, back view$/,
+      /, Partly rolled, three-quarter view$/,
+      /, 70.L, front view$/,
+    ])
+      await expect(page.locator(".media").getByRole("img", { name }), at).toHaveCount(1);
+    await expect(page.locator(".media .draw.state .dim"), `${at}: no size of a state`).toHaveCount(0);
+    expect(await sideways(page), at).toBe(0);
+    asked.clear();
+    await page.goto("/pouches");
+    const card = '[data-model="example-fold-tote"] .draw';
+    expect(await views(card), `card at ${width} px`).toEqual(["front", "back"]);
+    await page.locator(card).scrollIntoViewIfNeeded();
+    for (const view of ["front", "back"]) await expect(page.locator(`${card} .view-${view} img`)).toBeVisible();
+    expect(
+      [...asked].filter((code) => /^example-fold-/.test(code)),
+      `list at ${width} px`,
+    ).toEqual([]);
+    expect(await sideways(page), `list at ${width} px`).toBe(0);
+  }
+});
+
 test("a back that lies down is as wide as the front, and its upright line as long as the bag is deep", async ({
   page,
 }) => {
@@ -421,7 +459,7 @@ test("each size of an expanding bag has its own airline results", async ({ page 
 
 test("pages with several drawing sets have no accessibility problems", async ({ page }) => {
   await serve(page);
-  for (const path of [ROLL, PLAIN, POUCH, FRONT, DUFFEL, ZIP, FLAT, "/backpacks", "/pouches"]) {
+  for (const path of [ROLL, PLAIN, POUCH, FRONT, DUFFEL, ZIP, FLAT, FOLD, "/backpacks", "/pouches"]) {
     await gotoReady(page, path);
     expect((await new AxeBuilder({ page }).analyze()).violations, path).toEqual([]);
   }

@@ -145,7 +145,7 @@ const shortName = label.regex(/^(?=\S)(?!.*\s$)[^<>@\p{C}]+$/u).optional();
  * What a bag's page may call a state of it: a volume, or a word from this list. It is public, so it is never free text.
  * None can be a version's id or `expanded`, the other names in a drawing set's key. `Expanded` is for a lone expanded side.
  */
-const DRAWING_STATE = /^(?:[1-9]\d{0,2}(?:\.[1-9])? L|Backpack|Expanded)$/;
+const DRAWING_STATE = /^(?:[1-9]\d{0,2}(?:\.[1-9])? L|Backpack|Partly rolled|Expanded)$/;
 
 /** Plain wording a card may show (maker phrase, zip term, material or device name): no markup, address or control character. */
 const words = z

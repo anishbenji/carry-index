@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
-import { drawnIsoHeight, recordedViews } from "./drawing-catalogue.ts";
+import { openingKey } from "../apps/web/src/drawing-sets.ts";
+import { bagOfSet, drawnIsoHeight, exportedDrawingSets, isFrontAlone, recordedViews } from "./drawing-catalogue.ts";
 import { cardPages, gotoReady } from "./ready.ts";
 
 for (const width of [1280, 390])
@@ -14,7 +15,10 @@ for (const width of [1280, 390])
       for (const card of await page.locator("li.card").all()) {
         await card.scrollIntoViewIfNeeded();
         const slug = (await card.getAttribute("data-model")) ?? "";
-        const recorded = recordedViews(slug);
+        // A card draws the set its bag opens on, which for some bags is one version's.
+        const key = openingKey(bagOfSet(slug));
+        const alone = isFrontAlone(key);
+        const recorded = recordedViews(key);
         const noSide = !recorded.includes("side");
         const hasIso = recorded.includes("iso");
         const values = await card.evaluate(async (card, noSide) => {
@@ -40,8 +44,9 @@ for (const width of [1280, 390])
             return ((bottom - top + 1) / 512) * box.height;
           });
           const views = [...card.querySelectorAll(".drawing-strip .vw")].map((view) => view.getBoundingClientRect());
-          const [front, side] = views;
-          const back = views.at(-2);
+          // A view alone stands for all four here: it has no gap to another, and none is checked for it below.
+          const [front, side = front] = views;
+          const back = views.at(-2) ?? front;
           const iso = views.at(-1);
           if (!front || !side || !back || !iso) throw Error("Missing approved view");
           const caption = card.querySelector(".fig-cap > span")?.getBoundingClientRect();
@@ -69,7 +74,10 @@ for (const width of [1280, 390])
         }, noSide);
         const names: Record<string, string> = { front: "Front", side: "Side", back: "Back", iso: "¾" };
         expect(values.order).toEqual(recorded.map((view) => names[view]));
-        if (width === 390) expect(values.beside, `${slug}: one row on a phone`).toBe(true);
+        expect(values.order.length, `${slug}: views`).toBeGreaterThanOrEqual(alone ? 1 : 2);
+        const drawn = exportedDrawingSets()[key];
+        expect(values.srcs, slug).toEqual(recorded.map((view) => drawn?.[view as "front"]?.src));
+        if (width === 390 && !alone) expect(values.beside, `${slug}: one row on a phone`).toBe(true);
         // Three views leave the ¾ a desktop row of its own.
         if (hasIso && recorded.length === 3 && width === 1280) expect(values.beside, slug).toBe(false);
         if (hasIso && !values.beside) {
@@ -84,7 +92,7 @@ for (const width of [1280, 390])
         expect(values.fits).toBe(true);
         if (!hasIso) continue;
         const inked = values.inkHeights.map((height, i) => ({ src: values.srcs[i] ?? null, height }));
-        const share = (inked.at(-1)?.height ?? 0) / drawnIsoHeight(slug, inked, width === 390);
+        const share = (inked.at(-1)?.height ?? 0) / drawnIsoHeight(key, inked, width === 390);
         expect(share, slug).toBeGreaterThanOrEqual(0.95);
         expect(share, slug).toBeLessThanOrEqual(1.05);
       }
