@@ -200,8 +200,16 @@ main > section {
     display: grid;
     justify-items: start;
   }
+  /* Reset filters, at the foot of a panel that can be taller than the window, gives the keyboard to the button above the
+   panel without moving the page. The button then stays on screen for as long as the panel does. */
+  .facet-bar:has(:focus-visible) {
+    position: sticky;
+    top: 0.5rem;
+    z-index: 1;
+  }
   .facet-bar > * {
     grid-area: 1 / 1;
+    scroll-margin-top: 0.5rem;
   }
   .facet-bar .off {
     visibility: hidden;
@@ -210,6 +218,9 @@ main > section {
     display: grid;
     gap: 1rem;
     flex: 1 0 100%;
+  }
+  .facets > button {
+    justify-self: start;
   }
   :is(.facets, .dir-count, .jump) [hidden],
   .facets[hidden] {
@@ -700,6 +711,18 @@ main > section {
    `controls-dom.ts`); one to a card leaves out the table below it, which takes time to lay out and moves nothing. */
   :root:is([data-js*="#"], :has(:target)) :is(#packs .card, .chart) {
     content-visibility: visible;
+  }
+}
+@supports (--catalogue: 1) {
+  /* An address that asks for a Type: only the title is painted until the Type has been applied and `data-q` removed
+     (`boot.ts`, `directory-dom.ts`), so no reader sees the whole list first and then other bags in its place. The title
+     can lose a line with its page number, which moves all that follows it. If the cards have not come after five
+     seconds, the whole list shows. */
+  @media screen {
+    :root[data-q] :is(.bhero > :not(h1), main > section, footer) {
+      visibility: hidden;
+      animation: show 0s 5s forwards;
+    }
   }
 }
 /* On such a visit the table shows once all of it has arrived. What follows it in its section, a status line, shows it has all arrived (`:last-child` would not

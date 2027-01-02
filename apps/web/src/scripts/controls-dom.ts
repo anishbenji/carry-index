@@ -409,13 +409,18 @@ function keepPlace(doc: Document, view: Window): void {
       view.requestAnimationFrame(restore);
     }
   } else {
+    pending = !!dataset.q;
     markDrawn();
     view.requestAnimationFrame(restore);
   }
 
   // Two frames on: a page loaded in the background draws its cards, which is what keeps their heights, in the first.
+  let frames = 600;
   function restore() {
     view.requestAnimationFrame(() => {
+      // A list on one page can still have the Type in its address to apply, and a place restored before that is lost as
+      // the cards above it go. If the script never comes, the count ends the wait.
+      if (dataset.q && frames--) return restore();
       const el = pending && other?.isConnected ? null : doc.getElementById(id);
       if (pending && packs) {
         packs.style.visibility = "";

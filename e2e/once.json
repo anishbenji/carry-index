@@ -1687,6 +1687,34 @@
     "proof": "Run 26 Dec 2026 on a list of 21 bags: failed with a planted fault (pressed-button rings removed and filters at least 340 px wide)."
   },
   {
+    "file": "listing-reset.spec.ts",
+    "title": "Reset filters from the keyboard keeps the focus on screen and the sort, on a numbered list at 390 px",
+    "tag": "once",
+    "reason": "Sets 390 px and a window shorter than the panel, then the top of a full one; dark changes colour only.",
+    "proof": "Run 2 Jan 2027: without the scroll to the button it failed desktop-light: closing the panel left the focused button off screen."
+  },
+  {
+    "file": "listing-reset.spec.ts",
+    "title": "Reset filters from the keyboard keeps the focus on screen and the sort, on a numbered list at 1280 px",
+    "tag": "once",
+    "reason": "Sets 1280 px and a window shorter than the panel, then the top of a full one; dark changes colour only.",
+    "proof": "Run 2 Jan 2027: without the scroll to the button it failed desktop-light: closing the panel left the focused button off screen."
+  },
+  {
+    "file": "listing-reset.spec.ts",
+    "title": "Reset filters from the keyboard keeps the focus on screen and the sort, on a list on one page at 390 px",
+    "tag": "once",
+    "reason": "Sets 390 px and a window shorter than the panel, then the top of a full one; dark changes colour only.",
+    "proof": "Run 2 Jan 2027: without the scroll to the button it failed desktop-light: closing the panel left the focused button off screen."
+  },
+  {
+    "file": "listing-reset.spec.ts",
+    "title": "Reset filters from the keyboard keeps the focus on screen and the sort, on a list on one page at 1280 px",
+    "tag": "once",
+    "reason": "Sets 1280 px and a window shorter than the panel, then the top of a full one; dark changes colour only.",
+    "proof": "Run 2 Jan 2027: without the scroll to the button it failed desktop-light: closing the panel left the focused button off screen."
+  },
+  {
     "file": "numbered-bags.spec.ts",
     "title": "the page links look and sit as they do on /backpacks",
     "tag": "light",
@@ -3974,6 +4002,104 @@
     "tag": "phone-light",
     "reason": "Sets a 320x640 window at 200% text size; dark changes colour only.",
     "proof": "Run 24 Dec 2026: with the cards' side padding growing with the text (1.375rem) the eight slings cards ran past their column and failed phone-light."
+  },
+  {
+    "file": "type-pages.spec.ts",
+    "title": "/duffels#type=weekender paints only its own bags, in place, when the controls come late at 390 px",
+    "tag": "once",
+    "reason": "Sets 390 px itself and holds the files back itself; dark changes colour only.",
+    "proof": "Run 2 Jan 2027: on the build without the listing's `data-q` mark and its rule, it failed desktop-light: the whole list's cards were painted first."
+  },
+  {
+    "file": "type-pages.spec.ts",
+    "title": "/duffels#type=weekender paints only its own bags, in place, when the controls come late at 1280 px",
+    "tag": "once",
+    "reason": "Sets 1280 px itself and holds the files back itself; dark changes colour only.",
+    "proof": "Run 2 Jan 2027: on the build without the listing's `data-q` mark and its rule, it failed desktop-light: the whole list's cards were painted first."
+  },
+  {
+    "file": "type-pages.spec.ts",
+    "title": "/duffels#type=weekender paints only its own bags, in place, when the other pages' cards come late at 390 px",
+    "tag": "once",
+    "reason": "Sets 390 px itself and holds the files back itself; dark changes colour only.",
+    "proof": "Run 2 Jan 2027: on the build without the listing's `data-q` mark and its rule, it failed desktop-light: the whole list's cards were painted first."
+  },
+  {
+    "file": "type-pages.spec.ts",
+    "title": "/duffels#type=weekender paints only its own bags, in place, when the other pages' cards come late at 1280 px",
+    "tag": "once",
+    "reason": "Sets 1280 px itself and holds the files back itself; dark changes colour only.",
+    "proof": "Run 2 Jan 2027: on the build without the listing's `data-q` mark and its rule, it failed desktop-light: the whole list's cards were painted first."
+  },
+  {
+    "file": "type-pages.spec.ts",
+    "title": "/slings#type=hip-pack paints only its own bags, in place, when the controls come late at 390 px",
+    "tag": "once",
+    "reason": "Sets 390 px itself and holds the files back itself; dark changes colour only.",
+    "proof": "Run 2 Jan 2027: on the build without the listing's `data-q` mark and its rule, it failed desktop-light: the whole list's cards were painted first."
+  },
+  {
+    "file": "type-pages.spec.ts",
+    "title": "/slings#type=hip-pack paints only its own bags, in place, when the controls come late at 1280 px",
+    "tag": "once",
+    "reason": "Sets 1280 px itself and holds the files back itself; dark changes colour only.",
+    "proof": "Run 2 Jan 2027: on the build without the listing's `data-q` mark and its rule, it failed desktop-light: the whole list's cards were painted first."
+  },
+  {
+    "file": "type-pages.spec.ts",
+    "title": "/slings#type=hip-pack paints only its own bags, in place, when the other pages' cards come late at 390 px",
+    "tag": "once",
+    "reason": "Sets 390 px itself and holds the files back itself; dark changes colour only.",
+    "proof": "Run 2 Jan 2027: on the build without the listing's `data-q` mark and its rule, it failed desktop-light: the whole list's cards were painted first."
+  },
+  {
+    "file": "type-pages.spec.ts",
+    "title": "/slings#type=hip-pack paints only its own bags, in place, when the other pages' cards come late at 1280 px",
+    "tag": "once",
+    "reason": "Sets 1280 px itself and holds the files back itself; dark changes colour only.",
+    "proof": "Run 2 Jan 2027: on the build without the listing's `data-q` mark and its rule, it failed desktop-light: the whole list's cards were painted first."
+  },
+  {
+    "file": "type-pages.spec.ts",
+    "title": "/slings?type=crossbody paints only its own bags, in place, when the controls come late at 390 px",
+    "tag": "once",
+    "reason": "Sets 390 px itself and holds the files back itself; dark changes colour only.",
+    "proof": "Run 2 Jan 2027: on the build without the listing's `data-q` mark and its rule, it failed desktop-light: the whole list's cards were painted first."
+  },
+  {
+    "file": "type-pages.spec.ts",
+    "title": "/slings?type=crossbody paints only its own bags, in place, when the controls come late at 1280 px",
+    "tag": "once",
+    "reason": "Sets 1280 px itself and holds the files back itself; dark changes colour only.",
+    "proof": "Run 2 Jan 2027: on the build without the listing's `data-q` mark and its rule, it failed desktop-light: the whole list's cards were painted first."
+  },
+  {
+    "file": "type-pages.spec.ts",
+    "title": "/slings?type=crossbody paints only its own bags, in place, when the other pages' cards come late at 390 px",
+    "tag": "once",
+    "reason": "Sets 390 px itself and holds the files back itself; dark changes colour only.",
+    "proof": "Run 2 Jan 2027: on the build without the listing's `data-q` mark and its rule, it failed desktop-light: the whole list's cards were painted first."
+  },
+  {
+    "file": "type-pages.spec.ts",
+    "title": "/slings?type=crossbody paints only its own bags, in place, when the other pages' cards come late at 1280 px",
+    "tag": "once",
+    "reason": "Sets 1280 px itself and holds the files back itself; dark changes colour only.",
+    "proof": "Run 2 Jan 2027: on the build without the listing's `data-q` mark and its rule, it failed desktop-light: the whole list's cards were painted first."
+  },
+  {
+    "file": "type-pages.spec.ts",
+    "title": "Back to a Type on a list of one page keeps the reader's place when the script that filters it comes late",
+    "tag": "once",
+    "reason": "Sets 390 px itself and holds the script back; dark changes colour only.",
+    "proof": "Run 2 Jan 2027: with the place restored before the Type was applied it failed desktop-light 4 times of 4, 7,500 px off."
+  },
+  {
+    "file": "type-pages.spec.ts",
+    "title": "a Type link shows the whole list when its script never comes, or at once when its bags fail",
+    "tag": "once",
+    "reason": "Counts which cards are painted, which neither width nor colour changes.",
+    "proof": "Run 2 Jan 2027: on the build without the listing's `data-q` mark it failed desktop-light. Expected: drop the five-second animation or the reveal on failure -> fails desktop-light."
   },
   {
     "file": "weight-chart.spec.ts",

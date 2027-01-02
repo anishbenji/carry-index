@@ -34,20 +34,22 @@ export function waitingView(
   count.after(bar);
 
   let bagLink: Node | undefined;
-  const load = (): void => {
+  const load = (afresh?: boolean): void => {
     const wanted = current();
     const { id, status } = later.pages.wanted;
     const mine = ++request;
     if (count.textContent !== status) count.textContent = status;
     bagLink?.parentNode?.removeChild(bagLink);
     button.hidden = true;
-    void later.need().then((came) => {
+    void later.need(afresh).then((came) => {
       if (mine !== request) return;
       if (came) {
         commit();
         return;
       }
       shown();
+      // What the address asked for isn't coming: the whole list shows under the message.
+      delete doc.documentElement.dataset.q;
       if (id) {
         bagLink = doc.getElementById(id)?.closest("[data-other] li")?.querySelector("a")?.cloneNode(true);
         if (bagLink) count.after(bagLink);
@@ -58,7 +60,7 @@ export function waitingView(
       button.onclick = () => {
         wanted();
         if (later.stale) reload();
-        else load();
+        else load(true);
       };
     });
   };
@@ -69,7 +71,7 @@ export function waitingView(
       load();
       return true;
     },
-    load,
+    load: () => load(),
     drawn() {
       bagLink?.parentNode?.removeChild(bagLink);
       shown = current();

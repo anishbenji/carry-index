@@ -208,7 +208,10 @@ export function initDirectory(doc: Document): void {
   let waiting: ReturnType<typeof waitingView> | undefined;
   /** Shows the list as chosen. */
   const commit = (): void => {
-    if (backpacks) delete doc.documentElement.dataset.hold;
+    if (backpacks) {
+      delete doc.documentElement.dataset.hold;
+      if (LARGE) delete doc.documentElement.dataset.q;
+    }
     const st = stateOf(chosen, sort);
     const filter = st && (st.g.length || st.v.length) ? format({ ...st, o: "" }) : "";
     const changed = filter !== markedFilter;
@@ -544,8 +547,10 @@ export function initDirectory(doc: Document): void {
       clearFields();
       change(true, line);
       openButton.focus({ preventScroll: true });
+      // `listing.css` keeps the button on screen and the page still while the keyboard is on it. The page moves only when
+      // what is left of the panel can't hold the button there.
+      if (openButton.matches(":focus-visible")) openButton.scrollIntoView({ block: "nearest", behavior: "instant" });
     });
-    reset.style.justifySelf = "start";
     panel.prepend(field);
     panel.append(...groups.map(({ box }) => box), reset);
     if (PARTIAL && !counted)
@@ -655,7 +660,11 @@ export function initDirectory(doc: Document): void {
     panel.hidden = !open;
     openButton.setAttribute("aria-expanded", String(open));
   };
-  openButton.addEventListener("click", () => setOpen(panel.hidden !== false));
+  openButton.addEventListener("click", () => {
+    setOpen(panel.hidden !== false);
+    // Without the panel, a button that was kept on screen goes back to its own place.
+    if (openButton.matches(":focus-visible")) openButton.scrollIntoView({ block: "nearest", behavior: "instant" });
+  });
   panel.addEventListener("keydown", ({ key }) => {
     if (key !== "Escape") return;
     setOpen(false);
@@ -817,6 +826,8 @@ export function initDirectory(doc: Document): void {
   }
 
   if (backpacks) {
+    // A list on one page has applied the address's Type by now, and a Type the list doesn't have brings nothing more.
+    if (!LARGE || !linked.chosen.type) delete doc.documentElement.dataset.q;
     // Old bookmarks can arrive before the panel and its fields exist. Leave shared choices pending until Apply.
     const followField = () => {
       const id = view.location.hash.slice(1);
