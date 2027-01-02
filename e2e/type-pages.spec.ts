@@ -303,6 +303,39 @@ for (const { type, link } of OPENINGS)
         expect(back.shift).toBe(0);
       });
 
+test("Back to a Type on a list of one page keeps the reader's place when the script that filters it comes late", {
+  tag: "@once",
+}, async ({ page }) => {
+  const { type, list } = SHARED[3];
+  await page.setViewportSize({ width: 390, height: 844 });
+  await sampleFrames(page);
+  await page.addInitScript((path) => {
+    let frames = 0;
+    const frame = () => (++frames === 30 ? console.log("30 frames") : requestAnimationFrame(frame));
+    if (location.pathname === path) requestAnimationFrame(frame);
+  }, `/${list}`);
+  const said = (text: string) => page.waitForEvent("console", (message) => message.text() === text);
+  const filtered = () => expect(page.locator("[data-count]")).toContainText(`${live(type).length} of `);
+  await page.goto(`/${list}#type=${type}`);
+  await filtered();
+  const card = page.locator(".cards > .card:visible").nth(2);
+  const id = await card.getAttribute("id");
+  await card.evaluate((el) => el.scrollIntoView({ behavior: "instant" }));
+  await expect.poll(() => page.evaluate(() => String(history.state))).toContain(`#place;${id}`);
+  const top = () => page.locator(`#${id}`).evaluate((el) => el.getBoundingClientRect().top);
+  const before = await top();
+  await page.goto("/about");
+  const late = said("30 frames");
+  await page.route(/\/assets\/(bags|large-combined)-[^/]+\.js$/, async (route) => {
+    await late;
+    await route.continue();
+  });
+  // Heard from the page, as a call into it counts as the reader's touch.
+  await Promise.all([said("place restored"), page.goBack()]);
+  await filtered();
+  expect(Math.abs((await top()) - before)).toBeLessThanOrEqual(1);
+});
+
 test("a Type link shows the whole list when its script never comes, or at once when its bags fail", {
   tag: "@once",
 }, async ({ page }) => {
