@@ -255,6 +255,28 @@ describe("the chart's key and notes", () => {
     dispose();
   });
 
+  it("say which litres the axis leaves out, in the picture's words and the live chart's, and only where it does", async () => {
+    const sized = (...litres: number[]) =>
+      litres.map((capacityLitres) =>
+        bag(`at-${capacityLitres}`, { ...version("Only", "uhmwpe", 600 + 12 * capacityLitres, 200), capacityLitres }),
+      );
+    const described = async (bags: PublicModel[]) => {
+      const { dispose } = await fabricPage(bags);
+      const words = [
+        document.querySelector("#vplot picture img")?.getAttribute("alt"),
+        document.querySelector("#vplot svg.chart")?.getAttribute("aria-label"),
+      ];
+      dispose();
+      return words;
+    };
+    for (const text of await described(sized(10, 20, 30, 40, 50, 60, 110)))
+      expect(text).toMatch(/\. The litre axis is broken and leaves out 62 to 108 L\./);
+    for (const text of await described(sized(10, 20, 30, 40, 50, 60))) {
+      expect(text).toMatch(/weight.* against volume.*\. The comparison table/i);
+      expect(text).not.toContain("axis");
+    }
+  });
+
   it("name each kind of pack on /pouches by the shape of its mark", async () => {
     const pouches = (["structured", "ultralight", "packable"] as const).map((buildClass, i) => ({
       ...bag(buildClass, version("Only", "uhmwpe", 100 + 100 * i, 200)),

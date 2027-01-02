@@ -6,8 +6,10 @@ import { join } from "node:path";
 import type { PublicModel } from "@cj/schema";
 import { afterAll, beforeAll, expect, it } from "vitest";
 import { loadDrawings } from "../../build/drawings.ts";
+import { drawnSize, viewSize } from "../../src/drawing-scale.ts";
+import type { Drawing, DrawingSet } from "../../src/drawings.ts";
 import { changed } from "../drawing-tables.ts";
-import { ONE_SET_BAGS, SET_BAGS, STATE_BAG } from "./bags.ts";
+import { FLAT_BAG, LEVELS_BAG, ONE_SET_BAGS, SET_BAGS, STATE_BAG } from "./bags.ts";
 import { madeUpTables, writeDrawings } from "./inputs.ts";
 
 const [pack, , pouch] = SET_BAGS as [PublicModel, PublicModel, PublicModel];
@@ -121,6 +123,161 @@ it("stops when a state loses a drawing or its length, and when another set is a 
   );
 });
 
+it("loads a side alone for each volume a bag's zips open to, and shares the picture it shared without them", () => {
+  const { sets, states, pictures } = load(LEVELS_BAG);
+  expect(Object.keys(sets)).toEqual(["example-zip-pack"]);
+  expect(states).toEqual({
+    "example-zip-pack#38 L": { limit: 600, lengthMm: 500, side: expect.anything() },
+    "example-zip-pack#46 L": { limit: 600, lengthMm: 500, side: expect.anything() },
+  });
+  expect(pictures).toEqual(load(LEVELS_BAG, (rows) => rows.filter(({ state }) => !state)).pictures);
+});
+
+it("stops when a bag with an expanded side has no side of its own beside it", () => {
+  const measures = changed(tables.measures, { "example-zip": { none: ["side"], side: undefined } });
+  const drawings = LEVELS_BAG.drawings.filter(({ view, state }) => state || view !== "side");
+  expect(() => loadDrawings(dir, [{ ...LEVELS_BAG, drawings }], { ...tables, measures })).toThrow(
+    /example-zip-38l: .*needs the bag's own side/,
+  );
+});
+
+it("stops when an expanded side is not drawn at the height of the bag's own", () => {
+  const length = (mm: number) => ({ length: mm, reason: "Made up." });
+  for (const mm of [499, 530])
+    expect(() => chosen(LEVELS_BAG, { "example-zip-46l": length(mm) }), String(mm)).toThrow(
+      /example-zip-46l: .*must be 500,/,
+    );
+  // The height the bag is drawn at, not the one its maker publishes.
+  const drawnAt = (own: number, side: number) => () =>
+    chosen(LEVELS_BAG, {
+      "example-zip": length(own),
+      "example-zip-38l": length(side),
+      "example-zip-46l": length(side),
+    });
+  expect(drawnAt(470, 500)).toThrow(/must be 470,/);
+  expect(drawnAt(470, 470)).not.toThrow();
+});
+
+it("holds an expanded side with an open view beside it to the same height", () => {
+  const file = (view: string) => `drawings/example-zip-52l/sketch/example-zip-52l-sketch-${view}.svg`;
+  const drawings: Rows = [
+    ...LEVELS_BAG.drawings,
+    { view: "side", file: file("side"), state: "52 L" },
+    { view: "open", file: file("open"), label: "Inside", state: "52 L" },
+  ];
+  const model = { ...LEVELS_BAG, drawings };
+  expect(load(model).states["example-zip-pack#52 L"]).toEqual({
+    limit: 600,
+    lengthMm: 500,
+    side: expect.anything(),
+    open: [expect.objectContaining({ label: "Inside" })],
+  });
+  expect(() => chosen(model, { "example-zip-52l": { length: 499, reason: "Made up." } })).toThrow(/must be 500,/);
+});
+
+it("draws a back that lies down as wide as the front, whatever units it is drawn in", () => {
+  const set = load(FLAT_BAG).sets["example-flat-duffel"] as DrawingSet;
+  expect(set.back?.upright).toBe("depth");
+  const size = { height: 300, width: 600 };
+  const { bodyPx } = drawnSize(set, size);
+  const [front, back] = [set.front, set.back as Drawing].map((view) => viewSize(view, bodyPx));
+  // 600 by 300 mm and 600 by 280 mm, 600 mm being 192 px.
+  expect([front, back]).toEqual([
+    { width: 192, height: 96 },
+    { width: 193, height: 90 },
+  ]);
+  const standing = { "example-flat": { back: { ...tables.measures["example-flat"]?.back, upright: undefined } } };
+  const { sets } = loadDrawings(dir, [FLAT_BAG], { ...tables, measures: changed(tables.measures, standing) });
+  const upright = (sets["example-flat-duffel"] as DrawingSet).back;
+  expect([upright?.scale, upright?.upright]).toEqual([1, undefined]);
+});
+
+it("stops on a back that lies down without a size, the front's edges or edges either side of its middle", () => {
+  const { front, back } = tables.measures["example-flat"] ?? {};
+  const loaded = (dimensionsMm: object | null, measures: object = {}, second = dimensionsMm) => {
+    const builds = FLAT_BAG.builds.map((build, i) => ({ ...build, dimensionsMm: i ? second : dimensionsMm }));
+    return () =>
+      loadDrawings(dir, [{ ...FLAT_BAG, builds } as PublicModel], {
+        ...tables,
+        measures: changed(tables.measures, { "example-flat": measures }),
+      });
+  };
+  const size = { height: 300, width: 600, depth: 280 };
+  expect(loaded(size)).not.toThrow();
+  const unsized = /example-flat-sketch-back\.svg: its upright line is the bag's depth, .*no size/;
+  expect(loaded(null)).toThrow(unsized);
+  expect(loaded(null, {}, size), "the version its page opens on").toThrow(unsized);
+  expect(loaded(size, {}, null), "another version").toThrow(unsized);
+  // Only a bag wider than tall needs its front's edges for anything else.
+  const tall = { ...size, height: 700 };
+  expect(loaded(tall, { front: { ...front, left: undefined, right: undefined } })).toThrow(
+    /example-flat-sketch-back\.svg: .*front's left and right edges/,
+  );
+  expect(loaded(size, { back: { ...back, left: 100 } })).toThrow(/example-flat-sketch-back\.svg: .*measure both again/);
+  const middle = back?.middle ?? 0;
+  const wide = { left: -50, right: 2 * middle + 50 };
+  expect(loaded(size, { back: { ...back, ...wide } })).toThrow(/example-flat-sketch-back\.svg: .*must lie within 0-/);
+});
+
+it("stops on a back that lies down whose depth is shorter than its label on the narrowest phone", () => {
+  const loaded = (depth: number, { converted = false, second = 280 } = {}) => {
+    const builds = FLAT_BAG.builds.map((build, i) => ({
+      ...build,
+      dimensionsMm: { height: 300, width: 600, depth: i ? second : depth },
+      converted: { ...build.converted, dimensions: converted },
+    }));
+    return () => loadDrawings(dir, [{ ...FLAT_BAG, builds }], tables);
+  };
+  // 600 mm is 192 px on a list, which a phone 320 px wide draws at 0.8 of its size.
+  expect(loaded(240)).not.toThrow();
+  const short =
+    /example-flat-sketch-back\.svg: a phone draws its 17.cm depth 43 px long, under the 59 px .*leave the back out/;
+  expect(loaded(170)).toThrow(short);
+  expect(loaded(280, { second: 170 }), "a later version").toThrow(short);
+  // A decimal makes the label longer, and a size converted from inches prints none.
+  expect(loaded(245)).toThrow(/24\.5.cm depth 62 px long, under the 69 px/);
+  expect(loaded(245, { converted: true })).not.toThrow();
+});
+
+it("counts the scale a page shares between an expanding bag's sets, and no list for the expanded one", () => {
+  const loaded = (code: string, depth: number, expanded: { height: number; depth: number }) => {
+    const builds = pack.builds.map((build) => ({
+      ...build,
+      dimensionsMm: { height: 440, width: 310, depth },
+      expandsTo: { ...build.expandsTo, size: { ...build.expandsTo?.size, mm: { width: 310, ...expanded } } },
+    }));
+    const { front, back } = tables.measures[code] ?? {};
+    const edges = { left: 0, right: 310 };
+    const measures = changed(tables.measures, {
+      [code]: { front: { ...front, ...edges }, back: { ...back, ...edges, upright: "depth" } },
+    });
+    return () => loadDrawings(dir, [{ ...pack, builds } as PublicModel], { ...tables, measures });
+  };
+  const usual = { height: 620, depth: 210 };
+  expect(loaded("example-roll", 240, usual)).not.toThrow();
+  expect(loaded("example-roll", 240, { ...usual, height: 2400 }), "a page drawn smaller than a list").toThrow(
+    /example-roll-sketch-back\.svg: a phone draws its 24.cm depth/,
+  );
+  // 210 mm is too short for a list, where the same bag closed would be stopped.
+  expect(loaded("example-roll-open", 130, usual)).not.toThrow();
+  expect(loaded("example-roll", 210, usual)).toThrow(/example-roll-sketch-back\.svg: a phone draws its 21.cm depth/);
+});
+
+it("draws the expanded side of a bag wider than tall as tall as the bag's own, to a fraction of a millimetre", () => {
+  const [build] = LEVELS_BAG.builds;
+  const wide = { ...LEVELS_BAG, builds: [{ ...build, dimensionsMm: { height: 290, width: 325, depth: 180 } }] };
+  // Its front is drawn 330 across and 300 tall, so at 325 mm across its body is 295.45 mm tall.
+  const front = { ...tables.measures["example-zip"]?.front, top: 200, left: 0, right: 330 };
+  const levels = { chosen: { length: 295, reason: "Made up." } };
+  const measures = changed(tables.measures, {
+    "example-zip": { front },
+    "example-zip-38l": levels,
+    "example-zip-46l": levels,
+  });
+  const load = () => loadDrawings(dir, [wide as PublicModel], { ...tables, measures }).states;
+  expect(load()).toMatchObject({ "example-zip-pack#38 L": { lengthMm: expect.closeTo((325 * 300) / 330, 6) } });
+});
+
 it("takes the height or the class chosen in the bag's own set for every set of it but a state's", () => {
   const length = { length: 320, reason: "Drawn rolled." };
   const drawn = (model: PublicModel, choice: object) => {
@@ -158,6 +315,57 @@ it("stops on a choice in the set of a version or of the size a bag expands to", 
       [pack, "example-roll-open"],
     ] as const)
       expect(() => chosen(model, { [code]: choice }), code).toThrow(`${code}: "chosen" in measures.json belongs in`);
+});
+
+it("draws the sizes of one product at the largest one's scale, and stops on a product that is not one", () => {
+  const load = (
+    products: Record<string, string>,
+    bags = [pouch, FLAT_BAG, pack],
+    choices: Record<string, object> = {},
+  ) => {
+    const measures = Object.entries(changed(tables.measures, choices)).map(([code, set]) => {
+      const product = products[code];
+      return [code, product ? { ...set, product } : set] as const;
+    });
+    return () => loadDrawings(dir, bags, { ...tables, measures: Object.fromEntries(measures) });
+  };
+  const limits = (loaded: ReturnType<typeof load>) =>
+    Object.entries(loaded().sets).map(([key, { limit }]) => [key, limit]);
+  const two = { "example-pouch": "Example Duffel", "example-flat": "Example Duffel" };
+  const alone = Object.fromEntries(limits(load({})));
+  expect([alone[pouch.slug], alone[FLAT_BAG.slug], alone[pack.slug]]).toEqual([300, 600, 600]);
+  // The pouch's second set follows it. The pack is no size of theirs.
+  expect(limits(load(two)).map(([, limit]) => limit)).toEqual([600, 600, 600, 600, 600]);
+  const larger = FLAT_BAG.builds.map((build) => ({ ...build, dimensionsMm: { height: 300, width: 610, depth: 320 } }));
+  const grown = Object.fromEntries(limits(load(two, [pouch, { ...FLAT_BAG, builds: larger }, pack])));
+  expect([grown[pouch.slug], grown[FLAT_BAG.slug], grown[pack.slug]]).toEqual([800, 800, 600]);
+
+  // Sizes are told by the product alone, whatever their names.
+  const named = [pouch, FLAT_BAG, pack].map((bag, i) => ({
+    ...bag,
+    name: `Field Messenger ${["Compact", "Full", "16-inch"][i]}`,
+  }));
+  const three = { ...two, "example-roll": "Example Duffel" };
+  expect(new Set(limits(load(three, named)).map(([, limit]) => limit))).toEqual(new Set([600]));
+
+  const lone = /example-flat\/sketch\/measures\.json: the "product" "Exmaple Duffel" is on no other bag of its maker/;
+  expect(load({ "example-flat": "Exmaple Duffel" })).toThrow(lone);
+  expect(load({ ...two, "example-roll": "Example Duffel", "example-flat": "Exmaple Duffel" })).toThrow(lone);
+  const another = [pouch, { ...FLAT_BAG, brand: "Another Maker" }, pack];
+  expect(load(two, another), "one name on two makers' bags").toThrow(
+    /"Example Duffel" is on no other bag of its maker/,
+  );
+  // The maker and the product read the same one after the other.
+  const alike = [
+    { ...pouch, brand: "Example Gear" },
+    { ...FLAT_BAG, brand: "Example" },
+    { ...pack, brand: "Example Gear" },
+  ];
+  const split = { "example-pouch": "Day Pack", "example-roll": "Day Pack", "example-flat": "Gear Day Pack" };
+  expect(load(split, alike)).toThrow(/"Gear Day Pack" is on no other bag of its maker/);
+  expect(load({ ...two, "example-pouch-white": "Example Duffel" })).toThrow(/belongs in the bag's own set/);
+  const choice = { "example-flat": { chosen: { class: 800, reason: "x" } } };
+  expect(load(two, undefined, choice)).toThrow(/example-flat\/.*"product" "Example Duffel" .* and "chosen" another/);
 });
 
 it("stops on a choice for a bag that publishes no size, which it could not change", () => {

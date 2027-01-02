@@ -6,16 +6,20 @@ const VIEWS = ["front", "side", "back", "iso"] as const;
 
 /**
  * The views a set leaves out on purpose (`iso` is ¾): only for a signed-off front, side and ¾; front, back and ¾; front
- * and ¾; or front alone. The front anchors scale and alignment. All but `iso` only for a state signed off as a ¾ alone.
+ * and ¾; or front alone. The front anchors scale and alignment. Without it, only for a state signed off as a ¾ alone, or as
+ * the side alone of a bag opened to a larger volume.
  */
 export const absentViewsSchema = z
   .array(z.enum(VIEWS))
-  .refine((none) => ["back", "side", "side,back", "side,back,iso", "front,side,back"].includes(none.join()));
+  .refine((none) =>
+    ["back", "side", "side,back", "side,back,iso", "front,side,back", "front,back,iso"].includes(none.join()),
+  );
 
 /**
  * What the owner chose for a bag instead of what its published size gives, with the reason. In a bag's own set, `class`
  * is its drawing class and `length` the height it is drawn at, in mm. In a state's set, `length` is how long the state is
- * drawn: the front's body height, or a ¾'s longest inked side where that is its only view.
+ * drawn: the front's body height, or a ¾'s longest inked side where that is its only view. For a side alone it is the
+ * height the bag's own side is drawn at, since opening its zips makes a bag deeper and no taller.
  */
 const chosen = z
   .strictObject({
@@ -56,18 +60,40 @@ const body = z.strictObject({ of, top: z.number(), bottom: z.number(), middle: z
 export const drawingMeasuresSchema = z
   .strictObject({
     none: absentViewsSchema.optional(),
+    /**
+     * The product this bag is one size of, when its sizes fall in different classes: the same text in the own set of each,
+     * which then share the largest one's class.
+     */
+    product: z
+      .string()
+      .regex(/^\S(?:.*\S)?$/)
+      .optional(),
     chosen: chosen.optional(),
     proportions: proportions.optional(),
     front: body
       .extend({
-        /** The body's edges, only and always for a bag wider than tall, whose width its drawing is scaled by. */
+        /**
+         * The body's edges, always for a bag wider than tall, whose width its drawing is scaled by. Else only for a bag
+         * whose back is drawn lying down.
+         */
         left: z.number().optional(),
         right: z.number().optional(),
       })
       .refine(({ left, right }) => (left === undefined) === (right === undefined))
       .optional(),
     side: body.optional(),
-    back: body.optional(),
+    back: body
+      .extend({
+        /**
+         * For a back that is the bag's base or top, as on a duffel whose straps are there: it is drawn lying down, so its
+         * upright line is the bag's depth. It is then drawn as wide as the front, by both bodies' edges.
+         */
+        upright: z.literal("depth").optional(),
+        left: z.number().optional(),
+        right: z.number().optional(),
+      })
+      .refine(({ upright, left, right }) => new Set([upright, left, right].map((n) => n === undefined)).size === 1)
+      .optional(),
     /**
      * A ¾ is drawn in perspective, so its body has no place here. `length` is that of the body along its own long side,
      * straps and handles left out: only for a bag whose straps or handles stand differently in the front and the ¾. That

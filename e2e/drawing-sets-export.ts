@@ -1,7 +1,7 @@
 // The made-up bags of bags.ts as the pipeline would export them, with their airline results from the real airline data.
 import { writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { SET_BAGS, STATE_BAG } from "../apps/web/test/drawing-sets/bags.ts";
+import { FLAT_BAG, LEVELS_BAG, SET_BAGS, STATE_BAG } from "../apps/web/test/drawing-sets/bags.ts";
 import { madeUpInputs } from "../apps/web/test/drawing-sets/inputs.ts";
 import { CATALOGUE } from "../apps/web/test/fixtures.ts";
 import { buildFit } from "../packages/pipeline/src/airline-data.ts";
@@ -12,7 +12,7 @@ const [out = "", inputs = "", drawings = ""] = process.argv.slice(2);
 const references = { ...CATALOGUE.references, reviews: [], launchCoverage: [] };
 const catalogue: PublicCatalogue = publicCatalogueSchema.parse({
   ...CATALOGUE,
-  models: [...SET_BAGS, STATE_BAG],
+  models: [...SET_BAGS, STATE_BAG, LEVELS_BAG, FLAT_BAG],
   listing: [],
   references,
 });

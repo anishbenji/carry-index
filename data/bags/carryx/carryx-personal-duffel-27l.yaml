@@ -47,7 +47,7 @@ model:
   photos: []
   reviews: []
   pitch:
-    text: A personal-item duffel made to travel alongside a wheeled carry-on.
+    text: A good-value personal-item duffel made to travel alongside a wheeled carry-on.
     basis: ours
     decided: '2027-01-01'
     source: carryx-personal-duffel-27l
@@ -186,13 +186,14 @@ features:
 claims:
   - id: carryx-personal-duffel-27l-pro-1
     kind: pro
-    text: It’s good value for a structured travel duffel.
+    text: Its boxy shape makes it easy to pack.
     voice: reviewers
-    support: one review
+    support: two reviews
     scope: design
     basis: review
     sources:
       - pack-hacker-carryx-personal-duffel-27l
+      - nomads-nation-carryx-personal-duffel-27l
     observed_on:
       - carryx-personal-duffel-27l-n420d-oxford
     status: approved
@@ -200,15 +201,17 @@ claims:
       - source: pack-hacker-carryx-personal-duffel-27l
         version: null
         about: Affiliate links.
+      - source: nomads-nation-carryx-personal-duffel-27l
+        version: null
+        about: Affiliate links. The author founded Fyro.
     evidence:
       status: supported
-      note: Pack Hacker calls it inexpensive, and adds that it looks it. Good value is our reading of that. Nomads Nation
-        lists the price without judging it, so it isn’t counted.
+      note: Both find it easy to pack. Pack Hacker credits the shape; Nomads Nation credits the structure and the wide opening.
       checked: '2027-01-01'
       method: Exact wording matched against the text saved on 1 Jan 2027.
   - id: carryx-personal-duffel-27l-pro-2
     kind: pro
-    text: It makes the most of the personal item size many US airlines allow.
+    text: It makes the most of the personal item size many U.S. airlines allow.
     voice: reviewers
     support: two reviews
     scope: design

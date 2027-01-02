@@ -51,6 +51,32 @@ it("marks a model name with a word too long for the phone table's first column",
   );
 });
 
+it("marks a fabric with a code too long for the phone table's second column, but not one with a long word", () => {
+  const grades = ["Madeup ABCX450RS", "Madeup ABC840", "Recycled polyester 210D"];
+  listing(
+    grades.map((style, i) => ({
+      ...base,
+      slug: `bag-${i}`,
+      name: `Bag ${i}`,
+      builds: [{ ...build, shellFabrics: [{ family: "nylon", style }] }],
+    })),
+    (doc) => {
+      const long = [...doc.querySelectorAll("#table tbody td .long-word")].map((el) => el.textContent);
+      expect(long).toEqual(["Madeup ABCX450RS"]);
+    },
+  );
+});
+
+it("keeps a long fabric code in the rows of a bag's single versions, which the build checks", () => {
+  const shellFabrics = [{ family: "nylon", style: "Madeup ABCX450RS" }];
+  const builds = [version("a", 800, 1.76, { shellFabrics }), version("b", 900, 1.98, { shellFabrics })];
+  listing([{ ...base, builds }], (doc) => {
+    expect(doc.querySelectorAll("template[data-vrows]")).toHaveLength(1);
+    expect(doc.querySelector<HTMLTemplateElement>("template[data-vrows]")?.innerHTML).toContain("long-word");
+    expect(validVersionRows(doc.body.innerHTML)).toBe(true);
+  });
+});
+
 it("keeps flags with the displayed endpoint, including when a metric mark belongs to a different imperial end", () => {
   const a = version("a", 800, 1.8, { gramsPerLitre: 26.7, listPrice: { amount: 250, currency: "USD" } });
   const b = version("b", 805, 1.77, { gramsPerLitre: 26.8, listPrice: { amount: 220, currency: "USD" } });
@@ -156,6 +182,50 @@ it("shows dollars in a list priced in one other currency, and keeps its sort key
     expect(cells.map((cell) => cell.getAttribute("data-sort-value"))).toEqual(["15990", "5999"]);
     expect([...doc.querySelectorAll(".hero-facts .chip")].slice(2).map(text)).toEqual(["$60 – $170"]);
     expect(text(doc.querySelector(".card .price"))).toBe("₹15,990 (about $170)");
+  });
+});
+
+it("shows ringgit, yen, euro and pound prices on their cards and compares and sorts them by dollars", () => {
+  const rate = (perUsd: number) => ({ perUsd, date: "2026-12-24" });
+  const bags = [
+    { amount: 250, currency: "USD" },
+    { amount: 549, currency: "MYR", rate: rate(4.5) },
+    { amount: 16500, currency: "JPY", rate: rate(150) },
+    { amount: 240, currency: "EUR", rate: rate(0.9) },
+    { amount: 185, currency: "GBP", rate: rate(0.8) },
+  ].map((listPrice, i) => ({ ...base, slug: `bag-${i}`, builds: [{ ...build, listPrice }] }));
+  listing(bags, (doc) => {
+    const cells = [...doc.querySelectorAll("#table .price-cell")];
+    expect(cells.map(text)).toEqual([
+      "$250",
+      "$120* converted",
+      "●$110* converted (best)",
+      "○$270* converted (weakest)",
+      "$230* converted",
+    ]);
+    expect(cells.map((cell) => cell.getAttribute("data-sort-value"))).toEqual(["250", "120", "110", "270", "230"]);
+    expect([...doc.querySelectorAll(".hero-facts .chip")].slice(2).map(text)).toEqual(["$110 – $270"]);
+    expect([...doc.querySelectorAll(".card .price")].map(text)).toEqual([
+      "$250",
+      "MYR 549 (about $120)",
+      "¥16,500 (about $110)",
+      "€240 (about $270)",
+      "£185 (about $230)",
+    ]);
+  });
+});
+
+it("shows a seven-digit yen price in full and sorts it by dollars after cheaper bags", () => {
+  const rate = { perUsd: 150, date: "2026-12-24" };
+  const bags = [
+    { amount: 1_250_000, currency: "JPY", rate },
+    { amount: 250, currency: "USD" },
+  ].map((listPrice, i) => ({ ...base, slug: `bag-${i}`, builds: [{ ...build, listPrice }] }));
+  listing(bags, (doc) => {
+    const cells = [...doc.querySelectorAll("#table .price-cell")];
+    expect(cells.map((cell) => cell.getAttribute("data-sort-value"))).toEqual(["8330", "250"]);
+    expect([...doc.querySelectorAll(".hero-facts .chip")].slice(2).map(text)).toEqual(["$250 – $8,330"]);
+    expect(text(doc.querySelector(".card .price"))).toBe("¥1,250,000 (about $8,330)");
   });
 });
 

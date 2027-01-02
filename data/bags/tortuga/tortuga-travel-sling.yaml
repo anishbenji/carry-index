@@ -137,18 +137,19 @@ claims:
     kind: pro
     text: The firm, padded back lets it lie flat, even with something bulky inside.
     voice: reviewers
-    support: one review
+    support: one review of a pre-release sample
     scope: design
-    basis: review
+    basis: sibling
     sources:
       - savored-journeys-tortuga-travel-sling
-    observed_on:
-      - tortuga-travel-sling-ecopak-epx200
+    observed_on: []
+    from_build:
+      label: From a review of a pre-release sample
     status: approved
     source_notes:
       - source: savored-journeys-tortuga-travel-sling
-        version: null
-        about: Sent by the maker before release and used for a week. The fabric isn’t named. Affiliate links.
+        version: Pre-release sample, fabric not stated
+        about: Sent by the maker and used for a week. Affiliate links.
     evidence:
       status: supported
       note: One review. Nomads Nation also finds the back firm. Pack Hacker says the stiff back can stick out from the body,
@@ -182,22 +183,23 @@ claims:
     kind: pro
     text: It sits close to the body.
     voice: reviewers
-    support: two reviews
+    support: two reviews, one of the SHELL200 version and one of a pre-release sample
     scope: design
-    basis: review
+    basis: sibling
     sources:
       - nomads-nation-tortuga-travel-sling
       - savored-journeys-tortuga-travel-sling
-    observed_on:
-      - tortuga-travel-sling-ecopak-epx200
+    observed_on: []
+    from_build:
+      label: From reviews of the SHELL200 version and a pre-release sample
     status: approved
     source_notes:
       - source: nomads-nation-tortuga-travel-sling
         version: SHELL200 version
         about: Affiliate links. The author founded Fyro.
       - source: savored-journeys-tortuga-travel-sling
-        version: null
-        about: Sent by the maker before release and used for a week. The fabric isn’t named. Affiliate links.
+        version: Pre-release sample, fabric not stated
+        about: Sent by the maker and used for a week. Affiliate links.
     evidence:
       status: supported
       note: Both describe a close fit.

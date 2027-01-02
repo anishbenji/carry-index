@@ -28,6 +28,15 @@ for (const path of ["/backpacks/uhmwpe", "/backpacks"]) {
           box.style.fontFamily = 'Verdana, "DejaVu Sans", sans-serif';
         });
       else await inArchivo(page);
+      // A code as long as a fabric's name is likely to hold, added below the name so that is still checked.
+      await table.evaluate((box) => {
+        const fabric = box.querySelector("tbody td");
+        if (!fabric) throw new Error("No Fabric column");
+        const code = document.createElement("span");
+        code.className = "long-word";
+        code.textContent = "EPKX450RS";
+        fabric.append(document.createElement("br"), code);
+      });
       const failures: string[] = [];
       for (const units of ["metric", "imperial"]) {
         await page.locator(`[data-units-set="${units}"]`).click();
@@ -50,7 +59,7 @@ for (const path of ["/backpacks/uhmwpe", "/backpacks"]) {
               if (fragments.some(({ left, right }) => left < bounds.left - 1 || right > bounds.right + 1)) {
                 problems.push(`column ${(cell as HTMLTableCellElement).cellIndex + 1}: overflows “${value.trim()}”`);
               }
-              for (const match of value.matchAll(/\p{L}[\p{L}\p{M}]+/gu)) {
+              for (const match of value.matchAll(/[\p{L}\p{N}][\p{L}\p{N}\p{M}]+/gu)) {
                 range.setStart(node, match.index);
                 range.setEnd(node, match.index + match[0].length);
                 if (new Set([...range.getClientRects()].map(({ top }) => top)).size > 1) {

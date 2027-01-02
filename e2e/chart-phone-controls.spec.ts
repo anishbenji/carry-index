@@ -1,8 +1,9 @@
 import type { Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
+import { APPROVED_TYPE_PATHS } from "../packages/deploy/test/approved-lists.ts";
 import { gotoReady } from "./ready.ts";
 
-const LISTS = ["/backpacks", "/backpacks/uhmwpe", "/slings", "/pouches", "/totes", "/duffels"];
+const LISTS = ["/backpacks", "/backpacks/uhmwpe", ...APPROVED_TYPE_PATHS];
 
 async function openChart(page: Page, path: string) {
   await gotoReady(page, path);

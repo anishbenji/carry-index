@@ -203,7 +203,7 @@ claims:
       method: Exact wording matched against the text saved on 1 Jan 2027.
   - id: bagsmart-falco-40l-pro-2
     kind: pro
-    text: It holds three to five days of clothes.
+    text: Expanded, it can hold three to five days of clothes, depending on what you pack.
     voice: reviewers
     support: two reviews, one of a gifted bag
     scope: design
@@ -223,7 +223,8 @@ claims:
         about: The bag was sent free. Affiliate links and a discount code.
     evidence:
       status: supported
-      note: Both give the same range. WideScenes means the bag expanded.
+      note: Both give the same range. WideScenes means the bag expanded, and Good Housekeeping says it depends on how bulky
+        the clothes are.
       checked: '2027-01-01'
       method: Exact wording matched against the text saved on 1 Jan 2027.
   - id: bagsmart-falco-40l-con-1

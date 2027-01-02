@@ -142,7 +142,7 @@
   }
   @supports (--note-article: 1) {
     .toc::before {
-      content: "On this page";
+      content: attr(aria-label);
     }
     .article .table-wrap {
       margin: 1.25rem 0;

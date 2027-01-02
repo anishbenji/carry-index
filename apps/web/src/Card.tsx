@@ -17,6 +17,7 @@ import {
   pageScale,
   rowWidth,
   stackRows,
+  uprightPx,
   viewHang,
   viewMiddle,
   viewRows,
@@ -35,6 +36,7 @@ import {
   shownBase,
   shownFabrics,
 } from "./format.ts";
+import type { MakerSections } from "./listing-view.ts";
 import {
   bagFabricPath,
   CLASS_NAMES,
@@ -75,6 +77,7 @@ import {
   differenceInGrams,
   formatCardWeight,
   formatInches,
+  formatLoad,
   formatPounds,
   formatWeightDifference,
 } from "./scripts/units.ts";
@@ -556,11 +559,12 @@ function DimRule(props: {
   dim: "height" | "width" | "depth";
   kind: "dh" | "dw";
   line?: BodyLine | undefined;
-  strutPx?: number;
+  strutPx?: (build: PublicBuild) => number;
   hang?: number;
   lead?: number | undefined;
 }) {
   const cls = () => `dim ${props.kind}`;
+  const strutPx = (build: PublicBuild | undefined) => build && props.strutPx?.(build);
   const Offset = () => (
     <Show when={props.hang || props.lead}>
       <svg width={props.lead ?? 0} height={props.hang ?? 0} />
@@ -568,13 +572,13 @@ function DimRule(props: {
   );
   return (
     <Show
-      when={props.builds.every((b) => b.dimensionsMm !== null)}
+      when={props.builds.every((b) => b.dimensionsMm !== null && strutPx(b) === strutPx(props.builds[0]))}
       fallback={
         <For each={props.builds}>
           {(build, i) => (
             <Show when={build.dimensionsMm}>
               <span class={cls()} data-bp={pane(props.multi, i())} aria-hidden="true">
-                <RuleBody strutPx={props.strutPx}>
+                <RuleBody strutPx={strutPx(build)}>
                   <LineSpacer line={props.line} side={1} />
                   <DimLabel builds={[build]} multi={false} dim={props.dim} line={props.line} />
                   <LineSpacer line={props.line} side={-1} />
@@ -587,7 +591,7 @@ function DimRule(props: {
       }
     >
       <span class={cls()} aria-hidden="true">
-        <RuleBody strutPx={props.strutPx}>
+        <RuleBody strutPx={strutPx(props.builds[0])}>
           <LineSpacer line={props.line} side={1} />
           <DimLabel builds={props.builds} multi={props.multi} dim={props.dim} line={props.line} />
           <LineSpacer line={props.line} side={-1} />
@@ -686,6 +690,8 @@ function DrawingPanel(props: {
   const stack = headed.length ? stackRows(headed, most, stacked) : [];
   const places = rows.map((row) => stack[headed.findIndex((head) => head.row === row)]);
   const line = (key: string, drawing: Drawing) => (key === "iso" ? undefined : bodyLine(drawing, bodyPx, pxPerMm));
+  const lineTop = (drawing: Drawing) =>
+    Math.max(...labelled.map((build) => uprightPx(drawing, size, build))) + viewHang(drawing, bodyPx);
   const named = props.panel ? `${props.panel.name} · ` : "";
   const subject = props.panel ? `${props.model.name}, ${props.panel.name}` : props.model.name;
   /** A view's image and the space that keeps its place before it loads: a ¾ too tall for a phone's row has two. */
@@ -728,18 +734,19 @@ function DrawingPanel(props: {
               <div class={`vw view-${key}`}>
                 <div class="im">
                   <Show when={key === "front" || key === "back"}>
+                    {/* Only the height can be ours. A depth stays the maker's own, in the unit they print. */}
                     <DimRule
-                      builds={labelled}
+                      builds={drawing.upright ? props.builds : labelled}
                       multi={props.multi}
-                      dim="height"
+                      dim={drawing.upright ?? "height"}
                       kind="dh"
-                      strutPx={size.linePx}
+                      strutPx={(build) => uprightPx(drawing, size, build)}
                       hang={viewHang(drawing, bodyPx)}
                       lead={row[0]?.[0] === key ? places[i()]?.line : undefined}
                     />
                     {/* A bag drawn squatter than its published size: its line passes the image. */}
-                    <Show when={size.linePx + viewHang(drawing, bodyPx) > viewSize(drawing, bodyPx).height}>
-                      <svg class="line-space" height={size.linePx + viewHang(drawing, bodyPx)} aria-hidden="true" />
+                    <Show when={lineTop(drawing) > viewSize(drawing, bodyPx).height}>
+                      <svg class="line-space" height={lineTop(drawing)} aria-hidden="true" />
                     </Show>
                   </Show>
                   {image(key, drawing)}
@@ -994,7 +1001,13 @@ function LengthRange(props: { label: string; range: NonNullable<PublicBuild["wai
  * One build's spec grid. On a bag page (`bag`), a build that lists no style names its fabric class instead, and
  * `perLitre`, the range across the model's builds, follows the build's own grams per litre.
  */
-function Specs(props: { build: PublicBuild; subject: string; bag: boolean; perLitre: Range | undefined }) {
+function Specs(props: {
+  build: PublicBuild;
+  subject: string;
+  bag: boolean;
+  perLitre: Range | undefined;
+  makerSections: MakerSections | undefined;
+}) {
   const b = props.build;
   const facts = specFacts(b);
   const [credit, other] = facts.opening.sources;
@@ -1007,7 +1020,8 @@ function Specs(props: { build: PublicBuild; subject: string; bag: boolean; perLi
   const grades = props.bag && styles.length === 0 ? [formatFabric(b.fabric)] : styles;
   const base = props.bag ? shownBase(b) : undefined;
   // Only a bag page links a fabric by its family: the lists keep to their size limits.
-  const notePath = (style: string) => (props.bag ? bagFabricPath(style, b) : fabricNotePath(style));
+  const notePath = (style: string) =>
+    props.bag ? bagFabricPath(style, b, props.makerSections) : fabricNotePath(style);
   return (
     <dl class="specs">
       <div>
@@ -1228,7 +1242,7 @@ function Specs(props: { build: PublicBuild; subject: string; bag: boolean; perLi
             <dt>Maker’s maximum load</dt>
             <dd>
               <ByUnits
-                metric={limit().value.metricAsPrinted ?? formatGrams(limit().value.grams)}
+                metric={limit().value.metricAsPrinted ?? formatLoad(limit().value.pounds)}
                 imperial={
                   limit().value.imperialAsPrinted ??
                   formatPounds({ pounds: limit().value.pounds, asPrinted: null, converted: true })
@@ -1461,6 +1475,8 @@ interface CardProps {
   /** On a list with the version filters: the card carries what they match on, and links each version. */
   filtered?: boolean;
   combined?: boolean;
+  /** Where a bag page links a maker's own nylon or polyester. */
+  makerSections?: MakerSections | undefined;
 }
 
 /** A model's card on the listing: a list item the jump links, sort and filters find, its name a link to the bag's page. */
@@ -1868,6 +1884,7 @@ function CardContents(props: CardProps & { list?: boolean }) {
                           ? perLitre
                           : undefined
                       }
+                      makerSections={props.makerSections}
                     />
                     <Show when={rows.length > 0}>
                       <Checklist rows={rows} subject={subjectOf(build)} bag={bag} />

@@ -5,7 +5,7 @@ import type { AddressInfo } from "node:net";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { brotliCompressSync, gzipSync } from "node:zlib";
-import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import type { RouteBudgets } from "../../deploy/src/route-budgets.ts";
 import { parseRouteBudgets, ROUTE_BUDGETS_FILE } from "../../deploy/src/route-budgets.ts";
 import { REPO_ROOT } from "../src/cli/root.ts";
@@ -19,6 +19,7 @@ import {
   LIVE_FRESH_WINDOW_MS,
   LIVE_REQUEST_TIMEOUT_MS,
   LIVE_RETRY_DELAY_MS,
+  liveClock,
   liveTargets,
   NOT_FOUND_PROBE,
   rawFetch,
@@ -693,6 +694,85 @@ describe("rawFetch", () => {
   });
 });
 
+const LARGE_SITE_PAGES = 1150;
+
+describe("a first round slower than the window", () => {
+  const ROUND_MS = Math.ceil((LARGE_SITE_PAGES * 2) / LIVE_CONCURRENCY) * LIVE_REQUEST_TIMEOUT_MS;
+  const large = {
+    "size-limit": [
+      { path: "apps/web/dist/client/*.html", gzip: true, limit: "14 kB" },
+      { path: "apps/web/dist/client/*.html", brotli: true, limit: "14 kB" },
+    ],
+  };
+  let folder = "";
+  beforeAll(() => {
+    folder = site(...Array.from({ length: LARGE_SITE_PAGES }, (_, index) => `p${index}.html`));
+  });
+  beforeEach(() => {
+    vi.useFakeTimers();
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  /** Runs the check with every reply taking the whole request limit, and keeps when each page was asked for. */
+  async function slowRun(answer: (encoding: LiveEncoding, askedAt: number, time: number) => RawResponse | Error) {
+    const start = performance.now();
+    const asked = new Map<string, number[]>();
+    const run = evaluateLiveSizes(
+      large,
+      folder,
+      ORIGIN,
+      async (url, encoding) => {
+        const askedAt = performance.now() - start;
+        const key = `${url} ${encoding}`;
+        const times = asked.get(key) ?? [];
+        asked.set(key, [...times, askedAt]);
+        await new Promise((resolve) => setTimeout(resolve, LIVE_REQUEST_TIMEOUT_MS));
+        const reply = answer(encoding, askedAt, times.length + 1);
+        if (reply instanceof Error) throw reply;
+        return reply;
+      },
+      () => {},
+      liveClock,
+    );
+    await vi.runAllTimersAsync();
+    const result = await run;
+    return { result, asked: [...asked.values()], spent: performance.now() - start };
+  }
+
+  it("asks again for each page it first asked for inside the window, so an edge that updates in time passes", async () => {
+    const { result, asked, spent } = await slowRun((encoding, askedAt) =>
+      ok(10, encoding, askedAt < LIVE_FRESH_WINDOW_MS ? "the previous build" : BUILT),
+    );
+    expect(ROUND_MS).toBeGreaterThan(LIVE_FRESH_WINDOW_MS);
+    expect(result.ok).toBe(true);
+    expect(result.lines).toHaveLength(LARGE_SITE_PAGES * 2);
+    for (const [first = 0, ...later] of asked) expect(later).toHaveLength(first < LIVE_FRESH_WINDOW_MS ? 1 : 0);
+    expect(spent).toBeLessThanOrEqual(LIVE_FRESH_WINDOW_MS + ROUND_MS);
+  });
+
+  it("fails every page an edge never updates, and asks only once for an old copy served after the window", async () => {
+    const { result, asked, spent } = await slowRun((encoding) => ok(10, encoding, "the previous build"));
+    expect(result.ok).toBe(false);
+    expect(result.lines).toHaveLength(LARGE_SITE_PAGES * 2);
+    for (const line of result.lines) expect(line).toContain("FAIL (not the deployed build after 90 s");
+    for (const [first = 0, ...later] of asked) expect(later).toHaveLength(first < LIVE_FRESH_WINDOW_MS ? 1 : 0);
+    expect(spent).toBeLessThanOrEqual(LIVE_FRESH_WINDOW_MS + ROUND_MS);
+  });
+
+  it("asks twice for every page that times out, then fails those that time out again", async () => {
+    const late = () => new LateReplyError(LIVE_REQUEST_TIMEOUT_MS);
+    const recovered = await slowRun((encoding, _askedAt, time) => (time === 1 ? late() : ok(10, encoding)));
+    expect(recovered.result.ok).toBe(true);
+    const { result, asked, spent } = await slowRun(late);
+    expect(result.ok).toBe(false);
+    for (const line of result.lines) expect(line).toContain("FAIL (not the deployed build after 90 s");
+    for (const times of asked) expect(times).toHaveLength(2);
+    expect(spent).toBe(2 * ROUND_MS);
+  });
+});
+
 describe("the live size check fits its workflow step", () => {
   const stepMs = (): number => {
     const workflow = readFileSync(join(REPO_ROOT, ".github/workflows/deploy-public.yml"), "utf8");
@@ -709,13 +789,14 @@ describe("the live size check fits its workflow step", () => {
     expect(rows).toBe(files.length * 2);
   });
 
-  it("keeps the retry window and a last round at the request limit inside the step's timeout", () => {
+  it("keeps its slowest run inside the step's timeout, for this site and for one of 1,150 pages", () => {
     const { rows } = repoPages();
     expect(rows).toBeGreaterThan(0);
-    const round = Math.ceil(rows / LIVE_CONCURRENCY) * LIVE_REQUEST_TIMEOUT_MS;
-    expect(round).toBeLessThanOrEqual(LIVE_FRESH_WINDOW_MS);
-    // 20 s for Node to start, read the rows and hash the built pages.
-    expect(LIVE_FRESH_WINDOW_MS + round + 20_000).toBeLessThan(stepMs());
+    for (const count of [rows, LARGE_SITE_PAGES * 2]) {
+      const round = Math.ceil(count / LIVE_CONCURRENCY) * LIVE_REQUEST_TIMEOUT_MS;
+      // 20 s for Node to start, read the rows and hash the built pages.
+      expect(Math.max(LIVE_FRESH_WINDOW_MS + round, 2 * round) + 20_000).toBeLessThan(stepMs());
+    }
   });
 
   it("ends within the window plus one round when every reply is stale and takes the whole request limit", async () => {

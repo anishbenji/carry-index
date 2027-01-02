@@ -71,7 +71,12 @@ const text = z.string().min(1).max(2000);
 /** An ISO 4217 code as the maker lists it (`USD`). */
 const currency = z.string().regex(/^[A-Z]{3}$/);
 const exchangeRate = z.strictObject({ perUsd: z.number().positive(), date: isoDate });
-export const exchangeRatesSchema = z.partialRecord(z.enum(["INR"]), exchangeRate.extend({ source: httpsUrl }));
+/**
+ * The currencies a list price may be in besides dollars. Each needs a dated rate in `data/exchange-rates.yaml`, and a
+ * price in any currency without one stops the build, so a new currency is a reviewed change here.
+ */
+export const RATED_CURRENCIES = ["INR", "MYR", "JPY", "EUR", "GBP"] as const;
+export const exchangeRatesSchema = z.partialRecord(z.enum(RATED_CURRENCIES), exchangeRate.extend({ source: httpsUrl }));
 const wholeMm = z.int().positive().max(5000);
 
 /**
@@ -138,9 +143,9 @@ const shortName = label.regex(/^(?=\S)(?!.*\s$)[^<>@\p{C}]+$/u).optional();
 
 /**
  * What a bag's page may call a state of it: a volume, or a word from this list. It is public, so it is never free text.
- * None can be a version's id or `expanded`, the other names in a drawing set's key.
+ * None can be a version's id or `expanded`, the other names in a drawing set's key. `Expanded` is for a lone expanded side.
  */
-const DRAWING_STATE = /^(?:[1-9]\d{0,2}(?:\.[1-9])? L|Backpack)$/;
+const DRAWING_STATE = /^(?:[1-9]\d{0,2}(?:\.[1-9])? L|Backpack|Expanded)$/;
 
 /** Plain wording a card may show (maker phrase, zip term, material or device name): no markup, address or control character. */
 const words = z
@@ -223,9 +228,7 @@ const publicBuild = bagSchema.extend({
   limited: z.literal(true).optional(),
   discontinued: z.strictObject({ lastSeen: isoDate, archived: archivedUrl }).optional(),
   /** The list price as the maker lists it, in its currency. */
-  listPrice: z
-    .strictObject({ amount: z.number().positive().max(100_000), currency, rate: exchangeRate.optional() })
-    .nullable(),
+  listPrice: z.strictObject({ amount: z.number().positive(), currency, rate: exchangeRate.optional() }).nullable(),
   dimensionsMm: z.strictObject({ height: wholeMm, width: wholeMm, depth: wholeMm }).nullable(),
   /** The volume the version expands to, larger than `capacityLitres`. Shown and filtered by, never ranked by. */
   expandsTo: z
@@ -502,19 +505,15 @@ const publicSection = z.strictObject({
    */
   intro: z.strictObject({ scope: text }),
   /** The listed builds' list prices, lowest and highest, one range per currency. */
-  priceRanges: z
-    .array(
-      z.strictObject({ currency, min: z.number().positive().max(100_000), max: z.number().positive().max(100_000) }),
-    )
-    .max(10),
+  priceRanges: z.array(z.strictObject({ currency, min: z.number().positive(), max: z.number().positive() })).max(10),
 });
 
 export const publicCatalogueSchema = z.strictObject({
   section: publicSection,
   /** Every model with all its builds: the bag pages. */
-  models: z.array(publicModel).max(500),
+  models: z.array(publicModel).max(1000),
   /** The section listing: the same models with only the builds the section's rule admits. */
-  listing: z.array(publicModel).max(500),
+  listing: z.array(publicModel).max(1000),
   references: z.strictObject({
     makers: z.array(z.strictObject({ name: label, url: httpsUrl })).max(200),
     /**

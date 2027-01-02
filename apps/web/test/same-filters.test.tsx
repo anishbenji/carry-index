@@ -1,6 +1,7 @@
 import type { PublicBuild, PublicModel } from "@cj/schema";
 import { render } from "@solidjs/web";
 import { afterEach, describe, expect, it } from "vitest";
+import { APPROVED_TYPE_PATHS } from "../../../packages/deploy/test/approved-lists.ts";
 import { BackpacksPage } from "../src/BackpacksPage.tsx";
 import { BagsPage } from "../src/BagsPage.tsx";
 import { combinedListings } from "../src/directory.ts";
@@ -100,7 +101,7 @@ const reset = () =>
   [...document.querySelectorAll<HTMLButtonElement>("#facets button")].find((el) => el.textContent === "Reset filters");
 
 it("covers the pages the site has", () => {
-  expect(PAGES).toEqual(["/backpacks", "/slings", "/pouches", "/totes", "/duffels", "/bags"]);
+  expect(PAGES).toEqual(["/backpacks", ...APPROVED_TYPE_PATHS, "/bags"]);
 });
 
 describe.each(PAGES)("%s", (path) => {
@@ -235,6 +236,7 @@ it("sorts a bag of several versions on /bags by its fabrics, or by the one a fil
 it.each([
   ["/slings", "sling", "crossbody"],
   ["/duffels", "duffel", "weekender"],
+  ["/messengers", "messenger", "briefcase"],
 ] as const)(
   "%s opens from %s's shared type address beside the other filters, and Reset clears the type",
   (path, first, type) => {

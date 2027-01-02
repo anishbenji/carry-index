@@ -14,8 +14,8 @@ router and no service worker. Reasons: [static pages](adr/0015-static-first.md),
 | `/` | Home. The owner chooses its bags by hand |
 | `/bags`, `/bags/page/N` | The full directory in short rows, 200 a page |
 | `/bags/<slug>` | One bag, whatever its type |
-| `/backpacks`, `/backpacks/<fabric>`, `/slings`, `/pouches`, `/totes`, `/duffels` | List pages, with `/page/N` and `/compare` under each |
-| `/fabrics`, `/fabrics/<id>`, `/fabrics/<id>-makers`, `/fabrics/compare`, `/glossary` | Fabric notes |
+| `/backpacks`, `/backpacks/<fabric>`, `/slings`, `/pouches`, `/totes`, `/duffels`, `/messengers` | List pages, with `/page/N` and `/compare` under each |
+| `/fabrics`, `/fabrics/<id>`, `/fabrics/<id>-makers` with `/page/N`, `/fabrics/compare`, `/glossary` | Fabric notes |
 | `/journal`, `/journal/<slug>` | The owner's posts |
 | `/learn`, `/about`, `/sources`, `/sources/makers` | The rest |
 | `/gear/<item>`, `/edc`, `/travel` | Kept for things that are not bags. Not built |
@@ -32,7 +32,7 @@ router and no service worker. Reasons: [static pages](adr/0015-static-first.md),
 
 **When a new address appears.** Every type of bag has its short address from its first live bag, which leads to its
 section of `/bags`. It gets a list page from its fourth; similar types may share one. A fabric with 10 or
-more backpacks gets a list page. Page numbers follow the bag count. **Any other new list or address needs the owner's yes.**
+more backpacks gets a list page. Page numbers, on lists and on [makers' pages](#makers-pages), follow the bag count. **Any other new list or address needs the owner's yes.**
 There is no page per airline.
 
 ## What a bag's page shows
@@ -72,6 +72,19 @@ their own check. A link's name makes sense on its own, and outside links open wi
 Every list page works the same: 20 bags a page, the same filters, sorts, chart and comparison table, and a link from Home and
 the footer ([lists and charts](adr/0060-combined-types.md)).
 
+- **A new list of bag types** is a row in `TYPE_GROUPS` (`packages/deploy/src/type-pages.ts`). Its name, address, redirects, links from Home
+  and the footer, sitemap and most checks follow. These stay apart on purpose, and each stops a build or a check until it agrees:
+  - `APPROVED_TYPE_LISTS` (`packages/deploy/test/approved-lists.ts`);
+  - `data/published-addresses.json`, for the list's address and any numbered or comparison pages. A type that already has a live bag
+    may have its address there;
+  - its rows in `packages/deploy/route-budgets.json`, and its stylesheet in `package.json`;
+  - its sharing image: run `bun apps/web/build/make-sharing.ts` and commit what it writes;
+  - its new test names in `e2e/once.json`;
+  - its card heights in `apps/web/build/card-heights.ts`, when its cards are not the height those already there give (below).
+
+  The preview runs the check and gate from `main`, which don't know the new list. It fails when `main` has a redirect for the list's
+  address, or when the list has numbered or comparison pages. Otherwise it passes without opening the new page. Teach the check on
+  `main` first ([preview](deploy.md#preview)).
 - The filters come from the bags on the list. A group that would narrow nothing isn't shown. Sort comes first, Reset
   last, and Reset keeps the sort.
 - Filters and sorts work over every page of the list and are written to the address.
@@ -91,14 +104,35 @@ To see a list at another length: `bun apps/web/test/large-site/build.ts <number 
 the fabric has them. If the bags don't fit, they move to `/fabrics/<id>-makers`. See
 [adding a fabric](adding-a-fabric.md).
 
+### Makers' pages
+
+- **Up to 150 bags a page,** makers in A to Z order. A bag counts once under each of its makers, however many of its versions are
+  linked. The build does the cutting, so nobody moves a maker by hand.
+- **A maker stays whole.** One that would take a page past 150 starts the next page. Only a maker with more than 150 bags of its
+  own runs on to another.
+- **The first page is the index:** it names every maker once, and keeps each maker's old link name. Every link to a maker on the
+  site opens the page that maker is on, and a bag's link opens the page that lists the bag.
+- Each page lists only the sources it cites, and a source keeps its link name on every page. Later pages use the first
+  page's sharing picture.
+- **A further number needs no yes.** The software director adds its line to the published addresses, in the change that
+  adds the bags that caused it. A change to the 150, to the form of the address or to the size limit is the owner's.
+
 ## The chart
 
 - It names as many bags as fit. **No name covers another bag's mark**, and every bag can still be selected, with a pointer,
   by touch or from the picker.
-- Gaps, gridlines and height come from the bags on the list, never from a typed list. Two neighbouring volumes 20 L apart or more
-  get a break. A list of 13 bags or fewer has a half-height chart.
-- The smaller size sets a bag's mark. A level bar leads to the size it expands to.
-- Every value shown is a round number in the unit shown, never converted from the other unit.
+- Gaps, gridlines and height come from the bags on the list, never from a typed list. A list of 13 bags or fewer has a
+  half-height chart.
+- **A chart has at most one break, in its longest empty stretch of litres,** and only where that makes every other litre at
+  least 18% wider and costs no density line its caption at the three widths the build checks. It starts and ends at whole
+  or half litres. The strip says what it omits, unless bars cross it all the way down, and nothing crosses those words.
+- Density guides account for the ends of expansion bars. The lightest available guides are 5 g/L and 90 L/lb.
+- The smaller size sets a bag's mark. A level bar leads to the size it expands to, and the axis always runs that far.
+- Every value shown is a round number in the unit shown, never converted from the other unit. A break can start or end at a
+  half litre, and the two figures beside it are bags' own volumes.
+- The chart's data has its names' places at one phone width and the full desktop width, in grams. The code that places them
+  loads for any other first view, or once the reader uses the chart or opens the filters. A view doesn't
+  wait for it on a slow connection: the chart changes at once with the names it has.
 - A still picture shows first. The live chart loads as the reader nears it, one finger always scrolls the page, and everything
   a pointer does the keyboard does too.
 
@@ -116,7 +150,10 @@ drawn 192 px long on lists.
 | Large | 40 to 60 cm | 10 cm or 4 in |
 | Extra large | over 60, up to 80 cm | 10 cm or 4 in |
 
-- Sizes of one product share the largest one's class (`DRAWING_FAMILIES`). The owner may choose another (`class`).
+- Sizes of one product share the largest one's class. Where their own sizes would put them in different classes, each has the same
+  `"product": "Example Duffel"` in the `measures.json` of its own set, and the build works out the class from their published sizes. The build stops on
+  a product that only one bag of its maker has, as a misspelt one would, and a test stops on sizes left without one. The owner may choose
+  another class instead (`class`).
 - A bag that expands uses the size its page opens on. Its larger size is drawn at the same scale, on its own page
   only.
 - The angled view's longest side is as long as the front's. Where straps or handles stand differently in the two views, the
@@ -126,8 +163,8 @@ drawn 192 px long on lists.
   sets its class, scale and height line; the specs keep the published size.
 - **A choice is in the `measures.json` of the bag's own set,** the one all its versions and its larger size follow: `"chosen": { "class": 400, "reason": "…" }`,
   or `length` in millimetres instead of `class`. It has one of the two, always with the reason. A state's set has only its own `length`. The build
-  stops on a choice anywhere else, one for a bag that publishes no size, a state without one, and a `class` on a bag in
-  `DRAWING_FAMILIES`. [Who may merge one](deploy.md#who-merges-what).
+  stops on a choice anywhere else, one for a bag that publishes no size, a state without one, and a `class` on a bag
+  with a `product`. [Who may merge one](deploy.md#who-merges-what).
 - A bag's own page draws it up to 1.4 times larger. A list uses one zoom for every bag, smaller only on phones under 390 px
   wide. Under 900 px the views stand in one row that scrolls sideways.
 - The build stops on a view wider than 305 px on a list. On a bag's own page it draws all the views at scale
@@ -145,15 +182,25 @@ drawn 192 px long on lists.
   back, three-quarter and open view. The smaller size still sets sorting, ranks, charts and cards;
 - a bag with one version may also be drawn **in another state**, such as worn as a backpack or at a volume in between. Its caption is a volume or a word on
   the schema's short list. The bag needs a published volume and size. The set may be a three-quarter view alone. Its length is `chosen` in its `measures.json`: the maker's, or measured against the
-  published size, with a reason that says which. It is drawn at the opening set's scale, so the two compare by eye. It shows only on the bag's own page, after the other sets, with no size printed.
+  published size, with a reason that says which. It is drawn at the opening set's scale, so the two compare by eye. It shows only on the bag's own page, after the other sets, with no size printed;
+- a bag with one version whose zips open to a larger volume may show **its side alone at each larger volume**, as a state. The smallest comes first. None may
+  repeat a size already drawn with a full set. The bag needs an approved side of its own. Each expanded side is drawn as tall as that one, because the zips add
+  depth and no height: its `length` is the height the bag's own side is drawn at, never the expanded depth. The build stops where one of these is broken. The two
+  sides may face opposite ways, and neither is mirrored. The caption is "Expanded" where the maker publishes one larger volume. Where it publishes several, each
+  side has its own volume, such as "46 L", even if only one is drawn. A volume that is missing or shared needs a new word on the schema's list, approved by the
+  owner.
 
 **Measuring.** `drawings/<set>/sketch/measures.json` records where the body sits in each front, side and back view, in the raw drawing's units from the top left
 corner of its frame: its `top`, `bottom` and `middle`. The front of a bag wider than tall also has `left` and `right`. Side pockets count as body. Handles, straps, buckles,
 zip pulls, cords and hip belts don't. Where the front of a bag wider than tall is more than 12 % off a version's published proportions, compare it with
 its photo, then record the version and the reason: `"proportions": { "versions": ["<version's slug>"], "reason": "…" }`. A test stops on a version left out and on one
 that doesn't need it. `packages/schema/src/drawing-measures.ts` says what each figure is. The file is written by hand and isn't published.
+Some duffels have their shoulder straps on the base or the top, so their back is drawn lying down. Its `back` then also has `"upright": "depth"`, `left` and `right`,
+and the front has its `left` and `right` too. That back is drawn as wide as the front, and its upright line is as long as the bag is deep and says so, as in
+"31 cm deep". Each version shows its own depth. The build stops where a version has no published size, and where the depth is too
+short for its label on a phone 320 px wide: leave that back out.
 Each view's `of` marks the raw drawing and frame that were measured; `prepare-cli.ts` prints it. After a redraw or a new frame, the build stops until the
-view is measured again. It also stops on an approved front, side or back with no figures, a body upside down or outside its frame, a set without a
+view is measured again. It also stops on an approved front, side or back with no figures, a body or an edge outside its frame, a body upside down, a set without a
 `measures.json`, and one in a folder no record names. The width, depth and height lines are as long as the sizes they state.
 
 **Files.** Each bag has a set in `drawings/<set>/sketch/`. The bag's record names its drawings, and so says which set is its own. A set in two folders, or a
@@ -182,6 +229,7 @@ unchanged:
 | `["side", "back"]` | front, three-quarter | front |
 | `["side", "back", "iso"]` | front | front |
 | `["front", "side", "back"]`, only for a state | three-quarter | nothing |
+| `["front", "back", "iso"]`, only for an expanded side | side | side |
 
 A set with a side goes on the site once its front and side are approved; its back and three-quarter show where approved. A view that isn't approved is never read.
 
@@ -211,8 +259,8 @@ targets. A deep size or speed task sets a much lower target before it starts. **
 
 All limits are in `packages/deploy/route-budgets.json` and the `size-limit` rows of `package.json`:
 
-- scripts: 8 KB on a page, 15 KB on a list before the reader opens anything; the chart, its data and its popup have limits of
-  their own;
+- scripts: 8 KB on a page, 15 KB on a list before the reader opens anything; the chart, its data, the code that
+  places its names and its popup have limits of their own;
 - styles: 10 KB for each sheet; one font file of at most 63 kB;
 - the first screen of a list in its first 14 KB.
 
@@ -276,7 +324,9 @@ GitHub runs them all. On the Mac, run types, lint and the tests for what you cha
 | A record or a drawing | `bun run build`, `bun run size`, and the data validator |
 | Words | `bun run copy-check` |
 | A list or a filter | `apps/web/test/directory.test.tsx`, `e2e/listing-*.spec.ts`, `e2e/numbered-bags.spec.ts`, and the page's own: `e2e/slings.spec.ts`, `e2e/type-pages.spec.ts`, `e2e/fabric-pages.spec.ts` or `e2e/bags.spec.ts` |
-| The chart | `e2e/weight-chart.spec.ts` |
+| A makers' page | `apps/web/test/makers-pages.test.tsx`, `e2e/makers-pages.spec.ts` |
+| A new list page | The list's tests above, and `e2e/landing.spec.ts`: the home page links to it |
+| The chart | `e2e/weight-chart.spec.ts`, `e2e/chart-break.spec.ts`, `e2e/volume-bars.spec.ts` |
 | Drawing scale or layout | `e2e/drawings-scale.spec.ts`, `e2e/drawing-grid.spec.ts` |
 | Photos | `e2e/photos.spec.ts` |
 | An inline script or a header | `e2e/site.spec.ts` |

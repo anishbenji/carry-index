@@ -1,4 +1,5 @@
 {
+  "product": "Allpa Gear Hauler Tote",
   "none": ["side"],
   "front": { "of": "1f46927c", "top": 1079.7, "bottom": 2454.7, "middle": 1009.5, "left": 115, "right": 1904 },
   "back": { "of": "d210067e", "top": 128.7, "bottom": 1503.7, "middle": 958.7 }

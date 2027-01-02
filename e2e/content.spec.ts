@@ -6,11 +6,13 @@ import { combinedListings } from "../apps/web/src/directory.ts";
 import { backpackFallbacks } from "../apps/web/src/routes.ts";
 import { DRAWINGS } from "../apps/web/test/drawing-tables.ts";
 import { isPlainPng } from "../packages/deploy/src/icons.ts";
+import { APPROVED_FABRICS, APPROVED_TYPE_LISTS } from "../packages/deploy/test/approved-lists.ts";
 import type { PublicModel } from "../packages/schema/src/public.ts";
 import { BAGS_PAGES } from "./bags-pages.ts";
 import { exportedModels } from "./drawing-catalogue.ts";
 import { POSTS } from "./journal.ts";
 import { KEEP_DRAWING } from "./launch.ts";
+import { LATER_MAKERS_PAGES } from "./makers-pages.ts";
 import { gotoReady, watch } from "./ready.ts";
 
 const CONTENT = [
@@ -27,6 +29,7 @@ const CONTENT = [
   "/fabrics/polyester-makers",
   "/fabrics/ultra-makers",
   "/fabrics/x-pac-makers",
+  ...LATER_MAKERS_PAGES,
   "/fabrics/polyester",
   "/fabrics/compare",
   "/glossary",
@@ -67,7 +70,7 @@ test("sitemap.xml lists home, the listing, every public bag page and every conte
   const backpacks = models.filter((model) => model.category === "backpack" && model.builds.length > 0);
   const members = (list: readonly PublicModel[]) =>
     JSON.stringify(list.flatMap((model) => model.builds.map((build) => `${model.slug} ${build.slug}`)).sort());
-  const fabrics = ["uhmwpe", "nylon", "polyester", "x-pac", "canvas", "ecopak"].map((fabric) => {
+  const fabrics = APPROVED_FABRICS.map((fabric) => {
     const list = backpacks.map((model) => ({
       ...model,
       builds: model.builds.filter(
@@ -88,13 +91,9 @@ test("sitemap.xml lists home, the listing, every public bag page and every conte
     canonical.set(path, mains.get(key) ?? path);
   }
   // The combined listing has its own canonical page while its lead type is live (ADR-0060).
-  for (const [type, path] of [
-    ["sling", "/slings"],
-    ["pouch", "/pouches"],
-    ["tote", "/totes"],
-    ["duffel", "/duffels"],
-  ] as const) {
-    if (models.some((model) => model.category === type && model.builds.length > 0)) canonical.set(path, path);
+  for (const { id, types } of APPROVED_TYPE_LISTS) {
+    const path = `/${id}`;
+    if (models.some((model) => model.category === types[0] && model.builds.length > 0)) canonical.set(path, path);
   }
   for (const [path, main] of canonical) {
     const html = await (await page.request.get(path)).text();

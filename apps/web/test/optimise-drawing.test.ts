@@ -276,6 +276,17 @@ describe("optimiseSet", () => {
     expect(pair).toThrow(/sketch-back.*conflicts/);
   });
 
+  it("imports a side alone only for an explicitly absent front, back and ¾", () => {
+    const alone = () => optimiseSet("abc", folder, out, () => 10000, [], ["front", "back", "iso"]);
+    const others = VIEWS.filter((name) => name !== sketchName("abc", "side"));
+    for (const name of others) for (const at of [folder, out]) rmSync(join(at, name));
+    expect(() => optimiseSet("abc", folder, out, () => 10000)).toThrow(/sketch-front/);
+    expect(alone().fits).toBe(true);
+    expect(readdirSync(out)).toEqual([sketchName("abc", "side")]);
+    writeFileSync(join(folder, sketchName("abc", "iso")), view);
+    expect(alone).toThrow(/sketch-iso.*conflicts/);
+  });
+
   it("reads the views left out from the set's measures.json, and stops on a list it does not know", () => {
     const write = (measures: object) =>
       writeFileSync(join(root, "drawings/abc/sketch/measures.json"), JSON.stringify(measures));
@@ -283,7 +294,7 @@ describe("optimiseSet", () => {
     mkdirSync(join(root, "drawings/abc/sketch"), { recursive: true });
     write({ front: { of: "00000000" } });
     expect(absentViews(root, "abc"), "every view drawn, though not all measured yet").toEqual([]);
-    for (const none of [["back"], ["side", "back"]]) {
+    for (const none of [["back"], ["side", "back"], ["front", "back", "iso"]]) {
       write({ none });
       expect(absentViews(root, "abc")).toEqual(none);
     }

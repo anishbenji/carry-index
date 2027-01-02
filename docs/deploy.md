@@ -30,8 +30,10 @@ bags and to the batch sheet. Besides the files above it may change only:
 
 - `drawings/<set>/sketch/*.svg`, their rows in `prepared.json`, and `measures.json` beside it;
 - `data/bags/**`, the rows a new bag adds to `data/sources.yaml`, `data/brands.yaml` and `data/materials.yaml`, and its lines in
-  `data/published-addresses.json`. **A change to an existing row in those four files is the owner's to merge;**
-- a new row in `apps/web/src/drawing-decisions.ts`, when these drawings add a product whose sizes fall in different classes.
+  `data/published-addresses.json`. A further page number of an existing makers' page is one of those lines, and needs no yes of its own.
+  **A change to an existing row in those four files is the owner's to merge;**
+- a `product` in those `measures.json` files, which groups new bags with each other or with live sizes of the same product. **One that changes the scale
+  of a bag already live needs its own yes,** even where no file of that bag changes.
 
 The merge script prepares every changed drawing again from the raw store with the tool on `main`, and refuses a file that differs.
 
@@ -65,7 +67,7 @@ GitHub runs the full checks (`ci.yml`). It has no secrets and cannot deploy.
 |---|---|
 | `script contract` | Passes only when every check below except the last three passed. **Required** |
 | `static checks`, `build` | Types and lint; the build with `wall`, `size`, `copy-check` and the gate's `check`, and the photo check when bag rows change |
-| `browser tests`, `unit tests` | Playwright in eight parts; each workspace's tests, 15 seconds a test |
+| `browser tests`, `unit tests` | Playwright in ten parts, each stopped after 30 minutes; each workspace's tests, 15 seconds a test |
 | `lighthouse`, `speed check` | Budgets in [public-site.md](public-site.md#size-and-speed), one run each |
 | `data validator` | `tools/validate.py` and its tests. **Required** |
 | `secret scan` | Secrets in the whole history, email addresses, and text disguised as images or fonts. **Required** |
@@ -74,6 +76,7 @@ GitHub runs the full checks (`ci.yml`). It has no secrets and cannot deploy.
 - **A change to documents only** (`docs/` and the seven root documents) skips the browser, Lighthouse and speed checks. The
   unit tests still run. Three of them read a document: `copy-check.test.ts` (`writing.md`), `classification-parity.test.ts`
   (`bag-types.md`) and T10 (this page).
+- **`script contract` warns when a job takes over 16 minutes.** It shows on the run's page in GitHub, sends no message and blocks nothing.
 - **One run decides.** Two things may be repeated, once each: a Lighthouse check that crashed without a result, and the live
   speed check after a deploy, which counts as one run although it measures three times. If either fails again, it goes to the owner.
   Any other check that fails twice the same way: stop and find the cause.
@@ -178,6 +181,7 @@ workflow from `main`.
 | `not rolling back`, `could not confirm`, `live-after-rollback` | The gate can't tell or can't repair. **Look at the live Worker now:** one version at 100%, no bindings. If it's wrong, roll back by hand |
 | `live-version-*` in the `triggers` job | The live version isn't this build. Run `deploy-public`, then `apply_triggers` on the same commit |
 | A live check says `not the deployed build` or `never matched within 90 s` | An old copy was still being served. Re-run once, then find the cause |
+| A live check says `path not in the sealed build` | A page asked our address for something the build doesn't have. The log's `unknown address` lines give its kind, never its name. If this is the only failure, re-run that one job once. If it fails again, stop and find the cause |
 
 If an error comes in the middle of promotion and the new version may be serving, run the live size, photo and
 Lighthouse checks against it. Leave it live only if it has all the traffic and passes all three.

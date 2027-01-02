@@ -117,6 +117,18 @@
       "limit": "5 kB"
     },
     {
+      "name": "apps/web weight chart name placement, gzip (deferred, ADR-0017)",
+      "path": "apps/web/dist/client/assets/names-*.js",
+      "gzip": true,
+      "limit": "3 kB"
+    },
+    {
+      "name": "apps/web weight chart name placement, Brotli (deferred, ADR-0017)",
+      "path": "apps/web/dist/client/assets/names-*.js",
+      "brotli": true,
+      "limit": "3 kB"
+    },
+    {
       "name": "apps/web listing sort/filter island, gzip (lazy island, under 7 KB so listing total stays under 15 KB, ADR-0017)",
       "path": "apps/web/dist/client/assets/listing-*.js",
       "gzip": true,
@@ -289,7 +301,7 @@
   "size-limit-each-file": [
     {
       "name": "apps/web each type listing sheet and the fabric lists' one (ADR-0017 and ADR-0060)",
-      "path": "apps/web/dist/client.sheets/{slings,pouches,totes,duffels,fabric-list,bags}.css",
+      "path": "apps/web/dist/client.sheets/{slings,pouches,totes,duffels,messengers,fabric-list,bags}.css",
       "limit": "10 kB"
     },
     {

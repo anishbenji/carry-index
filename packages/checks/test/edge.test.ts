@@ -266,7 +266,7 @@ describe("evaluateAssetCoverage", () => {
     expect(evaluateAssetCoverage(t.root).lines.join("\n")).not.toContain("large-combined");
   });
 
-  it.each([[[]], [["pouches"]], [["pouches", "totes", "duffels"]]])(
+  it.each([[[]], [["pouches"]], [["pouches", "totes", "duffels", "messengers"]]])(
     "covers the listing sheets of slings and %j",
     (lists) => {
       const t = makeTree({

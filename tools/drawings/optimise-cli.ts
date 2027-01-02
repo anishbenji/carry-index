@@ -4,7 +4,7 @@
  *   bun tools/drawings/optimise-cli.ts <set> <store> <signed-off sketch folder>
  *
  * Writes `<store>/<set>/`, or nothing (exit 1) when any served view is over its size limit at the largest
- * tolerance. A set without a side, a back or a ¾ needs `none`, the views it leaves out, in its `measures.json` first.
+ * tolerance. A set without all four views needs `none`, the views it leaves out, in its `measures.json` first.
  * The sheet of all views is never served: one that cannot be optimised is skipped, and the old one removed.
  * Then check the result with `compare-cli.ts`, and prepare it for the site with `prepare-cli.ts`.
  */

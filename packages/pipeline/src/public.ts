@@ -536,7 +536,7 @@ const exportCaps = z.object({
   listing: cappedModels(publicCatalogueSchema.shape.listing),
 });
 /** Bound the listing before reading and exporting its versions. */
-const MAX_LISTED_BUILDS = 1000;
+export const MAX_LISTED_BUILDS = 2000;
 
 const GRAMS_PER_POUND = 453.59237;
 const MM_PER_INCH = 25.4;
@@ -550,6 +550,9 @@ const OUNCES_AS_PRINTED = /^(?:(\d{1,3}) lb )?(\d{1,4}(?:\.\d{1,2})?) oz$/;
 
 const round = (value: number, places: number): number => Math.round(value * 10 ** places) / 10 ** places;
 const decimals = (value: number, places: number): boolean => Math.abs(value - round(value, places)) < 1e-9;
+/** A currency's decimal places from ISO 4217 as the platform knows it: 2 for most, 0 for yen. */
+const minorDigits = (currency: string): number =>
+  new Intl.NumberFormat("en-US", { style: "currency", currency }).resolvedOptions().maximumFractionDigits ?? 2;
 const near = (value: number, target: number): boolean => Math.abs(value - target) <= target * IMPERIAL_TOLERANCE + 1e-9;
 /** On a small bag, a maker's rounding to whole centimetres alone passes 4%: 2.5 in (6.35 cm) printed as 7 cm. */
 const nearSide = (inches: number, cm: number): boolean =>
@@ -1124,8 +1127,13 @@ function buildOf(
     discontinued = { archived, lastSeen: `${day.slice(0, 4)}-${day.slice(4, 6)}-${day.slice(6)}` };
   }
   const price = discontinued ? undefined : (variant.price ?? undefined);
-  if (price && Math.abs(price.amount * 100 - Math.round(price.amount * 100)) > 1e-6) {
-    throw new InputError(`${where}: price.amount has more than two decimals`);
+  // A currency allows only its own decimals, at most two: yen has none, so ¥16,500.5 is a typo, not a price.
+  const places = price ? Math.min(2, minorDigits(price.currency)) : 2;
+  const scaled = (price?.amount ?? 0) * 10 ** places;
+  if (price && Math.abs(scaled - Math.round(scaled)) > 1e-6) {
+    throw new InputError(
+      `${where}: price.amount has ${places === 0 ? `decimals, and ${price.currency} has none` : "more than two decimals"}`,
+    );
   }
   const dims = variant.dims_cm ?? undefined;
   // A value is shown with the latest check that covers it; one that no check from a public source covers is left
@@ -1480,7 +1488,8 @@ const EXPANDED_VIEWS = ["front", "side", "back", "three-quarter", "open"] as con
  * A bag's drawings: its own set, then any set true of one version only (`version`), the bag at the size it expands to
  * (`expanded`) and, for a bag with one version, the bag in each other `state`. Sets are shown beside each other, so with a second one every drawing of the bag must be owned and on file. The bag's two sizes come
  * together or not at all: an outside size needs its drawings, the drawings need the size, and both sizes need the same
- * views, every one of `EXPANDED_VIEWS` among them.
+ * views, every one of `EXPANDED_VIEWS` among them. A state may be the side alone, of the bag opened to a larger volume: those
+ * go from the smallest up, each under its volume, or `Expanded` where the bag has only one.
  */
 function drawingsOf(
   slug: string,
@@ -1495,6 +1504,7 @@ function drawingsOf(
   const lost = sets.size && declared.find((d) => d.permission !== "own" || !drawingFiles.has(d.file));
   if (lost) throw new InputError(`${slug}: ${lost.file} must be owned and on file`);
   const shown = setDrawings(slug, own, drawingFiles);
+  const levels: string[] = [];
   for (const name of sets) {
     const rows = others.filter((d) => setOf(d) === name);
     const [{ version, expanded, state }] = rows as [DrawingRow];
@@ -1508,6 +1518,9 @@ function drawingsOf(
       throw new InputError(`${slug}: a drawing state needs the bag's volume and its size`);
     if (state && new Set(rows.map((d) => (d.view === "open" ? d.file : d.view))).size !== rows.length)
       throw new InputError(`${slug}: a drawing state has a view twice`);
+    // As `loadDrawings` has it: a state whose only view to scale is its side, whatever open views stand beside it.
+    const scaled = rows.filter((d) => d.view !== "open" && d.view !== "packed");
+    if (state && scaled.every((d) => d.view === "side") && scaled.length) levels.push(state);
     if (version && !builds.some((b) => b.slug === version))
       throw new InputError(`${slug}: a drawing names unknown build ${version}`);
     const set = setDrawings(slug, rows, drawingFiles);
@@ -1522,6 +1535,14 @@ function drawingsOf(
   }
   if (sets.size && (!own.length || builds.every((b) => sets.has(b.slug))))
     throw new InputError(`${slug}: the bag's own drawings must be true of at least one version`);
+  if (sets.has("Expanded") && levels.join() !== "Expanded")
+    throw new InputError(`${slug}: only a bag's one expanded side is called Expanded, and several go by their volumes`);
+  const volumes = [builds[0]?.capacityLitres ?? 0, ...levels.map(Number.parseFloat).filter(Number.isFinite)];
+  if (levels.length && volumes.some((litres, i) => i > 0 && litres <= (volumes[i - 1] ?? 0)))
+    throw new InputError(`${slug}: a bag's expanded sides go smallest first, each larger than the bag itself`);
+  const largest = builds[0]?.expandsTo?.litres;
+  if (sets.has("expanded") && levels.some((level) => level === "Expanded" || Number.parseFloat(level) === largest))
+    throw new InputError(`${slug}: the side of the bag at the size it expands to is already drawn with its full set`);
   const grown = builds.some((b) => b.expandsTo?.size);
   if (grown !== sets.has("expanded"))
     throw new InputError(`${slug}: an expanded size and the drawings of it must be given together`);
@@ -1569,7 +1590,7 @@ export function publicExportFrom(
   if (!caps.success) throw new InputError(`catalogue export: ${issues(caps.error, exportCaps)}`);
   const listed = base.listing.flatMap((m) => m.builds);
   if (listed.length > MAX_LISTED_BUILDS) {
-    throw new InputError("catalogue export: listing: more than 1000 builds listed");
+    throw new InputError(`catalogue export: listing: more than ${MAX_LISTED_BUILDS} builds listed`);
   }
   const brands = parseFile(brandsFile, BRANDS_PATH, input.brands, read);
   const materials = parseFile(materialsFile, MATERIALS_PATH, input.materials, read);

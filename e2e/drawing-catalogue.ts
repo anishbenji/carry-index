@@ -111,9 +111,11 @@ export function setDrawings(key: string): PublicModel["drawings"] {
 /** Whether a set is of the bag in another state, whose size no source gives: its panel draws no size line. */
 export const isState = (key: string): boolean => setDrawings(key).some(({ state }) => state !== undefined);
 
-/** The view a set opens with: its front, or a state's ¾ where that is its only drawing. */
-export const firstView = (key: string): "front" | "iso" =>
-  isState(key) && recordedViews(key).join() === "iso" ? "iso" : "front";
+/** The view a set opens with: its front, or a state's ¾ or side where that is its only drawing. */
+export function firstView(key: string): "front" | "side" | "iso" {
+  const [only, ...rest] = isState(key) ? recordedViews(key) : [];
+  return !rest.length && (only === "iso" || only === "side") ? only : "front";
+}
 
 /** The panel a bag's page shows a set in; undefined for a bag with one set, whose panel names no version. */
 export function setPanel(key: string): DrawingPanelSet | undefined {
@@ -224,7 +226,7 @@ export const sizesOf = (models: readonly PublicModel[]) =>
 export const sizeOfSet = (key: string) =>
   sizeOf(key, setPanel(key)?.builds[0] ?? modelSummary(bagOfSet(key)).versions[0]);
 
-/** A height line over the body beside it: a bag wider than tall is drawn by its width, and its line by its height. */
+/** A height line over the front's body: a bag wider than tall is drawn by its width, and its line by its height. */
 export function heightLineShare(key: string, size: { height: number; width: number } | null | undefined): number {
   const aspect = exportedDrawingSets()[key]?.front?.aspect;
   if (!size || !aspect) return 1;

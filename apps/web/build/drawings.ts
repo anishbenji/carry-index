@@ -1,9 +1,18 @@
 import { createHash } from "node:crypto";
 import type { InputReader } from "../../../packages/deploy/src/repo-read.ts";
 import { inputReader, RepoInputError } from "../../../packages/deploy/src/repo-read.ts";
-import { checkDrawnSizes } from "../src/drawing-scale.ts";
+import {
+  bodyMm,
+  checkDrawnSizes,
+  DEPTH_LABEL_PX,
+  drawnSize,
+  LIST_VIEW_WIDTH,
+  PAGE_VIEW_WIDTH,
+  PHONE_VIEW_WIDTH,
+  pageScale,
+} from "../src/drawing-scale.ts";
 import { setKey } from "../src/drawing-sets.ts";
-import type { Body, Drawing, DrawingSet, PageSet, ViewBox } from "../src/drawings.ts";
+import type { Body, Drawing, DrawingSet, PageSet, SizedBag, ViewBox } from "../src/drawings.ts";
 import {
   checkBody,
   checkBodyEdges,
@@ -13,6 +22,7 @@ import {
   OPEN_VIEWS,
   VIEWS,
 } from "../src/drawings.ts";
+import { formatCm } from "../src/listing-view.ts";
 import type { DrawingTables } from "./drawing-tables.ts";
 import type { PreparedRow, PreparedRows } from "./prepared-drawings.ts";
 import { digest, measureMark, PREPARED_ROWS, readRows } from "./prepared-drawings.ts";
@@ -1038,8 +1048,10 @@ const CATALOGUE_VIEW = {
 } as const;
 type CatalogueView = keyof typeof CATALOGUE_VIEW;
 
+type PublicSize = { height: number; width: number; depth?: number };
 type DrawnModel = {
   slug: string;
+  brand?: string;
   drawings: readonly {
     view: string;
     file: string;
@@ -1050,8 +1062,9 @@ type DrawnModel = {
   }[];
   builds?: readonly {
     slug?: string;
-    dimensionsMm: { height: number; width: number } | null;
-    expandsTo?: { size?: { mm: { height: number; width: number } } | undefined } | undefined;
+    dimensionsMm: PublicSize | null;
+    converted?: { dimensions: boolean };
+    expandsTo?: { size?: { mm: PublicSize } | undefined } | undefined;
   }[];
 };
 
@@ -1091,6 +1104,44 @@ function drawnSets(
           : builds.filter((b) => (version ? version === b.slug : !claimed.has(b.slug))),
     };
   });
+}
+
+/**
+ * The sizes of each product whose bags share a class (`product` in `measures.json`, one maker's), under the slug of every
+ * one of them. Throws on a product of one bag, which is how a misspelt one shows too.
+ */
+export function productSizes(
+  catalogue: readonly DrawnModel[],
+  { folders, measures }: DrawingTables,
+): Map<string, readonly SizedBag[]> {
+  const products = new Map<string, { slug: string; product: string; at: string; bag: SizedBag }[]>();
+  // The tables can name more bags than a catalogue of some of them has. The site's own build gives every bag.
+  const partial = new Set<string>();
+  for (const [slug, code] of Object.entries(folders)) {
+    const { product, chosen } = measures[code] ?? {};
+    if (!product) continue;
+    const at = `drawings/${code}/sketch/measures.json: the "product" "${product}"`;
+    if (slug.includes("#")) throw new Error(`${at} belongs in the bag's own set`);
+    if (chosen?.class)
+      throw new Error(`${at} gives the bag the class of its largest size, and "chosen" another: remove one`);
+    const model = catalogue.find((each) => each.slug === slug);
+    if (!model) {
+      partial.add(product);
+      continue;
+    }
+    const key = JSON.stringify([model.brand, product]);
+    const bag = { sizes: (model.builds ?? []).map((build) => build.dimensionsMm), chosen };
+    products.set(key, [...(products.get(key) ?? []), { slug, product, at, bag }]);
+  }
+  const shared = new Map<string, readonly SizedBag[]>();
+  for (const sizes of products.values()) {
+    const [first] = sizes;
+    if (first && sizes.length === 1 && !partial.has(first.product))
+      throw new Error(`${first.at} is on no other bag of its maker: check its spelling, or remove it`);
+    const bags = sizes.map(({ bag }) => bag);
+    for (const { slug } of sizes) shared.set(slug, bags);
+  }
+  return shared;
 }
 
 /**
@@ -1139,6 +1190,7 @@ export function loadDrawings(
   // Without its middles a set's width and depth lines would sit under the sketch, straps and all.
   for (const code of codes)
     if (!measures[code]) throw new Error(`drawings/${code}/sketch/measures.json: there is no such file`);
+  const products = productSizes(catalogue, { folders, measures });
   const sets: Record<string, DrawingSet> = {};
   const states: Record<string, PageSet> = {};
   const pictures = new Map<string, string>();
@@ -1184,13 +1236,13 @@ export function loadDrawings(
     // The bag's own set chooses for all its sets, whichever its page opens on. A state follows its class, not its height.
     const chosen = measures[folders[bag?.slug ?? slug] ?? ""]?.chosen;
     if (approved.has(slug) && absent.includes("front") && !isState)
-      throw new Error(`${code}: only a state of a bag may be a ¾ alone`);
+      throw new Error(`${code}: only a state of a bag may be a ¾ or a side alone`);
     const noSide = absent.includes("side");
     for (const view of absent)
       if (listed.some((d) => d.view === CATALOGUE_VIEW[view]))
         throw new Error(`${code}: ${view} view conflicts with "none" in measures.json`);
     // The export drops missing files. Distinguish that from an unapproved view without reading its contents.
-    const required = noSide ? [...VIEWS, ...EXTRA_VIEWS].filter((view) => !absent.includes(view)) : VIEWS;
+    const required = (noSide ? [...VIEWS, ...EXTRA_VIEWS] : VIEWS).filter((view) => !absent.includes(view));
     if (approved.has(slug)) {
       for (const view of required) {
         if (
@@ -1269,7 +1321,7 @@ export function loadDrawings(
         throw new Error(
           `${folders[bag.slug]}: "chosen" in measures.json has no effect while the bag publishes no size: remove it, or record the bag's dimensions`,
         );
-      const limit = drawingClass(bag?.slug ?? slug, opening, chosen);
+      const limit = drawingClass({ sizes: opening, chosen }, products.get(bag?.slug ?? slug));
       if (limit) set.limit = limit;
       if (chosen?.length && !isState) set.drawnMm = chosen.length;
       if (lengthMm) set.lengthMm = lengthMm;
@@ -1294,6 +1346,24 @@ export function loadDrawings(
           );
         set.iso.body = isoBody;
       }
+      const lying = measured.back?.upright ? measured.back : undefined;
+      if (set.back && lying)
+        try {
+          // The bag's height says nothing of this view, so it is drawn as wide as the front.
+          if (!isWide)
+            throw new Error("a back drawn lying down needs the front's left and right edges in measures.json");
+          // Only the versions that expand are drawn expanded.
+          const sized = listed.some(({ expanded }) => expanded) ? "some" : "every";
+          if (published.length && !published[sized](Boolean))
+            throw new Error("its upright line is the bag's depth, and a version it draws publishes no size");
+          checkBodyEdges(measured.front);
+          checkBodyEdges(lying);
+          const width = (lying.right ?? 0) - (lying.left ?? 0);
+          set.back.scale = (set.back.height * (set.front.aspect ?? 1)) / width;
+          set.back.upright = lying.upright;
+        } catch (error) {
+          throw new Error(`${drawingFile(code, "back")}: ${error instanceof Error ? error.message : String(error)}`);
+        }
       const { front, side: profile, back, iso: perspective, ...extra } = set;
       const drawn: DrawingSet = profile
         ? { front, side: profile, ...(back && { back }), ...(perspective && { iso: perspective }), ...extra }
@@ -1314,7 +1384,61 @@ export function loadDrawings(
     } else if (set.iso) {
       const { front: _front, side: _side, back: _back, iso, ...extra } = set;
       states[slug] = { iso, ...extra };
+    } else if (set.side) {
+      const { front: _front, side, back: _back, iso: _iso, ...extra } = set;
+      states[slug] = { side, ...extra };
     }
+  }
+  for (const { slug, drawings: rows, builds = [], state, bag } of models) {
+    const set = sets[slug];
+    if (state || !set?.back?.upright) continue;
+    // Every version counts as the one the page opens on, since any size of any set can lower the scale they share.
+    const page = pageScale(
+      models
+        .filter((model) => model.bag === bag)
+        .flatMap(({ slug, builds = [] }) =>
+          (builds.length ? builds : [{ dimensionsMm: null }]).map((build) => ({
+            set: sets[slug] ?? states[slug],
+            builds: [build],
+          })),
+        ),
+    );
+    const places: [times: number, widest: number][] = [[page, PAGE_VIEW_WIDTH]];
+    // No list draws the expanded bag.
+    if (!rows.some(({ expanded }) => expanded)) places.push([1, LIST_VIEW_WIDTH]);
+    for (const { dimensionsMm, converted } of builds) {
+      if (!dimensionsMm?.depth) continue;
+      const { depth } = dimensionsMm;
+      const shortest = Math.min(
+        ...places.map(
+          ([times, widest]) =>
+            (Math.round(depth * (drawnSize(set, dimensionsMm, times).pxPerMm ?? 0)) * PHONE_VIEW_WIDTH) / widest,
+        ),
+      );
+      const label = formatCm(depth, converted?.dimensions ?? false);
+      const needed = DEPTH_LABEL_PX[label.includes(".") ? "decimal" : "whole"];
+      // The label would stretch its line past the depth it states.
+      if (shortest < needed)
+        throw new Error(
+          `${drawingFile(folders[slug] ?? "", "back")}: a phone draws its ${label} depth ${Math.floor(shortest)} px long, under the ${needed} px its label needs: leave the back out`,
+        );
+    }
+  }
+  // Opening its zips makes a bag deeper and no taller, so an expanded side stands as tall as the bag's own. A state is one
+  // where its side is its only view to scale, as `drawingsOf` in the export has it.
+  for (const [key, state] of Object.entries(states)) {
+    if (state.front || !state.side) continue;
+    const slug = bags.get(key)?.slug ?? "";
+    const own = sets[slug];
+    if (!own?.side) throw new Error(`${folders[key]}: an expanded side needs the bag's own side beside it`);
+    const size = sizes.get(slug)?.find(Boolean);
+    if (!size) continue;
+    const height = bodyMm(own, size);
+    if (state.lengthMm !== Math.round(height))
+      throw new Error(
+        `${folders[key]}: the "length" in measures.json must be ${Math.round(height)}, the height in mm the bag's own side is drawn at`,
+      );
+    state.lengthMm = height;
   }
   return { sets, states, files, sources: [...sources], pictures };
 }

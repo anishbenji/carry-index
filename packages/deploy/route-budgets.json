@@ -15,6 +15,7 @@
         "pouches.html",
         "totes.html",
         "duffels.html",
+        "messengers.html",
         "backpacks.html",
         "backpacks/uhmwpe.html",
         "backpacks/nylon.html",
@@ -32,7 +33,8 @@
         "slings/page/*.html",
         "pouches/page/*.html",
         "totes/page/*.html",
-        "duffels/page/*.html"
+        "duffels/page/*.html",
+        "messengers/page/*.html"
       ],
       "html": "39999 B",
       "failAt": 1,
@@ -53,7 +55,8 @@
         "slings/compare.html",
         "pouches/compare.html",
         "totes/compare.html",
-        "duffels/compare.html"
+        "duffels/compare.html",
+        "messengers/compare.html"
       ],
       "html": "39999 B",
       "failAt": 1,
@@ -85,8 +88,8 @@
       "javascript": { "limit": "8 kB", "counts": "widget-code-included" }
     },
     "learn": {
-      "description": "Learn note, glossary and hubs (/fabrics, /fabrics/<id>, /glossary, /learn)",
-      "pages": ["fabrics.html", "fabrics/*.html", "glossary.html", "learn.html"],
+      "description": "Learn note, glossary and hubs (/fabrics, /fabrics/<id>, a makers' page's numbered pages, /glossary, /learn)",
+      "pages": ["fabrics.html", "fabrics/*.html", "fabrics/*-makers/page/*.html", "glossary.html", "learn.html"],
       "html": "18 kB",
       "failAt": 1,
       "javascript": { "limit": "8 kB", "counts": "widget-code-included" }

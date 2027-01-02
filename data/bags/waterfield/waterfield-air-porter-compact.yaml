@@ -22,6 +22,18 @@ model:
       shows_variant: null
       credit: Carry Journal
       permission: own
+    - file: drawings/waterfield-air-porter-compact/sketch/waterfield-air-porter-compact-sketch-side.svg
+      kind: drawing
+      view: side
+      shows_variant: null
+      credit: Carry Journal
+      permission: own
+    - file: drawings/waterfield-air-porter-compact/sketch/waterfield-air-porter-compact-sketch-back.svg
+      kind: drawing
+      view: back
+      shows_variant: null
+      credit: Carry Journal
+      permission: own
     - file: drawings/waterfield-air-porter-compact/sketch/waterfield-air-porter-compact-sketch-iso.svg
       kind: drawing
       view: three-quarter
@@ -32,6 +44,13 @@ model:
       kind: drawing
       view: open
       label: Main compartment
+      shows_variant: null
+      credit: Carry Journal
+      permission: own
+    - file: drawings/waterfield-air-porter-compact/sketch/waterfield-air-porter-compact-sketch-open-2.svg
+      kind: drawing
+      view: open
+      label: Laptop side
       shows_variant: null
       credit: Carry Journal
       permission: own
@@ -60,12 +79,12 @@ variants:
     dims_cm:
       h: 26
       w: 40.6
-      d: 15
+      d: 14
     as_written:
       weight: EcoPak® 2 lbs / 907 gm
       volume: 14.8 liters
-      dims: 16" (l) x 5.5" (w) x 10.25” (h), 406 (l) x 150 (w) x 260 (h) mm (waterfield-air-porter-compact); 16 x 10.25 x
-        5.5 inches (prnewswire-waterfield-air-porter)
+      dims: 16" (l) x 5.5" (w) x 10.25” (h), 406 x 150 x 260 mm (l x w x h) (waterfield-air-porter-compact); 16 x 10.25
+        x 5.5 inches (prnewswire-waterfield-air-porter)
       laptop: 16" MacBook Pro
     units:
       weight:
@@ -80,22 +99,20 @@ variants:
           cm:
             - 26
             - 40.6
-            - 15
-          from: maker
-        imperial:
-          in:
-            - 10.2
-            - 16.0
-            - 5.9
+            - 14
           from: converted
-        maker_prints:
+        imperial:
           in:
             - 10.25
             - 16
             - 5.5
-          source: prnewswire-waterfield-air-porter
-    laptop:
-      max_in: 16
+          from: maker
+        maker_prints:
+          cm:
+            - 26
+            - 40.6
+            - 15
+          source: waterfield-air-porter-compact
     price:
       amount: 429
       currency: USD
@@ -105,6 +122,12 @@ variants:
       - name: ECOPAK Black + Black Leather
     made_in: USA
     checks:
+      - date: '2027-01-01'
+        source: prnewswire-waterfield-air-porter
+        basis: page
+        method: The maker’s launch release
+        fields:
+          - dims_cm
       - date: '2027-01-01'
         source: waterfield-air-porter-compact
         basis: page
@@ -117,16 +140,9 @@ variants:
           - dims_cm
           - price
           - colourways
-          - laptop
           - made_in
-        note: The maker prints 150 mm and 5.5 in for the depth, and its launch release prints 5.5 in too; they differ by 7%,
-          so the metric figure is used. The page says 14.7 oz canvas in one place and 15 oz in another.
-      - date: '2027-01-01'
-        source: prnewswire-waterfield-air-porter
-        basis: page
-        method: The maker’s launch release
-        fields:
-          - dims_cm
+        note: The maker prints 5.5 in and 150 mm for the depth, 7% apart. Its March 2026 launch release for the refreshed
+          Compact also gives 5.5 in, so the inches are used.
     card:
       opens: null
       laptop_access:
@@ -135,7 +151,14 @@ variants:
         source: waterfield-air-porter-compact
         read: '2027-01-01'
         quote: Tech compartment has a padded laptop and tablet compartment, and pockets for accessories.
-      laptop_fits: null
+      laptop_fits:
+        value:
+          inches: 16
+          device: MacBook Pro
+        basis: page
+        source: waterfield-air-porter-compact
+        read: '2027-01-01'
+        quote: 16" MacBook Pro
       zips:
         - words: Splash-proof YKK zips
           basis: page
@@ -178,12 +201,12 @@ variants:
     dims_cm:
       h: 26
       w: 40.6
-      d: 15
+      d: 14
     as_written:
       weight: Canvas 3.2 lbs / 1452 gm
       volume: 14.8 liters
-      dims: 16" (l) x 5.5" (w) x 10.25” (h), 406 (l) x 150 (w) x 260 (h) mm (waterfield-air-porter-compact); 16 x 10.25 x
-        5.5 inches (prnewswire-waterfield-air-porter)
+      dims: 16" (l) x 5.5" (w) x 10.25” (h), 406 x 150 x 260 mm (l x w x h) (waterfield-air-porter-compact); 16 x 10.25
+        x 5.5 inches (prnewswire-waterfield-air-porter)
       laptop: 16" MacBook Pro
     units:
       weight:
@@ -198,22 +221,20 @@ variants:
           cm:
             - 26
             - 40.6
-            - 15
-          from: maker
-        imperial:
-          in:
-            - 10.2
-            - 16.0
-            - 5.9
+            - 14
           from: converted
-        maker_prints:
+        imperial:
           in:
             - 10.25
             - 16
             - 5.5
-          source: prnewswire-waterfield-air-porter
-    laptop:
-      max_in: 16
+          from: maker
+        maker_prints:
+          cm:
+            - 26
+            - 40.6
+            - 15
+          source: waterfield-air-porter-compact
     price:
       amount: 429
       currency: USD
@@ -222,6 +243,12 @@ variants:
       - name: Waxed Canvas + Chocolate Leather
     made_in: USA
     checks:
+      - date: '2027-01-01'
+        source: prnewswire-waterfield-air-porter
+        basis: page
+        method: The maker’s launch release
+        fields:
+          - dims_cm
       - date: '2027-01-01'
         source: waterfield-air-porter-compact
         basis: page
@@ -234,16 +261,10 @@ variants:
           - dims_cm
           - price
           - colourways
-          - laptop
           - made_in
-        note: The maker prints 150 mm and 5.5 in for the depth, and its launch release prints 5.5 in too; they differ by 7%,
-          so the metric figure is used. The page says 14.7 oz canvas in one place and 15 oz in another.
-      - date: '2027-01-01'
-        source: prnewswire-waterfield-air-porter
-        basis: page
-        method: The maker’s launch release
-        fields:
-          - dims_cm
+        note: The maker prints 5.5 in and 150 mm for the depth, 7% apart. Its March 2026 launch release for the refreshed
+          Compact also gives 5.5 in, so the inches are used.
+          The page says 14.7 oz canvas in one place and 15 oz in another.
     card:
       opens: null
       laptop_access:
@@ -252,7 +273,14 @@ variants:
         source: waterfield-air-porter-compact
         read: '2027-01-01'
         quote: Tech compartment has a padded laptop and tablet compartment, and pockets for accessories.
-      laptop_fits: null
+      laptop_fits:
+        value:
+          inches: 16
+          device: MacBook Pro
+        basis: page
+        source: waterfield-air-porter-compact
+        read: '2027-01-01'
+        quote: 16" MacBook Pro
       zips:
         - words: Splash-proof YKK zips
           basis: page
@@ -295,12 +323,12 @@ variants:
     dims_cm:
       h: 26
       w: 40.6
-      d: 15
+      d: 14
     as_written:
       weight: Ballistic 2.4 lbs / 1089 gm
       volume: 14.8 liters
-      dims: 16" (l) x 5.5" (w) x 10.25” (h), 406 (l) x 150 (w) x 260 (h) mm (waterfield-air-porter-compact); 16 x 10.25 x
-        5.5 inches (prnewswire-waterfield-air-porter)
+      dims: 16" (l) x 5.5" (w) x 10.25” (h), 406 x 150 x 260 mm (l x w x h) (waterfield-air-porter-compact); 16 x 10.25
+        x 5.5 inches (prnewswire-waterfield-air-porter)
       laptop: 16" MacBook Pro
     units:
       weight:
@@ -315,22 +343,20 @@ variants:
           cm:
             - 26
             - 40.6
-            - 15
-          from: maker
-        imperial:
-          in:
-            - 10.2
-            - 16.0
-            - 5.9
+            - 14
           from: converted
-        maker_prints:
+        imperial:
           in:
             - 10.25
             - 16
             - 5.5
-          source: prnewswire-waterfield-air-porter
-    laptop:
-      max_in: 16
+          from: maker
+        maker_prints:
+          cm:
+            - 26
+            - 40.6
+            - 15
+          source: waterfield-air-porter-compact
     price:
       amount: 429
       currency: USD
@@ -339,6 +365,12 @@ variants:
       - name: Ballistic Nylon + Chocolate Leather
     made_in: USA
     checks:
+      - date: '2027-01-01'
+        source: prnewswire-waterfield-air-porter
+        basis: page
+        method: The maker’s launch release
+        fields:
+          - dims_cm
       - date: '2027-01-01'
         source: waterfield-air-porter-compact
         basis: page
@@ -351,16 +383,9 @@ variants:
           - dims_cm
           - price
           - colourways
-          - laptop
           - made_in
-        note: The maker prints 150 mm and 5.5 in for the depth, and its launch release prints 5.5 in too; they differ by 7%,
-          so the metric figure is used. The page says 14.7 oz canvas in one place and 15 oz in another.
-      - date: '2027-01-01'
-        source: prnewswire-waterfield-air-porter
-        basis: page
-        method: The maker’s launch release
-        fields:
-          - dims_cm
+        note: The maker prints 5.5 in and 150 mm for the depth, 7% apart. Its March 2026 launch release for the refreshed
+          Compact also gives 5.5 in, so the inches are used.
     card:
       opens: null
       laptop_access:
@@ -369,7 +394,14 @@ variants:
         source: waterfield-air-porter-compact
         read: '2027-01-01'
         quote: Tech compartment has a padded laptop and tablet compartment, and pockets for accessories.
-      laptop_fits: null
+      laptop_fits:
+        value:
+          inches: 16
+          device: MacBook Pro
+        basis: page
+        source: waterfield-air-porter-compact
+        read: '2027-01-01'
+        quote: 16" MacBook Pro
       zips:
         - words: Splash-proof YKK zips
           basis: page
@@ -399,7 +431,7 @@ features:
   - id: waterfield-air-porter-compact-feature-1
     text: The bottle pockets at both ends snap open, and fold flat when they’re empty.
     scope: design
-    status: draft
+    status: approved
     sources:
       - waterfield-air-porter-compact
     applies_to:
@@ -409,7 +441,7 @@ features:
   - id: waterfield-air-porter-compact-feature-2
     text: The front pocket blocks RFID scanning of your wallet and passport.
     scope: design
-    status: draft
+    status: approved
     sources:
       - waterfield-air-porter-compact
     applies_to:
@@ -419,7 +451,7 @@ features:
   - id: waterfield-air-porter-compact-feature-3
     text: There’s a hidden pocket for an AirTag.
     scope: design
-    status: draft
+    status: approved
     sources:
       - waterfield-air-porter-compact
     applies_to:
@@ -439,7 +471,7 @@ claims:
     observed_on: []
     from_build:
       label: From a review of an earlier, smaller version
-    status: draft
+    status: approved
     source_notes:
       - source: detail-oriented-traveler-waterfield-air-porter
         version: An earlier, smaller bag in waxed canvas

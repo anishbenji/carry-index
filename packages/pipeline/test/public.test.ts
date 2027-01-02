@@ -7,6 +7,7 @@ import type { DrawingInputs, PublicBuild } from "@cj/schema";
 import { publicCatalogueSchema } from "@cj/schema";
 import { describe, expect, it } from "vitest";
 import { parse as parseYaml } from "yaml";
+import { z } from "zod";
 import { RepoInputError } from "../../deploy/src/repo-read.ts";
 import { PUBLIC_URL_PATTERN } from "../../schema/src/public-url.ts";
 import { byCodeUnit } from "../src/catalogue.ts";
@@ -17,6 +18,7 @@ import {
   EDITORIAL_SENTENCES,
   gramsPerLitre,
   hasEmail,
+  MAX_LISTED_BUILDS,
   publicExportFrom,
   readPublicExport,
   withheldSentences,
@@ -593,6 +595,35 @@ it("exports the drawings of a bag's other states, each under its own caption, on
   }
 });
 
+it("exports the sides of a bag's expansion levels, smallest first, and calls only a lone one Expanded", () => {
+  const heavyFrom = MODEL.indexOf("- id: example-pack-30l-heavy");
+  const nylonFrom = MODEL.indexOf("- id: example-pack-30l-nylon");
+  const one = (MODEL.slice(0, heavyFrom) + MODEL.slice(nylonFrom))
+    .replace(/^features:[\s\S]*/m, "")
+    .replace("    permission: none", "    permission: own");
+  const captions = (...sides: [code: string, state: string, views?: string[]][]) => {
+    const rows = sides.map(([code, state, views = ["side"]]) => drawingSet(code, `state: ${state}`, views)).join("");
+    const { models } = exported(input({ drawings: SET_FILES }, [one.replace("  photos:", `${rows}  photos:`)]));
+    return models[0]?.drawings.flatMap(({ state, view }) => (state ? [`${state} ${view}`] : []));
+  };
+  expect(captions(["large", "Expanded"])).toEqual(["Expanded side"]);
+  // Only one of its several levels can be drawn, so it keeps its volume.
+  expect(captions(["large", "46 L"])).toEqual(["46 L side"]);
+  expect(captions(["large", "38 L"], ["heavy", "46 L"])).toEqual(["38 L side", "46 L side"]);
+  expect(captions(["large", "Expanded"], ["heavy", "Backpack", ["front", "side"]])).toHaveLength(3);
+  // A set with more views than its side is not one of the levels.
+  expect(captions(["large", "38 L"], ["heavy", "24 L", ["three-quarter"]])).toHaveLength(2);
+  expect(() => captions(["large", "46 L"], ["heavy", "38 L"])).toThrow(/smallest first/);
+  for (const volume of ["30 L", "24 L"]) expect(() => captions(["large", volume]), volume).toThrow(/smallest first/);
+  // An open view beside the side doesn't take it out of the levels.
+  expect(captions(["large", "38 L", ["side", "open"]])).toEqual(["38 L side", "38 L open"]);
+  expect(() => captions(["large", "24 L", ["side", "open"]])).toThrow(/smallest first/);
+  expect(() => captions(["large", "46 L", ["side", "open"]], ["heavy", "38 L"])).toThrow(/smallest first/);
+  expect(captions(["large", "Expanded", ["side", "open"]])).toHaveLength(2);
+  expect(() => captions(["large", "Expanded"], ["heavy", "46 L"])).toThrow(/Expanded/);
+  expect(() => captions(["large", "Expanded", ["front", "side"]])).toThrow(/Expanded/);
+});
+
 it.each([
   "Order EX-1042",
   "Example Person",
@@ -605,6 +636,7 @@ it.each([
   "46L",
   "BACKPACK",
   "backpack",
+  "expanded",
   "Backpack ",
   "",
 ])("refuses the drawing state %j, a volume or a listed word being the only ones, and does not repeat it", (caption) => {
@@ -675,6 +707,21 @@ it("exports the size a bag expands to only whole: its size, its check and its dr
     [{ text: MODEL }, /one version/],
   ] as const)
     expect(() => model(parts)).toThrow(reason);
+  const side = (state: string) => drawingSet("heavy", `state: ${state}`, ["side"]);
+  // Beside the full set, a lone side only of another level. That may be a larger one, whose size its maker doesn't give.
+  for (const state of ["38 L", "46 L"])
+    expect(
+      model({ rows: large() + side(state) })?.drawings.filter((d) => d.state),
+      state,
+    ).toHaveLength(1);
+  for (const [state, reason] of [
+    ["45 L", /already drawn/],
+    ["Expanded", /already drawn/],
+  ] as const)
+    expect(() => model({ rows: large() + side(state) }), state).toThrow(reason);
+  const unsized = { size: "  expands_to_l: 45\n", check: check.replace(", expands_to_dims_cm", "") };
+  for (const state of ["38 L", "45 L", "46 L", "Expanded"])
+    expect(() => model({ ...unsized, rows: side(state) }), state).not.toThrow();
   for (const lost of EVERY_VIEW) {
     const rest = EVERY_VIEW.filter((view) => view !== lost);
     // The same view missing from both sizes, then from one of them.
@@ -2629,6 +2676,44 @@ describe("publicExportFrom: a list price only from the newest price check, a mak
     });
   });
 
+  it.each([
+    ["MYR", 549, 4.5],
+    ["JPY", 16500, 150],
+    ["EUR", 240, 0.9],
+    ["GBP", 185, 0.8],
+  ])("publishes a %s price as the maker lists it, with its dated rate", (currency, amount, perUsd) => {
+    const priced = MODEL.replace("amount: 249.99", `amount: ${amount}`).replace(
+      "currency: USD",
+      `currency: ${currency}`,
+    );
+    const rate = { perUsd, date: "2026-12-24" };
+    const rates = JSON.stringify({ [currency]: { ...rate, source: "https://example.com/rates" } });
+    expect(exported(input({ rates }, [priced])).models[0]?.builds[0]?.listPrice).toEqual({ amount, currency, rate });
+  });
+
+  it("refuses a yen price with decimals, as yen has none", () => {
+    const yen = MODEL.replace("amount: 249.99", "amount: 16500.5").replace("currency: USD", "currency: JPY");
+    const rates = JSON.stringify({ JPY: { perUsd: 150, date: "2026-12-24", source: "https://example.com/rates" } });
+    expect(() => exported(input({ rates }, [yen]))).toThrow("price.amount has decimals, and JPY has none");
+  });
+
+  it("publishes a yen price of seven digits but still refuses no yen, fewer than none and part yen", () => {
+    const rates = JSON.stringify({ JPY: { perUsd: 150, date: "2026-12-24", source: "https://example.com/rates" } });
+    const yen = (amount: string) =>
+      input({ rates }, [
+        MODEL.replace("amount: 249.99", `amount: ${amount}`).replace("currency: USD", "currency: JPY"),
+      ]);
+    expect(exported(yen("1250000")).models[0]?.builds[0]?.listPrice?.amount).toBe(1_250_000);
+    for (const amount of ["0", "-16500", "1250000.5"]) expect(() => exported(yen(amount))).toThrow("price");
+  });
+
+  it("refuses a currency outside the list, as a price and as a rate", () => {
+    const rate = { perUsd: 0.8, date: "2026-12-24", source: "https://example.com/rates" };
+    const franc = input({}, [MODEL.replace("currency: USD", "currency: CHF")]);
+    expect(() => exported(franc)).toThrow("missing exchange rate for CHF");
+    expect(() => exported({ ...franc, rates: JSON.stringify({ CHF: rate }) })).toThrow("exchange-rates.yaml");
+  });
+
   it("publishes the price with its source when the newest price check is the maker's page", () => {
     const { build, catalogue } = run(withChecks(priceCheck("2026-11-20", "maker-uk-pack-30l-light")));
     expect(build?.listPrice).toEqual({ amount: 249.99, currency: "USD" });
@@ -3209,8 +3294,19 @@ describe("a build's names are bounded before any text check runs (35 r9, P2)", (
 });
 
 describe("the final catalogue check reports like every other (35 r9, P1)", () => {
-  it("names the field and the issue code, not Zod's message, for a catalogue over its size", () => {
-    const many = Array.from({ length: 501 }, (_, i) => SECOND.replaceAll("another-bag-20l", `synthetic-bag-${i}`));
+  const maxModels = z.toJSONSchema(publicCatalogueSchema.shape.models).maxItems;
+  if (maxModels === undefined) throw new Error("expected a model limit");
+  const modelsWith = (count: number) =>
+    Array.from({ length: count }, (_, i) => SECOND.replaceAll("another-bag-20l", `synthetic-bag-${i}`));
+
+  it("exports every model and listing entry at the model limit", () => {
+    const result = publicExportFrom(input({}, modelsWith(maxModels)));
+    expect(result.models).toHaveLength(maxModels);
+    expect(result.listing).toHaveLength(maxModels);
+  });
+
+  it("names the field and the issue code, not Zod's message, for a catalogue one model over its size", () => {
+    const many = modelsWith(maxModels + 1);
     let error: unknown;
     try {
       publicExportFrom(input({}, many));
@@ -3224,25 +3320,38 @@ describe("the final catalogue check reports like every other (35 r9, P1)", () =>
 });
 
 describe("the export's list caps are checked before any build is exported (35 r14, P3)", () => {
-  const modelWith = (id: string, count: number) =>
+  const maxBuildsPerModel = z.toJSONSchema(publicCatalogueSchema.shape.models.element.shape.builds).maxItems;
+  if (maxBuildsPerModel === undefined) throw new Error("expected a limit on versions per model");
+
+  const modelWith = (id: string, count: number, price = "1.005") =>
     [
       `model:\n  id: ${id}\n  brand: second-maker\n  label: Bag ${id}\n  category: backpack\n  carry_modes: [hand]\n  build_class: structured\nvariants:\n`,
       ...Array.from(
         { length: count },
         (_, i) =>
-          `- id: ${id}-b${i}\n  name: Build ${i}\n  fabric:\n    shell: [test-200b]\n  volume_l: 20\n  weight_g: ${1000 + i}\n` +
+          `- id: ${id}-b${i}\n  name: Build ${i}\n  short_name: Version ${i}\n  fabric:\n    shell: [test-200b]\n  volume_l: 20\n  weight_g: ${1000 + i}\n` +
           `${EMPTY_CARD_YAML}\n` +
-          (i === 0 ? "  price:\n    amount: 1.005\n    currency: USD\n" : ""),
+          (i === 0 ? `  price:\n    amount: ${price}\n    currency: USD\n` : ""),
       ),
     ].join("");
 
+  const listingWith = (count: number, price?: string) =>
+    Array.from({ length: Math.ceil(count / maxBuildsPerModel) }, (_, i) =>
+      modelWith(`bag-${i}`, Math.min(maxBuildsPerModel, count - i * maxBuildsPerModel), price),
+    );
+
   it("stops a model with more builds than a model may have, naming the list, before the builds are read", () => {
-    const message = errorOf(() => publicExportFrom(input({}, [modelWith("big-bag", 21)])));
+    const message = errorOf(() => publicExportFrom(input({}, [modelWith("big-bag", maxBuildsPerModel + 1)])));
     expect(message).toBe("catalogue export: models.0.builds: too_big; listing.0.builds: too_big");
   });
 
-  it("stops a listing with more than 1000 builds before exporting them", () => {
-    const models = Array.from({ length: 51 }, (_, i) => modelWith(`bag-${i}`, 20));
+  it("exports every listed build at the limit", () => {
+    const result = publicExportFrom(input({}, listingWith(MAX_LISTED_BUILDS, "1.01")));
+    expect(result.listing.flatMap((model) => model.builds)).toHaveLength(MAX_LISTED_BUILDS);
+  });
+
+  it("stops a listing one build over the limit before exporting any builds", () => {
+    const models = listingWith(MAX_LISTED_BUILDS + 1);
     const error = (() => {
       try {
         publicExportFrom(input({}, models));
@@ -3252,7 +3361,7 @@ describe("the export's list caps are checked before any build is exported (35 r1
       throw new Error("expected a failure");
     })();
     expect(error.name).toBe("InputError");
-    expect(error.message).toBe("catalogue export: listing: more than 1000 builds listed");
+    expect(error.message).toBe(`catalogue export: listing: more than ${MAX_LISTED_BUILDS} builds listed`);
   }, 60_000);
 });
 

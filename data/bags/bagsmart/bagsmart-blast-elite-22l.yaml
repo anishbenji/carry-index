@@ -146,7 +146,7 @@ features:
   - id: bagsmart-blast-elite-22l-feature-1
     text: The laptop compartment has a lockable zip.
     scope: design
-    status: draft
+    status: approved
     sources:
       - bagsmart-blast-elite-22l
     applies_to:
@@ -154,7 +154,7 @@ features:
   - id: bagsmart-blast-elite-22l-feature-2
     text: One pocket blocks RFID scanning.
     scope: design
-    status: draft
+    status: approved
     sources:
       - bagsmart-blast-elite-22l
     applies_to:
@@ -171,10 +171,10 @@ claims:
       - veganderlust-bagsmart-blast-elite-22l
     observed_on:
       - bagsmart-blast-elite-22l-ripstop-nylon
-    status: draft
+    status: approved
     source_notes:
       - source: veganderlust-bagsmart-blast-elite-22l
-        version: null
+        version: 22 L sample supplied by BAGSMART
         about: The brand sent the bag. Affiliate links.
     evidence:
       status: supported
@@ -192,10 +192,10 @@ claims:
       - veganderlust-bagsmart-blast-elite-22l
     observed_on:
       - bagsmart-blast-elite-22l-ripstop-nylon
-    status: draft
+    status: approved
     source_notes:
       - source: veganderlust-bagsmart-blast-elite-22l
-        version: null
+        version: 22 L sample supplied by BAGSMART
         about: The brand sent the bag. Affiliate links.
     evidence:
       status: supported
@@ -213,10 +213,10 @@ claims:
       - veganderlust-bagsmart-blast-elite-22l
     observed_on:
       - bagsmart-blast-elite-22l-ripstop-nylon
-    status: draft
+    status: approved
     source_notes:
       - source: veganderlust-bagsmart-blast-elite-22l
-        version: null
+        version: 22 L sample supplied by BAGSMART
         about: The brand sent the bag. Affiliate links.
     evidence:
       status: supported

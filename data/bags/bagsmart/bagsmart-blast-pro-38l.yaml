@@ -47,7 +47,7 @@ model:
   photos: []
   reviews: []
   pitch:
-    text: A travel backpack that expands from a personal item to a full carry-on.
+    text: A travel backpack that fits under the seat on some flights and expands when you need more room.
     basis: ours
     decided: '2027-01-01'
     source: bagsmart-blast-pro-38l
@@ -258,26 +258,22 @@ claims:
     kind: pro
     text: It’s very good value for a full-featured travel backpack.
     voice: reviewers
-    support: two reviews of gifted bags
+    support: one review of a gifted bag
     scope: design
     basis: review
     sources:
-      - natetested-bagsmart-blast-pro-38l
       - ally-travels-bagsmart-blast-pro-38l
     observed_on:
       - bagsmart-blast-pro-38l-diamond-ripstop
     status: approved
     source_notes:
-      - source: natetested-bagsmart-blast-pro-38l
-        version: null
-        about: The brand sent the bag, in a kit with its 43L roller. Affiliate links and a discount code.
       - source: ally-travels-bagsmart-blast-pro-38l
         version: null
         about: The bag was a gift. Affiliate links.
     evidence:
       status: supported
-      note: 'Both call it a budget choice with plenty of compartments. NateTested judges it together with the 43L roller from
-        the same kit, and its score is for the roller. EFTM disagrees on price: it says the bag is not cheap.'
+      note: 'Ally Travels calls it budget-friendly. NateTested calls the whole kit, with the 43L roller, one of the best budget
+        set-ups, so it isn’t counted for the backpack alone. EFTM disagrees on price: it says the bag is not cheap.'
       checked: '2027-01-01'
       method: Exact wording matched against the text saved on 1 Jan 2027.
   - id: bagsmart-blast-pro-38l-con-1

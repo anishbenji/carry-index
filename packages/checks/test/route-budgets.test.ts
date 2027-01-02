@@ -192,6 +192,18 @@ describe("evaluateRouteBudgets", () => {
     expect(gone.lines.join("\n")).toContain("/assets/main-AbCd.js, is not in the built site: FAIL");
   });
 
+  it("holds a makers' page and its numbered pages to one limit, and knows no numbered page of another fabric page", () => {
+    const makers = ["fabrics/example-makers.html", "fabrics/example-makers/page/2.html"];
+    const parsed = parseRouteBudgets(REAL);
+    if (!parsed.ok) throw new Error(parsed.problems.join("\n"));
+    const { budgets } = parsed;
+    const { types, problems } = matchRouteTypes(makers, budgets);
+    expect(problems).toEqual([]);
+    expect(makers.map((file) => types.get(file))).toEqual(["learn", "learn"]);
+    expect(budgets.routeTypes.learn?.html).toBe(18_000);
+    expect(matchRouteTypes(["fabrics/example/page/2.html"], budgets).problems).toHaveLength(1);
+  });
+
   it("fails a per-file cap that matches no file", () => {
     const result = evaluateRouteBudgets(site({ "about.html": page("x") }));
     expect(result.ok).toBe(false);
@@ -548,10 +560,13 @@ describe("matchRouteTypes", () => {
       "pouches/compare.html",
       "totes.html",
       "duffels.html",
+      "messengers.html",
       "totes/page/2.html",
       "duffels/page/2.html",
+      "messengers/page/2.html",
       "totes/compare.html",
       "duffels/compare.html",
+      "messengers/compare.html",
       "slings.html",
       "backpacks.html",
       "backpacks/uhmwpe.html",
@@ -587,10 +602,13 @@ describe("matchRouteTypes", () => {
       "pouches/compare.html": "backpack-comparison",
       "totes.html": "backpacks",
       "duffels.html": "backpacks",
+      "messengers.html": "backpacks",
       "totes/page/2.html": "backpacks",
       "duffels/page/2.html": "backpacks",
+      "messengers/page/2.html": "backpacks",
       "totes/compare.html": "backpack-comparison",
       "duffels/compare.html": "backpack-comparison",
+      "messengers/compare.html": "backpack-comparison",
       "backpacks/compare.html": "backpack-comparison",
       "backpacks/uhmwpe/page/2.html": "backpacks",
       "backpacks/uhmwpe/compare.html": "backpack-comparison",
@@ -952,6 +970,17 @@ describe("the chart's popup and its details file", () => {
     expect(size.brotli).toBeGreaterThan(0);
   });
 
+  it("holds the code that places names to a limit of its own, unless the page or the script's first load names it", () => {
+    const names = "assets/names-12345678.js",
+      later = `${onDemand};import("./names-12345678.js")`;
+    const files = { [script]: later, [names]: "go()" };
+    expect(measure(chart(), files)).toEqual({ size: { gzip: 0, brotli: 0 }, files: [], problems: [] });
+    expect(measure(chart(), { ...files, [names]: `go([${large}])` }).problems).toEqual([`${names} exceeds 3000 B`]);
+    expect(measure(`${chart()}<script src="/${names}"></script>`, files).files).toEqual([names]);
+    expect(measure(chart(), { ...files, [script]: `import "./names-12345678.js";${later}` }).files).toEqual([names]);
+    expect(measure(chart(), { [script]: later }).problems).toEqual([`missing weight chart asset ${names}`]);
+  });
+
   it("counts every other script the chart or the popup loads", () => {
     const second = "assets/popup-87654321.js",
       other = "assets/helper-12345678.js";
@@ -1095,6 +1124,7 @@ describe("the airline summary's address on <main>", () => {
       "pouches.html",
       "totes.html",
       "duffels.html",
+      "messengers.html",
     ];
     const others = ["index.html", "about.html", "404.html", "bags.html", "fabrics/x.html", "backpacks/compare.html"];
     const { types } = matchRouteTypes([...reading, ...others], parsed.budgets);

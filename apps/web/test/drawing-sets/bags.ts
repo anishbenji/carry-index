@@ -5,7 +5,9 @@ import { PHOTO } from "../photo-fixture.ts";
 /*
  * Made-up bags for the two cases one drawing set cannot show: a limited version with a mark of its own (the pouches, one
  * without photos whose limited version is drawn by its front alone), and one version that rolls open to a larger size
- * (the packs). The duffel adds states: a larger volume drawn by its ¾ alone, and the bag worn on the back. No real bag, figure or drawing is copied.
+ * (the packs). The duffel adds states: a larger volume drawn by its ¾ alone, and the bag worn on the back. The zip pack
+ * adds the side alone at each volume its zips open to. The flat duffel has its straps on its base, so its back is drawn
+ * lying down. No real bag, figure or drawing is copied.
  */
 
 type Size = readonly [height: number, width: number, depth: number];
@@ -22,8 +24,15 @@ const inches = ([height, width, depth]: Size) => ({
 const [, single] = CATALOGUE.models as [PublicModel, PublicModel];
 const [plain] = single.builds as [PublicBuild];
 
+interface MadeUpSet {
+  code: string;
+  size: Size;
+  views?: readonly (typeof VIEWS)[number][];
+  /** Its back is drawn lying down, in units of its own. */
+  lying?: true;
+}
 /** Each drawing set, by its key (`setKey`): its folder, the size it is drawn at and, when not all, its views. */
-export const SETS: Readonly<Record<string, { code: string; size: Size; views?: readonly (typeof VIEWS)[number][] }>> = {
+export const SETS: Readonly<Record<string, MadeUpSet>> = {
   "example-edition-pouch": { code: "example-pouch", size: [150, 220, 50] },
   "example-edition-pouch#example-edition-pouch-white": { code: "example-pouch-white", size: [150, 220, 50] },
   "example-front-pouch": { code: "example-front", size: [150, 220, 50] },
@@ -44,9 +53,21 @@ export const SETS: Readonly<Record<string, { code: string; size: Size; views?: r
     size: [560, 250, 510],
     views: ["front", "side", "back", "three-quarter"],
   },
+  "example-flat-duffel": { code: "example-flat", size: [300, 600, 280], lying: true },
+  "example-zip-pack": { code: "example-zip", size: [500, 330, 180] },
+  "example-zip-pack#38 L": { code: "example-zip-38l", size: [500, 330, 230], views: ["side"] },
+  "example-zip-pack#46 L": { code: "example-zip-46l", size: [500, 330, 280], views: ["side"] },
+  // Not one of the bag's own rows: a level with an open view beside its side.
+  "example-zip-pack#52 L": { code: "example-zip-52l", size: [500, 330, 310], views: ["side", "open"] },
 };
 /** How long each state is drawn, in mm, by its folder. */
-export const LENGTHS: Readonly<Record<string, number>> = { "example-cinch-36l": 700, "example-cinch-backpack": 560 };
+export const LENGTHS: Readonly<Record<string, number>> = {
+  "example-cinch-36l": 700,
+  "example-cinch-backpack": 560,
+  "example-zip-38l": 500,
+  "example-zip-46l": 500,
+  "example-zip-52l": 500,
+};
 
 const rows = (key: string, only: Pick<PublicModel["drawings"][number], "version" | "expanded" | "state"> = {}) =>
   (SETS[key]?.views ?? VIEWS).map((view) => {
@@ -193,6 +214,30 @@ export const STATE_BAG: PublicModel = {
 /** The same duffel without its states. */
 export const STATELESS_BAG: PublicModel = { ...STATE_BAG, drawings: STATE_BAG.drawings.filter(({ state }) => !state) };
 
+const flat = "example-flat-duffel";
+const flatBuild = version(flat, "Example Flat Duffel", "Flat", 900, 50, [300, 600, 280]);
+/** Two versions of one set, which differ only in depth. It is on the pouches' list, whose bags have several versions. */
+export const FLAT_BAG: PublicModel = {
+  ...single,
+  slug: flat,
+  name: "Example Flat Duffel",
+  brand: "Example Maker",
+  category: "pouch",
+  carryModes: [],
+  builds: [flatBuild, version(`${flat}-slim`, "Example Flat Duffel Slim", "Slim", 950, 43, [300, 600, 240])],
+  drawings: rows(flat),
+};
+
+const zip = "example-zip-pack";
+export const LEVELS_BAG: PublicModel = {
+  ...single,
+  slug: zip,
+  name: "Example Zip Pack",
+  brand: "Example Maker",
+  builds: [version(zip, "Example Zip Pack", "Example Zip Pack", 1300, 30, [500, 330, 180])],
+  drawings: [...rows(zip), ...["38 L", "46 L"].flatMap((state) => rows(`${zip}#${state}`, { state }))],
+};
+
 /** The same bags as the site can hold them today: one set each, and the larger volume without its size. */
 export const ONE_SET_BAGS: readonly PublicModel[] = SET_BAGS.map((model) => ({
   ...model,
@@ -205,7 +250,8 @@ export const ONE_SET_BAGS: readonly PublicModel[] = SET_BAGS.map((model) => ({
 
 /** A placeholder sketch whose body fills its frame, so it needs no body box: 1 unit is 1 mm. */
 export function sketch(key: string, view: string): string {
-  const { code = "", size: [h, w, d] = [1, 1, 1] } = SETS[key] ?? {};
+  const { code = "", size = [1, 1, 1], lying } = SETS[key] ?? {};
+  const [h, w, d] = lying && view === "back" ? [1.5 * size[2], 1.5 * size[1], 1.5 * size[0]] : size;
   const across = { side: d, iso: Math.round(w + d / 2), open: Math.round(w * 1.2) }[view] ?? w;
   const line = (d: string) => `<path d="${d}" fill="none" stroke="#111111" stroke-width="3"/>`;
   const box = (x: number, y: number, r: number, b: number) => `M${x} ${y}L${r} ${y}L${r} ${b}L${x} ${b}Z`;

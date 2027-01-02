@@ -1,4 +1,5 @@
 {
+  "product": "Sojourn Porter",
   "none": ["side", "back"],
   "front": { "of": "d1f2705e", "top": 177, "bottom": 2374, "middle": 886 }
 }

@@ -11,14 +11,16 @@
     25
    ],
    "l": null,
-   "kg": null,
+   "kg": 8,
    "units": {
     "printed": {
      "d": [
       "metric"
      ],
      "l": null,
-     "kg": null
+     "kg": [
+      "metric"
+     ]
     },
     "d_in": [
      22,
@@ -26,11 +28,12 @@
      9.8
     ],
     "l_in": null,
-    "lb": null,
+    "lb": 17.6,
     "converted": [
-     "d_in"
+     "d_in",
+     "lb"
     ],
-    "read": "2026-12-18",
+    "read": "2027-01-01",
     "from": "page"
    }
   },
@@ -60,10 +63,10 @@
    "pi": [],
    "gen": []
   },
-  "src": "https://en.aegeanair.com/travel-info/travelling-with-aegean/baggage/cabin-baggage/",
-  "v": "2026-11-15",
+  "src": "https://en.aegeanair.com/travel-info/travelling-with-aegean/baggage/baggage-allowance/",
+  "v": "2027-01-01",
   "seed": "August 28, 2025",
-  "quote": "Airbus fleet: 56 cm x 45 cm x 25 cm; Turboprop fleet: 55 cm x 40 cm x 23 cm. Personal item: Women's/men's handbag or thin laptop case."
+  "quote": "Personal Item. Women’s/men’s handbag or thin laptop case. 1 personal item placed under the seat … Max dimensions: Airbus fleet: 56 cm x 45 cm x 25 cm. Turboprop fleet:55 cm x 40 cm x 23 cm … 1 carry-on bag up to 8kg … Chrome note: Light allows “1 piece (in total)”, with “OR” before the carry-on bag."
  },
  {
   "n": "Aer Lingus",
@@ -1190,7 +1193,7 @@
    ]
   },
   "src": "https://www.airindia.com/in/en/travel-information/baggage-guidelines/cabin-baggage.html",
-  "v": "2026-11-15",
+  "v": "2027-01-01",
   "seed": "August 28, 2025",
   "quote": "Economy: 7 kg / 15 lb; Height: 55 cm / 21 in, Length: 40 cm / 15 in, Width: 20 cm / 7 in; total dimensions must not exceed 115 cm / 45 in. Personal item/handbag: not more than 3 kg / 6 lb; 40 cm/15 in x 30 cm/11 in x 20 cm/7 in each."
  },
@@ -2469,7 +2472,7 @@
    "gen": []
   },
   "src": "https://www.allegiantair.com/baggage-1",
-  "v": "2026-11-15",
+  "v": "2027-01-01",
   "seed": "August 28, 2025",
   "quote": "Personal item: Maximum dimensions are 8 in. x 14 in. x 18 in. (20cm x 35cm x 45cm). Carry-on bag: Maximum size is 10 in. x 16 in. x 22 in. (25cm x 40cm x 55cm)"
  },
@@ -2608,7 +2611,7 @@
    ]
   },
   "src": "https://www.aa.com/web/i18n/travel-info/baggage/carry-on-baggage.html",
-  "v": "2026-11-15",
+  "v": "2027-01-01",
   "seed": "August 28, 2025",
   "quote": "Personal item: Dimensions should not exceed 18 x 14 x 8 inches (45 x 35 x 20 cm). Carry-on bag: Cannot exceed 22 x 14 x 9 inches (56 x 36 x 23 cm) including handles and wheels"
  },
@@ -3453,7 +3456,7 @@
    "gen": []
   },
   "src": "https://www.batikair.com.my/experience/baggage",
-  "v": "2026-11-15",
+  "v": "2027-01-01",
   "seed": "August 28, 2025",
   "quote": "Economy class - One (1) piece cabin bag, additional ONE of the following personal items carried, such as overcoat, laptop bag ... with total maximum combined weight of 7 kgs. ... Cabin Baggage Dimensions - must not exceed 56 x 36 x 23 cm with a linear dimension of 115 cm."
  },
@@ -3712,7 +3715,7 @@
    "gen": []
   },
   "src": "https://www.flybreeze.com/support?a=Bag-Allowance-and-Dimensions---id--EvTT15-VRZWup0Ivwy_VhA",
-  "v": "2026-11-15",
+  "v": "2027-01-01",
   "seed": "August 28, 2025",
   "quote": "The personal item must fit under the seat directly in front of you and should not exceed the maximum dimension of 17 x 13 x 8 inches ... Carry-on bags must fit in the overhead bin, with the maximum dimensions of 22 x 14 x 9 inches (including handles and wheels), and weigh no more than 35 pounds."
  },
@@ -4191,7 +4194,7 @@
    ]
   },
   "src": "https://flights.cathaypacific.com/en_HK/baggage/baggage-calculator.html",
-  "v": "2026-11-15",
+  "v": "2027-01-01",
   "seed": "February 13, 2026",
   "quote": "Cabin baggage: 1 piece(s) + 1 small item. Total weight limit 7kg / 15lbs. Cabin baggage size limit 36cm x 23cm x 56cm (14in x 9in x 22in). Small item size limit 40cm x 15cm x 30cm (16in x 6in x 12in) ... can fit under the seat in front."
  },
@@ -4369,7 +4372,7 @@
    "gen": []
   },
   "src": "https://help.cebupacificair.com/article/hand-carry-baggage-guidelines-272309",
-  "v": "2026-11-15",
+  "v": "2027-01-01",
   "seed": "August 28, 2025",
   "quote": "Hand carry item (overhead bin): 56cm (H) x 36cm (L) x 23cm (W). Personal item (under the seat in front): 20cm (H) x 35cm (L) x 20cm (W). The total weight of your hand carry item and personal item must not exceed: Cebu Pacific (5J): 10kg combined; Cebgo (DG): 7kg combined"
  },
@@ -4454,7 +4457,7 @@
    "gen": []
   },
   "src": "https://www.china-airlines.com/us/en/prepare-for-the-fly/information/baggage/carry-on-baggage?tab=BasicRegulationsTab",
-  "v": "2026-11-15",
+  "v": "2027-01-01",
   "seed": "August 28, 2025",
   "quote": "Cabin Baggage: ... must not exceed 56 x 36 x 23 cm (22 x 14 x 9 inches) or a total of 115 cm / 45 inches, and the weight of each item must not exceed 7 kg (15 lbs). Personal Items: ... must not exceed 40 x 30 x 15 cm (16 x 12 x 6 inches) or total linear dimensions of 85 cm / 34 inches."
  },
@@ -4591,8 +4594,8 @@
    "pi": [],
    "gen": []
   },
-  "src": "https://www.csair.com/us/en/tourguide/luggage_service/carryon_luggage/",
-  "v": "2026-11-15",
+  "src": "https://www.csair.com/mcms/mcmsNewSite/en/us/#/tourguide/luggage_service/carryon_luggage/notice_to_passengers",
+  "v": "2027-01-01",
   "seed": "August 28, 2025",
   "quote": "Maximum Weight per Piece 8kg. The length, width and height of each carry-on shall not exceed :55 * 40 * 20 cm (or 22 * 16 * 8 inches). Free extra item: A small computer bag, camera bag, briefcase or handbag, which must be placed under the front seat"
  },
@@ -5587,7 +5590,7 @@
    "gen": []
   },
   "src": "https://www.elal.com/eng/baggage/hand-baggage",
-  "v": "2026-11-15",
+  "v": "2027-01-01",
   "seed": "August 28, 2025",
   "quote": "The maximum carry-on bag size on EL AL flights is up to 56 cm (length), 45 cm (width), and 25 cm (depth), not exceeding a total dimension of 115 cm. Personal bag dimensions should not exceed 18x38x30 cm. Classic - entitled to one carry-on, maximum 8 kg."
  },
@@ -6890,7 +6893,7 @@
    "gen": []
   },
   "src": "https://www.voegol.com.br/informacoes/bagagem",
-  "v": "2026-11-15",
+  "v": "2027-01-02",
   "seed": "August 28, 2025",
   "quote": "1 Bolsa ou mochila de até 10 kg: deve ser acomodada abaixo do assento à frente ... 32 cm de altura, 43 cm de largura e 22 cm de profundidade ... 1 Mala pequena de até 12 kg: para emissões a partir de 14/10/2025, exceto passagens emitidas com a tarifa Basic ... 55 cm de altura, 35 cm de largura e 25 cm de profundidade, incluindo as rodas"
  },
@@ -7997,7 +8000,7 @@
    "gen": []
   },
   "src": "https://www.jet2.com/en/baggage",
-  "v": "2026-11-15",
+  "v": "2027-01-02",
   "seed": "August 28, 2025",
   "quote": "must be no larger than 56cm x 45cm x 25cm (including wheels and handles). ... it weighs no more than 10kg. ... Small personal item ... doesn't exceed 40 x 30 x 20cm in size ... can be placed underneath the seat in front of you."
  },
@@ -8013,7 +8016,7 @@
     22.86
    ],
    "l": null,
-   "kg": null,
+   "kg": "inf",
    "units": {
     "printed": {
      "d": [
@@ -8073,9 +8076,9 @@
    "gen": []
   },
   "src": "https://www.jetblue.com/help/carry-on-bags",
-  "v": "2026-11-15",
+  "v": "2027-01-02",
   "seed": "January 27, 2026",
-  "quote": "Including wheels and handles, carry-on bags must not exceed 22\" L (55.88 cm) x 14\" W (35.56 cm) x 9\" H (22.86 cm). ... Personal items must not exceed 17\" L (43.2 cm) x 13\" W (33 cm) x 8\" H (20.32 cm)."
+  "quote": "Including wheels and handles, carry-on bags must not exceed 22\" L (55.88 cm) x 14\" W (35.56 cm) x 9\" H (22.86 cm). ... Personal items must not exceed 17\" L (43.2 cm) x 13\" W (33 cm) x 8\" H (20.32 cm). … JetBlue does not currently have a weight restriction for carry-on bags"
  },
  {
   "n": "JetSMART",
@@ -8372,7 +8375,7 @@
    "gen": []
   },
   "src": "https://global.juneyaoair.com/carryOnBaggage",
-  "v": "2026-11-15",
+  "v": "2027-01-02",
   "seed": "August 28, 2025",
   "quote": "each economy class passenger is allowed to carry one piece of non-checked baggage. ... ≤ 5KG (or 11LB) ... A≤55CM (22 inches), B≤40CM (16 inches), C≤20CM (8 inches) ... A+B+C≤115CM（46 inches）"
  },
@@ -9010,10 +9013,10 @@
    "pi": [],
    "gen": []
   },
-  "src": "https://lionairgroupsupport.freshdesk.com/en/support/solutions/articles/70000464473-ketentuan-bagasi-kabin",
-  "v": "2026-11-15",
+  "src": "https://www.lionair.co.id/en/terms-conditions",
+  "v": "2027-01-02",
   "seed": "August 28, 2025",
-  "quote": "The maximum weight of cabin baggage is 7 KG ... The dimensions for Boeing/Airbus (Lion Air & Batik Air) aircraft types are 40 cm x 30 cm x 20 cm. ... It is allowed to bring personal items such as laptop bags/ women's tote bags/ reading materials/ cameras/ baby equipment."
+  "quote": "LION AIR (JT) BOEING AIRBUS 7 KG 40 x 30 x 20 1 piece + 1 Personal items"
  },
  {
   "n": "Loganair",
@@ -10640,7 +10643,7 @@
    ]
   },
   "src": "https://www.riyadhair.com/en/help/baggage-allowance",
-  "v": "2026-11-13",
+  "v": "2026-12-31",
   "seed": null,
   "quote": "Economy class 1 piece (56 x 36 x 23 cm) Maximum weight - 7 kg (15 lb)"
  },
@@ -11053,7 +11056,7 @@
    "gen": []
   },
   "src": "https://www.s7.ru/en/pages/bagazh/hand-luggage/",
-  "v": "2026-11-15",
+  "v": "2027-01-02",
   "seed": "August 28, 2025",
   "quote": "In Economy Class — up to 10 kg, up to 55x40x23 cm in size ... Compact personal items can be taken into the cabin in addition to your carry-on baggage allowance. However, their weight must not exceed 5 kg, and their total length, width, and height must not exceed 75 cm."
  },
@@ -11449,7 +11452,7 @@
    "gen": []
   },
   "src": "https://www.sda.cn/uploads/2/BaggageService.pdf",
-  "v": "2026-11-15",
+  "v": "2027-01-02",
   "seed": "August 28, 2025",
   "quote": "Economy class: one unchecked bag, weighing no more than 5KG (11 pounds). ... must not exceed 55cm (22 inches), 40cm (16 inches), or 20cm (8 inches) ... each passenger can also carry one personal belonging that can be placed under the passenger's front seat for free."
  },

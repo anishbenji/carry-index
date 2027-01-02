@@ -134,7 +134,7 @@ features:
   - id: bagsmart-paz-34l-duffle-feature-1
     text: A PVC pocket keeps wet things away from dry ones.
     scope: design
-    status: draft
+    status: approved
     sources:
       - bagsmart-paz-34l-duffle
     applies_to:
@@ -142,7 +142,7 @@ features:
   - id: bagsmart-paz-34l-duffle-feature-2
     text: The zipped front pocket has a magnetic buckle too.
     scope: design
-    status: draft
+    status: approved
     sources:
       - bagsmart-paz-34l-duffle
     applies_to:
@@ -150,7 +150,7 @@ features:
   - id: bagsmart-paz-34l-duffle-feature-3
     text: A zipped compartment at the base keeps shoes separate.
     scope: design
-    status: draft
+    status: approved
     sources:
       - bagsmart-paz-34l-duffle
     applies_to:
@@ -168,7 +168,7 @@ claims:
     observed_on: []
     from_build:
       label: From a review of an earlier version
-    status: draft
+    status: approved
     source_notes:
       - source: pack-hacker-bagsmart-paz-34l-duffle
         version: Older sample, with different quilting and seams
@@ -190,7 +190,7 @@ claims:
     observed_on: []
     from_build:
       label: From a review of an earlier version
-    status: draft
+    status: approved
     source_notes:
       - source: pack-hacker-bagsmart-paz-34l-duffle
         version: Older sample, with different quilting and seams
@@ -198,27 +198,5 @@ claims:
     evidence:
       status: supported
       note: Today’s bag still has short handles, long handles and a clip-on strap.
-      checked: '2027-01-01'
-      method: Exact wording matched against the text saved on 1 Jan 2027.
-  - id: bagsmart-paz-34l-duffle-con-2
-    kind: con
-    text: The main compartment can’t take over the shoe compartment’s space when it’s empty.
-    voice: reviewers
-    support: one review
-    scope: design
-    basis: sibling
-    sources:
-      - pack-hacker-bagsmart-paz-34l-duffle
-    observed_on: []
-    from_build:
-      label: From a review of an earlier version
-    status: draft
-    source_notes:
-      - source: pack-hacker-bagsmart-paz-34l-duffle
-        version: Older sample, with different quilting and seams
-        about: The page address uses the bag’s earlier name, Walker. Affiliate links.
-    evidence:
-      status: supported
-      note: The review adds that other gear can go straight into the shoe compartment.
       checked: '2027-01-01'
       method: Exact wording matched against the text saved on 1 Jan 2027.

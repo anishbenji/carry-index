@@ -1,5 +1,4 @@
 import type { PublicBuild } from "@cj/schema";
-import type { DrawingPanelSet } from "./drawing-sets.ts";
 import type { Drawing, DrawingSet, PageSet } from "./drawings.ts";
 import { CLASS_LIMIT_PX } from "./drawings.ts";
 
@@ -12,6 +11,10 @@ export const PAGE_PAIR_WIDTH = 331;
 export const PAGE_VIEW_WIDTH = 343;
 /** That pair in a bag's other state, whose rows have no height line to keep 1.25rem more for (`panelRules`). */
 export const PAGE_STATE_PAIR_WIDTH = 351;
+/** What a phone 320 px wide, the narrowest, leaves a panel's widest view: every view shrinks to fit in it (`--z`, card.css). */
+export const PHONE_VIEW_WIDTH = 244;
+/** What a depth's label takes along an upright line, in px: in whole centimetres, and with a decimal. */
+export const DEPTH_LABEL_PX = { whole: 59, decimal: 69 };
 /** What a ¾, and a back beside a front, keep from the view before them, over the row's own gap (listing.css). */
 const DRAWING_ISO_GAP = 8;
 const RULE_ROOM = 22;
@@ -54,6 +57,15 @@ export interface DrawnSize {
 }
 
 /**
+ * How tall a front's body is drawn, in mm, for a bag of this size: its height, or for a bag wider than tall what its width
+ * makes it.
+ */
+export function bodyMm({ front, drawnMm }: DrawingSet, size: { height: number; width: number }): number {
+  const tall = drawnMm ?? size.height;
+  return size.width > tall && front.aspect ? size.width / front.aspect : tall;
+}
+
+/**
  * How large a set is drawn for a version of this published size (ADR-0061): the front's body has the longer of its
  * published height and width at the class's scale, and the ¾'s longest inked side is as long as the front's. A ¾ whose
  * body was measured has it as long as the front's body instead. A state of the bag has no published size: it is drawn to
@@ -71,11 +83,12 @@ export function drawnSize(
   const state = scale && set.lengthMm && scale * set.lengthMm;
   if (!front) {
     const longest = state || UNSIZED_PX * times;
+    if (side) return { linePx: 0, bodyPx: Math.round(longest), isoPx: 0, rowIsoPx: 0 };
     const isoPx = (longest * iso.height) / Math.max(iso.width, iso.height) / (iso.scale ?? 1);
     return { linePx: 0, bodyPx: 0, isoPx, rowIsoPx: isoPx };
   }
   let body = state || (UNSIZED_PX * times * front.height) / Math.max(front.width, front.height) / (front.scale ?? 1);
-  if (size && pxPerMm) body = pxPerMm * (size.width > tall && front.aspect ? size.width / front.aspect : tall);
+  if (size && pxPerMm) body = pxPerMm * bodyMm(set, size);
   const bodyPx = Math.round(body);
   const linePx = pxPerMm ? Math.round(tall * pxPerMm) : bodyPx;
   const drawn = [front, side, back].flatMap((view) => (view ? [viewSize(view, bodyPx)] : []));
@@ -91,19 +104,26 @@ export function drawnSize(
   return { ...(pxPerMm && { pxPerMm }), linePx, bodyPx, isoPx, rowIsoPx };
 }
 
-/** `builds` with the height `set` is drawn at (`drawnMm`), which its height line's label must read. */
+/**
+ * `builds` with the height `set` is drawn at (`drawnMm`), which its height line's label must read. Its inches are ours
+ * even where the maker prints the size in inches, so they are marked converted.
+ */
 export const drawnBuilds = (set: PageSet | undefined, builds: readonly PublicBuild[]): readonly PublicBuild[] => {
   const height = set?.drawnMm;
   if (!height) return builds;
   return builds.map((build) => ({
     ...build,
     dimensionsMm: build.dimensionsMm && { ...build.dimensionsMm, height },
-    dimensionsInches: build.dimensionsInches && { ...build.dimensionsInches, height: height / 25.4 },
+    dimensionsInches: build.dimensionsInches && { ...build.dimensionsInches, height: height / 25.4, converted: true },
   }));
 };
 
 /** The height `viewSize` takes for one of the views `drawnSize` sized. */
 export const drawnHeight = (view: string, size: DrawnSize): number => (view === "iso" ? size.isoPx : size.bodyPx);
+
+/** How long the upright line of a front or a back is for a version, in px: its height, or its depth for a back lying down. */
+export const uprightPx = (drawing: Drawing, size: DrawnSize, build: Pick<PublicBuild, "dimensionsMm">): number =>
+  drawing.upright ? Math.round((build.dimensionsMm?.depth ?? 0) * (size.pxPerMm ?? 0)) : size.linePx;
 
 /**
  * Throws where a set, drawn on a list for one of its published `sizes`, has a view wider than a phone's row shows whole,
@@ -228,7 +248,12 @@ export function stackRows(
  * How much larger than on a list a bag's page draws it: one scale for all its sets, so its versions and sizes compare,
  * to 1.4 and no more than leaves every view within a panel (`PAGE_VIEW_WIDTH`).
  */
-export function pageScale(drawn: readonly Pick<DrawingPanelSet, "set" | "builds">[]): number {
+export function pageScale(
+  drawn: readonly {
+    set: PageSet | undefined;
+    builds: readonly { dimensionsMm: { height: number; width: number } | null }[];
+  }[],
+): number {
   const fits = (times: number) =>
     drawn.every(({ set, builds }) => {
       if (!set) return true;

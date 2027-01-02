@@ -45,10 +45,14 @@ const guides = z.strictObject({
   night: inks,
 });
 const scale = z.strictObject({
-  from: index,
-  skip: index,
+  /** The two ends of the omitted stretch, and how much of the axis it takes out: 0 where nothing is omitted. */
+  from: z.number().nonnegative().multipleOf(0.5),
+  to: z.number().positive().multipleOf(0.5),
+  skip: z.number().nonnegative(),
+  /** The volumes nearest the strip on each side. */
+  beside: z.array(z.number().positive()).max(2),
   x0: index,
-  dx: z.int().positive(),
+  dx: z.number().positive(),
   low: index,
   dy: z.int().positive(),
   fabrics: z.array(z.enum(["Nylon", "X-Pac", "UHMWPE", "ECOPAK", "Canvas", "Polyester"])).length(6),
@@ -77,14 +81,16 @@ export const checkedChart = weightChartSchema
   )
   .refine(({ scale }) => scale.steps.every((v, i) => v > (scale.steps[i - 1] ?? 0)), "Scale steps must increase")
   .refine(({ models, scale }) => {
-    const { from, skip, low, dy, x0, dx } = scale;
-    if (skip ? from <= x0 || from + 2 >= x0 + dx : from !== 0) return false;
-    const shown = (l: number) => !skip || l <= from || l >= from + skip + 2;
-    // A level bar may run past either end of the axis, so its volumes need only be outside the interval.
+    const { from, to, skip, beside, low, dy, x0, dx } = scale;
+    // Sums of hundredths are not exact.
+    const end = x0 + dx + skip + 1e-6;
+    if (skip ? from <= x0 || to - from <= skip || to >= end : from !== 0) return false;
+    if (beside.length !== (skip ? 2 : 0)) return false;
+    const shown = (l: number) => l <= end && (!skip || l <= from || l >= to);
+    // A level bar may start before the axis does, but never runs past its end.
     return models.every(
       ([, , , , points, , , ...volumes]) =>
-        volumes.every(shown) &&
-        points.every(([l, g]) => g >= low && g <= low + dy && l >= x0 && l <= x0 + dx + skip && shown(l)),
+        volumes.every(shown) && points.every(([l, g]) => g >= low && g <= low + dy && l >= x0 && shown(l)),
     );
   }, "Each mark must be on the chart and outside the omitted interval")
   .refine(

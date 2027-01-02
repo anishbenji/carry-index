@@ -85,8 +85,6 @@ variants:
             - 13
             - 6
           from: maker
-    laptop:
-      max_in: 16
     price:
       amount: 349
       currency: USD
@@ -104,12 +102,12 @@ variants:
         fields:
           - name
           - fabric.shell
+          - fabric.base
           - volume_l
           - weight_g
           - dims_cm
           - price
           - colourways
-          - laptop
           - made_in
         note: The maker prints width, depth, height; reordered. Its launch release of 2026 gave 2.4 lb; the page prints 2.7
           lb.
@@ -121,7 +119,14 @@ variants:
         source: waterfield-trigo-laptop-backpack
         read: '2027-01-01'
         quote: Roomy main compartment with integrated laptop and tablet slots.
-      laptop_fits: null
+      laptop_fits:
+        value:
+          inches: 16
+          device: MacBook Pro
+        basis: page
+        source: waterfield-trigo-laptop-backpack
+        read: '2027-01-01'
+        quote: 16" MacBook Pro
       zips:
         - words: Water-resistant YKK zips
           basis: page
@@ -151,7 +156,7 @@ features:
   - id: waterfield-trigo-laptop-backpack-feature-1
     text: The laptop pockets end above the foam-padded base, clear of the ground.
     scope: design
-    status: draft
+    status: approved
     sources:
       - waterfield-trigo-laptop-backpack
     applies_to:
@@ -159,7 +164,7 @@ features:
   - id: waterfield-trigo-laptop-backpack-feature-2
     text: The leather handle is reinforced so it keeps its shape when you carry the bag.
     scope: design
-    status: draft
+    status: approved
     sources:
       - waterfield-trigo-laptop-backpack
     applies_to:
@@ -167,7 +172,7 @@ features:
   - id: waterfield-trigo-laptop-backpack-feature-3
     text: The top pocket is lined with Ultrasuede and has places for small things.
     scope: design
-    status: draft
+    status: approved
     sources:
       - waterfield-trigo-laptop-backpack
     applies_to:
@@ -184,7 +189,7 @@ claims:
       - pack-hacker-waterfield-trigo-laptop-backpack
     observed_on:
       - waterfield-trigo-laptop-backpack-ecopak
-    status: draft
+    status: approved
     source_notes:
       - source: pack-hacker-waterfield-trigo-laptop-backpack
         version: null
@@ -205,7 +210,7 @@ claims:
       - pack-hacker-waterfield-trigo-laptop-backpack
     observed_on:
       - waterfield-trigo-laptop-backpack-ecopak
-    status: draft
+    status: approved
     source_notes:
       - source: pack-hacker-waterfield-trigo-laptop-backpack
         version: null
@@ -226,7 +231,7 @@ claims:
       - pack-hacker-waterfield-trigo-laptop-backpack
     observed_on:
       - waterfield-trigo-laptop-backpack-ecopak
-    status: draft
+    status: approved
     source_notes:
       - source: pack-hacker-waterfield-trigo-laptop-backpack
         version: null
@@ -247,7 +252,7 @@ claims:
       - pack-hacker-waterfield-trigo-laptop-backpack
     observed_on:
       - waterfield-trigo-laptop-backpack-ecopak
-    status: draft
+    status: approved
     source_notes:
       - source: pack-hacker-waterfield-trigo-laptop-backpack
         version: null
@@ -268,7 +273,7 @@ claims:
       - pack-hacker-waterfield-trigo-laptop-backpack
     observed_on:
       - waterfield-trigo-laptop-backpack-ecopak
-    status: draft
+    status: approved
     source_notes:
       - source: pack-hacker-waterfield-trigo-laptop-backpack
         version: null

@@ -8,7 +8,9 @@ it("accepts only known fabrics and shapes and integer tenths for saved chart pos
   const metric = { rates: [40, 35], day: light.slice(0, 2), night: light.slice(0, 2) };
   const scale = {
     from: 0,
+    to: 1,
     skip: 0,
+    beside: [],
     x0: 17,
     dx: 6,
     low: 650,
@@ -26,12 +28,36 @@ it("accepts only known fabrics and shapes and integer tenths for saved chart pos
   expect(checkedChart.parse(data)).toEqual(data);
   const named = { ...data, models: [["example-pack", "Example Pack", "Pack", 1, [[...point, "Ultra"]]]] };
   expect(checkedChart.parse(named)).toEqual(named);
+  // The axis runs on to 30 L, with 21 to 27 L left out.
+  const broken = { from: 21, to: 27, skip: 5.7, beside: [20, 29], dx: 8 };
+  const grows = ["example-pack", "Example Pack", "Pack", 1, [point], "20 L, expands to 29 L", 750, 29];
+  const wide = { ...data, scale: { ...scale, ...broken }, models: [grows] };
+  expect(checkedChart.parse(wide)).toEqual(wide);
+  const halves = { ...wide, scale: { ...wide.scale, from: 21.5, to: 26.5, skip: 4.7, dx: 9 } };
+  expect(checkedChart.parse(halves)).toEqual(halves);
+  const beyond = (litres: number) => [[...grows.slice(0, 7), litres]];
   for (const changed of [
+    // An end inside the omitted stretch, and one past the end of the axis.
+    { ...wide, models: beyond(24) },
+    { ...wide, models: beyond(31) },
+    ...[
+      { to: 21 },
+      { to: 31 },
+      { from: 17 },
+      { from: 21.25 },
+      { to: 27.25 },
+      { to: 27.1 },
+      { beside: [] },
+      { beside: [20] },
+      { skip: 6 },
+      { skip: 0 },
+    ].map((change) => ({ ...wide, scale: { ...wide.scale, ...change } })),
     { ...data, other: 1 },
     ...[
       { skip: -1 },
       { from: 19, skip: 20 },
       { from: 19 },
+      { beside: [20, 29] },
       { dx: 2 },
       { dx: 0 },
       { low: -1 },

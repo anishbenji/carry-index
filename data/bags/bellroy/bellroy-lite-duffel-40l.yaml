@@ -127,7 +127,7 @@ features:
   - id: bellroy-lite-duffel-40l-feature-1
     text: The main zip opens from each end, and a stiffened rim keeps it steady as you close it.
     scope: design
-    status: draft
+    status: approved
     sources:
       - bellroy-lite-duffel-40l
     applies_to:
@@ -135,7 +135,7 @@ features:
   - id: bellroy-lite-duffel-40l-feature-2
     text: There’s a pocket inside at each end.
     scope: design
-    status: draft
+    status: approved
     sources:
       - bellroy-lite-duffel-40l
     applies_to:

@@ -2,3 +2,19 @@ INR:
   perUsd: 92.33
   date: "2026-12-11"
   source: https://www.federalreserve.gov/releases/h10/20261214/
+EUR:
+  perUsd: 0.9336
+  date: "2026-12-24"
+  source: https://www.federalreserve.gov/releases/h10/20261228/
+GBP:
+  perUsd: 0.7812
+  date: "2026-12-24"
+  source: https://www.federalreserve.gov/releases/h10/20261228/
+JPY:
+  perUsd: 161.83
+  date: "2026-12-24"
+  source: https://www.federalreserve.gov/releases/h10/20261228/
+MYR:
+  perUsd: 4.1563
+  date: "2026-12-24"
+  source: https://www.federalreserve.gov/releases/h10/20261228/
