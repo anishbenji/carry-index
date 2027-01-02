@@ -28,7 +28,7 @@ it.each([
   ["another site's page", JSON.stringify({ ...pages, "bag page": "https://example.com/bags/example-pack" })],
   ["a page in a folder below", JSON.stringify({ ...pages, "fabric note": "/fabrics/example/2" })],
   ["a page with a query", JSON.stringify({ ...pages, "fabric note": "/fabrics/example?a=1" })],
-  ["a kind twice", JSON.stringify(pages).replace("{", '{"bag page":"/bags/example-sling",')],
+  ["a kind twice", `{"bag page":"/bags/example-sling",${JSON.stringify(pages).slice(1)}`],
   ["something that is not JSON", "{"],
   ["nothing", ""],
 ])("refuses %s, naming the file", (_what, text) => {
