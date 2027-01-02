@@ -17,11 +17,25 @@ function index(rows, key) {
 }
 const fold = (q) => q.toLowerCase().trim().replace(/\s+/g, " ")
   .replace(/(?<=\d) *[×x] *(?=\d)/g, "x").replace(/\bpersonal article\b/g, "personal item");
+const printedFigures = [
+  ["d", "metric", "d"], ["d", "imperial", "d_in"],
+  ["l", "metric", "l"], ["l", "imperial", "l_in"],
+  ["kg", "metric", "kg"], ["kg", "imperial", "lb"],
+];
+function keepsPrinted(old, next) {
+  return printedFigures.every(([quantity, system, convertedKey]) => {
+    if (!old?.printed?.[quantity]?.includes(system)) return true;
+    // The site labels a figure as converted even if its printed flag is still present.
+    return next.printed?.[quantity]?.includes(system)
+      && (!next.converted?.includes(convertedKey) || old.converted?.includes(convertedKey));
+  });
+}
 function units(old, u, { d, l, kg }) {
   if (!u) return !old;
   const fits = (x, y, per, tol) => (typeof x === "number" ? typeof y === "number" && Math.abs(y - x / per) <= tol : y == null);
   return (
     u.read >= (old?.read ?? "") &&
+    keepsPrinted(old, u) &&
     fits(kg, u.lb, 0.45359237, LB_TOL) &&
     fits(l, u.l_in, 2.54, IN_TOL) &&
     (Array.isArray(d) ? d.every((x, i) => fits(x, u.d_in?.[i], 2.54, IN_TOL)) : u.d_in == null)

@@ -24,3 +24,86 @@ test("quiet days refresh checker and pending files without rebuilding airlines",
   checkRun((path) => path, today, mtime);
   assert.throws(() => checkRun((path) => path, today, () => new Date(row.v)), /missed checker run/);
 });
+
+const printed = ["metric", "imperial"];
+const reading = { read: row.v, from: "page", lb: null, converted: [] };
+const measured = {
+  ...row,
+  src: "https://example.com/bags",
+  co: {
+    ...row.co,
+    l: 115,
+    units: { ...reading, d_in: [22, 16, 8], l_in: 45.3, printed: { d: printed, l: printed, kg: null } },
+  },
+  pi: {
+    d: [40, 30, 15],
+    l: 85,
+    units: { ...reading, d_in: [16, 12, 6], l_in: 33.5, printed: { d: printed, l: printed, kg: null } },
+  },
+  ckg: 10,
+  cku: { ...reading, lb: 22, printed: { kg: printed } },
+};
+const catalogue = (airline) => [[airline], ...base.slice(1)];
+
+test("removing a units object still holds the row", () => {
+  const next = structuredClone(measured);
+  delete next.pi.units;
+  assert.deepEqual(compare(catalogue(measured), catalogue(next)), { routine: [], held: [row.n] });
+});
+
+for (const [piece, field, converted] of [["carry-on", "d", "d_in"], ["carry-on", "l", "l_in"],
+  ["personal item", "d", "d_in"], ["shared weight", "kg", "lb"]]) {
+  test(`${piece} keeps prior printed provenance for ${field}`, () => {
+    const next = structuredClone(measured);
+    const units = piece === "carry-on" ? next.co.units : piece === "personal item" ? next.pi.units : next.cku;
+    units.read = "2026-12-01";
+    units.printed[field] = ["metric"];
+    units.converted.push(converted);
+    assert.deepEqual(compare(catalogue(measured), catalogue(next)), { routine: [], held: [row.n] });
+  });
+}
+
+test("dropping only a printed flag holds even when all numbers and conversions stay the same", () => {
+  const next = structuredClone(measured);
+  next.pi.units.printed.l = ["metric"];
+  assert.deepEqual(compare(catalogue(measured), catalogue(next)), { routine: [], held: [row.n] });
+});
+
+test("marking a previously printed value converted holds even if the flag stays", () => {
+  const next = structuredClone(measured);
+  next.cku.converted.push("kg");
+  assert.deepEqual(compare(catalogue(measured), catalogue(next)), { routine: [], held: [row.n] });
+});
+
+test("adding provenance for a previously converted value can be routine", () => {
+  const old = structuredClone(measured);
+  old.co.units.printed.d = ["metric"];
+  old.co.units.converted.push("d_in");
+  const next = structuredClone(measured);
+  next.co.units.read = "2026-12-01";
+  assert.deepEqual(compare(catalogue(old), catalogue(next)), { routine: [row.n], held: [] });
+});
+
+const priorCheck = {
+  name: measured.n,
+  checked: measured.v,
+  status: "verified",
+  source: measured.src,
+  quote: measured.quote,
+  carryOn: { dims_cm: measured.co.d, linear_cm: measured.co.l, weight_kg: null, units: measured.co.units },
+  personal: { dims_cm: measured.pi.d, linear_cm: measured.pi.l, weight_kg: null, units: measured.pi.units, allowed: true },
+  combined_kg: measured.ckg,
+  combinedUnits: measured.cku,
+};
+const freshCheck = { ...priorCheck, checked: "2026-12-01" };
+const refreshed = { ...measured, v: freshCheck.checked };
+
+test("an otherwise unchanged forward checker refresh can be routine", () => {
+  assert.deepEqual(compare([[measured], base[1], [priorCheck], []], [[refreshed], base[1], [freshCheck], []]),
+    { routine: [row.n], held: [] });
+});
+
+test("an exactly matched forward manual date refresh is still held", () => {
+  assert.deepEqual(compare([[measured], base[1], [], [priorCheck]], [[refreshed], base[1], [], [freshCheck]]),
+    { routine: [], held: [row.n] });
+});
