@@ -282,7 +282,7 @@ needs a row in the table.
 | Requests to other companies | 0 |
 
 `bun run lighthouse` and `bun run speed-check` measure them on one page of each kind. For bags and
-fabric notes those pages are named in `packages/checks/src/lighthouse.ts`. On the live site two limits only warn: blocking time on bag pages and fabric
+fabric notes those pages are named in `data/speed-pages.json`. On the live site two limits only warn: blocking time on bag pages and fabric
 notes, and the main content of a page where that is text.
 
 **Light by design.** No script loads before the first paint, except one inline snippet under 1 KB that sets the theme and units. Page
