@@ -64,9 +64,7 @@ const ARTICLE = [
 const KEYED_NOTE = NOTE.replace("## Sources (2, numbered as on the page)", "## Sources")
   .replace("1. [Source one]", "- `source-one` [Source one]")
   .replace("2. [Source two]", "- `source-two` [Source two]");
-const KEYED_ARTICLE = ARTICLE.replaceAll("[^1][^2]", "[@source-one @source-two](#cite)")
-  .replaceAll("[^1]", "[@source-one](#cite)")
-  .replaceAll("[^2]", "[@source-two](#cite)");
+const KEYED_ARTICLE = ARTICLE.replaceAll("[^1]", "[^source-one]").replaceAll("[^2]", "[^source-two]");
 
 const found = SHEETS.find((s) => s.id === "ultra");
 if (!found) throw new Error("no ultra sheet");
@@ -277,18 +275,41 @@ describe("maker note source keys", () => {
   }
 
   it("rejects a citation with no matching source key", () => {
-    expect(() => load(KEYED_NOTE, KEYED_ARTICLE.replace("@source-two", "@missing"))).toThrow(/unknown source key/);
-    expect(() => load(KEYED_NOTE, KEYED_ARTICLE.replace("# Example", "# Example [@missing](#cite)"))).toThrow(
+    expect(() => load(KEYED_NOTE, KEYED_ARTICLE.replace("[^source-two]", "[^missing]"))).toThrow(/unknown source key/);
+    expect(() => load(KEYED_NOTE, KEYED_ARTICLE.replace("# Example", "# Example [^missing]"))).toThrow(
       /unknown source key/,
     );
   });
 
-  it.each(["[@source-one]", "[@missing]", "[@source-one] (#cite)"])(
+  it.each(["[^source-one", "[^missing", "[^source one]"])(
     "rejects malformed citation %s even when the listed sources are used",
     (citation) => {
-      expect(() => load(KEYED_NOTE, `${KEYED_ARTICLE}\nText ${citation}.\n`)).toThrow(/invalid source citation/);
+      expect(() => load(KEYED_NOTE, `${KEYED_ARTICLE}\nText ${citation}.\n`)).toThrow(/invalid keyed source citation/);
     },
   );
+
+  it.each(["# Example", "A synthetic subtitle", "**Maker:"])(
+    "rejects a citation in the text-only field %s",
+    (field) => {
+      expect(() => load(KEYED_NOTE, KEYED_ARTICLE.replace(field, `${field} [^source-one]`))).toThrow(
+        /cannot cite a source/,
+      );
+    },
+  );
+
+  it("groups neighbouring keyed citations together in writing order", () => {
+    const article = load(KEYED_NOTE, `${KEYED_ARTICLE}\nText [^source-two][^source-one].\n`);
+    const last = article.blocks.at(-1);
+    expect(last?.kind === "paragraph" && last.content.filter((inline) => inline.kind === "refs")).toEqual([
+      { kind: "refs", numbers: [2, 1] },
+    ]);
+  });
+
+  it("rejects a doubled key within one group of citations", () => {
+    expect(() => load(KEYED_NOTE, `${KEYED_ARTICLE}\nText [^source-one][^source-one].\n`)).toThrow(
+      /duplicate source key in citation/,
+    );
+  });
 
   it("rejects two source definitions with the same key", () => {
     const note = `${KEYED_NOTE}\n- \`source-one\` [Other source](https://example.com/other)\n`;
@@ -297,12 +318,14 @@ describe("maker note source keys", () => {
 
   it("rejects a source key that is never cited", () => {
     const note = `${KEYED_NOTE}- \`unused\` [Unused source](https://example.com/unused)\n`;
-    expect(() => load(note, `${KEYED_ARTICLE}\nA code sample: \`[@unused](#cite)\`.\n`)).toThrow(/unused source key/);
+    expect(() => load(note, `${KEYED_ARTICLE}\nA code sample: \`[^unused]\`.\n`)).toThrow(/unused source key/);
   });
 
   it("requires a key on each source and rejects numbered citations", () => {
     expect(() => load(KEYED_NOTE.replace("`source-one` ", ""), KEYED_ARTICLE)).toThrow(/source 1 needs a key/);
-    expect(() => load(KEYED_NOTE, KEYED_ARTICLE.replace("[@source-one](#cite)", "[^1]"))).toThrow(/numbered citation/);
+    expect(() => load(KEYED_NOTE, KEYED_ARTICLE.replace("[^source-one]", "[^1]"))).toThrow(
+      /invalid keyed source citation/,
+    );
   });
 
   it.each([
@@ -313,7 +336,7 @@ describe("maker note source keys", () => {
     ({ first, second, alpha, beta }) => {
       const batches = [first, second];
       const additions = batches.map((key) => `- \`${key}\` [${key}](https://example.com/${key})\n`).join("\n");
-      const article = load(KEYED_NOTE + additions, `${KEYED_ARTICLE}\n[@alpha @beta](#cite)\n`);
+      const article = load(KEYED_NOTE + additions, `${KEYED_ARTICLE}\n[^alpha][^beta]\n`);
       expect(article.lede).toContainEqual({ kind: "refs", numbers: [1] });
       expect(article.sources.slice(2).map(inlineText)).toEqual(batches);
       expect(article.blocks.at(-1)).toEqual({ kind: "paragraph", content: [{ kind: "refs", numbers: [alpha, beta] }] });
@@ -785,7 +808,7 @@ describe("withBags: the bags in each fabric, by maker (D115)", () => {
     if (notes) {
       writeFileSync(
         join(dir, "articles", "nylon-makers.md"),
-        `# By maker\n\nSynthetic\n\nThe lede [@source-one @source-two](#cite).\n\n${notes}`,
+        `# By maker\n\nSynthetic\n\nThe lede [^source-one][^source-two].\n\n${notes}`,
       );
       const note = ARTICLE.replace("### A detail {#detail}", "## Nylon by maker {#house}");
       writeFileSync(join(dir, "articles", "nylon.md"), note);

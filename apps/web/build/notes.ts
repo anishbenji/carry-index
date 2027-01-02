@@ -254,8 +254,12 @@ const RESERVED_ID = /^(?:main|fabric-bags|sources|src-\d+)$/;
 export function articleFromMarkdown(sheet: Sheet, source: string, note: ResearchNote): Article {
   const where = `${sheet.path}`;
   const { sourceKeys } = note;
-  const parsed = parseMarkdown(source);
-  const blocks = sourceKeys ? resolveSourceKeys(parsed, where, sourceKeys) : parsed;
+  const blocks = parseMarkdown(source, sourceKeys);
+  const plainText = (content: Inline[]): string => {
+    if (sourceKeys && [...inlines(content)].some((inline) => inline.kind === "refs"))
+      throw new Error(`${where}: a title, subtitle or at-a-glance term cannot cite a source`);
+    return inlineText(content);
+  };
   const [title, subtitle, lede, maybeGlance] = blocks;
   if (title?.kind !== "heading" || title.level !== 1) throw new Error(`${where}: an article starts with # Title`);
   if (subtitle?.kind !== "paragraph" || lede?.kind !== "paragraph") {
@@ -264,7 +268,7 @@ export function articleFromMarkdown(sheet: Sheet, source: string, note: Research
   const hasGlance = maybeGlance?.kind === "list" && !maybeGlance.ordered;
   const glance = (hasGlance ? maybeGlance.items : []).map((item) => {
     const [term, ...rest] = item;
-    const text = term?.kind === "strong" ? inlineText(term.content) : "";
+    const text = term?.kind === "strong" ? plainText(term.content) : "";
     if (!text.endsWith(":")) throw new Error(`${where}: an at-a-glance item must start with a bold term and colon`);
     const [first, ...others] = rest;
     const value = first?.kind === "text" ? [{ ...first, text: first.text.trimStart() }, ...others] : rest;
@@ -286,8 +290,8 @@ export function articleFromMarkdown(sheet: Sheet, source: string, note: Research
   }
   const article: Article = {
     sheet,
-    title: inlineText(title.content),
-    subtitle: inlineText(subtitle.content),
+    title: plainText(title.content),
+    subtitle: plainText(subtitle.content),
     lede: lede.content,
     glance,
     toc,
@@ -362,26 +366,6 @@ function changedText(article: Article, change: Change): Article {
 
 const withRefs = (article: Article, change: (refs: Refs) => Refs): Article =>
   changedText(article, (inline) => (inline.kind === "refs" ? change(inline) : inline));
-
-/** Resolve maker citations before the same numbering and pagination rules used for numbered sources. */
-function resolveSourceKeys(blocks: Block[], path: string, sourceKeys: ReadonlyMap<string, number>): Block[] {
-  const resolve = (inline: Inline): Inline => {
-    if (inline.kind === "refs") throw new Error(`${path}: numbered citations need source keys`);
-    if (inline.kind === "text" && inline.text.includes("[@")) throw new Error(`${path}: invalid source citation`);
-    if (inline.kind !== "link" || inline.href !== "#cite") return inline;
-    const [label] = inline.content;
-    if (inline.content.length !== 1 || label?.kind !== "text") throw new Error(`${path}: invalid source citation`);
-    const numbers = label.text.split(" ").map((token) => {
-      const key = token.slice(1);
-      if (!token.startsWith("@") || !SOURCE_KEY.test(key)) throw new Error(`${path}: invalid source key in citation`);
-      const number = sourceKeys.get(key);
-      if (number === undefined) throw new Error(`${path}: unknown source key in citation (${key.length} characters)`);
-      return number;
-    });
-    return { kind: "refs", numbers };
-  };
-  return blocks.map((block) => changedBlock(block, resolve));
-}
 
 const KEPT_SOURCE_IDS: ReadonlyMap<string, readonly string[]> = new Map([
   ["nylon", NYLON_SOURCE_IDS],

@@ -32,7 +32,7 @@ function siteWith(link: string) {
       `# Research notes\n\nPage: \`example.html\` · written 1 Jan 2000 · sources opened 1 Jan 2000.\n\nThanks to u/strandedvariable for the r/ManyBaggers series ([One](https://example.com/one)).\n\n## Sources\n\n${source}\n`,
     );
     const body = parent ? "## Alder {#alder}\n\nText." : `## Build {#build}\n\n${text}`;
-    const lede = parent ? "The lede [@source-one](#cite)." : "The lede.";
+    const lede = parent ? "The lede [^source-one]." : "The lede.";
     writeFileSync(join(notes, "articles", `${id}.md`), `# Made up ${id}\n\nA subtitle\n\n${lede}\n\n${body}\n`);
   }
   const [, base] = CATALOGUE.models;
