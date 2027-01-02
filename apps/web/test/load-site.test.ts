@@ -26,12 +26,14 @@ function siteWith(link: string) {
   for (const dir of [join(notes, "articles"), join(repo, "drawings")]) mkdirSync(dir, { recursive: true });
   for (const { id, parent } of SHEETS) {
     const text = id === "index" ? `See [a maker](${link}).` : "Text.";
+    const source = parent ? "- `source-one` [One](https://example.com/1)" : "1. [One](https://example.com/1)";
     writeFileSync(
       join(notes, `${id}.md`),
-      "# Research notes\n\nPage: `example.html` · written 1 Jan 2000 · sources opened 1 Jan 2000.\n\nThanks to u/strandedvariable for the r/ManyBaggers series ([One](https://example.com/one)).\n\n## Sources (1, numbered as on the page)\n\n1. [One](https://example.com/1)\n",
+      `# Research notes\n\nPage: \`example.html\` · written 1 Jan 2000 · sources opened 1 Jan 2000.\n\nThanks to u/strandedvariable for the r/ManyBaggers series ([One](https://example.com/one)).\n\n## Sources\n\n${source}\n`,
     );
     const body = parent ? "## Alder {#alder}\n\nText." : `## Build {#build}\n\n${text}`;
-    writeFileSync(join(notes, "articles", `${id}.md`), `# Made up ${id}\n\nA subtitle\n\nThe lede.\n\n${body}\n`);
+    const lede = parent ? "The lede [^source-one]." : "The lede.";
+    writeFileSync(join(notes, "articles", `${id}.md`), `# Made up ${id}\n\nA subtitle\n\n${lede}\n\n${body}\n`);
   }
   const [, base] = CATALOGUE.models;
   const [build] = base?.builds ?? [];

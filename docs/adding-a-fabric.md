@@ -23,9 +23,9 @@ with a note needs a line in its `GRADES`. Steps marked **by hand** fail nothing 
 
 ## The note
 
-- `content/materials/articles/<id>.md` holds the text, and `content/materials/<id>.md` its numbered sources and date.
+- `content/materials/articles/<id>.md` holds the text, and `content/materials/<id>.md` its sources and date.
 - `FABRIC_SHEETS` in `apps/web/build/notes.ts` makes the page, and adds it to the menu, `/learn` and the sitemap. The note then lists every bag in that fabric by itself.
-- One maker's nylon or polyester goes in `nylon-makers.md` or `polyester-makers.md`, under that maker, as a bullet that starts with the fabric's exact name.
+- One maker's nylon or polyester goes in `nylon-makers.md` or `polyester-makers.md`, under that maker, as a bullet that starts with the fabric's exact name. These two notes [cite sources by key](../content/materials/README.md#sources-for-maker-notes).
 - **When the list of bags takes a note over its size limit,** the list gets its own page, `/fabrics/<id>-makers`, which the owner has approved for any fabric. Add the id
   to `MAKER_PAGES` (`apps/web/build/maker-lists.ts`), the address, and a line in `CONTENT` (`e2e/content.spec.ts`) and `WITHOUT` (`e2e/figures.spec.ts`). Decide it
   here, never by measuring during a build: an address must not come and go.

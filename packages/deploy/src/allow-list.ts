@@ -25,6 +25,8 @@ export interface AllowListRow {
   path: RegExp;
   /** The content check; a file it refuses fails with `bad-content`. */
   accepts: (bytes: Uint8Array) => boolean;
+  /** A lower size limit than every file's `MAX_FILE_BYTES` (`seal.ts`), which still applies. */
+  maxBytes?: number;
   /** A stricter check run once `accepts` passes, with its own rule. */
   validate?: { rule: Rule; accepts: (bytes: Uint8Array) => boolean };
   /** The bytes the seal copies instead of the source's, once every check has passed. */
@@ -164,22 +166,41 @@ const text = z.string();
  * closed, so no other JSON ships at their paths: what the filters read of each bag, and the cards, which may hold only
  * what `card-tree.ts` lists.
  */
-const LATER_INDEX = z.strictObject({
-  build,
-  rows: z.array(z.tuple([text, text, z.array(z.tuple([text, text, text]))])),
+const laterRows = z.array(z.tuple([text, text, z.array(z.tuple([text, text, text]))]));
+const laterCards = z.array(
+  z.unknown().refine((card) => {
+    try {
+      checkCard(card);
+      return true;
+    } catch {
+      return false;
+    }
+  }),
+);
+const LATER_INDEX = z.strictObject({ build, rows: laterRows });
+const LATER_DATA = z.strictObject({ build, cards: laterCards });
+
+/**
+ * The same cards, shared by all of a list's numbered pages: one index, and one file of cards for each page. The limits
+ * keep a file well under the gate's own, so a list that outgrows them is noticed before it cannot ship. How the files
+ * name each other is in `later-files.ts`.
+ */
+const LATER_MAX_BYTES = 1024 * 1024;
+const format = z.literal(1);
+const digest = z.string().regex(/^[0-9a-f]{64}$/);
+const LATER_LIST = z.strictObject({
+  format,
+  /** A digest of the ordered rows and cards, so a browser can tell a file of another build's list. */
+  generation: digest,
+  rows: laterRows.max(2000),
+  /** The digest in each card file's name, in page order. */
+  files: z.array(digest).max(100),
 });
-const LATER_DATA = z.strictObject({
-  build,
-  cards: z.array(
-    z.unknown().refine((card) => {
-      try {
-        checkCard(card);
-        return true;
-      } catch {
-        return false;
-      }
-    }),
-  ),
+const LATER_CHUNK = z.strictObject({
+  format,
+  generation: digest,
+  page: z.int().positive(),
+  cards: laterCards.max(20),
 });
 
 const modelKey = z.string().regex(/^[a-z0-9-]+$/);
@@ -232,6 +253,12 @@ const isLater =
 function canonicalJson(bytes: Uint8Array): Uint8Array {
   return new TextEncoder().encode(JSON.stringify(json(bytes)?.value));
 }
+
+/** These files are named by the digest of their canonical bytes, so other bytes are refused and never rewritten. */
+const isCanonicalLater =
+  (schema: z.ZodType) =>
+  (bytes: Uint8Array): boolean =>
+    isLater(schema)(bytes) && Buffer.from(bytes).equals(canonicalJson(bytes));
 
 export const ALLOW_LIST: readonly AllowListRow[] = [
   { kind: "page", path: /^(?:(?:bags|fabrics)\/)?[a-z0-9-]+\.html$/, accepts: isPage },
@@ -286,6 +313,18 @@ export const ALLOW_LIST: readonly AllowListRow[] = [
     path: /^assets\/later-data-[0-9a-f]{8}\.json$/,
     accepts: isLater(LATER_DATA),
     canonical: canonicalJson,
+  },
+  {
+    kind: "shared later cards' index",
+    path: /^assets\/later-list-[0-9a-f]{64}\.json$/,
+    maxBytes: LATER_MAX_BYTES,
+    accepts: isCanonicalLater(LATER_LIST),
+  },
+  {
+    kind: "shared later cards' data",
+    path: /^assets\/later-chunk-[0-9a-f]{64}\.json$/,
+    maxBytes: LATER_MAX_BYTES,
+    accepts: isCanonicalLater(LATER_CHUNK),
   },
   { kind: "fixed file", path: /^_headers$/, accepts: isUtf8 },
   {
