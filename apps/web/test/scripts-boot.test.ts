@@ -52,6 +52,31 @@ describe("the home snippet, on /bags", () => {
   });
 });
 
+describe("the listing snippet, on a list of several types", () => {
+  const LISTING = bootScript("/assets/listing-controls-AbCd1234.js");
+  const root = document.documentElement;
+  afterEach(() => {
+    history.replaceState(null, "", "/");
+    delete root.dataset.q;
+    document.onreadystatechange = null;
+    for (const name of ["onload", "onwheel", "ontouchstart"] as const) window[name] = null;
+  });
+
+  it("marks an address that asks for a Type and names no place on the page, and stays under 1 KB", () => {
+    const marked = (address: string) => {
+      delete root.dataset.q;
+      history.replaceState(null, "", address);
+      new Function(LISTING)();
+      return root.dataset.q;
+    };
+    for (const address of ["/list#type=a", "/list?type=a", "/list?type=a&sort=weight-desc", "/list?volume=1-2&type=a"])
+      expect(marked(address), address).toBe("1");
+    for (const address of ["/list", "/list#map", "/list?volume=1-2", "/list?type=a#map", "/list?type=a#bag-b"])
+      expect(marked(address), address).toBeUndefined();
+    expect(Buffer.byteLength(LISTING)).toBeLessThan(BOOT_SCRIPT_MAX_BYTES);
+  });
+});
+
 describe("BOOT_SCRIPT", () => {
   it("stays under 1 KB raw and brotli (ADR-0015 / ADR-0017) and contains no </script or eval", () => {
     const raw = Buffer.byteLength(BOOT_SCRIPT, "utf8");

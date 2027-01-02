@@ -48,6 +48,8 @@ export function waitingView(
         return;
       }
       shown();
+      // What the address asked for isn't coming: the whole list shows under the message.
+      delete doc.documentElement.dataset.q;
       if (id) {
         bagLink = doc.getElementById(id)?.closest("[data-other] li")?.querySelector("a")?.cloneNode(true);
         if (bagLink) count.after(bagLink);

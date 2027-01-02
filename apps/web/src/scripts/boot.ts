@@ -26,6 +26,8 @@ import { US_TIME_ZONE } from "./prefs.ts";
  * - The home snippet, which `/bags` shares, sets `:root[data-q]` when the address names a filter or a sort.
  *   `listing.css` then keeps the directory out of sight until `filtered-open.ts` has applied it, so there both scripts
  *   are requested together, after the first frame painted once the page is parsed, without waiting for the load event.
+ * - The listing's snippet sets the same mark when the address asks for a Type and names no section or bag.
+ *   `listing.css` then shows only the title until `directory-dom.ts` has applied the Type.
  * - Both set `:root[data-theme="light"|"dark"]` synchronously if saved; they omit the theme
  *   attribute otherwise so `prefers-color-scheme` wins.
  * - The full snippet also picks the units (docs/units.md, rule 7): the saved choice, or with none, imperial when the
@@ -103,6 +105,10 @@ const TAIL = "}catch{}}";
  */
 const SHARED = "/(aker|uild|abric|tyle|arry|olume|\\bsort)=/.test(D.URL)&&(S.q=1);";
 
+/** Marks an address that asks a list for a Type, in its query or as its fragment. One that also names a section or a bag
+ * is left alone: the reader is brought there, and the list around it is held still as it changes. */
+const TYPED = "/type=[^#]+$/.test(D.URL)&&(S.q=1);";
+
 function composeBoot(mode: "measurements" | "footer", controlsPath?: string): string {
   const swapsText = mode === "measurements";
   const hasPath = controlsPath !== undefined;
@@ -134,7 +140,7 @@ function composeBoot(mode: "measurements" | "footer", controlsPath?: string): st
   ];
   const marks = `${listing ? "onwheel=e=>S.w=1;" : ""}${hasPath && !bag && !home ? "ontouchstart=e=>S.t=1;" : ""}`;
   // A block, not a function: `let` keeps the names off `window` in fewer bytes.
-  const head = `{let ${vars.join(",")};S.js=1+location.hash${bag || home ? "" : "+[history.state]"};${home ? SHARED : ""}${marks}`;
+  const head = `{let ${vars.join(",")};S.js=1+location.hash${bag || home ? "" : "+[history.state]"};${home ? SHARED : listing ? TYPED : ""}${marks}`;
   // With units and a path, the one ready state handler also runs the last units pass (`f`, set only when imperial).
   const wait = home ? `S.q?0:${LOAD_CAP}` : LOAD_CAP;
   const load = hasPath ? `D.onreadystatechange=()=>${swapsText ? `T(h,${wait},f&&f())` : `T(h,${wait})`};` : "";

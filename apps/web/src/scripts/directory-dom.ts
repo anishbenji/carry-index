@@ -208,7 +208,10 @@ export function initDirectory(doc: Document): void {
   let waiting: ReturnType<typeof waitingView> | undefined;
   /** Shows the list as chosen. */
   const commit = (): void => {
-    if (backpacks) delete doc.documentElement.dataset.hold;
+    if (backpacks) {
+      delete doc.documentElement.dataset.hold;
+      delete doc.documentElement.dataset.q;
+    }
     const st = stateOf(chosen, sort);
     const filter = st && (st.g.length || st.v.length) ? format({ ...st, o: "" }) : "";
     const changed = filter !== markedFilter;
@@ -543,10 +546,10 @@ export function initDirectory(doc: Document): void {
       chosen = empty;
       clearFields();
       change(true, line);
+      // `listing.css` keeps the button on screen while the keyboard is on it, so the page need not move.
       openButton.focus({ preventScroll: true });
     });
     reset.style.justifySelf = "start";
-      // `listing.css` keeps the button on screen while the keyboard is on it, so the page need not move.
     panel.prepend(field);
     panel.append(...groups.map(({ box }) => box), reset);
     if (PARTIAL && !counted)
@@ -818,6 +821,8 @@ export function initDirectory(doc: Document): void {
   }
 
   if (backpacks) {
+    // An address whose Type this list doesn't have asks for nothing that is still to come.
+    if (!linked.chosen.type) delete doc.documentElement.dataset.q;
     // Old bookmarks can arrive before the panel and its fields exist. Leave shared choices pending until Apply.
     const followField = () => {
       const id = view.location.hash.slice(1);

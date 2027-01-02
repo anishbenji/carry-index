@@ -179,6 +179,166 @@ for (const {
     expect(errors).toEqual([]);
   });
 
+/** Samples what each frame paints of a list's opening: the tops of its heading, controls and first card, and its cards. */
+async function sampleFrames(page: Page) {
+  await page.addInitScript(() => {
+    const seen = { heading: [] as number[], controls: [] as number[], card: [] as number[], cards: [] as string[] };
+    const record = { seen, frames: 0, shift: 0 };
+    Object.assign(window, { record });
+    if (PerformanceObserver.supportedEntryTypes.includes("layout-shift"))
+      new PerformanceObserver((list) => {
+        for (const entry of list.getEntries()) record.shift += (entry as PerformanceEntry & { value: number }).value;
+      }).observe({ type: "layout-shift", buffered: true });
+    const note = <T>(all: T[], value: T) => all.includes(value) || all.push(value);
+    const frame = () => {
+      const painted = (selector: string) =>
+        [...document.querySelectorAll(selector)].filter((el) =>
+          el.checkVisibility({ visibilityProperty: true, contentVisibilityAuto: false }),
+        );
+      const cards = painted(".cards > .card");
+      for (const [name, el] of [
+        ["heading", painted("h1")[0]],
+        ["controls", painted("[data-facets]")[0]],
+        ["card", cards[0]],
+      ] as const)
+        if (el) note(seen[name], Math.round(el.getBoundingClientRect().top + scrollY));
+      if (cards.length) note(seen.cards, cards.map((card) => card.getAttribute("data-model")).join());
+      record.frames++;
+      requestAnimationFrame(frame);
+    };
+    requestAnimationFrame(frame);
+    // The mark the controls take away once they have put a returning reader back.
+    if (!String(history.state).startsWith("#place;")) return;
+    addEventListener("DOMContentLoaded", () =>
+      new MutationObserver((_, observer) => {
+        if (document.documentElement.dataset.js?.includes("#place;")) return;
+        observer.disconnect();
+        console.log("place restored");
+      }).observe(document.documentElement, { attributeFilter: ["data-js"] }),
+    );
+  });
+  const read = () =>
+    page.evaluate(
+      () =>
+        (
+          window as unknown as {
+            record: {
+              seen: { heading: number[]; controls: number[]; card: number[]; cards: string[] };
+              frames: number;
+              shift: number;
+            };
+          }
+        ).record,
+    );
+  return {
+    read,
+    /** Waits until the page has drawn this many more frames. */
+    async pass(frames: number) {
+      const from = (await read()).frames;
+      await expect.poll(async () => (await read()).frames).toBeGreaterThan(from + frames);
+    },
+  };
+}
+
+const OPENINGS = [
+  { type: "weekender", link: "/duffels#type=weekender" },
+  { type: "hip-pack", link: "/slings#type=hip-pack" },
+  { type: "crossbody", link: "/slings?type=crossbody" },
+] as const;
+const PARTS = [
+  { part: "controls", file: "**/listing-controls-*.js" },
+  { part: "other pages' cards", file: "**/later-data-*.json" },
+] as const;
+
+for (const { type, link } of OPENINGS)
+  for (const { part, file } of PARTS)
+    for (const width of [390, 1280])
+      test(`${link} paints only its own bags, in place, when the ${part} come late at ${width} px`, {
+        tag: "@once",
+      }, async ({ page }) => {
+        await page.setViewportSize({ width, height: 900 });
+        const gate = Promise.withResolvers<void>();
+        await page.route(file, async (route) => {
+          await gate.promise;
+          await route.continue();
+        });
+        const frames = await sampleFrames(page);
+        const asked = page.waitForRequest(file);
+        await page.goto(link, { waitUntil: "domcontentloaded" });
+        await asked;
+        await frames.pass(10);
+        const early = await frames.read();
+        expect(early.seen.heading).toHaveLength(1);
+        expect(early.seen.cards).toEqual([]);
+        gate.resolve();
+
+        const bags = filteredByLightest(exportedModels().filter((m) => m.category === type)).map(({ slug }) => slug);
+        await expect(page.locator("[data-count]")).toContainText(`${bags.length} of `);
+        await expect(page.locator(".cards > .card").first()).toBeVisible();
+        await frames.pass(10);
+        const { seen, shift } = await frames.read();
+        expect(seen.cards).toEqual([first(bags).join()]);
+        expect(seen.heading).toHaveLength(1);
+        expect(seen.controls).toHaveLength(1);
+        expect(seen.card).toHaveLength(1);
+        expect(shift).toBe(0);
+
+        const card = page.locator(".cards > .card").nth(2);
+        await card.evaluate((el) => el.scrollIntoView({ behavior: "instant" }));
+        // The place is kept once the scroll has ended.
+        await expect
+          .poll(() => page.evaluate(() => String(history.state)))
+          .toContain(`#place;${await card.getAttribute("id")}`);
+        const top = () => card.evaluate((el) => el.getBoundingClientRect().top);
+        const before = await top();
+        await page.goto("/about");
+        // Heard from the page: a call into it counts as the reader's touch, after which the page stays where it is.
+        await Promise.all([
+          page.waitForEvent("console", (message) => message.text() === "place restored"),
+          page.goBack(),
+        ]);
+        expect(Math.abs((await top()) - before)).toBeLessThanOrEqual(1);
+        const back = await frames.read();
+        expect(back.seen.cards).toEqual([first(bags).join()]);
+        expect(back.shift).toBe(0);
+      });
+
+test("a Type link shows the whole list when its script never comes, or at once when its bags fail", {
+  tag: "@once",
+}, async ({ page }) => {
+  const { type, link } = OPENINGS[0];
+  const list = link.split("#")[0] ?? "";
+  const whole = async () => {
+    await page.goto(list);
+    return visibleCards(page);
+  };
+  const all = await whole();
+  const painted = page.locator(".cards > .card").first();
+  await page.route("**/listing-controls-*.js", (route) => route.abort());
+  await page.goto("about:blank");
+  await page.goto(link);
+  await expect(painted).toBeHidden();
+  await expect(painted).toBeVisible({ timeout: 8_000 });
+  expect(await visibleCards(page)).toEqual(all);
+  await page.unroute("**/listing-controls-*.js");
+
+  await page.route("**/later-data-*.json", (route) => route.abort());
+  await page.goto("about:blank");
+  await page.goto(link);
+  await expect(page.locator("[data-count]")).toContainText("didn’t load");
+  await expect(painted).toBeVisible({ timeout: 1_000 });
+  expect(await visibleCards(page)).toEqual(all);
+  await page.unroute("**/later-data-*.json");
+  await page.getByRole("button", { name: "Try again" }).click();
+  await expect(page).toHaveURL(`${list}?type=${type}`);
+
+  // A Type the list doesn't have.
+  await page.goto("about:blank");
+  await page.goto(`${list}#type=none`);
+  await expect(painted).toBeVisible({ timeout: 3_000 });
+  expect(await visibleCards(page)).toEqual(all);
+});
+
 test.describe("without scripts", () => {
   test.use({ javaScriptEnabled: false });
   test("the headings on /bags of types on these lists still lead to them", async ({ page }) => {

@@ -709,6 +709,18 @@ main > section {
     content-visibility: visible;
   }
 }
+@supports (--catalogue: 1) {
+  /* An address that asks for a Type: only the title is painted until the Type has been applied and `data-q` removed
+     (`boot.ts`, `directory-dom.ts`), so no reader sees the whole list first and then other bags in its place. The title
+     can lose a line with its page number, which moves all that follows it. If the cards have not come after five
+     seconds, the whole list shows. */
+  @media screen {
+    :root[data-q] :is(.bhero > :not(h1), main > section, footer) {
+      visibility: hidden;
+      animation: show 0s 5s forwards;
+    }
+  }
+}
 /* On such a visit the table shows once all of it has arrived. What follows it in its section, a status line, shows it has all arrived (`:last-child` would not
    do: Chromium matches it only once the whole section has). The card still arriving waits in the same way, as its later
    drawings and switches move the earlier ones. On backpacks the ruler arrives before its placeholder and the side
