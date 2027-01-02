@@ -11,6 +11,7 @@ import {
   TYPE_GROUPS,
   versionId,
 } from "../src/routes.ts";
+import { VOLUME_BANDS } from "../src/scripts/listing-rules.ts";
 import { laterPath } from "./later-cards.ts";
 import { MAKER_BAGS_PER_PAGE, MAKER_PAGES } from "./maker-lists.ts";
 
@@ -27,6 +28,7 @@ type Files = ReadonlyMap<string, string>;
 
 const TAG = `(?:[^>"]|"[^"]*")*`;
 const LINK = new RegExp(String.raw`<a(\s${TAG})>`, "g");
+const CARDS = new RegExp(String.raw`<ol(\s${TAG})>`, "g");
 const ROW = new RegExp(String.raw`<(?:li|tr)(\s${TAG})>`, "g");
 const PAGE_LINK = new RegExp(String.raw`<a(\s${TAG})>Page (\d+)</a>`, "g");
 
@@ -162,7 +164,9 @@ function listProblems(pages: Files, files: Files, lists: ReadonlyMap<string, rea
         const shown = list.map(({ slug }) => slug);
         const others = bagsIn(part(html, "<ul data-other", "</ul>"));
         problems.push(...onceEach(`${path} with its links to other pages`, [...shown, ...others], all));
-        const build = attribute(html.slice(html.indexOf('<ol class="cards"')), "data-later") ?? "";
+        const [, cards = ""] =
+          [...html.matchAll(CARDS)].find(([, tag = ""]) => attribute(tag, "class") === "cards") ?? [];
+        const build = attribute(cards, "data-later") ?? "";
         const index = files.get(laterPath("index", build));
         const later = index === undefined ? [] : (JSON.parse(index) as { rows: [slug: string][] }).rows;
         problems.push(
@@ -246,12 +250,23 @@ function countProblems(
   const same = (where: string, shown: number, real: number) => {
     if (shown !== real) problems.push(`${where} says ${shown}, not ${real}`);
   };
-  for (const [base, bags] of lists)
+  for (const [base, bags] of lists) {
+    const counted = VOLUME_BANDS.map((band) => [band, filterModels(bags, `?volume=${band}`).length] as const);
+    // A list of one volume has no buttons, as they would narrow nothing.
+    const some = counted.filter(([, count]) => count > 0);
+    const bands = new Map<string, number>(some.length > 1 ? some : []);
     for (const [path, html] of pagesOf(pages, base)) {
       same(`${path}: its count`, Number(/\sdata-count>(\d+) (?:bag|backpack)s?</.exec(html)?.[1]), bags.length);
-      for (const [, band = "", shown] of html.matchAll(/\sdata-volume="([\d-]+)"[^>]*>[^<]*\((\d+)\)</g))
-        same(`${path}: its ${band} L button`, Number(shown), filterModels(bags, `?volume=${band}`).length);
+      const buttons = new Map(
+        [...html.matchAll(/\sdata-volume="([\d-]+)"[^>]*>(?:[^<]*\((\d+)\)<)?/g)].map(([, band = "", shown]) => [
+          band,
+          Number(shown),
+        ]),
+      );
+      for (const band of new Set([...bands.keys(), ...buttons.keys()]))
+        same(`${path}: its ${band} L button`, buttons.get(band) ?? Number.NaN, bands.get(band) ?? 0);
     }
+  }
   const home = pages.get(pagePath(HOME_FILE));
   if (home !== undefined) {
     const counts = new Map(
@@ -265,8 +280,12 @@ function countProblems(
         same(`Home: its count of ${base}`, counts.get(base) ?? 0, bags.length);
   }
   for (const { slug, builds } of models) {
-    const shown = /<p class="lede">(\d+) versions? /.exec(pages.get(bagPath(slug)) ?? "")?.[1];
-    if (shown !== undefined) same(`${bagPath(slug)}: its count of versions`, Number(shown), builds.length);
+    const html = pages.get(bagPath(slug));
+    if (html === undefined || builds.length === 0) continue;
+    const shown = /<p class="lede">(\d+) versions? /.exec(html)?.[1];
+    // One version has no count where the page compares it with others of the same bag, which the count would contradict.
+    const counted = builds.length > 1 || builds.every(({ otherBuilds }) => otherBuilds.length === 0);
+    if (counted || shown !== undefined) same(`${bagPath(slug)}: its count of versions`, Number(shown), builds.length);
   }
   return problems;
 }

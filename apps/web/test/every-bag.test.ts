@@ -37,6 +37,7 @@ const made = (category: PublicModel["category"], i: number, more: Partial<Public
     ...more,
   };
 };
+const OTHERS = (CATALOGUE.models[0] as PublicModel).builds.flatMap(({ otherBuilds }) => otherBuilds);
 const version = (slug: string, key: string, i: number) => ({
   ...VERSION,
   slug: `${slug}-${key}`,
@@ -60,12 +61,17 @@ const MODELS: PublicModel[] = [
     const build = { ...version(slug, "one", i), fabric: id, shellFabrics: [{ style: "Plain weave", family: id }] };
     return made("backpack", 100 + i, { builds: [build as PublicModel["builds"][number]] });
   }),
-  // One made with a second maker, and one of two versions.
-  made("backpack", 50, { collab: "Cedar" }),
+  // One made with a second maker and of a volume of its own, and one of two versions.
+  made("backpack", 50, {
+    collab: "Cedar",
+    builds: [{ ...version("made-backpack-050", "one", 50), capacityLitres: 99 }],
+  }),
   made("backpack", 51, {
     builds: [version("made-backpack-051", "one", 51), version("made-backpack-051", "two", 52)],
   }),
 ];
+
+const BACKPACKS = MODELS.filter(({ category }) => category === "backpack").length;
 
 const PHOTO_LINK = `<a href="${PHOTO.paths.webp_large}">`;
 const SOURCES = [parseMarkdown("[Source](https://example.com/1)")];
@@ -180,6 +186,9 @@ describe("a bag is once in each list it belongs to", () => {
     for (const fault of found) expect(fault).toMatch(/ with its data file (?:leaves out|has \/bags\/made-other,)/);
     const without = new Map([...files].filter(([file]) => file !== index));
     expect(everyBagProblems(without, MODELS).join("\n")).toMatch(/with its data file leaves out/);
+    // The list itself must name the file: the page can name it elsewhere.
+    const elsewhere = swap(/(<ol class="cards"[^>]*?)( data-later="[^"]*")([\s\S]*<\/ol>)/, "$1$3<i$2></i>");
+    expect(faults("backpacks.html", elsewhere).join("\n")).toMatch(/^\/backpacks with its data file leaves out/);
   });
 
   it("in the comparison table, on its own page or the list's", () => {
@@ -251,7 +260,7 @@ describe("a bag is once in each list it belongs to", () => {
 describe("a count is the number of bags there", () => {
   it("on Home", () => {
     expect(faults("index.html", swap(/(<a href="\/backpacks"><b>)\d+/, "$11"))).toEqual([
-      "Home: its count of /backpacks says 1, not 28",
+      `Home: its count of /backpacks says 1, not ${BACKPACKS}`,
     ]);
   });
 
@@ -265,12 +274,15 @@ describe("a count is the number of bags there", () => {
   });
 
   it("on a volume button", () => {
-    const wide = MODELS.map((model, i) =>
-      i === 0 ? { ...model, builds: model.builds.map((build) => ({ ...build, capacityLitres: 99 })) } : model,
-    );
-    const button = '<button type="button" data-volume="20-24" aria-pressed="false">20–24 L (28)</button>';
-    expect(faults("backpacks.html", swap("<section ", `${button}<section `), wide)).toEqual([
-      "/backpacks: its 20-24 L button says 28, not 27",
+    const button = /(<button [^>]*data-volume="20-24"[^>]*>)([^<]*)\((\d+)\)<\/button>/;
+    const says = (shown: string) => [`/backpacks: its 20-24 L button says ${shown}, not ${BACKPACKS - 1}`];
+    expect(faults("backpacks.html", swap(button, "$1$2(1)</button>"))).toEqual(says("1"));
+    expect(faults("backpacks.html", swap(button, ""))).toEqual(says("NaN"));
+    expect(faults("backpacks.html", swap(button, "$1$2<span>($3)</span></button>"))).toEqual(says("NaN"));
+    // A list of one volume has no buttons, as they would narrow nothing.
+    const other = '<button type="button" data-volume="20-24" aria-pressed="false">20–24 L (3)</button>';
+    expect(faults(LIST_FILE, swap("<section ", `${other}<section `))).toEqual([
+      `${LIST}: its 20-24 L button says 3, not 0`,
     ]);
   });
 
@@ -278,6 +290,25 @@ describe("a count is the number of bags there", () => {
     expect(faults("bags/made-backpack-051.html", swap(">2 versions ", ">3 versions "))).toEqual([
       "/bags/made-backpack-051: its count of versions says 3, not 2",
     ]);
+    for (const [from, to] of [
+      [">2 versions ", ">"],
+      ['<p class="lede">2', '<p class="lede"><span>2</span>'],
+    ] as const)
+      expect(faults("bags/made-backpack-051.html", swap(from, to)), to).toEqual([
+        "/bags/made-backpack-051: its count of versions says NaN, not 2",
+      ]);
+    expect(faults("bags/made-backpack-001.html", swap(">1 version ", ">"))).toEqual([
+      "/bags/made-backpack-001: its count of versions says NaN, not 1",
+    ]);
+  });
+
+  it("of a bag's versions, left out where the one listed is compared with others", () => {
+    const compared = MODELS.map((model) =>
+      model.slug === "made-backpack-001"
+        ? { ...model, builds: model.builds.map((build) => ({ ...build, otherBuilds: OTHERS })) }
+        : model,
+    );
+    expect(faults("bags/made-backpack-001.html", swap(">1 version ", ">"), compared)).toEqual([]);
   });
 });
 
