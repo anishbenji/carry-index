@@ -1392,7 +1392,7 @@
   },
   {
     "airline": "Jet2",
-    "checked": "2026-11-15",
+    "checked": "2027-01-02",
     "evidence": "3ebbfd2c83d3ff87d6a21f163920ea5dbdc8efee545b6f4c672a9c9d4435e5fd",
     "co": {
       "size": "",
@@ -1405,8 +1405,8 @@
   },
   {
     "airline": "jetBlue",
-    "checked": "2026-11-15",
-    "evidence": "4e4b6c13a0c3fa92f24e70b99e2371ab08cccd3dd1d82a207e01d96c2658bbc8",
+    "checked": "2027-01-02",
+    "evidence": "1aca5036741030132787628f17351e465d8569389f9dc2d638bb0e738741a619",
     "co": {
       "size": "",
       "weight": ""
@@ -1458,7 +1458,7 @@
   },
   {
     "airline": "Juneyao Airlines",
-    "checked": "2026-11-15",
+    "checked": "2027-01-02",
     "evidence": "5afbc64d0840f05e51d7edceca383f07d4a31fd53d7c3aae30573f9f3e7d29fd",
     "co": {
       "size": "",
@@ -1562,8 +1562,8 @@
   },
   {
     "airline": "Lion Air",
-    "checked": "2026-11-15",
-    "evidence": "9862834d2a89540706dac4271cf54ba9ccf35f61d7c66ad9254940026eabaf1d",
+    "checked": "2027-01-02",
+    "evidence": "e7b790aa4b4d360570457aed2d825a57a0ab5917bb64c71a623478f31cfa212d",
     "co": {
       "size": "Boeing or Airbus",
       "weight": ""
@@ -1927,7 +1927,7 @@
   },
   {
     "airline": "S7",
-    "checked": "2026-11-15",
+    "checked": "2027-01-02",
     "evidence": "4fc619c391abcf697cdad97a1171076aff70542a15b6cac3dfb005bdb08894ea",
     "co": {
       "size": "",
@@ -1992,7 +1992,7 @@
   },
   {
     "airline": "Shandong Airlines",
-    "checked": "2026-11-15",
+    "checked": "2027-01-02",
     "evidence": "1362c85790b2622307c827c9878e440a24542a0a8c6e0507dfc9da8e29be1780",
     "co": {
       "size": "",
