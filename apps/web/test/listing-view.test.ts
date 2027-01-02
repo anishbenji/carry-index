@@ -48,6 +48,7 @@ describe("prices", () => {
     expect(formatPrice({ amount: 240, currency: "EUR", rate: rate(0.9) })).toBe("€240 (about $270)");
     expect(formatPrice({ amount: 185.5, currency: "GBP", rate: rate(0.8) })).toBe("£185.50 (about $230)");
     expect(formatPrice({ amount: 15990, currency: "INR", rate: rate(92.33) })).toBe("₹15,990 (about $170)");
+    expect(formatPrice({ amount: 1_250_000, currency: "JPY", rate: rate(150) })).toBe("¥1,250,000 (about $8,330)");
   });
 
   it("shows a range as two prices, or one when both ends match", () => {

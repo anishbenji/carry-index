@@ -228,9 +228,7 @@ const publicBuild = bagSchema.extend({
   limited: z.literal(true).optional(),
   discontinued: z.strictObject({ lastSeen: isoDate, archived: archivedUrl }).optional(),
   /** The list price as the maker lists it, in its currency. */
-  listPrice: z
-    .strictObject({ amount: z.number().positive().max(100_000), currency, rate: exchangeRate.optional() })
-    .nullable(),
+  listPrice: z.strictObject({ amount: z.number().positive(), currency, rate: exchangeRate.optional() }).nullable(),
   dimensionsMm: z.strictObject({ height: wholeMm, width: wholeMm, depth: wholeMm }).nullable(),
   /** The volume the version expands to, larger than `capacityLitres`. Shown and filtered by, never ranked by. */
   expandsTo: z
@@ -507,11 +505,7 @@ const publicSection = z.strictObject({
    */
   intro: z.strictObject({ scope: text }),
   /** The listed builds' list prices, lowest and highest, one range per currency. */
-  priceRanges: z
-    .array(
-      z.strictObject({ currency, min: z.number().positive().max(100_000), max: z.number().positive().max(100_000) }),
-    )
-    .max(10),
+  priceRanges: z.array(z.strictObject({ currency, min: z.number().positive(), max: z.number().positive() })).max(10),
 });
 
 export const publicCatalogueSchema = z.strictObject({

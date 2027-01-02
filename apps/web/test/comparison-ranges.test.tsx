@@ -215,6 +215,20 @@ it("shows ringgit, yen, euro and pound prices on their cards and compares and so
   });
 });
 
+it("shows a seven-digit yen price in full and sorts it by dollars after cheaper bags", () => {
+  const rate = { perUsd: 150, date: "2026-12-24" };
+  const bags = [
+    { amount: 1_250_000, currency: "JPY", rate },
+    { amount: 250, currency: "USD" },
+  ].map((listPrice, i) => ({ ...base, slug: `bag-${i}`, builds: [{ ...build, listPrice }] }));
+  listing(bags, (doc) => {
+    const cells = [...doc.querySelectorAll("#table .price-cell")];
+    expect(cells.map((cell) => cell.getAttribute("data-sort-value"))).toEqual(["8330", "250"]);
+    expect([...doc.querySelectorAll(".hero-facts .chip")].slice(2).map(text)).toEqual(["$250 – $8,330"]);
+    expect(text(doc.querySelector(".card .price"))).toBe("¥1,250,000 (about $8,330)");
+  });
+});
+
 it("prints equal ends once, gives one dollar range across currencies and shows every different opening and laptop size", () => {
   const a = version("a", 810, 1.8, {
     gramsPerLitre: 86.5,

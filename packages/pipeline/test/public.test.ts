@@ -2697,6 +2697,16 @@ describe("publicExportFrom: a list price only from the newest price check, a mak
     expect(() => exported(input({ rates }, [yen]))).toThrow("price.amount has decimals, and JPY has none");
   });
 
+  it("publishes a yen price of seven digits but still refuses no yen, fewer than none and part yen", () => {
+    const rates = JSON.stringify({ JPY: { perUsd: 150, date: "2026-12-24", source: "https://example.com/rates" } });
+    const yen = (amount: string) =>
+      input({ rates }, [
+        MODEL.replace("amount: 249.99", `amount: ${amount}`).replace("currency: USD", "currency: JPY"),
+      ]);
+    expect(exported(yen("1250000")).models[0]?.builds[0]?.listPrice?.amount).toBe(1_250_000);
+    for (const amount of ["0", "-16500", "1250000.5"]) expect(() => exported(yen(amount))).toThrow("price");
+  });
+
   it("refuses a currency outside the list, as a price and as a rate", () => {
     const rate = { perUsd: 0.8, date: "2026-12-24", source: "https://example.com/rates" };
     const franc = input({}, [MODEL.replace("currency: USD", "currency: CHF")]);
