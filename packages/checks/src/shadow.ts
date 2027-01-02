@@ -307,7 +307,7 @@ export async function runOneRunLighthouse(opts: {
     opts.onSpawn?.(collect);
     const code = await collect.exited;
     if (code !== 0) {
-      const tail = collectFailureLines(readFileSync(logPath, "utf8"), process.env).join(" | ");
+      const tail = collectFailureLines(readFileSync(logPath, "utf8"), process.env, opts.pages).join(" | ");
       return {
         ok: false,
         pages: [],

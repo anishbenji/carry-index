@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
+import { existsSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { FABRIC_PAGES } from "../../deploy/src/fabric-pages.ts";
@@ -31,6 +31,8 @@ import {
   LIVE_REQUEST_TIMEOUT_MS,
   LIVE_RETRY_DELAY_MS,
 } from "./live-size.ts";
+import type { PageKind } from "./pages-by-size.ts";
+import { pagesBySize } from "./pages-by-size.ts";
 import type { SiteSnapshot, WarnReason } from "./site-fingerprint.ts";
 import {
   isDrawingVersion,
@@ -86,9 +88,14 @@ export interface LighthousePage {
   lead: "text" | "image";
   photoBag?: boolean;
   listing: boolean;
+  /** Set until the page is settled: the paths to choose from, in order (`settlePages`). */
+  candidates?: readonly string[];
 }
 
-/** One representative page from each site surface. */
+/**
+ * The pages with an address of their own, whatever bags and notes the site has. A list is measured on its first page,
+ * not its largest: only the first has the chart, and it is the page the list's own address opens.
+ */
 export const LIGHTHOUSE_PAGES: readonly LighthousePage[] = [
   { name: "home", path: "/", lead: "text", listing: false },
   { name: "learn", path: "/learn", lead: "text", listing: false },
@@ -102,42 +109,34 @@ export const LIGHTHOUSE_PAGES: readonly LighthousePage[] = [
     }),
   ),
   { name: "directory", path: "/bags", lead: "text", listing: true },
-  { name: "bag page", path: "/bags/evergoods-civic-travel-bag-26l", lead: "text", listing: false },
-  { name: "fabric note", path: "/fabrics/ultra", lead: "text", listing: false },
 ];
 
 /**
- * The pages a run measures: `LIGHTHOUSE_PAGES`, the journal `post` when the built site has one and, on the live site,
- * the first bag page with photos, when there is one and it is not among them. Only there: a build served locally has
- * none of the photos its pages name.
+ * The pages a run measures: `LIGHTHOUSE_PAGES`; a bag page, a fabric note and a journal post from the site built at
+ * `siteDir`, by size (`pagesBySize`); each type list it has; and, on the live site, a bag page with photos. Those chosen
+ * by size have `candidates` and are settled once the site is served (`settlePages`), which never changes how many pages
+ * there are, so shards are cut before it.
+ *
+ * A build may have no post and no photos. Without a page of another kind this throws, so that a kind never goes
+ * unmeasured without a word.
  */
-export function pagesToMeasure(
-  live: boolean,
-  photos: readonly Photo[],
-  post?: string,
-  siteDir?: string,
-): readonly LighthousePage[] {
-  const fixed: LighthousePage[] =
-    post === undefined
-      ? [...LIGHTHOUSE_PAGES]
-      : [...LIGHTHOUSE_PAGES, { name: "journal post", path: post, lead: "text", listing: false }];
+export function pagesToMeasure(live: boolean, siteDir: string): readonly LighthousePage[] {
+  const pages = [...LIGHTHOUSE_PAGES];
+  const addBySize = (name: PageKind, photoBag?: true): void => {
+    const candidates = pagesBySize(siteDir, name);
+    const [path] = candidates;
+    if (path !== undefined)
+      pages.push({ name, path, candidates, lead: "text", ...(photoBag && { photoBag }), listing: false });
+    else if (name === "bag page" || name === "fabric note")
+      throw new Error(`lighthouse: the built site has no ${name} to measure`);
+  };
+  addBySize("bag page");
+  addBySize("fabric note");
+  addBySize("journal post");
   for (const name of ["slings", "pouches", "totes", "duffels", "messengers"])
-    if (siteDir && existsSync(join(siteDir, `${name}.html`)))
-      fixed.push({ name, path: `/${name}`, lead: "text", listing: true });
-  const path = `/bags/${photos[0]?.bag}`;
-  if (!live || photos.length === 0) return fixed;
-  if (fixed.some((page) => page.path === path)) {
-    return fixed.map((page) => (page.path === path ? { ...page, photoBag: true } : page));
-  }
-  return [...fixed, { name: "bag page with photos", path, lead: "text", photoBag: true, listing: false }];
-}
-
-/** The first post by address in the site built at `siteDir`, or undefined when it has none. */
-export function journalPost(siteDir: string): string | undefined {
-  const folder = join(siteDir, "journal");
-  if (!existsSync(folder)) return undefined;
-  const [first] = readdirSync(folder).sort();
-  return first && `/journal/${first.replace(/\.html$/, "")}`;
+    if (existsSync(join(siteDir, `${name}.html`))) pages.push({ name, path: `/${name}`, lead: "text", listing: true });
+  if (live) addBySize("bag page with photos", true);
+  return pages;
 }
 
 export interface LighthouseShard {
@@ -398,7 +397,7 @@ export function readRun(lhr: unknown, oneRun = false): RunMetrics {
     if ((URL.parse(ended)?.href ?? ended) !== pageHref) {
       // Never named: the measured site picks where it redirects, and the path may carry a credential.
       throw new Error(
-        `lighthouse result: ${key} is not the requested ${safeUrl(page)}: redirected off the measured page`,
+        `lighthouse result: ${key} is not the requested ${requestedPage(page)}: redirected off the measured page`,
       );
     }
   }
@@ -445,7 +444,7 @@ export function readRun(lhr: unknown, oneRun = false): RunMetrics {
   });
   // The page itself must be among the requests: a table without it was not this page's load.
   if (!requests.some((request) => request.resourceType === "Document" && URL.parse(request.url)?.href === pageHref)) {
-    throw new Error(`lighthouse result: network-requests has no Document request for ${safeUrl(page)}`);
+    throw new Error(`lighthouse result: network-requests has no Document request for ${requestedPage(page)}`);
   }
   const started = requests.filter((request) => request.start < observedLcpTs).sort((a, b) => a.start - b.start);
   const blocking = new Set(
@@ -482,7 +481,7 @@ export function readRun(lhr: unknown, oneRun = false): RunMetrics {
   });
   // The SEO category scored the page's own response headers; a run without them was not checked against the build.
   if (!documents.some((document) => URL.parse(document.url)?.href === pageHref)) {
-    throw new Error(`lighthouse result: ${RESPONSE_BODIES_AUDIT} has no document response for ${safeUrl(page)}`);
+    throw new Error(`lighthouse result: ${RESPONSE_BODIES_AUDIT} has no document response for ${requestedPage(page)}`);
   }
   const robots = object(received.robotsTxt, `${RESPONSE_BODIES_AUDIT} robotsTxt`);
   const robotsTxt: ReceivedRobotsTxt = {
@@ -1869,11 +1868,6 @@ export async function checkLiveBuild(
   }
 }
 
-/** Per-URL diagnostics for callers that do not need the CLI summary. */
-export async function liveBuildProblems(...args: Parameters<typeof checkLiveBuild>): Promise<string[]> {
-  return (await checkLiveBuild(...args)).problems;
-}
-
 const ROBOTS_UNVERIFIED = "robots.txt could not be verified";
 
 /** The per-file diagnostics identify verified byte differences. A missing body or header proves no such difference. */
@@ -2314,6 +2308,12 @@ export function safeUrl(raw: string, siteDir?: string): string {
   return printable(`${url.origin}${inBuild(url.pathname, siteDir) ? url.pathname : WITHHELD_PATH}`);
 }
 
+/** The page a run was asked for, named as `safeUrl` names it: its path is the gate's own, so it needs no built site. */
+function requestedPage(raw: string): string {
+  const url = URL.parse(raw);
+  return url === null || url.origin === "null" ? safeUrl(raw) : printable(`${url.origin}${url.pathname}`);
+}
+
 function inBuild(path: string, siteDir: string | undefined): boolean {
   if (GATE_PATHS.has(path)) return true;
   if (siteDir === undefined) return false;
@@ -2322,12 +2322,12 @@ function inBuild(path: string, siteDir: string | undefined): boolean {
 }
 
 /**
- * `text` with every URL in it cut down by `safeUrl` (no built site to check against, so only the gate's own paths are
+ * `text` with every URL in it cut down by `safeUrl` (with no `siteDir` to check against, only the gate's own paths are
  * named): from `scheme://` to the next whitespace, whatever stands between (a quote or a bracket would otherwise end
  * it before a query it hides), and `<invalid url>` when that does not parse.
  */
-export function redactUrls(text: string): string {
-  return text.replace(/\b[a-z][a-z0-9+.-]*:\/\/\S+/gi, (url) => safeUrl(url));
+export function redactUrls(text: string, siteDir?: string): string {
+  return text.replace(/\b[a-z][a-z0-9+.-]*:\/\/\S+/gi, (url) => safeUrl(url, siteDir));
 }
 
 /**
@@ -2432,7 +2432,7 @@ export const LIGHTHOUSE_CONFIG = fileURLToPath(new URL("./lighthouse-config.ts",
 export function collectArgs(
   base: string,
   flags: readonly string[],
-  pages: readonly LighthousePage[] = LIGHTHOUSE_PAGES,
+  pages: readonly LighthousePage[],
   runs: 1 | typeof LIGHTHOUSE_RUNS = LIGHTHOUSE_RUNS,
 ): string[] {
   return [

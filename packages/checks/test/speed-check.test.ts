@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { writeFallbackErrorArtifact } from "../src/cli/speed-check.ts";
-import { journalPost, pagesToMeasure } from "../src/lighthouse.ts";
+import { pagesToMeasure } from "../src/lighthouse.ts";
 import type { ShadowRunArtifact } from "../src/shadow.ts";
 import type { TraceEvent } from "../src/speed-check.ts";
 import {
@@ -430,30 +430,39 @@ describe("speed-check trace analysis and evaluation", () => {
     expect(() => assertNavigationResponse(URL, URL, 200, false)).not.toThrow();
   });
 
-  it("rejects empty page lists and unknown page names", async () => {
-    expect(() => resolveSelectedPages("")).toThrow(/empty/i);
-    expect(() => resolveSelectedPages(" , ")).toThrow(/empty/i);
-    expect(() => resolveSelectedPages("/does-not-exist")).toThrow(/unknown page/i);
-    expect(resolveSelectedPages("/backpacks,/backpacks/uhmwpe").map((p) => p.path)).toEqual([
+  /** Nothing is built here: these pages need no build. */
+  const NO_SITE = "/nonexistent";
+
+  it("rejects empty page lists, and finds pages with an address of their own without a build", async () => {
+    expect(() => resolveSelectedPages("", NO_SITE)).toThrow(/empty/i);
+    expect(() => resolveSelectedPages(" , ", NO_SITE)).toThrow(/empty/i);
+    expect(resolveSelectedPages("/backpacks,/backpacks/uhmwpe", NO_SITE).map((p) => p.path)).toEqual([
       "/backpacks",
       "/backpacks/uhmwpe",
     ]);
     await expect(runSpeedCheck({ baseUrl: "http://127.0.0.1:1", pages: [] })).rejects.toThrow(/empty/i);
   });
 
-  it("measures the built site's first journal post, as Lighthouse does, once the site has one", () => {
+  it("measures the pages Lighthouse lists for the same build, or those asked for", () => {
     const site = mkdtempSync(join(tmpdir(), "cj-speed-pages-"));
     try {
-      const lighthousePaths = pagesToMeasure(false, [], journalPost(site)).map((p) => p.path);
-      expect(resolveSelectedPages(undefined, site).map((p) => p.path)).toEqual(lighthousePaths);
-      mkdirSync(join(site, "journal"));
-      writeFileSync(join(site, "journal", "a-first-post.html"), "<!doctype html><title>post</title>\n");
-      const withPost = resolveSelectedPages(undefined, site);
-      expect(withPost.map((p) => p.path)).toEqual([...lighthousePaths, "/journal/a-first-post"]);
-      expect(withPost.at(-1)).toMatchObject({ lead: "text", listing: false });
-      writeFileSync(join(site, "slings.html"), "");
-      expect(resolveSelectedPages("/slings", site).map((p) => p.path)).toEqual(["/slings"]);
-      expect(resolveSelectedPages("/journal/a-first-post", site).map((p) => p.path)).toEqual(["/journal/a-first-post"]);
+      expect(() => resolveSelectedPages(undefined, site)).toThrow(/no bag page/);
+      const pages = { "bags/pack-a": 1, "bags/pack-b": 2, "fabrics/cloth": 1, "journal/a-post": 1, slings: 1 };
+      for (const [path, size] of Object.entries(pages)) {
+        mkdirSync(join(site, path, ".."), { recursive: true });
+        writeFileSync(join(site, `${path}.html`), "x".repeat(size));
+      }
+      const all = resolveSelectedPages(undefined, site);
+      expect(all).toEqual(pagesToMeasure(false, site));
+      for (const path of ["/bags/pack-b", "/fabrics/cloth", "/journal/a-post", "/slings"]) {
+        expect(all.map((p) => p.path)).toContain(path);
+        expect(resolveSelectedPages(path, site).map((p) => p.path)).toEqual([path]);
+      }
+      // Asked for by address, a page is measured as it is, with nothing left to settle.
+      expect(resolveSelectedPages("/bags/pack-a", site)).toEqual([
+        { name: "bag page", path: "/bags/pack-a", lead: "text", listing: false },
+      ]);
+      expect(() => resolveSelectedPages("/does-not-exist", site)).toThrow(/unknown page/i);
     } finally {
       rmSync(site, { recursive: true, force: true });
     }

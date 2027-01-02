@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import type { Browser } from "@playwright/test";
 import { chromium } from "@playwright/test";
 import type { LighthousePage } from "./lighthouse.ts";
-import { journalPost, LIGHTHOUSE_PAGES, pagesToMeasure } from "./lighthouse.ts";
+import { LIGHTHOUSE_PAGES, pagesToMeasure } from "./lighthouse.ts";
 import type { LoadDiagnostics } from "./speed-diagnostics.ts";
 import { loadDiagnostics } from "./speed-diagnostics.ts";
 
@@ -249,22 +249,25 @@ export function assertNavigationResponse(
 }
 
 /**
- * The pages to measure: by default the local Lighthouse run's (`pagesToMeasure`), the built site's first journal post
- * included when `siteDir` has one, since `lighthouse --one-run` leaves load and blocking time on every page to this
- * check. `rawPagesCsv` picks from that same set.
+ * The pages to measure: by default the local Lighthouse run's for the site built at `siteDir` (`pagesToMeasure`), since
+ * `lighthouse --one-run` leaves load and blocking time on every page to this check. Those chosen by size are still to be
+ * settled (`settlePages`). `rawPagesCsv` picks from that same set, one of a page's candidates included; with `--base-url`
+ * there may be no built site here, so pages with an address of their own don't need one.
  */
-export function resolveSelectedPages(rawPagesCsv?: string, siteDir?: string): readonly LighthousePage[] {
-  const all = pagesToMeasure(false, [], siteDir === undefined ? undefined : journalPost(siteDir), siteDir);
-  if (rawPagesCsv === undefined) return all;
+export function resolveSelectedPages(rawPagesCsv: string | undefined, siteDir: string): readonly LighthousePage[] {
+  if (rawPagesCsv === undefined) return pagesToMeasure(false, siteDir);
   const paths = rawPagesCsv
     .split(",")
     .map((s) => s.trim())
     .filter(Boolean);
   if (paths.length === 0) throw new Error("speed-check: page list is empty");
   return paths.map((path) => {
-    const found = all.find((p) => p.path === path);
+    const fixed = LIGHTHOUSE_PAGES.find((p) => p.path === path);
+    if (fixed) return fixed;
+    const found = pagesToMeasure(false, siteDir).find((p) => p.path === path || p.candidates?.includes(path));
     if (!found) throw new Error(`speed-check: unknown page ${path}`);
-    return found;
+    const { candidates: _, ...page } = found;
+    return { ...page, path };
   });
 }
 
@@ -818,7 +821,7 @@ export async function measureWithSingleLcpRetry<T>(
 
 export async function runSpeedCheck(opts: {
   baseUrl: string;
-  pages?: readonly LighthousePage[];
+  pages: readonly LighthousePage[];
   runsPerPage?: number;
   onProgress?: (progress: {
     calBlinkMs: number;
@@ -827,7 +830,7 @@ export async function runSpeedCheck(opts: {
     recoveredLoads: RecoveredLoad[];
   }) => void;
 }): Promise<SpeedCheckResult> {
-  const pages = opts.pages ?? LIGHTHOUSE_PAGES;
+  const { pages } = opts;
   if (pages.length === 0) throw new Error("speed-check: page list is empty");
   const cloud = detectRunnerCloud();
   const runsPerPage = Math.max(1, opts.runsPerPage ?? SPEED_CHECK_CONSTANTS.runsPerPage);

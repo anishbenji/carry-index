@@ -14,7 +14,6 @@ import { createContext, runInContext } from "node:vm";
 import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { headerNames, headerValues, REQUIRED_HEADERS } from "../../deploy/src/headers.ts";
 import { MAX_FILE_BYTES } from "../../deploy/src/seal.ts";
-import { readPhotos } from "../../pipeline/src/catalogue.ts";
 import { REPO_ROOT } from "../src/cli/root.ts";
 import type { LighthousePage, RunMetrics } from "../src/lighthouse.ts";
 import {
@@ -22,7 +21,7 @@ import {
   baseUrlFromArgs,
   builtPageExists,
   COMPARE_ROUNDS,
-  checkLiveBuild,
+  checkLiveBuild as checkLiveBuildOf,
   chromeFlags,
   collectArgs,
   collectFailureLines,
@@ -31,13 +30,11 @@ import {
   compareUrls,
   diagnoseCollectFailure,
   evaluatePage,
-  journalPost,
   judgeComparedCheck,
   judgeLiveServerResponse,
   LIGHTHOUSE_CONFIG,
   LIGHTHOUSE_PAGES,
   lhciEnv,
-  liveBuildProblems,
   liveServerResponseRuleApplies,
   loadBaseSite,
   loadedRequests,
@@ -86,6 +83,7 @@ import {
   liveClock,
   rawFetch,
 } from "../src/live-size.ts";
+import { settlePages } from "../src/pages-by-size.ts";
 import type { SiteSnapshot } from "../src/site-fingerprint.ts";
 import { MAX_BASE_SITE_BYTES, serializeSiteSnapshot } from "../src/site-fingerprint.ts";
 
@@ -103,13 +101,50 @@ const SIZE = 1000;
 
 const IMAGE_PAGE: LighthousePage = {
   name: "bag page",
-  path: "/bags/evergoods-civic-travel-bag-26l",
+  path: "/bags/example-pack",
   lead: "image",
   listing: false,
 };
 
+/** What a run measures on a site with a made-up bag page and fabric note. */
+const PAGES: readonly LighthousePage[] = [
+  ...LIGHTHOUSE_PAGES,
+  { name: "bag page", path: IMAGE_PAGE.path, lead: "text", listing: false },
+  { name: "fabric note", path: "/fabrics/ultra", lead: "text", listing: false },
+];
+
+const madeUp: string[] = [];
+afterAll(() => {
+  for (const dir of madeUp) rmSync(dir, { recursive: true, force: true });
+});
+/** A made-up page of `size` bytes that shows a photo. */
+const withPhoto = (size: number): string => '<img src="/photos/maker/pack.avif">'.padEnd(size);
+/** A built site holding only these files, each with this text or of so many bytes. */
+function tree(files: Readonly<Record<string, number | string>>): string {
+  const dir = mkdtempSync(join(tmpdir(), "carry-lighthouse-site-"));
+  madeUp.push(dir);
+  for (const [file, body] of Object.entries(files)) {
+    mkdirSync(join(dir, file, ".."), { recursive: true });
+    writeFileSync(join(dir, file), typeof body === "string" ? body : "x".repeat(body));
+  }
+  return dir;
+}
+/** The same, with the smallest bag page and fabric note, which every build has. */
+const madeUpSite = (files: Readonly<Record<string, number | string>> = {}): string =>
+  tree({ "bags/a-pouch.html": 0, "fabrics/a-note.html": 0, ...files });
+
+function checkLiveBuild(
+  ...[siteDir, origin, fetch, loaded, signal, clock, photos, pages = PAGES]: Parameters<typeof checkLiveBuildOf>
+): ReturnType<typeof checkLiveBuildOf> {
+  return checkLiveBuildOf(siteDir, origin, fetch, loaded, signal, clock, photos, pages);
+}
+
+async function liveBuildProblems(...args: Parameters<typeof checkLiveBuild>): Promise<string[]> {
+  return (await checkLiveBuild(...args)).problems;
+}
+
 function page(name: string): LighthousePage {
-  const found = LIGHTHOUSE_PAGES.find((p) => p.name === name);
+  const found = PAGES.find((p) => p.name === name);
   if (found === undefined) throw new Error(`no page ${name}`);
   return found;
 }
@@ -697,7 +732,7 @@ describe("runsByPage", () => {
     });
     /** Three loads with these shifts; load 1 is the representative one unless `judged` says otherwise. */
     const evaluate = (cls: number[], table?: unknown, judged = 0) => {
-      const target = LIGHTHOUSE_PAGES.find((p) => p.path === PATH) as LighthousePage;
+      const target = PAGES.find((p) => p.path === PATH) as LighthousePage;
       const runs = cls.map((value, i) => {
         const report = lhr(PATH, { cls: value, fcp: i === judged ? 900 : 900 + (i + 1) * 50 * (i % 2 ? 1 : -1) }) as {
           audits: Record<string, unknown>;
@@ -788,7 +823,7 @@ describe("runsByPage", () => {
   });
 
   describe("what kept a slow load's main thread busy", () => {
-    const PATH = "/fabrics/ultra";
+    const PATH = "/learn";
     const task = (startTime: number, duration: number, url: string) => ({ startTime, duration, url });
     const DETAIL = {
       environment: { benchmarkIndex: 2402.5 },
@@ -819,12 +854,12 @@ describe("runsByPage", () => {
       };
       return readRun({ ...report, environment: detail.environment, audits });
     };
-    const added = (runs: RunMetrics[]) => navigationDiagnosticLines(page("fabric note"), runs, undefined).slice(3);
+    const added = (runs: RunMetrics[]) => navigationDiagnosticLines(page("learn"), runs, undefined).slice(3);
 
     it("prints each slow load's, then one faster load's to compare", () => {
       const fast = { environment: { benchmarkIndex: 3000 }, work: DETAIL.work, tasks: { details: { items: [] } } };
       expect(added([run(246), run(0, fast), run(50)])).toEqual([
-        "lighthouse: main thread, fabric note (/fabrics/ultra) run 1: total blocking time 246 ms, benchmark index 2402.5",
+        "lighthouse: main thread, learn (/learn) run 1: total blocking time 246 ms, benchmark index 2402.5",
         "  work: styleLayout 888 ms, other 1114 ms",
         "  first contentful paint 900 ms, to the end of the last long task: 703 ms",
         "  long tasks: 3",
@@ -833,7 +868,7 @@ describe("runsByPage", () => {
         `    at 1453 ms for 150 ms, ${ORIGIN}${WITHHELD_PATH}`,
         expect.stringContaining("run 3: total blocking time 50 ms"),
         ...Array(6).fill(expect.any(String)),
-        "lighthouse: main thread, fabric note (/fabrics/ultra) run 2, a faster load to compare: total blocking time 0 ms, benchmark index 3000",
+        "lighthouse: main thread, learn (/learn) run 2, a faster load to compare: total blocking time 0 ms, benchmark index 3000",
         "  work: styleLayout 888 ms, other 1114 ms",
         "  first contentful paint 900 ms, to the end of the last long task: none",
         "  long tasks: 0",
@@ -865,7 +900,7 @@ describe("runsByPage", () => {
       ],
     ])('prints "not available" and does not throw when the fields are %s', (_, detail) => {
       expect(added([run(80, detail), run(80, detail), run(80, detail)]).slice(0, 4)).toEqual([
-        "lighthouse: main thread, fabric note (/fabrics/ultra) run 1: total blocking time 80 ms, benchmark index not available",
+        "lighthouse: main thread, learn (/learn) run 1: total blocking time 80 ms, benchmark index not available",
         "  work: not available",
         "  first contentful paint 900 ms, to the end of the last long task: not available",
         "  long tasks: not available",
@@ -884,9 +919,9 @@ describe("runsByPage", () => {
 
     it("sums up every load in one line, fast or slow, with its three longest tasks", () => {
       const tasks = { details: { items: [...DETAIL.tasks.details.items, task(1700, 60, "Unattributable")] } };
-      expect(loadSummaryLines(page("fabric note"), [run(5, { ...DETAIL, tasks }), run(246, {})])).toEqual([
-        `lighthouse: load summary fabric note (/fabrics/ultra) run 1: total blocking time 5 ms; benchmark index 2402.5; first contentful paint 900 ms; work styleLayout 888 ms, other 1114 ms; long tasks 4, longest 200 ms at 935 ms (unattributable), 238 ms at 1191 ms (${ORIGIN}${PATH}), 150 ms at 1453 ms (${ORIGIN}${WITHHELD_PATH})`,
-        "lighthouse: load summary fabric note (/fabrics/ultra) run 2: total blocking time 246 ms; benchmark index not available; first contentful paint 900 ms; work not available; long tasks not available",
+      expect(loadSummaryLines(page("learn"), [run(5, { ...DETAIL, tasks }), run(246, {})])).toEqual([
+        `lighthouse: load summary learn (/learn) run 1: total blocking time 5 ms; benchmark index 2402.5; first contentful paint 900 ms; work styleLayout 888 ms, other 1114 ms; long tasks 4, longest 200 ms at 935 ms (unattributable), 238 ms at 1191 ms (${ORIGIN}${PATH}), 150 ms at 1453 ms (${ORIGIN}${WITHHELD_PATH})`,
+        "lighthouse: load summary learn (/learn) run 2: total blocking time 246 ms; benchmark index not available; first contentful paint 900 ms; work not available; long tasks not available",
       ]);
     });
 
@@ -1000,15 +1035,15 @@ describe("evaluatePage", () => {
 
   it("judges the real bag page as text-led with the stricter timing and request limits", () => {
     const bag = page("bag page");
-    expect(bag.path).toBe("/bags/evergoods-civic-travel-bag-26l");
+    expect(bag.path).toBe("/bags/example-pack");
     expect(bag.lead).toBe("text");
     expect(evaluatePage(bag, three(bag.path, { afterTtfb: [99] })).ok).toBe(true);
     expect(evaluatePage(bag, three(bag.path, { afterTtfb: [100] })).failures).toEqual([
-      "lighthouse: FAIL bag page (/bags/evergoods-civic-travel-bag-26l) LCP minus TTFB: 100 ms on representative run 1, budget under 100 ms (runs 100 ms, 100 ms, 100 ms)",
+      "lighthouse: FAIL bag page (/bags/example-pack) LCP minus TTFB: 100 ms on representative run 1, budget under 100 ms (runs 100 ms, 100 ms, 100 ms)",
     ]);
     expect(evaluatePage(bag, three(bag.path, { renderBlocking: [SCRIPT] })).failures).toEqual([
-      "lighthouse: FAIL bag page (/bags/evergoods-civic-travel-bag-26l) requests LCP needs: 3 on representative run 1, budget 2 or fewer (runs 3, 3, 3)",
-      "lighthouse: FAIL bag page (/bags/evergoods-civic-travel-bag-26l) requests LCP needs other than the page, the font: 1 on representative run 1, budget 0 (runs 1, 1, 1)",
+      "lighthouse: FAIL bag page (/bags/example-pack) requests LCP needs: 3 on representative run 1, budget 2 or fewer (runs 3, 3, 3)",
+      "lighthouse: FAIL bag page (/bags/example-pack) requests LCP needs other than the page, the font: 1 on representative run 1, budget 0 (runs 1, 1, 1)",
     ]);
   });
 
@@ -1018,12 +1053,12 @@ describe("evaluatePage", () => {
     ]);
     expect(evaluatePage(page("UHMWPE filter"), three("/backpacks/uhmwpe", { afterTtfb: [99] })).ok).toBe(true);
     const bagRequests = [
-      { url: `${ORIGIN}/bags/evergoods-civic-travel-bag-26l`, resourceType: "Document", networkRequestTime: 0 },
+      { url: `${ORIGIN}/bags/example-pack`, resourceType: "Document", networkRequestTime: 0 },
       { url: SKETCH, resourceType: "Image", networkRequestTime: 10 },
       { url: FONT, resourceType: "Font", networkRequestTime: 12 },
     ];
     const bag = (afterTtfb: number[]) =>
-      three("/bags/evergoods-civic-travel-bag-26l", { afterTtfb, snippet: sketchSnippet, requests: bagRequests });
+      three("/bags/example-pack", { afterTtfb, snippet: sketchSnippet, requests: bagRequests });
     expect(evaluatePage(IMAGE_PAGE, bag([100, 100, 99])).ok).toBe(true);
     expect(evaluatePage(IMAGE_PAGE, bag([100, 100, 100])).failures[0]).toMatch(
       /LCP minus TTFB: 300 ms on representative run 1/,
@@ -1057,7 +1092,7 @@ describe("evaluatePage", () => {
 
   it("does not count a deferred script, a favicon or another image that merely started before LCP", () => {
     const requests = [
-      { url: `${ORIGIN}/bags/evergoods-civic-travel-bag-26l`, resourceType: "Document", networkRequestTime: 0 },
+      { url: `${ORIGIN}/bags/example-pack`, resourceType: "Document", networkRequestTime: 0 },
       { url: SKETCH, resourceType: "Image", networkRequestTime: 10 },
       {
         url: `${ORIGIN}/drawings/sample/sketch/sample-sketch-front.svg`,
@@ -1068,10 +1103,7 @@ describe("evaluatePage", () => {
       { url: SCRIPT, resourceType: "Script", networkRequestTime: 13 },
       { url: `${ORIGIN}/favicon.svg`, resourceType: "Other", networkRequestTime: 14 },
     ];
-    const result = evaluatePage(
-      IMAGE_PAGE,
-      three("/bags/evergoods-civic-travel-bag-26l", { requests, snippet: sketchSnippet }),
-    );
+    const result = evaluatePage(IMAGE_PAGE, three("/bags/example-pack", { requests, snippet: sketchSnippet }));
     expect(result.failures).toEqual([]);
     expect(result.lines.join("\n")).toMatch(
       /run 1 all requests started before LCP \(not a budget\): Document .*, Other /,
@@ -1080,33 +1112,30 @@ describe("evaluatePage", () => {
 
   it("fails an image-led page that needs a fourth request before LCP", () => {
     const requests = [
-      { url: `${ORIGIN}/bags/evergoods-civic-travel-bag-26l`, resourceType: "Document", networkRequestTime: 0 },
+      { url: `${ORIGIN}/bags/example-pack`, resourceType: "Document", networkRequestTime: 0 },
       { url: SKETCH, resourceType: "Image", networkRequestTime: 10 },
       { url: FONT, resourceType: "Font", networkRequestTime: 12 },
       { url: SCRIPT, resourceType: "Script", networkRequestTime: 13 },
     ];
     const result = evaluatePage(
       IMAGE_PAGE,
-      three("/bags/evergoods-civic-travel-bag-26l", { requests, snippet: sketchSnippet, renderBlocking: [SCRIPT] }),
+      three("/bags/example-pack", { requests, snippet: sketchSnippet, renderBlocking: [SCRIPT] }),
     );
     expect(result.failures).toEqual([
-      "lighthouse: FAIL bag page (/bags/evergoods-civic-travel-bag-26l) requests LCP needs: 4 on representative run 1, budget 3 or fewer (runs 4, 4, 4)",
-      "lighthouse: FAIL bag page (/bags/evergoods-civic-travel-bag-26l) requests LCP needs other than the page, the font and the LCP image: 1 on representative run 1, budget 0 (runs 1, 1, 1)",
+      "lighthouse: FAIL bag page (/bags/example-pack) requests LCP needs: 4 on representative run 1, budget 3 or fewer (runs 4, 4, 4)",
+      "lighthouse: FAIL bag page (/bags/example-pack) requests LCP needs other than the page, the font and the LCP image: 1 on representative run 1, budget 0 (runs 1, 1, 1)",
     ]);
   });
 
   it("fails an image-led page whose largest paint is not an image, or an image it did not request before LCP", () => {
-    const textLcp = evaluatePage(IMAGE_PAGE, three("/bags/evergoods-civic-travel-bag-26l"));
+    const textLcp = evaluatePage(IMAGE_PAGE, three("/bags/example-pack"));
     expect(textLcp.ok).toBe(false);
     expect(textLcp.failures).toEqual([
-      "lighthouse: FAIL bag page (/bags/evergoods-civic-travel-bag-26l) LCP image: runs 1, 2, 3 have no image as the largest paint among the requests started before it",
+      "lighthouse: FAIL bag page (/bags/example-pack) LCP image: runs 1, 2, 3 have no image as the largest paint among the requests started before it",
     ]);
-    const notRequested = evaluatePage(
-      IMAGE_PAGE,
-      three("/bags/evergoods-civic-travel-bag-26l", { snippet: sketchSnippet }),
-    );
+    const notRequested = evaluatePage(IMAGE_PAGE, three("/bags/example-pack", { snippet: sketchSnippet }));
     expect(notRequested.failures).toEqual([
-      "lighthouse: FAIL bag page (/bags/evergoods-civic-travel-bag-26l) LCP image: runs 1, 2, 3 have no image as the largest paint among the requests started before it",
+      "lighthouse: FAIL bag page (/bags/example-pack) LCP image: runs 1, 2, 3 have no image as the largest paint among the requests started before it",
     ]);
   });
 
@@ -1444,7 +1473,7 @@ describe("evaluatePage in the live check", () => {
     expect(result.ok).toBe(true);
     expect(result.failures).toEqual([]);
     expect(result.warnings).toEqual([
-      `lighthouse: WARN bag page (/bags/evergoods-civic-travel-bag-26l) server response: probe 2 took 2036 ms, budget ${BUDGET} (runs 40 ms, 2036 ms, 60 ms)`,
+      `lighthouse: WARN bag page (/bags/example-pack) server response: probe 2 took 2036 ms, budget ${BUDGET} (runs 40 ms, 2036 ms, 60 ms)`,
     ]);
   });
 
@@ -1607,14 +1636,14 @@ describe("liveServerResponseRuleApplies", () => {
         });
     };
 
-    const photos = readPhotos(REPO_ROOT);
+    const site = madeUpSite({ "bags/pack.html": withPhoto(50) });
     for (const [file, live, expectedCount] of [
       ["ci.yml", false, 2],
       ["deploy-public.yml", true, 8],
     ] as const) {
       const shards = readShards(file);
       expect(shards, file).toHaveLength(expectedCount);
-      const expectedPages = pagesToMeasure(live, photos);
+      const expectedPages = pagesToMeasure(live, site);
       const covered = shards.flatMap((shard) => shardPages(expectedPages, shard));
       expect(covered.map((p) => p.path).sort(), file).toEqual(expectedPages.map((p) => p.path).sort());
     }
@@ -1739,7 +1768,7 @@ describe("liveBuildProblems", () => {
   });
   function builtSite(): string {
     const dir = folder();
-    for (const p of LIGHTHOUSE_PAGES) {
+    for (const p of PAGES) {
       const file = join(dir, pageFile(p.path));
       mkdirSync(join(file, ".."), { recursive: true });
       writeFileSync(file, `<!doctype html><title>${p.name}</title>`);
@@ -1749,7 +1778,7 @@ describe("liveBuildProblems", () => {
   const served =
     (bodies: Record<string, string> = {}, status = 200) =>
     async (url: string, encoding: LiveEncoding): Promise<RawResponse> => {
-      const p = LIGHTHOUSE_PAGES.find((candidate) => `${LIVE}${candidate.path}` === url);
+      const p = PAGES.find((candidate) => `${LIVE}${candidate.path}` === url);
       if (p === undefined) throw new Error(`unexpected fetch ${url}`);
       const body = bodies[p.path] ?? `<!doctype html><title>${p.name}</title>`;
       return { status, contentEncoding: encoding, bytes: body.length, sha256: hash(body) };
@@ -1779,7 +1808,7 @@ describe("liveBuildProblems", () => {
     await expect(liveBuildProblems(builtSite(), LIVE, interrupting, [], stop.signal)).rejects.toThrow(
       "stopped by SIGINT",
     );
-    expect(asked).toEqual([`${LIVE}${LIGHTHOUSE_PAGES[0]?.path}`]);
+    expect(asked).toEqual([`${LIVE}${PAGES[0]?.path}`]);
     const late = new AbortController();
     const lateAsked: string[] = [];
     const succeeding = async (url: string, encoding: LiveEncoding): Promise<RawResponse> => {
@@ -1802,7 +1831,7 @@ describe("liveBuildProblems", () => {
 
   it("refuses a page that does not answer 200, cannot be fetched, or has no built file", async () => {
     expect(await liveBuildProblems(builtSite(), LIVE, served({}, 404))).toEqual(
-      LIGHTHOUSE_PAGES.map((p) => `lighthouse: ${LIVE}${p.path} answered HTTP 404, not 200`),
+      PAGES.map((p) => `lighthouse: ${LIVE}${p.path} answered HTTP 404, not 200`),
     );
     const down = async (): Promise<RawResponse> => {
       throw new Error("connection refused");
@@ -1938,7 +1967,7 @@ describe("liveBuildProblems", () => {
       `${LIVE}/backpacks/canvas`,
       `${LIVE}/backpacks/ecopak`,
       `${LIVE}/bags`,
-      `${LIVE}/bags/evergoods-civic-travel-bag-26l`,
+      `${LIVE}/bags/example-pack`,
       `${LIVE}${DRAWING}`,
       `${LIVE}/fabrics/ultra`,
       `${LIVE}/favicon.svg`,
@@ -2013,7 +2042,7 @@ describe("liveBuildProblems", () => {
       expect(await result).toEqual([]);
       expect(performance.now() - start).toBe(2 * LIVE_RETRY_DELAY_MS);
       expect(drawings(asked)).toBe(3);
-      expect(asked).toHaveLength(3 * (LIGHTHOUSE_PAGES.length + 1));
+      expect(asked).toHaveLength(3 * (PAGES.length + 1));
     });
 
     it("reports only the final timeout when a stale file stops responding", async () => {
@@ -2078,7 +2107,7 @@ describe("liveBuildProblems", () => {
     it("starts no repeat request after the window, however many files are stale, and names each file once", async () => {
       const { asked, problems, spent } = await allStale(LIVE_REQUEST_TIMEOUT_MS);
       const files = new Set(asked).size;
-      expect(files).toBe(LIGHTHOUSE_PAGES.length + 1);
+      expect(files).toBe(PAGES.length + 1);
       expect(asked.length).toBeGreaterThan(files);
       expect(new Set(problems).size).toBe(files);
       expect(problems).toHaveLength(files);
@@ -2086,7 +2115,7 @@ describe("liveBuildProblems", () => {
     });
 
     it("adds nothing to a first round that already took the whole window", async () => {
-      const files = LIGHTHOUSE_PAGES.length + 1;
+      const files = PAGES.length + 1;
       const { asked, problems, spent } = await allStale(LIVE_FRESH_WINDOW_MS);
       expect(asked).toHaveLength(files);
       expect(problems).toHaveLength(files);
@@ -2108,7 +2137,7 @@ describe("liveBuildProblems", () => {
       const result = await liveBuildProblems(dir, LIVE, servedFrom(dir, {}, asked), [], undefined, liveClock);
       expect(result).toEqual([]);
       expect(vi.getTimerCount()).toBe(0);
-      expect(asked).toHaveLength(LIGHTHOUSE_PAGES.length + 1);
+      expect(asked).toHaveLength(PAGES.length + 1);
     });
 
     it("fails at once on a drawing that differs after the runs, where no clock is given", async () => {
@@ -2120,13 +2149,13 @@ describe("liveBuildProblems", () => {
       expect(drawings(asked)).toBe(1);
     });
 
-    it.each([0, LIGHTHOUSE_PAGES.length - 1])(
+    it.each([0, PAGES.length - 1])(
       "does not wait when page %i failed for a reason waiting cannot mend, and names the stale file too",
       async (index) => {
         const dir = builtSiteWithDrawing();
         const asked: string[] = [];
         const stale = staleUntil(dir, Number.POSITIVE_INFINITY, asked);
-        const broken = `${LIVE}${LIGHTHOUSE_PAGES[index]?.path}`;
+        const broken = `${LIVE}${PAGES[index]?.path}`;
         const fetch = async (url: string, encoding: LiveEncoding): Promise<RawResponse> => {
           if (url === broken) throw new Error("connection refused");
           return stale(url, encoding);
@@ -2566,7 +2595,7 @@ describe("liveBuildProblems on what the runs loaded", () => {
   function built(): string {
     const dir = mkdtempSync(join(tmpdir(), "carry-lighthouse-loaded-"));
     folders.push(dir);
-    for (const p of LIGHTHOUSE_PAGES) {
+    for (const p of PAGES) {
       const file = join(dir, pageFile(p.path));
       mkdirSync(join(file, ".."), { recursive: true });
       writeFileSync(file, `<!doctype html><title>${p.name}</title>`);
@@ -2673,7 +2702,7 @@ describe("liveBuildProblems on what the runs loaded", () => {
       throw new Error("connection refused");
     };
     const result = await checkLiveBuild(built(), ORIGIN, down);
-    expect(result.problems).toHaveLength(LIGHTHOUSE_PAGES.length);
+    expect(result.problems).toHaveLength(PAGES.length);
     expect(result.summary).toBe("a request got no response");
   });
 
@@ -2686,7 +2715,7 @@ describe("liveBuildProblems on what the runs loaded", () => {
     expect(missing.summary).toBe("a request returned an unexpected HTTP status");
     const unreadable = await checkLiveBuild(dir, ORIGIN, async () => ({ ...reply, status: 200 }));
     expect(unreadable.summary).toBe("a file could not be verified");
-    expect(unreadable.problems).toHaveLength(LIGHTHOUSE_PAGES.length);
+    expect(unreadable.problems).toHaveLength(PAGES.length);
   });
 
   it("reports a verified mismatch for a different digest or decoded size", async () => {
@@ -2932,7 +2961,7 @@ describe("receivedBodyProblems", () => {
   function built(): string {
     const dir = mkdtempSync(join(tmpdir(), "carry-lighthouse-bodies-"));
     folders.push(dir);
-    for (const p of LIGHTHOUSE_PAGES) {
+    for (const p of PAGES) {
       const file = join(dir, pageFile(p.path));
       mkdirSync(join(file, ".."), { recursive: true });
       writeFileSync(
@@ -2949,7 +2978,7 @@ describe("receivedBodyProblems", () => {
     return dir;
   }
   const fileBody = (dir: string, path: string): string =>
-    readFileSync(join(dir, LIGHTHOUSE_PAGES.some((p) => p.path === path) ? pageFile(path) : path.slice(1)), "utf8");
+    readFileSync(join(dir, PAGES.some((p) => p.path === path) ? pageFile(path) : path.slice(1)), "utf8");
   function served(dir: string, url: string): Record<string, string[]> {
     const text = readFileSync(join(dir, "_headers"), "utf8");
     return Object.fromEntries(
@@ -3267,7 +3296,7 @@ describe("receivedBodyProblems", () => {
     const dir = built();
     writeFileSync(
       join(dir, "_headers"),
-      `${HEADERS}/bags/*\n  X-Robots-Tag: noarchive\n/bags/evergoods-*\n  X-Robots-Tag: ExampleBot: nosnippet\n`,
+      `${HEADERS}/bags/*\n  X-Robots-Tag: noarchive\n/bags/example-*\n  X-Robots-Tag: ExampleBot: nosnippet\n`,
     );
     const changed = `lighthouse: a run received ${ORIGIN}${bag} with an X-Robots-Tag value other than the built _headers sends, so its SEO score is not this build's`;
     const carried = (values: string[]) => {
@@ -3509,16 +3538,92 @@ describe("receivedBodyProblems", () => {
 });
 
 describe("pagesToMeasure", () => {
-  const photo = (bag: string) => ({ bag, path: "/photos/x/y.avif", type: "image/avif", sha256: "", maxBytes: 1 });
+  const paths = (pages: readonly LighthousePage[]) => pages.map((page) => page.path);
+  const FIXED = paths(LIGHTHOUSE_PAGES);
 
-  it("adds the first bag page with photos on the live site, and measures it", () => {
-    const pages = pagesToMeasure(true, [photo("pack-a"), photo("pack-a"), photo("pack-b")]);
-    expect(pages.map((page) => page.path)).toEqual([...LIGHTHOUSE_PAGES.map((page) => page.path), "/bags/pack-a"]);
-    expect(collectArgs("https://carryjournal.com", [], pages)).toContain("--url=https://carryjournal.com/bags/pack-a");
+  it("measures the largest bag page, fabric note and post of the build, whatever their names or order", () => {
+    const site = madeUpSite({
+      "bags/pack-a.html": 10,
+      "bags/pack-b.html": 30,
+      "bags/pack-c.html": 20,
+      "fabrics/cloth-a.html": 5,
+      "fabrics/cloth-b.html": 6,
+      "journal/post-a.html": 7,
+      "journal/post-b.html": 8,
+    });
+    expect(paths(pagesToMeasure(false, site))).toEqual([
+      ...FIXED,
+      "/bags/pack-b",
+      "/fabrics/cloth-b",
+      "/journal/post-b",
+    ]);
+    writeFileSync(join(site, "bags/pack-a.html"), "x".repeat(40));
+    expect(paths(pagesToMeasure(false, site))).toContain("/bags/pack-a");
+    expect(paths(pagesToMeasure(false, site))).not.toContain("/bags/pack-b");
+  });
+
+  it("picks the same page every time from one build, the first by address when sizes are equal", () => {
+    const files = {
+      "bags/pack-b.html": 9,
+      "bags/pack-a.html": 9,
+      "bags/pack-d.html": withPhoto(60),
+      "bags/pack-c.html": withPhoto(60),
+    };
+    const chosen = pagesToMeasure(true, madeUpSite(files));
+    expect(paths(chosen)).toEqual(expect.arrayContaining(["/bags/pack-a", "/bags/pack-c"]));
+    const reversed = Object.fromEntries(Object.entries(files).reverse());
+    for (const site of [files, reversed]) expect(pagesToMeasure(true, madeUpSite(site))).toEqual(chosen);
+  });
+
+  it("never lets a larger page of another kind stand for a bag page or a fabric note", () => {
+    const site = madeUpSite({
+      "bags.html": 99,
+      "bags/page/2.html": 99,
+      "bags/pack-a.html": 1,
+      "fabrics.html": 99,
+      "fabrics/compare.html": 99,
+      "fabrics/cloth-makers.html": 99,
+      "fabrics/cloth-makers/page/2.html": 99,
+      "fabrics/figures/cloth-1.svg": 99,
+      "fabrics/cloth.html": 1,
+      "journal.html": 99,
+    });
+    expect(paths(pagesToMeasure(true, site))).toEqual([...FIXED, "/bags/pack-a", "/fabrics/cloth"]);
+  });
+
+  it("measures a list on its first page, even when a later page is larger", () => {
+    const site = madeUpSite({ "backpacks/page/2.html": 99, "slings.html": 1, "slings/page/2.html": 99 });
+    const pages = paths(pagesToMeasure(false, site));
+    expect(pages).toEqual(expect.arrayContaining(["/backpacks", "/slings"]));
+    expect(pages.filter((path) => path.includes("/page/"))).toEqual([]);
+  });
+
+  it("refuses a build without a bag page or a fabric note, and needs no post or photos", () => {
+    expect(() => pagesToMeasure(false, tree({ "fabrics/cloth.html": 1 }))).toThrow("no bag page to measure");
+    expect(() => pagesToMeasure(false, tree({ "bags/pack.html": 1 }))).toThrow("no fabric note to measure");
+    expect(() => pagesToMeasure(false, join(tree({}), "never-built"))).toThrow("no bag page to measure");
+    for (const live of [true, false])
+      expect(paths(pagesToMeasure(live, madeUpSite()))).toEqual([...FIXED, "/bags/a-pouch", "/fabrics/a-note"]);
+  });
+
+  it("measures a page with photos on the live site only, since a local build cannot serve them", () => {
+    const site = madeUpSite({
+      "bags/pack-a.html": withPhoto(60),
+      "bags/pack-b.html": withPhoto(70),
+      "bags/pack-c.html": 50,
+      // A link to a photo on another site asks for nothing here.
+      "bags/pack-d.html": '<a href="https://example.com/photos/pack">a photo</a>'.padEnd(55),
+    });
+    const local = pagesToMeasure(false, site);
+    expect(paths(local)).toEqual([...FIXED, "/bags/pack-d", "/fabrics/a-note"]);
+    const live = pagesToMeasure(true, site);
+    expect(paths(live)).toEqual([...paths(local), "/bags/pack-b"]);
+    expect(live.filter((page) => page.photoBag).map((page) => page.path)).toEqual(["/bags/pack-b"]);
+    expect(collectArgs("https://carryjournal.com", [], live)).toContain("--url=https://carryjournal.com/bags/pack-b");
   });
 
   it("judges the live photo bag as text, warns at 100 ms and fails at 300 ms", () => {
-    const bag = pagesToMeasure(true, [photo("pack-a")]).at(-1);
+    const bag = pagesToMeasure(true, madeUpSite({ "bags/pack-a.html": withPhoto(50) })).at(-1);
     if (!bag) throw new Error("missing photo page");
     const measure = (ms: number) =>
       evaluatePage(
@@ -3541,75 +3646,52 @@ describe("pagesToMeasure", () => {
     });
   });
 
-  it("adds the journal post a build has, and none for a build without one", () => {
-    const site = mkdtempSync(join(tmpdir(), "cj-journal-site-"));
-    try {
-      expect(pagesToMeasure(false, [], journalPost(site))).toEqual(LIGHTHOUSE_PAGES);
-      expect(pagesToMeasure(true, [], undefined, site)).toEqual(LIGHTHOUSE_PAGES);
-      writeFileSync(join(site, "slings.html"), "");
-      for (const live of [true, false])
-        expect(pagesToMeasure(live, [], undefined, site).at(-1)).toEqual({
-          name: "slings",
-          path: "/slings",
-          lead: "text",
-          listing: true,
-        });
-      writeFileSync(join(site, "pouches.html"), "");
-      expect(pagesToMeasure(true, [], undefined, site).at(-1)).toEqual({
-        name: "pouches",
-        path: "/pouches",
-        lead: "text",
-        listing: true,
-      });
-      writeFileSync(join(site, "totes.html"), "");
-      expect(pagesToMeasure(true, [], undefined, site).at(-1)).toEqual({
-        name: "totes",
-        path: "/totes",
-        lead: "text",
-        listing: true,
-      });
-      writeFileSync(join(site, "duffels.html"), "");
-      expect(pagesToMeasure(true, [], undefined, site).at(-1)).toEqual({
-        name: "duffels",
-        path: "/duffels",
-        lead: "text",
-        listing: true,
-      });
-      writeFileSync(join(site, "messengers.html"), "");
-      expect(pagesToMeasure(true, [], undefined, site).at(-1)).toEqual({
-        name: "messengers",
-        path: "/messengers",
-        lead: "text",
-        listing: true,
-      });
-      mkdirSync(join(site, "journal"));
-      writeFileSync(join(site, "journal", "example-post.html"), "");
-      const pages = pagesToMeasure(false, [], journalPost(site));
-      expect(pages.map((page) => page.path)).toEqual([
-        ...LIGHTHOUSE_PAGES.map((page) => page.path),
-        "/journal/example-post",
-      ]);
-    } finally {
-      rmSync(site, { recursive: true, force: true });
-    }
+  it("settles each kind on its largest page that paints text largest, and leaves every other page alone", async () => {
+    const site = madeUpSite({
+      "bags/pack-a.html": 30,
+      "bags/pack-b.html": 20,
+      "bags/pack-c.html": 10,
+      "bags/pack-d.html": withPhoto(90),
+      "bags/pack-e.html": withPhoto(80),
+    });
+    const pages = pagesToMeasure(true, site);
+    const drawn = new Set(["/bags/pack-a", "/bags/pack-d"]);
+    const looked: string[] = [];
+    const settled = await settlePages(pages, async (path) => {
+      looked.push(path);
+      return drawn.has(path) ? "image" : "text";
+    });
+    expect(paths(settled)).toEqual([...FIXED, "/bags/pack-b", "/fabrics/a-note", "/bags/pack-e"]);
+    expect(looked).toEqual(["/bags/pack-a", "/bags/pack-b", "/fabrics/a-note", "/bags/pack-d", "/bags/pack-e"]);
+    expect(settled.slice(0, FIXED.length)).toEqual(LIGHTHOUSE_PAGES);
+    expect(settled.some((page) => "candidates" in page)).toBe(false);
+    expect(settled.at(-1)).toMatchObject({ photoBag: true, lead: "text" });
   });
 
-  it("adds none without photos, on the local build, or when the page is measured already", () => {
-    const bag = LIGHTHOUSE_PAGES.find((page) => page.path.startsWith("/bags/"))?.path ?? "";
-    expect(pagesToMeasure(true, [])).toEqual(LIGHTHOUSE_PAGES);
-    expect(pagesToMeasure(false, [photo("pack-a")])).toEqual(LIGHTHOUSE_PAGES);
-    expect(pagesToMeasure(true, [photo(bag.replace("/bags/", ""))])).toEqual(
-      LIGHTHOUSE_PAGES.map((page) => (page.path === bag ? { ...page, photoBag: true } : page)),
+  it("refuses a kind with no page its limits are for, rather than leave it out", async () => {
+    await expect(settlePages(pagesToMeasure(false, madeUpSite()), async () => "image")).rejects.toThrow(
+      "no bag page in the build has text as its largest paint",
     );
   });
 
+  it("adds each type list a build has", () => {
+    const site = madeUpSite();
+    for (const name of ["slings", "pouches", "totes", "duffels", "messengers"]) {
+      expect(paths(pagesToMeasure(true, site))).not.toContain(`/${name}`);
+      writeFileSync(join(site, `${name}.html`), "");
+      for (const live of [true, false])
+        expect(pagesToMeasure(live, site).at(-1)).toEqual({ name, path: `/${name}`, lead: "text", listing: true });
+    }
+  });
+
   it("partitions pages across shards with every page measured once and fails on empty or invalid shards", () => {
-    const ciPages = pagesToMeasure(false, []);
+    const site = madeUpSite({ "bags/pack-a.html": withPhoto(50) });
+    const ciPages = pagesToMeasure(false, site);
     const ciUnion = [1, 2, 3, 4].flatMap((index) => shardPages(ciPages, { index, total: 4 }));
     expect(ciUnion).toHaveLength(ciPages.length);
     expect(new Set(ciUnion.map((p) => p.path))).toEqual(new Set(ciPages.map((p) => p.path)));
 
-    const livePages = pagesToMeasure(true, [photo("pack-a")]);
+    const livePages = pagesToMeasure(true, site);
     const liveParts = [1, 2, 3, 4, 5, 6, 7, 8].map((index) => shardPages(livePages, { index, total: 8 }));
     const sizes = liveParts.map((part) => part.length);
     expect(Math.min(...sizes)).toBe(Math.floor(livePages.length / 8));
@@ -3637,19 +3719,17 @@ describe("collectArgs", () => {
       [ORIGIN, []],
       ["https://example.com", ["--settings.chromeFlags=--no-sandbox"]],
     ] as const) {
-      const args = collectArgs(base, flags);
+      const args = collectArgs(base, flags, PAGES);
       expect(args).toContain(`--settings.configPath=${LIGHTHOUSE_CONFIG}`);
       expect(args.slice(0, 3)).toEqual(["collect", "--no-lighthouserc", "--numberOfRuns=3"]);
-      expect(args.filter((arg) => arg.startsWith("--url="))).toEqual(
-        LIGHTHOUSE_PAGES.map((p) => `--url=${base}${p.path}`),
-      );
+      expect(args.filter((arg) => arg.startsWith("--url="))).toEqual(PAGES.map((p) => `--url=${base}${p.path}`));
       expect(args.slice(args.length - flags.length)).toEqual(flags);
     }
     expect(statSync(LIGHTHOUSE_CONFIG).isFile()).toBe(true);
   });
 
   it("asks for one run of each page when given one, with the same config", () => {
-    const args = collectArgs(ORIGIN, [], LIGHTHOUSE_PAGES, 1);
+    const args = collectArgs(ORIGIN, [], PAGES, 1);
     expect(args.slice(0, 3)).toEqual(["collect", "--no-lighthouserc", "--numberOfRuns=1"]);
     expect(args).toContain(`--settings.configPath=${LIGHTHOUSE_CONFIG}`);
   });
@@ -3658,7 +3738,7 @@ describe("collectArgs", () => {
     const lhciRequire = createRequire(createRequire(import.meta.url).resolve("@lhci/cli/package.json"));
     const yargs = lhciRequire("yargs") as (args: string[]) => { parse(): { settings: Record<string, unknown> } };
     for (const flags of [[], ["--settings.chromeFlags=--no-sandbox"]]) {
-      expect(yargs(collectArgs(ORIGIN, flags)).parse().settings.enableErrorReporting).toBe(false);
+      expect(yargs(collectArgs(ORIGIN, flags, PAGES)).parse().settings.enableErrorReporting).toBe(false);
     }
     expect(lighthouseConfig.settings.enableErrorReporting).toBe(false);
   });
@@ -3668,7 +3748,7 @@ describe("collectArgs", () => {
     const { hasOptedOutOfRcDetection } = lhciRequire("@lhci/utils/src/lighthouserc.js") as {
       hasOptedOutOfRcDetection: (argv: string[], env: Record<string, string>) => boolean;
     };
-    expect(hasOptedOutOfRcDetection(["node", "lhci", ...collectArgs(ORIGIN, [])], {})).toBe(true);
+    expect(hasOptedOutOfRcDetection(["node", "lhci", ...collectArgs(ORIGIN, [], PAGES)], {})).toBe(true);
     expect(hasOptedOutOfRcDetection(["node", "lhci", "collect", `--url=${ORIGIN}/`], {})).toBe(false);
   });
 });
@@ -3686,8 +3766,6 @@ describe("the live command's local warm-up", { timeout: 15_000 }, () => {
   const sha256 = (text: string): string => createHash("sha256").update(text).digest("hex");
   const LISTING = page("backpacks");
   const HTML = "<!doctype html><title>Backpacks</title>";
-  /** Read once for all these tests: it reads every bag's file, which took half of each test's time. */
-  let photos: ReturnType<typeof readPhotos> | undefined;
 
   interface Event {
     what: "serve" | "stop" | "local" | "live" | "collect";
@@ -3709,8 +3787,11 @@ describe("the live command's local warm-up", { timeout: 15_000 }, () => {
     mkdirSync(join(built, "backpacks"), { recursive: true });
     writeFileSync(join(built, "robots.txt"), ROBOTS_TXT);
     writeFileSync(join(built, "_headers"), HEADERS);
-    photos ??= readPhotos(REPO_ROOT);
-    const pages = pagesToMeasure(true, photos, undefined, built);
+    for (const file of ["bags/example-pack.html", "fabrics/example-note.html"]) {
+      mkdirSync(join(built, file, ".."), { recursive: true });
+      writeFileSync(join(built, file), HTML);
+    }
+    const pages = pagesToMeasure(true, built);
     for (const { path } of pages) {
       const file = join(built, pageFile(path));
       mkdirSync(join(file, ".."), { recursive: true });
@@ -3899,7 +3980,9 @@ describe("lhciEnv", () => {
       try {
         for (const key of Object.keys(process.env)) delete process.env[key];
         Object.assign(process.env, env);
-        return yargs(collectArgs(ORIGIN, [])).env("LHCI").parse();
+        return yargs(collectArgs(ORIGIN, [], PAGES))
+          .env("LHCI")
+          .parse();
       } finally {
         for (const key of Object.keys(process.env)) delete process.env[key];
         Object.assign(process.env, saved);
@@ -4616,7 +4699,7 @@ describe("diagnostics name what the measured site controls with its control char
   function built(): string {
     const dir = mkdtempSync(join(tmpdir(), "carry-lighthouse-escape-"));
     folders.push(dir);
-    for (const p of LIGHTHOUSE_PAGES) {
+    for (const p of PAGES) {
       const file = join(dir, pageFile(p.path));
       mkdirSync(join(file, ".."), { recursive: true });
       writeFileSync(file, `<!doctype html><title>${p.name}</title>`);
@@ -4724,7 +4807,7 @@ describe("diagnostics name what the measured site controls with its control char
   it("names a URL by its origin, and by its path only when the gate asks for it or the build has it, or as invalid", () => {
     expect(safeUrl(SECRET_URL)).toBe(`https://example.com${WITHHELD_PATH}`);
     expect(safeUrl("http://127.0.0.1:8828/a?b#c")).toBe(`http://127.0.0.1:8828${WITHHELD_PATH}`);
-    expect(safeUrl("http://127.0.0.1:8828/fabrics/ultra?b#c")).toBe("http://127.0.0.1:8828/fabrics/ultra");
+    expect(safeUrl("http://127.0.0.1:8828/backpacks?b#c")).toBe("http://127.0.0.1:8828/backpacks");
     expect(safeUrl("https://example.com/robots.txt")).toBe("https://example.com/robots.txt");
     expect(safeUrl("data:text/html,secret")).toBe("data:");
     expect(safeUrl("not a url")).toBe("<invalid url>");
@@ -4744,6 +4827,9 @@ describe("diagnostics name what the measured site controls with its control char
     expect(cut).toContain(`https://example.com${WITHHELD_PATH}`);
     expect(redactUrls("no url here")).toBe("no url here");
     expect(redactUrls(`on ${ORIGIN}/backpacks/uhmwpe failed`)).toBe(`on ${ORIGIN}/backpacks/uhmwpe failed`);
+    const bag = `on ${ORIGIN}/bags/example-pack failed`;
+    expect(redactUrls(bag, built())).toBe(bag);
+    expect(redactUrls(bag)).not.toContain("example-pack");
   });
 
   it("never shows a redirect target, its path, credentials, query or fragment", () => {
@@ -4925,7 +5011,7 @@ describe("chromeFlags", () => {
     const lhciRequire = createRequire(createRequire(import.meta.url).resolve("@lhci/cli/package.json"));
     const yargs = lhciRequire("yargs") as (args: string[]) => { parse(): { settings: Record<string, unknown> } };
     const flags = chromeFlags("linux", { GITHUB_ACTIONS: "true", RUNNER_ENVIRONMENT: "github-hosted" }, ORIGIN);
-    const settings = yargs(collectArgs(ORIGIN, flags)).parse().settings;
+    const settings = yargs(collectArgs(ORIGIN, flags, PAGES)).parse().settings;
     const yargsParser = createRequire(join(LIGHTHOUSE_DIR, "package.json"))("yargs-parser") as (
       text: string,
       options: unknown,
@@ -5066,7 +5152,7 @@ describe("evaluatePage warn mode for the two runner-sensitive speed budgets", ()
     [0, 1, 2].map(() => readRun(lhr(path, s)));
 
   const bagRequests = [
-    { url: `${ORIGIN}/bags/evergoods-civic-travel-bag-26l`, resourceType: "Document", networkRequestTime: 0 },
+    { url: `${ORIGIN}/bags/example-pack`, resourceType: "Document", networkRequestTime: 0 },
     { url: SKETCH, resourceType: "Image", networkRequestTime: 10 },
     { url: FONT, resourceType: "Font", networkRequestTime: 12 },
   ];
@@ -5099,14 +5185,9 @@ describe("evaluatePage warn mode for the two runner-sensitive speed budgets", ()
       expect(fabric.warnings[1]).toContain("LCP minus TTFB: 120 ms");
       expect(fabric.warnings[1]).toContain("budget under 100 ms");
 
-      const bag = evaluatePage(
-        page("bag page"),
-        three("/bags/evergoods-civic-travel-bag-26l", { tbt: 62 }),
-        undefined,
-        {
-          warnReason,
-        },
-      );
+      const bag = evaluatePage(page("bag page"), three("/bags/example-pack", { tbt: 62 }), undefined, {
+        warnReason,
+      });
       expect(bag.ok).toBe(true);
       expect(bag.failures).toEqual([]);
       expect(bag.warnings).toHaveLength(1);
@@ -5116,7 +5197,7 @@ describe("evaluatePage warn mode for the two runner-sensitive speed budgets", ()
   );
 
   const contentRuns = (name: "fabric note" | "bag page", tbt: number): ReturnType<typeof readRun>[] =>
-    name === "fabric note" ? three("/fabrics/ultra", { tbt }) : three("/bags/evergoods-civic-travel-bag-26l", { tbt });
+    name === "fabric note" ? three("/fabrics/ultra", { tbt }) : three("/bags/example-pack", { tbt });
 
   it.each(["fabric note", "bag page"] as const)(
     "passes the %s at 49 ms of blocking time and fails it at 50 ms in strict mode",
@@ -5175,13 +5256,13 @@ describe("evaluatePage warn mode for the two runner-sensitive speed budgets", ()
     expect(evaluatePage(page("UHMWPE filter"), three("/backpacks/uhmwpe", { tbt: 50 }), undefined, warn).ok).toBe(
       false,
     );
-    const slowBag = three("/bags/evergoods-civic-travel-bag-26l", {
+    const slowBag = three("/bags/example-pack", {
       afterTtfb: [100, 100, 100],
       snippet: sketchSnippet,
       requests: bagRequests,
     });
     expect(evaluatePage(IMAGE_PAGE, slowBag, undefined, warn).ok).toBe(false);
-    expect(evaluatePage(IMAGE_PAGE, three("/bags/evergoods-civic-travel-bag-26l"), undefined, warn).ok).toBe(false);
+    expect(evaluatePage(IMAGE_PAGE, three("/bags/example-pack"), undefined, warn).ok).toBe(false);
     expect(evaluatePage(page("fabric note"), three("/fabrics/ultra", { performance: 0.94 }), undefined, warn).ok).toBe(
       false,
     );
@@ -5232,8 +5313,9 @@ it.runIf(process.env.LIGHTHOUSE_DIAGNOSTICS_SMOKE === "1")(
     });
     expect(result.error).toBeUndefined();
     const lines = result.stdout.split("\n").filter((line) => line.startsWith("lighthouse: navigation diagnostics "));
-    expect(lines, `${result.stdout}\n${result.stderr}`).toHaveLength(LIGHTHOUSE_PAGES.length * 3);
-    for (const [i, page] of LIGHTHOUSE_PAGES.entries()) {
+    const pages = pagesToMeasure(false, join(REPO_ROOT, "apps/web/dist/client"));
+    expect(lines, `${result.stdout}\n${result.stderr}`).toHaveLength(pages.length * 3);
+    for (const [i, page] of pages.entries()) {
       const pageLines = lines.slice(i * 3, i * 3 + 3);
       const requestTimes = pageLines.map((line, index) => {
         expect(line).toContain(`${page.name} (${page.path}) run ${index + 1} serverResponseMs=`);
@@ -6008,10 +6090,8 @@ describe("diagnoseCollectFailure and collectFailureLines", () => {
       `Running Lighthouse 3 time(s) on ${ORIGIN}/`,
       '{\n  "runtimeError": {\n    "code": "NO_FCP",\n    "message": "The page did not paint any content. (NO_FCP)"\n  }\n}',
     ].join("\n");
-    expect(diagnoseCollectFailure(noFcpLog, LIGHTHOUSE_PAGES)).toBe(
-      "NO_FCP on fabric note (/fabrics/ultra) (4 load(s) finished)",
-    );
-    expect(collectFailureLines(noFcpLog, { GITHUB_ACTIONS: "true" })).toEqual([
+    expect(diagnoseCollectFailure(noFcpLog, PAGES)).toBe("NO_FCP on fabric note (/fabrics/ultra) (4 load(s) finished)");
+    expect(collectFailureLines(noFcpLog, { GITHUB_ACTIONS: "true" }, PAGES)).toEqual([
       "lighthouse: collect failed: NO_FCP on fabric note (/fabrics/ultra) (4 load(s) finished)",
       "lighthouse: Lighthouse CI's output is not printed in CI, as it names URLs the measured site controls; it stays in lhci.log in the reports folder",
     ]);
@@ -6066,7 +6146,7 @@ describe("diagnoseCollectFailure and collectFailureLines", () => {
       '{"runtimeError":{"code":"SECRET_LEAK_CODE","message":"::error::forged ##[error]forged secret=leak123"}}',
       "Runtime error encountered: ::warning::forged\x1b[31m (SECRET_LEAK_CODE)",
     ].join("\n");
-    const lines = collectFailureLines(hostile, { CI: "true" }, LIGHTHOUSE_PAGES);
+    const lines = collectFailureLines(hostile, { CI: "true" }, PAGES);
     expect(lines[0]).toBe("lighthouse: collect failed: unrecognised (0 load(s) finished)");
     const joined = lines.join("\n");
     expect(/[\p{Cc}\u2028\u2029]/u.test(joined.replaceAll("\n", ""))).toBe(false);
@@ -6078,7 +6158,7 @@ describe("diagnoseCollectFailure and collectFailureLines", () => {
       "Run #1...failed!",
       '{"runtimeError":{"code":"NO_FCP","message":"secret=leak123 ::error::forged"}}',
     ].join("\n");
-    expect(diagnoseCollectFailure(withQuery, LIGHTHOUSE_PAGES)).toBe("NO_FCP (0 load(s) finished)");
+    expect(diagnoseCollectFailure(withQuery, PAGES)).toBe("NO_FCP (0 load(s) finished)");
     expect(diagnoseCollectFailure("")).toBe("unrecognised (0 load(s) finished)");
     const oversized = [
       `Running Lighthouse 3 time(s) on ${ORIGIN}/bags`,
@@ -6087,7 +6167,7 @@ describe("diagnoseCollectFailure and collectFailureLines", () => {
       "x".repeat(600 * 1024),
       "Unable to connect to Chrome",
     ].join("\n");
-    expect(diagnoseCollectFailure(oversized, LIGHTHOUSE_PAGES)).toBe(
+    expect(diagnoseCollectFailure(oversized, PAGES)).toBe(
       "unable to connect to Chrome on directory (/bags) (1 load(s) finished)",
     );
   });

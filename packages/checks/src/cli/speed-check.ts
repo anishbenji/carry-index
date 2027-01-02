@@ -192,6 +192,7 @@ async function main(): Promise<void> {
       { serializeSiteSnapshot, siteSnapshot },
       { detectRunnerCloud, formatCalibrationSummary, resolveSelectedPages, resultLines, runSpeedCheck },
       { diagnosticLines, paintLines, printDiagnostics },
+      { settlePagesAt },
     ] = await Promise.all([
       import("./root.ts"),
       import("../lighthouse.ts"),
@@ -200,12 +201,13 @@ async function main(): Promise<void> {
       import("../site-fingerprint.ts"),
       import("../speed-check.ts"),
       import("../speed-diagnostics.ts"),
+      import("../largest-paint.ts"),
     ]);
 
     state.cloud = detectRunnerCloud();
     state.cpuModel = detectProcessorModel();
     const siteDir = join(REPO_ROOT, "apps", "web", "dist", "client");
-    const selectedPages = resolveSelectedPages(values.pages, siteDir);
+    const listedPages = resolveSelectedPages(values.pages, siteDir);
 
     let baseUrl = values["base-url"];
     if (!baseUrl) {
@@ -225,6 +227,13 @@ async function main(): Promise<void> {
       });
       if (!ready) throw new Error("speed-check: local server did not become ready within 30 s");
     }
+
+    const { chromium } = await import("@playwright/test");
+    const selectedPages = await settlePagesAt(
+      baseUrl.replace(/\/$/, ""),
+      listedPages,
+      process.env.CHROME_PATH?.trim() || chromium.executablePath(),
+    );
 
     const result = await runSpeedCheck({
       baseUrl,

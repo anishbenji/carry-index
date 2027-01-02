@@ -17,7 +17,6 @@ import {
   compareCollectArgs,
   comparePageWithBase,
   evaluatePage,
-  journalPost,
   LIGHTHOUSE_RUNS,
   lhciEnv,
   liveServerResponseRuleApplies,
@@ -193,20 +192,14 @@ const oneRun = parsed.live === undefined && parsed.oneRun === true;
 const baseRoot = live === undefined ? parsed.baseRoot : undefined;
 const liveServerResponseRule = liveServerResponseRuleApplies(parsed);
 const photos = readPhotos(REPO_ROOT);
-const allPages = pagesToMeasure(
-  live !== undefined,
-  photos,
-  journalPost(parsed.live === undefined ? LOCAL_BUILT : parsed.built),
-  parsed.live === undefined ? LOCAL_BUILT : parsed.built,
-);
-let pages = allPages;
-if (parsed.shard !== undefined) {
-  try {
-    pages = shardPages(allPages, parsed.shard);
-  } catch (error) {
-    console.error(error instanceof Error ? error.message : String(error));
-    process.exit(2);
-  }
+const siteDir = parsed.live === undefined ? LOCAL_BUILT : parsed.built;
+let pages: readonly LighthousePage[];
+try {
+  pages = pagesToMeasure(live !== undefined, siteDir);
+  if (parsed.shard !== undefined) pages = shardPages(pages, parsed.shard);
+} catch (error) {
+  console.error(error instanceof Error ? error.message : String(error));
+  process.exit(2);
 }
 const baseLoaded = parsed.baseSite ? loadBaseSite(parsed.baseSite) : undefined;
 const baseSnapshot = baseLoaded?.ok ? baseLoaded.snapshot : undefined;
@@ -347,6 +340,16 @@ async function runCollect(
   }
 }
 
+/** Settles which pages of this run stand for their kind, on the built site served at `origin` (`settlePages`). */
+async function settle(origin: string, chrome: string): Promise<void> {
+  const { settlePagesAt } = await import("../largest-paint.ts");
+  const chosen = new Set(pages.filter((page) => page.candidates !== undefined).map(({ name }) => name));
+  pages = await settlePagesAt(origin, pages, chrome);
+  for (const { name, path } of pages) {
+    if (chosen.has(name)) console.log(printable(`lighthouse: ${name}: measuring ${path}, chosen by size`));
+  }
+}
+
 /**
  * Loads each measured page once from `built`, served on this machine, so the judged live runs are not the first loads
  * on this machine. Never judged. A failure is reported and the check goes on, as it did before there was a warm-up; every
@@ -360,6 +363,7 @@ async function warmUp(built: string, chrome: string): Promise<void> {
     if (!(await waitForServer(`${origin}${pages[0]?.path ?? "/"}`, 60, warmUpServer, "warm-up"))) {
       throw new Error("the warm-up server did not answer within 60 s");
     }
+    await settle(origin, chrome);
     const dir = join(work, "warm-up");
     mkdirSync(dir);
     await runCollect(
@@ -387,7 +391,10 @@ async function warmUp(built: string, chrome: string): Promise<void> {
     const reason = error instanceof Error ? error.message : String(error);
     console.log(
       printable(
-        redactUrls(`lighthouse: warm-up on a local copy failed (${reason}); the judged runs go ahead without it`),
+        redactUrls(
+          `lighthouse: warm-up on a local copy failed (${reason}); the judged runs go ahead without it`,
+          siteDir,
+        ),
       ),
     );
   } finally {
@@ -412,6 +419,11 @@ try {
   // Imported only here: loading Playwright is slow on a cold runner, and a bad argument must exit before it.
   const chrome = process.env.CHROME_PATH?.trim() || (await import("@playwright/test")).chromium.executablePath();
   if (parsed.live !== undefined) await warmUp(parsed.built, chrome);
+  else await settle(base, chrome);
+  if (interrupted !== undefined) throw new Error(`stopped by ${interrupted}`);
+  if (pages.some((page) => page.candidates !== undefined)) {
+    throw new Error("the pages to measure could not be chosen without the local copy");
+  }
   await requireLiveBuild("before the runs", [], liveClock);
   const flags = chromeFlags(process.platform, process.env, base);
   if (interrupted !== undefined) throw new Error(`stopped by ${interrupted}`);
@@ -452,7 +464,6 @@ try {
   // Pages that match can still load a newer release's script or drawing; check what the runs loaded.
   const allRuns = [...runs.values()].flat();
   await requireLiveBuild("after the runs", loadedRequests(allRuns));
-  const siteDir = live === undefined ? LOCAL_BUILT : parsed.built;
   const bodyProblems = receivedBodyProblems(siteDir, base, allRuns, photos);
   for (const problem of bodyProblems) console.error(printable(problem));
   if (bodyProblems.length > 0) throw new Error(receivedBodyFailure(allRuns));
@@ -615,6 +626,7 @@ try {
         printable(
           redactUrls(
             `lighthouse: comparison against base failed (${error instanceof Error ? error.message : String(error)}); first-pass failure stands`,
+            siteDir,
           ),
         ),
       );
@@ -671,7 +683,9 @@ try {
     );
   }
 } catch (error) {
-  console.error(printable(redactUrls(`lighthouse: ${error instanceof Error ? error.message : String(error)}`)));
+  console.error(
+    printable(redactUrls(`lighthouse: ${error instanceof Error ? error.message : String(error)}`, siteDir)),
+  );
 } finally {
   // Lighthouse CI exits at once on SIGINT; its Lighthouse processes take a moment to close their Chromium first.
   for (const active of [collect, compareCollect]) {
