@@ -61,6 +61,13 @@ const ARTICLE = [
   "",
 ].join("\n");
 
+const KEYED_NOTE = NOTE.replace("## Sources (2, numbered as on the page)", "## Sources")
+  .replace("1. [Source one]", "- `source-one` [Source one]")
+  .replace("2. [Source two]", "- `source-two` [Source two]");
+const KEYED_ARTICLE = ARTICLE.replaceAll("[^1][^2]", "[@source-one @source-two](#cite)")
+  .replaceAll("[^1]", "[@source-one](#cite)")
+  .replaceAll("[^2]", "[@source-two](#cite)");
+
 const found = SHEETS.find((s) => s.id === "ultra");
 if (!found) throw new Error("no ultra sheet");
 const sheet = found;
@@ -229,8 +236,10 @@ function contentDir(): string {
   const dir = tempDir("cj-content-");
   mkdirSync(join(dir, "articles"));
   for (const s of SHEETS) {
-    writeFileSync(join(dir, `${s.id}.md`), NOTE);
-    writeFileSync(join(dir, "articles", `${s.id}.md`), ARTICLE.replace("# Example", `# Synthetic ${s.id}`));
+    const makerNote = s.parent !== undefined;
+    writeFileSync(join(dir, `${s.id}.md`), makerNote ? KEYED_NOTE : NOTE);
+    const article = makerNote ? KEYED_ARTICLE : ARTICLE;
+    writeFileSync(join(dir, "articles", `${s.id}.md`), article.replace("# Example", `# Synthetic ${s.id}`));
   }
   mkdirSync(join(dir, "research"));
   writeFileSync(join(dir, "research", "x.md"), "| not | parseable |");
@@ -253,6 +262,56 @@ describe("loadContent", () => {
       SHEETS.flatMap((s) => [`${s.id}.md`, `articles/${s.id}.md`]),
     );
   });
+});
+
+describe("maker note source keys", () => {
+  function load(note: string, article: string) {
+    const dir = contentDir();
+    const makerSheet = SHEETS.find((s) => s.parent !== undefined);
+    if (!makerSheet) throw new Error("no maker sheet");
+    writeFileSync(join(dir, `${makerSheet.id}.md`), note);
+    writeFileSync(join(dir, "articles", `${makerSheet.id}.md`), article);
+    const loaded = loadContent(dir).articles.find((a) => a.sheet.id === makerSheet.id);
+    if (!loaded) throw new Error("no maker article");
+    return loaded;
+  }
+
+  it("rejects a citation with no matching source key", () => {
+    expect(() => load(KEYED_NOTE, KEYED_ARTICLE.replace("@source-two", "@missing"))).toThrow(/unknown source key/);
+    expect(() => load(KEYED_NOTE, KEYED_ARTICLE.replace("# Example", "# Example [@missing](#cite)"))).toThrow(
+      /unknown source key/,
+    );
+  });
+
+  it("rejects two source definitions with the same key", () => {
+    const note = `${KEYED_NOTE}\n- \`source-one\` [Other source](https://example.com/other)\n`;
+    expect(() => load(note, KEYED_ARTICLE)).toThrow(/duplicate source key/);
+  });
+
+  it("rejects a source key that is never cited", () => {
+    const note = `${KEYED_NOTE}- \`unused\` [Unused source](https://example.com/unused)\n`;
+    expect(() => load(note, `${KEYED_ARTICLE}\nA code sample: \`[@unused](#cite)\`.\n`)).toThrow(/unused source key/);
+  });
+
+  it("requires a key on each source and rejects numbered citations", () => {
+    expect(() => load(KEYED_NOTE.replace("`source-one` ", ""), KEYED_ARTICLE)).toThrow(/source 1 needs a key/);
+    expect(() => load(KEYED_NOTE, KEYED_ARTICLE.replace("[@source-one](#cite)", "[^1]"))).toThrow(/numbered citation/);
+  });
+
+  it.each([
+    { first: "alpha", second: "beta", alpha: 3, beta: 4 },
+    { first: "beta", second: "alpha", alpha: 4, beta: 3 },
+  ])(
+    "keeps the citations with their own sources when $first merges before $second",
+    ({ first, second, alpha, beta }) => {
+      const batches = [first, second];
+      const additions = batches.map((key) => `- \`${key}\` [${key}](https://example.com/${key})\n`).join("\n");
+      const article = load(KEYED_NOTE + additions, `${KEYED_ARTICLE}\n[@alpha @beta](#cite)\n`);
+      expect(article.lede).toContainEqual({ kind: "refs", numbers: [1] });
+      expect(article.sources.slice(2).map(inlineText)).toEqual(batches);
+      expect(article.blocks.at(-1)).toEqual({ kind: "paragraph", content: [{ kind: "refs", numbers: [alpha, beta] }] });
+    },
+  );
 });
 
 const FIGURE = (title: string) =>
@@ -717,7 +776,10 @@ describe("withBags: the bags in each fabric, by maker (D115)", () => {
   const articlesOf = (models: Models, notes?: string) => {
     const dir = contentDir();
     if (notes) {
-      writeFileSync(join(dir, "articles", "nylon-makers.md"), `# By maker\n\nSynthetic\n\nThe lede.\n\n${notes}`);
+      writeFileSync(
+        join(dir, "articles", "nylon-makers.md"),
+        `# By maker\n\nSynthetic\n\nThe lede [@source-one @source-two](#cite).\n\n${notes}`,
+      );
       const note = ARTICLE.replace("### A detail {#detail}", "## Nylon by maker {#house}");
       writeFileSync(join(dir, "articles", "nylon.md"), note);
     }
