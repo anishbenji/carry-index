@@ -4,10 +4,12 @@ import type { CDPSession, Page, Request } from "@playwright/test";
 import { expect, test } from "@playwright/test";
 import { drawingViews } from "../apps/web/src/drawing-scale.ts";
 import type { PageSet } from "../apps/web/src/drawings.ts";
+import { makerId } from "../apps/web/src/scripts/listing-rules.ts";
 import { buildStatus, modelSummary } from "../apps/web/src/view.ts";
 import { readPhotos } from "../packages/pipeline/src/catalogue.ts";
 import { BAGS_PAGES } from "./bags-pages.ts";
 import { approvedViews, exportedDrawingSets, exportedModels, setPanel } from "./drawing-catalogue.ts";
+import { fabricMaker } from "./fabric-makers.ts";
 import { MENU } from "./journal.ts";
 import { KEEP_DRAWING } from "./launch.ts";
 import { makerAt } from "./makers-pages.ts";
@@ -787,48 +789,22 @@ const FABRIC_NOTES: Readonly<Record<string, string>> = {
 };
 
 /**
- * Each nylon a maker calls its own, by how its name starts, and the maker's section it links to, which `makerAt` finds
- * on the numbered page it is on.
+ * The families whose fabric, where a maker calls it its own, links to that maker's section here instead, which `makerAt`
+ * finds on the numbered page it is on.
  */
-const MAKER_NYLONS: readonly (readonly [RegExp, string])[] = [
-  [/^Axoflux/, "/fabrics/nylon-makers#alpaka"],
-  [/^(?:Baida Nylon|Element Coated|Coated Baida|Dura Lite|Nova Nylon)/, "/fabrics/nylon-makers#bellroy"],
-  [/^EMBERTEX/, "/fabrics/nylon-makers#black-ember"],
-  [
-    /^(?:840D ballistic nylon 6|420D high-tenacity nylon|210D high-tenacity nylon 6,6)/,
-    "/fabrics/nylon-makers#evergoods",
-  ],
-  [/^CarbonLite/, "/fabrics/nylon-makers#fyro"],
-  [/^Urban Ripstop/, "/fabrics/nylon-makers#moment"],
-  [/^NEO Shield/, "/fabrics/nylon-makers#niid"],
-  [/^NanoTough/, "/fabrics/nylon-makers#osprey"],
-  [/^(?:Versa|Mono) Shell/, "/fabrics/nylon-makers#peak-design"],
-  [/^(?:Baby Ballistic|MANDARIN)/, "/fabrics/nylon-makers#pioneer-carry"],
-  [/^(?:Vinta 400D|900D) nylon$/, "/fabrics/nylon-makers#piorama"],
-  [/^Everlast Nylon/, "/fabrics/nylon-makers#scarters"],
-];
-
-/** The same for polyester. */
-const MAKER_POLYESTERS: readonly (readonly [RegExp, string])[] = [
-  [/^Axoflux/, "/fabrics/polyester-makers#alpaka"],
-  [/^(?:Canva Weave|Dura Polyester|Recycled Dura Weave)/, "/fabrics/polyester-makers#bellroy"],
-  [/^G-1000/, "/fabrics/polyester-makers#fj-llr-ven"],
-  [/^Picton/, "/fabrics/polyester-makers#minaal"],
-  [/^NEO Shield/, "/fabrics/polyester-makers#niid"],
-  [/^[39]00D recycled polyester ripstop with TPU laminate$/, "/fabrics/polyester-makers#patagonia"],
-  [/^FortiWeave/, "/fabrics/polyester-makers#troubadour"],
-];
-const MAKER_FABRICS = new Map([
-  ["nylon", MAKER_NYLONS],
-  ["polyester", MAKER_POLYESTERS],
-]);
+const MAKERS_NOTES: Readonly<Record<string, string>> = {
+  nylon: "/fabrics/nylon-makers",
+  polyester: "/fabrics/polyester-makers",
+};
 
 /** The one shell fabric of a version made in one, and the note it links to. */
-function soleFabric({ slug }: Model, { shellFabrics, secondaryFabrics, baseFabric }: Build) {
+function soleFabric(bag: Model, { slug, shellFabrics, secondaryFabrics, baseFabric }: Build) {
   const [fabric, second] = shellFabrics;
   if (!fabric || second || secondaryFabrics || baseFabric) return;
-  const own = MAKER_FABRICS.get(fabric.family)?.find(([name]) => name.test(fabric.style));
-  return { style: fabric.style, note: own ? makerAt(own[1], slug) : FABRIC_NOTES[fabric.family] };
+  const { style, family } = fabric;
+  const makers = MAKERS_NOTES[family];
+  const maker = fabricMaker(bag.slug, slug);
+  return { style, note: maker && makers ? makerAt(`${makers}#${makerId(maker)}`, bag.slug) : FABRIC_NOTES[family] };
 }
 
 for (const javaScriptEnabled of [true, false]) {
@@ -870,11 +846,22 @@ test("every fabric name linked on a bag page goes to a note the site has, at a s
   tag: "@once",
 }, async ({ page, request }) => {
   const hrefs = new Set<string>();
-  for (const { slug } of exportedModels()) {
+  for (const bag of exportedModels()) {
+    const { slug } = bag;
     const html = await (await request.get(`/bags/${slug}`)).text();
     const cells = [...html.matchAll(/<dt>Fabric<\/dt><dd>(.*?)<\/dd>/g)].map(([cell]) => cell);
     expect(cells.length, slug).toBeGreaterThan(0);
-    for (const [, href = ""] of cells.join("").matchAll(/<a href="([^"]*)"/g)) hrefs.add(href);
+    const links = cells.map((cell) => [...cell.matchAll(/<a href="([^"]*)"/g)].map(([, href = ""]) => href));
+    for (const href of links.flat()) hrefs.add(href);
+    // The switch lists the versions in the order of their cells; a bag of one version has no switch.
+    const switched = [...html.matchAll(/ data-version="v-([^"]*)"/g)].map(([, version]) => version);
+    const versions = switched.length > 0 ? switched : bag.builds.map((build) => build.slug);
+    expect(versions, slug).toHaveLength(cells.length);
+    // A family's general note is a section the site has too, so a maker's own fabric that lost its maker needs this.
+    for (const build of bag.builds) {
+      const sole = soleFabric(bag, build);
+      if (sole) expect(links[versions.indexOf(build.slug)], build.slug).toEqual(sole.note ? [sole.note] : []);
+    }
   }
   expect(hrefs.size).toBeGreaterThan(0);
   for (const href of hrefs) {

@@ -20,4 +20,5 @@ export {
   type ReferenceRef,
   type SourceRef,
 } from "./public.ts";
+export type { SpeedPages } from "./speed-pages.ts";
 export { type WeightChart, weightChartSchema } from "./weight-chart.ts";

@@ -1,4 +1,6 @@
 import { describe, expect, it } from "vitest";
+import { readSpeedPages } from "../../pipeline/src/speed-pages.ts";
+import { REPO_ROOT } from "../src/cli/root.ts";
 import { LIGHTHOUSE_PAGES } from "../src/lighthouse.ts";
 import { buildShadowArtifact, detectProcessorModel, evaluateOneRunLighthouse } from "../src/shadow.ts";
 import type { SiteSnapshot } from "../src/site-fingerprint.ts";
@@ -9,6 +11,7 @@ const hash = (ch: string) => ch.repeat(64);
 const pageFile = (path: string): string => (path === "/" ? "index.html" : `${path.slice(1)}.html`);
 
 function makeSnapshot(): SiteSnapshot {
+  const listed = readSpeedPages(REPO_ROOT);
   return {
     config: '{"assets":{"directory":"."}}',
     headers: "/*\n  content-security-policy: default-src 'none'; script-src 'self' 'sha256-AAA='\n",
@@ -19,8 +22,8 @@ function makeSnapshot(): SiteSnapshot {
       ["backpacks/uhmwpe.html", hash("c")],
       ["backpacks.html", hash("d")],
       ["bags.html", hash("e")],
-      ["bags/evergoods-civic-travel-bag-26l.html", hash("f")],
-      ["fabrics/ultra.html", hash("9")],
+      [pageFile(listed["bag page"]), hash("f")],
+      [pageFile(listed["fabric note"]), hash("9")],
       ["assets/controls-11111111.js", hash("2")],
     ]),
   };
