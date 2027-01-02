@@ -48,6 +48,26 @@ describe("chartReferenceLabelFindings", () => {
     expect(chartReferenceLabelFindings(html).map((f) => f.label)).toEqual(["2.4 lb"]);
   });
 
+  it("allows a half litre only at the ends of what a broken axis leaves out, in that whole caption", () => {
+    const allowed = ["14–22.5 L omitted", "13.5–22 L omitted", "0.5–1.5 L omitted", "14–22 L omitted"];
+    const refused = [
+      "4.5 L",
+      "22.5 L omitted",
+      "14–22.4 L omitted",
+      "14.25–22.5 L omitted",
+      "14–22.50 L omitted",
+      "14–22.0 L omitted",
+      "14-22.5 L omitted",
+      "14–22.5 L",
+      "14–22.5 g omitted",
+      "14–22.5 L/lb omitted",
+      "14–22.5 L omitted here",
+      "About 14–22.5 L omitted",
+    ];
+    const html = page([...allowed, ...refused].map((label) => `<text>${label}</text>`).join(""));
+    expect(chartReferenceLabelFindings(html).map((f) => f.label)).toEqual(refused);
+  });
+
   it("reads a label's own text: nested tspans count, a tooltip title does not, entities are decoded", () => {
     const html = page(
       "<text><tspan>3.2</tspan> <tspan>kg</tspan></text><text>20 L<title>about 20.3 L</title></text><text>1&#46;5 oz</text>",

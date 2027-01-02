@@ -72,6 +72,19 @@ their own check. A link's name makes sense on its own, and outside links open wi
 Every list page works the same: 20 bags a page, the same filters, sorts, chart and comparison table, and a link from Home and
 the footer ([lists and charts](adr/0060-combined-types.md)).
 
+- **A new list of bag types** is a row in `TYPE_GROUPS` (`packages/deploy/src/type-pages.ts`). Its name, address, redirects, links from Home
+  and the footer, sitemap and most checks follow. These stay apart on purpose, and each stops a build or a check until it agrees:
+  - `APPROVED_TYPE_LISTS` (`packages/deploy/test/approved-lists.ts`);
+  - `data/published-addresses.json`, for the list's address and any numbered or comparison pages. A type that already has a live bag
+    may have its address there;
+  - its rows in `packages/deploy/route-budgets.json`, and its stylesheet in `package.json`;
+  - its sharing image: run `bun apps/web/build/make-sharing.ts` and commit what it writes;
+  - its new test names in `e2e/once.json`;
+  - its card heights in `apps/web/build/card-heights.ts`, when its cards are not the height those already there give (below).
+
+  The preview runs the check and gate from `main`, which don't know the new list. It fails when `main` has a redirect for the list's
+  address, or when the list has numbered or comparison pages. Otherwise it passes without opening the new page. Teach the check on
+  `main` first ([preview](deploy.md#preview)).
 - The filters come from the bags on the list. A group that would narrow nothing isn't shown. Sort comes first, Reset
   last, and Reset keeps the sort.
 - Filters and sorts work over every page of the list and are written to the address.
@@ -108,10 +121,18 @@ the fabric has them. If the bags don't fit, they move to `/fabrics/<id>-makers`.
 
 - It names as many bags as fit. **No name covers another bag's mark**, and every bag can still be selected, with a pointer,
   by touch or from the picker.
-- Gaps, gridlines and height come from the bags on the list, never from a typed list. Two neighbouring volumes 20 L apart or more
-  get a break. A list of 13 bags or fewer has a half-height chart.
-- The smaller size sets a bag's mark. A level bar leads to the size it expands to.
-- Every value shown is a round number in the unit shown, never converted from the other unit.
+- Gaps, gridlines and height come from the bags on the list, never from a typed list. A list of 13 bags or fewer has a
+  half-height chart.
+- **A chart has at most one break, in its longest empty stretch of litres,** and only where that makes every other litre at
+  least 18% wider and costs no density line its caption at the three widths the build checks. It starts and ends at whole
+  or half litres. The strip says what it omits, unless bars cross it all the way down, and nothing crosses those words.
+- Density guides account for the ends of expansion bars. The lightest available guides are 5 g/L and 90 L/lb.
+- The smaller size sets a bag's mark. A level bar leads to the size it expands to, and the axis always runs that far.
+- Every value shown is a round number in the unit shown, never converted from the other unit. A break can start or end at a
+  half litre, and the two figures beside it are bags' own volumes.
+- The chart's data has its names' places at one phone width and the full desktop width, in grams. The code that places them
+  loads for any other first view, or once the reader uses the chart or opens the filters. A view doesn't
+  wait for it on a slow connection: the chart changes at once with the names it has.
 - A still picture shows first. The live chart loads as the reader nears it, one finger always scrolls the page, and everything
   a pointer does the keyboard does too.
 
@@ -235,8 +256,8 @@ targets. A deep size or speed task sets a much lower target before it starts. **
 
 All limits are in `packages/deploy/route-budgets.json` and the `size-limit` rows of `package.json`:
 
-- scripts: 8 KB on a page, 15 KB on a list before the reader opens anything; the chart, its data and its popup have limits of
-  their own;
+- scripts: 8 KB on a page, 15 KB on a list before the reader opens anything; the chart, its data, the code that
+  places its names and its popup have limits of their own;
 - styles: 10 KB for each sheet; one font file of at most 63 kB;
 - the first screen of a list in its first 14 KB.
 
@@ -302,7 +323,7 @@ GitHub runs them all. On the Mac, run types, lint and the tests for what you cha
 | A list or a filter | `apps/web/test/directory.test.tsx`, `e2e/listing-*.spec.ts`, `e2e/numbered-bags.spec.ts`, and the page's own: `e2e/slings.spec.ts`, `e2e/type-pages.spec.ts`, `e2e/fabric-pages.spec.ts` or `e2e/bags.spec.ts` |
 | A makers' page | `apps/web/test/makers-pages.test.tsx`, `e2e/makers-pages.spec.ts` |
 | A new list page | The list's tests above, and `e2e/landing.spec.ts`: the home page links to it |
-| The chart | `e2e/weight-chart.spec.ts` |
+| The chart | `e2e/weight-chart.spec.ts`, `e2e/chart-break.spec.ts`, `e2e/volume-bars.spec.ts` |
 | Drawing scale or layout | `e2e/drawings-scale.spec.ts`, `e2e/drawing-grid.spec.ts` |
 | Photos | `e2e/photos.spec.ts` |
 | An inline script or a header | `e2e/site.spec.ts` |

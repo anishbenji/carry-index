@@ -43,8 +43,8 @@ const render = async (models: Model[], width = 1082, view?: View) => {
 };
 
 describe("a bag that expands or compresses", () => {
-  // Bags at round volumes, to read the axis from.
-  const ruler = [20, 30, 45, 50].map((l) => bag(`at-${l}`, l, [400]));
+  // Bags at round volumes, to read the axis from, close enough together that it has no break.
+  const ruler = [20, 25, 30, 40, 45, 50].map((l) => bag(`at-${l}`, l, [400]));
 
   it.each([348, 1082])("has one level bar with a mark at each volume, at %i px", async (width) => {
     const { marks, scale } = await render([...ruler, bag("three", 35, [1500, 1900], 30, 45)], width);
@@ -69,15 +69,26 @@ describe("a bag that expands or compresses", () => {
     expect(small).toHaveLength(3);
   });
 
-  it("leaves the axis and every other bag where they were, and is cut at the plot's edge", async () => {
-    const others = [bag("small", 15, [500]), bag("large", 36, [900])];
+  it("runs the axis to its larger volume, and changes nothing else about the scale", async () => {
+    const others = [15, 20, 25, 30, 36, 40].map((l) => bag(`at-${l}`, l, [500]));
     const plain = await render([...others, bag("grows", 35, [2050])]);
     const grown = await render([...others, bag("grows", 35, [2050], 45)]);
-    expect(grown.scale).toEqual(plain.scale);
-    for (const slug of ["small", "large"]) expect(grown.marks(slug)).toEqual(plain.marks(slug));
-    const [bar] = grown.marks("grows").level;
+    // Five litres more, from 40 L to 45 L, with the same room after the last mark.
+    expect(grown.scale).toEqual({ ...plain.scale, dx: plain.scale.dx + 5 });
+    const { left, right } = grown.plot;
+    const narrower = plain.scale.dx / grown.scale.dx;
+    for (const { slug } of records(others)) {
+      const [before, after] = [plain, grown].map((chart) => chart.marks(slug).dots);
+      expect(after).toHaveLength(1);
+      expect((after?.[0]?.cx ?? 0) - left).toBeCloseTo(((before?.[0]?.cx ?? 0) - left) * narrower, 6);
+      expect(after?.[0]?.cy).toBe(before?.[0]?.cy);
+    }
+    const { dots, level } = grown.marks("grows");
+    const [bar] = level;
     if (!bar) throw Error("missing bar");
-    expect(bar.x + bar.width).toBeGreaterThan(grown.plot.right);
+    // It ends at the mark of its larger volume, inside the plot.
+    expect(bar.x + bar.width).toBeCloseTo(Math.max(...dots.map((d) => d.cx)), 6);
+    expect(bar.x + bar.width).toBeLessThan(right);
     // All marks sit in the group that the plot clips.
     const clip = grown.shapes.find(([, attrs]) => attrs["clip-path"] === "url(#chartPlot)");
     expect(all(clip?.[2] as Shape[]).some(([, attrs]) => attrs["data-m"] === "grows")).toBe(true);
@@ -89,19 +100,20 @@ describe("a bag that expands or compresses", () => {
   });
 
   it.each([278, 348, 1082])(
-    "ends at the plot's edge on a short list, with no mark past it, at %i px",
+    "shows both its volumes on a short list, and is cut at the plot's edges only by a zoom, at %i px",
     async (width) => {
-      const others = [bag("small", 2, [150]), bag("mid", 6, [300]), bag("large", 13, [600])];
-      const plain = await render([...others, bag("grows", 11, [560])], width);
+      const others = [2, 4, 6, 8, 10, 13].map((l) => bag(`at-${l}`, l, [300]));
       const grown = await render([...others, bag("grows", 11, [560], 23)], width);
       const { left, right } = grown.plot;
-      expect(grown.scale.x0 + grown.scale.dx).toBeLessThan(23);
+      expect(grown.scale.x0 + grown.scale.dx + grown.scale.skip).toBeGreaterThan(23);
       const { dots, level } = grown.marks("grows");
-      // The mark at 11 L alone, where it was, and a bar from it whose rounded end the plot cuts off.
-      expect(dots).toEqual(plain.marks("grows").dots);
-      expect(level).toHaveLength(1);
-      expect(level[0]?.x).toBeCloseTo(dots[0]?.cx ?? 0, 6);
-      expect((level[0]?.x ?? 0) + (level[0]?.width ?? 0)).toBeCloseTo(right + 3, 6);
+      // A mark at 11 L and one at 23 L, both on the plot, and a bar from one to the other, in two parts at the break.
+      const ends = dots.map((d) => d.cx).sort((a, b) => a - b);
+      expect(ends).toHaveLength(2);
+      expect(ends[1]).toBeLessThan(right);
+      expect(level).toHaveLength(2);
+      expect(level[0]?.x).toBeCloseTo(ends[0] ?? 0, 6);
+      expect((level[1]?.x ?? 0) + (level[1]?.width ?? 0)).toBeCloseTo(ends[1] ?? 0, 6);
       // Zoomed to its middle, the bar crosses the plot and neither of its marks is there.
       const { scale } = await render([...others, bag("long", 5, [560], 12)], width);
       const view = { x: 0.5, y: 1 - (560 - scale.low) / scale.dy - 1 / 16, kx: 8, ky: 8 };
@@ -143,15 +155,18 @@ describe("a bag that expands or compresses", () => {
     expect(marks("both").level).toHaveLength(1);
   });
 
-  it("starts the omitted part at its larger volume, so its mark stands at its true size", async () => {
+  it("starts the omitted part past its larger volume, so its mark stands at its true size", async () => {
     const others = [bag("small", 15, [500]), bag("mid", 42, [900]), bag("far", 70, [1300])];
     const plain = await render([...others, bag("grows", 35, [2050])]);
     const grown = await render([...others, bag("grows", 35, [2050], 45)]);
-    expect(plain.seen).toContain("44–65 L omitted");
-    expect(grown.seen).toContain("45–65 L omitted");
+    expect(plain.seen).toContain("43–69 L omitted");
+    expect(grown.seen).toContain("46–69 L omitted");
     const strip = all(grown.shapes).find(([tag, { opacity }]) => tag === "rect" && opacity === 0.05)?.[1];
-    const [bar] = grown.marks("grows").level;
-    expect((bar?.x ?? 0) + (bar?.width ?? 0)).toBeCloseTo(Number(strip?.x), 6);
+    const { dots, level } = grown.marks("grows");
+    expect(level).toHaveLength(1);
+    const end = (level[0]?.x ?? 0) + (level[0]?.width ?? 0);
+    expect(end).toBeCloseTo(Math.max(...dots.map((d) => d.cx)), 6);
+    expect(end).toBeLessThan(Number(strip?.x));
   });
 
   it("crosses the omitted part to a volume beyond it", async () => {
@@ -160,9 +175,10 @@ describe("a bag that expands or compresses", () => {
       bag("far", 70, [1300]),
       bag("grows", 35, [2050], 70),
     ]);
-    expect(seen).toContain("37–65 L omitted");
-    const [bar] = marks("grows").level;
-    expect((bar?.x ?? 0) + (bar?.width ?? 0)).toBeCloseTo(marks("far").dots[0]?.cx ?? 0, 6);
+    expect(seen).toContain("36–69 L omitted");
+    const { level } = marks("grows");
+    expect(level).toHaveLength(2);
+    expect((level[1]?.x ?? 0) + (level[1]?.width ?? 0)).toBeCloseTo(marks("far").dots[0]?.cx ?? 0, 6);
   });
 
   it.each([278, 348, 1082])("never has a name on a bar of a crowded chart, at %i px", async (width) => {
@@ -279,9 +295,11 @@ describe("the chart's data for a bag with other volumes", () => {
     if (!group) throw Error("missing list");
     const { files, frame } = await weightAssets(group.models, group.scale);
     const still = files.get(frame.wide.slice(1)) ?? "";
-    expect(still.match(/class="range-bar"/g)).toHaveLength(1);
+    const { models, scale }: WeightChart = JSON.parse(files.get(frame.url.slice(1)) ?? "");
+    // One bar, in two parts where the axis leaves out some of its litres.
+    const cut = scale.skip > 0 && litres <= scale.from && larger >= scale.to;
+    expect(still.match(/class="range-bar"/g)).toHaveLength(cut ? 2 : 1);
     expect(frame.expands).toBe(true);
-    const { models }: WeightChart = JSON.parse(files.get(frame.url.slice(1)) ?? "");
     expect(models.find(([slug]) => slug === base.slug)?.[5]).toBe(`${litres}\u202fL, expands to ${larger}\u202fL`);
     expect(allowListRow(frame.url.slice(1))?.accepts(Buffer.from(files.get(frame.url.slice(1)) ?? ""))).toBe(true);
   });
@@ -305,7 +323,7 @@ describe("the chart's data for a bag with other volumes", () => {
     // A weight no version has, no other volume, and a volume inside the omitted part.
     expect(accepted((m) => m.splice(6, 1, 2049))).toBe(false);
     expect(accepted((m) => m.splice(7))).toBe(false);
-    const gap = { from: 36, skip: 10, dx: data.scale.dx + 20 };
+    const gap = { from: 36, to: 47, skip: 10, beside: [35, 48], dx: data.scale.dx + 20 };
     expect(accepted((m) => m.splice(8, 1, 48), gap)).toBe(true);
     expect(accepted((m) => m.splice(8, 1, 45), gap)).toBe(false);
   });

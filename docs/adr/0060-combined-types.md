@@ -3,7 +3,7 @@
 **Decision.** Every list page works the same way.
 
 - **A set number of full bags a page,** then numbered pages. `/bags` shows short rows, so it holds more.
-- Similar types share a list: a small table in `apps/web/src/routes.ts` says which.
+- Similar types share a list: a small table in `packages/deploy/src/type-pages.ts` says which.
 - **A shared link keeps its filters and sort,** and opens already filtered.
 - The rest of a long list loads as the reader needs it. It respects the reader's data-saver setting, stops after a time with a
   way to try again, and prints whole.

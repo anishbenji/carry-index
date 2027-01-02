@@ -6,7 +6,8 @@
  *
  * Every `<text>` inside an inline `<svg>` counts as a reference label, except data labels (`DATA_LABEL_CLASSES`, the
  * model names beside the dots). One that shows a decimal number with a unit fails; the exception is a pound tick at an
- * exact quarter pound on the pouches page or an exact half pound elsewhere.
+ * exact quarter pound on the pouches page or an exact half pound elsewhere. So is a half litre in the caption of a broken
+ * axis, which is a step of the axis and never a converted value.
  */
 
 /** Classes that mark a chart's data labels (a mark's name), which are not reference values. */
@@ -23,6 +24,9 @@ const isPoundTick = (label: string, file?: string): boolean => {
   const pounds = /^(\d+\.\d+) ?lb$/.exec(label)?.[1];
   return pounds !== undefined && Number.isInteger(Number(pounds) * (file === "pouches.html" ? 4 : 2));
 };
+
+/** Whether the whole label says what a broken axis leaves out, between whole or half litres. */
+const isOmission = (label: string): boolean => /^\d+(?:\.5)?–\d+(?:\.5)? L omitted$/.test(label);
 
 export interface ChartLabelFinding {
   /** The label as the page shows it, whitespace collapsed. */
@@ -131,7 +135,7 @@ export function chartReferenceLabelFindings(html: string, file?: string): ChartL
         .replace(/\s+/g, " ")
         .trim();
       const match = CONVERTED_VALUE.exec(label);
-      if (match === null || isPoundTick(label, file)) continue;
+      if (match === null || isPoundTick(label, file) || isOmission(label)) continue;
       findings.push({ label, match: match[0] });
     }
   }
