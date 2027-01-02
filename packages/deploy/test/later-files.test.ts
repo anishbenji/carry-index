@@ -175,4 +175,32 @@ it("refuses a page that names its index by something other than its digest", asy
   expect(await sealed({ names: (digest) => `data-later="${digest.toUpperCase()}"` })).toEqual([
     "later-files packs.html",
   ]);
+  expect(await sealed({ names: () => 'data-later=0123abcd"x' })).toEqual(["later-files packs.html"]);
+});
+
+// `names` is put inside a tag, so each of these closes that tag first or stays inside one of its values.
+it.each([
+  ["text", "><li>Set data-later=ready or data-later='x' first</li"],
+  ["text after a < that opens no tag", "><li>5 < 6 data-later=ready</li"],
+  ["a comment", "><!-- data-later=ready --><li></li"],
+  ["another attribute's value", `title="a > b, data-later=ready" lang='data-later="x"'`],
+  ["a longer attribute name", 'data-later-load="x" x-data-later="x"'],
+])("seals a page with the words in %s", async (_where, attribute) => {
+  expect(await sealed({ names: () => attribute })).toEqual([]);
+});
+
+it.each([
+  ["after a value holding a >", (name: string) => `title="a > b" ${name}`],
+  ["after a bare value holding a quote", (name: string) => `title=it's ${name}`],
+  ["after a stray quote", (name: string) => `" ${name}`],
+  ["after a slash", (name: string) => `/${name}`],
+  ["second on the tag", (name: string) => `data-later="0123abcd" ${name}`],
+  ["after an empty comment", (name: string) => `><!--><li ${name}></li><!-- --`],
+  ["after a script holding <!--", (name: string) => `><script>"<!--"</script><li ${name}></li`],
+  ["after a script holding a <", (name: string) => `><script>for(;i<n;)x='"'</script><li ${name}></li`],
+  ["inside a template", (name: string) => `><template><li ${name}></li></template`],
+  ["inside another value", (name: string) => `srcdoc='<li ${name}></li>'`],
+])("refuses a page whose missing index is named %s", async (_where, around) => {
+  const names = (digest: string) => around(`data-later="${digest}"`);
+  expect(await sealed({ names, without: "list" })).toContain("later-files packs.html");
 });
