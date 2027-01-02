@@ -15,6 +15,7 @@ import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from "vites
 import { headerNames, headerValues, REQUIRED_HEADERS } from "../../deploy/src/headers.ts";
 import { MAX_FILE_BYTES } from "../../deploy/src/seal.ts";
 import { readPhotos } from "../../pipeline/src/catalogue.ts";
+import { readSpeedPages } from "../../pipeline/src/speed-pages.ts";
 import { REPO_ROOT } from "../src/cli/root.ts";
 import type { LighthousePage, RunMetrics } from "../src/lighthouse.ts";
 import {
@@ -101,9 +102,12 @@ const SKETCH = `${ORIGIN}/drawings/sample/sketch/sample-sketch-side.svg`;
 const NETWORK_START_TS = 5_000_000_000;
 const SIZE = 1000;
 
+/** The two listed pages, so that listing others never needs a change here. */
+const { "bag page": BAG, "fabric note": NOTE } = readSpeedPages(REPO_ROOT);
+
 const IMAGE_PAGE: LighthousePage = {
   name: "bag page",
-  path: "/bags/evergoods-civic-travel-bag-26l",
+  path: BAG,
   lead: "image",
   listing: false,
 };
@@ -301,22 +305,22 @@ const sketchSnippet =
 
 describe("readRun", () => {
   it("reads the scores, CLS and TBT, and LCP minus TTFB as the breakdown's subparts after the first byte", () => {
-    const run = readRun(lhr("/fabrics/ultra", { afterTtfb: [15, 25, 30] }));
+    const run = readRun(lhr(NOTE, { afterTtfb: [15, 25, 30] }));
     expect(run).toMatchObject({ performance: 1, accessibility: 1, cls: 0, tbt: 0, lcpAfterTtfb: 70 });
     expect(run).toMatchObject({ simulatedLcp: 800, simulatedTtfb: 450 });
   });
 
   it("counts the document and the font as needed, and lists every request that started before LCP", () => {
-    const run = readRun(lhr("/fabrics/ultra"));
+    const run = readRun(lhr(NOTE));
     expect(run.neededBeforeLcp).toEqual([
-      { url: `${ORIGIN}/fabrics/ultra`, resourceType: "Document" },
+      { url: `${ORIGIN}${NOTE}`, resourceType: "Document" },
       { url: FONT, resourceType: "Font" },
     ]);
     expect(run.startedBeforeLcp.map((r) => r.resourceType)).toEqual(["Document", "Font", "Script"]);
   });
 
   it("counts a render-blocking request as needed", () => {
-    const run = readRun(lhr("/fabrics/ultra", { renderBlocking: [SCRIPT] }));
+    const run = readRun(lhr(NOTE, { renderBlocking: [SCRIPT] }));
     expect(run.neededBeforeLcp.map((r) => r.url)).toContain(SCRIPT);
   });
 
@@ -342,10 +346,10 @@ describe("readRun", () => {
       /audits.metrics/,
     );
     expect(() => readRun({ runtimeError: { code: "NO_FCP", message: "no paint" } })).toThrow(/NO_FCP/);
-    const noScore = lhr("/fabrics/ultra") as { categories: { seo: { score: unknown } } };
+    const noScore = lhr(NOTE) as { categories: { seo: { score: unknown } } };
     noScore.categories.seo.score = null;
     expect(() => readRun(noScore)).toThrow(/categories.seo.score/);
-    const noBreakdown = lhr("/fabrics/ultra") as { audits: Record<string, unknown> };
+    const noBreakdown = lhr(NOTE) as { audits: Record<string, unknown> };
     delete noBreakdown.audits["lcp-breakdown-insight"];
     expect(() => readRun(noBreakdown)).toThrow(/lcp-breakdown-insight/);
   });
@@ -353,22 +357,22 @@ describe("readRun", () => {
   it.each(["network-requests", "render-blocking-insight", "lcp-breakdown-insight"])(
     "refuses a result whose %s audit errored, instead of reading it as empty",
     (id) => {
-      const errored = lhr("/fabrics/ultra") as { audits: Record<string, unknown> };
+      const errored = lhr(NOTE) as { audits: Record<string, unknown> };
       errored.audits[id] = { scoreDisplayMode: "error", errorMessage: "x" };
       expect(() => readRun(errored)).toThrow(new RegExp(`audits\\.${id}.*error.*x`));
     },
   );
 
   it("refuses an audit that reports an error message even with details, and one with no details at all", () => {
-    const withMessage = lhr("/fabrics/ultra") as { audits: Record<string, Record<string, unknown>> };
+    const withMessage = lhr(NOTE) as { audits: Record<string, Record<string, unknown>> };
     (withMessage.audits["render-blocking-insight"] as Record<string, unknown>).errorMessage = "trace incomplete";
     expect(() => readRun(withMessage)).toThrow(/render-blocking-insight.*trace incomplete/);
     for (const id of ["network-requests", "render-blocking-insight", "lcp-breakdown-insight"]) {
-      const noDetails = lhr("/fabrics/ultra") as { audits: Record<string, unknown> };
+      const noDetails = lhr(NOTE) as { audits: Record<string, unknown> };
       noDetails.audits[id] = {};
       expect(() => readRun(noDetails), id).toThrow(new RegExp(`audits\\.${id}\\.details`));
     }
-    const metricsErrored = lhr("/fabrics/ultra") as { audits: Record<string, unknown> };
+    const metricsErrored = lhr(NOTE) as { audits: Record<string, unknown> };
     metricsErrored.audits.metrics = { scoreDisplayMode: "error", errorMessage: "no trace" };
     expect(() => readRun(metricsErrored)).toThrow(/audits\.metrics.*no trace/);
   });
@@ -378,46 +382,46 @@ describe("readRun", () => {
       { url: `${ORIGIN}/fabrics/other`, resourceType: "Document", networkRequestTime: 0 },
       { url: FONT, resourceType: "Font", networkRequestTime: 12 },
     ];
-    expect(() => readRun(lhr("/fabrics/ultra", { requests }))).toThrow(/no Document request for/);
-    expect(() => readRun(lhr("/fabrics/ultra", { requests: [] }))).toThrow(/no Document request for/);
+    expect(() => readRun(lhr(NOTE, { requests }))).toThrow(/no Document request for/);
+    expect(() => readRun(lhr(NOTE, { requests: [] }))).toThrow(/no Document request for/);
   });
 
   it("refuses a run that Lighthouse ended on another page than the one requested", () => {
     const requests = [
-      { url: `${ORIGIN}/fabrics/ultra`, resourceType: "Document", networkRequestTime: 0 },
+      { url: `${ORIGIN}${NOTE}`, resourceType: "Document", networkRequestTime: 0 },
       { url: `${ORIGIN}/fabrics/dcf`, resourceType: "Document", networkRequestTime: 5 },
     ];
     const other = `${ORIGIN}/fabrics/dcf`;
-    expect(() =>
-      readRun(lhr("/fabrics/ultra", { requests, mainDocumentUrl: other, finalDisplayedUrl: other })),
-    ).toThrow(/mainDocumentUrl is not the requested .*\/fabrics\/ultra: redirected off the measured page/);
-    expect(() => readRun(lhr("/fabrics/ultra", { finalDisplayedUrl: other }))).toThrow(
-      /finalDisplayedUrl is not the requested .*\/fabrics\/ultra: redirected off the measured page/,
+    expect(() => readRun(lhr(NOTE, { requests, mainDocumentUrl: other, finalDisplayedUrl: other }))).toThrow(
+      `mainDocumentUrl is not the requested ${ORIGIN}${NOTE}: redirected off the measured page`,
     );
-    const missing = lhr("/fabrics/ultra") as Record<string, unknown>;
+    expect(() => readRun(lhr(NOTE, { finalDisplayedUrl: other }))).toThrow(
+      `finalDisplayedUrl is not the requested ${ORIGIN}${NOTE}: redirected off the measured page`,
+    );
+    const missing = lhr(NOTE) as Record<string, unknown>;
     delete missing.mainDocumentUrl;
     expect(() => readRun(missing)).toThrow(/mainDocumentUrl is not a string/);
   });
 
   it("reads the lab server response from its own audit, and refuses a run where it is missing or errored", () => {
-    expect(readRun(lhr("/fabrics/ultra", { serverResponse: 140 })).serverResponse).toBe(140);
-    const missing = lhr("/fabrics/ultra") as { audits: Record<string, unknown> };
+    expect(readRun(lhr(NOTE, { serverResponse: 140 })).serverResponse).toBe(140);
+    const missing = lhr(NOTE) as { audits: Record<string, unknown> };
     delete missing.audits["server-response-time"];
     expect(() => readRun(missing)).toThrow(/audits\.server-response-time is not an object/);
-    const errored = lhr("/fabrics/ultra") as { audits: Record<string, unknown> };
+    const errored = lhr(NOTE) as { audits: Record<string, unknown> };
     errored.audits["server-response-time"] = { scoreDisplayMode: "error", errorMessage: "no timing found" };
     expect(() => readRun(errored)).toThrow(/server-response-time reported an error: no timing found/);
   });
 
   it("puts request starts and the largest paint on one clock before comparing them", () => {
     const requests = [
-      { url: `${ORIGIN}/fabrics/ultra`, resourceType: "Document", networkRequestTime: 0 },
+      { url: `${ORIGIN}${NOTE}`, resourceType: "Document", networkRequestTime: 0 },
       { url: FONT, resourceType: "Font", networkRequestTime: 50 },
     ];
-    const run = readRun(lhr("/fabrics/ultra", { requests, observedLcp: 10, firstRequestAfterNavigation: 50 }));
+    const run = readRun(lhr(NOTE, { requests, observedLcp: 10, firstRequestAfterNavigation: 50 }));
     expect(run.startedBeforeLcp.map((r) => r.resourceType)).toEqual(["Document"]);
     expect(run.neededBeforeLcp.map((r) => r.resourceType)).toEqual(["Document"]);
-    const noClock = lhr("/fabrics/ultra") as { audits: { "network-requests": { details: Record<string, unknown> } } };
+    const noClock = lhr(NOTE) as { audits: { "network-requests": { details: Record<string, unknown> } } };
     delete noClock.audits["network-requests"].details.debugData;
     expect(() => readRun(noClock)).toThrow(/network-requests debugData/);
   });
@@ -457,7 +461,7 @@ describe("readRun", () => {
       ],
     ],
   ])("refuses an LCP breakdown with %s instead of scoring what is left", (_, subparts) => {
-    expect(() => readRun(lhr("/fabrics/ultra", { subparts }))).toThrow(/lcp-breakdown-insight/);
+    expect(() => readRun(lhr(NOTE, { subparts }))).toThrow(/lcp-breakdown-insight/);
   });
 
   it("requires the image subparts when the largest paint is an image", () => {
@@ -478,9 +482,9 @@ describe("readRun on the run's config and response bodies", () => {
       ["performance", "accessibility", "best-practices", "seo", "agentic-browsing"],
       ["performance", "accessibility", "seo"],
     ]) {
-      expect(() => readRun(lhr("/fabrics/ultra", { onlyCategories }))).toThrow(/not only performance/);
+      expect(() => readRun(lhr(NOTE, { onlyCategories }))).toThrow(/not only performance/);
     }
-    const unset = lhr("/fabrics/ultra") as { configSettings?: unknown };
+    const unset = lhr(NOTE) as { configSettings?: unknown };
     delete unset.configSettings;
     expect(() => readRun(unset)).toThrow(/configSettings/);
   });
@@ -489,7 +493,7 @@ describe("readRun on the run's config and response bodies", () => {
     const sha256 = createHash("sha256").update("<svg/>").digest("hex");
     const corp = { "cross-origin-resource-policy": ["same-origin"] };
     const run = readRun(
-      lhr("/fabrics/ultra", {
+      lhr(NOTE, {
         bodies: [
           { url: FONT, sha256, headers: corp },
           { url: SCRIPT, error: "No resource with given identifier" },
@@ -505,68 +509,64 @@ describe("readRun on the run's config and response bodies", () => {
   it("refuses a response without its headers, or with one the gate's gatherer never records", () => {
     const sha256 = EMPTY_SHA256;
     const unheaded = [{ url: FONT, sha256, headers: undefined as unknown as Record<string, string[]> }];
-    expect(() => readRun(lhr("/fabrics/ultra", { bodies: unheaded }))).toThrow(/item 0 headers/);
+    expect(() => readRun(lhr(NOTE, { bodies: unheaded }))).toThrow(/item 0 headers/);
     const cookie = [{ url: FONT, sha256, headers: { "set-cookie": ["synthetic=fixture-marker"] } }];
-    expect(() => readRun(lhr("/fabrics/ultra", { bodies: cookie }))).toThrow(
+    expect(() => readRun(lhr(NOTE, { bodies: cookie }))).toThrow(
       /item 0 header set-cookie is not one the gate records/,
     );
-    const page = `${ORIGIN}/fabrics/ultra`;
+    const page = `${ORIGIN}${NOTE}`;
     const authorization = [{ url: page, headers: { ...SENT, authorization: ["Bearer synthetic"] } }];
-    expect(() => readRun(lhr("/fabrics/ultra", { documents: authorization }))).toThrow(
+    expect(() => readRun(lhr(NOTE, { documents: authorization }))).toThrow(
       /document 0 header authorization is not one the gate records/,
     );
   });
 
   it("refuses a run without its response bodies, or with one it cannot read", () => {
-    const missing = lhr("/fabrics/ultra") as { audits: Record<string, unknown> };
+    const missing = lhr(NOTE) as { audits: Record<string, unknown> };
     delete missing.audits[RESPONSE_BODIES_AUDIT];
     expect(() => readRun(missing)).toThrow(new RegExp(RESPONSE_BODIES_AUDIT));
-    const errored = lhr("/fabrics/ultra") as { audits: Record<string, Record<string, unknown>> };
+    const errored = lhr(NOTE) as { audits: Record<string, Record<string, unknown>> };
     (errored.audits[RESPONSE_BODIES_AUDIT] as Record<string, unknown>).errorMessage =
       "Required CarryResponseBodies gatherer did not run";
     expect(() => readRun(errored)).toThrow(/reported an error/);
     for (const body of [{ url: FONT }, { url: FONT, sha256: "abc" }, { sha256: EMPTY_SHA256 }]) {
-      expect(() => readRun(lhr("/fabrics/ultra", { bodies: [body as { url: string; sha256: string }] }))).toThrow(
+      expect(() => readRun(lhr(NOTE, { bodies: [body as { url: string; sha256: string }] }))).toThrow(
         new RegExp(`${RESPONSE_BODIES_AUDIT} item 0`),
       );
     }
   });
 
   it("reads each document's headers and the robots.txt the SEO score read", () => {
-    const page = `${ORIGIN}/fabrics/ultra`;
+    const page = `${ORIGIN}${NOTE}`;
     const headers = { "x-robots-tag": ["noindex", "nofollow"], "strict-transport-security": ["max-age=1"] };
-    const run = readRun(
-      lhr("/fabrics/ultra", { documents: [{ url: page, headers }], robotsTxt: { status: 404, sha256: null } }),
-    );
+    const run = readRun(lhr(NOTE, { documents: [{ url: page, headers }], robotsTxt: { status: 404, sha256: null } }));
     expect(run.documents).toEqual([{ url: page, headers }]);
     expect(run.robotsTxt).toEqual({ status: 404, sha256: null });
-    expect(readRun(lhr("/fabrics/ultra", { robotsTxt: { status: null, sha256: null } })).robotsTxt.status).toBeNull();
+    expect(readRun(lhr(NOTE, { robotsTxt: { status: null, sha256: null } })).robotsTxt.status).toBeNull();
   });
 
   it("refuses a run without the page's document response or the robots.txt it scored", () => {
-    expect(() => readRun(lhr("/fabrics/ultra", { documents: [] }))).toThrow(/no document response for/);
-    expect(() => readRun(lhr("/fabrics/ultra", { documents: [{ url: `${ORIGIN}/fabrics`, headers: SENT }] }))).toThrow(
+    expect(() => readRun(lhr(NOTE, { documents: [] }))).toThrow(/no document response for/);
+    expect(() => readRun(lhr(NOTE, { documents: [{ url: `${ORIGIN}/fabrics`, headers: SENT }] }))).toThrow(
       /no document response for/,
     );
-    const noRobots = lhr("/fabrics/ultra") as { audits: Record<string, { details: Record<string, unknown> }> };
+    const noRobots = lhr(NOTE) as { audits: Record<string, { details: Record<string, unknown> }> };
     delete (noRobots.audits[RESPONSE_BODIES_AUDIT] as { details: Record<string, unknown> }).details.robotsTxt;
     expect(() => readRun(noRobots)).toThrow(/robotsTxt/);
-    const badTag = [{ url: `${ORIGIN}/fabrics/ultra`, headers: { "x-robots-tag": [1] as unknown as string[] } }];
-    expect(() => readRun(lhr("/fabrics/ultra", { documents: badTag }))).toThrow(/x-robots-tag 0/);
-    const badHeaders = [
-      { url: `${ORIGIN}/fabrics/ultra`, headers: ["nosniff"] as unknown as Record<string, string[]> },
-    ];
-    expect(() => readRun(lhr("/fabrics/ultra", { documents: badHeaders }))).toThrow(/document 0 headers/);
-    const upper = [{ url: `${ORIGIN}/fabrics/ultra`, headers: { "X-Robots-Tag": ["noindex"] } }];
-    expect(() => readRun(lhr("/fabrics/ultra", { documents: upper }))).toThrow(/not lower case/);
-    expect(() =>
-      readRun(lhr("/fabrics/ultra", { robotsTxt: { status: 200, sha256: 7 as unknown as string } })),
-    ).toThrow(/robotsTxt sha256/);
+    const badTag = [{ url: `${ORIGIN}${NOTE}`, headers: { "x-robots-tag": [1] as unknown as string[] } }];
+    expect(() => readRun(lhr(NOTE, { documents: badTag }))).toThrow(/x-robots-tag 0/);
+    const badHeaders = [{ url: `${ORIGIN}${NOTE}`, headers: ["nosniff"] as unknown as Record<string, string[]> }];
+    expect(() => readRun(lhr(NOTE, { documents: badHeaders }))).toThrow(/document 0 headers/);
+    const upper = [{ url: `${ORIGIN}${NOTE}`, headers: { "X-Robots-Tag": ["noindex"] } }];
+    expect(() => readRun(lhr(NOTE, { documents: upper }))).toThrow(/not lower case/);
+    expect(() => readRun(lhr(NOTE, { robotsTxt: { status: 200, sha256: 7 as unknown as string } }))).toThrow(
+      /robotsTxt sha256/,
+    );
   });
 });
 
 describe("representativeRun", () => {
-  const run = (fcp: number, tti: number): ReturnType<typeof readRun> => readRun(lhr("/fabrics/ultra", { fcp, tti }));
+  const run = (fcp: number, tti: number): ReturnType<typeof readRun> => readRun(lhr(NOTE, { fcp, tti }));
 
   it("picks the run closest to the median first contentful paint and time to interactive, as Lighthouse CI does", () => {
     expect(representativeRun([run(900, 1200), run(1000, 1400), run(950, 1300)])).toBe(2);
@@ -581,7 +581,7 @@ describe("representativeRun", () => {
 describe("runsByPage", () => {
   const report = (name: string, fetchTime: string, fcp: number, tti: number, serverResponse: number) => ({
     name,
-    lhr: { ...(lhr("/fabrics/ultra", { fcp, tti, serverResponse }) as object), fetchTime },
+    lhr: { ...(lhr(NOTE, { fcp, tti, serverResponse }) as object), fetchTime },
   });
   const first = report("lhr-3000.json", "2026-12-03T10:00:00.000Z", 900, 1200, 99);
   const second = report("lhr-2000.json", "2026-12-03T10:00:10.000Z", 900, 1200, 101);
@@ -593,7 +593,7 @@ describe("runsByPage", () => {
       [third, second, first],
       [second, third, first],
     ]) {
-      const runs = runsByPage(reports).get(`${ORIGIN}/fabrics/ultra`) ?? [];
+      const runs = runsByPage(reports).get(`${ORIGIN}${NOTE}`) ?? [];
       expect(runs.map((run) => run.serverResponse)).toEqual([99, 101, 50]);
       expect(representativeRun(runs)).toBe(0);
       expect(evaluatePage(page("fabric note"), runs).ok).toBe(true);
@@ -605,11 +605,9 @@ describe("runsByPage", () => {
     const runs = runsByPage([
       report("lhr-b.json", same, 900, 1200, 101),
       report("lhr-a.json", same, 900, 1200, 99),
-    ]).get(`${ORIGIN}/fabrics/ultra`);
+    ]).get(`${ORIGIN}${NOTE}`);
     expect(runs?.map((run) => run.serverResponse)).toEqual([99, 101]);
-    expect(() => runsByPage([{ name: "lhr-x.json", lhr: lhr("/fabrics/ultra") }])).toThrow(
-      "lhr-x.json has no fetchTime",
-    );
+    expect(() => runsByPage([{ name: "lhr-x.json", lhr: lhr(NOTE) }])).toThrow("lhr-x.json has no fetchTime");
     const noUrl = { ...(first.lhr as object), requestedUrl: 1 };
     expect(() => runsByPage([{ name: "lhr-y.json", lhr: noUrl }])).toThrow("lhr-y.json has no requested URL");
   });
@@ -648,7 +646,7 @@ describe("runsByPage", () => {
       liveReport("lhr-1.json", "2026-12-03T10:00:00.000Z"),
       liveReport("lhr-2.json", "2026-12-03T10:00:10.000Z"),
       liveReport("lhr-3.json", "2026-12-03T10:00:20.000Z"),
-    ]).get(`${ORIGIN}/fabrics/ultra`);
+    ]).get(`${ORIGIN}${NOTE}`);
     expect(runs?.map((run) => run.serverResponse)).toEqual([50, 50, 50]);
     expect(evaluatePage(page("fabric note"), runs ?? [], undefined, { live: true }).ok).toBe(true);
   });
@@ -667,19 +665,19 @@ describe("runsByPage", () => {
       {
         name: first.name,
         lhr: withNavigationDiagnostics(
-          { ...first.lhr, ...(lhr("/fabrics/ultra", { serverResponse: 99.875 }) as object) },
+          { ...first.lhr, ...(lhr(NOTE, { serverResponse: 99.875 }) as object) },
           DIAGNOSTICS,
         ),
       },
       second,
     ];
-    const runs = runsByPage(JSON.parse(JSON.stringify(reports))).get(`${ORIGIN}/fabrics/ultra`) ?? [];
+    const runs = runsByPage(JSON.parse(JSON.stringify(reports))).get(`${ORIGIN}${NOTE}`) ?? [];
     expect(runs[0]?.navigationDiagnostics).toEqual(DIAGNOSTICS);
     const lines = navigationDiagnosticLines(page("fabric note"), runs, GATE_CONFIRMED_AT);
     expect(lines).toEqual([
-      `lighthouse: navigation diagnostics fabric note (/fabrics/ultra) run 1 serverResponseMs=99.875 requestStartedAt=${REQUEST_STARTED_AT} gateConfirmedAt=${GATE_CONFIRMED_AT} protocol=h2 connectionReused=false connectMs=10 tlsMs=5 requestWaitMs=92.125 cacheStatus=HIT edgeLocation=MAA contentEncoding=br`,
-      `lighthouse: navigation diagnostics fabric note (/fabrics/ultra) run 2 serverResponseMs=101 requestStartedAt=unavailable gateConfirmedAt=${GATE_CONFIRMED_AT} protocol=unavailable connectionReused=unavailable connectMs=unavailable tlsMs=unavailable requestWaitMs=unavailable cacheStatus=unavailable edgeLocation=unavailable contentEncoding=unavailable`,
-      `lighthouse: navigation diagnostics fabric note (/fabrics/ultra) run 3 serverResponseMs=50 requestStartedAt=${REQUEST_STARTED_AT} gateConfirmedAt=${GATE_CONFIRMED_AT} protocol=unavailable connectionReused=true connectMs=unavailable tlsMs=unavailable requestWaitMs=92.125 cacheStatus=HIT edgeLocation=unavailable contentEncoding=br`,
+      `lighthouse: navigation diagnostics fabric note (${NOTE}) run 1 serverResponseMs=99.875 requestStartedAt=${REQUEST_STARTED_AT} gateConfirmedAt=${GATE_CONFIRMED_AT} protocol=h2 connectionReused=false connectMs=10 tlsMs=5 requestWaitMs=92.125 cacheStatus=HIT edgeLocation=MAA contentEncoding=br`,
+      `lighthouse: navigation diagnostics fabric note (${NOTE}) run 2 serverResponseMs=101 requestStartedAt=unavailable gateConfirmedAt=${GATE_CONFIRMED_AT} protocol=unavailable connectionReused=unavailable connectMs=unavailable tlsMs=unavailable requestWaitMs=unavailable cacheStatus=unavailable edgeLocation=unavailable contentEncoding=unavailable`,
+      `lighthouse: navigation diagnostics fabric note (${NOTE}) run 3 serverResponseMs=50 requestStartedAt=${REQUEST_STARTED_AT} gateConfirmedAt=${GATE_CONFIRMED_AT} protocol=unavailable connectionReused=true connectMs=unavailable tlsMs=unavailable requestWaitMs=92.125 cacheStatus=HIT edgeLocation=unavailable contentEncoding=br`,
     ]);
     for (const invalid of [undefined, "2026-02-31T10:00:00.000Z", `${GATE_CONFIRMED_AT}\n::error::fixture-marker`]) {
       expect(navigationDiagnosticLines(page("fabric note"), runs, invalid)[0]).toContain(
@@ -689,7 +687,7 @@ describe("runsByPage", () => {
   });
 
   describe("what a layout shift prints", () => {
-    const PATH = "/fabrics/ultra";
+    const PATH = NOTE;
     const row = (label: string, score: number, cause?: string) => ({
       node: { type: "node", selector: "header > nav.topnav > a", nodeLabel: label, snippet: "<a>" },
       score,
@@ -719,7 +717,7 @@ describe("runsByPage", () => {
       const result = evaluate([0.0000476061, 0, 0], rows(row("About", 0.0000476061, "Web font loaded")));
       expect(result.ok).toBe(false);
       expect(result.failures).toEqual([
-        "lighthouse: FAIL fabric note (/fabrics/ultra) cumulative layout shift: 0.0000476 on representative run 1, budget 0 (runs 0.0000476, 0, 0)",
+        `lighthouse: FAIL fabric note (${NOTE}) cumulative layout shift: 0.0000476 on representative run 1, budget 0 (runs 0.0000476, 0, 0)`,
       ]);
       expect(result.shifts).toEqual([
         '  run 1 shifted 0.0000476: header > nav.topnav > a "About", score 0.0000476, cause: Web font loaded',
@@ -788,7 +786,7 @@ describe("runsByPage", () => {
   });
 
   describe("what kept a slow load's main thread busy", () => {
-    const PATH = "/fabrics/ultra";
+    const PATH = NOTE;
     const task = (startTime: number, duration: number, url: string) => ({ startTime, duration, url });
     const DETAIL = {
       environment: { benchmarkIndex: 2402.5 },
@@ -824,7 +822,7 @@ describe("runsByPage", () => {
     it("prints each slow load's, then one faster load's to compare", () => {
       const fast = { environment: { benchmarkIndex: 3000 }, work: DETAIL.work, tasks: { details: { items: [] } } };
       expect(added([run(246), run(0, fast), run(50)])).toEqual([
-        "lighthouse: main thread, fabric note (/fabrics/ultra) run 1: total blocking time 246 ms, benchmark index 2402.5",
+        `lighthouse: main thread, fabric note (${NOTE}) run 1: total blocking time 246 ms, benchmark index 2402.5`,
         "  work: styleLayout 888 ms, other 1114 ms",
         "  first contentful paint 900 ms, to the end of the last long task: 703 ms",
         "  long tasks: 3",
@@ -833,7 +831,7 @@ describe("runsByPage", () => {
         `    at 1453 ms for 150 ms, ${ORIGIN}${WITHHELD_PATH}`,
         expect.stringContaining("run 3: total blocking time 50 ms"),
         ...Array(6).fill(expect.any(String)),
-        "lighthouse: main thread, fabric note (/fabrics/ultra) run 2, a faster load to compare: total blocking time 0 ms, benchmark index 3000",
+        `lighthouse: main thread, fabric note (${NOTE}) run 2, a faster load to compare: total blocking time 0 ms, benchmark index 3000`,
         "  work: styleLayout 888 ms, other 1114 ms",
         "  first contentful paint 900 ms, to the end of the last long task: none",
         "  long tasks: 0",
@@ -865,7 +863,7 @@ describe("runsByPage", () => {
       ],
     ])('prints "not available" and does not throw when the fields are %s', (_, detail) => {
       expect(added([run(80, detail), run(80, detail), run(80, detail)]).slice(0, 4)).toEqual([
-        "lighthouse: main thread, fabric note (/fabrics/ultra) run 1: total blocking time 80 ms, benchmark index not available",
+        `lighthouse: main thread, fabric note (${NOTE}) run 1: total blocking time 80 ms, benchmark index not available`,
         "  work: not available",
         "  first contentful paint 900 ms, to the end of the last long task: not available",
         "  long tasks: not available",
@@ -885,8 +883,8 @@ describe("runsByPage", () => {
     it("sums up every load in one line, fast or slow, with its three longest tasks", () => {
       const tasks = { details: { items: [...DETAIL.tasks.details.items, task(1700, 60, "Unattributable")] } };
       expect(loadSummaryLines(page("fabric note"), [run(5, { ...DETAIL, tasks }), run(246, {})])).toEqual([
-        `lighthouse: load summary fabric note (/fabrics/ultra) run 1: total blocking time 5 ms; benchmark index 2402.5; first contentful paint 900 ms; work styleLayout 888 ms, other 1114 ms; long tasks 4, longest 200 ms at 935 ms (unattributable), 238 ms at 1191 ms (${ORIGIN}${PATH}), 150 ms at 1453 ms (${ORIGIN}${WITHHELD_PATH})`,
-        "lighthouse: load summary fabric note (/fabrics/ultra) run 2: total blocking time 246 ms; benchmark index not available; first contentful paint 900 ms; work not available; long tasks not available",
+        `lighthouse: load summary fabric note (${NOTE}) run 1: total blocking time 5 ms; benchmark index 2402.5; first contentful paint 900 ms; work styleLayout 888 ms, other 1114 ms; long tasks 4, longest 200 ms at 935 ms (unattributable), 238 ms at 1191 ms (${ORIGIN}${PATH}), 150 ms at 1453 ms (${ORIGIN}${WITHHELD_PATH})`,
+        `lighthouse: load summary fabric note (${NOTE}) run 2: total blocking time 246 ms; benchmark index not available; first contentful paint 900 ms; work not available; long tasks not available`,
       ]);
     });
 
@@ -927,7 +925,7 @@ describe("evaluatePage", () => {
     [0, 1, 2].map(() => readRun(lhr(path, s)));
 
   it("passes a text-led content page inside every budget, printing each check's three runs", () => {
-    const result = evaluatePage(page("fabric note"), three("/fabrics/ultra"));
+    const result = evaluatePage(page("fabric note"), three(NOTE));
     expect(result.failures).toEqual([]);
     expect(result.ok).toBe(true);
     expect(result.lines.join("\n")).toMatch(
@@ -940,14 +938,14 @@ describe("evaluatePage", () => {
       { tbt: 50, fcp: 950, tti: 1250 },
       { tbt: 0, fcp: 900, tti: 1200 },
       { tbt: 0, fcp: 1000, tti: 1300 },
-    ].map((s) => readRun(lhr("/fabrics/ultra", s)));
+    ].map((s) => readRun(lhr(NOTE, s)));
     const result = evaluatePage(page("fabric note"), runs);
     expect(result.ok).toBe(false);
     expect(result.failures).toEqual([
-      "lighthouse: FAIL fabric note (/fabrics/ultra) total blocking time: 50 ms on representative run 1, budget under 50 ms (runs 50 ms, 0 ms, 0 ms)",
+      `lighthouse: FAIL fabric note (${NOTE}) total blocking time: 50 ms on representative run 1, budget under 50 ms (runs 50 ms, 0 ms, 0 ms)`,
     ]);
     expect(result.lines[0]).toBe(
-      "lighthouse: fabric note (/fabrics/ultra), text-led, judged on run 1 of 3, the representative run (nearest the median first contentful paint and time to interactive)",
+      `lighthouse: fabric note (${NOTE}), text-led, judged on run 1 of 3, the representative run (nearest the median first contentful paint and time to interactive)`,
     );
   });
 
@@ -956,7 +954,7 @@ describe("evaluatePage", () => {
       { tbt: 0, fcp: 900, tti: 1200 },
       { tbt: 0, fcp: 950, tti: 1250 },
       { tbt: 50, fcp: 1000, tti: 1300 },
-    ].map((s) => readRun(lhr("/fabrics/ultra", s)));
+    ].map((s) => readRun(lhr(NOTE, s)));
     expect(evaluatePage(page("fabric note"), runs).ok).toBe(true);
   });
 
@@ -965,16 +963,16 @@ describe("evaluatePage", () => {
       { accessibility: 0.98, fcp: 900, tti: 1200 },
       { seo: 0.92, fcp: 950, tti: 1250 },
       { cls: 0.02, fcp: 1000, tti: 1300 },
-    ].map((s) => readRun(lhr("/fabrics/ultra", s)));
+    ].map((s) => readRun(lhr(NOTE, s)));
     expect(evaluatePage(page("fabric note"), runs).failures).toEqual([
-      "lighthouse: FAIL fabric note (/fabrics/ultra) SEO: 92 on representative run 2, budget 100 (runs 100, 92, 100)",
+      `lighthouse: FAIL fabric note (${NOTE}) SEO: 92 on representative run 2, budget 100 (runs 100, 92, 100)`,
     ]);
   });
 
   it("holds the lab server response under 100 ms, apart from LCP minus TTFB", () => {
-    expect(evaluatePage(page("fabric note"), three("/fabrics/ultra", { serverResponse: 99 })).ok).toBe(true);
-    expect(evaluatePage(page("fabric note"), three("/fabrics/ultra", { serverResponse: 100 })).failures).toEqual([
-      "lighthouse: FAIL fabric note (/fabrics/ultra) server response: 100 ms on representative run 1, budget under 100 ms (runs 100 ms, 100 ms, 100 ms)",
+    expect(evaluatePage(page("fabric note"), three(NOTE, { serverResponse: 99 })).ok).toBe(true);
+    expect(evaluatePage(page("fabric note"), three(NOTE, { serverResponse: 100 })).failures).toEqual([
+      `lighthouse: FAIL fabric note (${NOTE}) server response: 100 ms on representative run 1, budget under 100 ms (runs 100 ms, 100 ms, 100 ms)`,
     ]);
   });
 
@@ -986,29 +984,29 @@ describe("evaluatePage", () => {
   });
 
   it("holds CLS at exactly 0 and the scores at 100, Performance at 95", () => {
-    expect(evaluatePage(page("fabric note"), three("/fabrics/ultra", { cls: 0.0001 })).failures[0]).toMatch(
+    expect(evaluatePage(page("fabric note"), three(NOTE, { cls: 0.0001 })).failures[0]).toMatch(
       /cumulative layout shift: 0.0001 on representative run 1/,
     );
-    expect(evaluatePage(page("fabric note"), three("/fabrics/ultra", { accessibility: 0.99 })).failures[0]).toMatch(
+    expect(evaluatePage(page("fabric note"), three(NOTE, { accessibility: 0.99 })).failures[0]).toMatch(
       /Accessibility: 99 on representative run 1, budget 100/,
     );
-    expect(evaluatePage(page("fabric note"), three("/fabrics/ultra", { performance: 0.95 })).ok).toBe(true);
-    expect(evaluatePage(page("fabric note"), three("/fabrics/ultra", { performance: 0.94 })).failures[0]).toMatch(
+    expect(evaluatePage(page("fabric note"), three(NOTE, { performance: 0.95 })).ok).toBe(true);
+    expect(evaluatePage(page("fabric note"), three(NOTE, { performance: 0.94 })).failures[0]).toMatch(
       /Performance: 94 on representative run 1/,
     );
   });
 
   it("judges the real bag page as text-led with the stricter timing and request limits", () => {
     const bag = page("bag page");
-    expect(bag.path).toBe("/bags/evergoods-civic-travel-bag-26l");
+    expect(bag.path).toBe(BAG);
     expect(bag.lead).toBe("text");
     expect(evaluatePage(bag, three(bag.path, { afterTtfb: [99] })).ok).toBe(true);
     expect(evaluatePage(bag, three(bag.path, { afterTtfb: [100] })).failures).toEqual([
-      "lighthouse: FAIL bag page (/bags/evergoods-civic-travel-bag-26l) LCP minus TTFB: 100 ms on representative run 1, budget under 100 ms (runs 100 ms, 100 ms, 100 ms)",
+      `lighthouse: FAIL bag page (${BAG}) LCP minus TTFB: 100 ms on representative run 1, budget under 100 ms (runs 100 ms, 100 ms, 100 ms)`,
     ]);
     expect(evaluatePage(bag, three(bag.path, { renderBlocking: [SCRIPT] })).failures).toEqual([
-      "lighthouse: FAIL bag page (/bags/evergoods-civic-travel-bag-26l) requests LCP needs: 3 on representative run 1, budget 2 or fewer (runs 3, 3, 3)",
-      "lighthouse: FAIL bag page (/bags/evergoods-civic-travel-bag-26l) requests LCP needs other than the page, the font: 1 on representative run 1, budget 0 (runs 1, 1, 1)",
+      `lighthouse: FAIL bag page (${BAG}) requests LCP needs: 3 on representative run 1, budget 2 or fewer (runs 3, 3, 3)`,
+      `lighthouse: FAIL bag page (${BAG}) requests LCP needs other than the page, the font: 1 on representative run 1, budget 0 (runs 1, 1, 1)`,
     ]);
   });
 
@@ -1018,12 +1016,11 @@ describe("evaluatePage", () => {
     ]);
     expect(evaluatePage(page("UHMWPE filter"), three("/backpacks/uhmwpe", { afterTtfb: [99] })).ok).toBe(true);
     const bagRequests = [
-      { url: `${ORIGIN}/bags/evergoods-civic-travel-bag-26l`, resourceType: "Document", networkRequestTime: 0 },
+      { url: `${ORIGIN}${BAG}`, resourceType: "Document", networkRequestTime: 0 },
       { url: SKETCH, resourceType: "Image", networkRequestTime: 10 },
       { url: FONT, resourceType: "Font", networkRequestTime: 12 },
     ];
-    const bag = (afterTtfb: number[]) =>
-      three("/bags/evergoods-civic-travel-bag-26l", { afterTtfb, snippet: sketchSnippet, requests: bagRequests });
+    const bag = (afterTtfb: number[]) => three(BAG, { afterTtfb, snippet: sketchSnippet, requests: bagRequests });
     expect(evaluatePage(IMAGE_PAGE, bag([100, 100, 99])).ok).toBe(true);
     expect(evaluatePage(IMAGE_PAGE, bag([100, 100, 100])).failures[0]).toMatch(
       /LCP minus TTFB: 300 ms on representative run 1/,
@@ -1031,33 +1028,33 @@ describe("evaluatePage", () => {
   });
 
   it("allows the page and the font on a text-led page, and fails a render-blocking request", () => {
-    const result = evaluatePage(page("fabric note"), three("/fabrics/ultra", { renderBlocking: [SCRIPT] }));
+    const result = evaluatePage(page("fabric note"), three(NOTE, { renderBlocking: [SCRIPT] }));
     expect(result.failures).toEqual([
-      "lighthouse: FAIL fabric note (/fabrics/ultra) requests LCP needs: 3 on representative run 1, budget 2 or fewer (runs 3, 3, 3)",
-      "lighthouse: FAIL fabric note (/fabrics/ultra) requests LCP needs other than the page, the font: 1 on representative run 1, budget 0 (runs 1, 1, 1)",
+      `lighthouse: FAIL fabric note (${NOTE}) requests LCP needs: 3 on representative run 1, budget 2 or fewer (runs 3, 3, 3)`,
+      `lighthouse: FAIL fabric note (${NOTE}) requests LCP needs other than the page, the font: 1 on representative run 1, budget 0 (runs 1, 1, 1)`,
     ]);
   });
 
   it("allows only the page's own document: an eager iframe's document before LCP cannot take the font's place", () => {
     const requests = [
-      { url: `${ORIGIN}/fabrics/ultra`, resourceType: "Document", networkRequestTime: 0 },
+      { url: `${ORIGIN}${NOTE}`, resourceType: "Document", networkRequestTime: 0 },
       { url: `${ORIGIN}/embed`, resourceType: "Document", networkRequestTime: 10 },
       { url: SCRIPT, resourceType: "Script", networkRequestTime: 14 },
     ];
-    const result = evaluatePage(page("fabric note"), three("/fabrics/ultra", { requests }));
+    const result = evaluatePage(page("fabric note"), three(NOTE, { requests }));
     expect(result.failures).toEqual([
-      "lighthouse: FAIL fabric note (/fabrics/ultra) requests LCP needs other than the page, the font: 1 on representative run 1, budget 0 (runs 1, 1, 1)",
+      `lighthouse: FAIL fabric note (${NOTE}) requests LCP needs other than the page, the font: 1 on representative run 1, budget 0 (runs 1, 1, 1)`,
     ]);
     const alone = evaluatePage(
       page("fabric note"),
-      three("/fabrics/ultra", { requests: requests.filter((r) => r.url !== `${ORIGIN}/embed`) }),
+      three(NOTE, { requests: requests.filter((r) => r.url !== `${ORIGIN}/embed`) }),
     );
     expect(alone.failures).toEqual([]);
   });
 
   it("does not count a deferred script, a favicon or another image that merely started before LCP", () => {
     const requests = [
-      { url: `${ORIGIN}/bags/evergoods-civic-travel-bag-26l`, resourceType: "Document", networkRequestTime: 0 },
+      { url: `${ORIGIN}${BAG}`, resourceType: "Document", networkRequestTime: 0 },
       { url: SKETCH, resourceType: "Image", networkRequestTime: 10 },
       {
         url: `${ORIGIN}/drawings/sample/sketch/sample-sketch-front.svg`,
@@ -1068,10 +1065,7 @@ describe("evaluatePage", () => {
       { url: SCRIPT, resourceType: "Script", networkRequestTime: 13 },
       { url: `${ORIGIN}/favicon.svg`, resourceType: "Other", networkRequestTime: 14 },
     ];
-    const result = evaluatePage(
-      IMAGE_PAGE,
-      three("/bags/evergoods-civic-travel-bag-26l", { requests, snippet: sketchSnippet }),
-    );
+    const result = evaluatePage(IMAGE_PAGE, three(BAG, { requests, snippet: sketchSnippet }));
     expect(result.failures).toEqual([]);
     expect(result.lines.join("\n")).toMatch(
       /run 1 all requests started before LCP \(not a budget\): Document .*, Other /,
@@ -1080,46 +1074,40 @@ describe("evaluatePage", () => {
 
   it("fails an image-led page that needs a fourth request before LCP", () => {
     const requests = [
-      { url: `${ORIGIN}/bags/evergoods-civic-travel-bag-26l`, resourceType: "Document", networkRequestTime: 0 },
+      { url: `${ORIGIN}${BAG}`, resourceType: "Document", networkRequestTime: 0 },
       { url: SKETCH, resourceType: "Image", networkRequestTime: 10 },
       { url: FONT, resourceType: "Font", networkRequestTime: 12 },
       { url: SCRIPT, resourceType: "Script", networkRequestTime: 13 },
     ];
-    const result = evaluatePage(
-      IMAGE_PAGE,
-      three("/bags/evergoods-civic-travel-bag-26l", { requests, snippet: sketchSnippet, renderBlocking: [SCRIPT] }),
-    );
+    const result = evaluatePage(IMAGE_PAGE, three(BAG, { requests, snippet: sketchSnippet, renderBlocking: [SCRIPT] }));
     expect(result.failures).toEqual([
-      "lighthouse: FAIL bag page (/bags/evergoods-civic-travel-bag-26l) requests LCP needs: 4 on representative run 1, budget 3 or fewer (runs 4, 4, 4)",
-      "lighthouse: FAIL bag page (/bags/evergoods-civic-travel-bag-26l) requests LCP needs other than the page, the font and the LCP image: 1 on representative run 1, budget 0 (runs 1, 1, 1)",
+      `lighthouse: FAIL bag page (${BAG}) requests LCP needs: 4 on representative run 1, budget 3 or fewer (runs 4, 4, 4)`,
+      `lighthouse: FAIL bag page (${BAG}) requests LCP needs other than the page, the font and the LCP image: 1 on representative run 1, budget 0 (runs 1, 1, 1)`,
     ]);
   });
 
   it("fails an image-led page whose largest paint is not an image, or an image it did not request before LCP", () => {
-    const textLcp = evaluatePage(IMAGE_PAGE, three("/bags/evergoods-civic-travel-bag-26l"));
+    const textLcp = evaluatePage(IMAGE_PAGE, three(BAG));
     expect(textLcp.ok).toBe(false);
     expect(textLcp.failures).toEqual([
-      "lighthouse: FAIL bag page (/bags/evergoods-civic-travel-bag-26l) LCP image: runs 1, 2, 3 have no image as the largest paint among the requests started before it",
+      `lighthouse: FAIL bag page (${BAG}) LCP image: runs 1, 2, 3 have no image as the largest paint among the requests started before it`,
     ]);
-    const notRequested = evaluatePage(
-      IMAGE_PAGE,
-      three("/bags/evergoods-civic-travel-bag-26l", { snippet: sketchSnippet }),
-    );
+    const notRequested = evaluatePage(IMAGE_PAGE, three(BAG, { snippet: sketchSnippet }));
     expect(notRequested.failures).toEqual([
-      "lighthouse: FAIL bag page (/bags/evergoods-civic-travel-bag-26l) LCP image: runs 1, 2, 3 have no image as the largest paint among the requests started before it",
+      `lighthouse: FAIL bag page (${BAG}) LCP image: runs 1, 2, 3 have no image as the largest paint among the requests started before it`,
     ]);
   });
 
   it("fails a text-led page whose largest paint is an image, since it needs a request beyond the page and the font", () => {
     const requests = [
-      { url: `${ORIGIN}/fabrics/ultra`, resourceType: "Document", networkRequestTime: 0 },
+      { url: `${ORIGIN}${NOTE}`, resourceType: "Document", networkRequestTime: 0 },
       { url: SKETCH, resourceType: "Image", networkRequestTime: 10 },
       { url: FONT, resourceType: "Font", networkRequestTime: 12 },
     ];
-    const result = evaluatePage(page("fabric note"), three("/fabrics/ultra", { requests, snippet: sketchSnippet }));
+    const result = evaluatePage(page("fabric note"), three(NOTE, { requests, snippet: sketchSnippet }));
     expect(result.failures).toEqual([
-      "lighthouse: FAIL fabric note (/fabrics/ultra) requests LCP needs: 3 on representative run 1, budget 2 or fewer (runs 3, 3, 3)",
-      "lighthouse: FAIL fabric note (/fabrics/ultra) requests LCP needs other than the page, the font: 1 on representative run 1, budget 0 (runs 1, 1, 1)",
+      `lighthouse: FAIL fabric note (${NOTE}) requests LCP needs: 3 on representative run 1, budget 2 or fewer (runs 3, 3, 3)`,
+      `lighthouse: FAIL fabric note (${NOTE}) requests LCP needs other than the page, the font: 1 on representative run 1, budget 0 (runs 1, 1, 1)`,
     ]);
   });
 
@@ -1162,17 +1150,15 @@ describe("evaluatePage with one run (pull requests and main, beside the speed ch
   });
 
   it("still fails every other budget on its one run", () => {
-    expect(
-      evaluatePage(page("fabric note"), one("/fabrics/ultra", { serverResponse: 100 }), undefined, ONE_RUN).failures,
-    ).toEqual([
-      "lighthouse: FAIL fabric note (/fabrics/ultra) server response: 100 ms on representative run 1, budget under 100 ms (runs 100 ms)",
+    expect(evaluatePage(page("fabric note"), one(NOTE, { serverResponse: 100 }), undefined, ONE_RUN).failures).toEqual([
+      `lighthouse: FAIL fabric note (${NOTE}) server response: 100 ms on representative run 1, budget under 100 ms (runs 100 ms)`,
     ]);
-    expect(
-      evaluatePage(page("fabric note"), one("/fabrics/ultra", { cls: 0.0001 }), undefined, ONE_RUN).failures[0],
-    ).toMatch(/cumulative layout shift: 0\.0001/);
-    expect(
-      evaluatePage(page("fabric note"), one("/fabrics/ultra", { renderBlocking: [SCRIPT] }), undefined, ONE_RUN).ok,
-    ).toBe(false);
+    expect(evaluatePage(page("fabric note"), one(NOTE, { cls: 0.0001 }), undefined, ONE_RUN).failures[0]).toMatch(
+      /cumulative layout shift: 0\.0001/,
+    );
+    expect(evaluatePage(page("fabric note"), one(NOTE, { renderBlocking: [SCRIPT] }), undefined, ONE_RUN).ok).toBe(
+      false,
+    );
     expect(evaluatePage(IMAGE_PAGE, one(IMAGE_PAGE.path), undefined, ONE_RUN).failures.join("\n")).toMatch(
       /LCP image: runs 1 have no image/,
     );
@@ -1181,13 +1167,13 @@ describe("evaluatePage with one run (pull requests and main, beside the speed ch
   it("judges the Performance score without its blocking-time part, and prints the full score", () => {
     // The /slings reading of CI run 50808674303: 432 ms of blocking, every other part at full marks.
     const stalled = { performance: 0.89, tbt: 432, parts: { "total-blocking-time": 0.65 } };
-    const result = evaluatePage(page("fabric note"), one("/fabrics/ultra", stalled), undefined, ONE_RUN);
+    const result = evaluatePage(page("fabric note"), one(NOTE, stalled), undefined, ONE_RUN);
     expect(result.failures).toEqual([]);
     expect(result.lines).toContain("  pass Performance without blocking time: 100 (budget 95 or more; runs 100)");
     expect(result.lines).toContain(
       "  not judged here Performance: 89 (it counts blocking time, which the speed check judges)",
     );
-    const three = [0, 1, 2].map(() => readRun(lhr("/fabrics/ultra", stalled)));
+    const three = [0, 1, 2].map(() => readRun(lhr(NOTE, stalled)));
     for (const live of [false, true]) {
       expect(evaluatePage(page("fabric note"), three, undefined, { live }).failures.join("\n")).toMatch(
         / Performance: 89 on representative run 1, budget 95 or more/,
@@ -1202,10 +1188,10 @@ describe("evaluatePage with one run (pull requests and main, beside the speed ch
     ["cumulative-layout-shift", 0.85, 0.84],
   ] as const)("still fails a page whose %s alone takes the score without blocking time below 95", (id, ok, low) => {
     const judged = (score: number) =>
-      evaluatePage(page("fabric note"), one("/fabrics/ultra", { parts: { [id]: score } }), undefined, ONE_RUN);
+      evaluatePage(page("fabric note"), one(NOTE, { parts: { [id]: score } }), undefined, ONE_RUN);
     expect(judged(ok).failures).toEqual([]);
     expect(judged(low).failures).toEqual([
-      "lighthouse: FAIL fabric note (/fabrics/ultra) Performance without blocking time: 94 on representative run 1, budget 95 or more (runs 94)",
+      `lighthouse: FAIL fabric note (${NOTE}) Performance without blocking time: 94 on representative run 1, budget 95 or more (runs 94)`,
     ]);
   });
 
@@ -1444,7 +1430,7 @@ describe("evaluatePage in the live check", () => {
     expect(result.ok).toBe(true);
     expect(result.failures).toEqual([]);
     expect(result.warnings).toEqual([
-      `lighthouse: WARN bag page (/bags/evergoods-civic-travel-bag-26l) server response: probe 2 took 2036 ms, budget ${BUDGET} (runs 40 ms, 2036 ms, 60 ms)`,
+      `lighthouse: WARN bag page (${BAG}) server response: probe 2 took 2036 ms, budget ${BUDGET} (runs 40 ms, 2036 ms, 60 ms)`,
     ]);
   });
 
@@ -1460,9 +1446,9 @@ describe("evaluatePage in the live check", () => {
   });
 
   it("still judges every other budget on the representative run", () => {
-    const shifted = runs("/fabrics/ultra", [50, 50, 50]).map((run, i) => ({ ...run, cls: i === 0 ? 0.1 : 0 }));
+    const shifted = runs(NOTE, [50, 50, 50]).map((run, i) => ({ ...run, cls: i === 0 ? 0.1 : 0 }));
     expect(evaluatePage(page("fabric note"), shifted, undefined, { live: true }).failures).toEqual([
-      "lighthouse: FAIL fabric note (/fabrics/ultra) cumulative layout shift: 0.1 on representative run 1, budget 0 (runs 0.1, 0, 0)",
+      `lighthouse: FAIL fabric note (${NOTE}) cumulative layout shift: 0.1 on representative run 1, budget 0 (runs 0.1, 0, 0)`,
     ]);
   });
 
@@ -1493,7 +1479,7 @@ describe("evaluatePage in the live check", () => {
     expect(listing.failures).toEqual([
       `lighthouse: FAIL UHMWPE filter (/backpacks/uhmwpe) total blocking time: ${text})`,
     ]);
-    const content = evaluatePage(page("fabric note"), blocking("/fabrics/ultra", tbts), undefined, options);
+    const content = evaluatePage(page("fabric note"), blocking(NOTE, tbts), undefined, options);
     expect(content.failures).toEqual([]);
     expect(content.warnings).toHaveLength(1);
     expect(content.warnings[0]).toContain(`total blocking time: ${text}; warning only: `);
@@ -1506,10 +1492,10 @@ describe("evaluatePage in the live check", () => {
   });
 
   it("refuses a reading that is missing or not a number before any rule judges it", () => {
-    const text = lhr("/fabrics/ultra") as { audits: Record<string, unknown> };
+    const text = lhr(NOTE) as { audits: Record<string, unknown> };
     text.audits["server-response-time"] = { numericValue: "50" };
     expect(() => readRun(text)).toThrow(/server-response-time is not a number/);
-    const absent = lhr("/fabrics/ultra") as { audits: Record<string, unknown> };
+    const absent = lhr(NOTE) as { audits: Record<string, unknown> };
     absent.audits["server-response-time"] = {};
     expect(() => readRun(absent)).toThrow(/server-response-time is not a number/);
   });
@@ -1763,9 +1749,9 @@ describe("liveBuildProblems", () => {
     const problems = await liveBuildProblems(
       builtSite(),
       LIVE,
-      served({ "/fabrics/ultra": "<!doctype html><title>a newer release</title>" }),
+      served({ [NOTE]: "<!doctype html><title>a newer release</title>" }),
     );
-    expect(problems).toEqual([`lighthouse: ${LIVE}/fabrics/ultra is not the built file fabrics/ultra.html`]);
+    expect(problems).toEqual([`lighthouse: ${LIVE}${NOTE} is not the built file ${pageFile(NOTE)}`]);
   });
 
   it("stops at once when interrupted, sending no further probe and passing nothing", async () => {
@@ -1938,9 +1924,9 @@ describe("liveBuildProblems", () => {
       `${LIVE}/backpacks/canvas`,
       `${LIVE}/backpacks/ecopak`,
       `${LIVE}/bags`,
-      `${LIVE}/bags/evergoods-civic-travel-bag-26l`,
+      `${LIVE}${BAG}`,
       `${LIVE}${DRAWING}`,
-      `${LIVE}/fabrics/ultra`,
+      `${LIVE}${NOTE}`,
       `${LIVE}/favicon.svg`,
     ]);
   });
@@ -3594,6 +3580,24 @@ describe("pagesToMeasure", () => {
     }
   });
 
+  it.each(["bag page", "fabric note"])("stops on a built site without the %s the data file names", (name) => {
+    const site = mkdtempSync(join(tmpdir(), "cj-listed-pages-"));
+    try {
+      for (const folder of ["bags", "fabrics"]) mkdirSync(join(site, folder));
+      for (const path of ["/", page("bag page").path, page("fabric note").path])
+        writeFileSync(join(site, pageFile(path)), "");
+      expect(pagesToMeasure(false, [], undefined, site)).toEqual(LIGHTHOUSE_PAGES);
+      const { path } = page(name);
+      rmSync(join(site, pageFile(path)));
+      for (const live of [true, false])
+        expect(() => pagesToMeasure(live, [], undefined, site)).toThrow(
+          `the site has no page ${path}: name another ${name} in data/speed-pages.json`,
+        );
+    } finally {
+      rmSync(site, { recursive: true, force: true });
+    }
+  });
+
   it("adds none without photos, on the local build, or when the page is measured already", () => {
     const bag = LIGHTHOUSE_PAGES.find((page) => page.path.startsWith("/bags/"))?.path ?? "";
     expect(pagesToMeasure(true, [])).toEqual(LIGHTHOUSE_PAGES);
@@ -4520,7 +4524,7 @@ describe("the robots.txt the SEO score reads, fetched bounded", () => {
       if (request.url === "/robots.txt") response.writeHead(200, { "content-type": "text/plain" }).end(ROBOTS_TXT);
       else response.writeHead(404).end("not found");
     });
-    expect(await fetchRobotsTxt(`${server.origin}/fabrics/ultra`)).toEqual({ status: 200, content: ROBOTS_TXT });
+    expect(await fetchRobotsTxt(`${server.origin}${NOTE}`)).toEqual({ status: 200, content: ROBOTS_TXT });
     expect(server.asked).toEqual(["/robots.txt"]);
     const exact = "x".repeat(ROBOTS_TXT_MAX_BYTES);
     const full = await site((_request, response) => response.writeHead(200).end(exact));
@@ -4534,7 +4538,7 @@ describe("the robots.txt the SEO score reads, fetched bounded", () => {
       if (request.url === "/robots.txt") response.writeHead(302, { location: "/elsewhere.txt" }).end();
       else response.writeHead(200).end(ROBOTS_TXT);
     });
-    const result = await fetchRobotsTxt(`${server.origin}/fabrics/ultra`);
+    const result = await fetchRobotsTxt(`${server.origin}${NOTE}`);
     expect(result).toMatchObject({ status: null, content: null });
     expect(result.errorMessage).toMatch(/redirect/);
     expect(server.asked).toEqual(["/robots.txt"]);
@@ -4678,12 +4682,12 @@ describe("diagnostics name what the measured site controls with its control char
   it("escapes them in the response body check and in a page's result lines too", () => {
     const dir = built();
     const run = readRun(
-      lhr("/fabrics/ultra", {
+      lhr(NOTE, {
         requests: [
-          { url: `${ORIGIN}/fabrics/ultra`, resourceType: "Document", networkRequestTime: 0 },
+          { url: `${ORIGIN}${NOTE}`, resourceType: "Document", networkRequestTime: 0 },
           { url: `${ORIGIN}/a\nb`, resourceType: "Font", networkRequestTime: 10 },
         ],
-        bodies: [{ url: `${ORIGIN}/fabrics/ultra`, error: "gone\r\n::error::forged" }],
+        bodies: [{ url: `${ORIGIN}${NOTE}`, error: "gone\r\n::error::forged" }],
       }),
     );
     const lines = [
@@ -4724,7 +4728,7 @@ describe("diagnostics name what the measured site controls with its control char
   it("names a URL by its origin, and by its path only when the gate asks for it or the build has it, or as invalid", () => {
     expect(safeUrl(SECRET_URL)).toBe(`https://example.com${WITHHELD_PATH}`);
     expect(safeUrl("http://127.0.0.1:8828/a?b#c")).toBe(`http://127.0.0.1:8828${WITHHELD_PATH}`);
-    expect(safeUrl("http://127.0.0.1:8828/fabrics/ultra?b#c")).toBe("http://127.0.0.1:8828/fabrics/ultra");
+    expect(safeUrl(`http://127.0.0.1:8828${NOTE}?b#c`)).toBe(`http://127.0.0.1:8828${NOTE}`);
     expect(safeUrl("https://example.com/robots.txt")).toBe("https://example.com/robots.txt");
     expect(safeUrl("data:text/html,secret")).toBe("data:");
     expect(safeUrl("not a url")).toBe("<invalid url>");
@@ -4750,19 +4754,19 @@ describe("diagnostics name what the measured site controls with its control char
     for (const key of ["mainDocumentUrl", "finalDisplayedUrl"]) {
       let thrown = "";
       try {
-        readRun(lhr("/fabrics/ultra", { [key]: SECRET_URL }));
+        readRun(lhr(NOTE, { [key]: SECRET_URL }));
       } catch (error) {
         thrown = (error as Error).message;
       }
       expect(thrown).toBe(
-        `lighthouse result: ${key} is not the requested ${ORIGIN}/fabrics/ultra: redirected off the measured page`,
+        `lighthouse result: ${key} is not the requested ${ORIGIN}${NOTE}: redirected off the measured page`,
       );
       expect(leaks(thrown)).toEqual([]);
     }
     const run = readRun(
-      lhr("/fabrics/ultra", {
+      lhr(NOTE, {
         requests: [
-          { url: `${ORIGIN}/fabrics/ultra`, resourceType: "Document", networkRequestTime: 0 },
+          { url: `${ORIGIN}${NOTE}`, resourceType: "Document", networkRequestTime: 0 },
           { url: SECRET_URL, resourceType: "Font", networkRequestTime: 10 },
         ],
       }),
@@ -4779,9 +4783,9 @@ describe("diagnostics name what the measured site controls with its control char
     mkdirSync(join(dir, "assets"), { recursive: true });
     writeFileSync(join(dir, FONT.slice(ORIGIN.length + 1)), "font");
     const run = readRun(
-      lhr("/fabrics/ultra", {
+      lhr(NOTE, {
         requests: [
-          { url: `${ORIGIN}/fabrics/ultra`, resourceType: "Document", networkRequestTime: 0 },
+          { url: `${ORIGIN}${NOTE}`, resourceType: "Document", networkRequestTime: 0 },
           { url: FONT, resourceType: "Font", networkRequestTime: 10 },
           { url: `${ORIGIN}${OPAQUE}`, resourceType: "Document", networkRequestTime: 11 },
         ],
@@ -4797,10 +4801,10 @@ describe("diagnostics name what the measured site controls with its control char
   it("never names a same-origin path outside the build that a run was redirected to or loaded", async () => {
     const dir = built();
     const run = readRun(
-      lhr("/fabrics/ultra", {
+      lhr(NOTE, {
         requests: [
           {
-            url: `${ORIGIN}/fabrics/ultra`,
+            url: `${ORIGIN}${NOTE}`,
             resourceType: "Document",
             networkRequestTime: 0,
             resourceSize: readFileSync(join(dir, "fabrics", "ultra.html")).length,
@@ -4809,7 +4813,7 @@ describe("diagnostics name what the measured site controls with its control char
           { url: `${ORIGIN}${OPAQUE}/next?token=leak123`, resourceType: "Document", networkRequestTime: 6 },
         ],
         documents: [
-          { url: `${ORIGIN}/fabrics/ultra`, headers: SENT },
+          { url: `${ORIGIN}${NOTE}`, headers: SENT },
           { url: `${ORIGIN}${OPAQUE}`, headers: {} },
         ],
       }),
@@ -4884,7 +4888,7 @@ describe("loadedRequests", () => {
 
   it("refuses a request row without its status or decoded size, rather than skipping its check", () => {
     for (const field of ["statusCode", "resourceSize"]) {
-      const result = lhr("/fabrics/ultra") as {
+      const result = lhr(NOTE) as {
         audits: { "network-requests": { details: { items: Record<string, unknown>[] } } };
       };
       delete (result.audits["network-requests"].details.items[1] as Record<string, unknown>)[field];
@@ -5066,7 +5070,7 @@ describe("evaluatePage warn mode for the two runner-sensitive speed budgets", ()
     [0, 1, 2].map(() => readRun(lhr(path, s)));
 
   const bagRequests = [
-    { url: `${ORIGIN}/bags/evergoods-civic-travel-bag-26l`, resourceType: "Document", networkRequestTime: 0 },
+    { url: `${ORIGIN}${BAG}`, resourceType: "Document", networkRequestTime: 0 },
     { url: SKETCH, resourceType: "Image", networkRequestTime: 10 },
     { url: FONT, resourceType: "Font", networkRequestTime: 12 },
   ];
@@ -5085,12 +5089,9 @@ describe("evaluatePage warn mode for the two runner-sensitive speed budgets", ()
       expect(listing.warnings[0]).toContain("warning only:");
       expect(listing.lines.join("\n")).toContain("  WARN LCP minus TTFB: 145 ms");
 
-      const fabric = evaluatePage(
-        page("fabric note"),
-        three("/fabrics/ultra", { afterTtfb: [120], tbt: 55 }),
-        undefined,
-        { warnReason },
-      );
+      const fabric = evaluatePage(page("fabric note"), three(NOTE, { afterTtfb: [120], tbt: 55 }), undefined, {
+        warnReason,
+      });
       expect(fabric.ok).toBe(true);
       expect(fabric.failures).toEqual([]);
       expect(fabric.warnings).toHaveLength(2);
@@ -5099,14 +5100,9 @@ describe("evaluatePage warn mode for the two runner-sensitive speed budgets", ()
       expect(fabric.warnings[1]).toContain("LCP minus TTFB: 120 ms");
       expect(fabric.warnings[1]).toContain("budget under 100 ms");
 
-      const bag = evaluatePage(
-        page("bag page"),
-        three("/bags/evergoods-civic-travel-bag-26l", { tbt: 62 }),
-        undefined,
-        {
-          warnReason,
-        },
-      );
+      const bag = evaluatePage(page("bag page"), three(BAG, { tbt: 62 }), undefined, {
+        warnReason,
+      });
       expect(bag.ok).toBe(true);
       expect(bag.failures).toEqual([]);
       expect(bag.warnings).toHaveLength(1);
@@ -5116,7 +5112,7 @@ describe("evaluatePage warn mode for the two runner-sensitive speed budgets", ()
   );
 
   const contentRuns = (name: "fabric note" | "bag page", tbt: number): ReturnType<typeof readRun>[] =>
-    name === "fabric note" ? three("/fabrics/ultra", { tbt }) : three("/bags/evergoods-civic-travel-bag-26l", { tbt });
+    name === "fabric note" ? three(NOTE, { tbt }) : three(BAG, { tbt });
 
   it.each(["fabric note", "bag page"] as const)(
     "passes the %s at 49 ms of blocking time and fails it at 50 ms in strict mode",
@@ -5163,7 +5159,7 @@ describe("evaluatePage warn mode for the two runner-sensitive speed budgets", ()
   );
 
   it("passes a content page reading 49.6 ms of blocking time, printed rounded as 50 ms", () => {
-    const result = evaluatePage(page("fabric note"), three("/fabrics/ultra", { tbt: 49.6 }));
+    const result = evaluatePage(page("fabric note"), three(NOTE, { tbt: 49.6 }));
     expect(result.ok).toBe(true);
     expect(result.lines.join("\n")).toContain(
       "pass total blocking time: 50 ms (budget under 50 ms; runs 50 ms, 50 ms, 50 ms)",
@@ -5175,48 +5171,37 @@ describe("evaluatePage warn mode for the two runner-sensitive speed budgets", ()
     expect(evaluatePage(page("UHMWPE filter"), three("/backpacks/uhmwpe", { tbt: 50 }), undefined, warn).ok).toBe(
       false,
     );
-    const slowBag = three("/bags/evergoods-civic-travel-bag-26l", {
+    const slowBag = three(BAG, {
       afterTtfb: [100, 100, 100],
       snippet: sketchSnippet,
       requests: bagRequests,
     });
     expect(evaluatePage(IMAGE_PAGE, slowBag, undefined, warn).ok).toBe(false);
-    expect(evaluatePage(IMAGE_PAGE, three("/bags/evergoods-civic-travel-bag-26l"), undefined, warn).ok).toBe(false);
-    expect(evaluatePage(page("fabric note"), three("/fabrics/ultra", { performance: 0.94 }), undefined, warn).ok).toBe(
-      false,
-    );
-    expect(
-      evaluatePage(page("fabric note"), three("/fabrics/ultra", { accessibility: 0.99 }), undefined, warn).ok,
-    ).toBe(false);
-    expect(evaluatePage(page("fabric note"), three("/fabrics/ultra", { seo: 0.99 }), undefined, warn).ok).toBe(false);
-    const badBp = lhr("/fabrics/ultra") as { categories: { "best-practices": { score: number } } };
+    expect(evaluatePage(IMAGE_PAGE, three(BAG), undefined, warn).ok).toBe(false);
+    expect(evaluatePage(page("fabric note"), three(NOTE, { performance: 0.94 }), undefined, warn).ok).toBe(false);
+    expect(evaluatePage(page("fabric note"), three(NOTE, { accessibility: 0.99 }), undefined, warn).ok).toBe(false);
+    expect(evaluatePage(page("fabric note"), three(NOTE, { seo: 0.99 }), undefined, warn).ok).toBe(false);
+    const badBp = lhr(NOTE) as { categories: { "best-practices": { score: number } } };
     badBp.categories["best-practices"].score = 0.99;
     expect(
       evaluatePage(page("fabric note"), [readRun(badBp), readRun(badBp), readRun(badBp)], undefined, warn).ok,
     ).toBe(false);
-    expect(evaluatePage(page("fabric note"), three("/fabrics/ultra", { cls: 0.001 }), undefined, warn).ok).toBe(false);
-    expect(
-      evaluatePage(page("fabric note"), three("/fabrics/ultra", { serverResponse: 100 }), undefined, warn).ok,
-    ).toBe(false);
-    expect(
-      evaluatePage(page("fabric note"), three("/fabrics/ultra", { renderBlocking: [SCRIPT] }), undefined, warn).ok,
-    ).toBe(false);
-    expect(evaluatePage(page("fabric note"), three("/fabrics/ultra").slice(0, 2), undefined, warn).ok).toBe(false);
-    const both = evaluatePage(
-      page("fabric note"),
-      three("/fabrics/ultra", { afterTtfb: [130], cls: 0.05 }),
-      undefined,
-      warn,
+    expect(evaluatePage(page("fabric note"), three(NOTE, { cls: 0.001 }), undefined, warn).ok).toBe(false);
+    expect(evaluatePage(page("fabric note"), three(NOTE, { serverResponse: 100 }), undefined, warn).ok).toBe(false);
+    expect(evaluatePage(page("fabric note"), three(NOTE, { renderBlocking: [SCRIPT] }), undefined, warn).ok).toBe(
+      false,
     );
+    expect(evaluatePage(page("fabric note"), three(NOTE).slice(0, 2), undefined, warn).ok).toBe(false);
+    const both = evaluatePage(page("fabric note"), three(NOTE, { afterTtfb: [130], cls: 0.05 }), undefined, warn);
     expect(both.ok).toBe(false);
     expect(both.warnings).toHaveLength(1);
     expect(both.failures).toHaveLength(1);
   });
 
   it("formats GitHub warning annotations with control characters, markers and % escaped", () => {
-    const line = warningAnnotation("lighthouse: WARN fabric note (/fabrics/ultra) 100% bad\n::error::x");
+    const line = warningAnnotation(`lighthouse: WARN fabric note (${NOTE}) 100% bad\n::error::x`);
     expect(line).toBe(
-      "::warning title=Lighthouse speed budget::lighthouse: WARN fabric note (/fabrics/ultra) 100%25 bad\\u000a:\\u003aerror:\\u003ax",
+      `::warning title=Lighthouse speed budget::lighthouse: WARN fabric note (${NOTE}) 100%25 bad\\u000a:\\u003aerror:\\u003ax`,
     );
   });
 });
@@ -5435,7 +5420,7 @@ describe("pageUnchangedFromBase and loadBaseSite", () => {
 
   const baseFiles = (): Map<string, string> =>
     new Map([
-      ["fabrics/ultra.html", H("ultra-v1")],
+      [pageFile(NOTE), H("ultra-v1")],
       ["assets/page-abc123.css", H("css-v1")],
       ["assets/controls-abc123.js", H("js-v1")],
       ["assets/archivo-latin-abc123.woff2", H("font-v1")],
@@ -5461,7 +5446,7 @@ describe("pageUnchangedFromBase and loadBaseSite", () => {
 
   const makeUltraRun = (files: ReadonlyMap<string, string>, extra: Synthetic = {}) => {
     const requests = extra.requests ?? [
-      { url: `${ORIGIN}/fabrics/ultra`, resourceType: "Document", networkRequestTime: 0, finished: true },
+      { url: `${ORIGIN}${NOTE}`, resourceType: "Document", networkRequestTime: 0, finished: true },
       { url: CSS, resourceType: "Stylesheet", networkRequestTime: 5, finished: true },
       { url: FONT, resourceType: "Font", networkRequestTime: 10, finished: true },
       { url: SCRIPT, resourceType: "Script", networkRequestTime: 15, finished: true },
@@ -5473,7 +5458,7 @@ describe("pageUnchangedFromBase and loadBaseSite", () => {
       return files.get(p) ?? files.get(`${p}.html`) ?? EMPTY_SHA256;
     };
     const bodies = extra.bodies ?? requests.map((r) => ({ url: r.url, sha256: hashFor(r.url) }));
-    return readRun(lhr("/fabrics/ultra", { ...extra, requests, bodies }));
+    return readRun(lhr(NOTE, { ...extra, requests, bodies }));
   };
 
   it("marks an unchanged page as unchanged (and warns in evaluatePage), even when an unloaded file or another page's CSP hash changed", () => {
@@ -5492,13 +5477,13 @@ describe("pageUnchangedFromBase and loadBaseSite", () => {
     const evaluated = evaluatePage(page("fabric note"), runs, undefined, { warnReason: "identical-to-base" });
     expect(evaluated.ok).toBe(true);
     expect(evaluated.warnings).toHaveLength(2);
-    expect(evaluated.warnings[0]).toContain("fabric note (/fabrics/ultra)");
+    expect(evaluated.warnings[0]).toContain(`fabric note (${NOTE})`);
     expect(evaluated.warnings[0]).toContain("65 ms");
     expect(evaluated.warnings[0]).toContain("budget under 50 ms");
   });
 
   it.each([
-    ["page HTML", "fabrics/ultra.html"],
+    ["page HTML", pageFile(NOTE)],
     ["loaded stylesheet", "assets/page-abc123.css"],
     ["loaded script", "assets/controls-abc123.js"],
     ["loaded font", "assets/archivo-latin-abc123.woff2"],
@@ -5523,7 +5508,7 @@ describe("pageUnchangedFromBase and loadBaseSite", () => {
     const run1 = makeUltraRun(head.files);
     const run2 = makeUltraRun(head.files, {
       requests: [
-        { url: `${ORIGIN}/fabrics/ultra`, resourceType: "Document", networkRequestTime: 0, finished: true },
+        { url: `${ORIGIN}${NOTE}`, resourceType: "Document", networkRequestTime: 0, finished: true },
         {
           url: `${ORIGIN}/drawings/ct21/sketch/front.svg`,
           resourceType: "Image",
@@ -5544,7 +5529,7 @@ describe("pageUnchangedFromBase and loadBaseSite", () => {
   ])("compares a page that loaded a drawing at %s", (_, version, unchanged) => {
     const snap = makeSnap();
     const requests = [
-      { url: `${ORIGIN}/fabrics/ultra`, resourceType: "Document", networkRequestTime: 0, finished: true },
+      { url: `${ORIGIN}${NOTE}`, resourceType: "Document", networkRequestTime: 0, finished: true },
       {
         url: `${ORIGIN}/drawings/ct21/sketch/front.svg?v=${version}`,
         resourceType: "Image",
@@ -5560,8 +5545,8 @@ describe("pageUnchangedFromBase and loadBaseSite", () => {
     const base = makeSnap();
     const head = makeSnap();
     const okRun = () => makeUltraRun(head.files);
-    const pageReq = { url: `${ORIGIN}/fabrics/ultra`, resourceType: "Document", networkRequestTime: 0, finished: true };
-    const pageBody = [{ url: `${ORIGIN}/fabrics/ultra`, sha256: head.files.get("fabrics/ultra.html") as string }];
+    const pageReq = { url: `${ORIGIN}${NOTE}`, resourceType: "Document", networkRequestTime: 0, finished: true };
+    const pageBody = [{ url: `${ORIGIN}${NOTE}`, sha256: head.files.get(pageFile(NOTE)) as string }];
     const withOne = (extra: Synthetic) =>
       pageUnchangedFromBase(
         page("fabric note"),
@@ -5633,15 +5618,13 @@ describe("pageUnchangedFromBase and loadBaseSite", () => {
       pageUnchangedFromBase(page("fabric note"), [okRun(), okRun(), okRun()], ORIGIN, missingInBase, head).unchanged,
     ).toBe(false);
     const ambigFiles = baseFiles();
-    ambigFiles.set("fabrics/ultra", H("other"));
+    ambigFiles.set(NOTE.slice(1), H("other"));
     const ambig = makeSnap({ files: ambigFiles });
     expect(
       pageUnchangedFromBase(page("fabric note"), [okRun(), okRun(), okRun()], ORIGIN, ambig, ambig).unchanged,
     ).toBe(false);
     expect(withOne({ bodies: [...pageBody, { url: SCRIPT, error: "its load failed" }] })).toBe(false);
-    expect(withOne({ requests: [pageReq], bodies: [{ url: `${ORIGIN}/fabrics/ultra`, sha256: H("tampered") }] })).toBe(
-      false,
-    );
+    expect(withOne({ requests: [pageReq], bodies: [{ url: `${ORIGIN}${NOTE}`, sha256: H("tampered") }] })).toBe(false);
     expect(pageUnchangedFromBase(page("fabric note"), [okRun(), okRun()], ORIGIN, base, head).unchanged).toBe(false);
   });
 
@@ -5686,7 +5669,7 @@ describe("pageUnchangedFromBase and loadBaseSite", () => {
   it("counts a page as changed when a run's record of its requests is incomplete", () => {
     const snap = makeSnap();
     const requests = [
-      { url: `${ORIGIN}/fabrics/ultra`, resourceType: "Document", networkRequestTime: 0, finished: true },
+      { url: `${ORIGIN}${NOTE}`, resourceType: "Document", networkRequestTime: 0, finished: true },
       { url: CSS, resourceType: "Stylesheet", networkRequestTime: 5, finished: true },
     ];
     const compare = (run: ReturnType<typeof makeUltraRun>) =>
@@ -5940,18 +5923,8 @@ describe("paired speed-budget comparison against base (ADR-0017 amendment)", () 
     const pages = [page("home"), page("fabric note")];
     const urls = compareUrls(ORIGIN, BASE_ORIGIN, pages);
     expect(urls).toHaveLength(COMPARE_ROUNDS * 2 * pages.length);
-    expect(urls.slice(0, 4)).toEqual([
-      `${BASE_ORIGIN}/`,
-      `${ORIGIN}/`,
-      `${BASE_ORIGIN}/fabrics/ultra`,
-      `${ORIGIN}/fabrics/ultra`,
-    ]);
-    expect(urls.slice(4, 8)).toEqual([
-      `${ORIGIN}/`,
-      `${BASE_ORIGIN}/`,
-      `${ORIGIN}/fabrics/ultra`,
-      `${BASE_ORIGIN}/fabrics/ultra`,
-    ]);
+    expect(urls.slice(0, 4)).toEqual([`${BASE_ORIGIN}/`, `${ORIGIN}/`, `${BASE_ORIGIN}${NOTE}`, `${ORIGIN}${NOTE}`]);
+    expect(urls.slice(4, 8)).toEqual([`${ORIGIN}/`, `${BASE_ORIGIN}/`, `${ORIGIN}${NOTE}`, `${BASE_ORIGIN}${NOTE}`]);
     expect(urls.slice(8, 12)).toEqual(urls.slice(0, 4));
     expect(urls.slice(12, 16)).toEqual(urls.slice(4, 8));
     expect(urls.slice(16, 20)).toEqual(urls.slice(0, 4));
@@ -5984,7 +5957,7 @@ describe("paired speed-budget comparison against base (ADR-0017 amendment)", () 
       writeFileSync(join(dir, "index.html"), "<html/>");
       writeFileSync(join(dir, "fabrics", "ultra.html"), "<html/>");
       expect(builtPageExists(dir, "/")).toBe(true);
-      expect(builtPageExists(dir, "/fabrics/ultra")).toBe(true);
+      expect(builtPageExists(dir, NOTE)).toBe(true);
       expect(builtPageExists(dir, "/fabrics/new-fabric")).toBe(false);
       expect(builtPageExists(dir, "/../etc/passwd")).toBe(false);
     } finally {
@@ -6000,7 +5973,7 @@ describe("diagnoseCollectFailure and collectFailureLines", () => {
       "Run #1...done.",
       "Run #2...done.",
       "Run #3...done.",
-      `Running Lighthouse 3 time(s) on ${ORIGIN}/fabrics/ultra`,
+      `Running Lighthouse 3 time(s) on ${ORIGIN}${NOTE}`,
       "Run #1...done.",
       "Run #2...failed!",
       "Error: Lighthouse failed with exit code 1",
@@ -6009,10 +5982,10 @@ describe("diagnoseCollectFailure and collectFailureLines", () => {
       '{\n  "runtimeError": {\n    "code": "NO_FCP",\n    "message": "The page did not paint any content. (NO_FCP)"\n  }\n}',
     ].join("\n");
     expect(diagnoseCollectFailure(noFcpLog, LIGHTHOUSE_PAGES)).toBe(
-      "NO_FCP on fabric note (/fabrics/ultra) (4 load(s) finished)",
+      `NO_FCP on fabric note (${NOTE}) (4 load(s) finished)`,
     );
     expect(collectFailureLines(noFcpLog, { GITHUB_ACTIONS: "true" })).toEqual([
-      "lighthouse: collect failed: NO_FCP on fabric note (/fabrics/ultra) (4 load(s) finished)",
+      `lighthouse: collect failed: NO_FCP on fabric note (${NOTE}) (4 load(s) finished)`,
       "lighthouse: Lighthouse CI's output is not printed in CI, as it names URLs the measured site controls; it stays in lhci.log in the reports folder",
     ]);
 
@@ -6074,7 +6047,7 @@ describe("diagnoseCollectFailure and collectFailureLines", () => {
       expect(joined).not.toContain(forbidden);
     }
     const withQuery = [
-      `Running Lighthouse 3 time(s) on ${ORIGIN}/fabrics/ultra?token=leak123`,
+      `Running Lighthouse 3 time(s) on ${ORIGIN}${NOTE}?token=leak123`,
       "Run #1...failed!",
       '{"runtimeError":{"code":"NO_FCP","message":"secret=leak123 ::error::forged"}}',
     ].join("\n");
