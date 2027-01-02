@@ -17,18 +17,9 @@ function index(rows, key) {
 }
 const fold = (q) => q.toLowerCase().trim().replace(/\s+/g, " ")
   .replace(/(?<=\d) *[×x] *(?=\d)/g, "x").replace(/\bpersonal article\b/g, "personal item");
-const printedFigures = [
-  ["d", "metric", "d"], ["d", "imperial", "d_in"],
-  ["l", "metric", "l"], ["l", "imperial", "l_in"],
-  ["kg", "metric", "kg"], ["kg", "imperial", "lb"],
-];
 function keepsPrinted(old, next) {
-  return printedFigures.every(([quantity, system, convertedKey]) => {
-    if (!old?.printed?.[quantity]?.includes(system) || old.converted?.includes(convertedKey)) return true;
-    // The public label comes from converted. Stable already compares the metric figures.
-    return !next.converted?.includes(convertedKey)
-      && (system === "metric" || old[convertedKey] == null || same(old[convertedKey], next[convertedKey]));
-  });
+  return !old || ["d", "l", "kg", "d_in", "l_in", "lb"].every((key) => old.converted?.includes(key)
+    || (!next.converted?.includes(key) && (old[key] == null || same(old[key], next[key]))));
 }
 function units(old, u, { d, l, kg }) {
   if (!u) return !old;

@@ -69,6 +69,17 @@ test("dropping only a printed flag stays routine when the displayed figures stay
   assert.deepEqual(compare(catalogue(measured), catalogue(next)), { routine: [row.n], held: [] });
 });
 
+test("a routine loss of a printed flag does not let the next refresh relabel the figure", () => {
+  const firstRefresh = structuredClone(measured);
+  firstRefresh.v = "2026-12-01";
+  firstRefresh.pi.units.printed.d = null;
+  const secondRefresh = structuredClone(firstRefresh);
+  secondRefresh.v = "2026-12-02";
+  secondRefresh.pi.units.converted = ["d"];
+  assert.deepEqual(compare(catalogue(measured), catalogue(firstRefresh)), { routine: [row.n], held: [] });
+  assert.deepEqual(compare(catalogue(firstRefresh), catalogue(secondRefresh)), { routine: [], held: [row.n] });
+});
+
 test("marking a previously printed value converted holds even if the flag stays", () => {
   const next = structuredClone(measured);
   next.cku.converted.push("kg");
