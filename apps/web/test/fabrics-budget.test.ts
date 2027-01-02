@@ -20,7 +20,7 @@ import * as inputs from "../build/load-site.ts";
 import { contentPages, loadContent } from "../build/notes.ts";
 import { CSS_BUDGET_BYTES } from "../build/site.ts";
 import { loadRenderer } from "../build/static-site.ts";
-import { backpackFallbacks } from "../src/routes.ts";
+import { backpackFallbacks, versionId } from "../src/routes.ts";
 import config, { siteOptions } from "../vite.config.ts";
 import { shareDrawings } from "./share-drawings.ts";
 import { sitePlugins } from "./site-plugins.ts";
@@ -33,7 +33,7 @@ let dir = "";
 let outDir = "";
 let spy: ReturnType<typeof vi.spyOn> | undefined;
 let checked: ReturnType<typeof vi.spyOn> | undefined;
-let partial = false;
+let left: ReadonlySet<string> = new Set();
 let real: ReturnType<typeof inputs.loadSite> | undefined;
 // Every build here has the same bags, so the same drawings. They are read and checked but not redrawn for download:
 // nothing here measures a drawing's file, and `drawings.test.ts` checks each one the site serves.
@@ -49,10 +49,11 @@ beforeAll(async () => {
     real ??= site;
     // The builds of made-up lists are measured on their lists alone, so of the bags' own pages they keep one, whose
     // scripts the security headers must name.
-    partial = args[0].exporter !== siteOptions.exporter;
-    if (partial) {
-      const bag = site.pages.find(({ page }) => page.kind === "bag");
-      site.pages = site.pages.filter((each) => each.page.kind !== "bag" || each === bag);
+    left = new Set();
+    if (args[0].exporter !== siteOptions.exporter) {
+      const [, ...others] = site.pages.filter(({ page }) => page.kind === "bag");
+      left = new Set(others.map(({ file }) => file));
+      site.pages = site.pages.filter(({ file }) => !left.has(file));
     }
     if (!site.journal.posts.length) {
       site.journal.posts.push(
@@ -67,13 +68,17 @@ beforeAll(async () => {
     }
     return site;
   });
-  // Links to the bags' pages left out above lead nowhere, and only those are let by.
+  // Each bag's page left out above is stood in for by what the check looks for on one, so a link to any other missing page
+  // still stops the build.
   const problemsOf = everyBag.everyBagProblems;
-  checked = vi.spyOn(everyBag, "everyBagProblems").mockImplementation((...args) => {
-    const problems = problemsOf(...args);
-    return partial
-      ? problems.filter((problem) => !problem.endsWith("goes to a page or file the site doesn't have"))
-      : problems;
+  checked = vi.spyOn(everyBag, "everyBagProblems").mockImplementation((files, models, others) => {
+    const standIns = models.flatMap(({ slug, builds }) => {
+      const file = `bags/${slug}.html`;
+      if (!left.has(file)) return [];
+      const places = builds.map((build) => `<i id="${versionId(build.slug)}"></i>`).join("");
+      return [[file, `<a href="/"></a><p class="lede">${builds.length} versions ${places}`] as const];
+    });
+    return problemsOf(new Map([...files, ...standIns]), models, others);
   });
   await build({ ...config, root, configFile: false, logLevel: "error", build: { ...config.build, outDir } });
 }, 60_000);
