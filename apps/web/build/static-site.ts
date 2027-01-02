@@ -14,6 +14,7 @@ import { BOOT_SCRIPT_MAX_BYTES, bootScript, footerBootScript } from "../src/scri
 import { sizedModels } from "../src/view.ts";
 import { backpacksPageChecks } from "./backpack-size.ts";
 import { cardHeightsCss } from "./card-heights.ts";
+import { everyBagProblems } from "./every-bag.ts";
 import { fitAssets } from "./fit.ts";
 import { CARDS_IN_HTML, fabricLists, isBackpack, LATER_CSS } from "./later-cards.ts";
 import { loadSite } from "./load-site.ts";
@@ -72,6 +73,9 @@ export interface StaticSiteOptions {
 const HASHED_SCRIPT = /^assets\/([a-z0-9_-]+)-[A-Za-z0-9_-]{8}\.js$/;
 /** The site's one font file (ADR-0050), emitted by Vite from the stylesheet's `url()` with a content hash. */
 const HASHED_FONT = /^assets\/[a-z0-9_-]+-[A-Za-z0-9_-]{8}\.woff2$/;
+
+/** The most faults a stopped build lists: one mistake in a list can be a fault for every bag on it. */
+const SHOWN_PROBLEMS = 30;
 
 /**
  * The static-first site (ADR-0015's fallback, as spike PR 8 built it), written by the client build itself so the
@@ -656,6 +660,21 @@ export function staticSite(options: StaticSiteOptions): Plugin {
       // Before a page is emitted or a sheet written, so a list page that cannot ship leaves nothing behind. Rolldown
       // writes the bundle only once this hook has settled.
       await lists.finish();
+      // A build without the notes leaves out pages that every page links to.
+      if (notes) {
+        const others = new Set([
+          ...Object.keys(bundle),
+          ...(fit?.files.keys() ?? []),
+          ...(sharing?.assets.keys() ?? []),
+        ]);
+        const problems = everyBagProblems(site.files, catalogue.models, others);
+        if (problems.length > 0) {
+          const more = problems.length > SHOWN_PROBLEMS ? `\n(${problems.length - SHOWN_PROBLEMS} more)` : "";
+          this.error(
+            `cj-static-site: the finished pages don't agree with the catalogue:\n${problems.slice(0, SHOWN_PROBLEMS).join("\n")}${more}`,
+          );
+        }
+      }
       // Each sheet as pages are given it, beside the output folder (never served), for the size check's rows. Only the
       // known generated sheets are written or removed, so unrelated files beside a custom `--outDir` are untouched.
       mkdirSync(servedSheets, { recursive: true });
