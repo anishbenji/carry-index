@@ -1,4 +1,5 @@
 {
+  "product": "Venture Ready Duffel",
   "none": ["side"],
   "proportions": { "versions": ["bellroy-venture-ready-duffel-40l-baida-nylon"], "reason": "Drawn as the maker's photo shows it." },
   "front": { "of": "a6f42a7c", "top": 1385, "bottom": 2527.5, "middle": 1065, "left": 34, "right": 2096 },

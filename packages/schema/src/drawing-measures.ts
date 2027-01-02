@@ -60,6 +60,14 @@ const body = z.strictObject({ of, top: z.number(), bottom: z.number(), middle: z
 export const drawingMeasuresSchema = z
   .strictObject({
     none: absentViewsSchema.optional(),
+    /**
+     * The product this bag is one size of, when its sizes fall in different classes: the same text in the own set of each,
+     * which then share the largest one's class.
+     */
+    product: z
+      .string()
+      .regex(/^\S(?:.*\S)?$/)
+      .optional(),
     chosen: chosen.optional(),
     proportions: proportions.optional(),
     front: body

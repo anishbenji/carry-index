@@ -1,4 +1,5 @@
 {
+  "product": "Travel Duffel",
   "proportions": { "versions": ["travel-duffel-50l-versa-shell-600d", "travel-duffel-50l-x-pac-vx21"], "reason": "Drawn as the maker's photo shows it." },
   "front": { "of": "da21d1e3", "top": 911, "bottom": 2397, "middle": 1817.5, "left": 276, "right": 3359 },
   "side": { "of": "3543bda9", "top": 864, "bottom": 2353, "middle": 905.5 }

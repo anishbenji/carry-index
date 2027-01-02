@@ -1,4 +1,5 @@
 {
+  "product": "Outdoor Sling",
   "none": ["side"],
   "front": { "of": "85863213", "top": 285, "bottom": 2485, "middle": 2090, "left": 125, "right": 4055 },
   "back": { "of": "2b5c21a4", "top": 264, "bottom": 1748, "middle": 1920 },

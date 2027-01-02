@@ -1,4 +1,5 @@
 {
+  "product": "Black Hole Duffel",
   "none": ["side"],
   "front": { "of": "871087a7", "top": 107, "bottom": 1246, "middle": 1249, "left": 51, "right": 2449 },
   "back": { "of": "0d759eb8", "top": 140, "bottom": 1281, "middle": 1249 }
