@@ -41,6 +41,16 @@ describe("prices", () => {
     expect(formatPrice({ amount: 99, currency: "EUR" })).toBe("€99");
   });
 
+  it("shows each rated currency by its own sign or code, then a rounded dollar figure", () => {
+    const rate = (perUsd: number) => ({ perUsd, date: "2026-12-24" });
+    expect(formatPrice({ amount: 549, currency: "MYR", rate: rate(4.5) })).toBe("MYR\u00a0549 (about $120)");
+    expect(formatPrice({ amount: 16500, currency: "JPY", rate: rate(150) })).toBe("¥16,500 (about $110)");
+    expect(formatPrice({ amount: 240, currency: "EUR", rate: rate(0.9) })).toBe("€240 (about $270)");
+    expect(formatPrice({ amount: 185.5, currency: "GBP", rate: rate(0.8) })).toBe("£185.50 (about $230)");
+    expect(formatPrice({ amount: 15990, currency: "INR", rate: rate(92.33) })).toBe("₹15,990 (about $170)");
+    expect(formatPrice({ amount: 1_250_000, currency: "JPY", rate: rate(150) })).toBe("¥1,250,000 (about $8,330)");
+  });
+
   it("shows a range as two prices, or one when both ends match", () => {
     expect(formatPriceRange({ currency: "USD", min: 215, max: 425 })).toBe("$215 – $425");
     expect(formatPriceRange({ currency: "USD", min: 215, max: 215 })).toBe("$215");

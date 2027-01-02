@@ -2055,7 +2055,7 @@ const RESOURCE_TYPES: ReadonlySet<string> = new Set([
 const ADDRESS_KINDS: readonly (readonly [RegExp, string])[] = [
   [new RegExp(`^${SPECULATION_RULES_PATH}$`), "speculation rules endpoint"],
   [/^\/cdn-cgi\//, "other /cdn-cgi/ address"],
-  [/^\/assets\/later-(?:index|data)-[0-9a-f]{8}\.json$/, "later-cards file name"],
+  [/^\/assets\/later-(?:(?:index|data)-[0-9a-f]{8}|(?:list|chunk)-[0-9a-f]{64})\.json$/, "later-cards file name"],
   [/^\/assets\//, "other /assets/ address"],
   [/^\/photos\//, "/photos/ address"],
   [/^\/drawings\//, "/drawings/ address"],

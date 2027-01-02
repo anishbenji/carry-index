@@ -66,7 +66,7 @@ GitHub runs the full checks (`ci.yml`). It has no secrets and cannot deploy.
 |---|---|
 | `script contract` | Passes only when every check below except the last three passed. **Required** |
 | `static checks`, `build` | Types and lint; the build with `wall`, `size`, `copy-check` and the gate's `check`, and the photo check when bag rows change |
-| `browser tests`, `unit tests` | Playwright in eight parts; each workspace's tests, 15 seconds a test |
+| `browser tests`, `unit tests` | Playwright in ten parts, each stopped after 30 minutes; each workspace's tests, 15 seconds a test |
 | `lighthouse`, `speed check` | Budgets in [public-site.md](public-site.md#size-and-speed), one run each |
 | `data validator` | `tools/validate.py` and its tests. **Required** |
 | `secret scan` | Secrets in the whole history, email addresses, and text disguised as images or fonts. **Required** |
@@ -75,6 +75,7 @@ GitHub runs the full checks (`ci.yml`). It has no secrets and cannot deploy.
 - **A change to documents only** (`docs/` and the seven root documents) skips the browser, Lighthouse and speed checks. The
   unit tests still run. Three of them read a document: `copy-check.test.ts` (`writing.md`), `classification-parity.test.ts`
   (`bag-types.md`) and T10 (this page).
+- **`script contract` warns when a job takes over 16 minutes.** It shows on the run's page in GitHub, sends no message and blocks nothing.
 - **One run decides.** Two things may be repeated, once each: a Lighthouse check that crashed without a result, and the live
   speed check after a deploy, which counts as one run although it measures three times. If either fails again, it goes to the owner.
   Any other check that fails twice the same way: stop and find the cause.
