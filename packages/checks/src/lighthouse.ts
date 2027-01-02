@@ -6,6 +6,8 @@ import { FABRIC_PAGES } from "../../deploy/src/fabric-pages.ts";
 import { headerNames, headerValues } from "../../deploy/src/headers.ts";
 import { TYPE_LIST_IDS } from "../../deploy/src/type-pages.ts";
 import type { Photo } from "../../pipeline/src/photos.ts";
+import { readSpeedPages, SPEED_PAGES_FILE } from "../../pipeline/src/speed-pages.ts";
+import { REPO_ROOT } from "./cli/root.ts";
 import type {
   FileEdge,
   NavigationDiagnostics,
@@ -89,6 +91,8 @@ export interface LighthousePage {
   listing: boolean;
 }
 
+const SPEED_PAGES = readSpeedPages(REPO_ROOT);
+
 /** One representative page from each site surface. */
 export const LIGHTHOUSE_PAGES: readonly LighthousePage[] = [
   { name: "home", path: "/", lead: "text", listing: false },
@@ -103,14 +107,17 @@ export const LIGHTHOUSE_PAGES: readonly LighthousePage[] = [
     }),
   ),
   { name: "directory", path: "/bags", lead: "text", listing: true },
-  { name: "bag page", path: "/bags/evergoods-civic-travel-bag-26l", lead: "text", listing: false },
-  { name: "fabric note", path: "/fabrics/ultra", lead: "text", listing: false },
+  { name: "bag page", path: SPEED_PAGES["bag page"], lead: "text", listing: false },
+  { name: "fabric note", path: SPEED_PAGES["fabric note"], lead: "text", listing: false },
 ];
 
 /**
  * The pages a run measures: `LIGHTHOUSE_PAGES`, the journal `post` when the built site has one and, on the live site,
  * the first bag page with photos, when there is one and it is not among them. Only there: a build served locally has
  * none of the photos its pages name.
+ *
+ * Throws when the site built at `siteDir` lacks a page that `data/speed-pages.json` names. A folder with no home page is
+ * no build: `speed-check --base-url` measures a site served from elsewhere.
  */
 export function pagesToMeasure(
   live: boolean,
@@ -118,6 +125,12 @@ export function pagesToMeasure(
   post?: string,
   siteDir?: string,
 ): readonly LighthousePage[] {
+  if (siteDir !== undefined && existsSync(join(siteDir, "index.html"))) {
+    for (const [name, path] of Object.entries(SPEED_PAGES)) {
+      if (builtPageExists(siteDir, path)) continue;
+      throw new Error(`the site has no page ${path}: name another ${name} in ${SPEED_PAGES_FILE}`);
+    }
+  }
   const fixed: LighthousePage[] =
     post === undefined
       ? [...LIGHTHOUSE_PAGES]

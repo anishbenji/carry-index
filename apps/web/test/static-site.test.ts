@@ -717,6 +717,38 @@ describe("staticSite", () => {
     }
   }, 30_000);
 
+  it("stops when a list leaves out a bag of the catalogue, before it emits a page", async () => {
+    const original = inputs.loadSite;
+    let left = "";
+    const spy = vi.spyOn(inputs, "loadSite").mockImplementation((...args) => {
+      const site = original(...args);
+      const [first] = combinedListings(site.catalogue.models);
+      if (!first) throw new Error("no type has a list");
+      const shorter = first.models.slice(1);
+      left = first.models[0]?.slug ?? "";
+      for (const { page } of site.pages)
+        if (page.kind === "backpacks" && page.group?.path === first.path) page.models = shorter;
+      return site;
+    });
+    try {
+      const { atStart, configure, generate } = await buildStarted();
+      configure(outFolder());
+      const emitted = atStart.map((file) => file.fileName);
+      const context = {
+        emitFile: (file: Emitted) => void emitted.push(file.fileName),
+        error(message: string): never {
+          throw new Error(message);
+        },
+      };
+      await expect(generate(context, { [sheet.fileName]: sheet })).rejects.toThrow(
+        new RegExp(`don't agree with the catalogue:\\n.* leaves out /bags/${left}\\n`),
+      );
+      expect(emitted).not.toContain("index.html");
+    } finally {
+      spy.mockRestore();
+    }
+  }, 30_000);
+
   it("stops at a list page too heavy to ship before it emits a page or writes a sheet", async () => {
     const original = inputs.loadSite;
     const spy = vi.spyOn(inputs, "loadSite").mockImplementation((...args) => {
