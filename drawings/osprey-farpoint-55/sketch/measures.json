@@ -1,4 +1,5 @@
 {
+  "product": "Farpoint",
   "none": ["side", "back"],
   "front": { "of": "bd07a5ef", "top": 139, "bottom": 2366, "middle": 871 }
 }

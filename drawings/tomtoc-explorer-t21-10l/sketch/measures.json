@@ -1,4 +1,5 @@
 {
+  "product": "Explorer-T21",
   "none": ["side"],
   "front": { "of": "24b2a81d", "top": 78, "bottom": 768, "middle": 746, "left": 207, "right": 1284 },
   "back": { "of": "5009c8d8", "top": 91, "bottom": 562, "middle": 521 }
