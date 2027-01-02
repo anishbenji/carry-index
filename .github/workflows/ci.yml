@@ -128,14 +128,14 @@ jobs:
   browser-tests:
     name: browser tests (${{ matrix.shard }})
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 30
     permissions:
       contents: read
     strategy:
       # Every shard reports, so one failing shard does not hide another's result.
       fail-fast: false
       matrix:
-        shard: [1/8, 2/8, 3/8, 4/8, 5/8, 6/8, 7/8, 8/8]
+        shard: [1/10, 2/10, 3/10, 4/10, 5/10, 6/10, 7/10, 8/10, 9/10, 10/10]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -228,14 +228,14 @@ jobs:
         if: steps.site-changes.outputs.needed != 'false'
         run: bun x playwright install chromium
       # An even split by test count leaves the first shards the slow tests that walk every bag. These weights, one per
-      # shard, are each shard's share of the tests for about equal time. They were worked out from each test's time in 15
-      # runs of 30 December 2026, with 412 sets of drawings and the tests that walk every bag in the parts
-      # e2e/parts.ts makes. They only move the cut points: every test still runs in exactly one shard.
+      # shard, are each shard's share of the tests for about equal time. They were worked out from each test's time in 16
+      # runs of 1 and 2 January 2027, with the tests that walk every bag in the parts e2e/parts.ts makes. They only
+      # move the cut points: every test still runs in exactly one shard.
       - name: End-to-end tests (one shard)
         if: steps.site-changes.outputs.needed != 'false'
         env:
           SHARD: ${{ matrix.shard }}
-          PWTEST_SHARD_WEIGHTS: "292:154:253:368:470:406:390:416"
+          PWTEST_SHARD_WEIGHTS: "228:237:107:260:343:386:297:469:343:364"
         run: bun run test:e2e --shard="$SHARD"
       # Playwright writes the page's text outline here when a test fails; it is lost with the machine otherwise.
       - name: Keep the failed tests' error files for 7 days
@@ -479,7 +479,7 @@ jobs:
           # The unit-tests matrix, written again: T10 checks both are the same.
           WORKSPACES: apps/web packages/checks
           # The browser-tests and lighthouse matrices, written again: T10 checks both are the same whole set of shards.
-          SHARDS: 1/8 2/8 3/8 4/8 5/8 6/8 7/8 8/8
+          SHARDS: 1/10 2/10 3/10 4/10 5/10 6/10 7/10 8/10 9/10 10/10
           LIGHTHOUSE_SHARDS: 1/2 2/2
           GH_TOKEN: ${{ github.token }}
           # Reads the run attempt's jobs (every page, as gh --slurp prints them) on standard input. Node, not jq: the
@@ -523,6 +523,11 @@ jobs:
             for (const problem of problems) console.error("script contract: " + problem);
             if (problems.length > 0) process.exit(1);
             console.log("script contract: every job and leg concluded success");
+            // The jobs start together, so a run that waits for no machine lasts as long as its longest job. A job's own
+            // time leaves out queues and re-runs, which say nothing about how long the checks take.
+            const minutes = (job) => (Date.parse(job.completed_at) - Date.parse(job.started_at)) / 60_000;
+            const [slow] = legs.filter((job) => minutes(job) > 16).sort((a, b) => minutes(b) - minutes(a));
+            if (slow) console.log("::warning title=Slow checks::" + slow.name + " took " + minutes(slow).toFixed(1) + " minutes, more than 16");
         run: |
           set -euo pipefail
           if [ -z "${CHECK_LEGS:-}" ]; then
