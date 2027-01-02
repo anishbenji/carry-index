@@ -200,6 +200,13 @@ main > section {
     display: grid;
     justify-items: start;
   }
+  /* Reset filters, at the foot of a panel that can be taller than the window, gives the keyboard to the button above the
+   panel without moving the page. The button then stays on screen for as long as the keyboard is on it. */
+  .facet-bar:has(:focus-visible) {
+    position: sticky;
+    top: 0.5rem;
+    z-index: 1;
+  }
   .facet-bar > * {
     grid-area: 1 / 1;
   }

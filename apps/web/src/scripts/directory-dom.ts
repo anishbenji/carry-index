@@ -546,6 +546,7 @@ export function initDirectory(doc: Document): void {
       openButton.focus({ preventScroll: true });
     });
     reset.style.justifySelf = "start";
+      // `listing.css` keeps the button on screen while the keyboard is on it, so the page need not move.
     panel.prepend(field);
     panel.append(...groups.map(({ box }) => box), reset);
     if (PARTIAL && !counted)
