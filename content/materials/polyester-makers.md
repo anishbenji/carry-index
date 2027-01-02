@@ -60,3 +60,4 @@ Page: `/fabrics/polyester-makers` · written 29 Dec 2026.
 - `tomtoc-navigator-t66-liteway-40l` [tomtoc — Navigator-T66 Liteway 40L](https://www.tomtoc.com/products/navigator-t66-liteway-40l-travel-backpack)
 - `tomtoc-navigator-t66-liteway-40l-trail-wanderer` [tomtoc — Navigator-T66 Liteway 40L, Trail Wanderer](https://www.tomtoc.com/products/navigator-t66-liteway-travel-laptop-backpack-40l-trail-wanderer-edition)
 - `bagsmart-falco-40l` [BAGSMART — Falco 40L](https://www.bagsmart.com/products/40l-expandable-airline-approved-carry-on-backpack)
+- `bellroy-toiletry-kit-1-8l` [Bellroy — Toiletry Kit](https://bellroy.com/products/toiletry-kit)

@@ -1,0 +1,26 @@
+{
+  "bellroy-lite-totepack-18l-sketch-back.svg": {
+    "raw": "7439c865d9a1bd84192138a6bc9c7bce921771e4ba9db6a18ea63f2f50906a01",
+    "frame": [15, 32, 585, 902],
+    "grid": 1,
+    "file": "8343209e75758ae3fe3ba7dfd9b19a4a4ca51ffd6818005ba758a2efd488114e"
+  },
+  "bellroy-lite-totepack-18l-sketch-front.svg": {
+    "raw": "4abf1822a509b20de2a4ca180b70db778b17ff098a6c1129bdac7eeab144914d",
+    "frame": [56, 33, 571, 901],
+    "grid": 1,
+    "file": "2ece6322c74c4647f6a5af360c9c01dcfdf15419abc35112d12ee92640f1eb29"
+  },
+  "bellroy-lite-totepack-18l-sketch-iso.svg": {
+    "raw": "109dedba2ef96e8207fba1bde3a3e02b945f65030f929a6e1e73e7b99cf9399b",
+    "frame": [62, 52, 580, 873],
+    "grid": 1,
+    "file": "d97d5ad889e9a4c14c7b7e32008e151c53d8e59c4087b9af06cae8b4d8214f7e"
+  },
+  "bellroy-lite-totepack-18l-sketch-open.svg": {
+    "raw": "ee78ff340a8c343bb6ccc81d34ed3cf6ae7d6bfab539dd7b06386850f7a55683",
+    "frame": [71, 93, 1065, 563],
+    "grid": 1,
+    "file": "7b0b931d6e2b1d488108de19f074b71aad93a3c1678256950adaf79b6a2d2c42"
+  }
+}

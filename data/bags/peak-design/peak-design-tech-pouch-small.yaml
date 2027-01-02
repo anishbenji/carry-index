@@ -1,0 +1,298 @@
+model:
+  id: peak-design-tech-pouch-small
+  brand: peak-design
+  label: Small Tech Pouch
+  family: Tech Pouch
+  category: pouch
+  sub_styles:
+    - tech-pouch
+  carry_modes:
+    - hand
+  use:
+    - travel
+    - edc
+  build_class: structured
+  drawings:
+    - file: drawings/peak-design-tech-pouch-small/sketch/peak-design-tech-pouch-small-sketch-front.svg
+      kind: drawing
+      view: front
+      shows_variant: peak-design-tech-pouch-small-versa-shell
+      credit: Carry Journal
+      permission: own
+    - file: drawings/peak-design-tech-pouch-small/sketch/peak-design-tech-pouch-small-sketch-side.svg
+      kind: drawing
+      view: side
+      shows_variant: peak-design-tech-pouch-small-versa-shell
+      credit: Carry Journal
+      permission: own
+    - file: drawings/peak-design-tech-pouch-small/sketch/peak-design-tech-pouch-small-sketch-iso.svg
+      kind: drawing
+      view: three-quarter
+      shows_variant: peak-design-tech-pouch-small-versa-shell
+      credit: Carry Journal
+      permission: own
+    - file: drawings/peak-design-tech-pouch-small/sketch/peak-design-tech-pouch-small-sketch-back.svg
+      kind: drawing
+      view: back
+      shows_variant: peak-design-tech-pouch-small-versa-shell
+      credit: Carry Journal
+      permission: own
+    - file: drawings/peak-design-tech-pouch-small/sketch/peak-design-tech-pouch-small-sketch-open.svg
+      kind: drawing
+      view: open
+      label: Main compartment
+      shows_variant: peak-design-tech-pouch-small-versa-shell
+      credit: Carry Journal
+      permission: own
+  photos: []
+  reviews: []
+  pitch:
+    text: This slim tech pouch opens wide, so you can see everything between its dividers.
+    basis: ours
+    decided: '2027-01-02'
+    source: peak-design-tech-pouch-small
+variants:
+  - id: peak-design-tech-pouch-small-versa-shell
+    name: Small Tech Pouch
+    page: peak-design-tech-pouch-small
+    link:
+      url: https://www.peakdesign.com/global/products/tech-pouch
+      kind: product-page
+      affiliate_url: null
+    fabric:
+      shell:
+        - peak-design-versa-shell-400d-nylon
+      shell_as_written: Versa Shell™ 400D 100% recycled weatherproof exterior
+      lining: High-visibility grey nylon/polyester interior
+    volume_l: 1
+    weight_g: 195
+    dims_cm:
+      h: 11.5
+      w: 24
+      d: 9
+    as_written:
+      weight: 195g (6.9oz)
+      volume: 1L
+      dims: 24 cm x 11.5 cm x 9 cm (9.5" x 4.5" x 3.5")
+    units:
+      weight:
+        metric:
+          g: 195
+          from: maker
+        imperial:
+          lb: 0.43
+          shown: 6.9 oz
+          from: maker
+      dims:
+        metric:
+          cm:
+            - 11.5
+            - 24
+            - 9
+          from: maker
+        imperial:
+          in:
+            - 4.5
+            - 9.5
+            - 3.5
+          from: maker
+    price:
+      amount: 49.95
+      currency: USD
+      seller: peak-design
+    colourways:
+      - name: Black
+      - name: Eclipse
+      - name: Charcoal
+      - name: Ocean
+      - name: Kelp
+    warranty: Peak Design's lifetime guarantee covers manufacturing defects and failures that stop a product working.
+    checks:
+      - date: '2027-01-01'
+        source: peak-design-tech-pouch-small
+        basis: page
+        method: Maker product page, US prices
+        fields:
+          - name
+          - fabric.shell
+          - volume_l
+          - weight_g
+          - dims_cm
+          - price
+          - colourways
+          - fabric.lining
+        note: Size Small. The maker prints width, height, depth; reordered.
+      - date: '2026-12-23'
+        source: peak-design-warranty
+        basis: page
+        method: Maker warranty page
+        fields:
+          - warranty
+    card:
+      opens: null
+      laptop_access: null
+      laptop_fits: null
+      zips:
+        - words: '#8 UltraZip zips'
+          basis: page
+          source: peak-design-tech-pouch-small
+          read: '2027-01-01'
+          quote: 'Super-durable #8 UltraZip with abrasion-resistant UHMPE thread'
+      max_load: null
+      hip_belt: null
+      load_lifters: null
+      frame_sheet: null
+      bottle_pockets: null
+      hidden_pocket: null
+      luggage_pass_through: null
+features:
+  - id: peak-design-tech-pouch-small-feature-1
+    text: A grab handle and corner pleats help you pull it out of tight spaces.
+    scope: design
+    status: approved
+    sources:
+      - peak-design-tech-pouch-small
+    applies_to:
+      - peak-design-tech-pouch-small-versa-shell
+  - id: peak-design-tech-pouch-small-feature-2
+    text: Stretch pockets, zip pockets and a pen loop sort the small things.
+    scope: design
+    status: approved
+    sources:
+      - peak-design-tech-pouch-small
+    applies_to:
+      - peak-design-tech-pouch-small-versa-shell
+  - id: peak-design-tech-pouch-small-feature-3
+    text: Cord loops outside take a carry strap, sold separately.
+    scope: design
+    status: approved
+    sources:
+      - peak-design-tech-pouch-small
+    applies_to:
+      - peak-design-tech-pouch-small-versa-shell
+claims:
+  - id: peak-design-tech-pouch-small-pro-1
+    kind: pro
+    text: It slips easily into a daypack or carry-on.
+    voice: reviewers
+    support: two reviews, one on a daypack and one on a carry-on
+    scope: design
+    basis: review
+    sources:
+      - pack-hacker-peak-design-tech-pouch-small
+      - 9to5google-peak-design-tech-pouch-small
+    observed_on:
+      - peak-design-tech-pouch-small-versa-shell
+    status: approved
+    source_notes:
+      - source: pack-hacker-peak-design-tech-pouch-small
+        version: Charcoal
+        about: Two weeks of testing. Shop links earn the site money.
+      - source: 9to5google-peak-design-tech-pouch-small
+        version: Small Tech Pouch
+        about: First days of use.
+    evidence:
+      status: supported
+      note: Both tested the Small. Amateur Photographer also finds it not too bulky, without naming a bag.
+      checked: '2027-01-02'
+      method: Exact wording matched against the research notes of 1 and 2 Jan 2027.
+  - id: peak-design-tech-pouch-small-pro-2
+    kind: pro
+    text: The Versa Shell outer resists water.
+    voice: reviewers
+    support: two reviews
+    scope: material
+    basis: review
+    sources:
+      - pack-hacker-peak-design-tech-pouch-small
+      - active-gear-review-peak-design-tech-pouch-small
+    observed_on:
+      - peak-design-tech-pouch-small-versa-shell
+    status: approved
+    source_notes:
+      - source: pack-hacker-peak-design-tech-pouch-small
+        version: Charcoal
+        about: Two weeks of testing. Shop links earn the site money.
+      - source: active-gear-review-peak-design-tech-pouch-small
+        version: Sage
+        about: Used daily and on a trip. Shop links earn the site money.
+    evidence:
+      status: supported
+      note: Both tested the Small, in Charcoal and in Sage. Amateur Photographer says the same of the shell and zip, but doesn't
+        name the fabric.
+      checked: '2027-01-02'
+      method: Exact wording matched against the research notes of 1 and 2 Jan 2027.
+  - id: peak-design-tech-pouch-small-pro-3
+    kind: pro
+    text: There's room for cables, spare batteries and a card reader.
+    voice: reviewers
+    support: one review
+    scope: design
+    basis: sibling
+    sources:
+      - sheclicks-peak-design-tech-pouch-small
+    observed_on: []
+    from_build:
+      label: From a review of the Coyote X-Pac version
+    status: approved
+    source_notes:
+      - source: sheclicks-peak-design-tech-pouch-small
+        version: Coyote pictured
+        about: The reviewer has long used the 2L as well.
+    evidence:
+      status: supported
+      note: The Small, pictured in Coyote; the maker shows the same pockets in every colour. Android Central and Active Gear
+        Review also find it roomy for its size, without listing these things.
+      checked: '2027-01-02'
+      method: Exact wording matched against the research notes of 1 and 2 Jan 2027.
+  - id: peak-design-tech-pouch-small-con-1
+    kind: con
+    text: Bulky chargers and bigger gadgets are a tight squeeze.
+    voice: reviewers
+    support: three reviews
+    scope: design
+    basis: review
+    sources:
+      - pack-hacker-peak-design-tech-pouch-small
+      - sheclicks-peak-design-tech-pouch-small
+      - android-central-peak-design-tech-pouch-small
+    observed_on:
+      - peak-design-tech-pouch-small-versa-shell
+    status: approved
+    source_notes:
+      - source: pack-hacker-peak-design-tech-pouch-small
+        version: Charcoal
+        about: Two weeks of testing. Shop links earn the site money.
+      - source: sheclicks-peak-design-tech-pouch-small
+        version: Coyote pictured
+        about: The reviewer has long used the 2L as well.
+      - source: android-central-peak-design-tech-pouch-small
+        version: Small Tech Pouch
+        about: Used for about a month.
+    evidence:
+      status: supported
+      note: All three tested the Small. Pack Hacker had the Versa Shell in Charcoal; SheClicks pictures the Coyote version.
+      checked: '2027-01-02'
+      method: Exact wording matched against the research notes of 1 and 2 Jan 2027.
+  - id: peak-design-tech-pouch-small-con-2
+    kind: con
+    text: Packed unevenly, it can tip over.
+    voice: reviewers
+    support: one review
+    scope: design
+    basis: review
+    sources:
+      - pack-hacker-peak-design-tech-pouch-small
+    observed_on:
+      - peak-design-tech-pouch-small-versa-shell
+    status: approved
+    source_notes:
+      - source: pack-hacker-peak-design-tech-pouch-small
+        version: Charcoal
+        about: Two weeks of testing. Shop links earn the site money.
+    evidence:
+      status: supported
+      note: One reviewer, the Small in Charcoal. A Mukama buyer and Amateur Photographer saw it stand well, without mentioning
+        an uneven load.
+      checked: '2027-01-02'
+      method: Exact wording matched against the research notes of 1 and 2 Jan 2027.

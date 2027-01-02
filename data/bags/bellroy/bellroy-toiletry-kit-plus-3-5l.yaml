@@ -1,0 +1,448 @@
+model:
+  id: bellroy-toiletry-kit-plus-3-5l
+  brand: bellroy
+  label: Toiletry Kit Plus 3.5L
+  family: Toiletry Kit
+  category: dopp-kit
+  carry_modes:
+    - hand
+  use:
+    - travel
+  build_class: structured
+  drawings:
+    - file: drawings/bellroy-toiletry-kit-plus-3-5l/sketch/bellroy-toiletry-kit-plus-3-5l-sketch-front.svg
+      kind: drawing
+      view: front
+      shows_variant: null
+      credit: Carry Journal
+      permission: own
+    - file: drawings/bellroy-toiletry-kit-plus-3-5l/sketch/bellroy-toiletry-kit-plus-3-5l-sketch-side.svg
+      kind: drawing
+      view: side
+      shows_variant: null
+      credit: Carry Journal
+      permission: own
+    - file: drawings/bellroy-toiletry-kit-plus-3-5l/sketch/bellroy-toiletry-kit-plus-3-5l-sketch-iso.svg
+      kind: drawing
+      view: three-quarter
+      shows_variant: null
+      credit: Carry Journal
+      permission: own
+    - file: drawings/bellroy-toiletry-kit-plus-3-5l/sketch/bellroy-toiletry-kit-plus-3-5l-sketch-open.svg
+      kind: drawing
+      view: open
+      label: Main compartment
+      shows_variant: null
+      credit: Carry Journal
+      permission: own
+  photos: []
+  reviews: []
+  pitch:
+    text: The angled zip lets the front of this wash bag fold right down while it stays upright.
+    basis: ours
+    decided: '2027-01-02'
+    source: bellroy-toiletry-kit-plus-3-5l
+variants:
+  - id: bellroy-toiletry-kit-plus-3-5l-baida-nylon
+    name: Toiletry Kit Plus 3.5L
+    short_name: Baida Nylon
+    page: bellroy-toiletry-kit-plus-3-5l
+    link:
+      url: https://bellroy.com/products/toiletry-kit-plus
+      kind: product-page
+      affiliate_url: null
+    fabric:
+      shell:
+        - baida-nylon
+      shell_as_written: Baida Nylon
+    volume_l: 3.5
+    weight_g: 160
+    dims_cm:
+      h: 13
+      w: 25
+      d: 10
+    as_written:
+      weight: 160 g
+      volume: 3.5 litres
+      dims: 130 × 250 × 100 mm (h × w × d)
+    units:
+      weight:
+        metric:
+          g: 160
+          from: maker
+        imperial:
+          lb: 0.35
+          shown: 5.6 oz
+          from: maker
+      dims:
+        metric:
+          cm:
+            - 13
+            - 25
+            - 10
+          from: maker
+        imperial:
+          in:
+            - 5.1
+            - 9.8
+            - 3.9
+          from: maker
+    price:
+      amount: 69
+      currency: USD
+      seller: bellroy
+    colourways:
+      - name: Black
+      - name: Clay
+    warranty: Bellroy covers faults in materials and workmanship for 3 years.
+    checks:
+      - date: '2027-01-01'
+        source: bellroy-toiletry-kit-plus-3-5l
+        basis: page
+        method: Maker product page, US price, and the product record that page loads for style EDKC (grams, millimetres, fabric by colour); ounces and inches read on its US page, 2 Jan 2027
+        fields:
+          - name
+          - fabric.shell
+          - volume_l
+          - weight_g
+          - dims_cm
+          - price
+          - colourways
+          - warranty
+    card:
+      opens: null
+      laptop_access: null
+      laptop_fits: null
+      zips: []
+      max_load: null
+      hip_belt: null
+      load_lifters: null
+      frame_sheet: null
+      bottle_pockets: null
+      hidden_pocket: null
+      luggage_pass_through: null
+  - id: bellroy-toiletry-kit-plus-3-5l-looma-weave
+    name: Toiletry Kit Plus 3.5L
+    short_name: Looma Weave
+    page: bellroy-toiletry-kit-plus-3-5l
+    link:
+      url: https://bellroy.com/products/toiletry-kit-plus
+      kind: product-page
+      affiliate_url: null
+    fabric:
+      shell:
+        - bellroy-looma-weave
+      shell_as_written: Looma Weave
+    volume_l: 3.5
+    weight_g: 160
+    dims_cm:
+      h: 13
+      w: 25
+      d: 10
+    as_written:
+      weight: 160 g
+      volume: 3.5 litres
+      dims: 130 × 250 × 100 mm (h × w × d)
+    units:
+      weight:
+        metric:
+          g: 160
+          from: maker
+        imperial:
+          lb: 0.35
+          shown: 5.6 oz
+          from: maker
+      dims:
+        metric:
+          cm:
+            - 13
+            - 25
+            - 10
+          from: maker
+        imperial:
+          in:
+            - 5.1
+            - 9.8
+            - 3.9
+          from: maker
+    price:
+      amount: 69
+      currency: USD
+      seller: bellroy
+    colourways:
+      - name: Navy
+    warranty: Bellroy covers faults in materials and workmanship for 3 years.
+    checks:
+      - date: '2027-01-01'
+        source: bellroy-toiletry-kit-plus-3-5l
+        basis: page
+        method: Maker product page, US price, and the product record that page loads for style EDKC (grams, millimetres, fabric by colour); ounces and inches read on its US page, 2 Jan 2027
+        fields:
+          - name
+          - fabric.shell
+          - volume_l
+          - weight_g
+          - dims_cm
+          - price
+          - colourways
+          - warranty
+    card:
+      opens: null
+      laptop_access: null
+      laptop_fits: null
+      zips: []
+      max_load: null
+      hip_belt: null
+      load_lifters: null
+      frame_sheet: null
+      bottle_pockets: null
+      hidden_pocket: null
+      luggage_pass_through: null
+  - id: bellroy-toiletry-kit-plus-3-5l-ribba-weave
+    name: Toiletry Kit Plus 3.5L
+    short_name: Ribba Weave
+    page: bellroy-toiletry-kit-plus-3-5l
+    link:
+      url: https://bellroy.com/products/toiletry-kit-plus
+      kind: product-page
+      affiliate_url: null
+    fabric:
+      shell:
+        - bellroy-ribba-weave
+      shell_as_written: Ribba Weave
+    volume_l: 3.5
+    weight_g: 160
+    dims_cm:
+      h: 13
+      w: 25
+      d: 10
+    as_written:
+      weight: 160 g
+      volume: 3.5 litres
+      dims: 130 × 250 × 100 mm (h × w × d)
+    units:
+      weight:
+        metric:
+          g: 160
+          from: maker
+        imperial:
+          lb: 0.35
+          shown: 5.6 oz
+          from: maker
+      dims:
+        metric:
+          cm:
+            - 13
+            - 25
+            - 10
+          from: maker
+        imperial:
+          in:
+            - 5.1
+            - 9.8
+            - 3.9
+          from: maker
+    price:
+      amount: 69
+      currency: USD
+      seller: bellroy
+    colourways:
+      - name: Slate
+    warranty: Bellroy covers faults in materials and workmanship for 3 years.
+    checks:
+      - date: '2027-01-01'
+        source: bellroy-toiletry-kit-plus-3-5l
+        basis: page
+        method: Maker product page, US price, and the product record that page loads for style EDKC (grams, millimetres, fabric by colour); ounces and inches read on its US page, 2 Jan 2027
+        fields:
+          - name
+          - fabric.shell
+          - volume_l
+          - weight_g
+          - dims_cm
+          - price
+          - colourways
+          - warranty
+    card:
+      opens: null
+      laptop_access: null
+      laptop_fits: null
+      zips: []
+      max_load: null
+      hip_belt: null
+      load_lifters: null
+      frame_sheet: null
+      bottle_pockets: null
+      hidden_pocket: null
+      luggage_pass_through: null
+  - id: bellroy-toiletry-kit-plus-3-5l-seaweave-matte
+    name: Toiletry Kit Plus 3.5L
+    short_name: Seaweave (Matte)
+    page: bellroy-toiletry-kit-plus-3-5l
+    link:
+      url: https://bellroy.com/products/toiletry-kit-plus
+      kind: product-page
+      affiliate_url: null
+    fabric:
+      shell:
+        - bellroy-seaweave-matte
+      shell_as_written: Seaweave (Matte)
+    volume_l: 3.5
+    weight_g: 160
+    dims_cm:
+      h: 13
+      w: 25
+      d: 10
+    as_written:
+      weight: 160 g
+      volume: 3.5 litres
+      dims: 130 × 250 × 100 mm (h × w × d)
+    units:
+      weight:
+        metric:
+          g: 160
+          from: maker
+        imperial:
+          lb: 0.35
+          shown: 5.6 oz
+          from: maker
+      dims:
+        metric:
+          cm:
+            - 13
+            - 25
+            - 10
+          from: maker
+        imperial:
+          in:
+            - 5.1
+            - 9.8
+            - 3.9
+          from: maker
+    price:
+      amount: 69
+      currency: USD
+      seller: bellroy
+    colourways:
+      - name: Sea Kelp
+    warranty: Bellroy covers faults in materials and workmanship for 3 years.
+    checks:
+      - date: '2027-01-01'
+        source: bellroy-toiletry-kit-plus-3-5l
+        basis: page
+        method: Maker product page, US price, and the product record that page loads for style EDKC (grams, millimetres, fabric by colour); ounces and inches read on its US page, 2 Jan 2027
+        fields:
+          - name
+          - fabric.shell
+          - volume_l
+          - weight_g
+          - dims_cm
+          - price
+          - colourways
+          - warranty
+    card:
+      opens: null
+      laptop_access: null
+      laptop_fits: null
+      zips: []
+      max_load: null
+      hip_belt: null
+      load_lifters: null
+      frame_sheet: null
+      bottle_pockets: null
+      hidden_pocket: null
+      luggage_pass_through: null
+features:
+  - id: bellroy-toiletry-kit-plus-3-5l-feature-1
+    text: A firm pocket holds bottles together, with stretchy mesh pockets for the small things.
+    scope: design
+    status: approved
+    sources:
+      - bellroy-toiletry-kit-plus-3-5l
+    applies_to:
+      - bellroy-toiletry-kit-plus-3-5l-baida-nylon
+      - bellroy-toiletry-kit-plus-3-5l-looma-weave
+      - bellroy-toiletry-kit-plus-3-5l-ribba-weave
+      - bellroy-toiletry-kit-plus-3-5l-seaweave-matte
+  - id: bellroy-toiletry-kit-plus-3-5l-feature-2
+    text: The water-resistant lining is made to wipe clean easily.
+    scope: design
+    status: approved
+    sources:
+      - bellroy-toiletry-kit-plus-3-5l
+    applies_to:
+      - bellroy-toiletry-kit-plus-3-5l-baida-nylon
+      - bellroy-toiletry-kit-plus-3-5l-looma-weave
+      - bellroy-toiletry-kit-plus-3-5l-ribba-weave
+      - bellroy-toiletry-kit-plus-3-5l-seaweave-matte
+claims:
+  - id: bellroy-toiletry-kit-plus-3-5l-pro-1
+    kind: pro
+    text: The magnetic shelf keeps your toothbrush away from everything else.
+    voice: reviewers
+    support: one review
+    scope: design
+    basis: sibling
+    sources:
+      - pack-hacker-bellroy-toiletry-kit-plus-3-5l
+    observed_on: []
+    from_build:
+      label: From a review of an earlier version
+    status: approved
+    source_notes:
+      - source: pack-hacker-bellroy-toiletry-kit-plus-3-5l
+        version: Earlier Bronze colour in recycled polyester
+        about: A week's trip and two weeks of testing. Shop links earn the site money.
+    evidence:
+      status: supported
+      note: The maker's photos show the same shelf today.
+      checked: '2027-01-02'
+      method: Exact wording matched against the research notes of 1 and 2 Jan 2027.
+  - id: bellroy-toiletry-kit-plus-3-5l-con-1
+    kind: con
+    text: The zip can be hard to close if you overfill the kit.
+    voice: reviewers
+    support: two reviews
+    scope: design
+    basis: review
+    sources:
+      - pack-hacker-bellroy-toiletry-kit-plus-3-5l
+      - aidan-holt-video-bellroy-toiletry-kit-plus-3-5l
+    observed_on: []
+    status: approved
+    source_notes:
+      - source: pack-hacker-bellroy-toiletry-kit-plus-3-5l
+        version: Earlier Bronze colour in recycled polyester
+        about: A week's trip and two weeks of testing. Shop links earn the site money.
+      - source: aidan-holt-video-bellroy-toiletry-kit-plus-3-5l
+        version: "A black kit with today's metal zip; fabric not stated"
+        about: Bought, packed once for a weekend, then to be returned. No time in the film was noted for the quoted words.
+          Shop links earn the site money.
+    evidence:
+      status: supported
+      note: Pack Hacker had the earlier Bronze kit. Aidan Holt packed the Plus once; the film shows a black kit with a silver metal zip, not the coated one. Evelyn Everyday
+        found the same on the Carryology edition, whose zip is coated. The maker's photos show the same angled track today.
+      checked: '2027-01-02'
+      method: Exact wording matched against the research notes of 1 and 2 Jan 2027.
+  - id: bellroy-toiletry-kit-plus-3-5l-con-2
+    kind: con
+    text: Fill the mesh and divider pockets and there's less room left in the middle.
+    voice: reviewers
+    support: one review
+    scope: design
+    basis: sibling
+    sources:
+      - pack-hacker-bellroy-toiletry-kit-plus-3-5l
+    observed_on: []
+    from_build:
+      label: From a review of an earlier version
+    status: approved
+    source_notes:
+      - source: pack-hacker-bellroy-toiletry-kit-plus-3-5l
+        version: Earlier Bronze colour in recycled polyester
+        about: A week's trip and two weeks of testing. Shop links earn the site money.
+    evidence:
+      status: supported
+      note: The maker's photos show the same divider and pockets today.
+      checked: '2027-01-02'
+      method: Exact wording matched against the research notes of 1 and 2 Jan 2027.

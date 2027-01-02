@@ -1,0 +1,26 @@
+{
+  "bellroy-toiletry-kit-plus-3-5l-sketch-front.svg": {
+    "raw": "4693f2f0747fcfbd4f8005d3bc0b8bb977791af1bbf757e6d64bf159e3f5c18b",
+    "frame": [114, 296, 774, 521],
+    "grid": 1,
+    "file": "77d2176943663c6f6bf5daeff2bd8f11fe1fff3420d927fcae550fabf28d9608"
+  },
+  "bellroy-toiletry-kit-plus-3-5l-sketch-iso.svg": {
+    "raw": "50237fda20049ac849c2b4553724c6c4b6f9e15eeee9c06317eedb2782869357",
+    "frame": [80, 216, 811, 606],
+    "grid": 1,
+    "file": "c55041a1a1a99b1495813d2d7ae522e1cc36e37c7c9dd4854a438332b5acba34"
+  },
+  "bellroy-toiletry-kit-plus-3-5l-sketch-open.svg": {
+    "raw": "45d07706d6e3144dda6f03ba57cfc5051c8764d949e29ce61442392d486bb768",
+    "frame": [127, 110, 747, 449],
+    "grid": 1,
+    "file": "2ff3921ccb3999f2f5946360a7ecd3ee378d1d02c13d3fa0f356281d8a79065d"
+  },
+  "bellroy-toiletry-kit-plus-3-5l-sketch-side.svg": {
+    "raw": "06b9f74727a4ec79ec66ab07ccb426ca10413f16c98bef148e881237c4c6aa8e",
+    "frame": [262, 254, 513, 608],
+    "grid": 1,
+    "file": "7d8ee12ead0b79acd8c1299b45822fc505c1f07d5ff58eed4f9793230e9a2248"
+  }
+}

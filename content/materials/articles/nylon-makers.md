@@ -30,6 +30,7 @@ Some makers name a nylon of their own, such as Versa Shell or Axoflux. Others us
 - **Coated Baida Ripstop:** a ripstop with a TPU coating *(maker claim)* [^bellroy-our-materials].
 - **Dura Lite Nylon:** a light fabric with a "broken" ripstop weave in contrast yarn *(maker claim)* [^bellroy-our-materials].
 - **Dura Lite Ripstop:** a light fabric with diamond and square ripstop grids in two tones *(maker claim)* [^bellroy-our-materials].
+- **Seaweave (Matte):** a smooth weave, half recycled fishing nets and half recycled post-industrial nylon *(maker claim)* [^bellroy-toiletry-kit-plus-3-5l].
 
 ## Black Ember {#black-ember}
 
@@ -107,8 +108,9 @@ In 2019 Carryology reported that EVERGOODS uses INVISTA's nylon 6,6 without the 
 
 ## Peak Design {#peak-design}
 
-**Versa Shell:** a nylon shell fabric, used on the standard versions of the Travel and Everyday bags *(maker claim)* [^peak-design-travel-backpack][^peak-design-travel-backpack-2-in-1][^peak-design-travel-weekender][^peak-design-travel-duffel][^peak-design-travel-duffelpack][^outdoor-sportswire-peak-design-coyote-x-pac].
+**Versa Shell:** a nylon shell fabric, used on the standard versions of the Travel and Everyday bags and the Tech and Wash Pouches *(maker claim)* [^peak-design-travel-backpack][^peak-design-travel-backpack-2-in-1][^peak-design-travel-weekender][^peak-design-travel-duffel][^peak-design-travel-duffelpack][^outdoor-sportswire-peak-design-coyote-x-pac][^peak-design-tech-pouch-2l][^peak-design-wash-pouch].
 
+- **Versa Shell 200D nylon:** a fully recycled nylon used on the Wash Pouches. The Tech Pouches use a 400D version *(maker claim)* [^peak-design-wash-pouch][^peak-design-tech-pouch-2l].
 - **Mono Shell 660D nylon:** a crinkle nylon, recycled and finished with a PFAS-free water repellent *(maker claim)* [^peak-design-city-backpack].
 - **Terra Shell 210D ripstop:** a fully recycled ripstop used on the Outdoor Backpacks and Outdoor Slings *(maker claim)* [^peak-design-outdoor-backpack][^peak-design-outdoor-sling]. On the backpacks it has a PU coating inside and a PFAS-free water-repellent finish *(maker claim)* [^peak-design-outdoor-backpack]. Peak Design's Nordic distributor identifies the backpack fabric as nylon *(maker claim)* [^focus-nordic-peak-design-outdoor-backpack-18l][^focus-nordic-peak-design-outdoor-backpack-25l-and-45l].
 

@@ -92,3 +92,6 @@ Page: `/fabrics/nylon-makers` · written 26 Dec 2026.
 - `nomads-nation-carryx-personal-duffel-27l` [Nomads Nation — CARRYX Personal Duffel 27L](https://nomadsnation.com/carryx-personal-duffel-27l-review/)
 - `fjallraven-australia-high-coast-duffel-22` [Fjällräven Australia — High Coast Duffel 22](https://fjallraven.com.au/products/high-coast-duffel-22)
 - `bagsmart-blast-elite-22l-backpack` [BAGSMART — Blast Elite 22L Backpack](https://www.bagsmart.com/products/blast-elite-backpack-22l)
+- `bellroy-toiletry-kit-plus-3-5l` [Bellroy — Toiletry Kit Plus](https://bellroy.com/products/toiletry-kit-plus)
+- `peak-design-tech-pouch-2l` [Peak Design — Tech Pouch](https://www.peakdesign.com/global/products/tech-pouch)
+- `peak-design-wash-pouch` [Peak Design — Wash Pouch](https://www.peakdesign.com/global/products/wash-pouch)

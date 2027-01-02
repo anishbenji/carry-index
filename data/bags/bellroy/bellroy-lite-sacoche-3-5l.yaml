@@ -1,0 +1,246 @@
+model:
+  id: bellroy-lite-sacoche-3-5l
+  brand: bellroy
+  label: Lite Sacoche 3.5L
+  family: Lite
+  category: crossbody
+  sub_styles:
+    - sacoche
+  carry_modes:
+    - shoulder
+  use:
+    - edc
+    - travel
+  build_class: ultralight
+  drawings:
+    - file: drawings/bellroy-lite-sacoche-3-5l/sketch/bellroy-lite-sacoche-3-5l-sketch-front.svg
+      kind: drawing
+      view: front
+      shows_variant: bellroy-lite-sacoche-3-5l-dura-lite-nylon
+      credit: Carry Journal
+      permission: own
+    - file: drawings/bellroy-lite-sacoche-3-5l/sketch/bellroy-lite-sacoche-3-5l-sketch-iso.svg
+      kind: drawing
+      view: three-quarter
+      shows_variant: bellroy-lite-sacoche-3-5l-dura-lite-nylon
+      credit: Carry Journal
+      permission: own
+    - file: drawings/bellroy-lite-sacoche-3-5l/sketch/bellroy-lite-sacoche-3-5l-sketch-back.svg
+      kind: drawing
+      view: back
+      shows_variant: bellroy-lite-sacoche-3-5l-dura-lite-nylon
+      credit: Carry Journal
+      permission: own
+  photos: []
+  reviews: []
+  pitch:
+    text: Flat when it's empty, this crossbody has a tuck in the base that opens as you fill it.
+    basis: ours
+    decided: '2027-01-02'
+    source: bellroy-lite-sacoche-3-5l
+variants:
+  - id: bellroy-lite-sacoche-3-5l-dura-lite-nylon
+    name: Lite Sacoche 3.5L
+    page: bellroy-lite-sacoche-3-5l
+    link:
+      url: https://bellroy.com/products/lite-sacoche
+      kind: product-page
+      affiliate_url: null
+    fabric:
+      shell:
+        - dura-lite-nylon
+      shell_as_written: Dura Lite Nylon
+    volume_l: 3.5
+    weight_g: 116
+    dims_cm:
+      h: 18
+      w: 25
+      d: 7
+    as_written:
+      weight: 116 g
+      volume: 3.5 litres
+      dims: 180 × 250 × 70 mm (h × w × d)
+    shoulder_strap:
+      cm:
+        - 70
+        - 132
+      in:
+        - 27.6
+        - 52.0
+    units:
+      weight:
+        metric:
+          g: 116
+          from: maker
+        imperial:
+          lb: 0.26
+          shown: 4.1 oz
+          from: maker
+      dims:
+        metric:
+          cm:
+            - 18
+            - 25
+            - 7
+          from: maker
+        imperial:
+          in:
+            - 7.1
+            - 9.8
+            - 2.8
+          from: maker
+    price:
+      amount: 59
+      currency: USD
+      seller: bellroy
+    colourways:
+      - name: Ash
+      - name: Black
+      - name: Clay
+      - name: Spruce
+    warranty: Bellroy covers faults in materials and workmanship for 6 years.
+    checks:
+      - date: '2027-01-01'
+        source: bellroy-lite-sacoche-3-5l
+        basis: page
+        method: Maker product page, US price, and the product record that page loads for style BLSA (grams, millimetres, fabric by colour); ounces and inches read on its US page, 2 Jan 2027
+        fields:
+          - name
+          - fabric.shell
+          - volume_l
+          - weight_g
+          - dims_cm
+          - shoulder_strap
+          - price
+          - colourways
+          - warranty
+    card:
+      opens: null
+      laptop_access: null
+      laptop_fits: null
+      zips:
+        - words: Water-resistant zips
+          basis: page
+          source: bellroy-lite-sacoche-3-5l
+          read: '2027-01-01'
+          quote: Water-resistant zippers
+      max_load: null
+      hip_belt: null
+      load_lifters: null
+      frame_sheet: null
+      bottle_pockets: null
+      hidden_pocket: null
+      luggage_pass_through: null
+features:
+  - id: bellroy-lite-sacoche-3-5l-feature-1
+    text: Separate zipped compartments, with slip pockets for smaller things.
+    scope: design
+    status: approved
+    sources:
+      - bellroy-lite-sacoche-3-5l
+    applies_to:
+      - bellroy-lite-sacoche-3-5l-dura-lite-nylon
+  - id: bellroy-lite-sacoche-3-5l-feature-2
+    text: The main zip sits against your body, out of sight.
+    scope: design
+    status: approved
+    sources:
+      - bellroy-lite-sacoche-3-5l
+    applies_to:
+      - bellroy-lite-sacoche-3-5l-dura-lite-nylon
+  - id: bellroy-lite-sacoche-3-5l-feature-3
+    text: The front zip pocket has its own key clip.
+    scope: design
+    status: approved
+    sources:
+      - bellroy-lite-sacoche-3-5l
+    applies_to:
+      - bellroy-lite-sacoche-3-5l-dura-lite-nylon
+  - id: bellroy-lite-sacoche-3-5l-feature-4
+    text: It folds or rolls up for packing.
+    scope: design
+    status: approved
+    sources:
+      - bellroy-lite-sacoche-3-5l
+    applies_to:
+      - bellroy-lite-sacoche-3-5l-dura-lite-nylon
+claims:
+  - id: bellroy-lite-sacoche-3-5l-pro-1
+    kind: pro
+    text: It can sit comfortably at your side or back when worn crossbody.
+    voice: reviewers
+    support: two reviews
+    scope: design
+    basis: sibling
+    sources:
+      - pack-hacker-bellroy-lite-sacoche-3-5l
+      - st-reviews-video-bellroy-lite-sacoche-3-5l
+    observed_on: []
+    from_build:
+      label: From a review of an earlier version
+    status: approved
+    source_notes:
+      - source: pack-hacker-bellroy-lite-sacoche-3-5l
+        version: Earlier ripstop version in Copper
+        about: Two weeks of testing. Shop links earn the site money.
+      - source: st-reviews-video-bellroy-lite-sacoche-3-5l
+        version: Earlier ripstop version in Arcade Gray
+        about: Bought. Compared with another small Bellroy bag. No time in the film was noted for the quoted words.
+    evidence:
+      status: supported
+      note: Both had the earlier ripstop version. The maker's photos show the same shape, strap and strap position today.
+      checked: '2027-01-02'
+      method: Exact wording matched against the research notes of 1 and 2 Jan 2027.
+  - id: bellroy-lite-sacoche-3-5l-con-1
+    kind: con
+    text: The narrow strap can dig into your shoulder with a heavier load.
+    voice: reviewers
+    support: two reviews
+    scope: design
+    basis: sibling
+    sources:
+      - st-reviews-video-bellroy-lite-sacoche-3-5l
+      - pack-hacker-bellroy-lite-sacoche-3-5l
+    observed_on: []
+    from_build:
+      label: From a review of an earlier version
+    status: approved
+    source_notes:
+      - source: st-reviews-video-bellroy-lite-sacoche-3-5l
+        version: Earlier ripstop version in Arcade Gray
+        about: Bought. Compared with another small Bellroy bag. No time in the film was noted for the quoted words.
+      - source: pack-hacker-bellroy-lite-sacoche-3-5l
+        version: Earlier ripstop version in Copper
+        about: Two weeks of testing. Shop links earn the site money.
+    evidence:
+      status: supported
+      note: Both had the earlier ripstop version. Pack Hacker doesn't name a load and finds it bearable. The maker's photos
+        show the same narrow strap without padding today.
+      checked: '2027-01-02'
+      method: Exact wording matched against the research notes of 1 and 2 Jan 2027.
+  - id: bellroy-lite-sacoche-3-5l-con-2
+    kind: con
+    text: The unpadded main compartment gives a camera little cushioning.
+    voice: reviewers
+    support: two reviews, one with a camera inside
+    scope: design
+    basis: sibling
+    sources:
+      - st-reviews-video-bellroy-lite-sacoche-3-5l
+      - corystechtime-first-look-video-bellroy-lite-sacoche-3-5l
+    observed_on: []
+    from_build:
+      label: From a review of an earlier version
+    status: approved
+    source_notes:
+      - source: st-reviews-video-bellroy-lite-sacoche-3-5l
+        version: Earlier ripstop version in Arcade Gray
+        about: Bought. Compared with another small Bellroy bag. No time in the film was noted for the quoted words.
+      - source: corystechtime-first-look-video-bellroy-lite-sacoche-3-5l
+        version: Earlier ripstop version
+        about: Bought. A first look. No time in the film was noted for the quoted words.
+    evidence:
+      status: supported
+      note: Both had the earlier ripstop version; only ST Reviews put a camera in it. The maker's photos show no padding today.
+      checked: '2027-01-02'
+      method: Exact wording matched against the research notes of 1 and 2 Jan 2027.

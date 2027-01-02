@@ -1,0 +1,377 @@
+model:
+  id: bellroy-toiletry-kit-1-8l
+  brand: bellroy
+  label: Toiletry Kit 1.8L
+  family: Toiletry Kit
+  category: dopp-kit
+  carry_modes:
+    - hand
+  use:
+    - travel
+  build_class: structured
+  drawings:
+    - file: drawings/bellroy-toiletry-kit-1-8l/sketch/bellroy-toiletry-kit-1-8l-sketch-front.svg
+      kind: drawing
+      view: front
+      shows_variant: null
+      credit: Carry Journal
+      permission: own
+    - file: drawings/bellroy-toiletry-kit-1-8l/sketch/bellroy-toiletry-kit-1-8l-sketch-side.svg
+      kind: drawing
+      view: side
+      shows_variant: null
+      credit: Carry Journal
+      permission: own
+    - file: drawings/bellroy-toiletry-kit-1-8l/sketch/bellroy-toiletry-kit-1-8l-sketch-iso.svg
+      kind: drawing
+      view: three-quarter
+      shows_variant: null
+      credit: Carry Journal
+      permission: own
+    - file: drawings/bellroy-toiletry-kit-1-8l/sketch/bellroy-toiletry-kit-1-8l-sketch-open.svg
+      kind: drawing
+      view: open
+      label: Toothbrush sleeve
+      shows_variant: null
+      credit: Carry Journal
+      permission: own
+    - file: drawings/bellroy-toiletry-kit-1-8l/sketch/bellroy-toiletry-kit-1-8l-sketch-open-2.svg
+      kind: drawing
+      view: open
+      label: Mesh slip pockets
+      shows_variant: null
+      credit: Carry Journal
+      permission: own
+  photos: []
+  reviews: []
+  pitch:
+    text: The sides of this wash bag give as you pack it, and its flat base stands by the sink.
+    basis: ours
+    decided: '2027-01-02'
+    source: bellroy-toiletry-kit-1-8l
+variants:
+  - id: bellroy-toiletry-kit-1-8l-baida-nylon
+    name: Toiletry Kit 1.8L
+    short_name: Baida Nylon
+    page: bellroy-toiletry-kit-1-8l
+    link:
+      url: https://bellroy.com/products/toiletry-kit
+      kind: product-page
+      affiliate_url: null
+    fabric:
+      shell:
+        - baida-nylon
+      shell_as_written: Baida Nylon
+    volume_l: 1.8
+    weight_g: 107
+    dims_cm:
+      h: 13
+      w: 22
+      d: 7
+    as_written:
+      weight: 107 g
+      volume: 1.8 litres
+      dims: 130 × 220 × 70 mm (h × w × d)
+    units:
+      weight:
+        metric:
+          g: 107
+          from: maker
+        imperial:
+          lb: 0.24
+          shown: 3.8 oz
+          from: maker
+      dims:
+        metric:
+          cm:
+            - 13
+            - 22
+            - 7
+          from: maker
+        imperial:
+          in:
+            - 5.1
+            - 8.7
+            - 2.8
+          from: maker
+    price:
+      amount: 59
+      currency: USD
+      seller: bellroy
+    colourways:
+      - name: Black
+      - name: Clay
+    warranty: Bellroy covers faults in materials and workmanship for 3 years.
+    checks:
+      - date: '2027-01-01'
+        source: bellroy-toiletry-kit-1-8l
+        basis: page
+        method: Maker product page, US price, and the product record that page loads for style EDKA (grams, millimetres, fabric by colour); ounces and inches read on its US page, 2 Jan 2027
+        fields:
+          - name
+          - fabric.shell
+          - volume_l
+          - weight_g
+          - dims_cm
+          - price
+          - colourways
+          - warranty
+    card:
+      opens: null
+      laptop_access: null
+      laptop_fits: null
+      zips: []
+      max_load: null
+      hip_belt: null
+      load_lifters: null
+      frame_sheet: null
+      bottle_pockets: null
+      hidden_pocket: null
+      luggage_pass_through: null
+  - id: bellroy-toiletry-kit-1-8l-looma-weave
+    name: Toiletry Kit 1.8L
+    short_name: Looma Weave
+    page: bellroy-toiletry-kit-1-8l
+    link:
+      url: https://bellroy.com/products/toiletry-kit
+      kind: product-page
+      affiliate_url: null
+    fabric:
+      shell:
+        - bellroy-looma-weave
+      shell_as_written: Looma Weave
+    volume_l: 1.8
+    weight_g: 107
+    dims_cm:
+      h: 13
+      w: 22
+      d: 7
+    as_written:
+      weight: 107 g
+      volume: 1.8 litres
+      dims: 130 × 220 × 70 mm (h × w × d)
+    units:
+      weight:
+        metric:
+          g: 107
+          from: maker
+        imperial:
+          lb: 0.24
+          shown: 3.8 oz
+          from: maker
+      dims:
+        metric:
+          cm:
+            - 13
+            - 22
+            - 7
+          from: maker
+        imperial:
+          in:
+            - 5.1
+            - 8.7
+            - 2.8
+          from: maker
+    price:
+      amount: 59
+      currency: USD
+      seller: bellroy
+    colourways:
+      - name: Navy
+    warranty: Bellroy covers faults in materials and workmanship for 3 years.
+    checks:
+      - date: '2027-01-01'
+        source: bellroy-toiletry-kit-1-8l
+        basis: page
+        method: Maker product page, US price, and the product record that page loads for style EDKA (grams, millimetres, fabric by colour); ounces and inches read on its US page, 2 Jan 2027
+        fields:
+          - name
+          - fabric.shell
+          - volume_l
+          - weight_g
+          - dims_cm
+          - price
+          - colourways
+          - warranty
+    card:
+      opens: null
+      laptop_access: null
+      laptop_fits: null
+      zips: []
+      max_load: null
+      hip_belt: null
+      load_lifters: null
+      frame_sheet: null
+      bottle_pockets: null
+      hidden_pocket: null
+      luggage_pass_through: null
+  - id: bellroy-toiletry-kit-1-8l-ribba-weave
+    name: Toiletry Kit 1.8L
+    short_name: Ribba Weave
+    page: bellroy-toiletry-kit-1-8l
+    link:
+      url: https://bellroy.com/products/toiletry-kit
+      kind: product-page
+      affiliate_url: null
+    fabric:
+      shell:
+        - bellroy-ribba-weave
+      shell_as_written: Ribba Weave
+    volume_l: 1.8
+    weight_g: 107
+    dims_cm:
+      h: 13
+      w: 22
+      d: 7
+    as_written:
+      weight: 107 g
+      volume: 1.8 litres
+      dims: 130 × 220 × 70 mm (h × w × d)
+    units:
+      weight:
+        metric:
+          g: 107
+          from: maker
+        imperial:
+          lb: 0.24
+          shown: 3.8 oz
+          from: maker
+      dims:
+        metric:
+          cm:
+            - 13
+            - 22
+            - 7
+          from: maker
+        imperial:
+          in:
+            - 5.1
+            - 8.7
+            - 2.8
+          from: maker
+    price:
+      amount: 59
+      currency: USD
+      seller: bellroy
+    colourways:
+      - name: Slate
+    warranty: Bellroy covers faults in materials and workmanship for 3 years.
+    checks:
+      - date: '2027-01-01'
+        source: bellroy-toiletry-kit-1-8l
+        basis: page
+        method: Maker product page, US price, and the product record that page loads for style EDKA (grams, millimetres, fabric by colour); ounces and inches read on its US page, 2 Jan 2027
+        fields:
+          - name
+          - fabric.shell
+          - volume_l
+          - weight_g
+          - dims_cm
+          - price
+          - colourways
+          - warranty
+    card:
+      opens: null
+      laptop_access: null
+      laptop_fits: null
+      zips: []
+      max_load: null
+      hip_belt: null
+      load_lifters: null
+      frame_sheet: null
+      bottle_pockets: null
+      hidden_pocket: null
+      luggage_pass_through: null
+features:
+  - id: bellroy-toiletry-kit-1-8l-feature-1
+    text: The water-resistant lining is made to wipe clean easily.
+    scope: design
+    status: approved
+    sources:
+      - bellroy-toiletry-kit-1-8l
+    applies_to:
+      - bellroy-toiletry-kit-1-8l-baida-nylon
+      - bellroy-toiletry-kit-1-8l-looma-weave
+      - bellroy-toiletry-kit-1-8l-ribba-weave
+  - id: bellroy-toiletry-kit-1-8l-feature-2
+    text: A loop at each end makes it easy to carry.
+    scope: design
+    status: approved
+    sources:
+      - bellroy-toiletry-kit-1-8l
+    applies_to:
+      - bellroy-toiletry-kit-1-8l-baida-nylon
+      - bellroy-toiletry-kit-1-8l-looma-weave
+      - bellroy-toiletry-kit-1-8l-ribba-weave
+claims:
+  - id: bellroy-toiletry-kit-1-8l-pro-1
+    kind: pro
+    text: The magnetic sleeve keeps a toothbrush apart from everything else.
+    voice: reviewers
+    support: two reviews
+    scope: design
+    basis: review
+    sources:
+      - pack-hacker-bellroy-toiletry-kit-1-8l
+      - always-wander-bellroy-toiletry-kit-1-8l
+    observed_on:
+      - bellroy-toiletry-kit-1-8l-baida-nylon
+    status: approved
+    source_notes:
+      - source: pack-hacker-bellroy-toiletry-kit-1-8l
+        version: Earlier version in Black, listed there as 2.4 L
+        about: Two weeks of testing, with a trip abroad. Shop links earn the site money.
+      - source: always-wander-bellroy-toiletry-kit-1-8l
+        version: Standard size in Bronze, Baida Nylon; a sample from Bellroy
+        about: Used over a month of travel. Not paid.
+    evidence:
+      status: supported
+      note: Always Wander had the standard size. Pack Hacker had an earlier one. The maker's photos show the same sleeve today.
+      checked: '2027-01-02'
+      method: Exact wording matched against the research notes of 1 and 2 Jan 2027.
+  - id: bellroy-toiletry-kit-1-8l-pro-2
+    kind: pro
+    text: The flat base has room for a wide jar.
+    voice: reviewers
+    support: one review
+    scope: design
+    basis: review
+    sources:
+      - always-wander-bellroy-toiletry-kit-1-8l
+    observed_on:
+      - bellroy-toiletry-kit-1-8l-baida-nylon
+    status: approved
+    source_notes:
+      - source: always-wander-bellroy-toiletry-kit-1-8l
+        version: Standard size in Bronze, Baida Nylon; a sample from Bellroy
+        about: Used over a month of travel. Not paid.
+    evidence:
+      status: supported
+      note: The maker's photos show a wide jar in today's kit.
+      checked: '2027-01-02'
+      method: Exact wording matched against the research notes of 1 and 2 Jan 2027.
+  - id: bellroy-toiletry-kit-1-8l-con-1
+    kind: con
+    text: There are only a few pockets, so bottles and tubes share one open space.
+    voice: reviewers
+    support: two reviews
+    scope: design
+    basis: review
+    sources:
+      - pack-hacker-bellroy-toiletry-kit-1-8l
+      - nitpacker-video-toiletry-bag-guide
+    observed_on:
+      - bellroy-toiletry-kit-1-8l-ribba-weave
+    status: approved
+    source_notes:
+      - source: pack-hacker-bellroy-toiletry-kit-1-8l
+        version: Earlier version in Black, listed there as 2.4 L
+        about: Two weeks of testing, with a trip abroad. Shop links earn the site money.
+      - source: nitpacker-video-toiletry-bag-guide
+        version: Today's standard size in Ribba Weave
+        about: Compared with other wash bags.
+    evidence:
+      status: supported
+      note: nitpacker had today's standard size. Pack Hacker had an earlier one, with the same pockets.
+      checked: '2027-01-02'
+      method: Exact wording matched against the research notes of 1 and 2 Jan 2027.

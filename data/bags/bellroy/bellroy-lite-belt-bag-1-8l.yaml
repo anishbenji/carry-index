@@ -1,0 +1,356 @@
+model:
+  id: bellroy-lite-belt-bag-1-8l
+  brand: bellroy
+  label: Lite Belt Bag 1.8L
+  family: Lite
+  category: hip-pack
+  sub_styles:
+    - waist-pack
+  carry_modes:
+    - waist
+    - shoulder
+  use:
+    - edc
+    - travel
+  build_class: ultralight
+  drawings:
+    - file: drawings/bellroy-lite-belt-bag-1-8l/sketch/bellroy-lite-belt-bag-1-8l-sketch-front.svg
+      kind: drawing
+      view: front
+      shows_variant: null
+      credit: Carry Journal
+      permission: own
+    - file: drawings/bellroy-lite-belt-bag-1-8l/sketch/bellroy-lite-belt-bag-1-8l-sketch-iso.svg
+      kind: drawing
+      view: three-quarter
+      shows_variant: null
+      credit: Carry Journal
+      permission: own
+    - file: drawings/bellroy-lite-belt-bag-1-8l/sketch/bellroy-lite-belt-bag-1-8l-sketch-back.svg
+      kind: drawing
+      view: back
+      shows_variant: null
+      credit: Carry Journal
+      permission: own
+    - file: drawings/bellroy-lite-belt-bag-1-8l/sketch/bellroy-lite-belt-bag-1-8l-sketch-open.svg
+      kind: drawing
+      view: open
+      label: Mesh phone sleeve
+      shows_variant: null
+      credit: Carry Journal
+      permission: own
+  photos: []
+  reviews: []
+  pitch:
+    text: Wear this belt bag on your hips, across your body or over a shoulder, with your phone zipped in behind.
+    basis: ours
+    decided: '2027-01-02'
+    source: bellroy-lite-belt-bag-1-8l
+variants:
+  - id: bellroy-lite-belt-bag-1-8l-dura-lite-nylon
+    name: Lite Belt Bag 1.8L
+    short_name: Dura Lite Nylon
+    page: bellroy-lite-belt-bag-1-8l
+    link:
+      url: https://bellroy.com/products/lite-belt-bag
+      kind: product-page
+      affiliate_url: null
+    fabric:
+      shell:
+        - dura-lite-nylon
+      shell_as_written: Dura Lite Nylon
+    volume_l: 1.8
+    weight_g: 122
+    dims_cm:
+      h: 15
+      w: 22
+      d: 5
+    as_written:
+      weight: 121.9 g
+      volume: 1.8 litres
+      dims: 150 × 220 × 50 mm (h × w × d)
+    units:
+      weight:
+        metric:
+          g: 122
+          from: maker
+        imperial:
+          lb: 0.27
+          shown: 4.3 oz
+          from: maker
+      dims:
+        metric:
+          cm:
+            - 15
+            - 22
+            - 5
+          from: maker
+        imperial:
+          in:
+            - 5.9
+            - 8.7
+            - 2.0
+          from: maker
+    price:
+      amount: 49
+      currency: USD
+      seller: bellroy
+    colourways:
+      - name: Ash
+      - name: Black
+      - name: Clay
+      - name: River Rock
+      - name: Spruce
+    warranty: Bellroy covers faults in materials and workmanship for 6 years.
+    checks:
+      - date: '2027-01-01'
+        source: bellroy-lite-belt-bag-1-8l
+        basis: page
+        method: Maker product page, US price, and the product record that page loads for style BLHA (grams, millimetres, fabric by colour); ounces and inches read on its US page, 2 Jan 2027
+        fields:
+          - name
+          - fabric.shell
+          - volume_l
+          - weight_g
+          - dims_cm
+          - price
+          - colourways
+          - warranty
+        note: The maker gives 121.9 g; stored as whole grams.
+    card:
+      opens: null
+      laptop_access: null
+      laptop_fits: null
+      zips: []
+      max_load: null
+      hip_belt: null
+      load_lifters: null
+      frame_sheet: null
+      bottle_pockets: null
+      hidden_pocket:
+        value: true
+        basis: page
+        source: bellroy-lite-belt-bag-1-8l
+        read: '2027-01-01'
+        quote: The back zip pocket sits hidden against your body
+      luggage_pass_through: null
+  - id: bellroy-lite-belt-bag-1-8l-dura-lite-ripstop
+    name: Lite Belt Bag 1.8L
+    short_name: Dura Lite Ripstop
+    page: bellroy-lite-belt-bag-1-8l
+    link:
+      url: https://bellroy.com/products/lite-belt-bag
+      kind: product-page
+      affiliate_url: null
+    fabric:
+      shell:
+        - dura-lite-ripstop
+      shell_as_written: Dura Lite Ripstop
+    volume_l: 1.8
+    weight_g: 122
+    dims_cm:
+      h: 15
+      w: 22
+      d: 5
+    as_written:
+      weight: 121.9 g
+      volume: 1.8 litres
+      dims: 150 × 220 × 50 mm (h × w × d)
+    units:
+      weight:
+        metric:
+          g: 122
+          from: maker
+        imperial:
+          lb: 0.27
+          shown: 4.3 oz
+          from: maker
+      dims:
+        metric:
+          cm:
+            - 15
+            - 22
+            - 5
+          from: maker
+        imperial:
+          in:
+            - 5.9
+            - 8.7
+            - 2.0
+          from: maker
+    price:
+      amount: 49
+      currency: USD
+      seller: bellroy
+    colourways:
+      - name: Fog
+    warranty: Bellroy covers faults in materials and workmanship for 6 years.
+    checks:
+      - date: '2027-01-01'
+        source: bellroy-lite-belt-bag-1-8l
+        basis: page
+        method: Maker product page, US price, and the product record that page loads for style BLHA (grams, millimetres, fabric by colour); ounces and inches read on its US page, 2 Jan 2027
+        fields:
+          - name
+          - fabric.shell
+          - volume_l
+          - weight_g
+          - dims_cm
+          - price
+          - colourways
+          - warranty
+        note: The maker gives 121.9 g; stored as whole grams.
+    card:
+      opens: null
+      laptop_access: null
+      laptop_fits: null
+      zips: []
+      max_load: null
+      hip_belt: null
+      load_lifters: null
+      frame_sheet: null
+      bottle_pockets: null
+      hidden_pocket:
+        value: true
+        basis: page
+        source: bellroy-lite-belt-bag-1-8l
+        read: '2027-01-01'
+        quote: The back zip pocket sits hidden against your body
+      luggage_pass_through: null
+features:
+  - id: bellroy-lite-belt-bag-1-8l-feature-1
+    text: The adjustable strap closes with a magnetic clasp beside the pouch.
+    scope: design
+    status: approved
+    sources:
+      - bellroy-lite-belt-bag-1-8l
+    applies_to:
+      - bellroy-lite-belt-bag-1-8l-dura-lite-nylon
+      - bellroy-lite-belt-bag-1-8l-dura-lite-ripstop
+  - id: bellroy-lite-belt-bag-1-8l-feature-2
+    text: Inside are a stretch mesh phone sleeve and a slip pocket for an AirTag.
+    scope: design
+    status: approved
+    sources:
+      - bellroy-lite-belt-bag-1-8l
+    applies_to:
+      - bellroy-lite-belt-bag-1-8l-dura-lite-nylon
+      - bellroy-lite-belt-bag-1-8l-dura-lite-ripstop
+claims:
+  - id: bellroy-lite-belt-bag-1-8l-pro-1
+    kind: pro
+    text: The magnetic clasp is easy to use.
+    voice: reviewers
+    support: two reviews and one owner review
+    scope: design
+    basis: sibling
+    sources:
+      - pack-hacker-bellroy-lite-belt-bag-1-8l
+      - everyday-gear-video-bellroy-lite-belt-bag-1-8l
+      - mukama-owners-bellroy-lite-belt-bag-1-8l
+    observed_on: []
+    from_build:
+      label: Also from a review of a colour no longer sold
+    status: approved
+    source_notes:
+      - source: pack-hacker-bellroy-lite-belt-bag-1-8l
+        version: Arcade Grey, Dura Lite Ripstop
+        about: Two weeks of testing. Shop links earn the site money.
+      - source: everyday-gear-video-bellroy-lite-belt-bag-1-8l
+        version: Fabric not stated
+        about: A film comparing three Bellroy bags. Bought or sample not stated. No time in the film was noted for the quoted
+          words. Shop links earn the site money.
+      - source: mukama-owners-bellroy-lite-belt-bag-1-8l
+        version: Fabric not stated
+        about: A buyer's review of 21 Dec 2025.
+    evidence:
+      status: supported
+      note: Pack Hacker had a ripstop colour no longer sold; the film and the buyer don't name the fabric. Everyday Gear adds
+        that a twist can undo it, though it never came apart.
+      checked: '2027-01-02'
+      method: Exact wording matched against the research notes of 1 and 2 Jan 2027.
+  - id: bellroy-lite-belt-bag-1-8l-pro-2
+    kind: pro
+    text: There's room for a phone, wallet, keys and earbuds.
+    voice: reviewers
+    support: one video review
+    scope: design
+    basis: review
+    sources:
+      - benny-wee-video-bellroy-lite-belt-bag-1-8l
+    observed_on: []
+    status: approved
+    source_notes:
+      - source: benny-wee-video-bellroy-lite-belt-bag-1-8l
+        version: Fabric not stated
+        about: A film of 14 Apr 2025, showing each thing carried (0:55 to 4:07). Bought or sample not stated.
+    evidence:
+      status: supported
+      note: 'The film shows a wallet at 0:55, Sony WF-1000XM5 earbuds at 1:10, a Samsung S24 Ultra at 1:50, car keys at 3:59
+        and home keys at 4:07. At 6:22: “Not very big, but more than enough to hold everything that I need”. It doesn''t name
+        the fabric.'
+      checked: '2027-01-02'
+      method: Exact wording matched against the research notes of 1 and 2 Jan 2027.
+  - id: bellroy-lite-belt-bag-1-8l-con-1
+    kind: con
+    text: The opening is small, so it's hard to see everything inside.
+    voice: reviewers
+    support: one video review
+    scope: design
+    basis: review
+    sources:
+      - everyday-gear-video-bellroy-lite-belt-bag-1-8l
+    observed_on: []
+    status: approved
+    source_notes:
+      - source: everyday-gear-video-bellroy-lite-belt-bag-1-8l
+        version: Fabric not stated
+        about: A film comparing three Bellroy bags. Bought or sample not stated. No time in the film was noted for the quoted
+          words. Shop links earn the site money.
+    evidence:
+      status: supported
+      note: The film doesn't name the fabric. The maker's photos show the same short zip today.
+      checked: '2027-01-02'
+      method: Exact wording matched against the research notes of 1 and 2 Jan 2027.
+  - id: bellroy-lite-belt-bag-1-8l-con-2
+    kind: con
+    text: Packed full, it can rub a little on the shoulder.
+    voice: owners
+    support: one owner review
+    scope: design
+    basis: owner-reports
+    sources:
+      - mukama-owners-bellroy-lite-belt-bag-1-8l
+    observed_on: []
+    status: approved
+    source_notes:
+      - source: mukama-owners-bellroy-lite-belt-bag-1-8l
+        version: Fabric not stated
+        about: A buyer's review of 21 Dec 2025.
+    evidence:
+      status: supported
+      note: One buyer, who gave it four stars and still uses it.
+      checked: '2027-01-02'
+      method: Exact wording matched against the research notes of 1 and 2 Jan 2027.
+  - id: bellroy-lite-belt-bag-1-8l-con-3
+    kind: con
+    text: The key leash can tangle under other things.
+    voice: reviewers
+    support: one review
+    scope: design
+    basis: sibling
+    sources:
+      - pack-hacker-bellroy-lite-belt-bag-1-8l
+    observed_on: []
+    from_build:
+      label: From a review of a colour no longer sold
+    status: approved
+    source_notes:
+      - source: pack-hacker-bellroy-lite-belt-bag-1-8l
+        version: Arcade Grey, Dura Lite Ripstop
+        about: Two weeks of testing. Shop links earn the site money.
+    evidence:
+      status: supported
+      note: The maker's photos show the same kind of loose cord leash today.
+      checked: '2027-01-02'
+      method: Exact wording matched against the research notes of 1 and 2 Jan 2027.
