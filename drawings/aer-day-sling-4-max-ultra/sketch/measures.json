@@ -1,4 +1,5 @@
 {
+  "product": "Day Sling",
   "front": { "of": "b5fb308a", "top": 61, "bottom": 644, "middle": 456, "left": 22, "right": 880 },
   "side": { "of": "cc232776", "top": 51, "bottom": 642, "middle": 189 },
   "back": { "of": "ce11f1b3", "top": 58, "bottom": 643, "middle": 555 }

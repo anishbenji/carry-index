@@ -150,7 +150,10 @@ drawn 192 px long on lists.
 | Large | 40 to 60 cm | 10 cm or 4 in |
 | Extra large | over 60, up to 80 cm | 10 cm or 4 in |
 
-- Sizes of one product share the largest one's class (`DRAWING_FAMILIES`). The owner may choose another (`class`).
+- Sizes of one product share the largest one's class. Where their own sizes would put them in different classes, each has the same
+  `"product": "Example Duffel"` in the `measures.json` of its own set, and the build works out the class from their published sizes. The build stops on
+  a product that only one bag of its maker has, as a misspelt one would, and a test stops on sizes left without one. The owner may choose
+  another class instead (`class`).
 - A bag that expands uses the size its page opens on. Its larger size is drawn at the same scale, on its own page
   only.
 - The angled view's longest side is as long as the front's. Where straps or handles stand differently in the two views, the
@@ -160,8 +163,8 @@ drawn 192 px long on lists.
   sets its class, scale and height line; the specs keep the published size.
 - **A choice is in the `measures.json` of the bag's own set,** the one all its versions and its larger size follow: `"chosen": { "class": 400, "reason": "…" }`,
   or `length` in millimetres instead of `class`. It has one of the two, always with the reason. A state's set has only its own `length`. The build
-  stops on a choice anywhere else, one for a bag that publishes no size, a state without one, and a `class` on a bag in
-  `DRAWING_FAMILIES`. [Who may merge one](deploy.md#who-merges-what).
+  stops on a choice anywhere else, one for a bag that publishes no size, a state without one, and a `class` on a bag
+  with a `product`. [Who may merge one](deploy.md#who-merges-what).
 - A bag's own page draws it up to 1.4 times larger. A list uses one zoom for every bag, smaller only on phones under 390 px
   wide. Under 900 px the views stand in one row that scrolls sideways.
 - The build stops on a view wider than 305 px on a list. On a bag's own page it draws all the views at scale

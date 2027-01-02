@@ -1,4 +1,5 @@
 {
+  "product": "CIVIC Access Sling",
   "none": ["side"],
   "front": { "of": "bc0c01c3", "top": 12, "bottom": 484, "middle": 716, "left": 104, "right": 1329 },
   "back": { "of": "4c20f43c", "top": 10, "bottom": 470, "middle": 698 }

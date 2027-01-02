@@ -1,4 +1,5 @@
 {
+  "product": "Bravo Brief",
   "none": ["side"],
   "front": { "of": "a9d5fb50", "top": 199, "bottom": 690, "middle": 429, "left": 66, "right": 797 },
   "back": { "of": "621b612a", "top": 194, "bottom": 697, "middle": 400 }

@@ -1,4 +1,5 @@
 {
+  "product": "Flow Satchel",
   "none": ["side"],
   "front": { "of": "f1a4463a", "top": 392, "bottom": 660, "middle": 228, "left": 61, "right": 394 },
   "back": { "of": "c06e88d0", "top": 175.6, "bottom": 660.3, "middle": 393 }

@@ -1,5 +1,4 @@
 import type { DrawingMeasures } from "@cj/schema";
-import { DRAWING_FAMILIES } from "./drawing-decisions.ts";
 
 /** Required unless the set's `measures.json` leaves one out on purpose (`none`). */
 export const VIEWS = ["front", "side"] as const;
@@ -88,18 +87,24 @@ export function sizeClass(mm: number): DrawingClass {
   return limit;
 }
 
-/** The one class every version of a bag is drawn in, or none when it publishes no size. `chosen` is its own set's. */
-export function drawingClass(
-  slug: string,
-  sizes: readonly ({ height: number; width: number } | null)[],
-  chosen?: DrawingMeasures["chosen"],
-): DrawingClass | undefined {
-  const family = DRAWING_FAMILIES.find(({ bags }) => bags.includes(slug));
-  if (family && chosen?.class) throw new Error(`${slug} has a class in its measures.json and in DRAWING_FAMILIES`);
-  const sides = sizes.flatMap((size) => (size ? [chosen?.length ?? size.height, size.width] : []));
-  if (!sides.length) return undefined;
-  const own = sizeClass(Math.max(...sides));
-  return chosen?.class ?? family?.limit ?? own;
+/** What sets a bag's class: the size of each of its versions, and what the owner chose in its own set. */
+export interface SizedBag {
+  sizes: readonly ({ height: number; width: number } | null)[];
+  chosen?: DrawingMeasures["chosen"];
+}
+
+const longestSide = ({ sizes, chosen }: SizedBag): number =>
+  Math.max(0, ...sizes.flatMap((size) => (size ? [chosen?.length ?? size.height, size.width] : [])));
+
+/**
+ * The one class every version of a bag is drawn in, or none when it publishes no size: that of the largest of its
+ * `product`'s sizes, where it is one of several that would fall in different classes.
+ */
+export function drawingClass(bag: SizedBag, product: readonly SizedBag[] = []): DrawingClass | undefined {
+  const own = longestSide(bag);
+  if (!own) return undefined;
+  const shared = sizeClass(Math.max(own, ...product.map(longestSide)));
+  return bag.chosen?.class ?? shared;
 }
 
 /**
