@@ -182,15 +182,15 @@ export function routeBudgetRows(
 export const LIVE_REQUEST_TIMEOUT_MS = 6000;
 
 /**
- * How many live requests run at once. LIVE_FRESH_WINDOW_MS plus ceil(page rows / this) x the request limit must stay
- * inside the workflow step's own limit, or a slow site gets the step killed before it names a page (a test holds
- * this).
+ * How many live requests run at once. With one round as ceil(page rows / this) x the request limit, the longer of two
+ * rounds and LIVE_FRESH_WINDOW_MS plus a round must stay inside the workflow step's own limit, or a slow site gets the
+ * step killed before it names a page (a test holds this).
  */
 export const LIVE_CONCURRENCY = 96;
 
 /**
- * How long, from the first request, a page that is not yet the deployed build is asked for again. A new round of
- * requests starts only inside this window.
+ * How long, from the first request, an edge location may go on serving the previous build. A new round of requests starts
+ * only inside this window, but for the one second chance a slow first round leaves owing (`evaluateLiveSizes`).
  */
 export const LIVE_FRESH_WINDOW_MS = 90_000;
 
@@ -222,8 +222,11 @@ export const liveClock: LiveClock = {
     }),
 };
 
-/** A target's verdict: final, or `stale` (why there is no reply from the deployed build) when it is worth asking again. */
-type Verdict = { ok: boolean; line: string } | { stale: string };
+/**
+ * A target's verdict: final, or `stale` (why there is no reply from the deployed build) when it is worth asking again.
+ * `late` is a reply that did not finish in time, which shows nothing about which build the edge holds.
+ */
+type Verdict = { ok: boolean; line: string } | { stale: string; late?: true };
 
 const where = ({ path, encoding }: LiveTarget): string => `live size: ${path} ${encoding}`;
 
@@ -240,7 +243,7 @@ async function checkTarget(target: LiveTarget, origin: string, fetch: RawFetch):
     reply = await fetch(`${origin}${path}`, encoding);
   } catch (error) {
     const cause = error instanceof IncompleteResponseError ? error.cause : error;
-    if (cause instanceof LateReplyError) return { stale: cause.message };
+    if (cause instanceof LateReplyError) return { stale: cause.message, late: true };
     return failed(target, `request failed: ${error instanceof Error ? error.message : String(error)}`);
   }
   const expected = target.status ?? 200;
@@ -265,7 +268,10 @@ async function checkTarget(target: LiveTarget, origin: string, fetch: RawFetch):
 /**
  * Fetches every page of the built site at `siteDir` from `origin`, `LIVE_CONCURRENCY` at a time, and holds each to its
  * budget. Pages that are not yet the deployed build, or whose reply timed out, are asked for again, round after round, until
- * `LIVE_FRESH_WINDOW_MS` is spent; then they fail. Every target is checked even after one fails, so a red run lists
+ * `LIVE_FRESH_WINDOW_MS` is spent; then they fail. On a large site a slow first round can outlast that window by itself,
+ * so one more round then asks again for what its single request could not settle: a page asked for inside the window,
+ * whose edge had not had its full time, and a reply that timed out. An old copy served after the window fails at once.
+ * Every target is checked even after one fails, so a red run lists
  * every page that is over or broken. Lines come in row order, and `onLine` hears each as soon as it and every line
  * before it are known, so a run that is killed part-way still shows the pages it reached. Fails without fetching
  * anything when the rows do not cover the built pages.
@@ -296,28 +302,31 @@ export async function evaluateLiveSizes(
   };
   const start = clock.now();
   let pending = [...targets.entries()];
-  while (pending.length > 0) {
-    const stale: { index: number; target: LiveTarget; why: string }[] = [];
+  for (let round = 1; pending.length > 0; round += 1) {
+    const stale: { index: number; target: LiveTarget; why: string; unsettled: boolean }[] = [];
     // One iterator shared by every worker, so each target is taken once a round.
     const queue = pending.values();
     const worker = async (): Promise<void> => {
       for (const [index, target] of queue) {
+        const inWindow = clock.now() - start < LIVE_FRESH_WINDOW_MS;
         const verdict = await checkTarget(target, origin, fetch);
-        if ("stale" in verdict) stale.push({ index, target, why: verdict.stale });
-        else record(index, verdict);
+        if ("stale" in verdict) {
+          stale.push({ index, target, why: verdict.stale, unsettled: inWindow || verdict.late === true });
+        } else record(index, verdict);
       }
     };
     await Promise.all(Array.from({ length: LIVE_CONCURRENCY }, worker));
     stale.sort((a, b) => a.index - b.index);
-    if (stale.length > 0 && clock.now() - start + LIVE_RETRY_DELAY_MS >= LIVE_FRESH_WINDOW_MS) {
-      const window = `${LIVE_FRESH_WINDOW_MS / 1000} s`;
-      for (const { index, target, why } of stale) {
-        record(index, failed(target, `not the deployed build after ${window}: ${why}`));
-      }
-      break;
+    const closed = clock.now() - start + LIVE_RETRY_DELAY_MS >= LIVE_FRESH_WINDOW_MS;
+    const window = `${LIVE_FRESH_WINDOW_MS / 1000} s`;
+    const again: [number, LiveTarget][] = [];
+    for (const { index, target, why, unsettled } of stale) {
+      if (!closed || (round === 1 && unsettled)) again.push([index, target]);
+      else record(index, failed(target, `not the deployed build after ${window}: ${why}`));
     }
-    if (stale.length > 0) await clock.sleep(LIVE_RETRY_DELAY_MS);
-    pending = stale.map(({ index, target }) => [index, target]);
+    // No pause once the window has closed: the round that outlasted it was pause enough.
+    if (again.length > 0 && !closed) await clock.sleep(LIVE_RETRY_DELAY_MS);
+    pending = again;
   }
   return { ok, lines };
 }
