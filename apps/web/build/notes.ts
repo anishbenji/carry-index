@@ -38,8 +38,8 @@ import type { PageSpec } from "./site.ts";
 
 /**
  * The fabric notes: one article per sheet in `content/materials/articles/<id>.md` (the prose, ported from the mock's
- * `materials/v1` pages), and its research note in `content/materials/<id>.md`, which holds the numbered sources the
- * article cites as `[^n]`, the series credit and the date. Only these files are read, by name: `factcheck/` and
+ * `materials/v1` pages), and its research note in `content/materials/<id>.md`, which holds the article's sources,
+ * the series credit and the date. Only these files are read, by name: `factcheck/` and
  * `research/` never reach the site.
  */
 
@@ -82,8 +82,28 @@ const headingText = (block: Block): string | undefined =>
 
 export interface ResearchNote {
   sources: Inline[][];
+  sourceKeys?: ReadonlyMap<string, number>;
   credit?: Inline[] | undefined;
   written: string;
+}
+
+const SOURCE_KEY = /^(?=.{1,80}$)[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/;
+
+function makerSources(path: string, items: Inline[][]): Pick<ResearchNote, "sources" | "sourceKeys"> {
+  const sourceKeys = new Map<string, number>();
+  const sources = items.map(([key, gap, ...rest], i) => {
+    const number = i + 1;
+    if (key?.kind !== "code" || !SOURCE_KEY.test(key.text)) throw new Error(`${path}: source ${number} needs a key`);
+    if (sourceKeys.has(key.text)) throw new Error(`${path}: duplicate source key at source ${number}`);
+    sourceKeys.set(key.text, number);
+    if (gap?.kind !== "text" || !gap.text.startsWith(" ")) {
+      throw new Error(`${path}: source ${number} needs text after its key`);
+    }
+    const text = gap.text.trimStart();
+    if (!text && rest.length === 0) throw new Error(`${path}: source ${number} needs text after its key`);
+    return markCitedTitles(text ? [{ kind: "text", text }, ...rest] : rest);
+  });
+  return { sources, sourceKeys };
 }
 
 /** A label whose whole text is wrapped in one matching pair of quotes (no unquoted text beside or between quotes). */
@@ -151,16 +171,22 @@ export function markCitedTitles(content: readonly Inline[]): Inline[] {
 const SERIES_CREDIT = /^Thanks to u\/strandedvariable for the r\/ManyBaggers series\b/;
 
 /**
- * The parts of a research note the site shows: its numbered "Sources" list, its series credit paragraph ("Thanks to
+ * The parts of a research note the site shows: its "Sources" list, its series credit paragraph ("Thanks to
  * u/strandedvariable for the r/ManyBaggers series ...") and the date on its `Page:` line. Throws when any is missing;
- * a page that belongs to an article (`credited` false) needs no credit of its own, as the article carries it.
+ * a maker note needs no credit of its own, as its parent article carries it.
  */
-export function noteFromMarkdown(path: string, source: string, credited = true): ResearchNote {
+export function noteFromMarkdown(
+  path: string,
+  source: string,
+  credited = true,
+  format: "numbered" | "keyed" = "numbered",
+): ResearchNote {
   const blocks = parseMarkdown(source);
   const at = blocks.findIndex((b) => headingText(b)?.startsWith("Sources") === true);
   const list = blocks[at + 1];
-  if (at === -1 || list?.kind !== "list" || !list.ordered || list.start !== 1) {
-    throw new Error(`${path}: no numbered Sources list`);
+  const keyed = format === "keyed";
+  if (at === -1 || list?.kind !== "list" || list.ordered === keyed || list.start !== 1) {
+    throw new Error(`${path}: no ${format} Sources list`);
   }
   const credit = blocks.find((b) => b.kind === "paragraph" && SERIES_CREDIT.test(inlineText(b.content)));
   if (credited && credit?.kind !== "paragraph") throw new Error(`${path}: the research note has no series credit`);
@@ -173,8 +199,18 @@ export function noteFromMarkdown(path: string, source: string, credited = true):
   } catch {
     throw new Error(`${path}: the research note's written date is not a real day (${written})`);
   }
+  let items = list.items;
+  if (keyed) {
+    const sections = [items];
+    for (const block of blocks.slice(at + 2)) {
+      if (block.kind === "heading") break;
+      if (block.kind !== "list" || block.ordered) throw new Error(`${path}: the Sources section needs keyed bullets`);
+      sections.push(block.items);
+    }
+    items = sections.flat();
+  }
   return {
-    sources: list.items.map(markCitedTitles),
+    ...(keyed ? makerSources(path, items) : { sources: items.map(markCitedTitles) }),
     credit: credit?.kind === "paragraph" ? credit.content : undefined,
     written,
   };
@@ -217,7 +253,13 @@ const RESERVED_ID = /^(?:main|fabric-bags|sources|src-\d+)$/;
  */
 export function articleFromMarkdown(sheet: Sheet, source: string, note: ResearchNote): Article {
   const where = `${sheet.path}`;
-  const blocks = parseMarkdown(source);
+  const { sourceKeys } = note;
+  const blocks = parseMarkdown(source, sourceKeys);
+  const plainText = (content: Inline[]): string => {
+    if (sourceKeys && [...inlines(content)].some((inline) => inline.kind === "refs"))
+      throw new Error(`${where}: a title, subtitle or at-a-glance term cannot cite a source`);
+    return inlineText(content);
+  };
   const [title, subtitle, lede, maybeGlance] = blocks;
   if (title?.kind !== "heading" || title.level !== 1) throw new Error(`${where}: an article starts with # Title`);
   if (subtitle?.kind !== "paragraph" || lede?.kind !== "paragraph") {
@@ -226,7 +268,7 @@ export function articleFromMarkdown(sheet: Sheet, source: string, note: Research
   const hasGlance = maybeGlance?.kind === "list" && !maybeGlance.ordered;
   const glance = (hasGlance ? maybeGlance.items : []).map((item) => {
     const [term, ...rest] = item;
-    const text = term?.kind === "strong" ? inlineText(term.content) : "";
+    const text = term?.kind === "strong" ? plainText(term.content) : "";
     if (!text.endsWith(":")) throw new Error(`${where}: an at-a-glance item must start with a bold term and colon`);
     const [first, ...others] = rest;
     const value = first?.kind === "text" ? [{ ...first, text: first.text.trimStart() }, ...others] : rest;
@@ -248,8 +290,8 @@ export function articleFromMarkdown(sheet: Sheet, source: string, note: Research
   }
   const article: Article = {
     sheet,
-    title: inlineText(title.content),
-    subtitle: inlineText(subtitle.content),
+    title: plainText(title.content),
+    subtitle: plainText(subtitle.content),
     lede: lede.content,
     glance,
     toc,
@@ -259,14 +301,16 @@ export function articleFromMarkdown(sheet: Sheet, source: string, note: Research
     credit: note.credit,
     updated: note.written,
   };
-  for (const content of articleInlines(article)) {
-    for (const inline of inlines(content)) {
-      if (inline.kind !== "refs") continue;
-      for (const n of inline.numbers) {
-        if (n > note.sources.length)
-          throw new Error(`${where}: cites source ${n}, but the note lists ${note.sources.length}`);
-      }
+  const cited = citedIn(article);
+  if (sourceKeys) {
+    const used = new Set(cited);
+    for (const number of sourceKeys.values()) {
+      if (!used.has(number)) throw new Error(`${where}: unused source key at source ${number}`);
     }
+  } else {
+    const missing = cited.find((n) => n > note.sources.length);
+    if (missing !== undefined)
+      throw new Error(`${where}: cites source ${missing}, but the note lists ${note.sources.length}`);
   }
   return article;
 }
@@ -412,7 +456,8 @@ export function loadContent(dir: string, root: string = dir): LoadedContent {
     const noteText = read(`${sheet.id}.md`);
     let note: ResearchNote;
     try {
-      note = noteFromMarkdown(sheet.path, noteText, sheet.parent === undefined);
+      const makerNote = sheet.parent !== undefined;
+      note = noteFromMarkdown(sheet.path, noteText, !makerNote, makerNote ? "keyed" : "numbered");
     } catch (error) {
       throw new Error(`${noteFile}: ${error instanceof Error ? error.message : String(error)}`);
     }
